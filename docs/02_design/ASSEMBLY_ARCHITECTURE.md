@@ -233,7 +233,7 @@ Heightmap integration is injected through `IHeightmapFieldFactory` to avoid cycl
 | Assembly | Directory | rootNamespace | autoReferenced | References |
 |----------|-----------|---------------|----------------|------------|
 | `Vastcore.RegionMap` | `Assets/Scripts/RegionMap/` | `Vastcore.RegionMap` | false | `UnityEngine.UI` |
-| `Vastcore.RegionMap.Editor` (Editor only) | `Assets/Scripts/RegionMap/Editor/` | `Vastcore.RegionMap.Editor` | false | `Vastcore.RegionMap` |
+| `Vastcore.RegionMap.Editor` (Editor only) | `Assets/Scripts/RegionMap/Editor/` | `Vastcore.RegionMap.Editor` | false | `Vastcore.RegionMap`, `UnityEngine.UI`, `Unity.RenderPipelines.Core.Runtime`, `Unity.RenderPipelines.Universal.Runtime` |
 
 - `Vastcore.Tests.EditMode` に `Vastcore.RegionMap` への参照を追加した（`RegionMapTests.cs` のため）。
 - `Assets/Scripts/RegionMap/Core/` は UnityEngine を参照しない。同じソースを `tools/RegionMapPreview`（dotnet コンソール）からもコンパイルするので、ここへ UnityEngine の型を入れない。

@@ -14,6 +14,12 @@ Shader "Vastcore/RegionTerrain"
         _RockFull ("Rock Only (normal Y)", Range(0, 1)) = 0.53
         _BandAmount ("Strata Band Amount", Range(0, 0.3)) = 0.1
         [HideInInspector] _LooseRock ("Detached rock", Float) = 0
+        [NoScaleOffset] _SandAlbedo ("Sand Albedo", 2D) = "white" {}
+        [NoScaleOffset] _SandNormal ("Sand Normal", 2D) = "bump" {}
+        [NoScaleOffset] _SandRoughness ("Sand Roughness", 2D) = "white" {}
+        [NoScaleOffset] _GravelAlbedo ("Gravel Albedo", 2D) = "white" {}
+        [NoScaleOffset] _GravelNormal ("Gravel Normal", 2D) = "bump" {}
+        [NoScaleOffset] _GravelRoughness ("Gravel Roughness", 2D) = "white" {}
     }
 
     SubShader
@@ -29,6 +35,7 @@ Shader "Vastcore/RegionTerrain"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_local_fragment _ REGION_SANDSTONE
+            #pragma multi_compile_local_fragment _ REGION_GROUND_DETAIL
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
@@ -50,6 +57,9 @@ Shader "Vastcore/RegionTerrain"
 
             #if defined(REGION_SANDSTONE)
             #include "RegionSandstone.hlsl"
+            #endif
+            #if defined(REGION_SANDSTONE) && defined(REGION_GROUND_DETAIL)
+            #include "RegionGroundDetail.hlsl"
             #endif
 
             struct Attributes
@@ -106,11 +116,34 @@ Shader "Vastcore/RegionTerrain"
 
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 Light light = GetMainLight(shadowCoord);
+                #if defined(REGION_SANDSTONE) && defined(REGION_GROUND_DETAIL)
+                half roughness;
+                half groundWeight = ApplyGroundDetail(positionOS, input.positionWS, input.surface, normal,
+                    albedo, roughness);
+                #endif
                 // 影は、Unity の影（近くだけ届く）と、頂点に持たせた影の、暗い方
                 half direct = saturate(dot(normal, light.direction)) * min(light.shadowAttenuation, input.color.g);
                 // 岩の下では、空からの光も減らす
                 half3 ambient = SampleSH(normal) * (0.35 + 0.65 * input.color.r);
+                #if defined(REGION_SANDSTONE) && defined(REGION_GROUND_DETAIL)
+                // Warm reflected ground light reaches downward-facing rock near the shaded opening.
+                half groundFacing = saturate(0.5 - 0.5 * input.normalWS.y);
+                half shade = 1.0 - smoothstep(0.10, 0.75, direct);
+                ambient += half3(0.10, 0.073, 0.052) * groundFacing * shade * (0.4 + 0.6 * input.color.r);
+                #endif
                 half3 color = albedo * (light.color * direct + ambient);
+                #if defined(REGION_SANDSTONE) && defined(REGION_GROUND_DETAIL)
+                if (groundWeight > 0)
+                {
+                    BRDFData brdf;
+                    half opaque = 1.0;
+                    InitializeBRDFData(albedo, 0.0, kDielectricSpec.rgb, 1.0 - roughness, opaque, brdf);
+                    half specular = DirectBRDFSpecular(brdf, normal, light.direction,
+                        GetWorldSpaceNormalizeViewDir(input.positionWS));
+                    color += groundWeight * light.color * direct *
+                        (brdf.diffuse - albedo + brdf.specular * min(specular, 2.0));
+                }
+                #endif
                 color = MixFog(color, input.fogFactor);
                 return half4(color, 1);
             }

@@ -12,7 +12,7 @@ namespace Vastcore.RegionMap
     public sealed class RegionCloudLayer : MaskableGraphic
     {
         /// <summary>升目の数（縦横とも）。</summary>
-        public const int Cells = 32;
+        public const int Cells = RegionCloudFlow.GridCells;
 
         private const int Side = Cells + 1;
 

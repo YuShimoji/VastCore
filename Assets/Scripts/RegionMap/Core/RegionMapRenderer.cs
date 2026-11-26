@@ -22,7 +22,7 @@ namespace Vastcore.RegionMap
         public RegionMapStyle Style = RegionMapStyle.Satellite;
 
         /// <summary>雲の量（0 で無し、0.5 前後で空の半分ほど、1 でほぼ全面）。</summary>
-        public float CloudCover = 0.58f;
+        public float CloudCover = RegionClouds.DefaultCover;
 
         /// <summary>起伏の強調。大きいほど陰影が強い。</summary>
         public float Exaggeration = 2.6f;

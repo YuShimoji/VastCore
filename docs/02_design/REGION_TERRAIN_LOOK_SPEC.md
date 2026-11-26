@@ -167,7 +167,9 @@ UE の乾燥地サンプルはモアブで採取した岩と地表の高密度�
 | 中景。広い岩面、割れ目、下の崖錐（M1〜M5・M8） | 現場写真は広い面を横に層が走り、割れ目と崩れがところどころにある。Unity では複数の壁が上から下まで似た幅の縦溝になり、下に丸い裾が付く | 現行の崖と、一部分だけ壁が後退して棚・崩落元・直下の岩塊がつながる案を同じ光で比較する。崖から落ちた岩が溜まる場所、棚をたどれる所を絵の中で指せるか。[地層と落石の現地解説](https://www.nps.gov/places/shafer-canyon-overlook-anatomy-of-a-canyon.htm) |
 | 近景。壁の縞、転石と地面の接点、低木（N1〜N6） | 地表の写真材質で粒の陰影は出たが、壁の規則的な縞と転石の平らな面が残る。植生は地形に応じた配置で、1株は交差する2枚の板 | 岩は輪郭・割れ面・地面への食い込み、砂礫は粒の実寸・反射・混ざる境、植生は株の間の空地と横移動時の厚みを見る。層やしみ出しに沿う緑は局所の形と一緒に確認する。[岩の形と配置](../../Assets/Scripts/RegionMap/Core/RegionRocks.cs)・[株の描画](../../Assets/Scripts/RegionMap/View/RegionPlantView.cs) |
 
-光の試験では、現行のカメラが単色背景、霧が無効であることを出発点にする。地形と植生のシェーダーは距離の霧を合成する経路を持つ。太陽を動かす試験では、頂点に持たせた日当たりと Unity の主光源を同じ向きで作り直す。カメラの背景、主光源、地平線付近の霞を整えた案は、同じ地形の遠景と、崖の陰に入る近景で比べる。[場面の初期設定](../../Assets/Scripts/RegionMap/Editor/RegionTerrainViewMenu.cs)・[頂点の日当たり](../../Assets/Scripts/RegionMap/Core/RegionTerrainLook.cs)・[Unity 6.3 の空と光・霧](https://docs.unity3d.com/6000.3/Documentation/Manual/skyboxes-using.html)
+光の基準版は単色背景で霧が無い。砂岩のシーンは同じ太陽方位を維持し、空、距離の霞、空と地面からの環境光、Neutral トーンマッピングを使う。近景で Ground054（砂）と Ground081（礫）の色・法線・粗さを使い、斜面と距離によって混ぜる。中景の岩面は現地写真で層・局所の割れ・崖の裾を比べる。太陽方位を変える場合は、頂点の日当たりも同じ向きで作る。[場面の初期設定](../../Assets/Scripts/RegionMap/Editor/RegionTerrainViewMenu.cs)・[頂点の日当たり](../../Assets/Scripts/RegionMap/Core/RegionTerrainLook.cs)・[Unity URP の Lit](https://docs.unity.com/en-us/engine/6000.3/manual/materials-and-shaders/built-in/shaders-in-universalrp/reference/lit-shader)
+
+2D探索中に地点を選び、`Vastcore > Region Map > Open 3D Mesa Look (far, mid, near)` を実行すると、地域・地点・雲の時刻を引き継いで地上にカメラを置く。2Dと3Dは同じ低層・高層の雲の分布と移動を使う。俯瞰で雲と晴れ間の位置、地上で特徴的な雲の方角・輪郭・移動を確かめる。映像と形状の比較には実写を使い、雲の分布を共有して描く技術は制作資料を参照する。[雲の分布と時刻](../../Assets/Scripts/RegionMap/Core/RegionClouds.cs)・[雲の制作技術](https://www.advances.realtimerendering.com/s2017/Nubis%20-%20Authoring%20Realtime%20Volumetric%20Cloudscapes%20with%20the%20Decima%20Engine%20-%20Final%20.pdf)
 
 ### 5.4 少ない手作業で別の地点にも使えるか
 
@@ -209,7 +211,7 @@ dotnet run --project tools/RegionMapPreview -c Release -- --seed 8 --res 1024 --
 .\scripts\region-map.ps1 -Mode view3d -Seed 8 -LookCenter '82.93144,62.38425' -AlcoveReview -OutDir artifacts/region-map/3d-alcove/check-8
 ```
 
-見た目の採否は本人。岩面の縦溝の反復、植生の板状の輪郭、強い陰の境界は比較画像にも残る。アーチ・細い峡谷・光と空気は後続。Playerでの移動時のちらつきと CPU・GPU のフレーム時間、メモリは未計測。[Unity の URP 負荷計測](https://docs.unity3d.com/6000.3/Documentation/Manual/urp/understand-performance.html)
+見た目の採否は本人。岩面の縦溝の反復、植生の板状の輪郭、強い陰の境界は比較画像にも残る。アーチ・細い峡谷は後続。PC品質・GTX 1650 Tiの seed 8 で、1600×900の同期描画（読み戻し込み、各21回）の中央値は遠景19.23・中景24.85・近景22.33 ms。画像出力時のCPU・GPUを合わせた計測。Playerでの移動時のちらつき、GPU単体とメモリは未計測。[計測 CSV](../../artifacts/region-map/mesa-cloud-20261126/integrated-seed8/render-times.csv)
 
 ## 6. 出典と、取れなかった物
 

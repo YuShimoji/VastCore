@@ -28,7 +28,7 @@ namespace Vastcore.RegionMap
         [SerializeField] private bool _liveSignal;
 
         [Tooltip("雲が地図の幅を横切るのにかかる秒数。0 にすると雲は動かない。")]
-        [SerializeField] private float _cloudCrossSeconds = 420f;
+        [SerializeField] private float _cloudCrossSeconds = RegionCloudFlow.DefaultCrossSeconds;
 
         [Header("動き（SP-021 軸 E。案 B を基にし、C の一部を加えた候補）")]
         [Tooltip("オフにすると、動きなしの画面（状態が変わったらすぐ終わりの姿を出す）へ戻る。")]
@@ -340,6 +340,17 @@ namespace Vastcore.RegionMap
 
         /// <summary>低い雲の層が一様な流れで動いた量（地図の幅を 1 とした割合。1 で一周して 0 へ戻る）。場所ごとの渦のずれは含まない。</summary>
         public Vector2 CloudDrift { get { return _cloudDrift; } }
+
+        public bool TryGetCloudSceneInput(out RegionData region, out Vector2 position,
+            out float cover, out float time, out float crossSeconds)
+        {
+            region = IsReady ? _data : null;
+            position = _cursorMap;
+            cover = _render.CloudCover;
+            time = _cloudTime;
+            crossSeconds = _cloudCrossSeconds;
+            return region != null;
+        }
 
         /// <summary>地名の出し方の段（0 名前、1 名前と境界、2 なし）。</summary>
         public int AreaDisplay
@@ -947,19 +958,15 @@ namespace Vastcore.RegionMap
             _task = Task.Run(() =>
             {
                 // 雲の層は地形を使わないので、地域の生成と同時に作り始める
-                int cloudSize = (spec.Resolution + 1) / 2;
+                int cloudSize = 0;
                 byte[] cloudPixels = null;
                 byte[] highPixels = null;
                 byte[] shadowPixels = null;
                 Task clouds = Task.Run(() =>
                 {
                     // 低い塊の雲と高い筋雲を別の層にする。別々の風で流すので、重なり方が時間で変わる。影は低い雲だけが落とす
-                    float[] low;
-                    float[] high;
-                    byte[] unused;
-                    RegionClouds.BuildLayerFields(cloudSize, spec.Seed, cloudCover, out low, out high);
-                    RegionClouds.RenderLayers(low, cloudSize, out cloudPixels, out shadowPixels);
-                    RegionClouds.RenderLayers(high, cloudSize, out highPixels, out unused);
+                    RegionClouds.BuildMapLayers(spec, cloudCover, out cloudSize,
+                        out cloudPixels, out highPixels, out shadowPixels);
                 });
                 RegionData data = RegionGenerator.Generate(spec, phase => _phase = phase);
                 _phase = "地図を描く";

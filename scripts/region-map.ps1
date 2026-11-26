@@ -21,6 +21,14 @@
   # view3d: 地図上の中心 X,Y、アルコーブの前後・裾から棚への連続画像
   [string]$LookCenter = '',
   [switch]$AlcoveReview,
+  [switch]$CloudReview,
+  [int]$CloudReviewTime = 36,
+  [float]$CloudReviewBearing = 30,
+  [float]$CloudReviewSpanKm = 48,
+  [string]$CloudLandmark = '',
+  [switch]$MaterialReview,
+  [ValidateSet('', 'Mobile', 'PC')] [string]$LookQuality = '',
+  [switch]$LookBenchmark,
   [string]$UnityPath = ''
 )
 
@@ -69,6 +77,15 @@ if ($Mode -eq 'setup') {
   if ($Mode -eq 'view3d') {
     if ($LookCenter) { $unityArgs += @('-lookCenter', $LookCenter) }
     if ($AlcoveReview) { $unityArgs += @('-alcoveReview', 'true') }
+    if ($CloudReview) {
+      $unityArgs += @('-cloudReview', 'true', '-cloudReviewTime', $CloudReviewTime,
+        '-cloudReviewBearing', $CloudReviewBearing.ToString([Globalization.CultureInfo]::InvariantCulture),
+        '-cloudReviewSpanKm', $CloudReviewSpanKm.ToString([Globalization.CultureInfo]::InvariantCulture))
+      if ($CloudLandmark) { $unityArgs += @('-cloudLandmark', $CloudLandmark) }
+    }
+    if ($MaterialReview) { $unityArgs += @('-materialReview', 'true') }
+    if ($LookQuality) { $unityArgs += @('-lookQuality', $LookQuality) }
+    if ($LookBenchmark) { $unityArgs += @('-lookBenchmark', 'true') }
   }
 } elseif ($Mode -eq 'play') {
   $unityArgs = @(
@@ -98,7 +115,7 @@ Write-Host "exit code: $($process.ExitCode)"
 
 if (Test-Path $log) {
   if ($Mode -in 'view3d', 'view3d-cave') {
-    $shaderFailure = Select-String -LiteralPath $log -Pattern "Shader error in 'Vastcore/Region(Terrain|Plants)'" | Select-Object -First 1
+    $shaderFailure = Select-String -LiteralPath $log -Pattern "Shader error in 'Vastcore/Region(Terrain|Plants|CloudSky)'" | Select-Object -First 1
     if ($shaderFailure) { throw $shaderFailure.Line }
   }
   Select-String -Path $log -Pattern 'error CS\d+|\[RegionMap\]|Scripts have compiler errors' |

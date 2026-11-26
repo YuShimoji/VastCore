@@ -2,7 +2,10 @@
     "name": "Vastcore.RegionMap.Editor",
     "rootNamespace": "Vastcore.RegionMap.Editor",
     "references": [
-        "Vastcore.RegionMap"
+        "Vastcore.RegionMap",
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
         "Editor"

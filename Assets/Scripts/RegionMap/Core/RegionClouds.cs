@@ -11,6 +11,17 @@ namespace Vastcore.RegionMap
     {
         /// <summary>雲の影が落ちる位置のずれ（地図の幅に対する割合）。光が北西から来るので、影は南東へずれる。</summary>
         public const float ShadowOffset = 0.012f;
+        public const float DefaultCover = 0.58f;
+
+        /// <summary>北西から並ぶ、探索地図と地上の空で共有する雲の画像。</summary>
+        public static void BuildMapLayers(RegionSpec spec, float cover, out int size,
+            out byte[] lowPixels, out byte[] highPixels, out byte[] shadowPixels)
+        {
+            size = (spec.Resolution + 1) / 2;
+            BuildLayerFields(size, spec.Seed, cover, out var low, out var high);
+            RenderLayers(low, size, out lowPixels, out shadowPixels);
+            RenderLayers(high, size, out highPixels, out _);
+        }
 
         /// <summary>
         /// 雲の濃さ（0〜1）を size × size で作る。cover は量（0 で無し、0.5 前後で空の半分ほど、1 でほぼ全面）。
