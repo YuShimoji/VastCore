@@ -189,3 +189,13 @@ seed 8 と 9、同じカメラと日照4条件で前後112枚を撮影。通常�
 最終版はseed 8・9の同じカメラと日照4条件で再撮影し、Unityの登録メニューからPlayで各144.2 mを歩いた。RegionMapのEditMode検査は34件通過。植生は約310万・298万三角形、追加構築は1.94・1.33秒（地形生成を除く各1回）。PC PlayerのGPU時間は未計測。[参考写真・完成想定図・3巡のUnity比較とPlayの画像](<D:/AI-Runs/VastCore/woodland-environments/nature-park-finish/refinement/index.html>)
 
 想定図より、手前まで続く広い木陰と細かな葉の重なりが弱い。別の景観でも、立体の草丈、地表の被覆、影の穴と濃さを個別に切り替えて見分ける。インポスターの検討には同じ歩行経路を使い、輪郭と接地影を比較する。
+
+### 林縁の涸れ沢と小径
+
+自然公園の独立試作。浅い沢の内側に砂州と丸礫、段の上に落葉とシダ・草株・倒木を置き、隣の小径を約47 m歩けるようにした。砂・Wash・Talus・Forest Floorの実寸PBR、DS-011の丸礫と倒木、MeadowTussocksを再利用し、立体の樹木とシダにCC0モデルを使った。
+
+`Vastcore > Region Map > Woodland Samples > Dry Creek and Footpath` からPlay。Spaceで自動歩行と停止、W / Sで前後、A / Dで見回し、Homeで開始位置へ戻る。既定はseed 8。seed 9はEditorの起動引数 `-regionSeed 9`。Unity 6000.3.6f1の登録メニューから、両seedで終点まで歩行した。
+
+同じ目線と俯瞰で2 seed・日照4条件を3巡比較した。岸の断面を浅くし、落葉と砂礫の境界を高さに沿わせた。同数の配置では丸礫を曲がりの内側に寄せると裸地を残せた。淡い岸の帯と奥の樹冠の薄さは監修用の比較に残した。[完成想定・Unity比較・Playと計測](<D:/AI-Runs/VastCore/woodland-dry-creek/index.html>)
+
+Windows Development Playerはビルドと起動まで確認。通常起動と `-batchmode` でGPUフレーム時間の計測に必要な標本を取得できず、1600×900での1.2 ms増分予算は未確認。比較ページにEditorでの構築時間と、描画から1画素を読み戻すまでの時間を掲載した。

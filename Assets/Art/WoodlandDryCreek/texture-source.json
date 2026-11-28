@@ -1,0 +1,24 @@
+{
+  "sets": [
+    {
+      "files": ["tree_small_02*_1k.jpg"],
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "origin": "downloaded",
+      "license": "CC0-1.0",
+      "author": "Rico Cilliers",
+      "retrieved": "2026-11-28",
+      "tileMetres": 0,
+      "notes": "Original 1K UV-mapped colour and bark normal. The corresponding CC0 model was reduced from glTF to two LODs (52,669 / 22,840 triangles) and exported with Blender 5.2 as tree_small_02.fbx. Only the FBX and four mapped textures are used by Dry Creek and Footpath."
+    },
+    {
+      "files": ["fern_02*_1k.*"],
+      "source": "https://polyhaven.com/a/fern_02",
+      "origin": "downloaded",
+      "license": "CC0-1.0",
+      "author": "Rico Cilliers and Rob Tuytel",
+      "retrieved": "2026-11-28",
+      "tileMetres": 0,
+      "notes": "Original 1K UV-mapped GL normal and colour combined with its original opacity map in RGBA. Unity uses the direct CC0 Fern 02 FBX with separate clumps arranged along the creek banks."
+    }
+  ]
+}
