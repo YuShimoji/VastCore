@@ -39,6 +39,15 @@ namespace Vastcore.RegionMap
             public MeshChannels Channels;
             public byte[] Albedo;
             public RegionFracturedRockPlacement[] FracturedRocks;
+            public TownParts Town;
+        }
+
+        /// <summary>近景の街：建物の箱（地図の屋根と同じ所）と、地図の樹冠の所の木。ワーカーで詰める。</summary>
+        internal sealed class TownParts
+        {
+            public Vector3[] Positions, Normals;
+            public Color32[] Colors;
+            public int[] Indices;
         }
 
         internal sealed class MeshChannels
@@ -99,6 +108,9 @@ namespace Vastcore.RegionMap
         private readonly Vertex[] _sourceVertices;
         private JobHandle? _colliderBake;
 
+        private readonly List<Mesh> _townMeshes = new List<Mesh>();
+        private static Material s_townSolid;
+
         private readonly CoverageWork _coverage;
         private Task _coverageTask;
         private bool _coverageDirty;
@@ -137,7 +149,31 @@ namespace Vastcore.RegionMap
                 Albedo = data.AlbedoPixels != null && data.AlbedoSize > 0
                     ? RegionMapTexture.FlipRows(data.AlbedoPixels, data.AlbedoSize)
                     : null,
+                Town = PrepareTown(data),
             };
+        }
+
+        private static TownParts PrepareTown(RegionChunkData data)
+        {
+            RegionTownMesh town = data.Town;
+            if (town == null) return null;
+            int count = town.VertexCount;
+            var parts = new TownParts
+            {
+                Positions = new Vector3[count],
+                Normals = new Vector3[count],
+                Colors = new Color32[count],
+                Indices = town.Indices,
+            };
+            // チャンクの左上からの東・高さ・南を、Unity の座標（南を -Z）へ
+            for (int v = 0; v < count; v++)
+            {
+                parts.Positions[v] = new Vector3(town.Positions[v * 3], town.Positions[v * 3 + 1], -town.Positions[v * 3 + 2]);
+                parts.Normals[v] = new Vector3(town.Normals[v * 3], town.Normals[v * 3 + 1], -town.Normals[v * 3 + 2]);
+                parts.Colors[v] = new Color32(town.Colors[v * 4], town.Colors[v * 4 + 1], town.Colors[v * 4 + 2], 255);
+            }
+
+            return parts;
         }
 
         public static RegionChunkView Create(Transform parent, RegionChunkData data, RegionWorldCoordinates coords)
@@ -197,9 +233,41 @@ namespace Vastcore.RegionMap
             renderer.receiveShadows = true;
 
             var view = new RegionChunkView(prepared, go, filter, renderer, mesh, albedo, material);
+            if (prepared.Town != null) view.AttachTown(prepared.Town);
             if (data.Spec != null && data.Spec.HasCollider)
                 view._colliderBake = new BakeCollider { Mesh = mesh.GetEntityId() }.Schedule();
             return view;
+        }
+
+        private void AttachTown(TownParts town)
+        {
+            if (s_townSolid == null)
+            {
+                Shader solid = Resources.Load<Shader>("RegionMap3D/RegionTownSolid");
+                if (solid == null || !solid.isSupported) solid = Shader.Find("Universal Render Pipeline/Simple Lit");
+                s_townSolid = new Material(solid) { name = "Town Solid", hideFlags = HideFlags.DontSave };
+            }
+            if (town.Indices.Length > 0)
+            {
+                var mesh = new Mesh { name = "Town " + Data.Id, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
+                mesh.SetVertices(town.Positions);
+                mesh.SetNormals(town.Normals);
+                mesh.SetColors(town.Colors);
+                mesh.SetTriangles(town.Indices, 0, true);
+                AddTownPart("Town", mesh, s_townSolid);
+            }
+        }
+
+        private void AddTownPart(string name, Mesh mesh, Material material)
+        {
+            _townMeshes.Add(mesh);
+            var go = new GameObject(name);
+            go.transform.SetParent(Root.transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.On;
+            renderer.receiveShadows = true;
         }
 
         internal void AttachColliderWhenReady()
@@ -548,6 +616,8 @@ namespace Vastcore.RegionMap
             if (_mesh != null) UnityEngine.Object.Destroy(_mesh);
             if (_albedo != null) UnityEngine.Object.Destroy(_albedo);
             if (_material != null) UnityEngine.Object.Destroy(_material);
+            foreach (Mesh town in _townMeshes) UnityEngine.Object.Destroy(town);
+            _townMeshes.Clear();
         }
     }
 }

@@ -140,7 +140,8 @@ Shader "Vastcore/RegionTerrain"
             half4 Frag(Varyings input) : SV_Target
             {
                 half3 normal = normalize(input.normalWS);
-                half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb;
+                half4 groundMap = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
+                half3 albedo = groundMap.rgb;
 
                 // 急な面と、頂点が岩と指定した所を、岩の色にする。岩には、高さに沿った地層の縞を薄く入れる
                 half rock = max(saturate((_RockStart - normal.y) / max(0.001, _RockStart - _RockFull)), 1.0 - input.color.b);
@@ -175,7 +176,8 @@ Shader "Vastcore/RegionTerrain"
                 roughness = extra.specular > 0.0 ? extra.roughness / extra.specular : 1.0;
                 #endif
                 #if defined(REGION_BIOME_SURFACE)
-                float biomeWeight = input.biomeSurface.w;
+                // 地図のアルファは自然の地面の割合。街の舗装・屋根の所は、草の質感へ置き換えず地図の色を出す
+                float biomeWeight = input.biomeSurface.w * smoothstep(0.3, 0.85, groundMap.a);
                 #if defined(REGION_SANDSTONE)
                 biomeWeight *= (1.0 - sandstoneWeight);
                 #endif

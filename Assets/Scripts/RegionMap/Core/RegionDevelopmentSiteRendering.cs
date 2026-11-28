@@ -71,11 +71,17 @@ namespace Vastcore.RegionMap
         private readonly float[] _b;
         private readonly float[] _a;
         private readonly float[] _h;
+        // 舗装・屋根など、草が生えない面の割合（色と同じく不透明度を掛けた値）
+        private readonly float[] _k;
         private readonly List<Road> _roads;
         // この写しが描く行の範囲（両端を含む）。全体を持つ写しは 0 〜 _m - 1
         private readonly int _rowMin;
         private readonly int _rowMax;
         private float _maxHeight;
+        // 集めるだけの写し（Collect）では、画素へ描かずに建物と樹木を記録する。持ち分は中心がこの範囲にある物
+        private List<RegionTownSolid> _solids;
+        private List<RegionTownTree> _trees;
+        private float _ownMinX, _ownMinY, _ownMaxX, _ownMaxY;
 
         // 1 本のスレッドが続けて描く行の数。帯が細いほどスレッドの手すきが減るが、物を並べる計算は帯ごとにやり直す
         private const int BandRows = 32;
@@ -98,12 +104,13 @@ namespace Vastcore.RegionMap
             _b = whole._b;
             _a = whole._a;
             _h = whole._h;
+            _k = whole._k;
             _roads = whole._roads;
             _rowMin = rowMin;
             _rowMax = rowMax;
         }
 
-        private RegionDevelopmentSiteRendering(RegionData data)
+        private RegionDevelopmentSiteRendering(RegionData data, bool allocate = true)
         {
             _roads = new List<Road>();
             _n = data.Resolution;
@@ -116,16 +123,23 @@ namespace Vastcore.RegionMap
             _ox = data.DevelopmentOrigin.X - _pad * _cell;
             _oy = data.DevelopmentOrigin.Y - _pad * _cell;
             _seed = unchecked((uint)data.Spec.Seed * 747796405u + 2891336453u);
-            int count = _m * _m;
+            int count = allocate ? _m * _m : 0;
             _r = new float[count];
             _g = new float[count];
             _b = new float[count];
             _a = new float[count];
             _h = new float[count];
+            _k = new float[count];
         }
 
         /// <summary>街区・街路・幹線を描いた RGBA（色は不透明度を掛けた値）。従来の層の上に重ねる。</summary>
         internal static byte[] Draw(RegionData data)
+        {
+            return Draw(data, null);
+        }
+
+        /// <summary>hard があれば、画素ごとの「草が生えない面の割合」（0〜255）も書く。</summary>
+        internal static byte[] Draw(RegionData data, byte[] hard)
         {
             RegionDevelopment plan = data.Development;
             var site = new RegionDevelopmentSiteRendering(data);
@@ -143,7 +157,31 @@ namespace Vastcore.RegionMap
                 tops[band] = part._maxHeight;
             });
             foreach (float top in tops) site._maxHeight = Math.Max(site._maxHeight, top);
-            return site.Resolve(site.CastShadows());
+            return site.Resolve(site.CastShadows(), hard);
+        }
+
+        /// <summary>
+        /// 描く時と同じ展開で、建物（屋根の付いた面と高さ）と樹木を集める。画素へは描かない。
+        /// 中心が [minX, maxX) × [minY, maxY)（東・南の m）にある物だけを入れるので、隣の窓と重複しない。
+        /// </summary>
+        internal static void Collect(RegionData data, float minX, float minY, float maxX, float maxY,
+            List<RegionTownSolid> solids, List<RegionTownTree> trees)
+        {
+            RegionDevelopment plan = data.Development;
+            if (plan == null) return;
+            var site = new RegionDevelopmentSiteRendering(data, false)
+            {
+                _solids = solids,
+                _trees = trees,
+                _ownMinX = minX, _ownMinY = minY, _ownMaxX = maxX, _ownMaxY = maxY,
+            };
+            if (!site.AnyBlockNear(plan)) return;
+            site.DrawBlocks(plan);
+        }
+
+        private bool Owns(float x, float y)
+        {
+            return x >= _ownMinX && x < _ownMaxX && y >= _ownMinY && y < _ownMaxY;
         }
 
         // ---- 街区 ----
@@ -466,7 +504,7 @@ namespace Vastcore.RegionMap
         {
             ToWorld(f, ua, va, out float ax, out float ay);
             ToWorld(f, ub, vb, out float bx, out float by);
-            Capsule(ax, ay, bx, by, 0.5f, 70f, 84f, 58f, 0.55f, 0f);
+            Capsule(ax, ay, bx, by, 0.5f, 70f, 84f, 58f, 0.55f, 0f, false, 0f);
         }
 
         private void Shed(Frame f, float u0, float v0, float u1, float v1, uint key)
@@ -550,7 +588,7 @@ namespace Vastcore.RegionMap
             // 路肩・歩道 → 路面 → 線 → 車と並木 の順に、全部の道で 1 段ずつ描く（交差点で下の段が上に出ない）
             // 幹線は街区の上を通るので、両脇を草の法面で覆ってから路肩を敷く
             foreach (Road road in _roads)
-                if (road.Highway) Capsule(road.A.X, road.A.Y, road.B.X, road.B.Y, road.Width + 36f, 104f, 110f, 70f, 1f, 0f, true);
+                if (road.Highway) Capsule(road.A.X, road.A.Y, road.B.X, road.B.Y, road.Width + 36f, 104f, 110f, 70f, 1f, 0f, true, 0f);
             foreach (Road road in _roads)
             {
                 if (road.Highway) Capsule(road.A.X, road.A.Y, road.B.X, road.B.Y, road.Width + 7f, 124f, 124f, 114f, 1f, 0f);
@@ -681,6 +719,11 @@ namespace Vastcore.RegionMap
 
         private void Tree(float wx, float wy, float radius, float height, uint key)
         {
+            if (_trees != null)
+            {
+                if (Owns(wx, wy)) _trees.Add(new RegionTownTree { X = wx, Y = wy, Radius = radius, Height = height, Key = key });
+                return;
+            }
             int x0 = PixelFloor(wx - radius - _cell, _ox), x1 = PixelCeil(wx + radius + _cell, _ox);
             int y0 = RowFloor(wy - radius - _cell), y1 = RowCeil(wy + radius + _cell);
             float phase = Unit(key, 5) * 6.2832f;
@@ -700,7 +743,7 @@ namespace Vastcore.RegionMap
                 float lit = (dx * SunX + dy * SunY) / radius;
                 float clump = RegionNoise.Hash01((int)Math.Floor((wx + dx) * 0.9f), (int)Math.Floor((wy + dy) * 0.9f), key) - 0.5f;
                 float shade = 0.92f + 0.24f * lit + 0.3f * clump;
-                Put(x, y, r * shade, g * shade, b * shade, coverage, height);
+                Put(x, y, r * shade, g * shade, b * shade, coverage, height, 0f);
             }
         }
 
@@ -722,6 +765,29 @@ namespace Vastcore.RegionMap
         private void Rect(Frame f, float u0, float v0, float u1, float v1, Surface surface, float r, float g, float b, float height)
         {
             if (u1 - u0 < 0.05f || v1 - v0 < 0.05f) return;
+            if (_solids != null)
+            {
+                // 屋根の付いた面だけが建物（車・屋上の設備・明かり取りは入れない）
+                if (surface < Surface.FlatRoof || height < 2f) return;
+                ToWorld(f, (u0 + u1) * 0.5f, (v0 + v1) * 0.5f, out float wx, out float wy);
+                if (!Owns(wx, wy)) return;
+                bool longU = u1 - u0 >= v1 - v0;
+                // 長い辺を U にそろえる（棟は U に沿う）
+                _solids.Add(new RegionTownSolid
+                {
+                    X = wx, Y = wy,
+                    HalfU = (longU ? u1 - u0 : v1 - v0) * 0.5f,
+                    HalfV = (longU ? v1 - v0 : u1 - u0) * 0.5f,
+                    Cos = longU ? f.Cos : -f.Sin,
+                    Sin = longU ? f.Sin : f.Cos,
+                    Height = height,
+                    Roof = surface == Surface.GableRoof ? RegionTownRoof.Gable
+                        : surface == Surface.HipRoof ? RegionTownRoof.Hip
+                        : surface == Surface.RibbedRoof ? RegionTownRoof.Ribbed : RegionTownRoof.Flat,
+                    R = ToByte(r), G = ToByte(g), B = ToByte(b),
+                });
+                return;
+            }
             ToWorld(f, u0, v0, out float ax, out float ay);
             ToWorld(f, u1, v0, out float bx, out float by);
             ToWorld(f, u1, v1, out float cx, out float cy);
@@ -818,12 +884,13 @@ namespace Vastcore.RegionMap
                         add = grain * 4f;
                         break;
                 }
-                Put(x, y, r * mul + add, g * mul + add, b * mul + add, hits * 0.25f, height);
+                Put(x, y, r * mul + add, g * mul + add, b * mul + add, hits * 0.25f, height, surface == Surface.Grass ? 0f : 1f);
             }
         }
 
-        private void Capsule(float ax, float ay, float bx, float by, float width, float r, float g, float b, float opacity, float height, bool textured = false)
+        private void Capsule(float ax, float ay, float bx, float by, float width, float r, float g, float b, float opacity, float height, bool textured = false, float hard = 1f)
         {
+            if (_solids != null) return;
             float radius = width * 0.5f;
             float dx = bx - ax, dy = by - ay;
             float lengthSquared = dx * dx + dy * dy;
@@ -853,12 +920,12 @@ namespace Vastcore.RegionMap
                     if (textured)
                         add = (RegionNoise.Hash01((int)Math.Floor(wx * 1.7f), (int)Math.Floor(wy * 1.7f), _seed + 5u) - 0.5f) * 9f
                             + RegionNoise.Fbm(wx * 0.05f, wy * 0.05f, 2, _seed + 7u) * 7f;
-                    Put(x, y, r + add, g + add, b + add, coverage * opacity, height);
+                    Put(x, y, r + add, g + add, b + add, coverage * opacity, height, hard);
                 }
             }
         }
 
-        private void Put(int x, int y, float r, float g, float b, float alpha, float height)
+        private void Put(int x, int y, float r, float g, float b, float alpha, float height, float hard)
         {
             int i = x + y * _m;
             float keep = 1f - alpha;
@@ -866,6 +933,7 @@ namespace Vastcore.RegionMap
             _g[i] = _g[i] * keep + g * alpha;
             _b[i] = _b[i] * keep + b * alpha;
             _a[i] = _a[i] * keep + alpha;
+            _k[i] = _k[i] * keep + hard * alpha;
             if (alpha < 0.5f) return;
             _h[i] = height;
             if (height > _maxHeight) _maxHeight = height;
@@ -933,7 +1001,7 @@ namespace Vastcore.RegionMap
             return shadow;
         }
 
-        private byte[] Resolve(bool[] shadow)
+        private byte[] Resolve(bool[] shadow, byte[] hard)
         {
             // 影は、青みのある暗い色を 0.52 の濃さで重ねる
             Parallel.For(0, _m, y =>
@@ -956,7 +1024,7 @@ namespace Vastcore.RegionMap
             {
                 for (int x = 0; x < _n; x++)
                 {
-                    float r = 0f, g = 0f, b = 0f, a = 0f;
+                    float r = 0f, g = 0f, b = 0f, a = 0f, k = 0f;
                     for (int dy = -1; dy <= 1; dy++)
                     for (int dx = -1; dx <= 1; dx++)
                     {
@@ -966,12 +1034,14 @@ namespace Vastcore.RegionMap
                         g += _g[i] * weight;
                         b += _b[i] * weight;
                         a += _a[i] * weight;
+                        k += _k[i] * weight;
                     }
                     int p = (x + y * _n) * 4;
                     pixels[p] = ToByte(r);
                     pixels[p + 1] = ToByte(g);
                     pixels[p + 2] = ToByte(b);
                     pixels[p + 3] = ToByte(a * 255f);
+                    if (hard != null) hard[x + y * _n] = ToByte(k * 255f);
                 }
             });
             return pixels;

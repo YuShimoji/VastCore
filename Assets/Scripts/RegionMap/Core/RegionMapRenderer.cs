@@ -34,6 +34,15 @@ namespace Vastcore.RegionMap
         public float SunAltitude = 38f;
 
         public bool Rivers = true;
+
+        /// <summary>
+        /// true なら、アルファへ「自然の地面の割合」（街の舗装・屋根・敷地の所で下がる）を書く。
+        /// 3D の地面が草の質感と草の被覆を舗装の所で抑えるのに使う。false（既定）ではアルファは常に 255。
+        /// </summary>
+        public bool GroundShareInAlpha;
+
+        /// <summary>true なら、画素が粗くても街区の中身（敷地・建物・芝・樹木）まで描く。3D の地面の各リングで街の色をそろえる。</summary>
+        public bool DevelopmentSiteDetail;
     }
 
     /// <summary>
@@ -87,7 +96,8 @@ namespace Vastcore.RegionMap
             float[] detailWater = options.Rivers ? data.WaterCoverage : null;
             float[] river = detailWater != null ? detailWater : (satellite && options.Rivers ? BuildRiverCoverage(data, riverThreshold) : null);
             float[] structure = data.StructureCoverage;
-            byte[] development = RegionDevelopmentRendering.Draw(data);
+            byte[] hard = options.GroundShareInAlpha && data.Development != null ? new byte[count] : null;
+            byte[] development = RegionDevelopmentRendering.Draw(data, hard, options.DevelopmentSiteDetail);
             float castStrength = Math.Min(1f, options.CastShadow * 2.2f);
 
             // 行ごとに独立なので並列に描く
@@ -217,12 +227,14 @@ namespace Vastcore.RegionMap
                     }
 
                     int p = i * 4;
+                    byte natural = 255;
                     if (development != null && development[p + 3] > 0 && height > 0f && data.LakeDepth[i] <= 0f)
                     {
                         float keep = 1f - development[p + 3] / 255f;
                         r = r * keep + development[p];
                         g = g * keep + development[p + 1];
                         b = b * keep + development[p + 2];
+                        if (hard != null) natural = (byte)(255 - hard[i]);
                     }
 
                     if (clouds)
@@ -247,7 +259,7 @@ namespace Vastcore.RegionMap
                     pixels[p] = ToByte(r);
                     pixels[p + 1] = ToByte(g);
                     pixels[p + 2] = ToByte(b);
-                    pixels[p + 3] = 255;
+                    pixels[p + 3] = natural;
                 }
             });
             return pixels;

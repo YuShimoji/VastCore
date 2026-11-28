@@ -23,6 +23,8 @@ namespace Vastcore.RegionMap
         public RegionLookPart MeshPart;
         public byte[] AlbedoPixels;
         public int AlbedoSize;
+        /// <summary>近景だけ：地図に描いた街の建物の箱と樹木の位置。街の無いチャンクは null。</summary>
+        public RegionTownMesh Town;
 
         /// <summary>チャンク内の任意絶対座標における地面標高（m、海は 0）。</summary>
         public float HeightAt(double eastM, double southM)
@@ -113,12 +115,15 @@ namespace Vastcore.RegionMap
             int albedoSize = 0;
             if (renderAlbedo)
             {
-                var plain = new RegionRenderOptions { CloudCover = 0f, Exaggeration = 0f, CastShadow = 0f };
+                // アルファは自然の地面の割合。街の舗装・屋根の所で、地面の草の質感と草の被覆を抑える
+                var plain = new RegionRenderOptions { CloudCover = 0f, Exaggeration = 0f, CastShadow = 0f,
+                    GroundShareInAlpha = true, DevelopmentSiteDetail = true };
                 albedo = RegionMapRenderer.Render(terrainData, plain, id.X * (n - 1), id.Z * (n - 1), sampleOutside);
                 albedoSize = terrainData.Resolution;
+                CopyPavedShare(terrainData, albedo);
             }
 
-            return new RegionChunkData
+            var chunk = new RegionChunkData
             {
                 Id = id,
                 Spec = spec,
@@ -134,6 +139,10 @@ namespace Vastcore.RegionMap
                 AlbedoPixels = albedo,
                 AlbedoSize = albedoSize,
             };
+            // 近景では、地図の屋根と同じ場所へ建物を立てる（中景より遠くは地図の色だけ）
+            if (id.Ring == RegionChunkRing.Near && region.Development != null)
+                chunk.Town = RegionTownSolids.Build(chunk);
+            return chunk;
         }
 
         /// <summary>
@@ -144,12 +153,8 @@ namespace Vastcore.RegionMap
         private static RegionData BuildDetailData(RegionData region, double minEastM, double minSouthM,
             float sizeMeters, int n, float cell, out Func<int, int, float> sampleOutside)
         {
-            RegionSpec windowSpec = region.Spec.Clone();
-            windowSpec.Resolution = n;
-            windowSpec.SizeKm = sizeMeters / 1000f;
-            var data = new RegionData(windowSpec);
+            var data = NewWindow(region, minEastM, minSouthM, n, cell);
             data.WaterCoverage = new float[n * n];
-            data.MaxHeight = region.MaxHeight;
             data.RetainedLakes = region.RetainedLakes;
 
             int coarse = region.Resolution;
@@ -240,6 +245,41 @@ namespace Vastcore.RegionMap
             return data;
         }
 
+        /// <summary>
+        /// 地図のアルファ（自然の地面の割合）から、街の舗装・屋根の割合を StructureCoverage へ写す。
+        /// 描いた後に写すので地図の色は変わらず、頂点の草の質感・草の葉・植物・岩の配置がこの 1 つの値で止まる。
+        /// </summary>
+        private static void CopyPavedShare(RegionData data, byte[] albedo)
+        {
+            int count = data.Resolution * data.Resolution;
+            float[] cover = data.StructureCoverage;
+            for (int i = 0; i < count; i++)
+            {
+                int paved = 255 - albedo[i * 4 + 3];
+                // 画素をぼかした縁の薄い値は拾わない（道の脇の草まで消さない）
+                if (paved < 16) continue;
+                if (cover == null) cover = data.StructureCoverage = new float[count];
+                float share = paved / 255f;
+                if (share > cover[i]) cover[i] = share;
+            }
+        }
+
+        /// <summary>
+        /// チャンクの窓。画素 (i, j) の中心が頂点 (minEastM + i * cell, minSouthM + j * cell) に来るよう、
+        /// 1 画素を頂点間隔と同じ cell にし、街の座標の原点を半画素ずらす（隣のチャンクと街区・道路がつながる）。
+        /// </summary>
+        private static RegionData NewWindow(RegionData region, double minEastM, double minSouthM, int n, float cell)
+        {
+            RegionSpec windowSpec = region.Spec.Clone();
+            windowSpec.Resolution = n;
+            windowSpec.SizeKm = n * cell / 1000f;
+            var data = new RegionData(windowSpec);
+            data.MaxHeight = region.MaxHeight;
+            data.Development = region.Development;
+            data.DevelopmentOrigin = new RegionPosition((float)(minEastM - 0.5 * cell), (float)(minSouthM - 0.5 * cell));
+            return data;
+        }
+
         private static void WarpDetailPoint(double worldX, double worldY, float coarseCell, uint seed,
             out float qx, out float qy)
         {
@@ -270,15 +310,11 @@ namespace Vastcore.RegionMap
         private static RegionData BuildFarData(RegionData region, double minEastM, double minSouthM,
             float sizeMeters, int n, out Func<int, int, float> sampleOutside)
         {
-            RegionSpec windowSpec = region.Spec.Clone();
-            windowSpec.Resolution = n;
-            windowSpec.SizeKm = sizeMeters / 1000f;
-            var data = new RegionData(windowSpec);
-            data.MaxHeight = region.MaxHeight;
+            float cell = sizeMeters / (n - 1);
+            var data = NewWindow(region, minEastM, minSouthM, n, cell);
 
             int coarse = region.Resolution;
             float coarseCell = region.CellMeters;
-            float cell = sizeMeters / (n - 1);
             sampleOutside = (x, y) => SampleCoarseBilinear(region.Height, coarse,
                 (float)((minEastM + x * (double)cell) / coarseCell - 0.5),
                 (float)((minSouthM + y * (double)cell) / coarseCell - 0.5));

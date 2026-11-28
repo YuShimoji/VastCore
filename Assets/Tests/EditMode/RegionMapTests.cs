@@ -882,6 +882,36 @@ namespace Vastcore.Tests.EditMode
         }
 
         [Test]
+        public void ModernDevelopment_NearChunkAtTownPavesGroundAndRaisesBuildings()
+        {
+            RegionData region = RegionGenerator.Generate(new RegionSpec { Seed = 9, ModernDevelopment = true });
+            RegionPosition city = region.Development.SecondaryCity;
+            var planner = new RegionChunkPlanner();
+            RegionChunkRingSpec near = planner.GetSpec(RegionChunkRing.Near);
+            var id = new RegionChunkId(RegionChunkRing.Near,
+                (int)System.Math.Floor((city.X + 2800f) / near.ChunkMeters), (int)System.Math.Floor(city.Y / near.ChunkMeters));
+            RegionChunkData chunk = RegionChunkBuilder.Build(region, planner, id);
+
+            // 地面の地図に街が描かれ、アルファ（自然の地面の割合）が舗装・屋根の所で下がる。草の被覆も同じ所で止まる
+            int paved = 0;
+            for (int p = 3; p < chunk.AlbedoPixels.Length; p += 4)
+                if (chunk.AlbedoPixels[p] < 128) paved++;
+            Assert.Greater(paved, chunk.AlbedoSize * chunk.AlbedoSize / 20);
+            Assert.IsNotNull(chunk.TerrainData.StructureCoverage);
+
+            // 地図の屋根と同じ所に建物の箱が立ち、樹木の位置も持つ
+            Assert.IsNotNull(chunk.Town);
+            Assert.Greater(chunk.Town.BuildingCount, 0);
+            Assert.Greater(chunk.Town.Indices.Length, 0);
+            Assert.Greater(chunk.Town.Trees.Length, 0);
+
+            // 2D の地図（既定の描き方）のアルファは常に 255 のまま
+            byte[] map = RegionMapRenderer.Render(chunk.TerrainData, new RegionRenderOptions { CloudCover = 0f });
+            for (int p = 3; p < map.Length; p += 4)
+                Assert.AreEqual(255, map[p]);
+        }
+
+        [Test]
         public void ModernDevelopment_ConnectsTwoCitiesToAnAirportAndSurvivesZoom()
         {
             RegionData region = RegionGenerator.Generate(new RegionSpec { Seed = 9, ModernDevelopment = true });

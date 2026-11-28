@@ -7,24 +7,37 @@ namespace Vastcore.RegionMap
     internal sealed class RegionDevelopmentRendering
     {
         private readonly byte[] _pixels;
+        // 草が生えない面の割合（0〜255）。null なら記録しない
+        private readonly byte[] _hard;
         private readonly int _size;
         private readonly float _cell;
         private readonly RegionPosition _origin;
 
-        private RegionDevelopmentRendering(RegionData data)
+        private RegionDevelopmentRendering(RegionData data, byte[] hard)
         {
             _size = data.Resolution;
             _pixels = new byte[_size * _size * 4];
+            _hard = hard;
             _cell = data.CellMeters;
             _origin = data.DevelopmentOrigin;
         }
 
         internal static byte[] Draw(RegionData data)
         {
+            return Draw(data, null, false);
+        }
+
+        /// <summary>
+        /// hard（Resolution² の長さ）があれば、画素ごとの「草が生えない面の割合」（0〜255）も書く。
+        /// 舗装・屋根・敷地は 1、芝・庭木・道の植え込みは 0。3D の地面で草の被覆を抑える所に使う。
+        /// </summary>
+        /// <param name="siteDetail">true なら画素の大きさによらず街区の中身まで展開する（3D の地面の各リングで色をそろえる）。</param>
+        internal static byte[] Draw(RegionData data, byte[] hard, bool siteDetail)
+        {
             RegionDevelopment plan = data.Development;
             if (plan == null) return null;
-            var layer = new RegionDevelopmentRendering(data);
-            if (data.CellMeters <= RegionDevelopmentSiteRendering.MaxCellMeters)
+            var layer = new RegionDevelopmentRendering(data, hard);
+            if (siteDetail || data.CellMeters <= RegionDevelopmentSiteRendering.MaxCellMeters)
             {
                 // 写真の縮尺：街区とその建物・道路は細部の描画へ任せ、空港と郊外だけ従来の面で描いて下に敷く
                 bool inBlock = false;
@@ -35,12 +48,15 @@ namespace Vastcore.RegionMap
                     else if (inBlock) continue;
                     layer.DrawFeature(feature);
                 }
-                byte[] site = RegionDevelopmentSiteRendering.Draw(data);
+                byte[] siteHard = hard != null ? new byte[hard.Length] : null;
+                byte[] site = RegionDevelopmentSiteRendering.Draw(data, siteHard);
                 for (int p = 0; p < site.Length; p += 4)
                 {
                     int keep = 255 - site[p + 3];
                     for (int c = 0; c < 4; c++)
                         layer._pixels[p + c] = (byte)Math.Min(255, site[p + c] + (layer._pixels[p + c] * keep + 127) / 255);
+                    if (hard != null)
+                        hard[p >> 2] = (byte)Math.Min(255, siteHard[p >> 2] + (hard[p >> 2] * keep + 127) / 255);
                 }
                 return layer._pixels;
             }
@@ -165,6 +181,7 @@ namespace Vastcore.RegionMap
             _pixels[p + 1] = (byte)(g * alpha + _pixels[p + 1] * keep + 0.5f);
             _pixels[p + 2] = (byte)(b * alpha + _pixels[p + 2] * keep + 0.5f);
             _pixels[p + 3] = (byte)(255f * alpha + _pixels[p + 3] * keep + 0.5f);
+            if (_hard != null) _hard[x + y * _size] = (byte)(255f * alpha + _hard[x + y * _size] * keep + 0.5f);
         }
     }
 }
