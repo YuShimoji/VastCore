@@ -43,9 +43,10 @@ namespace Vastcore.RegionMap
             public TownParts[] TownCells;
         }
 
-        /// <summary>街：建物の箱（地図の屋根と同じ所）と、近景では地図の樹冠の所の木。ワーカーで詰める。</summary>
+        /// <summary>街：建物の箱（地図の屋根と同じ所）と、地図の樹冠の所の木（林と同じ共通部品）。ワーカーで詰める。</summary>
         internal sealed class TownParts
         {
+            public List<RegionTownTrees.Tile> Trees;
             public Vector3[] Positions, Normals;
             public Color32[] Colors;
             public Vector2[] Uv;
@@ -157,17 +158,19 @@ namespace Vastcore.RegionMap
                 Albedo = data.AlbedoPixels != null && data.AlbedoSize > 0
                     ? RegionMapTexture.FlipRows(data.AlbedoPixels, data.AlbedoSize)
                     : null,
-                Town = PrepareTown(data.Town),
-                TownCells = data.TownCells != null ? Array.ConvertAll(data.TownCells, PrepareTown) : null,
+                Town = PrepareTown(data, data.Town, true),
+                TownCells = data.TownCells != null ? Array.ConvertAll(data.TownCells, cell => PrepareTown(data, cell, false)) : null,
             };
         }
 
-        private static TownParts PrepareTown(RegionTownMesh town)
+        private static TownParts PrepareTown(RegionChunkData chunk, RegionTownMesh town, bool near)
         {
             if (town == null) return null;
             int count = town.VertexCount;
             var parts = new TownParts
             {
+                // 建物と同じく、チャンクの左上を原点にする（中景の区画もチャンクの子として置く）
+                Trees = RegionTownTrees.Build(town.Trees, chunk.MinEastM, chunk.MinSouthM, near),
                 Positions = new Vector3[count],
                 Normals = new Vector3[count],
                 Colors = new Color32[count],
@@ -274,7 +277,13 @@ namespace Vastcore.RegionMap
 
         private void AttachTown(TownParts town, bool near)
         {
-            if (town == null || town.Indices.Length == 0) return;
+            if (town == null || (town.Indices.Length == 0 && (town.Trees == null || town.Trees.Count == 0))) return;
+            var go = new GameObject(near ? "Town" : "Town cell");
+            go.transform.SetParent(Root.transform, false);
+            RegionTownTrees.Attach(go.transform, town.Trees, near, _townMeshes);
+            if (!near)
+                _townCells.Add((go, town.MinEastM + town.SizeMeters * 0.5, town.MinSouthM + town.SizeMeters * 0.5));
+            if (town.Indices.Length == 0) return;
             var mesh = new Mesh { name = "Town " + Data.Id, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
             mesh.SetVertices(town.Positions);
             mesh.SetNormals(town.Normals);
@@ -283,16 +292,12 @@ namespace Vastcore.RegionMap
             mesh.SetUVs(1, town.Surface);
             mesh.SetTriangles(town.Indices, 0, true);
             _townMeshes.Add(mesh);
-            var go = new GameObject(near ? "Town" : "Town cell");
-            go.transform.SetParent(Root.transform, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = go.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = TownSolidMaterial();
             // 中景の建物は影を落とさない（影の距離の外で、数も多い）
             renderer.shadowCastingMode = near ? ShadowCastingMode.On : ShadowCastingMode.Off;
             renderer.receiveShadows = true;
-            if (!near)
-                _townCells.Add((go, town.MinEastM + town.SizeMeters * 0.5, town.MinSouthM + town.SizeMeters * 0.5));
         }
 
         /// <summary>近景のチャンクが覆う区画の中景の建物を隠す（近景の建物と木が同じ所に立つ）。</summary>

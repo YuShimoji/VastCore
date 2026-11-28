@@ -1,6 +1,6 @@
 Shader "RegionMap3D/RegionTownSolid"
 {
-    // 街の建物の箱と屋根、街の木。色は頂点の色（地図と同じ表示の色）。
+    // 街の建物の箱と屋根（木は林と同じ RegionParkFoliage で別に描く）。色は頂点の色（地図と同じ表示の色）。
     // 壁と屋根は ModernCity の CC0 の画像（煉瓦・コンクリート・石灰岩）を m 単位で貼り、
     // 窓（4 m の柱間・3 m の階）と屋根の葺き目を面の上の m から描く。光は植生と同じ太陽・空・霞の式
     Properties
@@ -9,7 +9,6 @@ Shader "RegionMap3D/RegionTownSolid"
         _BrickMap ("Brick (2.5 m)", 2D) = "grey" {}
         _ConcreteMap ("Concrete (1.1 m)", 2D) = "grey" {}
         _LimestoneMap ("Limestone (2.4 m)", 2D) = "grey" {}
-        _LeafMap ("Leaves (WoodlandFoliage atlas)", 2D) = "white" {}
     }
     SubShader
     {
@@ -30,23 +29,13 @@ Shader "RegionMap3D/RegionTownSolid"
             #include "RegionShadows.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
-                float4 _BrickMap_ST, _ConcreteMap_ST, _LimestoneMap_ST, _LeafMap_ST;
+                float4 _BrickMap_ST, _ConcreteMap_ST, _LimestoneMap_ST;
             CBUFFER_END
             TEXTURE2D(_BrickMap); SAMPLER(sampler_BrickMap);
             TEXTURE2D(_ConcreteMap); SAMPLER(sampler_ConcreteMap);
             TEXTURE2D(_LimestoneMap); SAMPLER(sampler_LimestoneMap);
-            TEXTURE2D(_LeafMap); SAMPLER(sampler_LeafMap);
-
-            // 林の葉のカード（WoodlandFoliage.png、CC0 tree_small_02）の広葉の塊のうち、葉の詰んだ範囲（覆い 53%）
-            half4 Leaf(float2 p)
-            {
-                float2 q = frac(p);
-                float2 scale = float2(0.2, 0.175);
-                return SAMPLE_TEXTURE2D_GRAD(_LeafMap, sampler_LeafMap, float2(0.66, 0.70) + q * scale, ddx(p) * scale, ddy(p) * scale);
-            }
 
             // 面の種類（RegionTownSurface）と窓の並べ方（RegionTownWindows）
-            #define KIND_FOLIAGE 0
             #define KIND_HOUSE_PLASTER 1
             #define KIND_HOUSE_BRICK 2
             #define KIND_BLOCK_CONCRETE 3
@@ -132,17 +121,7 @@ Shader "RegionMap3D/RegionTownSolid"
                 half3 albedo = vc;
                 half glass = 0;
 
-                if (kind == KIND_FOLIAGE && i.color.g > i.color.r * 1.15)
-                {
-                    // 樹冠：葉の画像を 3 方向から 2 m で貼る。葉の間は樹冠の内の影で暗く、葉は画像の明暗（平均 0.22）
-                    float3 w = i.positionWS / 2.0;
-                    half3 nb = abs(normal);
-                    nb /= nb.x + nb.y + nb.z;
-                    half4 leaf = Leaf(w.zy) * nb.x + Leaf(w.xz) * nb.y + Leaf(w.xy) * nb.z;
-                    half lum = dot(leaf.rgb, half3(0.3h, 0.59h, 0.11h)) / 0.22h;
-                    albedo = vc * lerp(0.5h, 0.75h + 0.45h * lum, leaf.a);
-                }
-                else if (kind == KIND_HOUSE_BRICK || kind == KIND_BLOCK_BRICK)
+                if (kind == KIND_HOUSE_BRICK || kind == KIND_BLOCK_BRICK)
                 {
                     // 煉瓦は画像の色そのもの。頂点の色（灰色 0.7 前後）は明暗の揺らぎ
                     albedo = SAMPLE_TEXTURE2D(_BrickMap, sampler_BrickMap, st / float2(2.5, 1.25)).rgb * vc / 0.45;

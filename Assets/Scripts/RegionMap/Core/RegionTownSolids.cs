@@ -16,11 +16,12 @@ namespace Vastcore.RegionMap
         public byte R, G, B;
     }
 
-    /// <summary>地面の地図に描いた樹木 1 本（東・南の m）。</summary>
+    /// <summary>地面の地図に描いた樹木 1 本（東・南の m）。Ground は幹の根元の地面の高さ（3D のチャンクで埋める）。</summary>
     public struct RegionTownTree
     {
         public float X, Y, Radius, Height;
         public uint Key;
+        public float Ground;
     }
 
     /// <summary>
@@ -62,7 +63,8 @@ namespace Vastcore.RegionMap
     /// <summary>
     /// 2D の街区の展開（RegionDevelopmentSiteRendering）から、チャンクに建物の箱と屋根を作る。
     /// 地図の屋根の色と同じ場所・同じ形に立つので、上から見た 2D の地図と 3D がずれない。
-    /// 近景は建物と木、中景は建物だけを、近景のチャンクと同じ 512 m の区画ごとに分けて作る。
+    /// 近景はチャンク 1 つ、中景は近景のチャンクと同じ 512 m の区画ごとに分けて作る。
+    /// 木はここでは位置・大きさ・地面の高さだけを集め、形は林と同じ共通部品（View の RegionTownTrees）が作る。
     /// </summary>
     internal static class RegionTownSolids
     {
@@ -86,9 +88,7 @@ namespace Vastcore.RegionMap
 
             var mesh = new Builder(chunk);
             foreach (RegionTownSolid solid in solids) mesh.Add(solid);
-            trees.RemoveAll(t => OnLake(chunk, t));
-            foreach (RegionTownTree tree in trees) mesh.AddTree(tree);
-            RegionTownMesh town = mesh.ToMesh(trees.ToArray(), solids.Count);
+            RegionTownMesh town = mesh.ToMesh(Grounded(chunk, trees), solids.Count);
             town.MinEastM = chunk.MinEastM;
             town.MinSouthM = chunk.MinSouthM;
             town.SizeMeters = chunk.SizeMeters;
@@ -96,8 +96,8 @@ namespace Vastcore.RegionMap
         }
 
         /// <summary>
-        /// 中景：建物と木を 512 m の区画ごとのメッシュにする。中景の地面の地図は 1 画素 12 m で木の点が均されて消えるので、
-        /// 木は 6 頂点の菱形の樹冠（幹なし）で立てる。近景のチャンクがその区画に来た時、見た目の側でその区画だけを隠す。
+        /// 中景：建物を 512 m の区画ごとのメッシュにし、区画の木を添える。中景の地面の地図は 1 画素 12 m で木の点が均されて消えるので、
+        /// 木も 3D で立てる。近景のチャンクがその区画に来た時、見た目の側でその区画だけを隠す。
         /// </summary>
         internal static RegionTownMesh[] BuildCells(RegionChunkData chunk)
         {
@@ -112,6 +112,7 @@ namespace Vastcore.RegionMap
             int across = Math.Max(1, (int)Math.Round(chunk.SizeMeters / CellMeters));
             var builders = new Builder[across * across];
             var counts = new int[across * across];
+            var cellTrees = new List<RegionTownTree>[across * across];
             int CellOf(float x, float y)
             {
                 int cx = Math.Max(0, Math.Min(across - 1, (int)((x - chunk.MinEastM) / CellMeters)));
@@ -125,24 +126,38 @@ namespace Vastcore.RegionMap
                 builders[cell].Add(solid);
                 counts[cell]++;
             }
-            foreach (RegionTownTree tree in trees)
+            foreach (RegionTownTree tree in Grounded(chunk, trees))
             {
-                if (OnLake(chunk, tree)) continue;
                 int cell = CellOf(tree.X, tree.Y);
                 builders[cell] ??= new Builder(chunk);
-                builders[cell].AddFarTree(tree);
+                (cellTrees[cell] ??= new List<RegionTownTree>()).Add(tree);
             }
             var cells = new List<RegionTownMesh>();
             for (int cell = 0; cell < builders.Length; cell++)
             {
                 if (builders[cell] == null) continue;
-                RegionTownMesh town = builders[cell].ToMesh(Array.Empty<RegionTownTree>(), counts[cell]);
+                RegionTownTree[] own = cellTrees[cell] != null ? cellTrees[cell].ToArray() : Array.Empty<RegionTownTree>();
+                RegionTownMesh town = builders[cell].ToMesh(own, counts[cell]);
                 town.MinEastM = chunk.MinEastM + (cell % across) * CellMeters;
                 town.MinSouthM = chunk.MinSouthM + (cell / across) * CellMeters;
                 town.SizeMeters = CellMeters;
                 cells.Add(town);
             }
             return cells.ToArray();
+        }
+
+        /// <summary>湖の上の木を除き、残りに根元の地面の高さを付ける。木の形は View の共通部品（RegionTownTrees）が作る。</summary>
+        private static RegionTownTree[] Grounded(RegionChunkData chunk, List<RegionTownTree> trees)
+        {
+            var kept = new List<RegionTownTree>(trees.Count);
+            foreach (RegionTownTree tree in trees)
+            {
+                if (OnLake(chunk, tree)) continue;
+                RegionTownTree t = tree;
+                t.Ground = chunk.HeightAt(t.X, t.Y);
+                kept.Add(t);
+            }
+            return kept.ToArray();
         }
 
         private static bool OnLake(RegionChunkData chunk, RegionTownTree tree)
@@ -351,131 +366,6 @@ namespace Vastcore.RegionMap
                 float S(Vec p) => (p.X - mx) * alongX + (p.Z - mz) * alongY;
                 TriUv(a, b, c, normal, r, g, bl, S(a), a.Y - _floor, S(b), b.Y - _floor, S(c), c.Y - _floor);
             }
-
-            /// <summary>
-            /// 街路樹・庭木：細い幹と、でこぼこの丸い樹冠。樹冠の横の半径は地図の樹冠と同じ。
-            /// 林の木の型（葉のカード）は上から 100 m 離れると細く透けるので、街では塊の形にする。
-            /// </summary>
-            internal void AddTree(RegionTownTree t)
-            {
-                const int Rings = 4, Sides = 8;
-                Set(RegionTownSurface.Foliage);
-                float ground = _chunk.HeightAt(t.X, t.Y) - 0.15f;
-                float radius = t.Radius;
-                // 地図の樹高は樹冠の幅に比べて低い。3D では幹が見える高さにする（1巡目は樹冠が地面に座って見えた）
-                float height = Math.Max(t.Height, radius * 2.6f);
-                float tall = Math.Min(radius * 0.95f, height * 0.42f);
-                float centerY = ground + height - tall;
-                uint key = t.Key;
-                float tone = RegionNoise.Hash01((int)(key & 0xffff), (int)(key >> 16), 77u);
-                float lr = 52f + 24f * tone, lg = 84f + 24f * tone, lb = 40f + 14f * tone;
-
-                // 幹（四角柱）
-                float trunk = Math.Max(0.15f, radius * 0.08f);
-                var tx = new float[4];
-                var ty = new float[4];
-                for (int k = 0; k < 4; k++)
-                {
-                    double a = k * Math.PI * 0.5 + 0.4;
-                    tx[k] = t.X + trunk * (float)Math.Cos(a);
-                    ty[k] = t.Y + trunk * (float)Math.Sin(a);
-                }
-                for (int k = 0; k < 4; k++)
-                {
-                    int n = (k + 1) & 3;
-                    Wall(tx[k], ty[k], tx[n], ty[n], ground, centerY, t.X, t.Y, 86, 70, 54);
-                }
-
-                // 樹冠：緯度の輪 Rings 本と両極。頂点ごとに半径を揺らし、上ほど明るく下ほど暗い
-                Vec Point(int ring, int side, out Vec normal)
-                {
-                    double polar = Math.PI * (ring + 1) / (Rings + 1);
-                    double azimuth = 2.0 * Math.PI * side / Sides + ring * 0.37;
-                    float lump = 0.84f + 0.3f * RegionNoise.Hash01(ring * 31 + side, (int)(key & 0xfff), key + 9u);
-                    float sx = (float)(Math.Sin(polar) * Math.Cos(azimuth));
-                    float sz = (float)(Math.Sin(polar) * Math.Sin(azimuth));
-                    float sy = (float)Math.Cos(polar);
-                    normal = new Vec(sx, sy, sz).Normalized();
-                    return P(t.X + sx * radius * lump, centerY + sy * tall * lump, t.Y + sz * radius * lump);
-                }
-                int start = Positions.Count / 3;
-                for (int ring = 0; ring < Rings; ring++)
-                for (int side = 0; side < Sides; side++)
-                {
-                    Vec p = Point(ring, side, out Vec n);
-                    float up = 1f - (ring + 1f) / (Rings + 1f);
-                    float shade = 0.68f + 0.5f * up + 0.16f * (RegionNoise.Hash01(ring, side, key + 3u) - 0.5f);
-                    Vertex(p, n, (byte)Math.Min(255f, lr * shade), (byte)Math.Min(255f, lg * shade), (byte)Math.Min(255f, lb * shade), 1f, 0f, 0f);
-                }
-                int top = Positions.Count / 3;
-                Vertex(P(t.X, centerY + tall, t.Y), new Vec(0f, 1f, 0f), (byte)Math.Min(255f, lr * 1.2f), (byte)Math.Min(255f, lg * 1.2f), (byte)Math.Min(255f, lb * 1.2f), 1f, 0f, 0f);
-                int bottom = Positions.Count / 3;
-                Vertex(P(t.X, centerY - tall * 0.7f, t.Y), new Vec(0f, -1f, 0f), (byte)(lr * 0.6f), (byte)(lg * 0.6f), (byte)(lb * 0.6f), 1f, 0f, 0f);
-                for (int side = 0; side < Sides; side++)
-                {
-                    int next = (side + 1) % Sides;
-                    CrownFace(top, start + side, start + next);
-                    CrownFace(bottom, start + (Rings - 1) * Sides + next, start + (Rings - 1) * Sides + side);
-                    for (int ring = 0; ring < Rings - 1; ring++)
-                    {
-                        int a = start + ring * Sides + side, b = start + ring * Sides + next;
-                        int c = start + (ring + 1) * Sides + side, d = start + (ring + 1) * Sides + next;
-                        CrownFace(a, c, b);
-                        CrownFace(b, c, d);
-                    }
-                }
-            }
-
-            /// <summary>
-            /// 中景の木：上下と横 4 点の菱形の樹冠（6 頂点・8 面）。1 km 先で 4〜8 画素なので、輪郭より色の塊が要る。
-            /// </summary>
-            internal void AddFarTree(RegionTownTree t)
-            {
-                Set(RegionTownSurface.Foliage);
-                float ground = _chunk.HeightAt(t.X, t.Y);
-                float radius = t.Radius;
-                // 地図の樹高は樹冠の幅に比べて低い。3D では幹が見える高さにする（1巡目は樹冠が地面に座って見えた）
-                float height = Math.Max(t.Height, radius * 2.6f);
-                float tall = Math.Min(radius * 0.95f, height * 0.42f);
-                float centerY = ground + height - tall;
-                uint key = t.Key;
-                float tone = RegionNoise.Hash01((int)(key & 0xffff), (int)(key >> 16), 77u);
-                float lr = 52f + 24f * tone, lg = 84f + 24f * tone, lb = 40f + 14f * tone;
-                byte C(float c, float shade) => (byte)Math.Min(255f, c * shade);
-                int start = Positions.Count / 3;
-                float turn = (key & 0xff) / 255f * 1.57f;
-                for (int k = 0; k < 4; k++)
-                {
-                    double a = turn + k * Math.PI * 0.5;
-                    float sx = (float)Math.Cos(a), sz = (float)Math.Sin(a);
-                    Vertex(P(t.X + sx * radius, centerY, t.Y + sz * radius), new Vec(sx, 0.2f, sz).Normalized(),
-                        C(lr, 0.9f), C(lg, 0.9f), C(lb, 0.9f), 1f, 0f, 0f);
-                }
-                Vertex(P(t.X, centerY + tall, t.Y), new Vec(0f, 1f, 0f), C(lr, 1.2f), C(lg, 1.2f), C(lb, 1.2f), 1f, 0f, 0f);
-                Vertex(P(t.X, centerY - tall * 0.7f, t.Y), new Vec(0f, -1f, 0f), C(lr, 0.55f), C(lg, 0.55f), C(lb, 0.55f), 1f, 0f, 0f);
-                for (int k = 0; k < 4; k++)
-                {
-                    int next = (k + 1) & 3;
-                    CrownFace(start + 4, start + k, start + next);
-                    CrownFace(start + 5, start + next, start + k);
-                }
-            }
-
-            /// <summary>樹冠の三角形。外向きは頂点の法線（中心から外）と外積の向きで決める。</summary>
-            private void CrownFace(int i0, int i1, int i2)
-            {
-                Vec a = At(i0), b = At(i1), c = At(i2);
-                Vec n = Cross(Sub(b, a), Sub(c, a));
-                Vec o = new Vec(Normals[i0 * 3] + Normals[i1 * 3] + Normals[i2 * 3],
-                    Normals[i0 * 3 + 1] + Normals[i1 * 3 + 1] + Normals[i2 * 3 + 1],
-                    Normals[i0 * 3 + 2] + Normals[i1 * 3 + 2] + Normals[i2 * 3 + 2]);
-                bool inward = n.X * o.X + n.Y * o.Y + n.Z * o.Z < 0f;
-                Indices.Add(i0);
-                Indices.Add(inward ? i1 : i2);
-                Indices.Add(inward ? i2 : i1);
-            }
-
-            private Vec At(int i) => new Vec(Positions[i * 3], Positions[i * 3 + 1], Positions[i * 3 + 2]);
 
             private void Wall(float x0, float y0, float x1, float y1, float bottom, float top, float cx, float cy,
                 byte r, byte g, byte b)

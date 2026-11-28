@@ -32,15 +32,44 @@ namespace Vastcore.RegionMap
             return mesh;
         }
 
-        public void Append(RegionWoodlandGeometry form, Vector3 origin, float height, float yaw)
+        public void Append(RegionWoodlandGeometry form, Vector3 origin, float height, float yaw) =>
+            Append(form, origin, height, height, yaw);
+
+        /// <summary>
+        /// Places a unit-height form scaled by <paramref name="width"/> across and <paramref name="height"/> up.
+        /// A wider-than-tall scale turns a slender woodland tree into an open-grown street or garden tree.
+        /// </summary>
+        public void Append(RegionWoodlandGeometry form, Vector3 origin, float height, float width, float yaw)
         {
-            Quaternion rotation = Quaternion.Euler(0, yaw, 0);
+            // Same as Quaternion.Euler(0, yaw, 0), built in managed code so worker threads can batch chunks.
+            float half = yaw * Mathf.Deg2Rad * 0.5f;
+            var rotation = new Quaternion(0f, Mathf.Sin(half), 0f, Mathf.Cos(half));
+            var scale = new Vector3(width, height, width);
+            bool uniform = Mathf.Approximately(width, height);
             int start = vertices.Count;
             bool copyUv = uv != null && form.uv != null && form.uv.Count == form.vertices.Count;
             for (int i = 0; i < form.vertices.Count; i++)
-                Add(origin + rotation * (form.vertices[i] * height), rotation * form.normals[i], form.colours[i],
+            {
+                Vector3 n = form.normals[i];
+                if (!uniform) n = new Vector3(n.x / width, n.y / height, n.z / width).normalized;
+                Add(origin + rotation * Vector3.Scale(form.vertices[i], scale), rotation * n, form.colours[i],
                     copyUv ? form.uv[i] : default);
+            }
             foreach (int index in form.indices) indices.Add(index + start);
+        }
+
+        /// <summary>
+        /// Horizontal crown radius of a unit-height form: the given share of leaf vertices (alpha below 0.90,
+        /// so bark is left out) lie within it. Measured from the mesh rather than from a per-form constant.
+        /// </summary>
+        public float CrownRadius(float share = 0.85f)
+        {
+            var reach = new List<float>();
+            for (int i = 0; i < vertices.Count; i++)
+                if (colours[i].a < 230) reach.Add(new Vector2(vertices[i].x, vertices[i].z).magnitude);
+            if (reach.Count == 0) return 0f;
+            reach.Sort();
+            return reach[Mathf.Clamp(Mathf.RoundToInt(share * (reach.Count - 1)), 0, reach.Count - 1)];
         }
 
         public int Add(Vector3 position, Vector3 normal, Color32 colour, Vector2 textureCoordinate = default)
@@ -92,6 +121,30 @@ namespace Vastcore.RegionMap
                     break;
             }
             return geometry;
+        }
+
+        /// <summary>
+        /// Light crown of two leaf masses for trees seen from a few hundred metres: the near form has a
+        /// thin trunk (72 triangles), the distant form none (36). The farmland woodland and the town's mid
+        /// ring share these so the same tree reads the same everywhere. Unit height, ground pivot.
+        /// A leaf alpha below 0.90 keeps RegionParkFoliage from reading the masses as bark.
+        /// </summary>
+        public static RegionWoodlandGeometry Crown(int variation, bool distant, byte leafAlpha = 255)
+        {
+            var rng = new System.Random(1681 + 193 * variation);
+            var crown = new RegionWoodlandGeometry();
+            float spread = Mathf.Lerp(0.39f, 0.57f, (float)rng.NextDouble());
+            float depth = Mathf.Lerp(0.66f, 0.99f, (float)rng.NextDouble());
+            float skirt = Mathf.Lerp(0.49f, 0.66f, (float)rng.NextDouble());
+            var leaves = Color32.Lerp(new Color32(57, 83, 56, 255), new Color32(78, 101, 62, 255), variation / 7f);
+            leaves.a = leafAlpha;
+            if (!distant)
+                crown.Tube(Vector3.down * 0.025f, Vector3.up * 0.53f, 0.027f, 0.010f, new Color32(72, 61, 45, 255), 3);
+            crown.Blob(new Vector3(-0.10f, skirt, 0.06f), new Vector3(spread, 0.30f, spread * depth), leaves, rng,
+                distant ? 5 : 6, distant ? 2 : 3);
+            crown.Blob(new Vector3(0.16f, skirt + 0.20f, -0.10f), new Vector3(spread * 0.65f, 0.23f, spread * 0.72f), leaves, rng,
+                distant ? 4 : 5, distant ? 2 : 3);
+            return crown;
         }
 
         private static float Range(System.Random rng, float low, float high) => Mathf.Lerp(low, high, (float)rng.NextDouble());

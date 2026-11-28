@@ -35,10 +35,6 @@ Material:
         m_Texture: {fileID: 2800000, guid: e9e5431c091961a45915da8f3a7fd624, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
-    - _LeafMap:
-        m_Texture: {fileID: 2800000, guid: b1bc0b4da5036ba4faf0bce043215e64, type: 3}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats: []
     m_Colors:

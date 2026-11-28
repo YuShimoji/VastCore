@@ -43,29 +43,7 @@ namespace Vastcore.RegionMap
             Shader shader = Resources.Load<Shader>("RegionMap3D/RegionWoodland");
             if (!shader || !shader.isSupported) throw new InvalidOperationException("The woodland sample needs the RegionWoodland URP shader.");
             bool park = layout.Preset == RegionWoodlandPreset.NaturePark;
-            Shader foliageShader = Resources.Load<Shader>("RegionMap3D/RegionParkFoliage") ?? shader;
-            if (!foliageShader || !foliageShader.isSupported)
-                throw new InvalidOperationException("The woodland sample needs its URP foliage shader.");
-            var plants = new Material(foliageShader) { name = "Woodland", hideFlags = HideFlags.DontSave };
-            plants.SetFloat("_ParkFoliage", 1f);
-            plants.SetFloat("_ParkDapple", 1f);
-            if (parkLeafDetail) plants.SetTexture("_ParkLeafDetail", parkLeafDetail);
-            Texture2D barkDiff = Resources.Load<Texture2D>("RegionMap3D/Woodland/bark_brown_02_diff_1k");
-            Texture2D barkNormal = Resources.Load<Texture2D>("RegionMap3D/Woodland/bark_brown_02_nor_gl_1k");
-            Texture2D barkRough = Resources.Load<Texture2D>("RegionMap3D/Woodland/bark_brown_02_rough_1k");
-            if (barkDiff && barkNormal && barkRough)
-            {
-                plants.SetFloat("_HasBark", 1f);
-                plants.SetTexture("_BarkDiff", barkDiff);
-                plants.SetTexture("_BarkNormal", barkNormal);
-                plants.SetTexture("_BarkRough", barkRough);
-            }
-            Texture2D foliageAtlas = Resources.Load<Texture2D>("RegionMap3D/WoodlandFoliage");
-            if (foliageAtlas)
-            {
-                plants.SetFloat("_HasFoliageAtlas", 1f);
-                plants.SetTexture("_WoodlandFoliageAtlas", foliageAtlas);
-            }
+            Material plants = CreatePlantMaterial("Woodland", parkLeafDetail);
             Vector4[] meadowFrames = null;
             if (park)
             {
@@ -103,6 +81,39 @@ namespace Vastcore.RegionMap
             AddMesh(result.Trail.transform, "Ground ribbon", ribbon, trail, ShadowCastingMode.Off);
             result.Show(true, true);
             return result;
+        }
+
+        /// <summary>
+        /// The woodland plant material (RegionParkFoliage over RegionWoodland, CC0 bark and foliage atlas).
+        /// The woodland sample and the dive chunks' town trees both draw with it.
+        /// </summary>
+        internal static Material CreatePlantMaterial(string name, Texture2D parkLeafDetail = null)
+        {
+            Shader shader = Resources.Load<Shader>("RegionMap3D/RegionWoodland");
+            Shader foliageShader = Resources.Load<Shader>("RegionMap3D/RegionParkFoliage") ?? shader;
+            if (!foliageShader || !foliageShader.isSupported)
+                throw new InvalidOperationException("The woodland plants need their URP foliage shader.");
+            var plants = new Material(foliageShader) { name = name, hideFlags = HideFlags.DontSave };
+            plants.SetFloat("_ParkFoliage", 1f);
+            plants.SetFloat("_ParkDapple", 1f);
+            if (parkLeafDetail) plants.SetTexture("_ParkLeafDetail", parkLeafDetail);
+            Texture2D barkDiff = Resources.Load<Texture2D>("RegionMap3D/Woodland/bark_brown_02_diff_1k");
+            Texture2D barkNormal = Resources.Load<Texture2D>("RegionMap3D/Woodland/bark_brown_02_nor_gl_1k");
+            Texture2D barkRough = Resources.Load<Texture2D>("RegionMap3D/Woodland/bark_brown_02_rough_1k");
+            if (barkDiff && barkNormal && barkRough)
+            {
+                plants.SetFloat("_HasBark", 1f);
+                plants.SetTexture("_BarkDiff", barkDiff);
+                plants.SetTexture("_BarkNormal", barkNormal);
+                plants.SetTexture("_BarkRough", barkRough);
+            }
+            Texture2D foliageAtlas = Resources.Load<Texture2D>("RegionMap3D/WoodlandFoliage");
+            if (foliageAtlas)
+            {
+                plants.SetFloat("_HasFoliageAtlas", 1f);
+                plants.SetTexture("_WoodlandFoliageAtlas", foliageAtlas);
+            }
+            return plants;
         }
 
         private static GameObject Group(Transform parent, string name)

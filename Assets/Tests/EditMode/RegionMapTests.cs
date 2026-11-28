@@ -920,10 +920,43 @@ namespace Vastcore.Tests.EditMode
             {
                 Assert.AreEqual(512f, cell.SizeMeters);
                 Assert.IsTrue(mid.Contains(cell.MinEastM + 256.0, cell.MinSouthM + 256.0));
-                Assert.Greater(cell.VertexCount, 0);
+                Assert.Greater(cell.VertexCount + cell.Trees.Length, 0);
                 coversNear |= chunk.Contains(cell.MinEastM + 256.0, cell.MinSouthM + 256.0);
             }
             Assert.IsTrue(coversNear);
+
+            // 木の根元は地面の高さ。木の形は林と同じ部品（RegionParkFoliage の公園の木）で、2巡目の自作の塊（1本 72 三角形）より細かい
+            foreach (RegionTownTree tree in chunk.Town.Trees)
+                Assert.AreEqual(chunk.HeightAt(tree.X, tree.Y), tree.Ground, 1e-3f);
+            var parent = new GameObject("Town tree test");
+            try
+            {
+                RegionChunkView.Create(parent.transform, chunk, new RegionWorldCoordinates(256f, chunk.MinEastM, chunk.MinSouthM));
+                Transform trees = parent.transform.GetChild(0).Find("Town/Town trees");
+                Assert.IsNotNull(trees);
+                int triangles = 0, shadows = 0;
+                foreach (MeshRenderer renderer in trees.GetComponentsInChildren<MeshRenderer>())
+                {
+                    Mesh mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
+                    if (renderer.sharedMaterial.shader.name == "RegionMap3D/RegionTreeContactShadow") shadows += mesh.vertexCount / 4;
+                    else
+                    {
+                        StringAssert.Contains("RegionParkFoliage", renderer.sharedMaterial.shader.name);
+                        triangles += (int)mesh.GetIndexCount(0) / 3;
+                    }
+                }
+                TestContext.WriteLine($"town trees {chunk.Town.Trees.Length}, triangles {triangles}");
+                // 近景は幹のある近い型（1 本 72）。中景の遠い型（36）ではない
+                Assert.Greater(triangles / chunk.Town.Trees.Length, 36);
+                Assert.AreEqual(chunk.Town.Trees.Length, shadows);
+            }
+            finally
+            {
+                // Dispose は再生中の Destroy を使うので、Edit モードではメッシュと親をここで消す
+                foreach (MeshFilter filter in parent.GetComponentsInChildren<MeshFilter>())
+                    Object.DestroyImmediate(filter.sharedMesh);
+                Object.DestroyImmediate(parent);
+            }
 
             // 2D の地図（既定の描き方）のアルファは常に 255 のまま
             byte[] map = RegionMapRenderer.Render(chunk.TerrainData, new RegionRenderOptions { CloudCover = 0f });

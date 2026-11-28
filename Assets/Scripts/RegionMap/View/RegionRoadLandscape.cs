@@ -85,23 +85,7 @@ namespace Vastcore.RegionMap
             const int variations = 8;
             var crowns = new RegionWoodlandGeometry[2 * variations];
             for (int i = 0; i < crowns.Length; i++)
-            {
-                int variation = i % variations;
-                bool distant = i >= variations;
-                var rng = new System.Random(1681 + 193 * variation);
-                var crown = new RegionWoodlandGeometry();
-                float spread = Mathf.Lerp(0.39f, 0.57f, (float)rng.NextDouble());
-                float depth = Mathf.Lerp(0.66f, 0.99f, (float)rng.NextDouble());
-                float skirt = Mathf.Lerp(0.49f, 0.66f, (float)rng.NextDouble());
-                var leaves = Color32.Lerp(new Color32(57, 83, 56, 255), new Color32(78, 101, 62, 255), variation / 7f);
-                if (!distant)
-                    crown.Tube(Vector3.down * 0.025f, Vector3.up * 0.53f, 0.027f, 0.010f, new Color32(72, 61, 45, 255), 3);
-                crown.Blob(new Vector3(-0.10f, skirt, 0.06f), new Vector3(spread, 0.30f, spread * depth), leaves, rng,
-                    distant ? 5 : 6, distant ? 2 : 3);
-                crown.Blob(new Vector3(0.16f, skirt + 0.20f, -0.10f), new Vector3(spread * 0.65f, 0.23f, spread * 0.72f), leaves, rng,
-                    distant ? 4 : 5, distant ? 2 : 3);
-                crowns[i] = crown;
-            }
+                crowns[i] = RegionWoodlandGeometry.Crown(i % variations, i >= variations);
 
             const float spacing = 16f;
             const float tileSize = 256f;
