@@ -99,7 +99,8 @@
 下草の三角形は、温帯林で 666k → 1.07M（株のカード化の後）、密林で 1.14M → 1.47M。GPU 時間は未計測。[林の前後](../../artifacts/region-map/woodland-groundcover/before-after-seed9.png)（生成物、ignored）。
 
 - **遠景（150 m 以遠）**: 株を大きくして林の端（367 m）まで広げる試験では、形の被覆は 51% → 57% で、三角形は約52万増えた。上空から立ち上がるカードは細い点になり、1画素が約0.7 m になるためである。遠景の下草は床の焼き込み色（`BakeForestFloor`）で受け持ち、同じ `FloorCoverTarget` の分布で、樹冠の下を暗くして塗る。46 m 以内は塗らず、110 m まで半分、135 m 以遠で全量とし、環の境目を出さない。切り抜きのカードは、アトラス（`WoodlandFoliage.png`）で `mipMapsPreserveCoverage` を有効にし、閾値を 0.37 にそろえた。これで遠くのミップでもカードが痩せない。
-- **インポスター（2026-11-28 時点）**: 有効なのは砂岩の地上の割れ岩だけ。`RegionFracturedRocks` を通常の地上歩行の `RegionChunkStreamer` が結び、画面で 14.4 px 未満かつ影の距離より遠い岩を再照明カードに替える。`D:\AI-Runs\VastCore\impostor-ground-route\measuredesults.json` では、GPU の中央値が晴れ 11.49 → 10.77 ms、夕方 13.78 → 12.97 ms。林・草原・海岸の植生と Props には使っていない。旧経路の `AdvancedPrimitiveLODSystem` は凍結中で、地域の場面では使われていない。林床は、株そのものがすでに2枚の面のカードで、遠景は床色で足りるため、インポスターの対象にしない。次の候補は、遠景の樹木（温帯林の樹冠 60万・密林 109万三角形）を、割れ岩と同じ距離と画素の条件でカードに替えること。GPU を計測してから採否を決める。
+- **インポスター（2026-11-28 時点）**: 有効なのは砂岩の地上の割れ岩だけ。`RegionFracturedRocks` を通常の地上歩行の `RegionChunkStreamer` が結び、画面で 14.4 px 未満かつ影の距離より遠い岩を再照明カードに替える。`D:\AI-Runs\VastCore\impostor-ground-route\measured
+esults.json` では、GPU の中央値が晴れ 11.49 → 10.77 ms、夕方 13.78 → 12.97 ms。林・草原・海岸の植生と Props には使っていない。旧経路の `AdvancedPrimitiveLODSystem` は凍結中で、地域の場面では使われていない。林床は、株そのものがすでに2枚の面のカードで、遠景は床色で足りるため、インポスターの対象にしない。遠景の樹木のカード化（粗い木の型を横8方向で焼き、52 m 区画ごとの LODGroup で替える）は 2026-11-29 に試作して不採用。遠景の見た目は保てたが、温帯林・密林・公園の far/mid/near で描画時間の中央値が 3〜6 ms のまま、メッシュとの差が揺れの範囲を出なかった（樹冠 60万〜148万三角形はこの端末で律速でない）。焼いた画像に約 42 MB を使うため戻した。試作と計測は `D:\AI-Runs\VastCore\woodland-tree-impostor\`。三角形数が律速になる端末や広い視界で再検討する。
 
 ---
 

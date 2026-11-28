@@ -74,7 +74,7 @@ Last Updated: 2026-11-28
    - Props の差し替え・比較撮影とモデル71個をcommit（本人選択はFBX、[DS-011 7節](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md)）。岩色は本人選択で赤い砂岩に寄せた（画面 r/g 1.16〜1.24→1.40〜1.46、地形1.64〜1.68。瓦礫の小片は淡色。8.1節）。P0のFBXは15/17。海岸・洞窟は [DS-014](02_design/NATURAL_ENVIRONMENT_PACKAGES_SPEC.md)。
 - 草原（2026-11-28）：中・遠景の切替で低い草面を抑え、既存の上面を傾いた2枚に組み替えた。中央奥で見える葉と穂25.2→91.2%、総被覆約99.8%、足元77.83%・RGB一致。通常探索の2地点で歩行と復帰。[同視点の三枚比較・6条件GPU計測](<D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/sloped-foliage/index.html>)・[制作手順](OPERATOR_WORKFLOW.md)。投影の輪郭と稜線の細い穂に差が残る。4系統のカタログ登録・美術採否は本人。
 
-- 地表の被覆（2026-11-28）：散布の間隔を被覆率から決める規則と、画面での露出の計測（`-GroundExposure`）を [DS-015 3.3節](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md) に置いた。林は近景・中景で約70〜95%、遠景は床色、岩の海岸の礫は72→83%。樹木のインポスターとGPU時間は未。
+- 地表の被覆（2026-11-28）：散布の間隔を被覆率から決める規則と、画面での露出の計測（`-GroundExposure`）を [DS-015 3.3節](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md) に置いた。林は近景・中景で約70〜95%、遠景は床色、岩の海岸の礫は72→83%。遠景の樹木のインポスターは試作したが、描画時間に差が出ず不採用（2026-11-29、DS-015 3.3節）。
 - [水環境 DS-013](02_design/COASTAL_WATER_SPEC.md) の Unity サンプル。
 - [Voyage SP-022](02_design/VOYAGE_SPEC.md)（2026-11-28）：タイトル→船内（一人称）→端末→地図→ダイブ→地上→戻る、の流れ・船内7部屋・ロボット4体と会話・場面ごとの音。撮影 21 枚で一巡を確認し、曲は全場面合成、ロゴ（案 A）と印・キーの形を組み込んだ。次は本人が手で遊んで操作感と音の釣り合いを確かめる。
 
