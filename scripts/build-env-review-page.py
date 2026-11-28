@@ -1,15 +1,15 @@
 """Build a standardized DS-015 environment review HTML page from package-review.json.
 
 Features:
-    - Reference photos (sourced) -> Target concept -> Final Unity 3-column overview
     - Interactive drag sliders: (1) Target vs Final Unity, (2) Before vs Final Unity
+    - Click-to-zoom fullscreen Lightbox on EVERY image (with keyboard Left/Right/Esc)
     - Automatic side-by-side closeup crops (Target / Before / Final) via Pillow
-    - Goal-vs-Achievement evaluation matrix (what was targeted, how far achieved, remaining gaps)
-    - Full table of all models & props visible in the current screenshot, linked to docs/props-inventory.html
+    - Goal-vs-Achievement evaluation matrix
+    - 3D Turntable Library cards for all models & props visible in the screenshot (drag 360 deg + spin + zoom)
     - Ground 3-axis isolation (terrain / material / props), multi-seed & sun sweep gallery
 
 Usage:
-    python scripts/build-env-review-page.py <review_dir> [--inventory-url <url>]
+    python scripts/build-env-review-page.py <review_dir> [--inventory-url <url>] [--turntables D:/AI-Runs/VastCore/props-turntables]
 """
 
 import argparse
@@ -21,6 +21,10 @@ from PIL import Image
 
 def esc(val) -> str:
     return html.escape(str(val if val is not None else ""))
+
+
+def to_file_url(path: Path) -> str:
+    return "file:///" + path.resolve().as_posix().lstrip("/")
 
 
 def generate_crops(review_dir: Path, target_rel: str, before_rel: str, after_rel: str, regions: list[dict]) -> list[dict]:
@@ -35,7 +39,7 @@ def generate_crops(review_dir: Path, target_rel: str, before_rel: str, after_rel
             imgs[key] = Image.open(p).convert("RGB")
     results = []
     for idx, reg in enumerate(regions):
-        box = reg["box"]  # [x0, y0, x1, y1] fractions 0..1
+        box = reg["box"]
         entry = {"title": reg["title"], "note": reg.get("note", ""), "files": {}}
         for key, im in imgs.items():
             w, h = im.size
@@ -58,7 +62,7 @@ def status_badge(status: str) -> str:
     return f'<span class="badge {cls}">{esc(status)}</span>'
 
 
-def build_html(review_dir: Path, m: dict, inventory_url: str) -> str:
+def build_html(review_dir: Path, m: dict, inventory_url: str, turntables_dir: Path) -> str:
     target = m.get("targetConceptImage", "")
     before = m.get("unityBeforeImage", "")
     after = m.get("unityAfterImage", "")
@@ -66,10 +70,10 @@ def build_html(review_dir: Path, m: dict, inventory_url: str) -> str:
 
     # Reference photo cards
     ref_photos = m.get("referenceImages", [])
-    ref_html = ""
     if ref_photos:
         cards = "".join(
-            f'<figure><img src="{esc(r["image"])}"><figcaption><strong>{esc(r.get("label", "参照実景"))}</strong><br>'
+            f'<figure><img class="zoomable" src="{esc(r["image"])}" data-caption="{esc(r.get("label", "参照実景"))}">'
+            f'<figcaption><strong>{esc(r.get("label", "参照実景"))}</strong><br>'
             f'<a href="{esc(r.get("source", "#"))}" target="_blank" rel="noopener">{esc(r.get("source", ""))}</a>'
             f'<div class="muted">{esc(r.get("note", ""))}</div></figcaption></figure>'
             for r in ref_photos
@@ -83,7 +87,6 @@ def build_html(review_dir: Path, m: dict, inventory_url: str) -> str:
         ref_html = f"<ul>{refs_list}</ul>"
 
     # Goals vs achievement matrix
-    goals = m.get("goals", [])
     goals_rows = "".join(
         f"<tr><td><strong>{esc(g['item'])}</strong></td>"
         f"<td>{esc(g['target'])}</td>"
@@ -91,38 +94,43 @@ def build_html(review_dir: Path, m: dict, inventory_url: str) -> str:
         f"<td>{esc(g['achieved'])}</td>"
         f"<td>{status_badge(g.get('status', '改善'))}</td>"
         f"<td class='muted'>{esc(g.get('gap', 'なし'))}</td></tr>"
-        for g in goals
+        for g in m.get("goals", [])
     )
 
     # Closeup crop rows
     crop_blocks = ""
     for c in crops:
+        t_src = c["files"].get("target", "")
+        b_src = c["files"].get("before", "")
+        a_src = c["files"].get("after", "")
         crop_blocks += f"""
         <div class="crop-block">
           <h3>{esc(c['title'])} <span class="muted">{esc(c['note'])}</span></h3>
           <div class="grid3">
-            <figure><img src="{esc(c['files'].get('target', ''))}"><figcaption>完成想定図（目指した画）</figcaption></figure>
-            <figure><img src="{esc(c['files'].get('before', ''))}"><figcaption>変更前（Before）</figcaption></figure>
-            <figure><img src="{esc(c['files'].get('after', ''))}"><figcaption>今回実機（After / Round 2）</figcaption></figure>
+            <figure><img class="zoomable" src="{esc(t_src)}" data-caption="{esc(c['title'])} — 完成想定図"><figcaption>完成想定図（目指した画）</figcaption></figure>
+            <figure><img class="zoomable" src="{esc(b_src)}" data-caption="{esc(c['title'])} — 変更前"><figcaption>変更前（Before）</figcaption></figure>
+            <figure><img class="zoomable" src="{esc(a_src)}" data-caption="{esc(c['title'])} — 今回実機"><figcaption>今回実機（After / Round 2）</figcaption></figure>
           </div>
         </div>"""
 
-    # Scene models/props table
-    scene_models = m.get("sceneModels", [])
-    model_rows = "".join(
-        f"<tr><td><strong>{esc(sm['nameJa'])}</strong><br><code>{esc(sm['id'])}</code></td>"
-        f"<td><span class='tag'>{esc(sm['kind'])}</span></td>"
-        f"<td>{esc(sm['count'])}</td>"
-        f"<td>{esc(sm['assets'])}</td>"
-        f"<td>{esc(sm['role'])}</td></tr>"
-        for sm in scene_models
-    )
+    # Scene models/props 3D library cards
+    scene_models = []
+    for sm in m.get("sceneModels", []):
+        item = dict(sm)
+        tt = item.get("turntable", "")
+        if not tt:
+            cand = turntables_dir / f"{item['id']}.jpg"
+            if cand.exists():
+                tt = to_file_url(cand)
+        item["turntable"] = tt
+        scene_models.append(item)
+    scene_models_json = json.dumps(scene_models, ensure_ascii=False)
 
     # Iterations table
     iter_parts = []
     for it in m.get("iterations", []):
         ev_img = it.get("evidenceImage")
-        ev_cell = f'<img class="mini" src="{esc(ev_img)}">' if ev_img else "—"
+        ev_cell = f'<img class="mini zoomable" src="{esc(ev_img)}" data-caption="Round {esc(it.get("round"))} 証拠画">' if ev_img else "—"
         kind_label = "構造ピボット" if it.get("structuralPivot") else "収束修正"
         iter_parts.append(
             f"<tr><td>Round {esc(it.get('round'))}</td>"
@@ -139,11 +147,14 @@ def build_html(review_dir: Path, m: dict, inventory_url: str) -> str:
     for axis, label in [("terrain", "地形（基準）"), ("material", "材質・樹冠（下層なし）"), ("props", "Props・接地（全部入り）")]:
         ae = ground.get(axis, {})
         if ae.get("comparisonImage"):
-            axis_cards += f'<figure><img src="{esc(ae["comparisonImage"])}"><figcaption><strong>{label}</strong><div class="muted">{esc(ae.get("finding", ""))}</div></figcaption></figure>'
+            axis_cards += (
+                f'<figure><img class="zoomable" src="{esc(ae["comparisonImage"])}" data-caption="{label}">'
+                f'<figcaption><strong>{label}</strong><div class="muted">{esc(ae.get("finding", ""))}</div></figcaption></figure>'
+            )
 
     # Extra gallery images
     extra_cards = "".join(
-        f'<figure><img src="{esc(e["image"])}"><figcaption>{esc(e["caption"])}</figcaption></figure>'
+        f'<figure><img class="zoomable" src="{esc(e["image"])}" data-caption="{esc(e["caption"])}"><figcaption>{esc(e["caption"])}</figcaption></figure>'
         for e in m.get("extraCaptures", [])
     )
 
@@ -169,7 +180,7 @@ def build_html(review_dir: Path, m: dict, inventory_url: str) -> str:
   }}
   * {{ box-sizing: border-box; }}
   body {{ margin: 0; background: var(--bg); color: var(--ink); }}
-  .wrap {{ width: min(1320px, calc(100% - 40px)); margin-inline: auto; padding: 24px 0 60px; }}
+  .wrap {{ width: min(1320px, calc(100% - 40px)); margin-inline: auto; padding: 24px 0 64px; }}
   h1, h2, h3 {{ margin: 0 0 10px; }}
   h2 {{ margin-top: 32px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }}
   h3 {{ margin-top: 18px; font-size: 1rem; }}
@@ -184,6 +195,8 @@ def build_html(review_dir: Path, m: dict, inventory_url: str) -> str:
   @media (max-width: 900px) {{ .grid3 {{ grid-template-columns: 1fr; }} }}
   figure {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }}
   figure img {{ width: 100%; height: auto; display: block; border-radius: 4px; }}
+  img.zoomable {{ cursor: zoom-in; transition: opacity .15s; }}
+  img.zoomable:hover {{ opacity: .92; }}
   figcaption {{ margin-top: 8px; font-size: .88rem; }}
   table {{ width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); font-size: .88rem; }}
   th, td {{ padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }}
@@ -197,6 +210,7 @@ def build_html(review_dir: Path, m: dict, inventory_url: str) -> str:
   .badge.warn {{ background: #5e2929; color: #ffcccc; }}
   .mini {{ width: 220px; max-width: 100%; border-radius: 4px; display: block; }}
   .slider-wrap {{ background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }}
+  .slider-head {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }}
   .ba {{ position: relative; overflow: hidden; border-radius: 4px; aspect-ratio: 16 / 9; background: #000; }}
   .ba img {{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }}
   .ba .top-layer {{ clip-path: inset(0 50% 0 0); }}
@@ -206,6 +220,23 @@ def build_html(review_dir: Path, m: dict, inventory_url: str) -> str:
   .ba-label.right {{ right: 10px; }}
   .slider-ctrl {{ width: 100%; margin-top: 8px; accent-color: var(--accent); }}
   .crop-block {{ margin-top: 14px; }}
+  .lib-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }}
+  .prop-card {{ background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }}
+  .stage {{ position: relative; aspect-ratio: 1 / 1; background: #141814; overflow: hidden; user-select: none; }}
+  .tt-viewer {{ width: 100%; height: 100%; background-repeat: no-repeat; background-size: 400% 300%; cursor: grab; }}
+  .tt-viewer:active {{ cursor: grabbing; }}
+  .stage img.preview {{ width: 100%; height: 100%; object-fit: contain; padding: 8px; cursor: zoom-in; background: repeating-conic-gradient(#242924 0% 25%, #1a1e1a 0% 50%) 50% / 18px 18px; }}
+  .stage .placeholder {{ width: 100%; height: 100%; display: grid; place-items: center; text-align: center; padding: 14px; color: var(--muted); font-size: .85rem; }}
+  .stage-hud {{ position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; justify-content: space-between; pointer-events: none; }}
+  .pill {{ pointer-events: auto; background: rgba(0,0,0,.72); color: #eef2ea; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 2px 9px; font-size: .75rem; cursor: pointer; }}
+  .card-body {{ padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 5px; }}
+  .lightbox {{ position: fixed; inset: 0; background: rgba(6,8,6,.92); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 999; padding: 20px; }}
+  .lightbox.open {{ display: flex; }}
+  .lb-img {{ max-width: 94vw; max-height: 82vh; border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,.7); cursor: zoom-out; }}
+  .lb-img.actual {{ max-width: none; max-height: none; cursor: zoom-in; }}
+  .lb-bar {{ display: flex; gap: 10px; align-items: center; margin-top: 10px; color: #dfe6da; font-size: .9rem; flex-wrap: wrap; justify-content: center; }}
+  .lb-btn {{ background: #2a322a; color: #fff; border: 1px solid #485447; border-radius: 6px; padding: 5px 12px; cursor: pointer; font: inherit; }}
+  .modal-tt {{ width: min(76vw, 560px); height: min(76vw, 560px); background-repeat: no-repeat; background-size: 400% 300%; cursor: grab; border-radius: 8px; }}
 </style>
 </head>
 <body>
@@ -213,9 +244,9 @@ def build_html(review_dir: Path, m: dict, inventory_url: str) -> str:
   <div class="top-bar">
     <div>
       <h1>DS-015 目標 vs 実現レビュー: {esc(m.get('packageId'))}</h1>
-      <div class="muted">通常入口: <code>{esc(m.get('entryMenu'))}</code> ／ 撮影条件: {esc(ground.get('captureConditions', ''))}</div>
+      <div class="muted">通常入口: <code>{esc(m.get('entryMenu'))}</code> ／ 全画像クリックで拡大表示（←/→で切替・Escで閉じる）</div>
     </div>
-    <div><a href="{esc(inventory_url)}">→ 全Props バイオーム・パッケージ別一覧を開く</a></div>
+    <div><a href="{esc(inventory_url)}">→ 全Props 3Dライブラリ・バイオーム別一覧を開く</a></div>
   </div>
 
   <div class="meta-cards">
@@ -225,10 +256,13 @@ def build_html(review_dir: Path, m: dict, inventory_url: str) -> str:
     <div class="card"><div class="muted">反復・収束状態</div><div class="val">{len(m.get('iterations', []))} 巡 / {esc(m.get('stopReason'))}</div></div>
   </div>
 
-  <h2>1. 何を目指し、どこまで実現できたか（スライダー比較）</h2>
+  <h2>1. 何を目指し、どこまで実現できたか（スライダー比較・クリック拡大対応）</h2>
   <div class="grid">
     <div class="slider-wrap">
-      <h3>完成想定図（左） vs 今回実機（右）</h3>
+      <div class="slider-head">
+        <h3 style="margin:0;">完成想定図（左） vs 今回実機（右）</h3>
+        <div><button type="button" class="pill" onclick="openLightboxSrc('{esc(target)}','完成想定図（目標）')">想定図拡大</button> <button type="button" class="pill" onclick="openLightboxSrc('{esc(after)}','今回実機（Round 2）')">実機拡大</button></div>
+      </div>
       <div class="ba" data-slider="s1">
         <img src="{esc(after)}" alt="今回実機">
         <img class="top-layer" src="{esc(target)}" alt="完成想定図">
@@ -239,7 +273,10 @@ def build_html(review_dir: Path, m: dict, inventory_url: str) -> str:
       <input class="slider-ctrl" type="range" min="0" max="100" value="50" data-target="s1">
     </div>
     <div class="slider-wrap">
-      <h3>変更前（左） vs 今回実機（右）</h3>
+      <div class="slider-head">
+        <h3 style="margin:0;">変更前（左） vs 今回実機（右）</h3>
+        <div><button type="button" class="pill" onclick="openLightboxSrc('{esc(before)}','変更前（Before）')">変更前拡大</button> <button type="button" class="pill" onclick="openLightboxSrc('{esc(after)}','今回実機（Round 2）')">実機拡大</button></div>
+      </div>
       <div class="ba" data-slider="s2">
         <img src="{esc(after)}" alt="今回実機">
         <img class="top-layer" src="{esc(before)}" alt="変更前">
@@ -260,12 +297,9 @@ def build_html(review_dir: Path, m: dict, inventory_url: str) -> str:
   <h2>3. 部位別クローズアップ比較（想定図 / 変更前 / 今回実機）</h2>
   {crop_blocks}
 
-  <h2>4. このスクショに映っている全モデル・Props 一覧</h2>
-  <p class="muted">画面内の実モデル FBX・CC0 枝葉カード・下層植生・林床地被の全内訳です。プロジェクト全体のバイオーム・パッケージ別一覧は <a href="{esc(inventory_url)}">全Props一覧</a> を参照してください。</p>
-  <table>
-    <thead><tr><th>モデル / Props 名（ID）</th><th>表現方式</th><th>配置数（seed 8）</th><th>使用アセット・テクスチャ・出典</th><th>画面内の役割・位置</th></tr></thead>
-    <tbody>{model_rows}</tbody>
-  </table>
+  <h2>4. このスクショに映っている全モデル・Props 3Dライブラリ</h2>
+  <p class="muted">360°ターンテーブル付きの実モデルは<strong>左右ドラッグで回転・拡大</strong>できます。全バイオーム・全パッケージの網羅一覧は <a href="{esc(inventory_url)}">全Props 3Dライブラリ</a> を参照してください。</p>
+  <div id="sceneModelsGrid" class="lib-grid"></div>
 
   <h2>5. 参照した実景写真・出典</h2>
   {ref_html}
@@ -280,7 +314,90 @@ def build_html(review_dir: Path, m: dict, inventory_url: str) -> str:
     <tbody>{iter_rows}</tbody>
   </table>
 </div>
+
+<div class="lightbox" id="lightbox">
+  <div id="lbContent"></div>
+  <div class="lb-bar">
+    <button type="button" class="lb-btn" id="lbPrev">← 前</button>
+    <span id="lbCaption"></span>
+    <button type="button" class="lb-btn" id="lbActual">原寸 / フィット</button>
+    <button type="button" class="lb-btn" id="lbNext">次 →</button>
+    <button type="button" class="lb-btn" id="lbClose">閉じる (Esc)</button>
+  </div>
+</div>
+
 <script>
+const SCENE_MODELS = {scene_models_json};
+const COLS = 4, ROWS = 3, FRAMES = 12;
+
+function esc(s) {{ return String(s).replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c])); }}
+
+function setFrame(el, frame) {{
+  const f = ((frame % FRAMES) + FRAMES) % FRAMES;
+  const col = f % COLS, row = Math.floor(f / COLS);
+  el.style.backgroundPosition = `${{(col / (COLS - 1)) * 100}}% ${{(row / (ROWS - 1)) * 100}}%`;
+  el.dataset.frame = String(f);
+}}
+
+function attachTurntable(el) {{
+  setFrame(el, 0);
+  let dragging = false, startX = 0, startFrame = 0;
+  el.addEventListener('pointerdown', e => {{
+    dragging = true; startX = e.clientX; startFrame = Number(el.dataset.frame || 0);
+    el.setPointerCapture(e.pointerId);
+  }});
+  el.addEventListener('pointermove', e => {{
+    if (!dragging) return;
+    setFrame(el, startFrame + Math.round((e.clientX - startX) / 18));
+  }});
+  const stop = () => {{ dragging = false; }};
+  el.addEventListener('pointerup', stop);
+  el.addEventListener('pointercancel', stop);
+}}
+
+// Render 3D library cards for scene models
+const smGrid = document.getElementById('sceneModelsGrid');
+smGrid.innerHTML = SCENE_MODELS.map((sm, idx) => {{
+  let stageHtml = '';
+  if (sm.turntable) {{
+    stageHtml = `<div class="tt-viewer" data-idx="${{idx}}" style="background-image:url('${{esc(sm.turntable)}}')"></div>
+      <div class="stage-hud">
+        <button type="button" class="pill sm-spin" data-idx="${{idx}}">▶ 回転</button>
+        <button type="button" class="pill sm-zoom-tt" data-idx="${{idx}}">拡大 360°</button>
+      </div>`;
+  }} else if (sm.previewImage) {{
+    stageHtml = `<img class="preview zoomable" src="${{esc(sm.previewImage)}}" data-caption="${{esc(sm.nameJa)}} (${{esc(sm.id)}})">
+      <div class="stage-hud"><span class="pill">クリック拡大</span></div>`;
+  }} else {{
+    stageHtml = `<div class="placeholder"><div><span class="tag">${{esc(sm.kind)}}</span><br><br>${{esc(sm.count)}}</div></div>`;
+  }}
+  return `<article class="prop-card">
+    <div class="stage">${{stageHtml}}</div>
+    <div class="card-body">
+      <strong>${{esc(sm.nameJa)}}</strong>
+      <div><code>${{esc(sm.id)}}</code> <span class="tag">${{esc(sm.kind)}}</span></div>
+      <div class="muted">配置数: ${{esc(sm.count)}}</div>
+      <div class="muted">役割: ${{esc(sm.role)}}</div>
+      <div class="muted" style="font-size:.78rem;">資産: ${{esc(sm.assets)}}</div>
+    </div>
+  </article>`;
+}}).join('');
+
+smGrid.querySelectorAll('.tt-viewer').forEach(el => attachTurntable(el));
+smGrid.querySelectorAll('.sm-spin').forEach(btn => {{
+  let timer = null;
+  btn.addEventListener('click', () => {{
+    const v = btn.closest('.stage').querySelector('.tt-viewer');
+    if (timer) {{ clearInterval(timer); timer = null; btn.textContent = '▶ 回転'; }}
+    else {{ timer = setInterval(() => setFrame(v, Number(v.dataset.frame || 0) + 1), 160); btn.textContent = '⏸ 停止'; }}
+  }});
+}});
+smGrid.querySelectorAll('.sm-zoom-tt').forEach(btn => btn.addEventListener('click', () => {{
+  const sm = SCENE_MODELS[Number(btn.dataset.idx)];
+  openLightboxTurntable(sm.turntable, `${{sm.nameJa}} (${{sm.id}}) — 360° 回転ビュー（左右ドラッグ）`);
+}}));
+
+// Sliders
 document.querySelectorAll('.slider-ctrl').forEach(input => {{
   input.addEventListener('input', () => {{
     const box = document.querySelector(`.ba[data-slider="${{input.dataset.target}}"]`);
@@ -289,6 +406,68 @@ document.querySelectorAll('.slider-ctrl').forEach(input => {{
     box.querySelector('.divider').style.left = pct;
   }});
 }});
+
+// Lightbox for all zoomable images + 360 turntable modal
+const lb = document.getElementById('lightbox');
+const lbContent = document.getElementById('lbContent');
+const lbCaption = document.getElementById('lbCaption');
+let zoomList = [];
+let lbIndex = -1;
+let lbTimer = null;
+
+function refreshZoomList() {{
+  zoomList = Array.from(document.querySelectorAll('img.zoomable'));
+  zoomList.forEach((img, idx) => {{
+    img.onclick = () => openLightboxIndex(idx);
+  }});
+}}
+
+function openLightboxIndex(idx) {{
+  if (lbTimer) {{ clearInterval(lbTimer); lbTimer = null; }}
+  lbIndex = (idx + zoomList.length) % zoomList.length;
+  const img = zoomList[lbIndex];
+  openLightboxSrc(img.getAttribute('src'), img.dataset.caption || img.alt || '');
+}}
+
+function openLightboxSrc(src, caption) {{
+  if (lbTimer) {{ clearInterval(lbTimer); lbTimer = null; }}
+  lbContent.innerHTML = `<img class="lb-img" id="lbImg" src="${{esc(src)}}">`;
+  lbCaption.textContent = caption;
+  document.getElementById('lbActual').style.display = 'inline-block';
+  lb.classList.add('open');
+}}
+
+function openLightboxTurntable(src, caption) {{
+  if (lbTimer) {{ clearInterval(lbTimer); lbTimer = null; }}
+  lbContent.innerHTML = `<div class="modal-tt" id="lbTT" style="background-image:url('${{esc(src)}}')"></div>`;
+  lbCaption.textContent = caption;
+  document.getElementById('lbActual').style.display = 'none';
+  const tt = document.getElementById('lbTT');
+  attachTurntable(tt);
+  lbTimer = setInterval(() => setFrame(tt, Number(tt.dataset.frame || 0) + 1), 160);
+  lb.classList.add('open');
+}}
+
+function closeLightbox() {{
+  if (lbTimer) {{ clearInterval(lbTimer); lbTimer = null; }}
+  lb.classList.remove('open');
+}}
+
+document.getElementById('lbClose').onclick = closeLightbox;
+document.getElementById('lbPrev').onclick = () => {{ if (zoomList.length) openLightboxIndex(lbIndex - 1); }};
+document.getElementById('lbNext').onclick = () => {{ if (zoomList.length) openLightboxIndex(lbIndex + 1); }};
+document.getElementById('lbActual').onclick = () => {{
+  const im = document.getElementById('lbImg');
+  if (im) im.classList.toggle('actual');
+}};
+lb.addEventListener('click', e => {{ if (e.target === lb) closeLightbox(); }});
+document.addEventListener('keydown', e => {{
+  if (!lb.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft' && zoomList.length) openLightboxIndex(lbIndex - 1);
+  if (e.key === 'ArrowRight' && zoomList.length) openLightboxIndex(lbIndex + 1);
+}});
+refreshZoomList();
 </script>
 </body>
 </html>
@@ -299,11 +478,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build DS-015 standardized review HTML page.")
     parser.add_argument("review_dir", type=Path)
     parser.add_argument("--inventory-url", default="file:///C:/Users/PLANNER007/VastCore/VastCore/docs/props-inventory.html")
+    parser.add_argument("--turntables", type=Path, default=Path("D:/AI-Runs/VastCore/props-turntables"))
     args = parser.parse_args()
     rdir = args.review_dir.resolve()
     manifest = json.loads((rdir / "package-review.json").read_text(encoding="utf-8-sig"))
     out = rdir / "index.html"
-    out.write_text(build_html(rdir, manifest, args.inventory_url), encoding="utf-8")
+    out.write_text(build_html(rdir, manifest, args.inventory_url, args.turntables), encoding="utf-8")
     print(f"Wrote {out} ({out.stat().st_size} bytes)")
 
 

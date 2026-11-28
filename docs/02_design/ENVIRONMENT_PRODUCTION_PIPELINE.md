@@ -283,6 +283,26 @@ flowchart TD
 
 `-RequireGroundEvidence` または `groundEvidence` がある場合は、地形・材質・Props の比較画像と所見、距離帯ごとの被覆率（`groundEvidence.coverage`：`method` と `bands[]` に `band`（`near`・`mid` 必須）・`target`・`measured`。下回る帯は `belowTargetReason` が要る。値は §3.3 の配置か画面の計測から取る）、想定図の出所、撮影条件、候補版、通常入口での操作の証跡を要求する。完成想定図と Unity 前後の画像の重複、巡の画像の使い回し（`unityBeforeImage` との重複含む）、3軸比較画像同士の使い回し、近・中景の最終画に残った `primitiveFallback: true`、1巡の返却も拒否する。既存の検証記録は従来のコマンドで開ける。通過後に比較ページを開き、地表の三つの差が縮んだか、残る差は何かを監修が判定する。
 
+### 5.3 比較レビューページと 3D Props ライブラリの標準構築ガイドライン（全エージェント共通）
+
+Codex・Claude・Antigravity のいずれが環境パッケージを提出する場合も、報告ページは手書きの簡易 HTML や文字列リストで済ませず、以下の標準ツール群と必須 5 要素で統一構築する。
+
+1. **必須 5 要素（報告ページ `D:\AI-Runs\VastCore\<作業名>\index.html`）**:
+   - **目標 vs 実現の視覚比較**: 「完成想定図 vs 今回実機」「変更前 vs 今回実機」の 2 本のドラッグ比較スライダー＋部位別クローズアップ 3 列比較（`package-review.json` の `cropRegions` で 3〜4 部位を自動クロップ）。
+   - **項目別 目標 vs 実現度マトリクス**: `goals` 配列に各評価項目の「目指したこと・変更前・実現したこと・達成度（達成/大幅改善/一部改善/残差あり）・残る差」を記述する。
+   - **全画像のクリック拡大（Lightbox）**: 参照写真・想定図・前後・クロップ・3 軸切り分け・別地点のすべてをクリックでフルスクリーン拡大（原寸/フィット切替・←/→キー・Esc）可能にする。
+   - **使用モデル・Props の 3D 回転ライブラリ表示**: `sceneModels` 配列にスクショ内の全モデル/Props を記載し、文字列一覧ではなく 360° 回転ターンテーブル（左右ドラッグ回転・自動回転・拡大モーダル）または実物アトラス画像をカード表示する（`file://` で CORS なし動作）。
+   - **全 Props 一覧への導線**: ページ上部と Props 節から [docs/props-inventory.html](../props-inventory.html)（全バイオーム・パッケージ別 3D ライブラリ）へリンクする。
+2. **標準生成コマンド（返却前に実行）**:
+   ```powershell
+   # 1. 新規/更新 FBX がある場合に 360° ターンテーブル（12アングル・JPEG）を生成
+   python scripts/render-props-turntables.py "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" --out "D:\AI-Runs\VastCore\props-turntables"
+   # 2. 全 Props バイオーム・パッケージ別 3D ライブラリ（docs/props-inventory.html）を更新
+   python scripts/build-props-inventory.py
+   # 3. package-review.json から標準比較レビューページを生成
+   python scripts/build-env-review-page.py "D:\AI-Runs\VastCore\<作業名>"
+   ```
+
 ---
 
 ## 6. Codex / 開発担当向け Mission Packet テンプレート（環境パッケージ用）
@@ -300,6 +320,7 @@ Acceptance:
   - 距離帯ごとの被覆率の目標と計測値（DS-015 §3.3。地被・群れ・見本の3層、間隔は目標被覆率から逆算）
   - 着手前に DS-015 §4.4 の該当行を読み、同じ条件の不採用手法を繰り返さない
   - 最低2巡の自律診断・修正（未収束なら構造ピボット1回）の記録。各巡の効果と費用（§3.4）と採否 `kept`
+  - DS-015 §5.3 に従い build-env-review-page.py で比較ページ（スライダー・部位クロップ・画像拡大・3D Props ライブラリ）を生成
   - .\scripts\check-env-package-review.ps1 -ReviewDir "D:\AI-Runs\VastCore\<作業名>" -RequireGroundEvidence 通過
 Risk tier: routine
 Autonomy: DS-015 §4 に従い、共有資産照合→実装→診断→Round 2→必要時ピボット→機械検証→正本同期→commit/push まで自律完遂
