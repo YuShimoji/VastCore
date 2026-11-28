@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Unity.Jobs;
 using Unity.Profiling;
 using UnityEngine;
@@ -98,11 +99,9 @@ namespace Vastcore.RegionMap
         private readonly Vertex[] _sourceVertices;
         private JobHandle? _colliderBake;
 
-        private RegionChunkData[] _coveredCells;
-        private readonly List<RegionChunkData> _finerChunks = new List<RegionChunkData>();
-        private readonly List<Vertex> _surfaceVertices = new List<Vertex>();
-        private readonly List<int> _surfaceIndices = new List<int>();
-        private readonly List<int> _cellBorder = new List<int>();
+        private readonly CoverageWork _coverage;
+        private Task _coverageTask;
+        private bool _coverageDirty;
         private bool _surfaceChanged;
 
         private RegionChunkView(PreparedChunk prepared, GameObject root, MeshFilter filter,
@@ -117,7 +116,10 @@ namespace Vastcore.RegionMap
             _material = material;
             FracturedRocks = prepared.FracturedRocks;
             if (Data.Id.Ring != RegionChunkRing.Near && (Data.Spec == null || !Data.Spec.HasCollider))
+            {
                 _sourceVertices = prepared.Vertices;
+                _coverage = new CoverageWork(Data, _sourceVertices);
+            }
         }
 
         /// <summary>Pack managed mesh and texture buffers before reaching Unity's main thread.</summary>
@@ -266,198 +268,273 @@ namespace Vastcore.RegionMap
                    Data.MinSouthM + Data.SizeMeters >= other.Data.MinSouthM;
         }
 
-        internal void UpdateTerrainCoverage(IEnumerable<RegionChunkView> loaded)
+        /// <summary>
+        /// Starts rebuilding this coarse chunk's surface around the finer chunks now loaded, on a worker thread.
+        /// A request made while one is running is folded into a single rerun.
+        /// </summary>
+        internal bool CoveragePending => _coverageTask != null || _coverageDirty;
+
+        internal void ScheduleTerrainCoverage(IEnumerable<RegionChunkView> loaded)
         {
-            if (_sourceVertices == null) return;
-            using var coverageScope = CoverageMarker.Auto();
-            _finerChunks.Clear();
+            if (_coverage == null) return;
+            if (_coverageTask != null)
+            {
+                _coverageDirty = true;
+                return;
+            }
+            _coverage.Finer.Clear();
             foreach (RegionChunkView finer in loaded)
             {
                 if (finer.Data.Id.Ring < Data.Id.Ring && TouchesOrOverlaps(finer))
-                    _finerChunks.Add(finer.Data);
+                    _coverage.Finer.Add(finer.Data);
             }
-            if (_finerChunks.Count == 0)
+            _coverage.SourceChanged = _surfaceChanged;
+            _coverageTask = Task.Run(_coverage.Compute);
+        }
+
+        /// <summary>Uploads a finished surface. Returns true when a result was taken.</summary>
+        internal bool ApplyTerrainCoverageWhenReady(IEnumerable<RegionChunkView> loaded)
+        {
+            if (_coverageTask == null || !_coverageTask.IsCompleted) return false;
+            Task task = _coverageTask;
+            _coverageTask = null;
+            if (task.IsFaulted) Debug.LogException(task.Exception);
+            else
             {
-                if (_surfaceChanged)
+                using var coverageScope = CoverageMarker.Auto();
+                if (_coverage.Finer.Count == 0)
                 {
-                    new MeshChannels(_sourceVertices).Apply(_mesh);
-                    _mesh.SetTriangles(Data.MeshPart.Indices, 0, true);
-                    _surfaceChanged = false;
+                    if (_coverage.SourceChanged)
+                    {
+                        _coverage.Channels.Apply(_mesh);
+                        _mesh.SetTriangles(Data.MeshPart.Indices, 0, true);
+                        _surfaceChanged = false;
+                    }
+                    Renderer.enabled = true;
                 }
-                Renderer.enabled = true;
-                return;
-            }
-
-            // Stable ordering gives the same height/attributes to a vertex shared by neighbouring coarse tiles.
-            _finerChunks.Sort(CompareFinerChunks);
-            int n = Data.Resolution;
-            int cells = n - 1;
-            _coveredCells ??= new RegionChunkData[cells * cells];
-            Array.Clear(_coveredCells, 0, _coveredCells.Length);
-            _surfaceVertices.Clear();
-            _surfaceVertices.AddRange(_sourceVertices);
-            _surfaceIndices.Clear();
-
-            foreach (RegionChunkData finer in _finerChunks)
-            {
-                int firstX = CellBoundary(finer.MinEastM - Data.MinEastM, cells);
-                int afterX = CellBoundary(finer.MinEastM + finer.SizeMeters - Data.MinEastM, cells);
-                int firstZ = CellBoundary(finer.MinSouthM - Data.MinSouthM, cells);
-                int afterZ = CellBoundary(finer.MinSouthM + finer.SizeMeters - Data.MinSouthM, cells);
-                for (int z = firstZ; z < afterZ; z++)
-                    for (int x = firstX; x < afterX; x++)
-                        _coveredCells[z * cells + x] = finer;
-
-                // Covered interior vertices are unused. Conform only the shared border vertices.
-                for (int x = firstX; x <= afterX; x++)
+                else
                 {
-                    MatchVertex(finer, x + firstZ * n);
-                    MatchVertex(finer, x + afterZ * n);
+                    Renderer.enabled = _coverage.Visible;
+                    if (_coverage.Visible)
+                    {
+                        _coverage.Channels.Apply(_mesh);
+                        _mesh.SetTriangles(_coverage.Indices, 0, true);
+                        _surfaceChanged = true;
+                    }
                 }
-                for (int z = firstZ + 1; z < afterZ; z++)
+                _coverage.Channels = null;
+            }
+            if (_coverageDirty)
+            {
+                _coverageDirty = false;
+                ScheduleTerrainCoverage(loaded);
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Rebuilds a coarse chunk's surface around the finer chunks that cover part of it. It reads only
+        /// immutable chunk data, so it runs on a worker thread; the view uploads the result on the main thread.
+        /// </summary>
+        private sealed class CoverageWork
+        {
+            internal readonly List<RegionChunkData> Finer = new List<RegionChunkData>();
+            internal bool SourceChanged;
+            internal bool Visible;
+            internal MeshChannels Channels;
+            internal List<int> Indices => _surfaceIndices;
+
+            private readonly RegionChunkData Data;
+            private readonly Vertex[] _sourceVertices;
+            private RegionChunkData[] _coveredCells;
+            private readonly List<Vertex> _surfaceVertices = new List<Vertex>();
+            private readonly List<int> _surfaceIndices = new List<int>();
+            private readonly List<int> _cellBorder = new List<int>();
+
+            internal CoverageWork(RegionChunkData data, Vertex[] sourceVertices)
+            {
+                Data = data;
+                _sourceVertices = sourceVertices;
+            }
+
+            internal void Compute()
+            {
+                if (Finer.Count == 0)
                 {
-                    MatchVertex(finer, firstX + z * n);
-                    MatchVertex(finer, afterX + z * n);
+                    Visible = true;
+                    Channels = SourceChanged ? new MeshChannels(_sourceVertices) : null;
+                    return;
                 }
-            }
 
-            for (int z = 0; z < cells; z++)
-            {
-                for (int x = 0; x < cells; x++)
+                // Stable ordering gives the same height/attributes to a vertex shared by neighbouring coarse tiles.
+                Finer.Sort(CompareFinerChunks);
+                int n = Data.Resolution;
+                int cells = n - 1;
+                _coveredCells ??= new RegionChunkData[cells * cells];
+                Array.Clear(_coveredCells, 0, _coveredCells.Length);
+                _surfaceVertices.Clear();
+                _surfaceVertices.AddRange(_sourceVertices);
+                _surfaceIndices.Clear();
+
+                foreach (RegionChunkData finer in Finer)
                 {
-                    int cell = x + z * cells;
-                    if (_coveredCells[cell] != null) continue;
-                    RegionChunkData north = FinerAtCell(x, z - 1, cells);
-                    RegionChunkData east = FinerAtCell(x + 1, z, cells);
-                    RegionChunkData south = FinerAtCell(x, z + 1, cells);
-                    RegionChunkData west = FinerAtCell(x - 1, z, cells);
-                    if (north == null && east == null && south == null && west == null)
-                        AppendQuad(cell);
-                    else
-                        JoinQuad(x + z * n, n, north, east, south, west);
+                    int firstX = CellBoundary(finer.MinEastM - Data.MinEastM, cells);
+                    int afterX = CellBoundary(finer.MinEastM + finer.SizeMeters - Data.MinEastM, cells);
+                    int firstZ = CellBoundary(finer.MinSouthM - Data.MinSouthM, cells);
+                    int afterZ = CellBoundary(finer.MinSouthM + finer.SizeMeters - Data.MinSouthM, cells);
+                    for (int z = firstZ; z < afterZ; z++)
+                        for (int x = firstX; x < afterX; x++)
+                            _coveredCells[z * cells + x] = finer;
+
+                    // Covered interior vertices are unused. Conform only the shared border vertices.
+                    for (int x = firstX; x <= afterX; x++)
+                    {
+                        MatchVertex(finer, x + firstZ * n);
+                        MatchVertex(finer, x + afterZ * n);
+                    }
+                    for (int z = firstZ + 1; z < afterZ; z++)
+                    {
+                        MatchVertex(finer, firstX + z * n);
+                        MatchVertex(finer, afterX + z * n);
+                    }
+                }
+
+                for (int z = 0; z < cells; z++)
+                {
+                    for (int x = 0; x < cells; x++)
+                    {
+                        int cell = x + z * cells;
+                        if (_coveredCells[cell] != null) continue;
+                        RegionChunkData north = FinerAtCell(x, z - 1, cells);
+                        RegionChunkData east = FinerAtCell(x + 1, z, cells);
+                        RegionChunkData south = FinerAtCell(x, z + 1, cells);
+                        RegionChunkData west = FinerAtCell(x - 1, z, cells);
+                        if (north == null && east == null && south == null && west == null)
+                            AppendQuad(cell);
+                        else
+                            JoinQuad(x + z * n, n, north, east, south, west);
+                    }
+                }
+                Visible = _surfaceIndices.Count != 0;
+                if (!Visible) return;
+                AppendExposedSkirts(cells);
+                Channels = new MeshChannels(_surfaceVertices);
+            }
+
+            private static int CompareFinerChunks(RegionChunkData a, RegionChunkData b)
+            {
+                int ring = b.Id.Ring.CompareTo(a.Id.Ring);
+                if (ring != 0) return ring;
+                int x = a.Id.X.CompareTo(b.Id.X);
+                return x != 0 ? x : a.Id.Z.CompareTo(b.Id.Z);
+            }
+
+            private void MatchVertex(RegionChunkData finer, int index)
+            {
+                Vector3 at = _sourceVertices[index].Position;
+                double east = Data.MinEastM + at.x, south = Data.MinSouthM - at.z;
+                if (east < finer.MinEastM - 0.002 || east > finer.MinEastM + finer.SizeMeters + 0.002 ||
+                    south < finer.MinSouthM - 0.002 || south > finer.MinSouthM + finer.SizeMeters + 0.002)
+                    return;
+                _surfaceVertices[index] = VertexAt(finer, at.x, -at.z);
+            }
+
+            private RegionChunkData FinerAtCell(int x, int z, int cells)
+            {
+                if (x >= 0 && x < cells && z >= 0 && z < cells)
+                    return _coveredCells[x + z * cells];
+
+                double east = Data.MinEastM + (x + 0.5) * Data.CellMeters;
+                double south = Data.MinSouthM + (z + 0.5) * Data.CellMeters;
+                for (int i = Finer.Count - 1; i >= 0; i--)
+                    if (Finer[i].Contains(east, south)) return Finer[i];
+                return null;
+            }
+
+            private void JoinQuad(int a, int n, RegionChunkData north, RegionChunkData east,
+                RegionChunkData south, RegionChunkData west)
+            {
+                int b = a + 1, c = a + n, d = c + 1;
+                _cellBorder.Clear();
+                AppendBorder(a, b, north);
+                AppendBorder(b, d, east);
+                AppendBorder(d, c, south);
+                AppendBorder(c, a, west);
+
+                int center = _surfaceVertices.Count;
+                Vertex top = Vertex.Lerp(_surfaceVertices[a], _surfaceVertices[b], 0.5f);
+                Vertex bottom = Vertex.Lerp(_surfaceVertices[c], _surfaceVertices[d], 0.5f);
+                _surfaceVertices.Add(Vertex.Lerp(top, bottom, 0.5f));
+                for (int i = 0; i < _cellBorder.Count; i++)
+                {
+                    _surfaceIndices.Add(center);
+                    _surfaceIndices.Add(_cellBorder[i]);
+                    _surfaceIndices.Add(_cellBorder[(i + 1) % _cellBorder.Count]);
                 }
             }
-            Renderer.enabled = _surfaceIndices.Count != 0;
-            if (!Renderer.enabled) return;
-            AppendExposedSkirts(cells);
-            new MeshChannels(_surfaceVertices).Apply(_mesh);
-            _mesh.SetTriangles(_surfaceIndices, 0, true);
-            _surfaceChanged = true;
-        }
 
-        private static int CompareFinerChunks(RegionChunkData a, RegionChunkData b)
-        {
-            int ring = b.Id.Ring.CompareTo(a.Id.Ring);
-            if (ring != 0) return ring;
-            int x = a.Id.X.CompareTo(b.Id.X);
-            return x != 0 ? x : a.Id.Z.CompareTo(b.Id.Z);
-        }
-
-        private void MatchVertex(RegionChunkData finer, int index)
-        {
-            Vector3 at = _sourceVertices[index].Position;
-            double east = Data.MinEastM + at.x, south = Data.MinSouthM - at.z;
-            if (east < finer.MinEastM - 0.002 || east > finer.MinEastM + finer.SizeMeters + 0.002 ||
-                south < finer.MinSouthM - 0.002 || south > finer.MinSouthM + finer.SizeMeters + 0.002)
-                return;
-            _surfaceVertices[index] = VertexAt(finer, at.x, -at.z);
-        }
-
-        private RegionChunkData FinerAtCell(int x, int z, int cells)
-        {
-            if (x >= 0 && x < cells && z >= 0 && z < cells)
-                return _coveredCells[x + z * cells];
-
-            double east = Data.MinEastM + (x + 0.5) * Data.CellMeters;
-            double south = Data.MinSouthM + (z + 0.5) * Data.CellMeters;
-            for (int i = _finerChunks.Count - 1; i >= 0; i--)
-                if (_finerChunks[i].Contains(east, south)) return _finerChunks[i];
-            return null;
-        }
-
-        private void JoinQuad(int a, int n, RegionChunkData north, RegionChunkData east,
-            RegionChunkData south, RegionChunkData west)
-        {
-            int b = a + 1, c = a + n, d = c + 1;
-            _cellBorder.Clear();
-            AppendBorder(a, b, north);
-            AppendBorder(b, d, east);
-            AppendBorder(d, c, south);
-            AppendBorder(c, a, west);
-
-            int center = _surfaceVertices.Count;
-            Vertex top = Vertex.Lerp(_surfaceVertices[a], _surfaceVertices[b], 0.5f);
-            Vertex bottom = Vertex.Lerp(_surfaceVertices[c], _surfaceVertices[d], 0.5f);
-            _surfaceVertices.Add(Vertex.Lerp(top, bottom, 0.5f));
-            for (int i = 0; i < _cellBorder.Count; i++)
+            private void AppendBorder(int first, int last, RegionChunkData finer)
             {
-                _surfaceIndices.Add(center);
-                _surfaceIndices.Add(_cellBorder[i]);
-                _surfaceIndices.Add(_cellBorder[(i + 1) % _cellBorder.Count]);
+                _cellBorder.Add(first);
+                if (finer == null) return;
+                Vector3 from = _sourceVertices[first].Position, to = _sourceVertices[last].Position;
+                bool eastwardAxis = from.x != to.x;
+                double start = eastwardAxis ? Data.MinEastM + from.x : Data.MinSouthM - from.z;
+                double end = eastwardAxis ? Data.MinEastM + to.x : Data.MinSouthM - to.z;
+                double fineStart = eastwardAxis ? finer.MinEastM : finer.MinSouthM;
+                int low = Math.Max(1, (int)Math.Floor((Math.Min(start, end) - fineStart + 0.002) / finer.CellMeters) + 1);
+                int high = Math.Min(finer.Resolution - 2, (int)Math.Ceiling((Math.Max(start, end) - fineStart - 0.002) / finer.CellMeters) - 1);
+                int direction = start < end ? 1 : -1;
+                for (int i = 0; i <= high - low; i++)
+                {
+                    double at = fineStart + (direction > 0 ? low + i : high - i) * (double)finer.CellMeters;
+                    float t = (float)((at - start) / (end - start));
+                    Vector3 position = Vector3.LerpUnclamped(from, to, t);
+                    _cellBorder.Add(_surfaceVertices.Count);
+                    _surfaceVertices.Add(VertexAt(finer, position.x, -position.z));
+                }
             }
-        }
 
-        private void AppendBorder(int first, int last, RegionChunkData finer)
-        {
-            _cellBorder.Add(first);
-            if (finer == null) return;
-            Vector3 from = _sourceVertices[first].Position, to = _sourceVertices[last].Position;
-            bool eastwardAxis = from.x != to.x;
-            double start = eastwardAxis ? Data.MinEastM + from.x : Data.MinSouthM - from.z;
-            double end = eastwardAxis ? Data.MinEastM + to.x : Data.MinSouthM - to.z;
-            double fineStart = eastwardAxis ? finer.MinEastM : finer.MinSouthM;
-            int low = Math.Max(1, (int)Math.Floor((Math.Min(start, end) - fineStart + 0.002) / finer.CellMeters) + 1);
-            int high = Math.Min(finer.Resolution - 2, (int)Math.Ceiling((Math.Max(start, end) - fineStart - 0.002) / finer.CellMeters) - 1);
-            int direction = start < end ? 1 : -1;
-            for (int i = 0; i <= high - low; i++)
+            private Vertex VertexAt(RegionChunkData finer, float x, float z)
             {
-                double at = fineStart + (direction > 0 ? low + i : high - i) * (double)finer.CellMeters;
-                float t = (float)((at - start) / (end - start));
-                Vector3 position = Vector3.LerpUnclamped(from, to, t);
-                _cellBorder.Add(_surfaceVertices.Count);
-                _surfaceVertices.Add(VertexAt(finer, position.x, -position.z));
+                double east = Data.MinEastM + x, south = Data.MinSouthM + z;
+                float fx = Mathf.Clamp((float)((east - finer.MinEastM) / finer.CellMeters), 0, finer.Resolution - 1);
+                float fz = Mathf.Clamp((float)((south - finer.MinSouthM) / finer.CellMeters), 0, finer.Resolution - 1);
+                int ix = Math.Min((int)fx, finer.Resolution - 2), iz = Math.Min((int)fz, finer.Resolution - 2);
+                int a = ix + iz * finer.Resolution;
+                Vertex top = Vertex.Lerp(ReadVertex(finer, a), ReadVertex(finer, a + 1), fx - ix);
+                Vertex bottom = Vertex.Lerp(ReadVertex(finer, a + finer.Resolution), ReadVertex(finer, a + finer.Resolution + 1), fx - ix);
+                Vertex vertex = Vertex.Lerp(top, bottom, fz - iz);
+                vertex.Position = new Vector3(x, finer.HeightAt(east, south), -z);
+                vertex.Uv = new Vector2(x / Data.SizeMeters, 1f - z / Data.SizeMeters);
+                return vertex;
             }
-        }
 
-        private Vertex VertexAt(RegionChunkData finer, float x, float z)
-        {
-            double east = Data.MinEastM + x, south = Data.MinSouthM + z;
-            float fx = Mathf.Clamp((float)((east - finer.MinEastM) / finer.CellMeters), 0, finer.Resolution - 1);
-            float fz = Mathf.Clamp((float)((south - finer.MinSouthM) / finer.CellMeters), 0, finer.Resolution - 1);
-            int ix = Math.Min((int)fx, finer.Resolution - 2), iz = Math.Min((int)fz, finer.Resolution - 2);
-            int a = ix + iz * finer.Resolution;
-            Vertex top = Vertex.Lerp(ReadVertex(finer, a), ReadVertex(finer, a + 1), fx - ix);
-            Vertex bottom = Vertex.Lerp(ReadVertex(finer, a + finer.Resolution), ReadVertex(finer, a + finer.Resolution + 1), fx - ix);
-            Vertex vertex = Vertex.Lerp(top, bottom, fz - iz);
-            vertex.Position = new Vector3(x, finer.HeightAt(east, south), -z);
-            vertex.Uv = new Vector2(x / Data.SizeMeters, 1f - z / Data.SizeMeters);
-            return vertex;
-        }
-
-        private void AppendExposedSkirts(int cells)
-        {
-            if (Data.Spec.SkirtDepthMeters <= 0f) return;
-            int skirt = cells * cells;
-            for (int edge = 0; edge < cells; edge++)
+            private void AppendExposedSkirts(int cells)
             {
-                if (_coveredCells[edge] == null && FinerAtCell(edge, -1, cells) == null) AppendQuad(skirt + edge);
-                if (_coveredCells[(cells - 1) * cells + edge] == null && FinerAtCell(edge, cells, cells) == null)
-                    AppendQuad(skirt + cells + edge);
-                if (_coveredCells[edge * cells] == null && FinerAtCell(-1, edge, cells) == null)
-                    AppendQuad(skirt + 2 * cells + edge);
-                if (_coveredCells[edge * cells + cells - 1] == null && FinerAtCell(cells, edge, cells) == null)
-                    AppendQuad(skirt + 3 * cells + edge);
+                if (Data.Spec.SkirtDepthMeters <= 0f) return;
+                int skirt = cells * cells;
+                for (int edge = 0; edge < cells; edge++)
+                {
+                    if (_coveredCells[edge] == null && FinerAtCell(edge, -1, cells) == null) AppendQuad(skirt + edge);
+                    if (_coveredCells[(cells - 1) * cells + edge] == null && FinerAtCell(edge, cells, cells) == null)
+                        AppendQuad(skirt + cells + edge);
+                    if (_coveredCells[edge * cells] == null && FinerAtCell(-1, edge, cells) == null)
+                        AppendQuad(skirt + 2 * cells + edge);
+                    if (_coveredCells[edge * cells + cells - 1] == null && FinerAtCell(cells, edge, cells) == null)
+                        AppendQuad(skirt + 3 * cells + edge);
+                }
             }
-        }
 
-        private int CellBoundary(double offset, int cells)
-            => Mathf.Clamp(Mathf.RoundToInt((float)(offset / Data.SizeMeters * cells)), 0, cells);
+            private int CellBoundary(double offset, int cells)
+                => Mathf.Clamp(Mathf.RoundToInt((float)(offset / Data.SizeMeters * cells)), 0, cells);
 
-        private void AppendQuad(int quad)
-        {
-            int[] indices = Data.MeshPart.Indices;
-            int start = quad * 6;
-            for (int index = start; index < start + 6; index++) _surfaceIndices.Add(indices[index]);
+            private void AppendQuad(int quad)
+            {
+                int[] indices = Data.MeshPart.Indices;
+                int start = quad * 6;
+                for (int index = start; index < start + 6; index++) _surfaceIndices.Add(indices[index]);
+            }
         }
 
         public void Dispose()

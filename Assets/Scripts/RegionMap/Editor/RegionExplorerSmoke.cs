@@ -47,6 +47,17 @@ namespace Vastcore.RegionMap.Editor
         private static double _longestGap;
         private static double _idleLongestGap;
         private static readonly System.Text.StringBuilder DetailLog = new System.Text.StringBuilder();
+        // 草原へのダイブ（grassland-ground）で、降下から着地後までのフレーム時間と草の出そろいを記録する
+        private const float LandingRecordAfterGrass = 2f;
+        private const float LandingRecordLimit = 30f;
+        private static readonly System.Text.StringBuilder LandingLog = new System.Text.StringBuilder();
+        private static readonly System.Collections.Generic.List<(float At, float Ms, float Loop)> LandingFrames =
+            new System.Collections.Generic.List<(float, float, float)>();
+        // Editor の再描画を除いたゲーム側の時間（PlayerLoop）と GC の停止時間。フレーム時間は Editor の処理でも揺れる
+        private static Unity.Profiling.ProfilerRecorder _playerLoop, _gcCollect;
+        private static bool _landingRecording;
+        private static int _landingFrame;
+        private static float _landingStart, _landedAt, _grassDoneAt;
 
         static RegionExplorerSmoke()
         {
@@ -202,6 +213,8 @@ namespace Vastcore.RegionMap.Editor
                 Debug.Log("[RegionMap] 差し替えた音: " + (string.IsNullOrEmpty(explorer.CustomSound) ? "なし（仮の音）" : explorer.CustomSound));
                 WriteSoundFiles(output);
             }
+
+            if (_landingRecording) RecordLandingFrame(explorer.WorldSession);
 
             if (_wait > 0)
             {
@@ -815,13 +828,25 @@ namespace Vastcore.RegionMap.Editor
                         Finish(output, "FAIL: 草原へダイブを開始できなかった", 1);
                         return;
                     }
+                    LandingLog.Clear();
+                    LandingLog.AppendLine("frame,seconds,frame_ms,player_loop_ms,gc_ms,mode,above_m,stream_ms,grass_ms,grass_missing,chunks_pending");
+                    LandingFrames.Clear();
+                    _landingStart = Time.realtimeSinceStartup;
+                    _landedAt = _grassDoneAt = -1f;
+                    _landingFrame = Time.frameCount;
+                    _landingRecording = true;
+                    _playerLoop = Unity.Profiling.ProfilerRecorder.StartNew(new Unity.Profiling.ProfilerCategory("Any"), "PlayerLoop");
+                    _gcCollect = Unity.Profiling.ProfilerRecorder.StartNew(new Unity.Profiling.ProfilerCategory("Any"), "GC.Collect");
                     break;
                 case 1:
-                    if (world.Mode != RegionWorldMode.OpenWorld3D) return;
+                    if (_landingRecording) return;
+                    WriteLandingResult(output);
                     Transform cover = world.Streamer.transform.Find("Grassland Cover");
-                    if (cover == null || cover.childCount == 0) return;
-                    // Let the streamed rings build after the first near tiles are visible.
-                    _wait = 180;
+                    if (cover == null || cover.childCount == 0)
+                    {
+                        Finish(output, "FAIL: 着地後に草のメッシュが出なかった", 1);
+                        return;
+                    }
                     break;
                 case 2:
                     Capture(output, "grassland-ground.png");
@@ -840,6 +865,65 @@ namespace Vastcore.RegionMap.Editor
                     return;
             }
             SessionState.SetInt(StepKey, step + 1);
+        }
+
+        private static void RecordLandingFrame(RegionWorldSession world)
+        {
+            if (world == null || Time.frameCount == _landingFrame) return;
+            _landingFrame = Time.frameCount;
+            float at = Time.realtimeSinceStartup - _landingStart;
+            float ms = Time.unscaledDeltaTime * 1000f;
+            RegionChunkStreamer streamer = world.Streamer;
+            bool ground = world.Mode == RegionWorldMode.OpenWorld3D;
+            float above = float.NaN;
+            if (world.WorldCamera != null && streamer.Coordinates != null)
+            {
+                Vector3 eye = world.WorldCamera.transform.position;
+                above = eye.y - streamer.SampleGroundHeight(streamer.Coordinates.OriginEastM + eye.x, streamer.Coordinates.OriginSouthM - eye.z);
+            }
+            int missing = streamer.GrassMissingTiles;
+            int chunks = streamer.PendingBuildCount;
+            // LastValue is the previous frame, the one whose duration unscaledDeltaTime reports.
+            float loop = _playerLoop.Valid ? _playerLoop.LastValue * 1e-6f : float.NaN;
+            float gc = _gcCollect.Valid ? _gcCollect.LastValue * 1e-6f : float.NaN;
+            LandingFrames.Add((at, ms, loop));
+            LandingLog.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "{0},{1:0.000},{2:0.00},{3:0.00},{4:0.00},{5},{6:0.0},{7:0.00},{8:0.00},{9},{10}",
+                Time.frameCount, at, ms, loop, gc, world.Mode, above, streamer.LastStreamMs, streamer.GrassBuildMs, missing, chunks));
+            if (ground && _landedAt < 0f) _landedAt = at;
+            if (_landedAt >= 0f && _grassDoneAt < 0f && missing == 0 && chunks == 0 && at - _landedAt > 0.1f) _grassDoneAt = at;
+            bool settled = _grassDoneAt >= 0f && at - _grassDoneAt >= LandingRecordAfterGrass && at - _landedAt >= 4f;
+            if (settled || at >= LandingRecordLimit)
+            {
+                _landingRecording = false;
+                _playerLoop.Dispose();
+                _gcCollect.Dispose();
+            }
+        }
+
+        private static void WriteLandingResult(string output)
+        {
+            File.WriteAllText(Path.Combine(output, "landing-frames.csv"), LandingLog.ToString());
+            string Range(float from, float to, bool loop = false)
+            {
+                var ms = new System.Collections.Generic.List<float>();
+                foreach (var f in LandingFrames)
+                    if (f.At >= from && f.At < to && !float.IsNaN(loop ? f.Loop : f.Ms)) ms.Add(loop ? f.Loop : f.Ms);
+                if (ms.Count == 0) return "なし";
+                ms.Sort();
+                int over33 = ms.FindAll(m => m > 33.4f).Count;
+                return string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    "{0} フレーム・中央 {1:0.0} ms・p95 {2:0.0} ms・最大 {3:0.0} ms・33 ms 超 {4}",
+                    ms.Count, ms[ms.Count / 2], ms[Mathf.Min(ms.Count - 1, (int)(ms.Count * 0.95f))], ms[ms.Count - 1], over33);
+            }
+            float landed = _landedAt >= 0f ? _landedAt : LandingRecordLimit;
+            string summary = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "着地の計測: 着地 {0:0.00} 秒。降下中 {1}。着地後2秒 {2}。着地後2〜6秒 {3}。PlayerLoop は降下中 {5}、着地後2秒 {6}。草が出そろうまで着地から {4}",
+                landed, Range(0f, landed), Range(landed, landed + 2f), Range(landed + 2f, landed + 6f),
+                _grassDoneAt >= 0f ? (_grassDoneAt - landed).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " 秒" : "記録時間内に出そろわず",
+                Range(0f, landed, true), Range(landed, landed + 2f, true));
+            File.WriteAllText(Path.Combine(output, "landing-summary.txt"), summary);
+            Debug.Log("[RegionMap] " + summary);
         }
 
         private static void DroneLookStep(RegionExplorer explorer, int step, string output)

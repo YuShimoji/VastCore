@@ -279,6 +279,11 @@ namespace Vastcore.RegionMap
                 yield break;
             }
 
+            // The backdrop is ready. Start the walking plan during the descent, so its chunks and the grass
+            // cover do not all start at touchdown.
+            if (destination == RegionWorldMode.OpenWorld3D && !fromDrone)
+                Streamer.PrefetchLanding(east, south);
+
             float ground = Streamer.SampleGroundHeight(east, south);
             if (!fromDrone)
             {

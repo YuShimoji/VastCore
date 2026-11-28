@@ -37,6 +37,12 @@ namespace Vastcore.RegionMap
 
         public int LoadedChunkCount { get { return _loaded.Count; } }
         public int PendingBuildCount { get { return _inFlight.Count + _buildOrder.Count + _scheduledCoverage.Count; } }
+        /// <summary>直近の TickStreaming がメインスレッドで使った時間（ms）。</summary>
+        public float LastStreamMs { get; private set; }
+        /// <summary>草の覆いのうち、カメラの範囲内でまだ出ていないタイル数。</summary>
+        public int GrassMissingTiles { get { return _grassland != null ? _grassland.MissingTiles : 0; } }
+        /// <summary>直近のフレームで草のタイル生成にメインスレッドで使った時間（ms）。</summary>
+        public float GrassBuildMs { get { return _grassland != null ? _grassland.LastBuildMs : 0f; } }
 
         private readonly Dictionary<RegionChunkId, RegionChunkView> _loaded = new Dictionary<RegionChunkId, RegionChunkView>();
         private readonly HashSet<RegionChunkId> _inFlight = new HashSet<RegionChunkId>();
@@ -133,6 +139,16 @@ namespace Vastcore.RegionMap
                 AddToPlan(Planner.PlanRequiredChunks(targetEastM, targetSouthM, Coordinates.WorldSizeMeters));
         }
 
+        /// <summary>
+        /// ダイブの背景が揃った後、着地後の通常の計画（全リング）を降下中に読み込み始める。
+        /// 着地の瞬間に数十チャンクの生成が一度に始まると、歩き出しの数秒が重くなる（2026-11-29 計測）。
+        /// </summary>
+        public void PrefetchLanding(double targetEastM, double targetSouthM)
+        {
+            if (Region == null || Planner == null) return;
+            AddToPlan(Planner.PlanRequiredChunks(targetEastM, targetSouthM, Coordinates.WorldSizeMeters));
+        }
+
         private void AddToPlan(List<RegionChunkId> plan, RegionChunkRing nearest = RegionChunkRing.Near)
         {
             foreach (RegionChunkId id in plan)
@@ -147,7 +163,7 @@ namespace Vastcore.RegionMap
             if (_divePriority == null) return false;
             foreach (RegionChunkId id in _divePriority)
                 if (!_loaded.TryGetValue(id, out RegionChunkView view) || (view.Data.Spec.HasCollider && view.Collider == null) ||
-                    _scheduledCoverage.Contains(view))
+                    _scheduledCoverage.Contains(view) || view.CoveragePending)
                     return false;
             return true;
         }
@@ -198,7 +214,12 @@ namespace Vastcore.RegionMap
             if (Region == null || _cts == null) return;
             using var streamScope = StreamMarker.Auto();
             _frameWatch.Restart();
+            try { StreamWithinBudget(); }
+            finally { LastStreamMs = (float)_frameWatch.Elapsed.TotalMilliseconds; }
+        }
 
+        private void StreamWithinBudget()
+        {
             foreach (RegionChunkView view in _loaded.Values)
             {
                 view.AttachColliderWhenReady();
@@ -298,11 +319,17 @@ namespace Vastcore.RegionMap
 
         private void UpdateCoverageWithinBudget()
         {
-            while (_coverageQueue.Count != 0 && _frameWatch.Elapsed.TotalMilliseconds < FrameBudgetMs)
+            // Starting a rebuild only snapshots the finer chunks; the surface is computed on a worker thread.
+            while (_coverageQueue.Count != 0)
             {
                 RegionChunkView view = _coverageQueue.Dequeue();
                 if (_scheduledCoverage.Remove(view) && _desired.Contains(view.Data.Id))
-                    view.UpdateTerrainCoverage(_loaded.Values);
+                    view.ScheduleTerrainCoverage(_loaded.Values);
+            }
+            foreach (RegionChunkView view in _loaded.Values)
+            {
+                if (_frameWatch.Elapsed.TotalMilliseconds >= FrameBudgetMs) return;
+                view.ApplyTerrainCoverageWhenReady(_loaded.Values);
             }
         }
 
