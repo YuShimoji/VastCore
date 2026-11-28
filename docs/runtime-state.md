@@ -53,7 +53,7 @@ Last Updated: 2026-11-29
 - 本人の回答（2026-11-24）：動きの受入（`01M831H77K6HV96N1BYM6J0JZK`）は「一部直したい」。段6の残り3設問（`01M84QPNKRE5XXVTF20ZHEN8RF`）は「保留」。遠征の規則の受入（`01M82V588FZE0C05C0YP34DNGN`）は差し戻し。原文は [USER_REQUEST_LEDGER](USER_REQUEST_LEDGER.md)。
 - 本人の回答（2026-11-22）：エリア・雲の流れ・地点の根拠を足した版（`01M80215JPBGRPF79KE7J0YQQF`）は「近い」、「エリアと地点の呼び名」だけ「直したい（次の前に）」、他は「軽微」、次は「ここで十分」。進め方（`01M80219XNGW9T27XQMXDZJQFG`）は SP-021 4.1節。拡大した地形（`01M81JA2CC4WC37TF841JJ8ZEE`）は「近い」・全項目「軽微」・次は「今回の続き」。呼び名と形（`01M81JA6HWR4TJQXZA6T07TC6J`）は SP-021 4.1節。命名の仕組みの方向（`01M81SA3GF8YMRZRETVZCHBGE2`、2026-11-23）は SP-021 5節。
 - DS-011 Props（PLANNER007、2026-11-27）：プレースホルダは seed 9 で撮影・目視（EditMode 700/700）。実アセットは GLB を Blender で FBX にした物（`Assets/Art/Models/`）で seed 9・8 を撮り、実モデル 14・8 個、LOD0 三角形 64,572・31,628（[DS-011 8.1節](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md)）。EditMode 717/717、texture audit 106 枚 error 0・warning 0。未確認：Props の GPU 時間、Weather Maker の空での比較。
-- シームレス移動（2026-11-28）：Windows x64でゲームパッドの地図・徒歩・バギー・ドローン・地図復帰を確認。seed 7で雪の境界修正、降下p95 4.1–4.6ms、着地後0.3秒35–55ms。バギー3.105km・境界6回。EditMode 734・PlayMode 14件通過。未確認：物理パッド、雲の輪郭。2026-11-29：草原の地表をチャンク中心1点の判定で付けていたため、湖岸のチャンクとの間に直線の境界が出た（本人報告、seed 9 X59.30 Y68.41）。草原を含むチャンクは草原の地表にし、被覆は頂点の草地度合いで混ぜた。撮影は `-DroneLook 'x,y'`（[前後](<D:/AI-Runs/VastCore/drone-chunk-seam/>)）。3Dのチャンクは2Dの街・道路を描かない（段9）。
+- シームレス移動（2026-11-28）：Windows x64でゲームパッドの地図・徒歩・バギー・ドローン・地図復帰を確認。seed 7で雪の境界修正、降下p95 4.1–4.6ms、着地後0.3秒35–55ms。バギー3.105km・境界6回。EditMode 734・PlayMode 14件通過。未確認：物理パッド、雲の輪郭。2026-11-29：草原の地表をチャンク中心1点の判定で付けていたため、湖岸のチャンクとの間に直線の境界が出た（本人報告、seed 9 X59.30 Y68.41）。草原を含むチャンクは草原の地表にし、被覆は頂点の草地度合いで混ぜた。撮影は `-DroneLook 'x,y'`（[前後](<D:/AI-Runs/VastCore/drone-chunk-seam/>)）。3Dのチャンクは2Dの街・道路を描かない。描き方は段9 の本編への組込と一緒に決める（2026-11-29 本人）。
 
 ## Next Action
 
