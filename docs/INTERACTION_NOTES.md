@@ -34,6 +34,24 @@ style.
 - Group related Editor checks into one batch. Do not return with a new manual ask
   after every small fix.
 
+## Framing Environment / Look Requests
+
+Observed 2026-11-27..29 (commit history): one broad request for many packages
+produced fast but cheap samples (vertex-colour blobs, Box/Tube) and dozens of
+"Refine" rounds; single-package requests with a target image, reuse of existing
+or CC0 assets, a measured pass line and two rounds (DS-015) closed smoothly.
+
+When the user asks for look/environment work, reframe before building:
+
+1. Split a multi-package request into one package per unit, ordered by the
+   SP-021 bottleneck (inside the dive, not a standalone sample, counts).
+2. State in one short block: target image to make first, assets reused
+   (DS-015 tiers), pass line (picture comparison plus a number), rounds.
+3. Ask only what changes the method (target image acceptance, which package
+   first) with AskUserQuestion; otherwise start the first unit at once.
+4. Do not hand a broad request to another agent as is; write it as a DS-015
+   §6 Mission Packet per package.
+
 ## Avoid
 
 - Broad "please explain the context again" questions when repo docs can answer.
