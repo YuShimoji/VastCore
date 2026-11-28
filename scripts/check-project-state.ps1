@@ -120,7 +120,7 @@ $sizeLimits = @(
 )
 foreach ($limit in $sizeLimits) {
     foreach ($file in Get-ChildItem -Path (Join-Path $repoRoot $limit.Pattern) -File -ErrorAction SilentlyContinue) {
-        $relative = [IO.Path]::GetRelativePath($repoRoot, $file.FullName).Replace([IO.Path]::DirectorySeparatorChar, '/')
+        $relative = $file.FullName.Substring($repoRoot.Length).TrimStart('\', '/').Replace('\', '/')
         if ($file.Length -gt $limit.MaxBytes) {
             Add-StateError "$relative is $($file.Length) bytes, over the $($limit.MaxBytes)-byte limit. Move old lines verbatim to docs/archive/ before adding."
         }
