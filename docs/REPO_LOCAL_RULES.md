@@ -69,8 +69,9 @@ the same version, entry point, and conditions. Limit other reads to the relevant
   elements to real PBR/FBX/shader realization (no primitive/vertex-color final
   look), run at least two autonomous diagnosis-and-fix rounds (plus one
   structural pivot if tuning does not converge) before returning, and pass
-  `scripts/check-env-package-review.ps1`. Do not stop after Round 1 with only a
-  "remaining gaps" note.
+  `scripts/check-env-package-review.ps1` (with `-RequireGroundEvidence` for
+  ground-focused work). Do not stop after Round 1 with only a "remaining gaps"
+  note.
 
 ## State Sync Is Part Of Completion
 

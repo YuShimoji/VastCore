@@ -59,8 +59,15 @@ foreach ($field in @('packageId', 'specPath', 'entryMenu', 'targetConceptImage',
 
 $strictGround = $RequireGroundEvidence -or $m.PSObject.Properties['groundEvidence']
 $imageFields = @('targetConceptImage', 'unityBeforeImage', 'unityAfterImage')
+$beforeHash = $null
 if ($strictGround) {
-    $imageHashes = @(foreach ($field in $imageFields) { Get-EvidenceImageHash $field $m.$field })
+    $imageHashMap = @{}
+    foreach ($field in $imageFields) {
+        $h = Get-EvidenceImageHash $field $m.$field
+        if ($h) { $imageHashMap[$field] = $h }
+    }
+    $beforeHash = $imageHashMap['unityBeforeImage']
+    $imageHashes = @($imageHashMap.Values)
     if ($imageHashes.Count -ne @($imageHashes | Sort-Object -Unique).Count) {
         Add-Err 'Concept, baseline Unity, and final Unity comparisons must use different image files by content.'
     }
@@ -164,6 +171,9 @@ for ($i = 0; $i -lt $iters.Count; $i++) {
 
         $hash = Get-EvidenceImageHash "iterations[$i].evidenceImage" $it.evidenceImage
         if ($hash) {
+            if ($beforeHash -and $hash -eq $beforeHash) {
+                Add-Err "Round $round repeats unityBeforeImage without visual change."
+            }
             if ($roundHashes.ContainsKey($hash)) {
                 Add-Err "Round $round repeats the evidence image from round $($roundHashes[$hash])."
             }
@@ -180,23 +190,37 @@ if ($stopReason -eq 'escalated_after_pivot' -and -not $hasPivot) {
 
 if ($strictGround) {
     $ground = $m.groundEvidence
-    foreach ($field in @('conceptSource', 'captureConditions', 'candidateRevision')) {
-        if ([string]::IsNullOrWhiteSpace([string]$ground.$field)) {
-            Add-Err "groundEvidence.$field is required."
-        }
+    if ($null -eq $ground) {
+        Add-Err 'groundEvidence object is required when -RequireGroundEvidence is set.'
     }
-
-    $play = Get-ReviewFile $ground.playEvidence
-    if (-not $play -or $play.Length -eq 0) {
-        Add-Err 'groundEvidence.playEvidence must point to a nonempty recording, screenshot, or log of the intended action.'
-    }
-
-    foreach ($axis in @('terrain', 'material', 'props')) {
-        $entry = $ground.$axis
-        if ([string]::IsNullOrWhiteSpace([string]$entry.finding)) {
-            Add-Err "groundEvidence.$axis.finding must describe an observed result."
+    else {
+        foreach ($field in @('conceptSource', 'captureConditions', 'candidateRevision')) {
+            if ([string]::IsNullOrWhiteSpace([string]$ground.$field)) {
+                Add-Err "groundEvidence.$field is required."
+            }
         }
-        Get-EvidenceImageHash "groundEvidence.$axis.comparisonImage" $entry.comparisonImage | Out-Null
+
+        $play = Get-ReviewFile $ground.playEvidence
+        if (-not $play -or $play.Length -eq 0) {
+            Add-Err 'groundEvidence.playEvidence must point to a nonempty recording, screenshot, or log of the intended action.'
+        }
+
+        $axisHashes = @{}
+        foreach ($axis in @('terrain', 'material', 'props')) {
+            $entry = $ground.$axis
+            if ([string]::IsNullOrWhiteSpace([string]$entry.finding)) {
+                Add-Err "groundEvidence.$axis.finding must describe an observed result."
+            }
+            $ah = Get-EvidenceImageHash "groundEvidence.$axis.comparisonImage" $entry.comparisonImage
+            if ($ah) {
+                if ($axisHashes.ContainsKey($ah)) {
+                    Add-Err "groundEvidence.$axis.comparisonImage repeats groundEvidence.$($axisHashes[$ah]).comparisonImage."
+                }
+                else {
+                    $axisHashes[$ah] = $axis
+                }
+            }
+        }
     }
 }
 

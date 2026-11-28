@@ -37,6 +37,8 @@
 | **共通シェーダー / HLSL** | `Assets/Resources/RegionMap3D/`（`RegionAtmosphere.hlsl`, `RegionShadows.hlsl`, `RegionSurfaceMaterials.hlsl`, `RegionBiomeSurface.hlsl`, `RegionProp.shader`, `RegionTerrain.shader`） | Linear 色空間の霞・GPU 遠距離影・トライプラナー・上面堆積（砂塵/苔/雪）・接地スカート | 全 3D 環境の空・霞・影・地形・Props の見た目統一 |
 | **環境 Props FBX (71+)** | `Assets/Art/Models/`（`NAT`, `RUB`, `STR`, `CNT`, `SET`, `EXP`）＋ `Assets/Art/Textures/` ＋ `RegionPropAssets.cs` | LOD0/LOD1 付き FBX（層状岩・丸礫・流木・岩屑・木箱・樽・柵・瓦礫等）と共有 PBR マッピング | 海岸・洞窟・森林・草原・都市・道路の近景接地と密度 |
 | **植生アトラス / ベイク** | `Assets/Resources/RegionMap3D/MeadowTussocks.png`, `DesertPlants.png`, `scripts/bake-meadow-tussocks.py`, `scripts/bake-region-plants.py` | Blender で CC0 3D 植物を多方向投影ベイクした切り抜きアトラスと配置 JSON | 草原・自然公園・砂丘・林縁・路肩の下草・低木 |
+| **路肩・海岸プレハブ** | `Assets/Prefabs/CoastalVerge/nat_coastal_verge.prefab`（`coastal_verge_meshes.asset`・3材質） | 角礫・短草・乾草の2段 LOD 再利用プレハブ（DS-011 角礫＋`Ground007` 準拠、`07e476f`） | 海岸・道路路肩・法面・砂利帯の接地補完 |
+| **遠景インポスター LOD** | `Assets/Resources/RegionMap3D/FracturedRock.asset`, `RegionFracturedRockImpostor.shader`, `Editor/RegionFracturedRockBake.cs` | 遠景の再照明インポスターと近景結合 LOD1 の切替基盤（`5513993`） | 砂岩の割れ岩・遠景岩塊・大規模 Props 群の負荷削減 |
 | **水環境パッケージ** | `Packages/com.vastcore.water/`（`ShoreContact.shader` 等）＋ [DS-013](COASTAL_WATER_SPEC.md) | 波面・岸の接触・泡・濡れ帯の共通表現 | 海岸 A/B/C・湖・川岸・港湾・水辺公園 |
 | **天候・空・霧** | `Packages/com.vastcore.weather/` ＋ `RegionWeatherMaker.cs`（Weather Maker 連携）＋ `RegionCloudLayer.cs` | 2D 地図と整合する雲・谷霧・太陽高度・大気霞 | 全 3D 環境の空・天候・遠景の奥行き |
 | **建築・街区キット** | `Assets/Art/ModernCity/` | 建物・店舗・街路のモジュラー構成と検証ルート（ただし最終質感は単色プリミティブに留めず PBR/実素材へ差し替えること） | 現代都市・郊外・施設 |
@@ -53,7 +55,7 @@
 | 道路・地形補助 | `EasyRoads3D Pro Add On - HD Roads`, `Path Painter II`, `Terrain Composer 2` | 道路の接地・路肩ブレンド・小道表現で力押しになりそうなとき |
 | 材質・接地・GI・LOD | `Lux URP Essentials`, `Decalery`, `HTrace: SSGI URP`, `Ultimate LOD System MT` | 接地馴染ませ（デカール）、屋内/林内の間接光、LOD/インポスター自動生成 |
 
-> **境界**: 未導入の有料アセットをリポジトリへ追加する操作は `Packages/` / `Assets/` 境界変更にあたるため、勝手に導入せず「自作 vs CC0 vs 所有済みアセット導入」の比較と根拠を示して本人の承認を得る（git へ有料アセット本体は入れない）。
+> **境界**: 未導入の有料アセットをリポジトリへ追加する操作は `Packages/` / `Assets/` 境界変更にあたるため、勝手に導入せず「自作 vs CC0 vs 所有済みアセット導入」の比較と根拠を示して本人の承認を得る（git へ有料アセット本体は入れない）。なお 2026-11-28 時点でローカルの Unity Asset Store キャッシュに取得済みなのは `Weather Maker` と `UniStorm` のみで、植生・水面・道路系を使う場合は本人が Unity Package Manager（My Assets）から取得する必要がある。
 
 ---
 
@@ -228,4 +230,28 @@ flowchart TD
 - `stopReason` が許可値（`converged`, `converged_round1`, `escalated_boundary`, `escalated_direction`, `escalated_after_pivot`）以外
 - `stopReason` が `escalated_after_pivot` なのに `iterations` に `structuralPivot: true` の記録がない（数値微調整だけで諦めた）
 
-`-RequireGroundEvidence` または `groundEvidence` がある場合は、地形・材質・Props の比較画像と所見、想定図の出所、撮影条件、候補版、通常入口での操作の証跡を要求する。完成想定図と Unity 前後の画像の重複、巡の画像の使い回し、近・中景の最終画に残った `primitiveFallback: true`、1巡の返却も拒否する。既存の検証記録は従来のコマンドで開ける。通過後に比較ページを開き、地表の三つの差が縮んだか、残る差は何かを監修が判定する。
+`-RequireGroundEvidence` または `groundEvidence` がある場合は、地形・材質・Props の比較画像と所見、想定図の出所、撮影条件、候補版、通常入口での操作の証跡を要求する。完成想定図と Unity 前後の画像の重複、巡の画像の使い回し（`unityBeforeImage` との重複含む）、3軸比較画像同士の使い回し、近・中景の最終画に残った `primitiveFallback: true`、1巡の返却も拒否する。既存の検証記録は従来のコマンドで開ける。通過後に比較ページを開き、地表の三つの差が縮んだか、残る差は何かを監修が判定する。
+
+---
+
+## 6. Codex / 開発担当向け Mission Packet テンプレート（環境パッケージ用）
+
+環境パッケージの新規制作・改修を依頼する際は、以下の項目を埋めて渡す（手順の重複記述は避け、本書を参照する）。
+
+```text
+[VASTCORE MISSION]
+Outcome: <対象環境>の代表区間を通常入口から開き、理想図と同構図で遠・中・近の質感と接地を確認できる状態にする
+Why now: <解消する現在の見た目・構造上のボトルネック>
+Scope: <対象パッケージ・メニュー・出力先 D:\AI-Runs\VastCore\<作業名>\> / 含まない: 未承認の有料アセット導入・Packages変更
+Acceptance:
+  - 参照写真（出典付き）・完成想定図（Canvas書き出し等）・実現手段マップ（DS-015 §3、近中景 primitiveFallback=false）
+  - 通常入口からの同条件前後撮影（2地点・太陽60/38/20/10°）と操作証跡
+  - 最低2巡の自律診断・修正（未収束なら構造ピボット1回）の記録
+  - .\scripts\check-env-package-review.ps1 -ReviewDir "D:\AI-Runs\VastCore\<作業名>" -RequireGroundEvidence 通過
+Risk tier: routine
+Autonomy: DS-015 §4 に従い、共有資産照合→実装→診断→Round 2→必要時ピボット→機械検証→正本同期→commit/push まで自律完遂
+Stop only if: 未承認の有料アセット導入・Packages変更、GPU予算前提の変更、構造ピボット後の未収束、初回の大方針分岐
+Creative checkpoint: 選択済み intent と proof slice（未確定なら方向案2〜3件を先出ししつつ調査・基準撮影を進める）
+Sync on close: 該当設計文書（DS-011/013/014等）と runtime-state.md（サイズ上限厳守）
+Start from: codex/vc-development-readiness-20260711, docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md, <該当spec>
+```

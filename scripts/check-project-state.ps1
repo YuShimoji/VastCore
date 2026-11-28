@@ -113,7 +113,7 @@ foreach ($field in @('Project', 'Current bottleneck', 'Change relation')) {
     }
 }
 
-# 文書の大きさの上限（AGENTS.md の Document size limits）。超えた文書は、追記する前に古い行を docs/archive/ へ原文のまま移す。
+# Document size limits (see AGENTS.md). Move old lines verbatim to docs/archive/ before adding when over.
 $sizeLimits = @(
     @{ Pattern = 'docs/runtime-state.md'; MaxBytes = 24KB; MaxLines = 100 },
     @{ Pattern = 'docs/02_design/*.md'; MaxBytes = 40KB; MaxLines = 0 }
