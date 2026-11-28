@@ -5,8 +5,12 @@ Shader "Vastcore/RegionParkFoliage"
         [HideInInspector] _Ground ("Ground ribbon", Float) = 0
         [HideInInspector] _ParkFoliage ("Park foliage lighting", Float) = 1
         [HideInInspector] _ParkDapple ("Park canopy light gaps", Float) = 1
+        [HideInInspector] _HasBark ("Has bark PBR", Float) = 0
         [NoScaleOffset] _ParkGrassAtlas ("Park meadow projections", 2D) = "white" {}
         [NoScaleOffset] _ParkLeafDetail ("Park leaf detail", 2D) = "gray" {}
+        [NoScaleOffset] _BarkDiff ("Bark diffuse", 2D) = "white" {}
+        [NoScaleOffset] _BarkNormal ("Bark normal", 2D) = "bump" {}
+        [NoScaleOffset] _BarkRough ("Bark roughness", 2D) = "white" {}
     }
     SubShader
     {

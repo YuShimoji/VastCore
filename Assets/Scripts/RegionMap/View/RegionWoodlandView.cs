@@ -43,10 +43,23 @@ namespace Vastcore.RegionMap
             Shader shader = Resources.Load<Shader>("RegionMap3D/RegionWoodland");
             if (!shader || !shader.isSupported) throw new InvalidOperationException("The woodland sample needs the RegionWoodland URP shader.");
             bool park = layout.Preset == RegionWoodlandPreset.NaturePark;
-            Shader foliageShader = park ? Resources.Load<Shader>("RegionMap3D/RegionParkFoliage") : shader;
+            Shader foliageShader = Resources.Load<Shader>("RegionMap3D/RegionParkFoliage") ?? shader;
             if (!foliageShader || !foliageShader.isSupported)
-                throw new InvalidOperationException("The park needs its URP foliage shader.");
+                throw new InvalidOperationException("The woodland sample needs its URP foliage shader.");
             var plants = new Material(foliageShader) { name = "Woodland", hideFlags = HideFlags.DontSave };
+            plants.SetFloat("_ParkFoliage", 1f);
+            plants.SetFloat("_ParkDapple", 1f);
+            if (parkLeafDetail) plants.SetTexture("_ParkLeafDetail", parkLeafDetail);
+            Texture2D barkDiff = Resources.Load<Texture2D>("RegionMap3D/Woodland/bark_brown_02_diff_1k");
+            Texture2D barkNormal = Resources.Load<Texture2D>("RegionMap3D/Woodland/bark_brown_02_nor_gl_1k");
+            Texture2D barkRough = Resources.Load<Texture2D>("RegionMap3D/Woodland/bark_brown_02_rough_1k");
+            if (barkDiff && barkNormal && barkRough)
+            {
+                plants.SetFloat("_HasBark", 1f);
+                plants.SetTexture("_BarkDiff", barkDiff);
+                plants.SetTexture("_BarkNormal", barkNormal);
+                plants.SetTexture("_BarkRough", barkRough);
+            }
             Vector4[] meadowFrames = null;
             if (park)
             {
@@ -55,9 +68,7 @@ namespace Vastcore.RegionMap
                 meadowFrames = coordinates ? JsonUtility.FromJson<MeadowAtlasLayout>(coordinates.text)?.frames : null;
                 if (!atlas || meadowFrames == null || meadowFrames.Length != 12)
                     throw new InvalidOperationException("The park needs the meadow grass atlas and its projection bounds.");
-                plants.SetFloat("_ParkFoliage", 1f);
                 plants.SetTexture("_ParkGrassAtlas", atlas);
-                if (parkLeafDetail) plants.SetTexture("_ParkLeafDetail", parkLeafDetail);
             }
             var trail = new Material(shader) { name = "Woodland Trail", hideFlags = HideFlags.DontSave };
             trail.SetFloat("_Ground", 1f);
@@ -219,8 +230,8 @@ namespace Vastcore.RegionMap
             }
             bool tropical = layout.Preset == RegionWoodlandPreset.Rainforest;
             bool park = layout.Preset == RegionWoodlandPreset.NaturePark;
-            var dry = tropical ? new Color32(114, 91, 65, 255) : new Color32(133, 111, 76, 255);
-            var shaded = tropical ? new Color32(64, 53, 38, 255) : new Color32(95, 74, 51, 255);
+            var dry = tropical ? new Color32(114, 91, 65, 255) : new Color32(118, 90, 58, 255);
+            var shaded = tropical ? new Color32(64, 53, 38, 255) : new Color32(72, 50, 34, 255);
             var grass = new Color32(113, 129, 68, 255);
             var darkMeadow = new Color32(60, 73, 46, 255);
             var paleMeadow = new Color32(122, 111, 75, 255);
@@ -280,7 +291,7 @@ namespace Vastcore.RegionMap
                 Vector4 tile = material.GetVector("_RegionBiomeTile");
                 tile.x = 1f / 2.1f;
                 material.SetVector("_RegionBiomeTile", tile);
-                blend.x = tropical ? 0.48f : 0.58f;
+                blend.x = tropical ? 0.48f : 0.78f;
             }
             material.SetVector("_RegionBiomeGroundBlend", blend);
             return material;

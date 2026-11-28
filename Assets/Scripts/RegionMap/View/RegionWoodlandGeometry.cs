@@ -101,7 +101,7 @@ namespace Vastcore.RegionMap
             bool tall = form == RegionWoodlandForm.TallBroadleaf;
             bool lowCrown = rainforest && form == RegionWoodlandForm.SpreadingTree;
             var bark = tall ? new Color32(83, 68, 53, 255) : new Color32(97, 71, 51, 255);
-            var leaf = conifer ? new Color32(52, 80, 56, 255) : tall ? new Color32(63, 96, 41, 255) : new Color32(85, 117, 60, 255);
+            var leaf = conifer ? new Color32(52, 80, 56, 190) : tall ? new Color32(63, 96, 41, 190) : new Color32(85, 117, 60, 190);
             if (park) leaf = new Color32(81, 105, 46, 190);
             leaf = Tone(leaf, Range(rng, 0.83f, 1.17f));
             Vector3 lean = Compass(Range(rng, 0, 6.28f)) * Range(rng, 0.018f, tall ? 0.058f : 0.11f);
@@ -131,41 +131,47 @@ namespace Vastcore.RegionMap
             var crown = new System.Random(crownSeed);
             if (conifer)
             {
-                // Separate whorls and offset tips keep light between branches, even in the far mesh.
-                for (int tier = 0; tier < 6; tier++)
+                // Separate whorls and layered needle fans build dense conifer volume without sphere blobs.
+                const int tiers = 8;
+                for (int tier = 0; tier < tiers; tier++)
                 {
-                    float t = tier / 6f;
-                    float level = 0.32f + 0.67f * t + Range(crown, -0.018f, 0.018f);
-                    float radius = (0.25f - 0.18f * t) * Range(crown, 0.72f, 1.12f);
+                    float t = tier / (float)tiers;
+                    float level = 0.27f + 0.69f * t + Range(crown, -0.015f, 0.015f);
+                    float radius = (0.27f - 0.20f * t) * Range(crown, 0.78f, 1.12f);
                     Vector3 middle = level * (lean + Vector3.up);
                     var tierRng = new System.Random(crown.Next());
-                    float coreWidth = fineLeaves ? 0.28f : 0.54f;
-                    float coreHeight = fineLeaves ? radius * 0.19f : 0.032f + radius * 0.14f;
-                    Blob(middle, new Vector3(radius * coreWidth, coreHeight, radius * (coreWidth - 0.07f)),
-                        Tone(leaf, 0.88f + t * 0.16f), tierRng, 5, 3);
-                    const int branches = 5;
+                    int branches = detailed ? 6 : 5;
                     for (int j = 0; j < branches; j++)
                     {
-                        float a = (tier * 0.91f + j * 6.283f / branches) + Range(tierRng, -0.20f, 0.20f);
+                        float a = (tier * 0.91f + j * 6.283f / branches) + Range(tierRng, -0.18f, 0.18f);
                         Vector3 direction = Compass(a);
-                        Vector3 tip = middle + direction * radius - Vector3.up * Range(tierRng, 0.005f, 0.054f);
+                        Vector3 tip = middle + direction * radius - Vector3.up * Range(tierRng, 0.010f, 0.058f);
                         if (detailed) Tube(middle, tip, 0.0065f, 0.0015f, bark, 4);
-                        Color32 branchColour = Tone(leaf, Range(tierRng, 0.80f, 1.19f));
+                        Color32 branchColour = Tone(leaf, Range(tierRng, 0.78f, 1.15f) * (0.84f + 0.22f * t));
                         if (fineLeaves)
                         {
                             NeedleSprays(middle, tip, direction, radius, branchColour, tierRng);
                             continue;
                         }
-                        for (int k = detailed ? 0 : 1; k < 3; k++)
+                        for (int k = 0; k < 3; k++)
                         {
-                            Vector3 c = Vector3.Lerp(middle, tip, 0.39f + k * 0.29f);
-                            Vector3 s = Vector3.Cross(direction, Vector3.up) * radius * (0.41f - k * 0.102f);
-                            Leaf(c - direction * radius * 0.67f + Vector3.up * 0.037f, c + direction * radius * 0.50f,
-                                s, Tone(branchColour, 1.02f - k * 0.08f));
+                            Vector3 c = Vector3.Lerp(middle, tip, 0.22f + k * 0.34f);
+                            Vector3 s = Vector3.Cross(direction, Vector3.up) * radius * (0.48f - k * 0.10f);
+                            Color32 fanTone = Tone(branchColour, 0.78f + 0.14f * k);
+                            Leaf(c - direction * radius * 0.50f + Vector3.up * 0.028f, c + direction * radius * 0.56f - Vector3.up * 0.016f,
+                                s, fanTone);
                         }
                     }
                 }
-                Blob((lean + Vector3.up) * 0.95f, new Vector3(0.031f, fineLeaves ? 0.043f : 0.06f, 0.027f), leaf, rng, 5, 3);
+                Vector3 apex = (lean + Vector3.up) * 0.95f;
+                for (int k = 0; k < 6; k++)
+                {
+                    float a = k * 1.047f + 0.25f;
+                    Vector3 dir = Compass(a);
+                    Vector3 side = Compass(a + 1.57f);
+                    float h = 0.048f + (k % 2) * 0.018f;
+                    Leaf(apex - Vector3.up * 0.040f + dir * 0.008f, apex + Vector3.up * h + dir * 0.012f, side * 0.016f, Tone(leaf, 1.05f));
+                }
                 return;
             }
 
@@ -273,31 +279,22 @@ namespace Vastcore.RegionMap
         private void NeedleSprays(Vector3 branch, Vector3 tip, Vector3 forward, float radius, Color32 colour, System.Random rng)
         {
             Vector3 side = Vector3.Cross(forward, Vector3.up);
-            for (int j = 0; j < 3; j++)
+            for (int j = 0; j < 9; j++)
             {
-                float along = 0.29f + j * 0.24f;
-                Vector3 tuft = Vector3.Lerp(branch, tip, along) +
-                    radius * (side * Range(rng, -0.11f, 0.11f) + Vector3.up * Range(rng, -0.032f, 0.076f));
-                float length = radius * (0.24f - 0.037f * j);
-                var scale = new Vector3(0.66f + 0.40f * Mathf.Abs(forward.x), 0.48f, 0.66f + 0.40f * Mathf.Abs(forward.z)) * length;
-                Blob(tuft, scale, Tone(colour, Range(rng, 0.92f, 1.14f)), rng, 5, 2);
-            }
-            for (int j = 0; j < 8; j++)
-            {
-                float phase = j / 8f;
+                float phase = j / 9f;
                 float sign = j % 2 == 0 ? -1f : 1f;
-                Vector3 start = Vector3.Lerp(branch, tip, 0.22f + 0.92f * phase);
+                Vector3 start = Vector3.Lerp(branch, tip, 0.16f + 0.90f * phase);
                 Vector3 axis = (forward * 0.55f + side * sign * 0.83f + Vector3.up * Range(rng, -0.23f, 0.38f)).normalized;
-                float length = radius * (0.34f - 0.17f * phase) * Range(rng, 0.87f, 1.20f);
+                float length = radius * (0.38f - 0.17f * phase) * Range(rng, 0.87f, 1.20f);
                 Vector3 cross = Vector3.Cross(axis, Vector3.up).normalized;
                 Color32 twig = Tone(colour, Range(rng, 0.84f, 1.24f));
-                BroadBlade(start, start + axis * length, cross * length * 0.20f, twig, 0.45f);
+                BroadBlade(start, start + axis * length, cross * length * 0.23f, twig, 0.45f);
                 for (int k = 0; k < 3; k++)
                 {
-                    Vector3 fork = start + axis * (length * (0.23f + 0.20f * k));
+                    Vector3 fork = start + axis * (length * (0.20f + 0.22f * k));
                     Vector3 leaf = (axis * 0.68f + cross * ((k & 1) == 0 ? -0.68f : 0.68f) + Vector3.up * 0.21f).normalized;
-                    float span = length * (0.42f - 0.07f * k);
-                    Leaf(fork, fork + leaf * span, Vector3.Cross(leaf, Vector3.up).normalized * span * 0.19f, Tone(twig, 1.07f));
+                    float span = length * (0.45f - 0.07f * k);
+                    Leaf(fork, fork + leaf * span, Vector3.Cross(leaf, Vector3.up).normalized * span * 0.22f, Tone(twig, 1.07f));
                 }
             }
         }
@@ -307,23 +304,23 @@ namespace Vastcore.RegionMap
         {
             if (fineLeaves)
             {
-                // A reduced inner mass holds the crown together. Overlapping sprays at different
-                // angles read as leaves at the path, and leave sky in the silhouette.
-                Blob(centre, scale * (detailed ? 0.54f : 0.43f), Tone(colour, 0.91f), rng, 8, 4);
-                BroadleafSprigs(centre, scale, colour, rng, detailed ? detailedSprigs : 9);
+                // Layered leafy sprigs with inner/lower crown occlusion replace the exposed sphere blob.
+                BroadleafSprigs(centre, scale * 0.90f, Tone(colour, 0.96f), rng, detailed ? detailedSprigs : 10);
+                BroadleafSprigs(centre - Vector3.up * (scale.y * 0.14f), scale * 0.56f, Tone(colour, 0.68f), rng, detailed ? 7 : 4);
                 return;
             }
-            Blob(centre, scale * (detailed ? 0.81f : 0.99f), colour, rng, detailed ? 9 : 6, detailed ? 5 : 3);
-            int count = detailed ? 37 : 6;
+            int count = detailed ? 42 : 16;
             for (int i = 0; i < count; i++)
             {
                 float a = i * 2.40f;
                 float y = Range(rng, -0.62f, 0.83f);
                 Vector3 d = Compass(a);
-                Vector3 p = centre + Vector3.Scale(scale, new Vector3(d.x, y, d.z)) * Range(rng, 0.62f, 1.09f);
-                Vector3 w = Compass(a + 1.57f) * scale.x * Range(rng, 0.12f, 0.28f);
-                Leaf(p - d * scale.x * 0.23f, p + d * scale.x * 0.48f + Vector3.up * scale.y * Range(rng, -0.3f, 0.5f),
-                    w, Tone(colour, Range(rng, 0.78f, 1.31f)));
+                float radial = Range(rng, 0.28f, 1.05f);
+                Vector3 p = centre + Vector3.Scale(scale, new Vector3(d.x, y, d.z)) * radial;
+                Vector3 w = Compass(a + 1.57f) * scale.x * Range(rng, 0.24f, 0.46f);
+                float ao = Mathf.Lerp(0.68f, 1.14f, Mathf.Clamp01(0.45f * (y + 0.62f) / 1.45f + 0.55f * radial));
+                Leaf(p - d * scale.x * 0.34f, p + d * scale.x * 0.56f + Vector3.up * scale.y * Range(rng, -0.3f, 0.5f),
+                    w, Tone(colour, ao * Range(rng, 0.86f, 1.12f)));
             }
         }
 
@@ -395,21 +392,21 @@ namespace Vastcore.RegionMap
 
         private void Shrub(System.Random rng, bool fineLeaves, bool park)
         {
-            var colour = park ? new Color32(90, 113, 51, 190) : new Color32(85, 111, 59, 255);
-            for (int j = 0; j < 5; j++)
+            var colour = park ? new Color32(90, 113, 51, 190) : new Color32(85, 111, 59, 190);
+            for (int j = 0; j < 6; j++)
             {
-                Vector3 crown = Compass(j * 2.40f) * Range(rng, 0.20f, 0.54f) + Vector3.up * Range(rng, 0.27f, 0.75f);
-                Tube(Vector3.down * 0.035f, crown, 0.026f, 0.008f, new Color32(89, 68, 45, 255), 5);
-                var size = new Vector3(0.45f, 0.30f, 0.39f);
-                Color32 tint = Tone(colour, Range(rng, 0.87f, 1.16f));
+                Vector3 crown = Compass(j * 2.40f) * Range(rng, 0.16f, 0.50f) + Vector3.up * Range(rng, 0.24f, 0.72f);
+                Tube(Vector3.down * 0.035f, crown, 0.024f, 0.007f, new Color32(89, 68, 45, 255), 5);
+                var size = new Vector3(0.46f, 0.30f, 0.40f);
+                Color32 tint = Tone(colour, Range(rng, 0.85f, 1.18f));
                 if (park) ParkBoughLeaves(crown, size, tint, rng, fineLeaves, fineLeaves);
-                else Foliage(crown, size, tint, rng, false, fineLeaves);
+                else Foliage(crown, size, tint, rng, fineLeaves, fineLeaves, 10);
             }
         }
 
         private void GroundPlant(System.Random rng, int fronds, bool fern, float reach, bool detailed, bool broadFronds = false)
         {
-            var green = fern ? new Color32(98, 133, 54, 255) : new Color32(74, 116, 54, 255);
+            var green = fern ? new Color32(98, 133, 54, 190) : new Color32(74, 116, 54, 190);
             for (int i = 0; i < fronds; i++)
             {
                 float a = i * 6.283f / fronds + Range(rng, -0.30f, 0.30f);

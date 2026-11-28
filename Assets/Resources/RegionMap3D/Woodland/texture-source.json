@@ -11,6 +11,18 @@
       "retrieved": "2026-11-28",
       "license": "CC0-1.0",
       "origin": "downloaded"
+    },
+    {
+      "source": "https://polyhaven.com/a/bark_brown_02",
+      "files": [
+        "bark_brown_02_*"
+      ],
+      "tileMetres": 1.2,
+      "notes": "1K JPEG diffuse, GL normal and roughness; rough tree bark for woodland trunks and branches.",
+      "author": "Rob Tuytel",
+      "retrieved": "2026-11-28",
+      "license": "CC0-1.0",
+      "origin": "downloaded"
     }
   ]
 }

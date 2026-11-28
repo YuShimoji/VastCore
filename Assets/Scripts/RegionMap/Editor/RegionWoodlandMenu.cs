@@ -242,10 +242,9 @@ namespace Vastcore.RegionMap.Editor
             timer.Restart();
             var layout = RegionWoodlandLayout.Build(look.Scene, preset, layoutSeed, shapeSeed);
             const string leafTexture = "Assets/Art/Textures/NAT/meadow_foliage_blade/meadow_foliage_blade_diff_1k.jpg";
-            Texture2D leafDetail = preset == RegionWoodlandPreset.NaturePark
-                ? AssetDatabase.LoadAssetAtPath<Texture2D>(leafTexture) : null;
-            if (preset == RegionWoodlandPreset.NaturePark && !leafDetail)
-                throw new InvalidOperationException("The park needs its shared leaf surface texture.");
+            Texture2D leafDetail = AssetDatabase.LoadAssetAtPath<Texture2D>(leafTexture);
+            if (!leafDetail)
+                throw new InvalidOperationException("The woodland sample needs its shared leaf surface texture.");
             RegionWoodlandView.Result sample = RegionWoodlandView.AddTo(look, layout, leafDetail);
             if (preset == RegionWoodlandPreset.NaturePark)
             {
