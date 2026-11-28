@@ -96,9 +96,11 @@ Aの割れ棚・丸礫、岩肌 `rock_boulder_cracked` と礫ごとの接地を�
 
 対岸へ別メッシュの棚を重ねると出端が黒い帯に見えた。標高1.65 m以上の対岸の露岩で段の幅と高さを変え、既存地形の頂点を持ち上げると崖面と棚がつながった。浅瀬では底色・高さマップと水面法線を使い、空と対岸の反射を重ねても水底を読めるようにした。seed 8は667頂点を変更し、地形の三角形は増えない。湾の反射は既存マップを5点読む。潮だまりは2 seedとも低潮で孤立し満潮で外海へつながる。想定図との差は岩層の細かい割れ目と、映り込みの輪郭。再利用する場合は露岩・満潮位・溢れ口から岩層の範囲を決め、反射と底色を別々に評価する。[追加比較・代表カット・負荷](<D:/AI-Runs/VastCore/coast-and-cave/coast-polish.html#c>)
 
+潮間帯の配置見本は [Intertidal rock shelf.prefab](../../Assets/Art/Models/NAT/nat_stratified_slab/Intertidal%20rock%20shelf.prefab)。DS-011の水平棚、割れた棚、先細りの棚を重ね、Poly Havenの `rock_boulder_cracked` を使ったURP/Lit 1材質で組む。幅4.86 m、岸方向ローカル＋Zに9.25 m、支持面Y=0から上に1.09 m、下に0.25 m。LOD 0・1は11,520・4,424三角形。支持面と岸の向きを合わせ、路肩と溢れ口を空ける。Unityの仮設水面で接地と位置替えを確認した。DS-013の3地点は水環境側で照合する。[配置画像、GUID、元FBX](<D:/AI-Runs/VastCore/coast-and-cave/pocket-beach/intertidal-shelf-placement.html>)
+
 ### 海岸B 砂浜と砂丘
 
-外洋につながる低い岸2地点を選び、緩い斜面を波打ち際から前砂丘まで続けた。湿砂と乾砂の境、砂浜上部の高潮による漂着、裸砂を挟む草の分布を参照した。[Cape Codの砂浜と植生](https://www.nps.gov/caco/learn/nature/beaches.htm)・[High Headの砂丘](https://www.nps.gov/caco/learn/nature/sand-dunes.htm)
+本人がCの比較を確認し、Bの代表区間を指定した。外洋につながる低い岸2地点を選び、緩い斜面を波打ち際から前砂丘まで続けた。湿砂と乾砂の境、砂浜上部の高潮による漂着、裸砂を挟む草の分布を参照した。[Cape Codの砂浜と植生](https://www.nps.gov/caco/learn/nature/beaches.htm)・[High Headの砂丘](https://www.nps.gov/caco/learn/nature/sand-dunes.htm)
 
 Cの海への連結判定、水深と砂底のマップ、砂の `Ground054`、潮位から0.03〜0.83 mの範囲で弱まる濡れを共用した。海面と濡れ砂で同じ潮位・波の時刻を使い、遡上後の水膜に残った泡が引き波でちぎれ、次の波の前に薄くなる。高潮位＋1.02 mより10 cm以上高い緩斜面に漂着片をまとめ、Aの流木・Cの丸礫を傾斜20°以下の支持面に置く。礫の底を個別に沈め、株の配置点は漂着帯から陸側3 m以上にする。草株アトラスは低い群落と奥に使い、前砂丘の長い葉は根元・中ほど・先で曲げ、根元をずらして重ねる。[USGSの遡上帯](https://www.usgs.gov/media/images/waves-flow-a-beach-after-a-wave-break-area-called-a-swash-zone)
 
