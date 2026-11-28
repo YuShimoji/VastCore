@@ -269,3 +269,12 @@ Heightmap integration is injected through `IHeightmapFieldFactory` to avoid cycl
 | `Vastcore.CoastalWater.Editor` | `Assets/Environments/CoastalWater/Editor/` | false | `Vastcore.Water`, `Vastcore.CoastalWater`, `Unity.RenderPipelines.Core.Runtime`, `Unity.RenderPipelines.Universal.Runtime` |
 
 岸の断面と海況は水パッケージへ渡す。浜・道路・撮影は上位の環境サンプルが持つ。地域探索への接続点も上位に置く。
+
+## 10. 2026-11-28 Addendum (Voyage Assembly)
+
+タイトル・船内・画面遷移・音（[SP-022](VOYAGE_SPEC.md)）。`Vastcore.RegionMap` の上位に置き、地図の画面を外から止める・入力を塞ぐ時は `RegionHost`（RegionMap 側の静的な切替）を使う。RegionMap から Voyage は参照しない。
+
+| Assembly | Directory | rootNamespace | autoReferenced | References |
+|----------|-----------|---------------|----------------|------------|
+| `Vastcore.Voyage` | `Assets/Scripts/Voyage/` | `Vastcore.Voyage` | false | `Vastcore.RegionMap`, `UnityEngine.UI`, `Unity.InputSystem`, `Unity.RenderPipelines.Core.Runtime`, `Unity.RenderPipelines.Universal.Runtime` |
+| `Vastcore.Voyage.Editor` (Editor only) | `Assets/Scripts/Voyage/Editor/` | `Vastcore.Voyage.Editor` | false | `Vastcore.Voyage`, `Vastcore.RegionMap`, `UnityEngine.UI`, `Unity.InputSystem` |

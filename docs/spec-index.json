@@ -376,5 +376,14 @@
     "cat": "system",
     "file": "docs/02_design/COASTAL_WATER_SPEC.md",
     "summary": "共通の海況と岸の断面から水面・浜の遡上・護岸の越波を描く。浜と海岸道路のシーン、海況3種、水中の雛形"
+  },
+  {
+    "id": "SP-022",
+    "title": "Voyage Play Shell (Title, Airship, Transitions, Audio)",
+    "status": "partial",
+    "pct": 60,
+    "cat": "core",
+    "file": "docs/02_design/VOYAGE_SPEC.md",
+    "summary": "タイトル→飛空艇の船内（一人称）→艦橋の端末→2D地図→ダイブ→地上→戻る、の流れと、設定・一時停止・保存・ロボットとの会話・場面ごとの音。2026-11-28 の本人依頼。流れ・船内・会話・音の配置は実装済み、曲の採否と画像は未完。"
   }
 ]

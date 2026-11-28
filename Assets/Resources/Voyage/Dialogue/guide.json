@@ -1,0 +1,44 @@
+{
+  "speaker": "案内ドローン",
+  "start": "root",
+  "nodes": [
+    { "id": "root", "ifNotFlag": "met_guide", "elseNode": "again", "setFlag": "met_guide",
+      "lines": [
+        "ピッ。おはようございます。本日も航行は順調です。",
+        "艦橋の航路端末で地図を開けます。気になる地点を選べば、そこへ降下できます。",
+        "地上から戻る時は、M キーかゲームパッドの東ボタンです。"
+      ],
+      "next": "menu" },
+    { "id": "again",
+      "lines": [ "ピッ。ご用件をどうぞ。これまでに見つけた地点は {discovered} か所です。" ],
+      "next": "menu" },
+    { "id": "menu",
+      "lines": [],
+      "choices": [
+        { "text": "地図の雲の濃さを変えて", "next": "clouds", "action": "map_clouds" },
+        { "text": "地図の地名の出し方を変えて", "next": "area", "action": "map_area" },
+        { "text": "地図の色合いを変えて", "next": "style", "action": "map_style" },
+        { "text": "操作をもう一度教えて", "next": "help" },
+        { "text": "大丈夫、ありがとう", "next": "bye" }
+      ] },
+    { "id": "clouds", "lines": [ "雲の表示を切り替えました。端末で確かめてください。" ], "next": "menu_short" },
+    { "id": "area", "lines": [ "地名と区域の表示を切り替えました。" ], "next": "menu_short" },
+    { "id": "style", "lines": [ "地図の色合いを切り替えました。見やすいものを選んでください。" ], "next": "menu_short" },
+    { "id": "help",
+      "lines": [
+        "船内は WASD で歩き、マウスで見回します。E キーかクリックで調べたり話したりできます。",
+        "地図では、地点を選んで「降りる」で降下します。端末を離れる時は Tab か Backspace です。",
+        "Esc でいつでも一時停止できます。設定もそこから開けます。"
+      ],
+      "next": "menu_short" },
+    { "id": "menu_short",
+      "lines": [ "ほかにご用件はありますか。" ],
+      "choices": [
+        { "text": "雲の濃さ", "next": "clouds", "action": "map_clouds" },
+        { "text": "地名の出し方", "next": "area", "action": "map_area" },
+        { "text": "色合い", "next": "style", "action": "map_style" },
+        { "text": "もういいよ", "next": "bye" }
+      ] },
+    { "id": "bye", "lines": [ "ピピッ。良い探索を。" ] }
+  ]
+}

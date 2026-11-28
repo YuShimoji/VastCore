@@ -1,0 +1,355 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!29 &1
+OcclusionCullingSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_OcclusionBakeSettings:
+    smallestOccluder: 5
+    smallestHole: 0.25
+    backfaceThreshold: 100
+  m_SceneGUID: 00000000000000000000000000000000
+  m_OcclusionCullingData: {fileID: 0}
+--- !u!104 &2
+RenderSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 10
+  m_Fog: 0
+  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  m_FogMode: 3
+  m_FogDensity: 0.01
+  m_LinearFogStart: 0
+  m_LinearFogEnd: 300
+  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
+  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientIntensity: 1
+  m_AmbientMode: 0
+  m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 112dc98a664a5084bb20c1c0d62f8d1d, type: 2}
+  m_HaloStrength: 0.5
+  m_FlareStrength: 1
+  m_FlareFadeSpeed: 3
+  m_HaloTexture: {fileID: 0}
+  m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
+  m_DefaultReflectionMode: 0
+  m_DefaultReflectionResolution: 128
+  m_ReflectionBounces: 1
+  m_ReflectionIntensity: 1
+  m_CustomReflection: {fileID: 0}
+  m_Sun: {fileID: 0}
+  m_UseRadianceAmbientProbe: 0
+--- !u!157 &3
+LightmapSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 13
+  m_BakeOnSceneLoad: 0
+  m_GISettings:
+    serializedVersion: 2
+    m_BounceScale: 1
+    m_IndirectOutputScale: 1
+    m_AlbedoBoost: 1
+    m_EnvironmentLightingMode: 0
+    m_EnableBakedLightmaps: 1
+    m_EnableRealtimeLightmaps: 0
+  m_LightmapEditorSettings:
+    serializedVersion: 12
+    m_Resolution: 2
+    m_BakeResolution: 40
+    m_AtlasSize: 1024
+    m_AO: 0
+    m_AOMaxDistance: 1
+    m_CompAOExponent: 1
+    m_CompAOExponentDirect: 0
+    m_ExtractAmbientOcclusion: 0
+    m_Padding: 2
+    m_LightmapParameters: {fileID: 0}
+    m_LightmapsBakeMode: 1
+    m_TextureCompression: 1
+    m_ReflectionCompression: 2
+    m_MixedBakeMode: 2
+    m_BakeBackend: 2
+    m_PVRSampling: 1
+    m_PVRDirectSampleCount: 32
+    m_PVRSampleCount: 512
+    m_PVRBounces: 2
+    m_PVREnvironmentSampleCount: 256
+    m_PVREnvironmentReferencePointCount: 2048
+    m_PVRFilteringMode: 1
+    m_PVRDenoiserTypeDirect: 1
+    m_PVRDenoiserTypeIndirect: 1
+    m_PVRDenoiserTypeAO: 1
+    m_PVRFilterTypeDirect: 0
+    m_PVRFilterTypeIndirect: 0
+    m_PVRFilterTypeAO: 0
+    m_PVREnvironmentMIS: 1
+    m_PVRCulling: 1
+    m_PVRFilteringGaussRadiusDirect: 1
+    m_PVRFilteringGaussRadiusIndirect: 1
+    m_PVRFilteringGaussRadiusAO: 1
+    m_PVRFilteringAtrousPositionSigmaDirect: 0.5
+    m_PVRFilteringAtrousPositionSigmaIndirect: 2
+    m_PVRFilteringAtrousPositionSigmaAO: 1
+    m_ExportTrainingData: 0
+    m_TrainingDataDestination: TrainingData
+    m_LightProbeSampleCountMultiplier: 4
+  m_LightingDataAsset: {fileID: 20201, guid: 0000000000000000f000000000000000, type: 0}
+  m_LightingSettings: {fileID: 0}
+--- !u!196 &4
+NavMeshSettings:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_BuildSettings:
+    serializedVersion: 3
+    agentTypeID: 0
+    agentRadius: 0.5
+    agentHeight: 2
+    agentSlope: 45
+    agentClimb: 0.4
+    ledgeDropHeight: 0
+    maxJumpAcrossDistance: 0
+    minRegionArea: 2
+    manualCellSize: 0
+    cellSize: 0.16666667
+    manualTileSize: 0
+    tileSize: 256
+    buildHeightMesh: 0
+    maxJobWorkers: 0
+    preserveTilesOutsideBounds: 0
+    debug:
+      m_Flags: 0
+  m_NavMeshData: {fileID: 0}
+--- !u!1 &1016241145
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1016241147}
+  - component: {fileID: 1016241146}
+  m_Layer: 0
+  m_Name: Voyage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1016241146
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1016241145}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5198f64fe697a7469857eca87c3fb51, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vastcore.Voyage::Vastcore.Voyage.VoyageBootstrap
+  LitTemplate: {fileID: 2100000, guid: 6a55ddc17dcfca7459d62c8ab3160cd8, type: 2}
+  Skybox: {fileID: 2100000, guid: 112dc98a664a5084bb20c1c0d62f8d1d, type: 2}
+  PlankAlbedo: {fileID: 2800000, guid: 924d2b471e80efc49816e272f2eddde3, type: 3}
+  PlankNormal: {fileID: 2800000, guid: 13fe9e807144106489e46261cd37ba27, type: 3}
+  Props:
+  - Name: Bentwood cafe chair
+    Prefab: {fileID: 280660951304195442, guid: f84a63e7e7d34864cb8cb167591a7f55, type: 3}
+  - Name: Beveled cafe table
+    Prefab: {fileID: 6635896717829732491, guid: cb702ed2cce36324182a8a5350f90d96, type: 3}
+  - Name: Bike rack
+    Prefab: {fileID: 3619647373341957058, guid: 2fd2f73a932fdff41a9bb2ad0ad7d639, type: 3}
+  - Name: Bistro stool
+    Prefab: {fileID: 6791961898701982642, guid: 62ac4404f5a331642865d933c1e75476, type: 3}
+  - Name: Bollard
+    Prefab: {fileID: 1084247999486188300, guid: a2ca53363100c2942a2b269dadeb22cc, type: 3}
+  - Name: Bottle tray
+    Prefab: {fileID: 2442893076996739041, guid: 790a4651d01253a43a7318e0dbdb7ad9, type: 3}
+  - Name: Breaker panel
+    Prefab: {fileID: 3536983532743096753, guid: 8393a9cf07a5fb640a11b88a5440c59e, type: 3}
+  - Name: broken_slat_open
+    Prefab: {fileID: 919132149155446097, guid: 219b9ad2745ad954bb1356c66d2c5efe, type: 3}
+  - Name: Bronze wall lantern
+    Prefab: {fileID: 5597327242089274742, guid: 95297c3bb093d3a4da05e81b6a6aa719, type: 3}
+  - Name: Cafe chair
+    Prefab: {fileID: 2603976039795197842, guid: 9b59b44cc1366db4dba512f9b4158009, type: 3}
+  - Name: Cafe sign
+    Prefab: {fileID: 828657162758691332, guid: 6e28df54e61001045a576d570d31f0a9, type: 3}
+  - Name: cargo-damaged
+    Prefab: {fileID: 919132149155446097, guid: d35dda88d76bd39479d33c716287ba3d, type: 3}
+  - Name: cargo-intact
+    Prefab: {fileID: 919132149155446097, guid: f89c1a0f5d1477e46956ed4afef1db1c, type: 3}
+  - Name: City bicycle
+    Prefab: {fileID: 784207211895693326, guid: a4d4465b1cd56314195ce9f9cbd28daf, type: 3}
+  - Name: Computer tower
+    Prefab: {fileID: 803295611945698935, guid: 4c74a504add751347b8ec2c21c07b6d6, type: 3}
+  - Name: Courtyard tree
+    Prefab: {fileID: 8969203940830567061, guid: ae56833c1142efd4ea6e8e49d69b86b6, type: 3}
+  - Name: Cup stack
+    Prefab: {fileID: 7969737304030037133, guid: 3d1ab5d8b1fc3954bbea1723c498f21c, type: 3}
+  - Name: Delivery van
+    Prefab: {fileID: 6056413298766904218, guid: 51cd3c155289abc4ba0b5d554ce718aa, type: 3}
+  - Name: Desk lamp
+    Prefab: {fileID: 3225551662472847977, guid: 658490123ab0a514eabe1bb35a492e48, type: 3}
+  - Name: Desk plant
+    Prefab: {fileID: 5309870963586325774, guid: 79a11e10c5900aa4ca46a70b66ccb56b, type: 3}
+  - Name: Document binders
+    Prefab: {fileID: 9209824903084134711, guid: 68560d15108487e4a890701f82dc51b2, type: 3}
+  - Name: Espresso machine
+    Prefab: {fileID: 5623995407089520607, guid: a0990b95323da274495882f9133f17ef, type: 3}
+  - Name: Exhaust cowl
+    Prefab: {fileID: 3765278548340653955, guid: 1c2d57913f299124090499a73caaaef4, type: 3}
+  - Name: Fire extinguisher
+    Prefab: {fileID: 638818497642067229, guid: 2621e3260fee1594699aaccd2fad2eef, type: 3}
+  - Name: Floor lamp
+    Prefab: {fileID: 605707016761365193, guid: 1d3d8757620a29b48a28e77c8e13f53e, type: 3}
+  - Name: Floor mat
+    Prefab: {fileID: 3459502494514059936, guid: 6778676f2b61adb4c8de6cf5168f931c, type: 3}
+  - Name: framed_xbrace_1m
+    Prefab: {fileID: 919132149155446097, guid: 3583d90c8bbfe8c4d87a22ea3ec57c16, type: 3}
+  - Name: Glass display case
+    Prefab: {fileID: 4342542546350454029, guid: 9b16a791398acf44e9953931578ae029, type: 3}
+  - Name: Hand truck
+    Prefab: {fileID: 4808967989224798404, guid: 72262dab16e0e41419a3278c9a3b953c, type: 3}
+  - Name: Keyboard
+    Prefab: {fileID: 2570247021605604890, guid: ad5f403a20f473944aca634f8cb75723, type: 3}
+  - Name: Laser printer
+    Prefab: {fileID: 4829514792641137877, guid: e07e89e453055974da809d5cc0cbe786, type: 3}
+  - Name: lid_open_1m
+    Prefab: {fileID: 919132149155446097, guid: 9fbb4fd6e591f86469dea30974507414, type: 3}
+  - Name: Limestone planter
+    Prefab: {fileID: 7245243376640620323, guid: a5f73e1ab95e59b4ab1ae229ce27170a, type: 3}
+  - Name: Linear ceiling light
+    Prefab: {fileID: 5868557369635758025, guid: 7b3f2de4c6d2bd54391bd6c0e1291964, type: 3}
+  - Name: Litter bin
+    Prefab: {fileID: 6998633980079889030, guid: e923a01183c0e594ea0e937a22ef8826, type: 3}
+  - Name: Loading stripes
+    Prefab: {fileID: 2856630562757171284, guid: d4400077edadeb448817cfef0ae0044e, type: 3}
+  - Name: Lobby directory
+    Prefab: {fileID: 8674639955777075984, guid: 2c3fcd51d75be4647b3cce840911ec23, type: 3}
+  - Name: Lobby sofa
+    Prefab: {fileID: 4043405916751008917, guid: 1dbc7da0e2005d54d90a80d1eaa61a7c, type: 3}
+  - Name: long_crate_15x05m
+    Prefab: {fileID: 919132149155446097, guid: 060941ebba176c54aa2ecb3ee4d79715, type: 3}
+  - Name: Lounge chair
+    Prefab: {fileID: 3211585756582335767, guid: 5ef28b861527581428082be8edec1dce, type: 3}
+  - Name: Low coffee table
+    Prefab: {fileID: 3998800483883689299, guid: 170c84c35fad5364b8e5031755d655f7, type: 3}
+  - Name: Manhole
+    Prefab: {fileID: 698862986419725262, guid: feeaeb1ee739a674cbdf984de922654a, type: 3}
+  - Name: Meeting table
+    Prefab: {fileID: 206672088730567533, guid: 4b0f58e6c8a70f8438c091fecb13b230, type: 3}
+  - Name: Monitor
+    Prefab: {fileID: 783116223527104991, guid: fc5a493f8f41e6846ae5cb9157bf5f93, type: 3}
+  - Name: Mop bucket
+    Prefab: {fileID: 4083774390608344141, guid: b2bd738e05dac1d4ea5eddbdcc5dafb0, type: 3}
+  - Name: Office chair
+    Prefab: {fileID: 6600797936605575847, guid: bfad6672f7c82bd41b99459b21c09f74, type: 3}
+  - Name: Office desk
+    Prefab: {fileID: 3803408935441584533, guid: 8bbb7edc73d0ec74593660b5f77a980c, type: 3}
+  - Name: Office sign
+    Prefab: {fileID: 76003120366517266, guid: b1707f3b2721e0a4f942e03942212e11, type: 3}
+  - Name: Pallet
+    Prefab: {fileID: 7633802063434160129, guid: 3ac9c5a4bfbc8da4e8ed0c71732fc06d, type: 3}
+  - Name: Pendant light
+    Prefab: {fileID: 1994161878013585359, guid: f218021ccf16e7d46a11fe96357b2618, type: 3}
+  - Name: plank_closed_1m
+    Prefab: {fileID: 919132149155446097, guid: e57f9503c30abe949982d195842f9f64, type: 3}
+  - Name: Point of sale
+    Prefab: {fileID: 4757996176095831567, guid: b82cf0ed9e73c6f4f938f2b0ecda9409, type: 3}
+  - Name: Product shelving
+    Prefab: {fileID: 3947982361475155430, guid: f9c2bff86f43a2b44ba7391fe90c8f01, type: 3}
+  - Name: Reception desk
+    Prefab: {fileID: 6510666242741706330, guid: 3ff74bda8df42a6429f749802223ad35, type: 3}
+  - Name: Ribbed order counter
+    Prefab: {fileID: 8310909843483504094, guid: 1eecabe3fd6eabb46a1903434cfe0015, type: 3}
+  - Name: Roof air conditioner
+    Prefab: {fileID: 4603478625472369763, guid: 7e39c5bbf5397944a818cc3566c33188, type: 3}
+  - Name: Roof antenna
+    Prefab: {fileID: 6825454964135818455, guid: c61b2d6578f21744dacc9a5a9c6d0390, type: 3}
+  - Name: Roof duct
+    Prefab: {fileID: 4131802734834153758, guid: e5e5d3ff08037bc4cbf79f5734a3913c, type: 3}
+  - Name: Round cafe table
+    Prefab: {fileID: 8233267863480823407, guid: 9819da2cbe7a03144ba62a4838449a49, type: 3}
+  - Name: Round planter
+    Prefab: {fileID: 4145644254419424167, guid: 0838a9a4b622b5a4caa5aff7606ee3d3, type: 3}
+  - Name: Sandwich board
+    Prefab: {fileID: 973407865458509455, guid: 94fdeabf6ee2c4d47b3a7f3f59b62681, type: 3}
+  - Name: Sedan
+    Prefab: {fileID: 2593513807607848829, guid: a4ae53d8e9d16294d84a0571e89ec407, type: 3}
+  - Name: Service pipe bundle
+    Prefab: {fileID: 4102653161575413135, guid: cb5e5c37339b18f479dea75616e69038, type: 3}
+  - Name: Service sign
+    Prefab: {fileID: 6082357998636510775, guid: 574e008f1a1105647831016897e75e42, type: 3}
+  - Name: Shipping carton
+    Prefab: {fileID: 6608148261149503298, guid: f1d7c30260b9b2e4cac63b0b8b647c4e, type: 3}
+  - Name: Shop counter
+    Prefab: {fileID: 4841364409106941221, guid: aa8daa5c506217b44aa3df6f491f70fa, type: 3}
+  - Name: Shop sign
+    Prefab: {fileID: 3792523195352533371, guid: 85ad864cf8e8f3241b0fe4a3403d43a5, type: 3}
+  - Name: Sideboard
+    Prefab: {fileID: 6792262888252643714, guid: 9df477a3935722c45b397e8b570215e1, type: 3}
+  - Name: Signal pole
+    Prefab: {fileID: 72926148178800459, guid: 85f67ac453c843449b92238c3fd5a83e, type: 3}
+  - Name: slat_open_1m
+    Prefab: {fileID: 919132149155446097, guid: 4279dea20bd8b1e469aca7ccab0ca128, type: 3}
+  - Name: Spare storage rack
+    Prefab: {fileID: 8331211798045993837, guid: 86f45de33a676dd4982891abdee0c5eb, type: 3}
+  - Name: Steel bin pair
+    Prefab: {fileID: 5965249227611051202, guid: 41524a1aa27f6c74c8ce9cfabc5554b2, type: 3}
+  - Name: Stocked timber cabinet
+    Prefab: {fileID: 4101319485106765877, guid: e20321d8657a00b42a897c5e8dc89dc1, type: 3}
+  - Name: Storm drain
+    Prefab: {fileID: 4264848044668868037, guid: 4413969995f80484f9915811a56f1faa, type: 3}
+  - Name: Street bench
+    Prefab: {fileID: 9047250046171136271, guid: ea6719cf31309ca4b8dc21592481df47, type: 3}
+  - Name: Street lamp
+    Prefab: {fileID: 6086765835075067761, guid: 09298b8df9d9d83438de24cf18dc2e7f, type: 3}
+  - Name: Street shelter
+    Prefab: {fileID: 8104021516204468958, guid: d1cff31ac7a473845a64ed1190897bd6, type: 3}
+  - Name: Street tree
+    Prefab: {fileID: 7030215293873836356, guid: 98bbc36af3b34c8449e767e3b7c5acb1, type: 3}
+  - Name: Timber ceiling slats
+    Prefab: {fileID: 4339618622245711522, guid: 1c50a25c69a289b43be709ee24bb55ec, type: 3}
+  - Name: upright_closed
+    Prefab: {fileID: 919132149155446097, guid: dd9d4cb4c99190243a6e13e0420d9c55, type: 3}
+  - Name: upright_open_filled
+    Prefab: {fileID: 919132149155446097, guid: e52034a9a5f5eac448718491a03f9364, type: 3}
+  - Name: Utility cabinet
+    Prefab: {fileID: 4499657871846717115, guid: 699b64ba64488b941b8cca510734cbf6, type: 3}
+  - Name: Visitor chair
+    Prefab: {fileID: 9004020117528590356, guid: 883d198269e814f4cbafe14b2de296d4, type: 3}
+  - Name: Wall clock
+    Prefab: {fileID: 554183485960495491, guid: cf4587a23a6466546ba5956593e87e64, type: 3}
+  - Name: Wall condenser
+    Prefab: {fileID: 7547602813390278561, guid: a2be93a4c3abe6e4e86c236efc76d050, type: 3}
+  - Name: Waste cart
+    Prefab: {fileID: 9014649858558719948, guid: 9837f934700b7c641bf8a8a67bda263c, type: 3}
+  - Name: Water cooler
+    Prefab: {fileID: 4457934425292630524, guid: a871e63d120380b45b8ef793a3310f16, type: 3}
+  - Name: Whiteboard
+    Prefab: {fileID: 2382573532209265233, guid: 73a8e73665ae17b45913b3273444241e, type: 3}
+  - Name: Window merchandise island
+    Prefab: {fileID: 1004523884148392821, guid: 5cbe8ce621007ea4fb45985f53f9b6a5, type: 3}
+  - Name: Workshop bench
+    Prefab: {fileID: 5775441438004176065, guid: f9bbf14be8831914690fc3bc8047b5a3, type: 3}
+--- !u!4 &1016241147
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1016241145}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 1016241147}

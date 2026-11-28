@@ -1,0 +1,32 @@
+{
+  "speaker": "在庫ロボ",
+  "start": "root",
+  "nodes": [
+    { "id": "root", "ifNotFlag": "met_inventory", "elseNode": "again", "setFlag": "met_inventory",
+      "lines": [
+        "在庫ヲ確認中……。人ヲ検知シマシタ。コンニチハ。",
+        "ワタシハ倉庫ノ記録係デス。見ツケタ地点モ、ココデ記録シテイマス。"
+      ],
+      "next": "menu" },
+    { "id": "again", "lines": [ "記録係デス。ゴ用件ヲドウゾ。" ], "next": "menu" },
+    { "id": "menu",
+      "lines": [],
+      "choices": [
+        { "text": "見つけた地点の数を教えて", "next": "count" },
+        { "text": "記録をつけておいて（セーブ）", "next": "saved", "action": "save" },
+        { "text": "邪魔をしたね", "next": "bye" }
+      ] },
+    { "id": "count",
+      "lines": [ "記録ニヨルト、{total} か所ノウチ {discovered} か所ヲ発見済ミ。残リハ {remaining} か所デス。" ],
+      "next": "menu_more" },
+    { "id": "saved", "lines": [ "記録シマシタ。ピッ。" ], "next": "menu_more" },
+    { "id": "menu_more",
+      "lines": [ "ホカニ確認スルコトハアリマスカ。" ],
+      "choices": [
+        { "text": "地点の数", "next": "count" },
+        { "text": "記録をつけて", "next": "saved", "action": "save" },
+        { "text": "ないよ", "next": "bye" }
+      ] },
+    { "id": "bye", "lines": [ "在庫ノ確認ニ戻リマス。" ] }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "speaker": "整備ロボ",
+  "start": "root",
+  "nodes": [
+    { "id": "root", "ifNotFlag": "met_mechanic", "elseNode": "again", "setFlag": "met_mechanic",
+      "lines": [
+        "おっと、足元に気をつけて。ここは格納庫だ。",
+        "バギーと偵察ドローンの面倒はおれが見てる。降りる前に言ってくれれば準備しておくよ。"
+      ],
+      "next": "menu" },
+    { "id": "again",
+      "lines": [ "よう。バギーは {buggy}。ドローンの見回りは {loiter} にしてある。" ],
+      "next": "menu" },
+    { "id": "menu",
+      "lines": [],
+      "choices": [
+        { "text": "次の降下でバギーも降ろして", "ifNotFlag": "buggy_next", "next": "buggy_on", "action": "buggy:on" },
+        { "text": "バギーはいらない", "ifFlag": "buggy_next", "next": "buggy_off", "action": "buggy:off" },
+        { "text": "ドローンは地点の周りを回って", "next": "orbit", "action": "loiter:orbit" },
+        { "text": "ドローンは 8 の字に飛んで", "next": "figure8", "action": "loiter:figure8" },
+        { "text": "邪魔したね", "next": "bye" }
+      ] },
+    { "id": "buggy_on", "lines": [ "了解。次に降りたら、すぐ近くにバギーを降ろしておく。F キーで乗り降りだ。" ], "next": "more" },
+    { "id": "buggy_off", "lines": [ "わかった。今回は歩きだな。" ], "next": "more" },
+    { "id": "orbit", "lines": [ "ドローンは着いた地点の周りを、ぐるりと回るようにしておく。" ], "next": "more" },
+    { "id": "figure8", "lines": [ "8 の字だな。広く見て回れるぞ。" ], "next": "more" },
+    { "id": "more",
+      "lines": [ "ほかには？" ],
+      "choices": [
+        { "text": "バギーも降ろして", "ifNotFlag": "buggy_next", "next": "buggy_on", "action": "buggy:on" },
+        { "text": "バギーはいらない", "ifFlag": "buggy_next", "next": "buggy_off", "action": "buggy:off" },
+        { "text": "ドローンの飛び方を変えて", "next": "loiter_menu" },
+        { "text": "以上だよ", "next": "bye" }
+      ] },
+    { "id": "loiter_menu",
+      "lines": [ "周回か、8 の字か。" ],
+      "choices": [
+        { "text": "周回", "next": "orbit", "action": "loiter:orbit" },
+        { "text": "8 の字", "next": "figure8", "action": "loiter:figure8" }
+      ] },
+    { "id": "bye", "lines": [ "おう。転ばないようにな。" ] }
+  ]
+}

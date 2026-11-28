@@ -92,6 +92,7 @@ namespace Vastcore.RegionMap
         {
             if (!IsActive || _cc == null || _streamer == null) return;
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            if (dt <= 0f || RegionHost.InputBlocked) return;
 
             Gamepad gamepad = Gamepad.current;
             Vector2 move;
@@ -260,6 +261,7 @@ namespace Vastcore.RegionMap
         private void Update()
         {
             if (!IsActive) return;
+            if (RegionHost.InputBlocked) return;
             Keyboard keyboard = Keyboard.current;
             Gamepad gamepad = Gamepad.current;
             Vector2 keys = RegionGamepad.KeyboardMove(keyboard);
@@ -478,22 +480,27 @@ namespace Vastcore.RegionMap
         {
             if (!Active || _target == null || _target.Root == null) return;
 
-            if (Input.GetMouseButton(1))
+            if (!RegionHost.InputBlocked)
             {
-                YawDegrees += Input.GetAxis("Mouse X") * Sensitivity * 2.5f;
-                PitchDegrees = Mathf.Clamp(PitchDegrees - Input.GetAxis("Mouse Y") * Sensitivity * 2.0f, -10f, 78f);
+                float gain = Sensitivity * Mathf.Max(0.1f, RegionHost.LookSensitivity);
+                float invert = RegionHost.InvertLookY ? -1f : 1f;
+                if (RegionHost.MouseLook || Input.GetMouseButton(1))
+                {
+                    YawDegrees += Input.GetAxis("Mouse X") * gain * 2.5f;
+                    PitchDegrees = Mathf.Clamp(PitchDegrees - Input.GetAxis("Mouse Y") * invert * gain * 2.0f, -10f, 78f);
+                }
+                Gamepad gamepad = Gamepad.current;
+                if (gamepad != null)
+                {
+                    Vector2 look = gamepad.rightStick.ReadValue();
+                    float degrees = gain * 60f * Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                    YawDegrees += look.x * degrees;
+                    PitchDegrees = Mathf.Clamp(PitchDegrees - look.y * invert * degrees, -10f, 78f);
+                }
+                float scroll = Input.mouseScrollDelta.y;
+                if (Mathf.Abs(scroll) > 0.01f)
+                    Distance = Mathf.Clamp(Distance - scroll * 1.2f, 2.5f, 26f);
             }
-            Gamepad gamepad = Gamepad.current;
-            if (gamepad != null)
-            {
-                Vector2 look = gamepad.rightStick.ReadValue();
-                float degrees = Sensitivity * 60f * Mathf.Min(Time.unscaledDeltaTime, 0.05f);
-                YawDegrees += look.x * degrees;
-                PitchDegrees = Mathf.Clamp(PitchDegrees - look.y * degrees, -10f, 78f);
-            }
-            float scroll = Input.mouseScrollDelta.y;
-            if (Mathf.Abs(scroll) > 0.01f)
-                Distance = Mathf.Clamp(Distance - scroll * 1.2f, 2.5f, 26f);
 
             SnapToTarget();
         }
@@ -663,7 +670,7 @@ namespace Vastcore.RegionMap
 
         private void Update()
         {
-            if (!IsEnabled) return;
+            if (!IsEnabled || RegionHost.InputBlocked) return;
             Keyboard keyboard = Keyboard.current;
             Gamepad gamepad = Gamepad.current;
             if (Input.GetKeyDown(KeyCode.F) || keyboard?.fKey.wasPressedThisFrame == true || gamepad?.buttonWest.wasPressedThisFrame == true)

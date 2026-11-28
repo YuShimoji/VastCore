@@ -1,0 +1,39 @@
+{
+  "speaker": "調理ロボ",
+  "start": "root",
+  "nodes": [
+    { "id": "root", "ifNotFlag": "met_cook", "elseNode": "again", "setFlag": "met_cook",
+      "lines": [
+        "いらっしゃい！ ちょうど火を入れたところだよ。",
+        "この厨房はわたしの持ち場。お腹がすいたら、いつでも声をかけてね。"
+      ],
+      "next": "menu" },
+    { "id": "again", "lines": [ "おかえり！ 今日は何にする？" ], "next": "menu" },
+    { "id": "menu",
+      "lines": [],
+      "choices": [
+        { "text": "何か温かいものを", "next": "soup", "action": "cook:soup" },
+        { "text": "炒め物を作って", "next": "stirfry", "action": "cook:stirfry" },
+        { "text": "お茶を一杯", "next": "tea", "action": "kettle" },
+        { "text": "見てるだけだよ", "next": "watch" }
+      ] },
+    { "id": "soup", "lines": [ "まかせて。野菜をことこと煮込むからね。……いい匂いがしてきた！" ], "next": "after" },
+    { "id": "stirfry", "lines": [ "強火でいくよ！ 少し下がっててね。", "……はい、できあがり。熱いうちにどうぞ。" ], "next": "after" },
+    { "id": "tea", "lines": [ "やかんを火にかけたよ。湧いたら呼ぶね。" ], "next": "after" },
+    { "id": "watch", "lines": [ "どうぞどうぞ。手元を見られるのは、ちょっと照れるけど。" ], "next": "bye" },
+    { "id": "after",
+      "lines": [ "ほかに何かいる？" ],
+      "choices": [
+        { "text": "もう一品", "next": "menu2" },
+        { "text": "ごちそうさま", "next": "bye" }
+      ] },
+    { "id": "menu2",
+      "lines": [],
+      "choices": [
+        { "text": "温かいもの", "next": "soup", "action": "cook:soup" },
+        { "text": "炒め物", "next": "stirfry", "action": "cook:stirfry" },
+        { "text": "お茶", "next": "tea", "action": "kettle" }
+      ] },
+    { "id": "bye", "lines": [ "またね！ 探索、気をつけて。" ] }
+  ]
+}

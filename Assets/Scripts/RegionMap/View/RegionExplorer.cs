@@ -134,6 +134,9 @@ namespace Vastcore.RegionMap
         private RegionData _data;
         private ExplorationSession _session;
         private Texture2D _texture;
+        private bool _suspended;
+        private Canvas _screenCanvas;
+        private Camera _screenCamera;
         private Texture2D _cloudTexture;
         private Texture2D _highCloudTexture;
         private Texture2D _shadowTexture;
@@ -516,6 +519,72 @@ namespace Vastcore.RegionMap
         /// <summary>false の時、マウスの位置とボタンを地図の操作に使わない（確認用の撮影で、画面の上にあるマウスが読み取りを替えないため）。</summary>
         public bool PointerEnabled { get; set; } = true;
 
+        // ---- 上位の層（タイトル・飛空艇）から使う入口。単独で開いた時は使われない ----
+
+        /// <summary>地域の生成と描画が終わり、新しい地域が操作できるようになった時に呼ばれる。</summary>
+        public event Action RegionReady;
+
+        /// <summary>true の間、画面を隠し、入力を読まない（生成は続く）。飛空艇の船内にいる間に使う。</summary>
+        public bool Suspended
+        {
+            get { return _suspended; }
+            set
+            {
+                _suspended = value;
+                if (_screenCanvas != null) _screenCanvas.enabled = !value;
+                if (_screenCamera != null) _screenCamera.enabled = !value;
+            }
+        }
+
+        /// <summary>地図の画面の Canvas（上位の層が並べる部品の基準）。</summary>
+        public Canvas ScreenCanvas
+        {
+            get { return _screenCanvas; }
+        }
+
+        /// <summary>広域の地図の絵（生成前は null）。船の窓の下に見せる地面などに使う。</summary>
+        public Texture2D MapTexture
+        {
+            get { return _texture; }
+        }
+
+        /// <summary>地図の表示範囲の RectTransform（上位の層が地図の上に印を置く時の親）。</summary>
+        public RectTransform MapViewRect
+        {
+            get { return _viewRect; }
+        }
+
+        /// <summary>地図座標（0〜100）を、MapViewRect の中の位置へ変える。</summary>
+        public Vector2 MapToViewLocal(Vector2 map)
+        {
+            return MapToLocal(map);
+        }
+
+        /// <summary>発見カードが開いているか（Esc をカードを閉じるのに使うかの判断）。</summary>
+        public bool HasOpenCard
+        {
+            get { return _cardSite != null; }
+        }
+
+        /// <summary>始める前の地域の seed を決める。生成済みなら、その seed で作り直す。</summary>
+        public void SetSeed(int seed)
+        {
+            if (_spec.Seed == seed && (_data != null || _task != null)) return;
+            _spec.Seed = seed;
+            if (_data != null && _task == null) BeginGenerate("地域を生成しています…");
+        }
+
+        /// <summary>保存してあった発見済みの地点を戻し、印と一覧を描き直す。</summary>
+        public bool RestoreDiscoveries(IEnumerable<int> ids)
+        {
+            if (!IsReady || ids == null) return false;
+            _session.Restore(ids);
+            ClearDiscovered();
+            for (int i = 0; i < _session.Discovered.Count; i++) AddDiscovered(_session.Discovered[i]);
+            RefreshReadout();
+            return true;
+        }
+
         /// <summary>音を鳴らすか（SP-021 軸 F）。false にすると、どの場面でも鳴らさない。</summary>
         public bool SoundEnabled
         {
@@ -668,7 +737,7 @@ namespace Vastcore.RegionMap
             // クリックしたボタンが選択されたままだと、Space と Enter がそのボタンの「決定」にもなり、
             // 下の HandleKeys と合わせて 1 回の押下で 2 回動く。選択は毎フレーム外す
             EventSystem events = EventSystem.current;
-            if (events != null && events.currentSelectedGameObject != null) events.SetSelectedGameObject(null);
+            if (!_suspended && events != null && events.currentSelectedGameObject != null) events.SetSelectedGameObject(null);
 
             if (_task != null)
             {
@@ -697,6 +766,7 @@ namespace Vastcore.RegionMap
 
             if (_data == null || _openingFootpath) return;
             if (_cloudCrossSeconds > 0f) _cloudTime += Time.deltaTime;
+            if (_suspended || RegionHost.InputBlocked) return;
             if (_worldSession != null && _worldSession.Mode != RegionWorldMode.Overview2D) return;
             HandlePointer();
             HandleKeys();
@@ -1194,6 +1264,7 @@ namespace Vastcore.RegionMap
             RefreshAreaLayers();
             RefreshClues();
             RefreshReadout();
+            if (!sameRegion && RegionReady != null) RegionReady();
         }
 
         // ---- 入力 ----
@@ -2584,6 +2655,9 @@ namespace Vastcore.RegionMap
             BuildMessage(canvasObject.transform);
             BuildEndPanel(canvasObject.transform);
 
+            _screenCanvas = canvas;
+            Camera main = Camera.main;
+            if (main != null && main.gameObject.scene == gameObject.scene) _screenCamera = main;
             _worldSession = GetComponent<RegionWorldSession>();
             if (_worldSession == null) _worldSession = gameObject.AddComponent<RegionWorldSession>();
             _worldSession.BindExplorer(this, canvas);

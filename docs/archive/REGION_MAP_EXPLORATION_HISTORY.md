@@ -1330,3 +1330,10 @@ seed 9 の北西側の雲を追った。30km四方の雲濃度と地上投影の
 **段3の結果（2026-11-26、同じ条件と素材、写し）。** [RegionSandstone.hlsl](../../Assets/Resources/RegionMap3D/RegionSandstone.hlsl)・[RegionSurfaceMaterials.hlsl](../../Assets/Resources/RegionMap3D/RegionSurfaceMaterials.hlsl)・[RegionTerrain.shader](../../Assets/Resources/RegionMap3D/RegionTerrain.shader) に入れた。カメラから 40〜60 m で高さ粗さAO を読まなくなり（粗さは役の既定、AO は 1）、300〜400 m で写真を読まなくなる（その先は素材が無い時と同じ絵）。境は距離の smoothstep。値は `RegionSurfaceMaterials.NearStart` など。崖・泥岩・岩屑・砂・地被の重みのうち、素材のある役の大きい2つだけを読む。鏡面は URP の Lit と同じ近似の GGX（反射率 0.04 × 強さ 18%）を、素材のある所だけに足す。中の段で周期を大きくする案と板ごとの UV は入れていない。
 
 素材が無い時の絵は段2と同じ（5視点で 0.000%）。look-far の画面の上半分（遠い所）は切／入の変化が 0.3% 以下（段2は 6.3%）、look-mid の中ほどの帯は 30.6% → 0.9%。近景は日の当たる岩屑の粒に弱い照りが付き、平均の明るさが 4〜7 階調上がった（濡れた光り方ではない）。描画1回の時間の差は 3840×2160 で +0.38〜+1.90 ms（段2は +0.45〜+1.77 ms）。遠い所を含む視点で減り（look-mid 1.37 → 0.38 ms、alcove-mid 1.22 → 0.81 ms）、全部が近い look-near は同じ。1600×900 に直すと最大 約0.33 ms で予算 1.0 ms の内。計測中に別の Unity が4つ動き、1600×900 の差は −0.73〜+0.69 ms と揺れの範囲。比較画像は `surface-20261126/d-stage3/`（`pair3-*.png` は切・段2・段3・段2と段3の差）。
+
+## 2026-11-28 文書の上限のために runtime-state から移した行
+
+Current Trust Assessment から（2行、原文のまま）。
+
+- thank / 2026-11-25（湖と平野の筋、SP-021 段1・2）：.NET で seed 1〜12 を変更前と変更後で生成。1024²（前後を交互に、中央値）：湖 1→38 個・0.25→353 km²（最大 0.25→101 km²）、海へ出ない流れの行き止まり 合計7→0 セル、平野の筋 旧い数え方 45.7→38.2 km²・新しい数え方（起伏の向きがそろう所）158.6→173.1 km²、雪 0.74→0.74%、低地 48.5→42.8%、生成 13.7→17.0 秒（侵食 10.1→13.3 秒）。512²：湖 1→42、行き止まり 1→0。2048²：湖 1→35・440 km²、行き止まり 40→0、筋 104.3→90.4（旧）・35.6→47.5 km²（新）、生成 約96 秒・ピーク 0.58〜0.84 GB、PNG 5.7 MB。
+- 同（続き）：4096² は湖の上限を入れる前の版の seed 7 で 455 秒・1.45 GB・PNG 22 MB。seed 9 の現代試作は都市・空港の位置と街区 725 が変更前と一致。原因としきい値の数は SP-021 8節と[履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md)。Unity 6000.3.6f1 で EditMode 655/655。絵は `artifacts/region-map/terrain-detail-20261125/`（`before3/`・`after2/`・`pairs/`）。未確認：探索画面（Unity）での湖の見え方と待ち時間、512²・2048² の時間の前後比較（EditMode と同時に走った）、4096² の最終の版、本人の確認。

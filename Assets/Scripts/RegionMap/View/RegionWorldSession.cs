@@ -250,7 +250,7 @@ namespace Vastcore.RegionMap
             SetMapInput(false);
             UpdatePipVisibility();
             Gamepad gamepad = Gamepad.current;
-            string cancel = gamepad == null ? "Esc" : RegionGamepad.Label(gamepad.buttonEast);
+            string cancel = gamepad == null ? ReturnKeyLabel : RegionGamepad.Label(gamepad.buttonEast);
             ReportStatus($"3D地形を準備しています…  [{cancel}] キャンセル");
             _terrainPreparation = StartCoroutine(PrepareDive(destination, targetE, targetS, fromDrone: false));
             return true;
@@ -599,7 +599,7 @@ namespace Vastcore.RegionMap
             UpdateCloudDrift();
             if (Mode == RegionWorldMode.Diving)
             {
-                if (ReturnKeyPressed()) AscendToOverview2D();
+                if (!RegionHost.InputBlocked && ReturnKeyPressed()) AscendToOverview2D();
             }
             else if (Mode == RegionWorldMode.OpenWorld3D)
             {
@@ -650,6 +650,7 @@ namespace Vastcore.RegionMap
 
         private void Handle3DHotkeys()
         {
+            if (RegionHost.InputBlocked) return;
             if (ReturnKeyPressed())
             {
                 AscendToOverview2D();
@@ -673,11 +674,17 @@ namespace Vastcore.RegionMap
             }
         }
 
+        private static string ReturnKeyLabel
+        {
+            get { return RegionHost.EscapeReturnsToMap ? "M/Esc" : "M"; }
+        }
+
         private static bool ReturnKeyPressed()
         {
             Keyboard keyboard = Keyboard.current;
-            return Input.GetKeyDown(KeyCode.M) || Input.GetKeyDown(KeyCode.Escape) ||
-                   keyboard?.mKey.wasPressedThisFrame == true || keyboard?.escapeKey.wasPressedThisFrame == true ||
+            bool escape = RegionHost.EscapeReturnsToMap &&
+                          (Input.GetKeyDown(KeyCode.Escape) || keyboard?.escapeKey.wasPressedThisFrame == true);
+            return escape || Input.GetKeyDown(KeyCode.M) || keyboard?.mKey.wasPressedThisFrame == true ||
                    Gamepad.current?.buttonEast.wasPressedThisFrame == true;
         }
 
@@ -693,7 +700,7 @@ namespace Vastcore.RegionMap
                 _hudStatusText.text = "X " + mx.ToString("0.00") + "  Y " + my.ToString("0.00")
                     + "  |  AGL " + Mathf.RoundToInt(t.AltitudeAgl) + " m  |  "
                     + (gamepad == null
-                        ? "[V] 地上へ降下  [Tab] 旋回切替  [M/Esc] 2D地図へ戻る"
+                        ? "[V] 地上へ降下  [Tab] 旋回切替  [" + ReturnKeyLabel + "] 2D地図へ戻る"
                         : $"[{RegionGamepad.Label(gamepad.buttonNorth)}] 地上へ降下  " +
                           $"[{RegionGamepad.Label(gamepad.leftShoulder)}] 旋回切替  [{RegionGamepad.Label(gamepad.buttonEast)}] 地図へ戻る");
             }
@@ -703,9 +710,9 @@ namespace Vastcore.RegionMap
                 string loco = driving ? "バギー乗車中" : "徒歩";
                 _hudModeText.text = "オープンワールド 3D  (" + loco + ")";
                 string controls = gamepad == null
-                    ? "[WASD] 移動  [右ドラッグ] 視点  "
+                    ? "[WASD] 移動  " + (RegionHost.MouseLook ? "[マウス] 視点  " : "[右ドラッグ] 視点  ")
                       + (driving ? "[F] 降車  [Space] ブレーキ  [R] 復帰  " : "[F] 乗車  [B] バギー呼出  ")
-                      + "[V] ドローン  [P] PiP  [M/Esc] 地図へ戻る"
+                      + "[V] ドローン  [P] PiP  [" + ReturnKeyLabel + "] 地図へ戻る"
                     : DescribeGroundGamepad(gamepad, driving);
                 _hudStatusText.text = "X " + mx.ToString("0.00") + "  Y " + my.ToString("0.00") + "  |  " + controls;
             }

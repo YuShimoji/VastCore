@@ -147,3 +147,7 @@ doctor_output.json
 # Weather Maker (purchased Asset Store package; this repository is public, so it stays local. docs/runtime-state.md)
 /[Aa]ssets/WeatherMaker/
 /[Aa]ssets/WeatherMaker.meta
+
+# Non-CC0 audio (Pixabay, Asset Store packs such as Celeris UI). Public repository: keep local only.
+/[Aa]ssets/Audio/Local/
+/[Aa]ssets/Audio/Local.meta

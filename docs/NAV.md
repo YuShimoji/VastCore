@@ -21,6 +21,8 @@ map, and run a point-and-search exploration on top (user direction, 2026-11-21).
    whole-process table (§4), how to run (§7), open decisions (§9)
 3. Code: `Assets/Scripts/RegionMap/`, scene `Assets/Scenes/RegionExplorer.unity`,
    preview console `tools/RegionMapPreview/`, batch entry `scripts/region-map.ps1`
+4. SP-022 `docs/02_design/VOYAGE_SPEC.md` - title, airship interior, transitions and sound
+   built on SP-021; code `Assets/Scripts/Voyage/`, scene `Assets/Scenes/Voyage.unity`
 
 On hold (not the next work unless the user reopens it): SP-017 Arch round trip
 (`docs/02_design/STAMP_EXPORT_PIPELINE_SPEC.md`) and SP-020
