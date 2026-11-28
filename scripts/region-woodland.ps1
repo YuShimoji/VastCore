@@ -5,6 +5,7 @@ param(
   [int]$LayoutSeed,
   [int]$ShapeSeed,
   [switch]$ParkDiagnostics,
+  [switch]$GroundExposure,
   [string]$OutDir = 'artifacts/region-map/woodland',
   [string]$UnityPath = ''
 )
@@ -31,6 +32,7 @@ $arguments = @(
 if ($PSBoundParameters.ContainsKey('LayoutSeed')) { $arguments += @('-woodlandLayoutSeed', $LayoutSeed) }
 if ($PSBoundParameters.ContainsKey('ShapeSeed')) { $arguments += @('-woodlandShapeSeed', $ShapeSeed) }
 if ($ParkDiagnostics) { $arguments += @('-parkDiagnostics', 'true') }
+if ($GroundExposure) { $arguments += @('-groundExposure', 'true') }
 
 $captureStarted = [DateTime]::UtcNow
 $process = Start-Process -FilePath $UnityPath -ArgumentList $arguments -WindowStyle Hidden -Wait -PassThru

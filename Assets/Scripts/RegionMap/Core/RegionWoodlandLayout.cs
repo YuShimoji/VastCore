@@ -165,9 +165,12 @@ namespace Vastcore.RegionMap
         private static bool IsDryGround(RegionData data, int index) =>
             data.Height[index] > 0f && data.LakeDepth[index] <= 0f && data.Biome[index] != RegionBiome.River;
 
-        // Radius of the forest-floor cover around the trail origin. Beyond it the baked floor colour
-        // and the sparse specimen ferns carry the ground; at that distance the view is grazing.
+        // Radius of the close forest-floor cover around the trail origin. A sparser ring of larger
+        // clumps continues to MiddleFloorRadius so the ground between trunks stays hidden when seen
+        // from the mid and far viewpoints (screen measurement: RegionGroundExposure).
         internal const float FloorCoverRadius = 46f;
+        internal const float MiddleFloorRadius = 135f;
+        private const float MiddleFloorScale = 2.0f;
 
         /// <summary>
         /// Target share of walkable floor hidden by low cover at a point. Patches go from open litter
@@ -181,26 +184,38 @@ namespace Vastcore.RegionMap
             float colony = RegionNoise.Smooth(-0.30f, 0.30f, RegionNoise.FbmTurned(east / 23f, south / 27f, 2, layoutSeed + 3307u));
             float target = rainforest ? 0.58f + 0.30f * colony + 0.10f * patch : 0.42f + 0.33f * colony + 0.17f * patch;
             float shoulder = RegionNoise.Smooth(0.25f, 2.4f, TrailClearance(east, south));
-            float fade = 1f - RegionNoise.Smooth(FloorCoverRadius - 9f, FloorCoverRadius, (float)Math.Sqrt(east * east + south * south));
+            float distance = (float)Math.Sqrt(east * east + south * south);
+            float fade = 1f - RegionNoise.Smooth(MiddleFloorRadius - 10f, MiddleFloorRadius, distance);
             return Math.Min(0.9f, target) * (0.35f + 0.65f * shoulder) * fade;
         }
 
-        // Low mats spaced from the coverage target (RegionGroundCover), not from a hand-tuned
-        // probability. The specimen ferns and shrubs above them keep their own placement.
         private void ScatterFloorCover(RegionLookScene scene, uint shapeSeed)
         {
+            ScatterFloorRing(scene, shapeSeed, 0f, FloorCoverRadius, 1f, 3313u);
+            ScatterFloorRing(scene, shapeSeed, FloorCoverRadius - 6f, MiddleFloorRadius, MiddleFloorScale, 3413u);
+        }
+
+        // Low clumps spaced from the coverage target (RegionGroundCover), not from a hand-tuned
+        // probability. Each ring scales its clumps, so the far ring reaches the same share of ground
+        // with about a quarter of the clumps per square metre. The rings cross-fade over 6 m.
+        private void ScatterFloorRing(RegionLookScene scene, uint shapeSeed, float inner, float outer, float scale, uint ringSalt)
+        {
             bool rainforest = Preset == RegionWoodlandPreset.Rainforest;
-            float meanHeight = rainforest ? 0.58f : 0.46f;
+            float meanHeight = (rainforest ? 0.58f : 0.46f) * scale;
             const float maxTarget = 0.9f;
             float spacing = RegionGroundCover.SpacingFor(maxTarget, RegionGroundCover.HiddenArea(RegionWoodlandForm.FloorCover, meanHeight));
-            uint salt = layoutSeed + 3313u;
-            int reach = (int)Math.Ceiling(FloorCoverRadius / spacing);
+            uint salt = layoutSeed + ringSalt;
+            int reach = (int)Math.Ceiling(outer / spacing);
             for (int iz = -reach; iz <= reach; iz++)
             for (int ix = -reach; ix <= reach; ix++)
             {
                 float east = (ix + 0.94f * (RegionNoise.Hash01(ix, iz, salt) - 0.5f)) * spacing;
                 float south = (iz + 0.94f * (RegionNoise.Hash01(ix, iz, salt + 1) - 0.5f)) * spacing;
-                float target = FloorCoverTarget(east, south);
+                float distance = (float)Math.Sqrt(east * east + south * south);
+                float weight = inner <= 0f
+                    ? 1f - RegionNoise.Smooth(outer - 6f, outer, distance)
+                    : RegionNoise.Smooth(inner, inner + 6f, distance);
+                float target = FloorCoverTarget(east, south) * weight;
                 if (target <= 0.01f) continue;
                 // Keep the rate proportional to -ln(1 - target) so each patch reaches its own share.
                 float acceptance = (float)(Math.Log(1.0 - target) / Math.Log(1.0 - maxTarget));

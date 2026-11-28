@@ -341,54 +341,48 @@ namespace Vastcore.RegionMap
                 GroundRed = 0.36f, GroundGreen = 0.35f, GroundBlue = 0.34f,
             };
             var cobbles = catalog.GetProp("nat_pebble_cluster");
-            var random = new System.Random(unchecked(seed * 1777 + 6823));
-            var accepted = new List<Vector2>();
-            for (int group = 0; group < 9; group++)
+            // Spacing comes from the cover the foreshore should reach (DS-015 3.3), not from a fixed
+            // number of groups. A wash-sorted cluster hides about a third of its footprint from above (measured on screen).
+            const float meanScale = 2.4f, fill = 0.3f, maxTarget = 0.85f;
+            float reach = 0.5f * cobbles.DimensionsM.X * meanScale;
+            float spacing = RegionGroundCover.SpacingFor(maxTarget, Mathf.PI * reach * reach * fill);
+            uint salt = unchecked((uint)seed * 1777u + 6823u);
+            for (float side = -44f; side <= 48f; side += spacing)
+            for (float depth = -13f; depth <= 19f; depth += spacing)
             {
-                float center = -38f + 9.5f * group + 4.6f * ((float)random.NextDouble() - 0.5f);
-                int placed = 0;
-                for (int attempt = 0; attempt < 10 && placed < 4; attempt++)
-                {
-                    float side = center + Mathf.Lerp(-3.7f, 3.7f, (float)random.NextDouble());
-                    float target = Mathf.Lerp(0.19f, 1.14f, (float)random.NextDouble());
-                    Vector2 column = Waterline + side * Along;
-                    Vector2 p = column;
-                    float best = 0.28f, height = 0f;
-                    for (float depth = -13f; depth <= 19f; depth += 0.65f)
-                    {
-                        Vector2 point = column + depth * Inland;
-                        float y = HeightAt(point.x, point.y);
-                        float delta = Mathf.Abs(y - target);
-                        if (delta >= best || y < 0.09f || y > 1.27f || IsWatercourse(Nearest(point))) continue;
-                        best = delta;
-                        p = point;
-                        height = y;
-                    }
-                    if (height <= 0f || accepted.Exists(other => (p - other).sqrMagnitude < 2.1f)) continue;
-                    float sx = (HeightAt(p.x + 0.44f, p.y) - HeightAt(p.x - 0.44f, p.y)) / 0.88f;
-                    float sz = (HeightAt(p.x, p.y + 0.44f) - HeightAt(p.x, p.y - 0.44f)) / 0.88f;
-                    float slope = Mathf.Atan(Mathf.Sqrt(sx * sx + sz * sz)) * Mathf.Rad2Deg;
-                    if (slope > 25f) continue;
-                    float scale = Mathf.Lerp(1.6f, 3.2f, (float)random.NextDouble());
-                    float yaw = Yaw(Along) + Mathf.Lerp(-60f, 60f, (float)random.NextDouble());
-                    var cobble = RegionPropPlacementSolver.ResolveSingle(cobbles, unchecked((uint)seed), result.Instances.Count,
-                        p.x, height, p.y, slope, sx, sz, scaleOverride: scale, yawOverride: yaw, biome: RegionBiome.Coast);
-                    cobble.X = p.x;
-                    cobble.Z = p.y;
-                    Vector3 facing = (Quaternion.FromToRotation(Vector3.up, new Vector3(-sx, 1f, sz).normalized)
-                        * Quaternion.Euler(0f, yaw, 0f)).eulerAngles;
-                    cobble.PitchDeg = facing.x;
-                    cobble.YawDeg = facing.y;
-                    cobble.RollDeg = -facing.z;
-                    cobble.ScaleY *= 0.76f;
-                    cobble.Y = height - Mathf.Clamp(cobble.DimensionsY * cobble.ScaleY * 0.18f, 0.023f, 0.082f);
-                    cobble.MeshVariant = "nat_pebble_cluster__wash_sorted_cobbles";
-                    cobble.DamageState = cobble.ConstructionVariant = "";
-                    cobble.TopDust = 0f;
-                    result.Instances.Add(cobble);
-                    accepted.Add(p);
-                    placed++;
-                }
+                int ix = Mathf.RoundToInt(side / spacing), iz = Mathf.RoundToInt(depth / spacing);
+                float s = side + spacing * 0.9f * (RegionNoise.Hash01(ix, iz, salt) - 0.5f);
+                float d = depth + spacing * 0.9f * (RegionNoise.Hash01(ix, iz, salt + 1) - 0.5f);
+                Vector2 p = Waterline + s * Along + d * Inland;
+                float height = HeightAt(p.x, p.y);
+                if (height < 0.09f || height > 2.2f || IsWatercourse(Nearest(p))) continue;
+                // Storm berms gather the most cobbles in the middle of the swash zone; patches keep sand between them.
+                float berm = Mathf.Exp(-Mathf.Pow((height - 0.75f) / 0.65f, 2f));
+                float patch = RegionNoise.Smooth(-0.32f, 0.30f, RegionNoise.Gradient(s / 9f, d / 4.5f, salt + 2));
+                float target = maxTarget * (0.30f + 0.70f * berm) * (0.40f + 0.60f * patch);
+                float acceptance = Mathf.Log(1f - Mathf.Min(target, 0.99f)) / Mathf.Log(1f - maxTarget);
+                if (RegionNoise.Hash01(ix, iz, salt + 3) >= acceptance) continue;
+                float sx = (HeightAt(p.x + 0.44f, p.y) - HeightAt(p.x - 0.44f, p.y)) / 0.88f;
+                float sz = (HeightAt(p.x, p.y + 0.44f) - HeightAt(p.x, p.y - 0.44f)) / 0.88f;
+                float slope = Mathf.Atan(Mathf.Sqrt(sx * sx + sz * sz)) * Mathf.Rad2Deg;
+                if (slope > 25f) continue;
+                float scale = meanScale * Mathf.Lerp(0.67f, 1.33f, RegionNoise.Hash01(ix, iz, salt + 4));
+                float yaw = Yaw(Along) + Mathf.Lerp(-60f, 60f, RegionNoise.Hash01(ix, iz, salt + 5));
+                var cobble = RegionPropPlacementSolver.ResolveSingle(cobbles, unchecked((uint)seed), result.Instances.Count,
+                    p.x, height, p.y, slope, sx, sz, scaleOverride: scale, yawOverride: yaw, biome: RegionBiome.Coast);
+                cobble.X = p.x;
+                cobble.Z = p.y;
+                Vector3 facing = (Quaternion.FromToRotation(Vector3.up, new Vector3(-sx, 1f, sz).normalized)
+                    * Quaternion.Euler(0f, yaw, 0f)).eulerAngles;
+                cobble.PitchDeg = facing.x;
+                cobble.YawDeg = facing.y;
+                cobble.RollDeg = -facing.z;
+                cobble.ScaleY *= 0.76f;
+                cobble.Y = height - Mathf.Clamp(cobble.DimensionsY * cobble.ScaleY * 0.18f, 0.023f, 0.082f);
+                cobble.MeshVariant = "nat_pebble_cluster__wash_sorted_cobbles";
+                cobble.DamageState = cobble.ConstructionVariant = "";
+                cobble.TopDust = 0f;
+                result.Instances.Add(cobble);
             }
             return result;
         }

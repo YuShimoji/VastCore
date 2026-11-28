@@ -82,9 +82,23 @@
 - **間隔は目標から逆算する**: 距離帯ごとの目標被覆率 c と、1株が上から隠す面積 A（`RegionGroundCover.HiddenArea` = 届く半径の円 × 充填率）から、独立配置の割合 `λ = -ln(1 - c) / A`（`RateFor`・`SpacingFor`）で間隔を決める。場所ごとの差は c の場（パッチ・群落・通路際で下げる）で付け、採用確率は `ln(1 - c) / ln(1 - c_max)` にする。
 - **形は充填率で選ぶ**: 地被の株は上から見て届く円の6割以上を隠す形にする（林床の `FloorCover` は外周9枚＋内側4枚で0.72）。色は床の材質に寄せ、平らな大きい葉を並べて紙のように見せない。
 - **目安**: 近景（0〜30 m）の通路以外で、林床 0.55 以上、密林 0.65 以上、草地 0.8 以上。意図して空ける面（通路・裸岩・水際）は c の場で0にし、計測から外す。中景は塊のつながりと材質で受け持ち、数値は記録して差を残す。
-- **計測**: 林は `dotnet run --project tools/RegionMapPreview -c Release -- --seed <n> --ground-cover --out <任意>` で距離帯ごとの被覆率と裸地の割合（隠れる割合 25% 未満のマス）を出す。他の散布も `RegionGroundCover.Measure` と同じ「上から見た円 × 充填率、重なりは `1 - Π(1 - fill)`」で数え、EditMode テストで近景の下限を固定する（`Woodland_FloorCoverHidesMostOfTheNearGroundButLeavesTheTrailOpen`）。
+- **計測（配置）**: 林は `dotnet run --project tools/RegionMapPreview -c Release -- --seed <n> --ground-cover --out <任意>` で、上から見た距離帯ごとの被覆率と裸地の割合（隠れる割合 25% 未満のマス）を出す。数え方は `RegionGroundCover.Measure`（届く円 × 充填率、重なりは `1 - Π(1 - fill)`）。近景の下限は EditMode テスト `Woodland_FloorCoverHidesMostOfTheNearGroundButLeavesTheTrailOpen` で固定する。
+- **計測（画面）**: 撮影の入口に `-groundExposure true`（`region-woodland.ps1 -GroundExposure`、`region-map.ps1 -GroundExposure`）を付けると、`RegionTerrainViewMenu.Capture` で撮る各視点について、同じフォルダの `ground-exposure.csv` に距離帯ごとの地面の画素・露出画素・被覆を書く（`RegionGroundExposure`）。地面（`RegionTerrain`・`RegionDryCreekGround`・`Road Margin` のシェーダー）を距離入りの印で描き、植生・Props あり／なしの2回の描画を比べる。傾き 44° を超える面は除く。通路・砂浜・岩棚のような意図して空ける面も地面として数えるため、目標は視点ごとに決め、差の理由を `belowTargetReason` に書く。草原の区画のように描画の直前に作られる物は、計測の前に1回描画してそろえる。
+- **中景**: 近景の株を遠くまで同じ大きさで置かない。林床は 40〜135 m で株を2倍にし、1 m² あたりの数を約4分の1にした同じ目標の環（`ScatterFloorRing`）で続ける。
 
-適用例（2026-11-28、seed 9、近景 0〜30 m）：温帯林の下草 4.0〜5.4% → 67〜75%、密林 14.7〜19.7% → 76〜87%。下草の三角形は温帯林 666k → 1.44M、密林 1.14M → 1.78M。30〜60 m は 26%・38% で、中景の塊と材質が残る差。[前後の比較](../../artifacts/region-map/woodland-groundcover/before-after-seed9.png)（生成物、ignored）。
+適用例（2026-11-28、seed 9、太陽 38°。配置の被覆は上から、画面の被覆は撮影視点から）：
+
+| 対象 | 変えたこと | 被覆（前 → 後） | 残る差 |
+|---|---|---|---|
+| 温帯林 | 林床の株（近景）＋中景の環 | 上から 0〜30 m 4.0〜5.4% → 67〜75%、30〜100 m 4〜26% → 72%。画面の mid 視点 60〜150 m 30% → 90%、near 30〜60 m 10% → 91% | 遠景視点 150〜400 m は 49%（株は 135 m まで。樹冠の間の地面は材質とインポスター側） |
+| 密林 | 同上 | 上から 0〜30 m 14.7〜19.7% → 76〜87%、30〜100 m 15〜38% → 85% | 遠景視点 75% |
+| 草原（`-GrasslandSample` seed 8） | 変更なし（計測のみ） | 画面 0〜30 m 72〜89%、30 m 以遠 90〜99% | 被覆は目安以上。中遠景の株の粒が点に見える差は形と陰影の課題 |
+| 岩の海岸（汀線の丸礫） | 固定の9群×4個をやめ、目標被覆 0.85 から間隔を決め、高さ 0.09〜2.2 m に広げた | 画面 near 10〜30 m 72% → 83%、30〜60 m 38% → 45% | 奥の平らな岩棚は意図した裸岩で、材質の単調さが残る |
+| 入り江・砂丘の浜 | 変更なし（計測のみ） | 画面 mid 30〜60 m 18〜47% | 大半が意図した砂浜。浜を除く比較には空ける面の印が要る |
+
+下草の三角形は、温帯林で 666k → 1.07M（株のカード化の後）、密林で 1.14M → 1.47M。GPU 時間は未計測。[林の前後](../../artifacts/region-map/woodland-groundcover/before-after-seed9.png)（生成物、ignored）。
+
+インポスター（2026-11-28 時点）：有効なのは砂岩の地上の割れ岩だけ（`RegionFracturedRocks`、通常の地上歩行の `RegionChunkStreamer` から結ぶ。画面で 14.4 px 未満かつ影の距離より遠い岩を再照明カードに切り替える）。`D:\AI-Runs\VastCore\impostor-ground-route\measuredesults.json` では、GPU の中央値が晴れ 11.49 → 10.77 ms、夕方 13.78 → 12.97 ms。林・草原・海岸の植生と Props にはまだ使っていない。旧経路の `AdvancedPrimitiveLODSystem` のインポスター設定は凍結中の経路で、地域の場面では使われていない。
 
 ---
 
@@ -239,7 +253,7 @@ flowchart TD
 - `stopReason` が許可値（`converged`, `converged_round1`, `escalated_boundary`, `escalated_direction`, `escalated_after_pivot`）以外
 - `stopReason` が `escalated_after_pivot` なのに `iterations` に `structuralPivot: true` の記録がない（数値微調整だけで諦めた）
 
-`-RequireGroundEvidence` または `groundEvidence` がある場合は、地形・材質・Props の比較画像と所見、距離帯ごとの被覆率（`groundEvidence.coverage`：`method` と `bands[]` に `band`（`near`・`mid` 必須）・`target`・`measured`。下回る帯は `belowTargetReason` が要る。§3.3）、想定図の出所、撮影条件、候補版、通常入口での操作の証跡を要求する。完成想定図と Unity 前後の画像の重複、巡の画像の使い回し（`unityBeforeImage` との重複含む）、3軸比較画像同士の使い回し、近・中景の最終画に残った `primitiveFallback: true`、1巡の返却も拒否する。既存の検証記録は従来のコマンドで開ける。通過後に比較ページを開き、地表の三つの差が縮んだか、残る差は何かを監修が判定する。
+`-RequireGroundEvidence` または `groundEvidence` がある場合は、地形・材質・Props の比較画像と所見、距離帯ごとの被覆率（`groundEvidence.coverage`：`method` と `bands[]` に `band`（`near`・`mid` 必須）・`target`・`measured`。下回る帯は `belowTargetReason` が要る。値は §3.3 の配置か画面の計測から取る）、想定図の出所、撮影条件、候補版、通常入口での操作の証跡を要求する。完成想定図と Unity 前後の画像の重複、巡の画像の使い回し（`unityBeforeImage` との重複含む）、3軸比較画像同士の使い回し、近・中景の最終画に残った `primitiveFallback: true`、1巡の返却も拒否する。既存の検証記録は従来のコマンドで開ける。通過後に比較ページを開き、地表の三つの差が縮んだか、残る差は何かを監修が判定する。
 
 ---
 

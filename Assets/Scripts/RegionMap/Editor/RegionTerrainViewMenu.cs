@@ -1080,6 +1080,9 @@ namespace Vastcore.RegionMap.Editor
                 string path = Path.Combine(output, name);
                 File.WriteAllBytes(path, image.EncodeToPNG());
                 Debug.Log("[RegionMap] 3D の絵 → " + path);
+                // DS-015 3.3: with -groundExposure true every captured view also records how much bare ground it shows.
+                if (RegionMapMenu.Argument("-groundExposure", "false") == "true")
+                    RegionGroundExposure.Append(output, Path.GetFileNameWithoutExtension(name), RegionGroundExposure.Measure(camera));
             }
             finally
             {
