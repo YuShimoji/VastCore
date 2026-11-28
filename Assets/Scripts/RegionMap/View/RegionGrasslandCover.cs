@@ -22,6 +22,7 @@ namespace Vastcore.RegionMap
         private const float TussockDistantRadius = 468f;
         private const int ColonySpacing = 4;
         private const float UnderstoryProjection = 2.25f;
+        private const float InclinedCrownProjection = 2.4f;
         private const float ColonyMaxHeight = 2f;
         private const int TilesPerFrame = 2;
 
@@ -569,9 +570,10 @@ namespace Vastcore.RegionMap
             }
             else if (colonySurface)
             {
-                // Use the existing distant crowns to carry the low foliage across the wider root spacing.
-                AddTussockTop(foot, root, light, layer, slope, 1, yaw + variantPick * Mathf.PI, 1.58f * width, height,
-                    UnderstoryProjection);
+                // Two inclined crowns use the same four triangles as the old top fan.
+                AddInclinedCrown(foot, root, light, slope, 1, yaw + 0.35f * variantPick, 1.20f * width, 0.96f * height);
+                AddInclinedCrown(foot, root, light, slope, variant, yaw + Mathf.Lerp(1.04f, 1.61f, variantPick),
+                    1.06f * width, 1.63f * height);
             }
             else AddTussockTop(foot, root, light, layer, slope, variant, yaw, width, height);
 
@@ -595,6 +597,26 @@ namespace Vastcore.RegionMap
                 AddTussockVertex(right + lean * f.w, root, light, AtlasUv(face, variant, f.z, f.w, 1f));
                 AddQuad(first);
             }
+        }
+
+        private void AddInclinedCrown(Vector3 foot, Vector4 root, Color32 light, Vector2 slope,
+            int variant, float yaw, float width, float rise)
+        {
+            const int face = 2;
+            Vector4 frame = _tussockFrames[variant * 3 + face];
+            float cos = Mathf.Cos(yaw), sin = Mathf.Sin(yaw);
+            var across = new Vector3(cos, slope.x * cos + slope.y * sin, sin) * (width * 0.5f);
+            var along = new Vector3(-sin, slope.y * cos - slope.x * sin, cos) * (width * 0.47f);
+            Vector3 left = foot + across * (2f * frame.x - 1f);
+            Vector3 right = foot + across * (2f * frame.z - 1f);
+            Vector3 lower = along * (2f * frame.y - 1f) + Vector3.up * (0.05f * rise);
+            Vector3 upper = along * (2f * frame.w - 1f) + Vector3.up * rise;
+            int first = _vertices.Count;
+            AddTussockVertex(left + lower, root, light, AtlasUv(face, variant, frame.x, frame.y, InclinedCrownProjection));
+            AddTussockVertex(right + lower, root, light, AtlasUv(face, variant, frame.z, frame.y, InclinedCrownProjection));
+            AddTussockVertex(left + upper, root, light, AtlasUv(face, variant, frame.x, frame.w, InclinedCrownProjection));
+            AddTussockVertex(right + upper, root, light, AtlasUv(face, variant, frame.z, frame.w, InclinedCrownProjection));
+            AddQuad(first);
         }
 
         private void AddTussockTop(Vector3 foot, Vector4 root, Color32 light, int layer, Vector2 slope,

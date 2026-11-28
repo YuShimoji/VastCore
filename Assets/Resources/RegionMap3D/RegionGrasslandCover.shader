@@ -76,6 +76,13 @@ Shader "Vastcore/RegionGrasslandCover"
 
             static const float CanopyLiftScale = 0.49;
 
+            float GrasslandCanopyLiftFraction(float eyeDistance)
+            {
+                // Leave room for the middle crowns to emerge while both projection layers are active.
+                float overlap = smoothstep(40.0, 61.0, eyeDistance) * (1.0 - smoothstep(92.0, 165.0, eyeDistance));
+                return 1.0 - 0.78 * overlap;
+            }
+
             Varyings VertColony(Attributes input, float3 rootWS, float eyeDistance)
             {
                 float2 metres = GrasslandMetres(rootWS);
@@ -86,6 +93,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 if (_GrasslandTrail.z > 0.5)
                     land *= 1.0 - GrasslandTrailWear(metres - _GrasslandTrail.xy);
                 float lift = CanopyLiftScale * GrasslandColonyHeight(stand.x) * reach * land;
+                lift *= GrasslandCanopyLiftFraction(eyeDistance);
                 Varyings o;
                 o.positionWS = rootWS + float3(0, lift - 0.025, 0);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
@@ -119,6 +127,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 #if defined(GRASSLAND_TUSSOCKS)
                 if (input.tussock.z > 2.5) return VertColony(input, rootWS, eyeDistance);
                 bool understory = input.tussock.z > 2.125;
+                bool inclined = input.tussock.z > 2.375;
                 band = layer > 2.5 ? float2(315.0, 463.0) : layer > 1.5 ? float2(13.0, 23.5)
                     : layer > 0.5 ? float2(16.0, 29.5) : float2(112.0, 176.0);
                 bool distantTips = _GrasslandColonies > 0.5 && layer > 2.5;
@@ -160,7 +169,8 @@ Shader "Vastcore/RegionGrasslandCover"
                     float2 groundOffset = offset.xz * float2(1.0, -1.0);
                     float rootPlane = dot(slope, groundOffset);
                     float tipsHeight = distantTips ? lerp(0.54, 1.68, growth) : lerp(0.79, 1.18, growth);
-                    offset.y = rootPlane + (offset.y - rootPlane) * lerp(1.0, tipsHeight, amount);
+                    float rise = offset.y - rootPlane;
+                    offset.y = rootPlane + rise * lerp(1.0, tipsHeight, amount);
                     if (distantTips)
                     {
                         // Continue the canopy's local shade across the wide card while its height stays fixed at the root.
@@ -171,9 +181,17 @@ Shader "Vastcore/RegionGrasslandCover"
                         float canopyHeight = support * GrasslandColonyHeight(growth);
                         if (understory)
                         {
-                            crownLift = canopyHeight;
+                            float liftFraction = inclined ? GrasslandCanopyLiftFraction(eyeDistance) : 1.0;
+                            crownLift = canopyHeight * liftFraction;
                             float crownSlope = clamp(support * (2.14 * growth) * dot(stand.yz, groundOffset), -0.22, 0.22);
-                            offset.y = rootPlane + 0.55 * (offset.y - rootPlane) + crownSlope;
+                            // Both inclined crowns start at the lower canopy; its growth field sets their exposed height.
+                            float height = 0.55 * (offset.y - rootPlane);
+                            if (inclined)
+                            {
+                                float exposedRise = canopyHeight * (1.0 - liftFraction) * smoothstep(0.06, 0.78, rise);
+                                height = rise * lerp(0.82, 1.36, growth) + exposedRise;
+                            }
+                            offset.y = rootPlane + height + crownSlope;
                         }
                         else
                         {
@@ -265,6 +283,7 @@ Shader "Vastcore/RegionGrasslandCover"
             half4 ShadeTussock(Varyings i)
             {
                 bool understory = i.crown.w > 2.125h;
+                bool inclined = i.crown.w > 2.375h;
                 if (understory && _GrasslandTrail.z > 0.5)
                     clip(0.5h - GrasslandTrailWear(GrasslandMetres(i.positionWS) - _GrasslandTrail.xy));
                 half4 photo = SAMPLE_TEXTURE2D(_MeadowTussocks, sampler_MeadowTussocks, i.atlasAndFade.xy);
@@ -284,6 +303,13 @@ Shader "Vastcore/RegionGrasslandCover"
                 half height = i.crown.w > 1.5 ? saturate(1.31 - 2.1 * length(frameUv - 0.5))
                     : saturate((frameUv.y - 0.11) * 2.1);
                 half3 normal = normalize(i.crown.xyz);
+                if (inclined)
+                {
+                    float3 face = cross(ddx(i.positionWS), ddy(i.positionWS));
+                    face *= (face.y < 0.0 ? -1.0 : 1.0) * rsqrt(max(1e-10, dot(face, face)));
+                    normal = normalize(lerp(normal, face, 0.39h));
+                    height = lerp(height, saturate((frameUv.y - 0.10) * 1.20), 0.55h);
+                }
                 half sunlit = min(sun.shadowAttenuation, i.leaf.a);
                 half facing = saturate(dot(normal, sun.direction));
                 half direct = (0.22h + 0.82h * facing) * lerp(0.68h, 1.12h, height);
