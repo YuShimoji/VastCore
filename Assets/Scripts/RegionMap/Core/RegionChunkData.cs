@@ -105,6 +105,7 @@ namespace Vastcore.RegionMap
             RegionBiome biome = region.BiomeAtMap(centerMapX, centerMapY);
             if (!RegionBiomeSurface.IsLandBiome(biome))
                 biome = RegionBiomeSurface.ResolvePrimaryBiome(terrainData, sizeMeters * 0.5f, sizeMeters * 0.5f, cell);
+            RegionBiome surfaceBiome = RegionBiomeSurface.ChunkSurfaceBiome(terrainData, biome);
 
             RegionLookPart part = BuildMeshPart(id.ToString(), terrainData, cell, spec.SkirtDepthMeters, sampleOutside);
 
@@ -128,7 +129,7 @@ namespace Vastcore.RegionMap
                 Resolution = n,
                 TerrainData = terrainData,
                 PrimaryBiome = biome,
-                BiomeSurface = RegionBiomeSurface.ProfileFor(biome),
+                BiomeSurface = RegionBiomeSurface.ProfileFor(surfaceBiome),
                 MeshPart = part,
                 AlbedoPixels = albedo,
                 AlbedoSize = albedoSize,

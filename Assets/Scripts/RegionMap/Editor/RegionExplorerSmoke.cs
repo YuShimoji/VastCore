@@ -19,6 +19,8 @@ namespace Vastcore.RegionMap.Editor
         private const string ModeKey = "Vastcore.RegionMap.Smoke.Mode";
         private const string DevelopmentMode = "development";
         private const string GrasslandGroundMode = "grassland-ground";
+        private const string DroneLookMode = "drone-look";
+        private const string DroneLookKey = "Vastcore.RegionMap.Smoke.DroneLook";
         private const int FramesBetweenSteps = 45;
         private const double TimeoutSeconds = 240.0;
 
@@ -60,7 +62,11 @@ namespace Vastcore.RegionMap.Editor
             bool grassland = RegionMapMenu.Argument("-grasslandGround", "false") == "true";
             // 現代試作を指定した時は、街を写真の縮尺まで拡大して撮る短い手順に替える（DevelopmentStep）
             bool development = ApplyRegionArguments();
-            SessionState.SetString(ModeKey, grassland ? GrasslandGroundMode : development ? DevelopmentMode : "");
+            // ドローンを地図の指定地点へ派遣し、到着して旋回する上空の画面を撮る（-droneLook x,y）
+            string droneLook = RegionMapMenu.Argument("-droneLook", "");
+            SessionState.SetString(DroneLookKey, droneLook);
+            SessionState.SetString(ModeKey, droneLook.Length > 0 ? DroneLookMode
+                : grassland ? GrasslandGroundMode : development ? DevelopmentMode : "");
             if (grassland) RegionTerrainViewMenu.UseBuildQuality();
             SessionState.SetString(OutputKey, output);
             SessionState.SetInt(StepKey, 0);
@@ -216,6 +222,11 @@ namespace Vastcore.RegionMap.Editor
             if (SessionState.GetString(ModeKey, "") == GrasslandGroundMode)
             {
                 GrasslandGroundStep(explorer, step, output);
+                return;
+            }
+            if (SessionState.GetString(ModeKey, "") == DroneLookMode)
+            {
+                DroneLookStep(explorer, step, output);
                 return;
             }
 
@@ -831,6 +842,57 @@ namespace Vastcore.RegionMap.Editor
             SessionState.SetInt(StepKey, step + 1);
         }
 
+        private static void DroneLookStep(RegionExplorer explorer, int step, string output)
+        {
+            RegionWorldSession world = explorer.WorldSession;
+            if (EditorApplication.timeSinceStartup - _readyAt > 180.0)
+            {
+                Finish(output, "FAIL: ドローンの到着と上空の撮影が時間内に終わらなかった（手順 " + step + "）", 1);
+                return;
+            }
+            switch (step)
+            {
+                case 0:
+                    string[] point = SessionState.GetString(DroneLookKey, "").Split(',');
+                    if (point.Length != 2 ||
+                        !float.TryParse(point[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float x) ||
+                        !float.TryParse(point[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float y))
+                    {
+                        Finish(output, "FAIL: -droneLook の地点を読めない（x,y の地図座標で書く）", 1);
+                        return;
+                    }
+                    explorer.MoveCursor(x, y);
+                    if (!explorer.DispatchDroneAtCursor(true))
+                    {
+                        Finish(output, "FAIL: ドローンを派遣できなかった", 1);
+                        return;
+                    }
+                    break;
+                case 1:
+                    if (world.Mode != RegionWorldMode.DroneRecon3D ||
+                        world.Drone.Autopilot.Telemetry.State != DroneFlightState.ArrivedLoitering ||
+                        world.Streamer.PendingBuildCount != 0) return;
+                    _wait = 120;
+                    break;
+                case 2:
+                case 4:
+                    Capture(output, step == 2 ? "drone-look-1.png" : "drone-look-2.png");
+                    Debug.Log(string.Format("[RegionMap] ドローン上空 {0}: チャンク {1} 枚、生成待ち {2}",
+                        step == 2 ? 1 : 2, world.Streamer.LoadedChunkCount, world.Streamer.PendingBuildCount));
+                    break;
+                case 3:
+                    if (!File.Exists(Path.Combine(output, "drone-look-1.png"))) return;
+                    // 旋回で向きが変わってから 2 枚目を撮る
+                    _wait = 300;
+                    break;
+                case 5:
+                    if (!File.Exists(Path.Combine(output, "drone-look-2.png"))) return;
+                    Finish(output, "PASS: ドローンを派遣し、到着して旋回する上空を2枚撮影", 0);
+                    return;
+            }
+            SessionState.SetInt(StepKey, step + 1);
+        }
+
         private static void Capture(string output, string name)
         {
             ScreenCapture.CaptureScreenshot(Path.Combine(output, name));
@@ -842,6 +904,7 @@ namespace Vastcore.RegionMap.Editor
             SessionState.EraseString(OutputKey);
             SessionState.EraseInt(StepKey);
             SessionState.EraseString(ModeKey);
+            SessionState.EraseString(DroneLookKey);
             SessionState.EraseFloat(ClipKey);
             File.WriteAllText(Path.Combine(output, "explorer-smoke-result.txt"), result);
             Debug.Log("[RegionMap] " + result);

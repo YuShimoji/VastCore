@@ -48,6 +48,8 @@
   [switch]$PropsProof,
   [switch]$GrasslandSample,
   [switch]$GrasslandGround,
+  # explore: ドローンを地図の地点（'x,y'。例 '59.30,68.41'）へ派遣し、到着して旋回する上空を drone-look-1/2.png に撮る
+  [string]$DroneLook = '',
   [string]$LookBiome = '',
   [switch]$GrasslandCoverOff,
   [ValidateSet('Colonies','Tussocks','TussockGeometry','Continuous','Previous','Denser','Overlapping')] [string]$GrasslandStyle = 'Colonies',
@@ -72,6 +74,7 @@
 
 $ErrorActionPreference = 'Stop'
 if ($GrasslandGround -and $Mode -ne 'explore') { throw '-GrasslandGround は -Mode explore で使います。' }
+if ($DroneLook -and $Mode -ne 'explore') { throw '-DroneLook は -Mode explore で使います。' }
 $ProjectPath = (Resolve-Path "$PSScriptRoot/..").Path
 # explore / play で探索シーンの地域を替える引数（RegionExplorerSmoke.ApplyRegionArguments が読む）
 $regionArgs = @()
@@ -181,6 +184,7 @@ if ($Mode -eq 'setup') {
     $unityArgs += @('-grasslandGround', 'true')
     if ($LookCenter) { $unityArgs += @('-lookCenter', $LookCenter) }
   }
+  if ($DroneLook) { $unityArgs += @('-droneLook', $DroneLook) }
 }
 
 Write-Host "Unity: $UnityPath"
@@ -198,8 +202,9 @@ if (Test-Path $log) {
   Select-String -Path $log -Pattern 'error CS\d+|\[RegionMap\]|Scripts have compiler errors' |
     Select-Object -First 30 | ForEach-Object { Write-Host $_.Line }
 }
-if (($grasslandCapture -or $GrasslandGround) -and $process.ExitCode -eq 0) {
-  $expected = if ($GrasslandGround) { @('grassland-ground.png', 'grassland-return.png') } else { @('look-far.png', 'look-mid.png', 'look-near.png') }
+if (($grasslandCapture -or $GrasslandGround -or $DroneLook) -and $process.ExitCode -eq 0) {
+  $expected = if ($DroneLook) { @('drone-look-1.png', 'drone-look-2.png') }
+    elseif ($GrasslandGround) { @('grassland-ground.png', 'grassland-return.png') } else { @('look-far.png', 'look-mid.png', 'look-near.png') }
   if ($GrasslandSample) { $expected += @('grassland-eye.png', 'grassland-foot.png', 'grassland-fence.png', 'grassland-panorama.png', 'grassland-outcrop.png', 'grassland-trail.png') }
   if ($GrasslandSample -and -not $GrasslandCoverOff) {
     $expected += 'grassland-foot-without-blades.png'

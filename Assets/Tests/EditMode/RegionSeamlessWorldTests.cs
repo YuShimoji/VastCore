@@ -124,6 +124,20 @@ namespace Vastcore.Tests.EditMode
         }
 
         [Test]
+        public void ChunkSurface_UsesGrasslandWheneverTheChunkHoldsGrassland()
+        {
+            // A shore chunk next to a meadow: its centre lies on the coast, but 40 % of it is grassland.
+            var terrain = new RegionData(new RegionSpec { Resolution = 10 });
+            for (int i = 0; i < terrain.Biome.Length; i++)
+                terrain.Biome[i] = i < 40 ? RegionBiome.Grassland : RegionBiome.Coast;
+            Assert.That(RegionBiomeSurface.ChunkSurfaceBiome(terrain, RegionBiome.Coast), Is.EqualTo(RegionBiome.Grassland));
+
+            for (int i = 0; i < terrain.Biome.Length; i++) terrain.Biome[i] = RegionBiome.Coast;
+            Assert.That(RegionBiomeSurface.ChunkSurfaceBiome(terrain, RegionBiome.Coast), Is.EqualTo(RegionBiome.Coast));
+            Assert.That(RegionBiomeSurface.ChunkSurfaceBiome(terrain, RegionBiome.Grassland), Is.EqualTo(RegionBiome.Grassland));
+        }
+
+        [Test]
         public void ChunkBuilder_AdjacentNearChunks_HaveSeamlessSharedEdgeAndFastBuild()
         {
             RegionData region = GetTestRegion();

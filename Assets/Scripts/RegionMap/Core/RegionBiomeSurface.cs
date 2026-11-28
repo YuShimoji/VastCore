@@ -293,6 +293,19 @@ namespace Vastcore.RegionMap
             return (RegionBiome)bestBiome;
         }
 
+        /// <summary>
+        /// ストリーミングのチャンクが地表の素材に使うバイオーム。草原が少しでも入るチャンクは草原の地表を持ち、
+        /// 草の被覆は頂点ごとの草地度合いで混ぜる。中心の1点で決めると、隣のチャンクとの境に直線の継ぎ目が出る。
+        /// </summary>
+        public static RegionBiome ChunkSurfaceBiome(RegionData data, RegionBiome primary)
+        {
+            if (primary == RegionBiome.Grassland || data == null || data.Biome == null) return primary;
+            int grassland = 0;
+            for (int i = 0; i < data.Biome.Length; i++)
+                if (data.Biome[i] == RegionBiome.Grassland) grassland++;
+            return grassland * 100 >= data.Biome.Length ? RegionBiome.Grassland : primary;
+        }
+
         public static bool IsLandBiome(RegionBiome biome)
         {
             return biome != RegionBiome.Ocean && biome != RegionBiome.River && biome != RegionBiome.Lake;

@@ -119,6 +119,9 @@ half3 EvaluateBiomeSurface(
     half growth = 0.0h;
     half colonyWeight = 0.0h;
     half3 groundNormal = normalWS;
+    // The meadow follows the grass share of each vertex, so a chunk that also holds shore or other land
+    // keeps those parts bare. Grassland vertices carry 0.72 or more and stay fully covered.
+    half meadowMask = meadow ? smoothstep(0.40h, 0.65h, (half)biomeChannels.x) : 0.0h;
     if (meadow)
     {
         float3 field = tussocks ? GrasslandTussockCanopy(geographic, biomeChannels.y)
@@ -126,8 +129,8 @@ half3 EvaluateBiomeSurface(
             : float3(GrasslandGrowth(geographic, biomeChannels.y), 0.0, 0.0);
         growth = field.x;
         trailWear = _GrasslandTrail.z > 0.5 ? GrasslandTrailWear(geographic - _GrasslandTrail.xy) : 0.0h;
-        turfShare = lerp(0.49h, 0.96h, growth) * (1.0h - trailWear) * (1.0h - rockMask);
-        half coverage = (1.0h - rockMask) * (1.0h - trailWear);
+        turfShare = lerp(turfShare, lerp(0.49h, 0.96h, growth) * (1.0h - trailWear) * (1.0h - rockMask), meadowMask);
+        half coverage = (1.0h - rockMask) * (1.0h - trailWear) * meadowMask;
         if (continuous)
         {
             // Keep the relief of grass clumps where the blades become too small to read.
@@ -235,13 +238,14 @@ half3 EvaluateBiomeSurface(
         if (meadow)
         {
             // Cooler, darker litter under the leaves. Worn soil catches light through the open tread.
-            tintedGround *= lerp(half3(0.65h, 0.60h, 0.72h), 0.89h, trailWear);
-            tintedGround = lerp(tintedGround, canopy, 0.39h * turfShare);
+            tintedGround *= lerp(1.0h, lerp(half3(0.65h, 0.60h, 0.72h), 0.89h, trailWear), meadowMask);
+            tintedGround = lerp(tintedGround, canopy, 0.39h * turfShare * meadowMask);
             if (continuous)
             {
                 half understory = lerp(0.56h, 0.38h, growth);
-                tintedGround = lerp(tintedGround * lerp(1.0h, understory, 1.0h - trailWear), canopy,
+                half3 meadowGround = lerp(tintedGround * lerp(1.0h, understory, 1.0h - trailWear), canopy,
                     (1.0h - trailWear) * smoothstep(24.0, 145.0, viewDistance));
+                tintedGround = lerp(tintedGround, meadowGround, meadowMask);
                 tintedGround = lerp(tintedGround, canopy, 0.65h * colonyWeight);
             }
         }
