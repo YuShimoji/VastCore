@@ -105,7 +105,7 @@
 - **効いている要因を先に測る**: 散布・形状・LOD を足す前に、その距離帯の画を決めている要因（§3.1）と、詰まっている資源を確かめる。地面の画素が約0.5 m を超える距離では、形を足すより材質の色で受け持つ。
 - **変更ごとに効果と費用を並べる**: 各巡の変更について、狙った計測値の変化（被覆率・露出・輪郭）と費用（三角形数・描画時間・テクスチャのメモリ）を `iterations[].cost` に書く。効果が計測の揺れの範囲か、費用に比べて小さい変更は戻し（`kept: false`）、理由を §4.4 に1行で残す。
 - **最適化は採用の前に時間を測る**: LOD・インポスター・まとめ描画は、同じ視点で入切して描画時間の中央値を比べる（3回以上、45フレームの中央値）。差が出なければ採らない。三角形数だけで効果を判断しない。
-- **移動で作り直すものはメインスレッドで計算しない**: 地上の散布や地形の継ぎ目のように、歩行・降下で作り直すものは、頂点の計算をワーカーで行い、メインスレッドでは時間の上限内でメッシュを転送するだけにする（`RegionGrasslandCover`、`RegionChunkView.ScheduleTerrainCoverage`）。着地の前後は `./scripts/region-map.ps1 -Mode explore -GrasslandGround` が書く `landing-frames.csv`（フレーム時間・PlayerLoop・GC・地形と草の時間）と `landing-summary.txt` で比べる。Editor 側の揺れは PlayerLoop の列で切り分ける。合格の線（着地後の最大フレームなど）は本人が決める（未決）。
+- **移動で作り直すものはメインスレッドで計算しない**: 地上の散布や地形の継ぎ目のように、歩行・降下で作り直すものは、頂点の計算をワーカーで行い、メインスレッドでは時間の上限内でメッシュを転送するだけにする（`RegionGrasslandCover`、`RegionChunkView.ScheduleTerrainCoverage`）。着地の前後は `./scripts/region-map.ps1 -Mode explore -GrasslandGround` が書く `landing-frames.csv`（フレーム時間・PlayerLoop・GC・地形と草の時間）と `landing-summary.txt` で比べる。Editor 側の揺れは PlayerLoop の列で切り分ける。合格の線は本人の選択（2026-11-29）で、着地後2秒の最長フレームが 33 ms 以下、かつ着地から2秒以内に草が出そろうこと（`landing-summary.txt` の末尾に合否）。降下中のフレームは線の外。
 
 ---
 

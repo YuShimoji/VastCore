@@ -50,6 +50,7 @@ namespace Vastcore.RegionMap.Editor
         // 草原へのダイブ（grassland-ground）で、降下から着地後までのフレーム時間と草の出そろいを記録する
         private const float LandingRecordAfterGrass = 2f;
         private const float LandingRecordLimit = 30f;
+        private const float LandingFrameLimitMs = 33f;
         private static readonly System.Text.StringBuilder LandingLog = new System.Text.StringBuilder();
         private static readonly System.Collections.Generic.List<(float At, float Ms, float Loop)> LandingFrames =
             new System.Collections.Generic.List<(float, float, float)>();
@@ -922,6 +923,15 @@ namespace Vastcore.RegionMap.Editor
                 landed, Range(0f, landed), Range(landed, landed + 2f), Range(landed + 2f, landed + 6f),
                 _grassDoneAt >= 0f ? (_grassDoneAt - landed).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " 秒" : "記録時間内に出そろわず",
                 Range(0f, landed, true), Range(landed, landed + 2f, true));
+            // 合格の線（本人選択 2026-11-29、DS-015 §3.4）: 着地後2秒の最長フレームが 33 ms 以下、草は着地から2秒以内
+            float longest = 0f;
+            foreach (var f in LandingFrames)
+                if (f.At >= landed && f.At < landed + 2f) longest = Mathf.Max(longest, f.Ms);
+            bool grassInTime = _landedAt >= 0f && _grassDoneAt >= 0f && _grassDoneAt - landed <= 2f;
+            bool pass = _landedAt >= 0f && longest <= LandingFrameLimitMs && grassInTime;
+            summary += string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "。合格の線（着地後2秒の最長 {0:0} ms 以下・草2秒以内）: {1}（最長 {2:0.0} ms・草 {3}）",
+                LandingFrameLimitMs, pass ? "達成" : "未達", longest, grassInTime ? "間に合う" : "間に合わない");
             File.WriteAllText(Path.Combine(output, "landing-summary.txt"), summary);
             Debug.Log("[RegionMap] " + summary);
         }
