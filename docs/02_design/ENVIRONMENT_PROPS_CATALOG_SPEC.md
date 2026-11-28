@@ -69,6 +69,8 @@ Skyrim（Creation Kit + SMIM + Ruins Clutter Improved + Base Object Swapper 系�
 | **瓦礫・破片塊**（Rubble Pile, Debris Cluster, Scree） | 塊径 `1.0〜6.0m`、小破片 `0.15〜0.8m` | **重心直下の接地平面** `(centerX, contactY, centerZ)` | 傾斜面追従最大 `28°`。下面に `0.08〜0.20m` の埋没スカート必須 |
 | **自然補完**（Stratified Boulder, Driftwood, Pebble Cluster） | `0.2〜8.0m`（既存 `RegionRockField` の `0.2〜9m` と連続） | **重心直下の底面 10〜20% 上方**（斜面に深く刺せる位置） | 地表への埋没 `15〜35%` を前提に底面メッシュも閉じる |
 
+- [海岸の砂利と短草](../../Assets/Prefabs/CoastalVerge/nat_coastal_verge.prefab) は Y=0 に接地し、+Z は進行方向、+X は法面側。接線に沿わせて間隔と向きを変える。
+
 ### 3.2 テクセル密度・UV・シェーダー方針（Unity URP / Linear）
 
 - **テクセル密度目標**:
