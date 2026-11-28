@@ -185,7 +185,8 @@ namespace Vastcore.RegionMap
             float target = rainforest ? 0.58f + 0.30f * colony + 0.10f * patch : 0.42f + 0.33f * colony + 0.17f * patch;
             float shoulder = RegionNoise.Smooth(0.25f, 2.4f, TrailClearance(east, south));
             float distance = (float)Math.Sqrt(east * east + south * south);
-            float fade = 1f - RegionNoise.Smooth(MiddleFloorRadius - 10f, MiddleFloorRadius, distance);
+            float fade = 1f - RegionNoise.Smooth(StandRadius - 20f, StandRadius, distance);
+            // Beyond MiddleFloorRadius the target is carried by the baked floor colour, not by clumps.
             return Math.Min(0.9f, target) * (0.35f + 0.65f * shoulder) * fade;
         }
 
@@ -212,9 +213,8 @@ namespace Vastcore.RegionMap
                 float east = (ix + 0.94f * (RegionNoise.Hash01(ix, iz, salt) - 0.5f)) * spacing;
                 float south = (iz + 0.94f * (RegionNoise.Hash01(ix, iz, salt + 1) - 0.5f)) * spacing;
                 float distance = (float)Math.Sqrt(east * east + south * south);
-                float weight = inner <= 0f
-                    ? 1f - RegionNoise.Smooth(outer - 6f, outer, distance)
-                    : RegionNoise.Smooth(inner, inner + 6f, distance);
+                float weight = (inner <= 0f ? 1f : RegionNoise.Smooth(inner, inner + 6f, distance)) *
+                    (outer >= StandRadius ? 1f : 1f - RegionNoise.Smooth(outer - 6f, outer, distance));
                 float target = FloorCoverTarget(east, south) * weight;
                 if (target <= 0.01f) continue;
                 // Keep the rate proportional to -ln(1 - target) so each patch reaches its own share.

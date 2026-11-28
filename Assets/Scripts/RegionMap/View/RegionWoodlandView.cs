@@ -269,6 +269,24 @@ namespace Vastcore.RegionMap
                     float trailEnd = 1f - RegionNoise.Smooth(173f, 180f, Mathf.Abs(south));
                     floor = Color32.Lerp(floor, tread, trail * trailEnd * 0.76f);
                 }
+                else
+                {
+                    // Beyond the clump rings a ground pixel spans more than half a metre from the far
+                    // viewpoint, so the herb layer is carried by the floor colour (DS-015 far band).
+                    // The share follows the same coverage target as the clumps, darker under crowns.
+                    float distance = Mathf.Sqrt(east * east + south * south);
+                    // Close ground (inside the first clump ring) keeps its soil so no green paint shows
+                    // between real clumps; the middle ring gets half the tint so no ring edge appears.
+                    float far = 0.55f * RegionNoise.Smooth(RegionWoodlandLayout.FloorCoverRadius - 6f, 110f, distance) +
+                        0.45f * RegionNoise.Smooth(110f, RegionWoodlandLayout.MiddleFloorRadius + 5f, distance);
+                    if (far > 0f)
+                    {
+                        var herb = tropical ? new Color32(52, 78, 38, 255) : new Color32(70, 88, 44, 255);
+                        var shadedHerb = tropical ? new Color32(34, 50, 28, 255) : new Color32(46, 58, 32, 255);
+                        Color32 layer = Color32.Lerp(herb, shadedHerb, shelter[index]);
+                        floor = Color32.Lerp(floor, layer, 0.9f * far * layout.FloorCoverTarget(east, south));
+                    }
+                }
                 int pixel = x + (n - 1 - z) * n;
                 pixels[pixel] = Color32.Lerp(pixels[pixel], floor, area * 0.92f);
             }
