@@ -57,10 +57,12 @@ namespace Vastcore.RegionMap
         private bool _hasFocus;
         private bool _materialsBound;
         private RegionGrasslandCover _grassland;
+        private RegionFracturedRocks _fracturedRocks;
 
-        internal void BindGrasslandCamera(Camera camera)
+        internal void BindGroundCamera(Camera camera, Func<bool> onGround)
         {
             _grassland = RegionGrasslandCover.AddTo(transform, camera, this);
+            _fracturedRocks = RegionFracturedRocks.Bind(transform, camera, onGround);
         }
 
         internal RegionChunkData NearChunkAt(double eastM, double southM)
@@ -218,6 +220,7 @@ namespace Vastcore.RegionMap
                 RegionChunkView view;
                 using (AttachMarker.Auto()) view = RegionChunkView.Create(_chunkRoot, result.Data, Coordinates);
                 _loaded[result.Id] = view;
+                if (_fracturedRocks) _fracturedRocks.Attach(view, Coordinates);
                 if (result.Id.Ring != RegionChunkRing.Near) ScheduleCoverage(view);
                 ScheduleCoarserCoverage(view);
             }
@@ -242,6 +245,7 @@ namespace Vastcore.RegionMap
                         RegionChunkView view = _loaded[id];
                         _loaded.Remove(id);
                         _scheduledCoverage.Remove(view);
+                        if (_fracturedRocks) _fracturedRocks.Detach(view);
                         view.Dispose();
                         ScheduleCoarserCoverage(view);
                         if (_frameWatch.Elapsed.TotalMilliseconds >= FrameBudgetMs)
@@ -384,6 +388,7 @@ namespace Vastcore.RegionMap
         public void ClearAll()
         {
             if (_grassland != null) _grassland.Clear();
+            if (_fracturedRocks) _fracturedRocks.Clear();
             if (_cts != null)
             {
                 _cts.Cancel();

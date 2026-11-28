@@ -92,7 +92,7 @@ namespace Vastcore.RegionMap
             WorldCamera.allowHDR = true;
             WorldCamera.depth = 1f;
             WorldCamera.enabled = false;
-            Streamer.BindGrasslandCamera(WorldCamera);
+            Streamer.BindGroundCamera(WorldCamera, () => Mode == RegionWorldMode.OpenWorld3D);
             UniversalAdditionalCameraData urp = WorldCamera.GetUniversalAdditionalCameraData();
             if (urp != null)
             {

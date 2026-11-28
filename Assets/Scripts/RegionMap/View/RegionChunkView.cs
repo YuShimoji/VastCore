@@ -37,6 +37,7 @@ namespace Vastcore.RegionMap
             public Vertex[] Vertices;
             public MeshChannels Channels;
             public byte[] Albedo;
+            public RegionFracturedRockPlacement[] FracturedRocks;
         }
 
         internal sealed class MeshChannels
@@ -89,6 +90,8 @@ namespace Vastcore.RegionMap
         public readonly MeshRenderer Renderer;
         public MeshCollider Collider { get; private set; }
 
+        internal readonly RegionFracturedRockPlacement[] FracturedRocks;
+
         private readonly Mesh _mesh;
         private readonly Texture2D _albedo;
         private readonly Material _material;
@@ -112,6 +115,7 @@ namespace Vastcore.RegionMap
             _mesh = mesh;
             _albedo = albedo;
             _material = material;
+            FracturedRocks = prepared.FracturedRocks;
             if (Data.Id.Ring != RegionChunkRing.Near && (Data.Spec == null || !Data.Spec.HasCollider))
                 _sourceVertices = prepared.Vertices;
         }
@@ -127,6 +131,7 @@ namespace Vastcore.RegionMap
                 Data = data,
                 Vertices = vertices,
                 Channels = new MeshChannels(vertices),
+                FracturedRocks = RegionFracturedRockPlacement.Build(data),
                 Albedo = data.AlbedoPixels != null && data.AlbedoSize > 0
                     ? RegionMapTexture.FlipRows(data.AlbedoPixels, data.AlbedoSize)
                     : null,
