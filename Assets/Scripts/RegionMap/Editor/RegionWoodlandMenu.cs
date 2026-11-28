@@ -241,9 +241,15 @@ namespace Vastcore.RegionMap.Editor
             long terrainMs = timer.ElapsedMilliseconds;
             timer.Restart();
             var layout = RegionWoodlandLayout.Build(look.Scene, preset, layoutSeed, shapeSeed);
-            RegionWoodlandView.Result sample = RegionWoodlandView.AddTo(look, layout);
+            const string leafTexture = "Assets/Art/Textures/NAT/meadow_foliage_blade/meadow_foliage_blade_diff_1k.jpg";
+            Texture2D leafDetail = preset == RegionWoodlandPreset.NaturePark
+                ? AssetDatabase.LoadAssetAtPath<Texture2D>(leafTexture) : null;
+            if (preset == RegionWoodlandPreset.NaturePark && !leafDetail)
+                throw new InvalidOperationException("The park needs its shared leaf surface texture.");
+            RegionWoodlandView.Result sample = RegionWoodlandView.AddTo(look, layout, leafDetail);
             if (preset == RegionWoodlandPreset.NaturePark)
             {
+                RenderSettings.sun.shadowStrength = 0.82f;
                 Vector3[] points = RegionParkWalk.BuildRoute(look.Scene, layout);
                 if (points.Length >= 2)
                 {
@@ -260,7 +266,8 @@ namespace Vastcore.RegionMap.Editor
             Debug.Log(FormattableString.Invariant(
                 $"[Woodland] {preset} seed={region.Spec.Seed} layout={layoutSeed} shapes={shapeSeed} source={region.Biome[site]} x={spec.CenterMapX:F4} y={spec.CenterMapY:F4} ") +
                 $"canopy={layout.Canopy.Count} understory={layout.Understory.Count} canopy_tris={sample.CanopyTriangles} " +
-                $"understory_tris={sample.UnderstoryTriangles} real_props={sample.RealProps} base_ms={terrainMs} woodland_ms={timer.ElapsedMilliseconds}");
+                $"understory_tris={sample.UnderstoryTriangles} short_grass_tris={sample.ShortGrassTriangles} " +
+                $"real_props={sample.RealProps} base_ms={terrainMs} woodland_ms={timer.ElapsedMilliseconds}");
             return sample;
         }
 
@@ -272,7 +279,8 @@ namespace Vastcore.RegionMap.Editor
             foreach (string value in sun)
             {
                 float degrees = float.Parse(value, CultureInfo.InvariantCulture);
-                GameObject.Find("Sun").transform.rotation = RegionTerrainView.SunRotation(degrees);
+                Light sunLight = RenderSettings.sun;
+                sunLight.transform.rotation = RegionTerrainView.SunRotation(degrees);
                 string destination = Path.Combine(folder, "sun-" + value);
                 Directory.CreateDirectory(destination);
                 foreach (RegionLookViewpoint view in look.Scene.Spec.Viewpoints())
@@ -294,6 +302,9 @@ namespace Vastcore.RegionMap.Editor
                     Aim(camera, look.Scene, forestFloor);
                     RegionTerrainViewMenu.Capture(camera, destination, "forest-floor-full.png");
                 }
+                if (degrees == 38f && sample.ShortGrass &&
+                    RegionMapMenu.Argument("-parkDiagnostics", "false") == "true")
+                    CaptureParkDiagnostics(camera, look.Scene, sample.ShortGrass, sunLight, destination);
                 if (degrees == 38f && camera.TryGetComponent(out RegionParkWalk walk))
                 {
                     camera.fieldOfView = 59f;
@@ -304,6 +315,33 @@ namespace Vastcore.RegionMap.Editor
                     walk.ShowProgress(1f);
                     RegionTerrainViewMenu.Capture(camera, destination, "walk-woods.png");
                 }
+            }
+        }
+
+        private static void CaptureParkDiagnostics(Camera camera, RegionLookScene scene,
+            GameObject shortGrass, Light sun, string destination)
+        {
+            Aim(camera, scene, scene.Spec.Mid);
+            float shadow = sun.shadowStrength;
+            Material foliage = shortGrass.GetComponentInChildren<MeshRenderer>()?.sharedMaterial;
+            if (!foliage) throw new InvalidOperationException("Park diagnostics need a site with short grass.");
+            float dapple = foliage.GetFloat("_ParkDapple");
+            try
+            {
+                shortGrass.SetActive(false);
+                RegionTerrainViewMenu.Capture(camera, destination, "mid-without-short-grass.png");
+                shortGrass.SetActive(true);
+                sun.shadowStrength = 1f;
+                RegionTerrainViewMenu.Capture(camera, destination, "mid-full-shadow-strength.png");
+                sun.shadowStrength = shadow;
+                foliage.SetFloat("_ParkDapple", 0f);
+                RegionTerrainViewMenu.Capture(camera, destination, "mid-without-canopy-gaps.png");
+            }
+            finally
+            {
+                shortGrass.SetActive(true);
+                sun.shadowStrength = shadow;
+                foliage.SetFloat("_ParkDapple", dapple);
             }
         }
 

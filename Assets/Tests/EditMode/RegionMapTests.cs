@@ -41,6 +41,7 @@ namespace Vastcore.Tests.EditMode
             var original = RegionWoodlandLayout.Build(scene, RegionWoodlandPreset.NaturePark, 8, 8);
             var changed = RegionWoodlandLayout.Build(scene, RegionWoodlandPreset.NaturePark, 8, 17);
             int differentMeshes = 0;
+            int shortGrass = 0;
             for (int layer = 0; layer < 2; layer++)
             {
                 var old = layer == 0 ? original.Canopy : original.Understory;
@@ -55,10 +56,16 @@ namespace Vastcore.Tests.EditMode
                     Assert.That(original.TrailClearance(a.East, a.South), Is.GreaterThan(0f));
                     Assert.That(a.Ground, Is.EqualTo(120f));
                     if (layer == 0) Assert.That(original.Meadow(a.East, a.South), Is.LessThan(1f));
+                    if (a.Form == RegionWoodlandForm.ShortGrass)
+                    {
+                        shortGrass++;
+                        Assert.That(a.Height, Is.InRange(0.09f, 0.27f));
+                    }
                     if (a.Shape != b.Shape) differentMeshes++;
                 }
             }
             Assert.That(differentMeshes, Is.GreaterThan(0));
+            Assert.That(shortGrass, Is.GreaterThan(1000), "The park should place a separate layer of short grass.");
         }
 
         [TestCase(8)]

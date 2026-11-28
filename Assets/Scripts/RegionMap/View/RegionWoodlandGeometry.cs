@@ -12,6 +12,12 @@ namespace Vastcore.RegionMap
         private readonly List<Vector3> normals = new List<Vector3>();
         private readonly List<Color32> colours = new List<Color32>();
         private readonly List<int> indices = new List<int>();
+        private readonly List<Vector2> uv;
+
+        public RegionWoodlandGeometry(bool hasGrassAtlas = false)
+        {
+            if (hasGrassAtlas) uv = new List<Vector2>();
+        }
 
         public int TriangleCount => indices.Count / 3;
 
@@ -21,6 +27,7 @@ namespace Vastcore.RegionMap
             mesh.SetVertices(vertices);
             mesh.SetNormals(normals);
             mesh.SetColors(colours);
+            if (uv != null) mesh.SetUVs(0, uv);
             mesh.SetTriangles(indices, 0);
             return mesh;
         }
@@ -34,12 +41,13 @@ namespace Vastcore.RegionMap
             foreach (int index in form.indices) indices.Add(index + start);
         }
 
-        public int Add(Vector3 position, Vector3 normal, Color32 colour)
+        public int Add(Vector3 position, Vector3 normal, Color32 colour, Vector2 textureCoordinate = default)
         {
             int i = vertices.Count;
             vertices.Add(position);
             normals.Add(normal);
             colours.Add(colour);
+            uv?.Add(textureCoordinate);
             return i;
         }
 
@@ -62,9 +70,9 @@ namespace Vastcore.RegionMap
                 case RegionWoodlandForm.Conifer:
                 case RegionWoodlandForm.SpreadingTree:
                 case RegionWoodlandForm.TallBroadleaf:
-                    geometry.Tree(rng, form, shape, detailed, fineLeaves, rainforest);
+                    geometry.Tree(rng, form, shape, detailed, fineLeaves, rainforest, preset == RegionWoodlandPreset.NaturePark);
                     break;
-                case RegionWoodlandForm.Shrub: geometry.Shrub(rng, fineLeaves); break;
+                case RegionWoodlandForm.Shrub: geometry.Shrub(rng, fineLeaves, preset == RegionWoodlandPreset.NaturePark); break;
                 case RegionWoodlandForm.Fern:
                     geometry.GroundPlant(rng, broadFronds ? 8 : detailed ? 7 : rainforest ? 3 : 4, true,
                         broadFronds ? 0.96f : 0.83f, detailed, broadFronds);
@@ -73,6 +81,9 @@ namespace Vastcore.RegionMap
                 case RegionWoodlandForm.Grass:
                     if (preset == RegionWoodlandPreset.NaturePark) geometry.MeadowGrass(rng, detailed);
                     else geometry.Grass(rng);
+                    break;
+                case RegionWoodlandForm.ShortGrass:
+                    geometry.ShortGrass(rng, detailed);
                     break;
             }
             return geometry;
@@ -84,13 +95,14 @@ namespace Vastcore.RegionMap
             (byte)Mathf.Min(255, colour.r * factor), (byte)Mathf.Min(255, colour.g * factor),
             (byte)Mathf.Min(255, colour.b * factor), colour.a);
 
-        private void Tree(System.Random rng, RegionWoodlandForm form, int shape, bool detailed, bool fineLeaves, bool rainforest)
+        private void Tree(System.Random rng, RegionWoodlandForm form, int shape, bool detailed, bool fineLeaves, bool rainforest, bool park)
         {
             bool conifer = form == RegionWoodlandForm.Conifer;
             bool tall = form == RegionWoodlandForm.TallBroadleaf;
             bool lowCrown = rainforest && form == RegionWoodlandForm.SpreadingTree;
             var bark = tall ? new Color32(83, 68, 53, 255) : new Color32(97, 71, 51, 255);
             var leaf = conifer ? new Color32(52, 80, 56, 255) : tall ? new Color32(63, 96, 41, 255) : new Color32(85, 117, 60, 255);
+            if (park) leaf = new Color32(81, 105, 46, 190);
             leaf = Tone(leaf, Range(rng, 0.83f, 1.17f));
             Vector3 lean = Compass(Range(rng, 0, 6.28f)) * Range(rng, 0.018f, tall ? 0.058f : 0.11f);
             float waist = conifer ? 0.45f : Range(rng, tall ? 0.51f : 0.36f, tall ? 0.72f : 0.61f);
@@ -178,8 +190,11 @@ namespace Vastcore.RegionMap
                 Tube(knot, elbow, rootRadius * 0.33f, rootRadius * 0.19f, bark, 5);
                 Tube(elbow, tip, rootRadius * 0.20f, 0.002f, bark, detailed ? 5 : 3);
                 float spread = crownWidth * Range(bough, 0.49f, 0.71f);
-                var scale = new Vector3(1.07f * spread, spread * (tall || lowCrown ? 0.60f : 0.87f), spread);
-                Foliage(tip, scale, Tone(leaf, Range(bough, 0.83f, 1.15f)), bough, detailed, fineLeaves, detailedSprigs);
+                float crownHeight = park ? 0.73f : tall || lowCrown ? 0.60f : 0.87f;
+                var scale = new Vector3(1.07f * spread, spread * crownHeight, spread);
+                Color32 tint = Tone(leaf, Range(bough, 0.83f, 1.15f));
+                if (park) ParkBoughLeaves(tip, scale, tint, bough, detailed, fineLeaves);
+                else Foliage(tip, scale, tint, bough, detailed, fineLeaves, detailedSprigs);
                 if (j == vineBough)
                 {
                     ClimbingLiana(trunkBase, lowerTrunk, rootRadius, Vector3.Lerp(elbow, tip, 0.77f), radial, bough, tall);
@@ -312,6 +327,44 @@ namespace Vastcore.RegionMap
             }
         }
 
+        private void ParkBoughLeaves(Vector3 centre, Vector3 scale, Color32 colour, System.Random rng,
+            bool detailed, bool fineLeaves)
+        {
+            int clusters = detailed ? 5 : 2;
+            int leaves = fineLeaves ? 15 : detailed ? 9 : 5;
+            float spin = Range(rng, 0f, 6.28f);
+            for (int cluster = 0; cluster < clusters; cluster++)
+            {
+                float angle = spin + cluster * (detailed ? 2.40f : 3.10f);
+                Vector3 outward = Compass(angle);
+                Vector3 offset = outward * Range(rng, 0.42f, 0.70f) + Vector3.up * Range(rng, -0.53f, 0.62f);
+                Vector3 sprig = centre + Vector3.Scale(scale, offset);
+                float size = detailed ? Range(rng, 0.46f, 0.60f) : Range(rng, 0.59f, 0.78f);
+                Vector3 spread = scale * size;
+                Color32 tint = Tone(colour, Range(rng, 0.86f, 1.15f) * (1f + offset.y * 0.17f));
+                if (fineLeaves)
+                    Tube(centre, sprig, scale.x * 0.027f, scale.x * 0.010f, new Color32(87, 70, 49, 255), 3);
+                // Small inner masses hold the distant silhouette. Near the trail, individual
+                // leaves cover their edges and leave gaps between the branches.
+                Blob(sprig, spread * (fineLeaves ? 0.40f : 0.76f), Tone(tint, 0.88f), rng, detailed ? 7 : 5, detailed ? 3 : 2);
+                for (int i = 0; i < leaves; i++)
+                {
+                    float y = 1f - 2f * (i + 0.5f) / leaves;
+                    Vector3 radial = Compass(angle + i * 2.40f + Range(rng, -0.28f, 0.28f));
+                    Vector3 direction = radial * Mathf.Sqrt(1f - y * y) + Vector3.up * y;
+                    Vector3 root = sprig + Vector3.Scale(spread, direction) * Range(rng, 0.35f, 0.69f);
+                    Vector3 axis = (radial * 0.74f + outward * 0.38f + Vector3.up * (0.18f + 0.54f * y)).normalized;
+                    float length = spread.x * Range(rng, 0.51f, 0.86f);
+                    Vector3 tip = root + axis * length;
+                    Vector3 width = (Vector3.Cross(axis, Vector3.up).normalized + Vector3.up * Range(rng, -0.34f, 0.30f)) *
+                        (length * Range(rng, 0.28f, 0.42f));
+                    Color32 leaf = Tone(tint, Range(rng, 0.87f, 1.21f));
+                    if (fineLeaves) BroadBlade(root, tip, width, leaf, 0.40f);
+                    else Leaf(root, tip, width, leaf);
+                }
+            }
+        }
+
         private void BroadleafSprigs(Vector3 centre, Vector3 scale, Color32 colour, System.Random rng, int count)
         {
             for (int i = 0; i < count; i++)
@@ -340,14 +393,17 @@ namespace Vastcore.RegionMap
             }
         }
 
-        private void Shrub(System.Random rng, bool fineLeaves)
+        private void Shrub(System.Random rng, bool fineLeaves, bool park)
         {
-            var colour = new Color32(85, 111, 59, 255);
+            var colour = park ? new Color32(90, 113, 51, 190) : new Color32(85, 111, 59, 255);
             for (int j = 0; j < 5; j++)
             {
                 Vector3 crown = Compass(j * 2.40f) * Range(rng, 0.20f, 0.54f) + Vector3.up * Range(rng, 0.27f, 0.75f);
                 Tube(Vector3.down * 0.035f, crown, 0.026f, 0.008f, new Color32(89, 68, 45, 255), 5);
-                Foliage(crown, new Vector3(0.45f, 0.30f, 0.39f), Tone(colour, Range(rng, 0.87f, 1.16f)), rng, false, fineLeaves);
+                var size = new Vector3(0.45f, 0.30f, 0.39f);
+                Color32 tint = Tone(colour, Range(rng, 0.87f, 1.16f));
+                if (park) ParkBoughLeaves(crown, size, tint, rng, fineLeaves, fineLeaves);
+                else Foliage(crown, size, tint, rng, false, fineLeaves);
             }
         }
 
@@ -416,7 +472,8 @@ namespace Vastcore.RegionMap
 
         private void MeadowGrass(System.Random rng, bool detailed)
         {
-            Color32 green = Tone(new Color32(116, 128, 75, 255), Range(rng, 0.84f, 1.15f));
+            var green = Color32.Lerp(new Color32(92, 112, 52, 190), new Color32(129, 127, 72, 190),
+                Range(rng, 0.08f, 0.76f));
             float sway = Range(rng, -0.39f, 0.41f);
             int blades = detailed ? 17 : 11;
             for (int i = 0; i < blades; i++)
@@ -429,25 +486,63 @@ namespace Vastcore.RegionMap
                 Vector3 reach = outward * Range(rng, 0.22f, 0.63f);
                 Vector3 bend = root + reach * 0.31f + Vector3.up * (height * 0.63f);
                 Vector3 tip = root + reach + Vector3.up * height;
-                Vector3 width = side * Range(rng, 0.022f, 0.048f);
+                Vector3 width = side * Range(rng, 0.016f, 0.034f);
                 Color32 blade = Tone(green, Range(rng, 0.79f, 1.20f));
-                Vector3 normal = Vector3.Cross(tip - root, side).normalized;
-                if (normal.y < 0f) normal = -normal;
-                int first = Add(root - width, normal, Tone(blade, 0.76f));
-                Add(root + width, normal, Tone(blade, 0.79f));
-                Add(bend - width * 0.68f, normal, blade);
-                Add(bend + width * 0.68f, normal, Tone(blade, 0.94f));
-                Add(tip, normal, Tone(blade, 1.12f));
-                Tri(first, first + 1, first + 2);
-                Tri(first + 1, first + 3, first + 2);
-                Tri(first + 2, first + 3, first + 4);
+                BentGrassBlade(root, bend, tip, width, blade);
                 if (detailed && i % 4 == 0 && height > 0.62f)
                 {
                     Vector3 stalk = Vector3.Lerp(bend, tip, 0.60f);
-                    var straw = new Color32(160, 142, 87, 255);
+                    var straw = new Color32(161, 144, 89, 190);
                     Leaf(stalk, tip + Vector3.up * 0.11f, side * 0.027f, straw);
                 }
             }
+        }
+
+        private void ShortGrass(System.Random rng, bool detailed)
+        {
+            var green = Color32.Lerp(new Color32(75, 93, 46, 190), new Color32(130, 128, 75, 190),
+                Range(rng, 0.08f, 0.78f));
+            float swirl = Range(rng, 0f, 6.28f);
+            int blades = detailed ? 10 : 8;
+            for (int i = 0; i < blades; i++)
+            {
+                float angle = swirl + i * 2.40f;
+                Vector3 outward = Compass(angle);
+                float length = Range(rng, 0.32f, 0.92f);
+                Vector3 root = outward * Range(rng, 0.045f, 0.69f) - Vector3.up * 0.012f;
+                Vector3 reach = outward * Range(rng, 0.47f, 1.03f);
+                Vector3 tip = root + reach + Vector3.up * (length * 0.75f);
+                Vector3 width = Compass(angle + 1.57f) * Range(rng, 0.030f, 0.061f);
+                Color32 tint = Tone(green, Range(rng, 0.85f, 1.22f));
+                if (detailed)
+                {
+                    Vector3 bend = root + reach * 0.36f + Vector3.up * (length * 0.62f);
+                    BentGrassBlade(root, bend, tip, width, tint);
+                }
+                else
+                {
+                    Vector3 n = Vector3.Cross(tip - root, width).normalized;
+                    if (n.y < 0f) n = -n;
+                    int first = Add(root - width, n, Tone(tint, 0.77f));
+                    Add(root + width, n, Tone(tint, 0.86f));
+                    Add(tip, n, Tone(tint, 1.18f));
+                    Tri(first, first + 1, first + 2);
+                }
+            }
+        }
+
+        private void BentGrassBlade(Vector3 root, Vector3 bend, Vector3 tip, Vector3 width, Color32 tint)
+        {
+            Vector3 n = Vector3.Cross(tip - root, width).normalized;
+            if (n.y < 0f) n = -n;
+            int first = Add(root - width, n, Tone(tint, 0.76f));
+            Add(root + width, n, Tone(tint, 0.79f));
+            Add(bend - width * 0.68f, n, tint);
+            Add(bend + width * 0.68f, n, Tone(tint, 0.94f));
+            Add(tip, n, Tone(tint, 1.12f));
+            Tri(first, first + 1, first + 2);
+            Tri(first + 1, first + 3, first + 2);
+            Tri(first + 2, first + 3, first + 4);
         }
 
         public void Tube(Vector3 a, Vector3 b, float first, float last, Color32 col, int sides)

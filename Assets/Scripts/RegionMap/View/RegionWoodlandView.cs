@@ -10,10 +10,12 @@ namespace Vastcore.RegionMap
         public sealed class Result
         {
             internal GameObject Baseline, Canopy, Trail, Understory;
+            public GameObject ShortGrass { get; internal set; }
             internal MeshRenderer Ground;
             internal Material BaselineGround, WoodlandGround;
             public int CanopyTriangles { get; internal set; }
             public int UnderstoryTriangles { get; internal set; }
+            public int ShortGrassTriangles { get; internal set; }
             public int RealProps { get; internal set; }
 
             public void Show(bool woodland, bool detail)
@@ -26,13 +28,37 @@ namespace Vastcore.RegionMap
             }
         }
 
-        public static Result AddTo(RegionTerrainView.LookResult look, RegionWoodlandLayout layout)
+        private const string MeadowAtlas = "RegionMap3D/MeadowTussocks";
+
+        [Serializable]
+        private sealed class MeadowAtlasLayout
+        {
+            public Vector4[] frames = Array.Empty<Vector4>();
+        }
+
+        public static Result AddTo(RegionTerrainView.LookResult look, RegionWoodlandLayout layout, Texture2D parkLeafDetail = null)
         {
             RegionLookScene scene = look.Scene;
             Transform parent = look.Root.transform;
             Shader shader = Resources.Load<Shader>("RegionMap3D/RegionWoodland");
             if (!shader || !shader.isSupported) throw new InvalidOperationException("The woodland sample needs the RegionWoodland URP shader.");
-            var plants = new Material(shader) { name = "Woodland", hideFlags = HideFlags.DontSave };
+            bool park = layout.Preset == RegionWoodlandPreset.NaturePark;
+            Shader foliageShader = park ? Resources.Load<Shader>("RegionMap3D/RegionParkFoliage") : shader;
+            if (!foliageShader || !foliageShader.isSupported)
+                throw new InvalidOperationException("The park needs its URP foliage shader.");
+            var plants = new Material(foliageShader) { name = "Woodland", hideFlags = HideFlags.DontSave };
+            Vector4[] meadowFrames = null;
+            if (park)
+            {
+                Texture2D atlas = Resources.Load<Texture2D>(MeadowAtlas);
+                TextAsset coordinates = Resources.Load<TextAsset>(MeadowAtlas + "Layout");
+                meadowFrames = coordinates ? JsonUtility.FromJson<MeadowAtlasLayout>(coordinates.text)?.frames : null;
+                if (!atlas || meadowFrames == null || meadowFrames.Length != 12)
+                    throw new InvalidOperationException("The park needs the meadow grass atlas and its projection bounds.");
+                plants.SetFloat("_ParkFoliage", 1f);
+                plants.SetTexture("_ParkGrassAtlas", atlas);
+                if (parkLeafDetail) plants.SetTexture("_ParkLeafDetail", parkLeafDetail);
+            }
             var trail = new Material(shader) { name = "Woodland Trail", hideFlags = HideFlags.DontSave };
             trail.SetFloat("_Ground", 1f);
             MeshRenderer ground = parent.Find(scene.InnerTerrain.Name).GetComponent<MeshRenderer>();
@@ -46,8 +72,15 @@ namespace Vastcore.RegionMap
                 BaselineGround = ground.sharedMaterial,
                 WoodlandGround = BakeForestFloor(scene, layout, ground.sharedMaterial),
             };
-            result.CanopyTriangles = BuildPlants(result.Canopy.transform, plants, scene, layout.Canopy, true, layout.Preset);
-            result.UnderstoryTriangles = BuildPlants(result.Understory.transform, plants, scene, layout.Understory, false, layout.Preset);
+            result.CanopyTriangles = BuildPlants(result.Canopy.transform, plants, scene, layout, layout.Canopy, true);
+            result.UnderstoryTriangles = BuildPlants(result.Understory.transform, plants, scene, layout, layout.Understory, false);
+            if (park)
+            {
+                result.ShortGrass = Group(result.Understory.transform, "Short grass");
+                result.ShortGrassTriangles = BuildPlants(result.ShortGrass.transform, plants, scene, layout,
+                    layout.Understory, false, meadowFrames);
+                result.UnderstoryTriangles += result.ShortGrassTriangles;
+            }
             result.RealProps = AddForestFloor(result.Understory.transform, plants, scene, layout);
             RegionWoodlandGeometry ribbon = BuildTrail(scene, layout, result.WoodlandGround);
             AddMesh(result.Trail.transform, "Ground ribbon", ribbon, trail, ShadowCastingMode.Off);
@@ -73,46 +106,90 @@ namespace Vastcore.RegionMap
         }
 
         private static int BuildPlants(Transform parent, Material material, RegionLookScene scene,
-            List<RegionWoodlandPlant> plants, bool tall, RegionWoodlandPreset preset)
+            RegionWoodlandLayout layout, List<RegionWoodlandPlant> plants, bool tall, Vector4[] meadowFrames = null)
         {
+            bool shortGrass = meadowFrames != null;
+            RegionWoodlandPreset preset = layout.Preset;
             bool rainforest = preset == RegionWoodlandPreset.Rainforest;
+            bool park = preset == RegionWoodlandPreset.NaturePark;
             var forms = new Dictionary<(RegionWoodlandForm, int, bool, bool), RegionWoodlandGeometry>();
             var tiles = new Dictionary<Vector2Int, RegionWoodlandGeometry>();
             foreach (RegionWoodlandPlant plant in plants)
             {
-                // Keep the denser silhouettes around the part of the trail used for inspection.
-                // These are fixed review meshes. Camera-driven LOD selection belongs to the ground view.
-                bool detailed = tall
-                    ? Mathf.Abs(plant.East) < 54f && Mathf.Abs(plant.South) < 82f
-                    : Mathf.Abs(plant.East) < (rainforest ? 25f : 29f) && Mathf.Abs(plant.South) < (rainforest ? 46f : 52f);
-                bool parkShrub = preset == RegionWoodlandPreset.NaturePark && plant.Form == RegionWoodlandForm.Shrub &&
-                    Mathf.Abs(plant.East) < 22f;
-                bool fineLeaves = detailed && (rainforest
-                    ? Mathf.Abs(plant.East) < 33f && Mathf.Abs(plant.South) < 43f
-                    : parkShrub || preset == RegionWoodlandPreset.Forest && Mathf.Abs(plant.East) < 38f && Mathf.Abs(plant.South) < 55f);
+                if ((plant.Form == RegionWoodlandForm.ShortGrass) != shortGrass) continue;
+                // The closer meshes cover the whole park route. The same stands remain visible
+                // while walking; camera-driven LOD belongs to the ground view.
+                float east = Mathf.Abs(plant.East), south = Mathf.Abs(plant.South);
+                bool detailed = park
+                    ? tall ? east < 57f && south < 106f : east < 38f && south < 76f
+                    : tall ? east < 54f && south < 82f
+                        : east < (rainforest ? 25f : 29f) && south < (rainforest ? 46f : 52f);
+                bool fineLeaves = detailed && (park
+                    ? tall ? east < 34f : plant.Form == RegionWoodlandForm.Shrub && east < 23f
+                    : rainforest ? east < 33f && south < 43f : east < 38f && south < 55f);
+                float size = tall ? 52f : 23f;
+                var cell = new Vector2Int(Mathf.FloorToInt(plant.East / size), Mathf.FloorToInt(plant.South / size));
+                if (!tiles.TryGetValue(cell, out RegionWoodlandGeometry tile))
+                {
+                    tile = new RegionWoodlandGeometry(shortGrass);
+                    tiles.Add(cell, tile);
+                }
+                float inset = tall ? 0f : shortGrass ? 0.006f : 0.035f;
+                var basePoint = new Vector3(scene.CenterX + plant.East, plant.Ground - inset, -scene.CenterZ - plant.South);
+                if (shortGrass)
+                {
+                    AppendGrassCards(tile, scene, layout, plant, basePoint, meadowFrames);
+                    if (Mathf.Abs(plant.East - layout.TrailEast(plant.South)) > 10f) continue;
+                }
                 var form = (plant.Form, plant.Shape, detailed, fineLeaves);
                 if (!forms.TryGetValue(form, out RegionWoodlandGeometry template))
                 {
                     template = RegionWoodlandGeometry.Plant(plant.Form, plant.Shape, detailed, fineLeaves, preset);
                     forms.Add(form, template);
                 }
-                float size = tall ? 52f : 23f;
-                var cell = new Vector2Int(Mathf.FloorToInt(plant.East / size), Mathf.FloorToInt(plant.South / size));
-                if (!tiles.TryGetValue(cell, out RegionWoodlandGeometry tile))
-                {
-                    tile = new RegionWoodlandGeometry();
-                    tiles.Add(cell, tile);
-                }
-                var basePoint = new Vector3(scene.CenterX + plant.East, plant.Ground - (tall ? 0f : 0.035f), -scene.CenterZ - plant.South);
                 tile.Append(template, basePoint, plant.Height, plant.Yaw);
             }
             int triangles = 0;
             foreach (var pair in tiles)
             {
-                AddMesh(parent, $"{pair.Key.x},{pair.Key.y}", pair.Value, material, ShadowCastingMode.On);
+                AddMesh(parent, $"{pair.Key.x},{pair.Key.y}", pair.Value, material,
+                    shortGrass ? ShadowCastingMode.Off : ShadowCastingMode.On);
                 triangles += pair.Value.TriangleCount;
             }
             return triangles;
+        }
+
+        private static void AppendGrassCards(RegionWoodlandGeometry tile, RegionLookScene scene, RegionWoodlandLayout layout,
+            RegionWoodlandPlant plant, Vector3 ground, Vector4[] frames)
+        {
+            int row = (plant.Shape % 5) switch { 0 or 1 => 0, 2 or 3 => 1, _ => 2 };
+            float verge = layout.TrailClearance(plant.East, plant.South);
+            float width = Mathf.Min(0.26f + 0.34f * plant.Height, 0.035f + verge);
+            float yaw = plant.Yaw * Mathf.Deg2Rad;
+            var rootColor = new Color32(151, 139, 118, 120);
+            var tipColor = new Color32(216, 205, 173, 120);
+            for (int face = 0; face < 2; face++)
+            {
+                float angle = yaw + face * Mathf.PI * 0.5f;
+                var side = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * width;
+                if (!layout.TryGround(scene, plant.East - side.x, plant.South + side.z, out float leftHeight, out _) ||
+                    !layout.TryGround(scene, plant.East + side.x, plant.South - side.z, out float rightHeight, out _))
+                    continue;
+                Vector3 left = ground - side, right = ground + side;
+                left.y = leftHeight - 0.024f;
+                right.y = rightHeight - 0.024f;
+                float height = plant.Height * (row == 0 ? 0.94f : 1.21f);
+                var tip = Vector3.up * height + Vector3.Cross(side, Vector3.up) * 0.20f;
+                Vector4 f = frames[row * 3 + face];
+                var uvMin = new Vector2(face + f.x, 3 - row + f.y) * 0.25f;
+                var uvMax = new Vector2(face + f.z, 3 - row + f.w) * 0.25f;
+                int first = tile.Add(left, Vector3.up, rootColor, uvMin);
+                tile.Add(right, Vector3.up, rootColor, new Vector2(uvMax.x, uvMin.y));
+                tile.Add(left + tip, Vector3.up, tipColor, new Vector2(uvMin.x, uvMax.y));
+                tile.Add(right + tip, Vector3.up, tipColor, uvMax);
+                tile.Tri(first, first + 1, first + 2);
+                tile.Tri(first + 2, first + 1, first + 3);
+            }
         }
 
         private static Material BakeForestFloor(RegionLookScene scene, RegionWoodlandLayout layout, Material original)
@@ -145,9 +222,9 @@ namespace Vastcore.RegionMap
             var dry = tropical ? new Color32(114, 91, 65, 255) : new Color32(133, 111, 76, 255);
             var shaded = tropical ? new Color32(64, 53, 38, 255) : new Color32(95, 74, 51, 255);
             var grass = new Color32(113, 129, 68, 255);
-            var darkMeadow = new Color32(78, 94, 53, 255);
-            var paleMeadow = new Color32(130, 128, 81, 255);
-            var tread = new Color32(162, 139, 109, 255);
+            var darkMeadow = new Color32(60, 73, 46, 255);
+            var paleMeadow = new Color32(122, 111, 75, 255);
+            var tread = new Color32(139, 112, 91, 255);
             RegionData ground = scene.Inner.Data;
             for (int z = 0; z < n; z++)
             for (int x = 0; x < n; x++)
@@ -167,7 +244,10 @@ namespace Vastcore.RegionMap
                 {
                     float finePatch = RegionNoise.Gradient(east / 6f, south / 8f, 1723u);
                     Color32 field = Color32.Lerp(darkMeadow, paleMeadow, RegionNoise.Smooth(-0.39f, 0.41f, patch + 0.43f * finePatch));
-                    floor = Color32.Lerp(soil, field, Mathf.Max(meadow * 0.94f, sunlight * 0.44f));
+                    Color32 woodland = Color32.Lerp(new Color32(111, 103, 74, 255), new Color32(73, 68, 49, 255), cover);
+                    floor = Color32.Lerp(woodland, field, Mathf.Max(meadow * 0.94f, sunlight * 0.44f));
+                    float shelteredVerge = shelter[index] * (1f - RegionNoise.Smooth(0.28f, 0.88f, meadow));
+                    floor = Color32.Lerp(floor, new Color32(68, 69, 45, 255), 0.38f * shelteredVerge);
                     float trail = 1f - RegionNoise.Smooth(-0.74f, 0.65f, layout.TrailClearance(east, south));
                     float trailEnd = 1f - RegionNoise.Smooth(173f, 180f, Mathf.Abs(south));
                     floor = Color32.Lerp(floor, tread, trail * trailEnd * 0.76f);
@@ -185,7 +265,7 @@ namespace Vastcore.RegionMap
             material.SetTexture("_BaseMap", texture);
             Vector4 blend = material.GetVector("_RegionBiomeGroundBlend");
             blend.x = Mathf.Min(blend.x, 0.35f);
-            if (park) blend.x = 0.17f;
+            if (park) blend.x = 0.32f;
             if (!park)
             {
                 const string folder = "RegionMap3D/Woodland/forest_floor_";

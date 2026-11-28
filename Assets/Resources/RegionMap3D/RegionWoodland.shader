@@ -1,6 +1,13 @@
 Shader "Vastcore/RegionWoodland"
 {
-    Properties { _Ground ("Ground ribbon", Float) = 0 }
+    Properties
+    {
+        _Ground ("Ground ribbon", Float) = 0
+        [HideInInspector] _ParkFoliage ("Park foliage lighting", Float) = 0
+        [HideInInspector] _ParkDapple ("Park canopy light gaps", Float) = 0
+        [NoScaleOffset] _ParkGrassAtlas ("Park meadow projections", 2D) = "white" {}
+        [NoScaleOffset] _ParkLeafDetail ("Park leaf detail", 2D) = "gray" {}
+    }
     SubShader
     {
         Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Opaque" "Queue" = "Geometry+5" }
@@ -18,8 +25,15 @@ Shader "Vastcore/RegionWoodland"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "RegionAtmosphere.hlsl"
 
+            TEXTURE2D(_ParkGrassAtlas);
+            SAMPLER(sampler_ParkGrassAtlas);
+            TEXTURE2D(_ParkLeafDetail);
+            SAMPLER(sampler_ParkLeafDetail);
+
             CBUFFER_START(UnityPerMaterial)
                 half _Ground;
+                half _ParkFoliage;
+                half _ParkDapple;
             CBUFFER_END
 
             struct Attributes
@@ -27,6 +41,7 @@ Shader "Vastcore/RegionWoodland"
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 half4 color : COLOR;
+                float2 uv : TEXCOORD0;
             };
 
             struct Varyings
@@ -35,6 +50,7 @@ Shader "Vastcore/RegionWoodland"
                 float3 positionWS : TEXCOORD0;
                 half3 normalWS : TEXCOORD1;
                 half4 color : COLOR;
+                float2 uv : TEXCOORD2;
             };
 
             Varyings Vert(Attributes input)
@@ -44,6 +60,7 @@ Shader "Vastcore/RegionWoodland"
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.color = input.color;
+                output.uv = input.uv;
                 return output;
             }
 
@@ -80,7 +97,31 @@ Shader "Vastcore/RegionWoodland"
                 half up = n.y * 0.5h + 0.5h;
                 half direct = 0.77h * saturate(dot(n, sun.direction) * 0.83h + 0.17h) * sun.shadowAttenuation;
                 half3 illumination = lerp(half3(0.26h, 0.28h, 0.25h), half3(0.50h, 0.53h, 0.45h), up) + direct * sun.color;
-                half3 surface = RegionDisplayToLinear(tint) * illumination;
+                half3 albedo = RegionDisplayToLinear(tint);
+                // Park foliage uses vertex alpha to distinguish textured grass projections
+                // from solid leaves and stems. Both receive the scene's directional shadows.
+                if (_ParkFoliage > 0.5h && input.color.a < 0.90h)
+                {
+                    half exposure = dot(n, sun.direction);
+                    half diffuse = saturate(exposure * 0.67h + 0.32h);
+                    half throughLeaf = saturate(0.28h - exposure * 0.51h);
+                    half3 bounce = lerp(half3(0.29h, 0.33h, 0.27h), half3(0.50h, 0.53h, 0.43h), up);
+                    illumination = bounce + sun.color * sun.shadowAttenuation *
+                        (0.64h * diffuse + half3(0.19h, 0.22h, 0.08h) * throughLeaf);
+                    if (input.color.a < 0.60h)
+                    {
+                        half4 tuft = SAMPLE_TEXTURE2D(_ParkGrassAtlas, sampler_ParkGrassAtlas, input.uv);
+                        clip(tuft.a - 0.32h);
+                        albedo = RegionToLinear(tuft.rgb) * (0.55h + 0.95h * tint);
+                    }
+                    else
+                    {
+                        float2 veinUv = 1.25 * input.positionWS.xz + input.positionWS.y * float2(0.31, -0.23);
+                        half vein = RegionToLinear(SAMPLE_TEXTURE2D(_ParkLeafDetail, sampler_ParkLeafDetail, veinUv).rgb).g;
+                        albedo *= 0.88h + 0.88h * vein;
+                    }
+                }
+                half3 surface = albedo * illumination;
                 return RegionOutput(RegionApplyAir(surface, input.positionWS), 1.0h);
             }
             ENDHLSL

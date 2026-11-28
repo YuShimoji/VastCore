@@ -4,6 +4,7 @@ param(
   [ValidatePattern('^\d+(,\d+)*$')] [string]$SunAltitudes = '60,38,20,10',
   [int]$LayoutSeed,
   [int]$ShapeSeed,
+  [switch]$ParkDiagnostics,
   [string]$OutDir = 'artifacts/region-map/woodland',
   [string]$UnityPath = ''
 )
@@ -29,11 +30,12 @@ $arguments = @(
 )
 if ($PSBoundParameters.ContainsKey('LayoutSeed')) { $arguments += @('-woodlandLayoutSeed', $LayoutSeed) }
 if ($PSBoundParameters.ContainsKey('ShapeSeed')) { $arguments += @('-woodlandShapeSeed', $ShapeSeed) }
+if ($ParkDiagnostics) { $arguments += @('-parkDiagnostics', 'true') }
 
 $captureStarted = [DateTime]::UtcNow
 $process = Start-Process -FilePath $UnityPath -ArgumentList $arguments -WindowStyle Hidden -Wait -PassThru
 if ($process.ExitCode -ne 0) { throw "Unity exit code $($process.ExitCode). See $log" }
-$shaderError = Select-String -LiteralPath $log -Pattern "^Shader error in 'Vastcore/Region(Woodland|Terrain|Prop|Plants)'" | Select-Object -First 1
+$shaderError = Select-String -LiteralPath $log -Pattern "^Shader error in 'Vastcore/Region(Woodland|ParkFoliage|Terrain|Prop|Plants)'" | Select-Object -First 1
 if ($shaderError) { throw $shaderError.Line }
 
 $profiles = if ($Preset -eq 'All') { 'Forest', 'Rainforest', 'NaturePark' } else { $Preset }
@@ -50,7 +52,9 @@ foreach ($seed in $regionSeeds) {
         }
       }
       if ($profile -eq 'NaturePark' -and [int]$sun -eq 38) {
-        foreach ($view in @('walk-start', 'walk-meadow', 'walk-woods')) {
+        $parkViews = @('walk-start', 'walk-meadow', 'walk-woods')
+        if ($ParkDiagnostics) { $parkViews += @('mid-without-short-grass', 'mid-full-shadow-strength', 'mid-without-canopy-gaps') }
+        foreach ($view in $parkViews) {
           $image = Get-Item -LiteralPath (Join-Path $output "seed-$seed/$profile/sun-$sun/$view.png") -ErrorAction SilentlyContinue
           if (-not $image -or $image.Length -le 0 -or $image.LastWriteTimeUtc -lt $captureStarted) {
             throw "The current capture did not produce $seed/$profile/$sun/$view.png. See $log"

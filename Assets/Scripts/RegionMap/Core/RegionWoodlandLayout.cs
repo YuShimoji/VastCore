@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Vastcore.RegionMap
 {
     public enum RegionWoodlandPreset { Forest, Rainforest, NaturePark }
-    public enum RegionWoodlandForm { Conifer, SpreadingTree, TallBroadleaf, Shrub, Fern, BroadleafHerb, Grass }
+    public enum RegionWoodlandForm { Conifer, SpreadingTree, TallBroadleaf, Shrub, Fern, BroadleafHerb, Grass, ShortGrass }
 
     public readonly struct RegionWoodlandPlant
     {
@@ -70,7 +70,10 @@ namespace Vastcore.RegionMap
             layout.Scatter(scene, layout.Canopy, StandRadius, spacing, unchecked((uint)shapeSeed), true);
             layout.Scatter(scene, layout.Understory, 100f, rainforest ? 2.05f : 2.4f, unchecked((uint)shapeSeed), false);
             if (preset == RegionWoodlandPreset.NaturePark)
+            {
                 layout.ScatterMeadowGrass(scene, unchecked((uint)shapeSeed));
+                layout.ScatterShortGrass(scene, unchecked((uint)shapeSeed));
+            }
             return layout;
         }
 
@@ -163,8 +166,8 @@ namespace Vastcore.RegionMap
 
         private void ScatterMeadowGrass(RegionLookScene scene, uint shapeSeed)
         {
-            const float spacing = 1.28f;
-            const int reach = 79;
+            const float spacing = 0.99f;
+            const int reach = 102;
             uint salt = layoutSeed + 709u;
             for (int iz = -reach; iz <= reach; iz++)
             for (int ix = -reach; ix <= reach; ix++)
@@ -191,6 +194,40 @@ namespace Vastcore.RegionMap
                 int shape = (int)(6f * RegionNoise.Hash01(ix, iz, shapeSeed + 2011u));
                 float yaw = 360f * RegionNoise.Hash01(ix, iz, salt + 5);
                 Understory.Add(new RegionWoodlandPlant(RegionWoodlandForm.Grass, east, south, height, metres, yaw, shape));
+            }
+        }
+
+        private void ScatterShortGrass(RegionLookScene scene, uint shapeSeed)
+        {
+            const float spacing = 0.44f;
+            uint salt = layoutSeed + 4201u;
+            for (int iz = -174; iz <= 174; iz++)
+            {
+                float rowSouth = iz * spacing;
+                float endFade = 1f - RegionNoise.Smooth(62f, 77f, Math.Abs(rowSouth));
+                for (int ix = -65; ix <= 158; ix++)
+                {
+                    float south = rowSouth + spacing * 0.90f * (RegionNoise.Hash01(ix, iz, salt) - 0.5f);
+                    float offset = (ix + 0.90f * (RegionNoise.Hash01(ix, iz, salt + 1) - 0.5f)) * spacing;
+                    float east = TrailEast(south) + offset;
+                    float verge = Math.Abs(offset) * 0.88f - Math.Max(TrailWidth(south), TrailHalfWidth);
+                    if (verge < 0.13f) continue;
+
+                    float field = RegionNoise.Smooth(0.06f, 0.56f, Meadow(east, south));
+                    float fringe = (1f - RegionNoise.Smooth(4.5f, 19f, verge)) * (1f - field);
+                    float patch = RegionNoise.Smooth(-0.42f, 0.35f,
+                        RegionNoise.Gradient(east / 3.9f, south / 5.1f, salt + 2));
+                    float vergeGrowth = 0.24f + 0.76f * RegionNoise.Smooth(0.13f, 1.80f, verge + (patch - 0.5f) * 0.74f);
+                    float density = (0.60f + 0.35f * patch) * (field + 0.71f * fringe) * endFade * vergeGrowth;
+                    if (RegionNoise.Hash01(ix, iz, salt + 3) > density ||
+                        !TryGround(scene, east, south, out float height, out _)) continue;
+
+                    float size = (0.13f + 0.075f * patch + 0.056f * RegionNoise.Hash01(ix, iz, salt + 4)) *
+                        (0.69f + 0.31f * vergeGrowth);
+                    float yaw = 360f * RegionNoise.Hash01(ix, iz, salt + 5);
+                    int shape = (int)(9f * RegionNoise.Hash01(ix, iz, shapeSeed + 4261u));
+                    Understory.Add(new RegionWoodlandPlant(RegionWoodlandForm.ShortGrass, east, south, height, size, yaw, shape));
+                }
             }
         }
 
