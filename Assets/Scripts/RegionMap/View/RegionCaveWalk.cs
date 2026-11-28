@@ -16,6 +16,7 @@ namespace Vastcore.RegionMap
         [SerializeField] private bool refineInterior = true;
         private Camera eye;
         private CharacterController walker;
+        private Color exteriorSky;
         private Vector3 outsideFeet;
         private Scene outsideScene, insideScene;
         private GameObject interior;
@@ -56,6 +57,7 @@ namespace Vastcore.RegionMap
             volume.gameObject.AddComponent<MeshCollider>().sharedMesh = volume.sharedMesh;
 
             eye = GetComponent<Camera>();
+            exteriorSky = eye.backgroundColor;
             outsideScene = exterior.scene;
             var body = new GameObject("Cave walker");
             SceneManager.MoveGameObjectToScene(body, outsideScene);
@@ -120,6 +122,7 @@ namespace Vastcore.RegionMap
                 SceneManager.SetActiveScene(insideScene);
                 SceneManager.MoveGameObjectToScene(walker.gameObject, insideScene);
                 inside = true;
+                if (geometry.HasRoofOpening) eye.backgroundColor = new Color(0.82f, 0.88f, 0.94f);
                 PlaceWalker(InteriorThreshold + Vector3.up * 0.15f, Vector3.forward);
             }
             else
@@ -129,6 +132,7 @@ namespace Vastcore.RegionMap
                 SceneManager.SetActiveScene(outsideScene);
                 SceneManager.MoveGameObjectToScene(walker.gameObject, outsideScene);
                 inside = false;
+                eye.backgroundColor = exteriorSky;
                 PlaceWalker(outsideFeet, -outward);
             }
         }

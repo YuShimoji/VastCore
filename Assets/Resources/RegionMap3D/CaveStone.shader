@@ -6,6 +6,8 @@ Shader "Vastcore/Cave Stone"
         _FreshCollapse ("Fresh collapse", Float) = 0
         _ReturnBounce ("Return wall bounce", Vector) = (0,0,0,0)
         _BedrockDetail ("Chamber bedrock", Float) = 0
+        _RoomSky ("Chamber skylight (xyz, amount)", Vector) = (0,0,0,0)
+        _RoomBounce ("Chamber light reaches floor (xyz)", Vector) = (0,0,0,0)
         _CliffPhoto ("Rock face color", 2D) = "gray" {}
         _CliffNormal ("Rock face normal", 2D) = "bump" {}
         _CaveGravel ("Gravel color", 2D) = "gray" {}
@@ -29,6 +31,8 @@ Shader "Vastcore/Cave Stone"
                 float _FreshCollapse;
                 float _BedrockDetail;
                 float4 _ReturnBounce;
+                float4 _RoomSky;
+                float4 _RoomBounce;
             CBUFFER_END
 
             struct Varyings { float4 clip : SV_POSITION; float3 pos : TEXCOORD0; half3 normal : TEXCOORD1; half fresh : TEXCOORD2; };
@@ -117,6 +121,58 @@ Shader "Vastcore/Cave Stone"
                 return bank * float2(max(max(wear * upperSeam, lowerSeam * 0.58), broken * 0.85), rim * wear);
             }
 
+            float3 RoomIllumination(float3 p, float3 surface, float3 n)
+            {
+                // Follow one opening down into the room. The bridge stays in front of that falloff.
+                float height = saturate((p.y - _RoomBounce.y) / max(1, _RoomSky.y - _RoomBounce.y));
+                float2 centre = lerp(_RoomBounce.xz, _RoomSky.xz, height);
+                float2 offset = (p.xz - centre) * lerp(float2(0.119, 0.105), float2(0.40, 0.33), height);
+                float skyPool = exp2(-2 * dot(offset, offset));
+                float3 broadNormal = normalize(lerp(surface, n, 0.55));
+                float3 skyDirection = normalize(_RoomSky.xyz - p + float3(0, 0.001, 0));
+                float sky = skyPool * (0.22 + 0.78 * saturate(dot(broadNormal, skyDirection)));
+                float rim = smoothstep(6, 17, abs(p.x)) * smoothstep(4, 12, p.y);
+                float3 light = (1 - 0.32 * rim) * float3(0.298, 0.306, 0.326);
+                light += sky * float3(0.92, 1.00, 1.08);
+                float3 fromOpening = (p - _RoomSky.xyz) * float3(0.92, 0.65, 0.72);
+                float openingRim = (1 - smoothstep(0.42, 2.95, length(fromOpening))) * smoothstep(11.5, 13.1, p.y);
+                light += openingRim * float3(0.55, 0.64, 0.74);
+                float2 aboveSpan = (p.xz - _RoomSky.xz) * float2(0.092, 0.121);
+                float upperFill = smoothstep(3.9, 6.4, p.y) * smoothstep(0.08, 0.82, broadNormal.y)
+                    * exp2(-1.4 * dot(aboveSpan, aboveSpan));
+                light += upperFill * float3(0.37, 0.44, 0.48);
+                float returnLight = Diffuse(p, broadNormal, float3(0, 2.25, -11.1), 6.6);
+                light += float3(0.48, 0.442, 0.40) * returnLight;
+                // Warm return from the lit bank reaches the slope and breaks the tunnel silhouette.
+                float3 bank = _RoomBounce.xyz + float3(4.0, 4.45, 0.15);
+                float bounce = Diffuse(p, broadNormal, bank, 7.5)
+                    * smoothstep(-1.0, 5.7, p.z) * (1 - smoothstep(6.8, 11, p.y));
+                return light + float3(0.67, 0.61, 0.52) * bounce;
+            }
+
+            float3 PassageIllumination(float3 p, float3 n, float fresh, float chamber)
+            {
+                float3 light = float3(0.082,0.096,0.12);
+                light += float3(0.67,1.09,1.49) * Diffuse(p,n,float3(-3,11,7),9.5);
+                light += float3(1.16,0.86,0.63) * Diffuse(p,n,float3(9,4.6,10),6.7);
+                light += float3(0.76,0.66,0.56) * Diffuse(p,n,float3(-10,6,-3),5.5);
+                light += float3(0.65,0.79,1.0) * Diffuse(p,n,float3(0,2.6,_EntranceZ+3),6);
+                light += float3(0.26,0.25,0.23) * Diffuse(p,n,_WorldSpaceCameraPos,3.2) * (1 - 0.55 * chamber);
+                light += float3(0.47,0.53,0.54) * (fresh * Diffuse(p,n,float3(5.2,4.6,-5.4),13));
+                // The recess wall scatters entrance light back onto the turn and the ground.
+                float3 fromWall = p - _ReturnBounce.xyz;
+                float bounceDistance = length(fromWall * float3(0.85, 1.65, 0.67));
+                float bounceSpread = (1.0 - smoothstep(0.8, 7.4, bounceDistance))
+                    * smoothstep(-0.5, 1.2, fromWall.x) * (0.24 + 0.72 * saturate(n.y));
+                light += float3(0.66,0.74,0.78) * (_ReturnBounce.w * bounceSpread);
+                float reflected = Diffuse(p, n, float3(-2.4, 0.35, -5.6), 8.8);
+                float shelfBounce = Diffuse(p, n, float3(8.7, 7.1, 9.6), 7.4);
+                float luminance = dot(light, float3(0.2126, 0.7152, 0.0722));
+                light = lerp(light, luminance.xxx, 0.42 * chamber);
+                return light + chamber * (0.018 + float3(0.31, 0.28, 0.23) * reflected
+                    + float3(0.19, 0.18, 0.16) * shelfBounce);
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 p = i.pos, n = normalize(i.normal);
@@ -153,30 +209,16 @@ Shader "Vastcore/Cave Stone"
                 float3 freshStone = lerp(float3(0.42,0.39,0.34) * (0.77 + 0.32 * bedding + 0.1 * grit),
                     stone * float3(1.30, 1.27, 1.20), chamber);
                 stone = lerp(stone, freshStone, 0.72 * i.fresh);
-                // Light spreads from the entrance and the roof fissure. Wall bounce is muted.
-                float3 light = float3(0.082,0.096,0.12);
-                light += float3(0.67,1.09,1.49) * Diffuse(p,n,float3(-3,11,7),9.5);
-                light += float3(1.16,0.86,0.63) * Diffuse(p,n,float3(9,4.6,10),6.7);
-                light += float3(0.76,0.66,0.56) * Diffuse(p,n,float3(-10,6,-3),5.5);
-                light += float3(0.65,0.79,1.0) * Diffuse(p,n,float3(0,2.6,_EntranceZ+3),6);
-                light += float3(0.26,0.25,0.23) * Diffuse(p,n,_WorldSpaceCameraPos,3.2) * (1 - 0.55 * chamber);
-                light += float3(0.47,0.53,0.54) * (i.fresh * Diffuse(p,n,float3(5.2,4.6,-5.4),13));
-                // The recess wall scatters entrance light back onto the turn and the ground.
-                float3 fromWall = p - _ReturnBounce.xyz;
-                float bounceDistance = length(fromWall * float3(0.85, 1.65, 0.67));
-                float bounceSpread = (1.0 - smoothstep(0.8, 7.4, bounceDistance))
-                    * smoothstep(-0.5, 1.2, fromWall.x) * (0.24 + 0.72 * saturate(n.y));
-                light += float3(0.66,0.74,0.78) * (_ReturnBounce.w * bounceSpread);
-                // Diffuse bounce from the chamber floor reaches the underside of the span.
-                float reflected = Diffuse(p, n, float3(-2.4, 0.35, -5.6), 8.8);
-                float shelfBounce = Diffuse(p, n, float3(8.7, 7.1, 9.6), 7.4);
-                float luminance = dot(light, float3(0.2126, 0.7152, 0.0722));
-                light = lerp(light, luminance.xxx, 0.42 * chamber);
-                light += chamber * (0.018 + float3(0.31, 0.28, 0.23) * reflected
-                    + float3(0.19, 0.18, 0.16) * shelfBounce);
-                float fissure = smoothstep(12.6,13.6,p.y) * saturate(-n.y) *
-                    exp(-0.7*abs(p.x+3+sin(p.z*0.45)+fault)*3 - 0.08*abs(p.z-7));
-                float3 color = stone * light + fissure * lerp(float3(0.65,1.1,1.5), float3(0.46,0.65,0.79), chamber);
+                float room = _RoomSky.w * smoothstep(-17, -10, p.z);
+                float3 color = 0;
+                if (room < 1)
+                {
+                    float fissure = smoothstep(12.6,13.6,p.y) * saturate(-n.y)
+                        * exp(-0.7 * abs(p.x+3+sin(p.z*0.45)+fault)*3 - 0.08*abs(p.z-7));
+                    float3 roofGlow = fissure * lerp(float3(0.65,1.1,1.5), float3(0.46,0.65,0.79), chamber);
+                    color = (1 - room) * (stone * PassageIllumination(p, n, i.fresh, chamber) + roofGlow);
+                }
+                if (room > 0) color += room * stone * RoomIllumination(p, surface, n);
                 // Daylight at the end of the narrow exit passage gives the return door a silhouette.
                 float opening = saturate((_EntranceZ + 0.15 - p.z) * 7) * smoothstep(0.6,1.05, 2.7 - abs(p.x) -
                     abs(p.y - 1.2) * 0.76 + fault * 0.38);

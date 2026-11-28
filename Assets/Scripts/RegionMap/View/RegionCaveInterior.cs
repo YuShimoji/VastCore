@@ -24,6 +24,7 @@ namespace Vastcore.RegionMap
         internal Vector3 Threshold { get; private set; }
         internal Vector3 Turn { get; private set; }
         internal int PropCount { get; private set; }
+        internal bool HasRoofOpening { get; private set; }
 
         private static readonly Vector3[] Shelf =
         {
@@ -51,6 +52,7 @@ namespace Vastcore.RegionMap
         private readonly List<Vector3> vertices = new List<Vector3>();
         private readonly List<int> triangles = new List<int>();
         private bool refineRockfall;
+        private static readonly Vector2 RoofWindow = new Vector2(-3.8f, 4.12f);
         private const float FallX = 6.2f, FallZ = -3.5f;
         private const float FallStrike = 31f * Mathf.Deg2Rad;
 
@@ -106,6 +108,8 @@ namespace Vastcore.RegionMap
             {
                 mesh.SetColors(cave.FreshFaces(rings * RingSize, fallStart));
                 material.SetFloat("_FreshCollapse", 1f);
+                material.SetVector("_RoomSky", new Vector4(RoofWindow.x - 0.20f, 14.35f, RoofWindow.y + 0.64f, 1f));
+                material.SetVector("_RoomBounce", new Vector4(4.90f, 1.05f, 10.45f, 0f));
                 if (deepPassage)
                     material.SetVector("_ReturnBounce", new Vector4(0.52f, 1.25f, cave.Turn.z + 0.65f, 0.92f));
             }
@@ -134,6 +138,7 @@ namespace Vastcore.RegionMap
 
         private int BuildShell(Socket[] sockets, bool bedrock)
         {
+            var openEdges = bedrock && refineRockfall ? new Dictionary<(int, int), Vector2Int>() : null;
             AddRing(sockets[0], bedrock);
             for (int module = 1; module < sockets.Length; module++)
             {
@@ -149,6 +154,9 @@ namespace Vastcore.RegionMap
                     for (int i = 0; i < RingSize; i++)
                     {
                         int next = (i + 1) % RingSize;
+                        if (openEdges != null && i >= FloorSteps + 12 && i < FloorSteps + 36
+                            && CutRoofQuad(openEdges, prev + i, prev + RingSize + i, prev + RingSize + next, prev + next))
+                            continue;
                         Quad(prev + i, prev + RingSize + i, prev + RingSize + next, prev + next);
                     }
                 }
@@ -159,7 +167,73 @@ namespace Vastcore.RegionMap
                 triangles.Add(0); triangles.Add(i); triangles.Add(i + 1);
                 triangles.Add(end); triangles.Add(end + i + 1); triangles.Add(end + i);
             }
-            return vertices.Count / RingSize;
+            int ringCount = vertices.Count / RingSize;
+            if (openEdges != null && openEdges.Count != 0)
+            {
+                RoofReveal(openEdges);
+                HasRoofOpening = true;
+            }
+            return ringCount;
+        }
+
+        private bool CutRoofQuad(Dictionary<(int, int), Vector2Int> openEdges, int a, int b, int c, int d)
+        {
+            Vector3 centre = (vertices[a] + vertices[b] + vertices[c] + vertices[d]) * 0.25f;
+            float z = (centre.z - RoofWindow.y) / 1.48f;
+            if (Mathf.Abs(z) > 1f || centre.y < 11.8f) return false;
+            float x = (centre.x - RoofWindow.x + 0.36f * z) / 1.38f;
+            float boundary = 1f + 0.34f * Noise(centre.x * 0.67f, centre.z * 1.07f);
+            if (x * x + z * z > boundary) return false;
+
+            Mark(a, b); Mark(b, c); Mark(c, d); Mark(d, a);
+            return true;
+
+            void Mark(int start, int end)
+            {
+                var key = (Mathf.Min(start, end), Mathf.Max(start, end));
+                if (!openEdges.Remove(key)) openEdges.Add(key, new Vector2Int(start, end));
+            }
+        }
+
+        private void RoofReveal(Dictionary<(int, int), Vector2Int> openEdges)
+        {
+            // Keep the shell's seam exact. Average the neighbouring corners higher in the throat.
+            var neighbours = new Dictionary<int, (int previous, int next)>();
+            foreach (Vector2Int edge in openEdges.Values)
+            {
+                neighbours.TryGetValue(edge.x, out var from);
+                neighbours.TryGetValue(edge.y, out var to);
+                neighbours[edge.x] = (from.previous, edge.y);
+                neighbours[edge.y] = (edge.x, to.next);
+            }
+            var rims = new Dictionary<int, (int middle, int top)>();
+            foreach (Vector2Int edge in openEdges.Values)
+            {
+                var a = Rim(edge.x);
+                var b = Rim(edge.y);
+                Quad(edge.x, edge.y, b.middle, a.middle);
+                Quad(a.middle, b.middle, b.top, a.top);
+            }
+
+            (int middle, int top) Rim(int index)
+            {
+                if (rims.TryGetValue(index, out var rim)) return rim;
+                Vector3 p = vertices[index];
+                var (previous, next) = neighbours[index];
+                Vector3 round = (vertices[previous] + vertices[next]) * 0.5f - p;
+                Vector2 offset = new Vector2(p.x, p.z) - RoofWindow;
+                Vector2 roundXZ = new Vector2(round.x, round.z);
+                float fracture = Noise(p.x * 1.45f, p.z * 1.18f);
+                Vector2 lip = RoofWindow + (offset + 0.38f * roundXZ) * (0.86f + 0.19f * fracture)
+                    + new Vector2(-0.12f, 0.48f);
+                Vector2 throat = RoofWindow + (offset + 0.84f * roundXZ) * (0.73f + 0.18f * fracture)
+                    + new Vector2(-0.30f, 1.22f);
+                rim = (vertices.Count, vertices.Count + 1);
+                vertices.Add(new Vector3(lip.x, p.y + 0.46f + 0.30f * fracture + 0.38f * round.y, lip.y));
+                vertices.Add(new Vector3(throat.x, p.y + 1.12f + 0.42f * fracture + 0.76f * round.y, throat.y));
+                rims.Add(index, rim);
+                return rim;
+            }
         }
 
         private void AddRing(Socket section, bool bedrock)
@@ -521,6 +595,8 @@ namespace Vastcore.RegionMap
                 Vector3 ceiling = vertices[slice * RingSize + FloorSteps + arch];
                 if (ceiling.z < -9f || ceiling.z > 16f || ceiling.y < 10.4f) continue;
                 float radius = 0.45f + 0.76f * Unit(), height = -0.7f - 1.12f * Unit(), phase = Unit() * 6;
+                Vector2 fromOpening = new Vector2(ceiling.x, ceiling.z) - RoofWindow;
+                if (bedrock && refineRockfall && fromOpening.sqrMagnitude < 35f) continue;
                 if (!refineRockfall || Scar(ceiling.x, ceiling.z) <= 0f)
                     RockFragment(ceiling + Vector3.up * (bedrock ? 0.51f + 0.20f * radius : 0.38f),
                         radius, bedrock ? height * 0.82f : height, phase, 0.49f, bedrock);
