@@ -169,6 +169,15 @@ for ($i = 0; $i -lt $iters.Count; $i++) {
             Add-Err "iterations[$i].round must be $round."
         }
 
+        # DS-015 3.4 / 4.4: every round says whether its change was kept; a reverted change says why,
+        # so the next package does not repeat it.
+        if ($it.kept -isnot [bool]) {
+            Add-Err "iterations[$i].kept must be true or false (DS-015 3.4)."
+        }
+        elseif (-not $it.kept -and [string]::IsNullOrWhiteSpace([string]$it.rejectReason)) {
+            Add-Err "iterations[$i] was not kept but has no rejectReason. Record it and add a row to DS-015 4.4."
+        }
+
         $hash = Get-EvidenceImageHash "iterations[$i].evidenceImage" $it.evidenceImage
         if ($hash) {
             if ($beforeHash -and $hash -eq $beforeHash) {

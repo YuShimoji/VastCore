@@ -65,13 +65,14 @@ the same version, entry point, and conditions. Limit other reads to the relevant
   route and proof slice are selected, execute that slice without asking again
   for routine details inside the agreed intent.
 - For environment/visual packages, follow `docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md`
-  (DS-015): inspect existing shared assets before coding, map ideal-concept
+  (DS-015): read its 4.4 table of tried methods first, inspect existing shared assets before coding, map ideal-concept
   elements to real PBR/FBX/shader realization (no primitive/vertex-color final
   look), run at least two autonomous diagnosis-and-fix rounds (plus one
   structural pivot if tuning does not converge) before returning, and pass
   `scripts/check-env-package-review.ps1` (with `-RequireGroundEvidence` for
   ground-focused work). Do not stop after Round 1 with only a "remaining gaps"
-  note.
+  note. Record each round's effect and cost; revert changes with no measured gain
+  and add them to DS-015 4.4.
 
 ## State Sync Is Part Of Completion
 
