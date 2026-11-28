@@ -25,6 +25,8 @@ namespace Vastcore.RegionMap
         public int AlbedoSize;
         /// <summary>近景だけ：地図に描いた街の建物の箱と樹木の位置。街の無いチャンクは null。</summary>
         public RegionTownMesh Town;
+        /// <summary>中景だけ：建物の箱を 512 m の区画ごとに分けたもの（近景のチャンクが来た区画は隠す）。</summary>
+        public RegionTownMesh[] TownCells;
 
         /// <summary>チャンク内の任意絶対座標における地面標高（m、海は 0）。</summary>
         public float HeightAt(double eastM, double southM)
@@ -139,9 +141,11 @@ namespace Vastcore.RegionMap
                 AlbedoPixels = albedo,
                 AlbedoSize = albedoSize,
             };
-            // 近景では、地図の屋根と同じ場所へ建物を立てる（中景より遠くは地図の色だけ）
+            // 地図の屋根と同じ場所へ建物を立てる。近景は建物と木、中景は建物だけ（遠景は地図の色だけ）
             if (id.Ring == RegionChunkRing.Near && region.Development != null)
                 chunk.Town = RegionTownSolids.Build(chunk);
+            else if (id.Ring == RegionChunkRing.Mid && region.Development != null)
+                chunk.TownCells = RegionTownSolids.BuildCells(chunk);
             return chunk;
         }
 

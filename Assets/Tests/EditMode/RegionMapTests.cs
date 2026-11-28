@@ -904,6 +904,26 @@ namespace Vastcore.Tests.EditMode
             Assert.Greater(chunk.Town.BuildingCount, 0);
             Assert.Greater(chunk.Town.Indices.Length, 0);
             Assert.Greater(chunk.Town.Trees.Length, 0);
+            // 壁と屋根の質感・窓のための面の m と面の種類を、頂点ごとに持つ
+            Assert.AreEqual(chunk.Town.VertexCount * 2, chunk.Town.Uv.Length);
+            Assert.AreEqual(chunk.Town.VertexCount * 4, chunk.Town.Surface.Length);
+
+            // 中景のチャンクにも建物が立ち、近景のチャンクと同じ 512 m の区画に分かれる
+            var midId = new RegionChunkId(RegionChunkRing.Mid,
+                (int)System.Math.Floor((city.X + 2800f) / planner.GetSpec(RegionChunkRing.Mid).ChunkMeters),
+                (int)System.Math.Floor(city.Y / planner.GetSpec(RegionChunkRing.Mid).ChunkMeters));
+            RegionChunkData mid = RegionChunkBuilder.Build(region, planner, midId);
+            Assert.IsNotNull(mid.TownCells);
+            Assert.IsNull(mid.Town);
+            bool coversNear = false;
+            foreach (RegionTownMesh cell in mid.TownCells)
+            {
+                Assert.AreEqual(512f, cell.SizeMeters);
+                Assert.IsTrue(mid.Contains(cell.MinEastM + 256.0, cell.MinSouthM + 256.0));
+                Assert.Greater(cell.VertexCount, 0);
+                coversNear |= chunk.Contains(cell.MinEastM + 256.0, cell.MinSouthM + 256.0);
+            }
+            Assert.IsTrue(coversNear);
 
             // 2D の地図（既定の描き方）のアルファは常に 255 のまま
             byte[] map = RegionMapRenderer.Render(chunk.TerrainData, new RegionRenderOptions { CloudCover = 0f });

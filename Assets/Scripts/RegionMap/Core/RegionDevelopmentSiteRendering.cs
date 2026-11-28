@@ -175,6 +175,10 @@ namespace Vastcore.RegionMap
                 _trees = trees,
                 _ownMinX = minX, _ownMinY = minY, _ownMaxX = maxX, _ownMaxY = maxY,
             };
+            // 並木も 3D に立てる（地図には描いてあるのに、1巡目は街区の中の木だけを集めていた）
+            site.CollectRoads(plan);
+            foreach (Road road in site._roads)
+                if (!road.Highway) site.StreetTrees(road);
             if (!site.AnyBlockNear(plan)) return;
             site.DrawBlocks(plan);
         }
@@ -288,7 +292,7 @@ namespace Vastcore.RegionMap
             else if (!central && kind < 0.5f)
             {
                 Rect(f, u0, v0, u1, v1, Surface.Grass, 112f, 118f, 74f, 0f);
-                Trees(f, u0, v0, u1, v1, 3 + (int)(Unit(key, 21) * 9f), key + 29u, 2.2f, 2.6f);
+                Trees(f, u0, v0, u1, v1, 6 + (int)(Unit(key, 21) * 10f), key + 29u, 3f, 3f);
             }
             else if (kind < (central ? 0.9f : 0.94f))
             {
@@ -300,7 +304,7 @@ namespace Vastcore.RegionMap
                 ToWorld(f, u0 + 4f, v1 - 4f, out ax, out ay);
                 ToWorld(f, (u0 + u1) * 0.5f, (v0 + v1) * 0.5f, out bx, out by);
                 Capsule(ax, ay, bx, by, 2.2f, 178f, 166f, 138f, 0.85f, 0f);
-                Trees(f, u0, v0, u1, v1, (int)((u1 - u0) * (v1 - v0) / 150f), key + 31u, 2.6f, 3.4f);
+                Trees(f, u0, v0, u1, v1, (int)((u1 - u0) * (v1 - v0) / 105f), key + 31u, 3.2f, 3.2f);
             }
             else
             {
@@ -329,7 +333,7 @@ namespace Vastcore.RegionMap
             }
             else if (mix < 0.34f)
             {
-                Trees(f, u0, v0, u1, v1, 7, key + 11u, 2.2f, 1.6f);
+                Trees(f, u0, v0, u1, v1, 9, key + 11u, 2.8f, 1.8f);
                 // 枠の外の 4 つの帯に、低い建物を並べる
                 Row(f, u0, v0, c0 - 5f, v1, mix, key + 41u);
                 Row(f, c1 + 5f, v0, u1, v1, mix, key + 43u);
@@ -340,8 +344,8 @@ namespace Vastcore.RegionMap
             else if (mix < 0.68f)
             {
                 Rect(f, u0, v0, u1, v1, Surface.Grass, 90f, 112f, 64f, 0f);
-                Trees(f, u0, v0, u1, v1, 14, key + 13u, 2.4f, 2.2f);
-                Midrise(f, c0, d0, c1, d1, key);
+                Trees(f, u0, v0, u1, v1, 20, key + 13u, 3f, 2.6f);
+                Midrise(f, c0, d0, c1, d1, mix, key);
             }
             else
             {
@@ -407,8 +411,13 @@ namespace Vastcore.RegionMap
             RoofUnits(f, tu, tv, tu + tw, tv + td, height, key + 15u);
         }
 
-        private void Midrise(Frame f, float u0, float v0, float u1, float v1, uint key)
+        /// <summary>
+        /// 板状の中層棟。階は 3 m で、中心の側ほど高い（外側の住宅地では 3〜5 階）。
+        /// 長い棟は切れ目を入れて分ける（1巡目は 14〜36 m の切れ目の無い板が住宅地に立ち、縮尺が合わなかった）。
+        /// </summary>
+        private void Midrise(Frame f, float u0, float v0, float u1, float v1, float mix, uint key)
         {
+            float inner = 1f - RegionNoise.Clamp01((mix - 0.34f) / 0.34f);
             float d = v1 - v0;
             int bars = Math.Max(1, Math.Min(3, (int)((d + 12f) / 32f)));
             float depth = Math.Min(16f, d / bars - 2f);
@@ -418,8 +427,9 @@ namespace Vastcore.RegionMap
                 float b0 = bars > 1 ? v0 + pitch * k : v0 + (d - depth) * 0.5f;
                 uint barKey = key + (uint)k * 101u;
                 Pick(FlatRoofColors, barKey, 4, out float r, out float g, out float b);
-                float height = 14f + 22f * Unit(barKey, 5);
-                bool split = u1 - u0 > 62f && Unit(barKey, 6) < 0.6f;
+                int storeys = 3 + (int)(Unit(barKey, 5) * (2.99f + 5f * inner));
+                float height = storeys * 3f + 1.2f;
+                bool split = u1 - u0 > 46f && Unit(barKey, 6) < 0.85f;
                 if (split)
                 {
                     float cut = u0 + (u1 - u0) * (0.4f + 0.2f * Unit(barKey, 7));
@@ -495,7 +505,13 @@ namespace Vastcore.RegionMap
                         float gv = faceTop ? y1 - 4.4f : y0;
                         Rect(f, gu, gv, gu + 3.2f, gv + 4.4f, Surface.FlatRoof, 150f, 150f, 146f, 2.6f);
                     }
-                    Trees(f, p0, y0, p0 + colWidth, y1, (int)(Unit(lot, 14) * 3f), lot + 15u, 1.7f, 1.8f);
+                    Trees(f, p0, y0, p0 + colWidth, y1, 1 + (int)(Unit(lot, 14) * 2.6f), lot + 15u, 2.8f, 2.4f);
+                    if (Unit(lot, 16) < 0.55f)
+                    {
+                        // 前庭の木：道の側の角。樹冠は歩道へ少し掛かる
+                        ToWorld(f, p0 + colWidth * (Unit(lot, 17) < 0.5f ? 0.18f : 0.82f), faceTop ? q0 + 1.6f : q0 + rowDepth - 1.6f, out float fx, out float fy);
+                        Tree(fx, fy, 3f + 1.8f * Unit(lot, 18), 6.5f + 4f * Unit(lot, 19), lot + 21u);
+                    }
                 }
             }
         }
@@ -679,14 +695,14 @@ namespace Vastcore.RegionMap
             {
                 float offset = side * (road.Width * 0.5f + 7.5f);
                 int index = 0;
-                for (float s = 9f; s < length - 9f; s += 10.5f, index++)
+                for (float s = 9f; s < length - 9f; s += 12f, index++)
                 {
                     uint tree = key + (uint)(index * 2 + side + 1) * 613u;
                     if (Unit(tree, 1) < 0.22f) continue;
                     float cx = road.A.X + ux * (s + 3f * Unit(tree, 2)) - uy * offset;
                     float cy = road.A.Y + uy * (s + 3f * Unit(tree, 2)) + ux * offset;
                     if (!InBuffer(cx, cy, 8f) || OnRoad(cx, cy, 4.5f)) continue;
-                    Tree(cx, cy, 2.5f + 1.5f * Unit(tree, 3), 6f + 5f * Unit(tree, 4), tree);
+                    Tree(cx, cy, 3.2f + 2f * Unit(tree, 3), 7f + 6f * Unit(tree, 4), tree);
                 }
             }
         }

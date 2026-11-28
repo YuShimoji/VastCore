@@ -40,14 +40,19 @@ namespace Vastcore.RegionMap
             public byte[] Albedo;
             public RegionFracturedRockPlacement[] FracturedRocks;
             public TownParts Town;
+            public TownParts[] TownCells;
         }
 
-        /// <summary>近景の街：建物の箱（地図の屋根と同じ所）と、地図の樹冠の所の木。ワーカーで詰める。</summary>
+        /// <summary>街：建物の箱（地図の屋根と同じ所）と、近景では地図の樹冠の所の木。ワーカーで詰める。</summary>
         internal sealed class TownParts
         {
             public Vector3[] Positions, Normals;
             public Color32[] Colors;
+            public Vector2[] Uv;
+            public Vector4[] Surface;
             public int[] Indices;
+            public double MinEastM, MinSouthM;
+            public float SizeMeters;
         }
 
         internal sealed class MeshChannels
@@ -109,6 +114,9 @@ namespace Vastcore.RegionMap
         private JobHandle? _colliderBake;
 
         private readonly List<Mesh> _townMeshes = new List<Mesh>();
+        // 中景の区画ごとの建物。近景のチャンクがその区画を覆う間は隠す
+        private readonly List<(GameObject Go, double CenterEast, double CenterSouth)> _townCells =
+            new List<(GameObject, double, double)>();
         private static Material s_townSolid;
 
         private readonly CoverageWork _coverage;
@@ -149,13 +157,13 @@ namespace Vastcore.RegionMap
                 Albedo = data.AlbedoPixels != null && data.AlbedoSize > 0
                     ? RegionMapTexture.FlipRows(data.AlbedoPixels, data.AlbedoSize)
                     : null,
-                Town = PrepareTown(data),
+                Town = PrepareTown(data.Town),
+                TownCells = data.TownCells != null ? Array.ConvertAll(data.TownCells, PrepareTown) : null,
             };
         }
 
-        private static TownParts PrepareTown(RegionChunkData data)
+        private static TownParts PrepareTown(RegionTownMesh town)
         {
-            RegionTownMesh town = data.Town;
             if (town == null) return null;
             int count = town.VertexCount;
             var parts = new TownParts
@@ -163,7 +171,12 @@ namespace Vastcore.RegionMap
                 Positions = new Vector3[count],
                 Normals = new Vector3[count],
                 Colors = new Color32[count],
+                Uv = new Vector2[count],
+                Surface = new Vector4[count],
                 Indices = town.Indices,
+                MinEastM = town.MinEastM,
+                MinSouthM = town.MinSouthM,
+                SizeMeters = town.SizeMeters,
             };
             // チャンクの左上からの東・高さ・南を、Unity の座標（南を -Z）へ
             for (int v = 0; v < count; v++)
@@ -171,6 +184,8 @@ namespace Vastcore.RegionMap
                 parts.Positions[v] = new Vector3(town.Positions[v * 3], town.Positions[v * 3 + 1], -town.Positions[v * 3 + 2]);
                 parts.Normals[v] = new Vector3(town.Normals[v * 3], town.Normals[v * 3 + 1], -town.Normals[v * 3 + 2]);
                 parts.Colors[v] = new Color32(town.Colors[v * 4], town.Colors[v * 4 + 1], town.Colors[v * 4 + 2], 255);
+                parts.Uv[v] = new Vector2(town.Uv[v * 2], town.Uv[v * 2 + 1]);
+                parts.Surface[v] = new Vector4(town.Surface[v * 4], town.Surface[v * 4 + 1], town.Surface[v * 4 + 2], town.Surface[v * 4 + 3]);
             }
 
             return parts;
@@ -233,41 +248,63 @@ namespace Vastcore.RegionMap
             renderer.receiveShadows = true;
 
             var view = new RegionChunkView(prepared, go, filter, renderer, mesh, albedo, material);
-            if (prepared.Town != null) view.AttachTown(prepared.Town);
+            if (prepared.Town != null) view.AttachTown(prepared.Town, true);
+            if (prepared.TownCells != null)
+                foreach (TownParts cell in prepared.TownCells) view.AttachTown(cell, false);
             if (data.Spec != null && data.Spec.HasCollider)
                 view._colliderBake = new BakeCollider { Mesh = mesh.GetEntityId() }.Schedule();
             return view;
         }
 
-        private void AttachTown(TownParts town)
+        /// <summary>
+        /// 街の質感（ModernCity の CC0 の煉瓦・コンクリート・石灰岩）を持つ材質。Resources の材質があればそれを使う。
+        /// </summary>
+        internal static Material TownSolidMaterial()
         {
+            if (s_townSolid != null) return s_townSolid;
+            s_townSolid = Resources.Load<Material>("RegionMap3D/TownSolid");
             if (s_townSolid == null)
             {
                 Shader solid = Resources.Load<Shader>("RegionMap3D/RegionTownSolid");
                 if (solid == null || !solid.isSupported) solid = Shader.Find("Universal Render Pipeline/Simple Lit");
                 s_townSolid = new Material(solid) { name = "Town Solid", hideFlags = HideFlags.DontSave };
             }
-            if (town.Indices.Length > 0)
-            {
-                var mesh = new Mesh { name = "Town " + Data.Id, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
-                mesh.SetVertices(town.Positions);
-                mesh.SetNormals(town.Normals);
-                mesh.SetColors(town.Colors);
-                mesh.SetTriangles(town.Indices, 0, true);
-                AddTownPart("Town", mesh, s_townSolid);
-            }
+            return s_townSolid;
         }
 
-        private void AddTownPart(string name, Mesh mesh, Material material)
+        private void AttachTown(TownParts town, bool near)
         {
+            if (town == null || town.Indices.Length == 0) return;
+            var mesh = new Mesh { name = "Town " + Data.Id, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
+            mesh.SetVertices(town.Positions);
+            mesh.SetNormals(town.Normals);
+            mesh.SetColors(town.Colors);
+            mesh.SetUVs(0, town.Uv);
+            mesh.SetUVs(1, town.Surface);
+            mesh.SetTriangles(town.Indices, 0, true);
             _townMeshes.Add(mesh);
-            var go = new GameObject(name);
+            var go = new GameObject(near ? "Town" : "Town cell");
             go.transform.SetParent(Root.transform, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = go.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = material;
-            renderer.shadowCastingMode = ShadowCastingMode.On;
+            renderer.sharedMaterial = TownSolidMaterial();
+            // 中景の建物は影を落とさない（影の距離の外で、数も多い）
+            renderer.shadowCastingMode = near ? ShadowCastingMode.On : ShadowCastingMode.Off;
             renderer.receiveShadows = true;
+            if (!near)
+                _townCells.Add((go, town.MinEastM + town.SizeMeters * 0.5, town.MinSouthM + town.SizeMeters * 0.5));
+        }
+
+        /// <summary>近景のチャンクが覆う区画の中景の建物を隠す（近景の建物と木が同じ所に立つ）。</summary>
+        private void ShowTownCells(List<RegionChunkData> finer)
+        {
+            foreach (var cell in _townCells)
+            {
+                bool covered = false;
+                foreach (RegionChunkData chunk in finer)
+                    covered |= chunk.Id.Ring == RegionChunkRing.Near && chunk.Contains(cell.CenterEast, cell.CenterSouth);
+                if (cell.Go.activeSelf == covered) cell.Go.SetActive(!covered);
+            }
         }
 
         internal void AttachColliderWhenReady()
@@ -370,6 +407,7 @@ namespace Vastcore.RegionMap
             else
             {
                 using var coverageScope = CoverageMarker.Auto();
+                ShowTownCells(_coverage.Finer);
                 if (_coverage.Finer.Count == 0)
                 {
                     if (_coverage.SourceChanged)
