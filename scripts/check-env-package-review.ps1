@@ -3,7 +3,9 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$ReviewDir,
 
-    [string]$ManifestName = 'package-review.json'
+    [string]$ManifestName = 'package-review.json',
+
+    [switch]$RequireGroundEvidence
 )
 
 $ErrorActionPreference = 'Stop'
@@ -12,6 +14,25 @@ $warnings = [System.Collections.Generic.List[string]]::new()
 
 function Add-Err([string]$msg) { $errors.Add($msg) }
 function Add-Warn([string]$msg) { $warnings.Add($msg) }
+
+function Get-ReviewFile([string]$path) {
+    if ([string]::IsNullOrWhiteSpace($path)) { return }
+
+    $resolved = if ([System.IO.Path]::IsPathRooted($path)) { $path } else { Join-Path $ReviewDir $path }
+    if (Test-Path -LiteralPath $resolved -PathType Leaf) {
+        Get-Item -LiteralPath $resolved
+    }
+}
+
+function Get-EvidenceImageHash([string]$field, [string]$path) {
+    $file = Get-ReviewFile $path
+    if (-not $file -or $file.Length -eq 0 -or $file.Extension -notin @('.png', '.jpg', '.jpeg', '.webp')) {
+        Add-Err "$field must point to a nonempty PNG, JPEG, or WebP image: $path"
+        return
+    }
+
+    (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+}
 
 if (-not (Test-Path -LiteralPath $ReviewDir -PathType Container)) {
     throw "ReviewDir not found: $ReviewDir"
@@ -36,12 +57,18 @@ foreach ($field in @('packageId', 'specPath', 'entryMenu', 'targetConceptImage',
     }
 }
 
-foreach ($imgField in @('targetConceptImage', 'unityBeforeImage', 'unityAfterImage')) {
-    $rel = [string]$m.$imgField
-    if (-not [string]::IsNullOrWhiteSpace($rel)) {
-        $resolved = if ([System.IO.Path]::IsPathRooted($rel)) { $rel } else { Join-Path $ReviewDir $rel }
-        if (-not (Test-Path -LiteralPath $resolved -PathType Leaf)) {
-            Add-Err "Image file does not exist for ${imgField}: $rel"
+$strictGround = $RequireGroundEvidence -or $m.PSObject.Properties['groundEvidence']
+$imageFields = @('targetConceptImage', 'unityBeforeImage', 'unityAfterImage')
+if ($strictGround) {
+    $imageHashes = @(foreach ($field in $imageFields) { Get-EvidenceImageHash $field $m.$field })
+    if ($imageHashes.Count -ne @($imageHashes | Sort-Object -Unique).Count) {
+        Add-Err 'Concept, baseline Unity, and final Unity comparisons must use different image files by content.'
+    }
+}
+else {
+    foreach ($field in $imageFields) {
+        if (-not [string]::IsNullOrWhiteSpace([string]$m.$field) -and -not (Get-ReviewFile $m.$field)) {
+            Add-Err "Image file does not exist for ${field}: $($m.$field)"
         }
     }
 }
@@ -83,7 +110,12 @@ else {
         if ([string]::IsNullOrWhiteSpace([string]$entry.element) -or [string]::IsNullOrWhiteSpace([string]$entry.method)) {
             Add-Err "realizationMap[$i] must specify element and method."
         }
-        if ($entry.primitiveFallback -eq $true -and [string]::IsNullOrWhiteSpace([string]$entry.fallbackReason)) {
+        if ($strictGround -and $range -in @('mid', 'near')) {
+            if ($entry.primitiveFallback -isnot [bool] -or $entry.primitiveFallback) {
+                Add-Err "realizationMap[$i] must set primitiveFallback to false for final $range visuals (DS-015 §3.2)."
+            }
+        }
+        elseif ($entry.primitiveFallback -eq $true -and [string]::IsNullOrWhiteSpace([string]$entry.fallbackReason)) {
             Add-Err "realizationMap[$i] uses primitiveFallback=true without fallbackReason (primitive/vertex-color final look is prohibited by DS-015 §3.2)."
         }
     }
@@ -106,22 +138,66 @@ if ($iters.Count -eq 0) {
     Add-Err "iterations must contain at least 1 recorded diagnosis/action round."
 }
 elseif ($iters.Count -lt 2) {
-    if (-not ($stopReason -eq 'converged_round1' -and $gaps.Count -eq 0)) {
+    if ($strictGround -or -not ($stopReason -eq 'converged_round1' -and $gaps.Count -eq 0)) {
         Add-Err "Only $($iters.Count) iteration(s) recorded with remainingGaps=$($gaps.Count) and stopReason='$stopReason'. Complete at least 2 autonomous rounds before returning (DS-015 §4)."
     }
 }
 
+if ($strictGround -and $stopReason -eq 'converged_round1') {
+    Add-Err "stopReason='converged_round1' is for historical reviews. Record the result after at least two rounds."
+}
+
 $hasPivot = $false
+$roundHashes = @{}
 for ($i = 0; $i -lt $iters.Count; $i++) {
     $it = $iters[$i]
     if ([string]::IsNullOrWhiteSpace([string]$it.diagnosis) -or [string]::IsNullOrWhiteSpace([string]$it.action)) {
         Add-Err "iterations[$i] must specify diagnosis and action."
     }
     if ($it.structuralPivot -eq $true) { $hasPivot = $true }
+
+    if ($strictGround) {
+        $round = $i + 1
+        if ([string]$it.round -ne [string]$round) {
+            Add-Err "iterations[$i].round must be $round."
+        }
+
+        $hash = Get-EvidenceImageHash "iterations[$i].evidenceImage" $it.evidenceImage
+        if ($hash) {
+            if ($roundHashes.ContainsKey($hash)) {
+                Add-Err "Round $round repeats the evidence image from round $($roundHashes[$hash])."
+            }
+            else {
+                $roundHashes[$hash] = $round
+            }
+        }
+    }
 }
 
 if ($stopReason -eq 'escalated_after_pivot' -and -not $hasPivot) {
     Add-Err "stopReason='escalated_after_pivot' requires at least one iteration with structuralPivot=true."
+}
+
+if ($strictGround) {
+    $ground = $m.groundEvidence
+    foreach ($field in @('conceptSource', 'captureConditions', 'candidateRevision')) {
+        if ([string]::IsNullOrWhiteSpace([string]$ground.$field)) {
+            Add-Err "groundEvidence.$field is required."
+        }
+    }
+
+    $play = Get-ReviewFile $ground.playEvidence
+    if (-not $play -or $play.Length -eq 0) {
+        Add-Err 'groundEvidence.playEvidence must point to a nonempty recording, screenshot, or log of the intended action.'
+    }
+
+    foreach ($axis in @('terrain', 'material', 'props')) {
+        $entry = $ground.$axis
+        if ([string]::IsNullOrWhiteSpace([string]$entry.finding)) {
+            Add-Err "groundEvidence.$axis.finding must describe an observed result."
+        }
+        Get-EvidenceImageHash "groundEvidence.$axis.comparisonImage" $entry.comparisonImage | Out-Null
+    }
 }
 
 if ($m.metrics -and ($null -eq $m.metrics.gpuMs) -and [string]::IsNullOrWhiteSpace([string]$m.metrics.gpuBudgetNote)) {

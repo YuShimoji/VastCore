@@ -80,6 +80,7 @@
 | 近 | 例：落葉・小礫・濡れ岩の接地 | Tier 1+2: 既存 PBR + DS-011 FBX | `Surfaces/` + `NAT`/`RUB` FBX | 浮き・継ぎ目・テカリ過多 |
 
 - **プリミティブ／単色禁止ゲート**: `realizationMap` の近景・中景に「C# 頂点カラー単色メッシュ」や「UV・PBR なしの Box/Tube 合成」が残っている場合、実装に進んではならない。先に Tier 1（既存資産）または Tier 2（CC0＋Blender ベイク）の調達・差し替えを設計に含める。
+- **地表の区分**: 地面が主役の場面では、完成想定図の「通路や裸岩など意図して空ける面」「地形に沿って連続する地被や底質」「岩・草株・倒木がまとまる箇所」を同じ代表区間に示す。斜面、段差、低所、土や礫がたまる側を決め、地形・材質・Props が同じ境界を読めるようにする。近景で使う資産は、出所と実寸が分かる接地画で照合し、足りない役だけ素材を追加する。
 
 ---
 
@@ -92,12 +93,10 @@ flowchart TD
   S0["0. 調査・資産照合<br/>参照写真 + 既存資産マップ + 理想図"] --> S1["1. 実現手段マップ作成<br/>距離帯×要素×Tier1-4紐付け"]
   S1 --> S2["2. Round 1 実装・同条件撮影<br/>通常入口 / 2地点 / 太陽4角 / 単色・入切"]
   S2 --> S3["3. 乖離診断（4軸）<br/>形・材質・接地/隙間・光と影"]
-  S3 --> G1{"理想図との構造的乖離あり？"}
-  G1 -- なし --> S6["6. 機械検証・正本同期・提出<br/>check-env-package-review.ps1"]
-  G1 -- あり --> S4["4. Round 2 原因別修正・再撮影<br/>1条件ずつ切り分け検証"]
+  S3 --> S4["4. Round 2 原因別修正・再撮影<br/>1条件ずつ切り分け検証"]
   S4 --> S5["5. 再診断"]
   S5 --> G2{"数値調整で収束したか？"}
-  G2 -- 収束 --> S6
+  G2 -- 収束 --> S6["6. 機械検証・正本同期・提出<br/>check-env-package-review.ps1"]
   G2 -- 未収束 --> P1["構造ピボット（自律1回）<br/>手法切替・CC0/Blender素材拡充・シェーダー変更"]
   P1 --> G3{"構造ピボットで改善？<br/>または外部境界か？"}
   G3 -- 改善 --> S6
@@ -127,10 +126,19 @@ flowchart TD
 3. **接地・隙間・反復**: 足元視点と見下ろし視点、および立体物の入切差分で、浮き・隙間・帯状の露出・等間隔の反復を検出し潰す。
 4. **光・影・空気**: 太陽高度 4 条件（60/38/20/10°）と 2 地点で、影の破綻・不自然な暗部・空と霞の不整合（`RegionAtmosphere` / `Weather Maker` との乖離）がないか。
 
+地面が主役の代表区間では、同じ Unity 視点から次の三つを撮り、差の主因を判断する。変更する条件を一つに絞った比較を使い、最終版は全部を入れて再撮影する。
+
+| 対象 | 比較で確かめること |
+|---|---|
+| 地形 | 単色で段差や窪み、盛り上がりが読めるか。足りない形は地形の断面で試し、歩行線と接地を再確認する |
+| 材質 | Props を外して、土・礫・落葉などの境界と実寸を読む。色、法線、粗さのどれが平坦さ・光沢・繰り返しに効いたかを見比べる |
+| Props | 上から群落と空地の形、歩行目線で接地と輪郭を見る。意図した裸地を除いて隙間が帯状に続く場合は、総数を増やす前に群れの位置と地被・材質へのつながりを変えて比べる |
+
 ### 4.3 撮影・計測の統一基準
 
 - **入口**: 必ず通常の Unity メニュー／探索入口から開いて確認する（バッチ専用シーンだけの確認で閉じない）。
 - **比較条件**: 前（HEAD または Round 1）と後（最終版）で、カメラ位置・FOV・seed・太陽高度・天候・波/風の時刻を完全一致させる。
+- **完成想定図と候補の識別**: Canvas から出した画像は元の図に対応する書き出しを使い、Canvas のリンク・版または書き出し情報を残す。実景・別途生成した図も出所を明示する。Unity 側は基準版と候補版の識別子を記録し、想定図と構図に差がある場合は比較できる区間を示す。
 - **比較ページ**: `D:\AI-Runs\VastCore\<作業名>\index.html` の1か所に「参照写真（出典付き）・完成想定図・Unity 前後・通常入口画面・計測（構築時間・三角形数・GPU 時間）」を並べる。
 
 ---
@@ -141,6 +149,8 @@ flowchart TD
 
 ```powershell
 .\scripts\check-env-package-review.ps1 -ReviewDir "D:\AI-Runs\VastCore\<作業名>"
+# 地表が主役の新規制作・改修の返却
+.\scripts\check-env-package-review.ps1 -ReviewDir "D:\AI-Runs\VastCore\<作業名>" -RequireGroundEvidence
 ```
 
 ### 5.1 `package-review.json` 最小スキーマ
@@ -161,7 +171,8 @@ flowchart TD
     { "tier": 1, "path": "Assets/Art/Models/NAT/nat_dry_root_log/", "role": "倒木 Props" }
   ],
   "realizationMap": [
-    { "range": "far", "element": "樹冠の群落と切れ間", "tier": 2, "method": "CC0ベイク樹冠クラスタ", "primitiveFallback": false },
+    { "range": "far", "element": "山の輪郭と谷の霞", "tier": 1, "method": "高さ場と RegionAtmosphere.hlsl", "primitiveFallback": false },
+    { "range": "mid", "element": "樹冠の群落と切れ間", "tier": 2, "method": "CC0ベイク樹冠クラスタ", "primitiveFallback": false },
     { "range": "near", "element": "林床と落葉の接地", "tier": 1, "method": "Poly Haven Forest Floor PBR + DS-011 FBX", "primitiveFallback": false }
   ],
   "iterations": [
@@ -193,6 +204,20 @@ flowchart TD
 }
 ```
 
+地表が主役の新規制作・改修では、各 `iterations` にその巡の変更後または切り分け比較の `evidenceImage` を追加し、`round` は1から順に記録する。`groundEvidence` は次を持つ。
+
+```json
+{
+  "conceptSource": "Canvas書き出しの識別子、実景または生成の出所",
+  "captureConditions": "地点・seed・カメラ位置と向き・画角・日照・必要に応じて天候と時刻",
+  "candidateRevision": "候補のcommitまたは検証した作業ツリーを特定できる識別子",
+  "playEvidence": "play/walk-result.txt",
+  "terrain": { "comparisonImage": "diagnosis/terrain.png", "finding": "単色で見比べた結果と効いた形状変更" },
+  "material": { "comparisonImage": "diagnosis/material.png", "finding": "同じ地形で見比べた材質差と実寸" },
+  "props": { "comparisonImage": "diagnosis/props.png", "finding": "空地・群れ・接地を見比べた結果" }
+}
+```
+
 ### 5.2 検証スクリプトが拒否（FAIL）する条件
 
 - 必須フィールド欠落、または `targetConceptImage` / `unityBeforeImage` / `unityAfterImage` のファイルが存在しない
@@ -202,3 +227,5 @@ flowchart TD
 - `iterations` が 2 巡未満（ただし `stopReason` が `"converged_round1"` かつ `remainingGaps` が空の場合のみ 1 巡を許容）
 - `stopReason` が許可値（`converged`, `converged_round1`, `escalated_boundary`, `escalated_direction`, `escalated_after_pivot`）以外
 - `stopReason` が `escalated_after_pivot` なのに `iterations` に `structuralPivot: true` の記録がない（数値微調整だけで諦めた）
+
+`-RequireGroundEvidence` または `groundEvidence` がある場合は、地形・材質・Props の比較画像と所見、想定図の出所、撮影条件、候補版、通常入口での操作の証跡を要求する。完成想定図と Unity 前後の画像の重複、巡の画像の使い回し、近・中景の最終画に残った `primitiveFallback: true`、1巡の返却も拒否する。既存の検証記録は従来のコマンドで開ける。通過後に比較ページを開き、地表の三つの差が縮んだか、残る差は何かを監修が判定する。
