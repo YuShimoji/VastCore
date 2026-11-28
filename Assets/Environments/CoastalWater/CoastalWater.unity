@@ -202,6 +202,20 @@ MonoBehaviour:
   Asphalt: {fileID: 2800000, guid: 49944f91ce6e51347a11992b0b4f8cd8, type: 3}
   Stone: {fileID: 2800000, guid: 73e98eb51b785344b9d87ad60b374345, type: 3}
   Turf: {fileID: 2800000, guid: 5c9ff3a866596f94a9e62373f12cc7d7, type: 3}
+  Landscape:
+    RockAlbedo: {fileID: 2800000, guid: 19ab481505dabf641a25770e2e0155fc, type: 3}
+    RockNormal: {fileID: 2800000, guid: 6d901f2c756747f4faeb3110a30ffd94, type: 3}
+    RockRoughness: {fileID: 2800000, guid: 8ced50f9bd457eb4bbf4a758521055ca, type: 3}
+    GravelAlbedo: {fileID: 2800000, guid: 996e02f16dbc7b248a5e108e43ca57c7, type: 3}
+    GravelNormal: {fileID: 2800000, guid: eabe001ba97b87744b81f87098b1677a, type: 3}
+    LeafAlbedo: {fileID: 2800000, guid: 801249149c3ed5541a2e181c4975eab9, type: 3}
+    Outcrops:
+    - {fileID: 919132149155446097, guid: baab05dc4b7f49c4fa0b6faf6d7f0c27, type: 3}
+    - {fileID: 919132149155446097, guid: 44055ca6af4399546a40a6fff688529c, type: 3}
+    ShortGrass: {fileID: 919132149155446097, guid: 6d068b38f89941b4e8613f50af500ba2, type: 3}
+    LooseGravel: {fileID: 919132149155446097, guid: 298189fdbafbbfc448599bd71514b2d5, type: 3}
+    ShoreShelf: {fileID: 7659496292672978208, guid: c40308f7f338db54ba89541c8df7d414, type: 3}
+    RoadVerge: {fileID: 7911857989426940174, guid: 27e3fb37dc395c64d825d65218902e46, type: 3}
   SeaStates:
   - {fileID: 11400000, guid: 6e7b6246760489a41aba7db243cdd9b2, type: 2}
   - {fileID: 11400000, guid: cdcd27ede8f02b346884d94e5ce41c8a, type: 2}
@@ -293,6 +307,7 @@ MonoBehaviour:
       SwashDeflection: 0.93
       BedTint: {r: 0.33, g: 0.27, b: 0.21, a: 1}
     Headlands: 0.76
+    LandscapeSeed: 2183
     CameraZ: -4
     FocusZ: 15
     DefaultSea: 1
@@ -390,6 +405,7 @@ MonoBehaviour:
       WetHoldSeconds: 3.8
       BedTint: {r: 0.33, g: 0.27, b: 0.21, a: 1}
     Headlands: 0.91
+    LandscapeSeed: 3617
     CameraZ: -1
     FocusZ: 16
     DefaultSea: 2
@@ -449,27 +465,45 @@ MonoBehaviour:
           outWeight: 0.33333334
         - serializedVersion: 3
           time: 240
-          value: -57
-          inSlope: -0.2967033
-          outSlope: -0.2967033
+          value: -83
+          inSlope: -0.74
+          outSlope: -0.74
           tangentMode: 0
           weightedMode: 0
           inWeight: 0.33333334
           outWeight: 0.33333334
         - serializedVersion: 3
           time: 370
-          value: -97
-          inSlope: -0.31125355
-          outSlope: -0.31125355
+          value: -182
+          inSlope: -0.48
+          outSlope: -0.48
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0.33333334
+          outWeight: 0.33333334
+        - serializedVersion: 3
+          time: 463
+          value: -194
+          inSlope: 0.11
+          outSlope: 0.11
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0.33333334
+          outWeight: 0.33333334
+        - serializedVersion: 3
+          time: 555
+          value: -170
+          inSlope: 0
+          outSlope: 0
           tangentMode: 0
           weightedMode: 0
           inWeight: 0.33333334
           outWeight: 0.33333334
         - serializedVersion: 3
           time: 640
-          value: -182
-          inSlope: -0.3148148
-          outSlope: -0.3148148
+          value: -201
+          inSlope: -0.4
+          outSlope: -0.4
           tangentMode: 0
           weightedMode: 0
           inWeight: 0.33333334
@@ -487,6 +521,7 @@ MonoBehaviour:
       WetHoldSeconds: 3.5
       BedTint: {r: 0.33, g: 0.27, b: 0.21, a: 1}
     Headlands: 1.24
+    LandscapeSeed: 4817
     CameraZ: -3.4
     FocusZ: 12
     DefaultSea: 2

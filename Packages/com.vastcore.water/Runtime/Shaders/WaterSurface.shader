@@ -56,6 +56,20 @@ Shader "Vastcore/Water/Surface"
                 return output;
             }
 
+            float2 RotateRipple(float2 v, float2 axes)
+            {
+                return float2(axes.x * v.x - axes.y * v.y, axes.y * v.x + axes.x * v.y);
+            }
+
+            float2 FilteredRipple(float2 uv, float2 axes, float fadeStart, float fadeEnd)
+            {
+                float extent = max(length(ddx(uv)), length(ddy(uv)));
+                float2 normal = UnpackNormal(SAMPLE_TEXTURE2D(_RippleNormal, sampler_RippleNormal, uv)).xy;
+                // At grazing angles a pixel covers a long stretch of water, even near the camera.
+                float visible = 1.0 - smoothstep(fadeStart, fadeEnd, extent);
+                return RotateRipple(normal, float2(axes.x, -axes.y)) * visible;
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 float3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
@@ -67,16 +81,23 @@ Shader "Vastcore/Water/Surface"
                 float footprint = max(length(dx), length(dy));
                 float2 side = float2(-_Motion.y, _Motion.x);
                 float2 aligned = float2(dot(p, _Motion.xy), dot(p, side));
-                float2 warp = float2(WaterNoise(p * 0.171), WaterNoise(p * 0.142 + 4.0)) * 0.45;
-                float2 crestRipples = UnpackNormal(SAMPLE_TEXTURE2D(_RippleNormal, sampler_RippleNormal,
-                    (aligned + warp - float2(0.68, 0.08) * time) / 2.8)).xy;
-                float2 crossRipples = UnpackNormal(SAMPLE_TEXTURE2D(_RippleNormal, sampler_RippleNormal,
-                    (float2(aligned.x + 0.52 * aligned.y, aligned.y - 0.52 * aligned.x)
-                    - float2(0.25, -0.17) * time) * 0.199)).xy;
-                float2 ripples = (crestRipples * 0.70 + crossRipples * 0.61);
+                float2 drift = float2(WaterNoise(aligned * float2(0.119, 0.087) + float2(3.1, -4.9)),
+                    WaterNoise(aligned * float2(0.083, 0.136) + float2(-9.2, 4.4))) - 0.5;
+                const float2 crestAxes = float2(0.966, 0.259);
+                const float2 crossAxes = float2(0.788, -0.616);
+                float2 crestUV = RotateRipple(aligned + drift * float2(1.67, 2.13)
+                    - float2(0.68, 0.08) * time, crestAxes) / 2.8;
+                float2 crossUV = RotateRipple(aligned + drift.yx * float2(-2.64, 3.14)
+                    - float2(0.27, -0.19) * time, crossAxes) / 5.65;
+                float2 crestRipples = FilteredRipple(crestUV, crestAxes, 0.019, 0.088);
+                float2 crossRipples = FilteredRipple(crossUV, crossAxes, 0.024, 0.128);
+                float2 ripples = crestRipples * (0.47 + drift.x * 0.29) + crossRipples * (0.40 - drift.x * 0.24);
                 float2 facets = _Motion.xy * ripples.x + side * ripples.y;
-                float3 rippleNormal = TransformObjectToWorldDir(float3(facets.x, 0, facets.y), false);
-                float3 n = normalize(input.normalWS + rippleNormal * (1.0 - smoothstep(0.13, 0.82, footprint)) * _Motion.z);
+                float3 rippleVector = TransformObjectToWorldDir(float3(facets.x, 0, facets.y), false);
+                float3 baseNormal = normalize(input.normalWS);
+                float3 rippleTangent = rippleVector - baseNormal * dot(rippleVector, baseNormal);
+                float grazing = lerp(0.47, 1.0, smoothstep(0.08, 0.69, dot(baseNormal, view)));
+                float3 n = normalize(baseNormal + rippleTangent * (grazing * _Motion.z));
 
                 float2 shoreDrift = p - _Motion.xy * time * 0.43;
                 float scatter = WaterNoise(shoreDrift * float2(0.3, 0.37));

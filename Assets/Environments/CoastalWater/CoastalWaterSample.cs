@@ -14,9 +14,27 @@ namespace Vastcore.CoastalWater
             public string Name = "Shingle beach";
             public Shoreline Shore = new Shoreline();
             [Min(0f)] public float Headlands = 1f;
+            [Tooltip("Seed for relief, the dry shoreline, and rock and vegetation placement.")]
+            public int LandscapeSeed = 2183;
             public float CameraZ;
             public float FocusZ = 17f;
             public int DefaultSea;
+        }
+
+        [Serializable]
+        public sealed class LandscapeLook
+        {
+            public Texture2D RockAlbedo;
+            public Texture2D RockNormal;
+            public Texture2D RockRoughness;
+            public Texture2D GravelAlbedo;
+            public Texture2D GravelNormal;
+            public Texture2D LeafAlbedo;
+            public GameObject[] Outcrops;
+            public GameObject ShortGrass;
+            public GameObject LooseGravel;
+            public GameObject ShoreShelf;
+            public GameObject RoadVerge;
         }
 
         public Shader OceanShader;
@@ -27,6 +45,7 @@ namespace Vastcore.CoastalWater
         public Texture2D Asphalt;
         public Texture2D Stone;
         public Texture2D Turf;
+        public LandscapeLook Landscape = new LandscapeLook();
         public SeaState[] SeaStates;
         public Site[] Sites;
         [Min(0)] public int StartSite;
@@ -77,7 +96,7 @@ namespace Vastcore.CoastalWater
             try
             {
                 if (crestOverride.HasValue) shore.CrestHeight = crestOverride.Value;
-                ground = new CoastalGround(gameObject.scene, shore, site.Headlands, site.CameraZ, GroundShader, Sand, Asphalt, Stone, Turf);
+                ground = new CoastalGround(gameObject.scene, site, this);
                 water = new CoastalWaterRenderer(ground.Transform, shore, OceanShader, ShoreShader,
                     ground.ReceivingSurface, ground.SwashObstacles);
             }
