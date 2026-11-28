@@ -5,7 +5,9 @@ param(
 
     [string]$ManifestName = 'package-review.json',
 
-    [switch]$RequireGroundEvidence
+    [switch]$RequireGroundEvidence,
+
+    [switch]$RequirePartsGate
 )
 
 $ErrorActionPreference = 'Stop'
@@ -260,6 +262,72 @@ if ($strictGround) {
 
 if ($m.metrics -and ($null -eq $m.metrics.gpuMs) -and [string]::IsNullOrWhiteSpace([string]$m.metrics.gpuBudgetNote)) {
     Add-Warn "metrics.gpuMs is null and gpuBudgetNote is empty; record GPU cost or note why it is unmeasured."
+}
+
+function Add-GateIssue([string]$msg) {
+    if ($RequirePartsGate) { Add-Err $msg } else { Add-Warn $msg }
+}
+
+# Parts readiness gate (objects / textures / shaders)
+$allowedPartCats = @('objects', 'textures', 'shaders')
+$allowedPartStatus = @('reused', 'extracted_shared', 'built_first', 'delegated', 'not_needed')
+$partsList = if ($m.PSObject.Properties['partsReadiness'] -and $null -ne $m.partsReadiness) { @($m.partsReadiness) } else { @() }
+if ($partsList.Count -eq 0) {
+    Add-GateIssue 'partsReadiness is missing or empty; record objects, textures, and shaders readiness (DS-015 §2.0).'
+}
+else {
+    $catsSeen = @{}
+    for ($i = 0; $i -lt $partsList.Count; $i++) {
+        $pr = $partsList[$i]
+        $cat = ([string]$pr.category).ToLowerInvariant()
+        if ($allowedPartCats -notcontains $cat) {
+            Add-Err "partsReadiness[$i].category must be one of: $($allowedPartCats -join ', ')"
+        }
+        else {
+            $catsSeen[$cat] = $true
+        }
+        $pst = [string]$pr.status
+        if ($allowedPartStatus -notcontains $pst) {
+            Add-Err "partsReadiness[$i].status must be one of: $($allowedPartStatus -join ', ')"
+        }
+        if ([string]::IsNullOrWhiteSpace([string]$pr.name) -or [string]::IsNullOrWhiteSpace([string]$pr.source)) {
+            Add-Err "partsReadiness[$i] must specify name and source."
+        }
+        if ($pst -eq 'delegated' -and [string]::IsNullOrWhiteSpace([string]$pr.delegateTarget) -and [string]::IsNullOrWhiteSpace([string]$pr.packetPath)) {
+            Add-Err "partsReadiness[$i] has status='delegated' without delegateTarget or packetPath."
+        }
+    }
+    foreach ($reqCat in $allowedPartCats) {
+        if (-not $catsSeen.ContainsKey($reqCat)) {
+            Add-Err "partsReadiness is missing category: $reqCat"
+        }
+    }
+}
+
+# Scene models or explicit pure-terrain note
+$sceneModels = if ($m.PSObject.Properties['sceneModels'] -and $null -ne $m.sceneModels) { @($m.sceneModels) } else { @() }
+if ($sceneModels.Count -eq 0 -and [string]::IsNullOrWhiteSpace([string]$m.sceneModelsNote)) {
+    Add-GateIssue 'sceneModels is empty without sceneModelsNote explaining why no models/props apply.'
+}
+
+# Structured residualTasks (6-field contract when remainingGaps is non-empty)
+$resTasks = if ($m.PSObject.Properties['residualTasks'] -and $null -ne $m.residualTasks) { @($m.residualTasks) } else { @() }
+if ($gaps.Count -gt 0 -and $resTasks.Count -eq 0) {
+    Add-GateIssue 'remainingGaps is non-empty without structured residualTasks (purpose, effect, requirements, currentState, owner, nextMove).'
+}
+for ($i = 0; $i -lt $resTasks.Count; $i++) {
+    $rt = $resTasks[$i]
+    foreach ($rf in @('purpose', 'effect', 'requirements', 'currentState', 'owner', 'nextMove')) {
+        if ([string]::IsNullOrWhiteSpace([string]$rt.$rf)) {
+            Add-Err "residualTasks[$i] is missing required field: $rf"
+        }
+    }
+}
+
+# Standardized HTML report page presence
+$indexHtml = Join-Path $ReviewDir 'index.html'
+if (-not (Test-Path -LiteralPath $indexHtml -PathType Leaf) -or (Get-Item -LiteralPath $indexHtml).Length -eq 0) {
+    Add-GateIssue "Missing or empty review HTML page: $indexHtml (run scripts/build-env-review-page.py)."
 }
 
 foreach ($w in $warnings) {

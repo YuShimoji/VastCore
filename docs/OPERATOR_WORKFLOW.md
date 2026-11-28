@@ -4,8 +4,10 @@
 
 ## Overall Flow
 
-1. 監修AIは `runtime-state` と owning artifact を読み、今回変える差分だけを
-   Mission Packet にする。過去経緯や全手順を Prompt に複製しない。
+1. 監修AIは `runtime-state`、owning artifact、および `docs/02_design/environment-readiness.json`
+   （`python scripts/build-work-hub.py --summary`）を読み、今回変える差分だけを
+   Mission Packet にする。重い部品（オブジェクト・テクスチャ・シェーダー）が不足している場合は、
+   景観実装を先走らせず DS-015 §6.2 の部品調達 Mission Packet へ切り分ける。過去経緯や全手順を Prompt に複製しない。
 2. 高コストなUI・ビジュアル・コンテンツ変更だけは、実装前に2〜3方向を
    比較し、ユーザーが選択または混合して design intent を固定する。
 3. 開発AIは一つの reviewable outcome までを coherent batch として実装し、
@@ -40,12 +42,14 @@ Start from: branch/commit と必要最小限の task/spec/正本パス
 ```
 
 画を作る環境・パッケージは、統一正本 [DS-015 環境パッケージ制作パイプライン](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md)
-に従う。制作前に共有資産インベントリ（DS-015 §2）を照合し、出典付き参考画像・完成想定図・距離帯ごとの
-実現手段マップ（§3、プリミティブ/頂点カラー単色の最終利用禁止）を揃える。`Acceptance` は通常の入口と
-代表視点。承認済み方向の内側では、初回試写で止めずに「試写→4軸乖離診断（単色・入切）→原因別修正→
-再撮影」を最低2巡（収束しなければ構造ピボット1回）まで自律完遂し、`scripts/check-env-package-review.ps1`
-を通したうえで、参考・想定・Unity 前後、再利用資産、効いた修正、残る差、負荷を一式で返す。方向選択が
-必要な場合も、依存しない調査・資産照合・基準撮影は先に進める。
+に従う。制作前に `python scripts/build-work-hub.py --summary` と共有資産インベントリ（DS-015 §2）を照合し、
+オブジェクト・テクスチャ・シェーダーの不足時は先行調達（重い場合は DS-015 §6.2 で別セッションへ委任）を先に決める。
+出典付き参考画像・完成想定図・距離帯ごとの実現手段マップ（§3、プリミティブ/頂点カラー単色の最終利用禁止）を揃える。
+`Acceptance` は通常の入口と代表視点。承認済み方向の内側では、初回試写で止めずに「試写→4軸乖離診断（単色・入切）→
+原因別修正→再撮影」を最低2巡（収束しなければ構造ピボット1回）まで自律完遂し、`scripts/build-env-review-page.py` と
+`scripts/build-work-hub.py` を生成して `scripts/check-env-package-review.ps1 -RequirePartsGate` を通したうえで、
+参考・想定・Unity 前後、再利用/委任部品、効いた修正、6項目形式の残課題と次導線、負荷を一式で返す。
+方向選択が必要な場合も、依存しない調査・資産照合・基準撮影は先に進める。
 
 地表が主役なら、地形・材質・Props の入切比較（DS-015 §3.2・§4.2）と
 `-RequireGroundEvidence` を `Acceptance` に指定する。監修は想定図と候補版の差を比較ページで確認する。

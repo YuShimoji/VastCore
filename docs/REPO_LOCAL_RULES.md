@@ -22,7 +22,9 @@ Normal restart / continue reads only:
 3. `docs/runtime-state.md`
 
 For environment or package visuals and LOD comparisons, also read
-`docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md` (DS-015) and the relevant
+`docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md` (DS-015), run
+`python scripts/build-work-hub.py --summary` (or read `docs/02_design/environment-readiness.json`)
+to verify overall progress and existing parts, and read the relevant
 [Mission Packet](OPERATOR_WORKFLOW.md#supervisor-to-developer-mission-packet)
 guidance at entry. On resume, use the current procedure and evidence tied to
 the same version, entry point, and conditions. Limit other reads to the relevant owner doc.
@@ -65,12 +67,15 @@ the same version, entry point, and conditions. Limit other reads to the relevant
   route and proof slice are selected, execute that slice without asking again
   for routine details inside the agreed intent.
 - For environment/visual packages, follow `docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md`
-  (DS-015): read its 4.4 table of tried methods first, inspect existing shared assets before coding, map ideal-concept
-  elements to real PBR/FBX/shader realization (no primitive/vertex-color final
-  look), run at least two autonomous diagnosis-and-fix rounds (plus one
-  structural pivot if tuning does not converge) before returning, and pass
-  `scripts/check-env-package-review.ps1` (with `-RequireGroundEvidence` for
-  ground-focused work). Do not stop after Round 1 with only a "remaining gaps"
+  (DS-015): run `python scripts/build-work-hub.py --summary` and check DS-015 §2.0/§4.4 first;
+  procure missing objects, textures, or shaders before building (or delegate heavy
+  part creation via DS-015 §6.2 rather than falling back to primitive boxes);
+  map ideal-concept elements to real PBR/FBX/shader realization; run at least two
+  autonomous diagnosis-and-fix rounds (plus one structural pivot if needed); generate
+  the review page (`scripts/build-env-review-page.py`), update `environment-readiness.json`
+  and `scripts/build-work-hub.py`, record 6-field residual tasks, and pass
+  `scripts/check-env-package-review.ps1` (with `-RequireGroundEvidence -RequirePartsGate`
+  for new ground/parts work). Do not stop after Round 1 with only a "remaining gaps"
   note. Record each round's effect and cost; revert changes with no measured gain
   and add them to DS-015 4.4.
 

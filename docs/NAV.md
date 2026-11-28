@@ -31,6 +31,7 @@ On hold (not the next work unless the user reopens it): SP-017 Arch round trip
 
 ## Core Owners
 
+- [全体進捗・部品充足台帳](02_design/environment-readiness.json) — バイオーム進捗・共有部品・残課題の単一正本データ（CLI照会: `python scripts/build-work-hub.py --summary` / ハブ生成: `python scripts/build-work-hub.py` → `D:\AI-Runs\VastCore\work-hub\index.html`）
 - [スクリーンショットと進捗](project-gallery.html) — ブラウザーで開く画像一覧・確認ページ・開発履歴
 - [全Props バイオーム・パッケージ別一覧](props-inventory.html) — DS-011 カタログ・実FBX・Prefab・CC0アトラスの自動集計一覧（再生成: `python scripts/build-props-inventory.py`）
 - Product purpose and world-level priority: `docs/SSOT_WORLD.md`

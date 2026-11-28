@@ -13,9 +13,18 @@
 
 ---
 
-## 2. 共有資産・手法の再利用優先順位とインベントリ
+## 2. 部品先行チェック・共有資産再利用優先順位
 
-新しい環境パッケージで要素を作る前に、必ず次の優先順位で実現手段を選ぶ。上位で解決できる要素を下位（特に C# 手続きメッシュ）で力押ししない。**有料アセットの本体導入は標準経路に含めない**（git 完結・再利用性を保つため、CC0 公開素材と既存資産の横展開で完結させる）。
+### 2.0 着手前の部品先行・委任プリフライト（Objects / Textures / Shaders）
+
+景観の構築へ入る前に、必ず `python scripts/build-work-hub.py --summary`（正本 [environment-readiness.json](environment-readiness.json)）と [props-inventory.html](../props-inventory.html) を確認し、**オブジェクト（Props・建物・樹木）・テクスチャ（[DS-012](TEXTURE_PIPELINE_SPEC.md)）・シェーダー**の 3 種類を仕分ける。
+
+1. `reused`（既存共有資産・CC0 のそのまま利用）
+2. `extracted_shared`（単独サンプル専用コードを本編から呼べる共通部品へ抽出）
+3. `built_first`（小規模な不足部品を景観組立より先に制作・取り込み）
+4. `delegated`（建物キット・複数 FBX/LOD・新規 PBR セットなど重い部品不足は、自セッションで手続き箱へ逃げず §6.2 の Mission Packet で別セッションへ割り振る）
+
+新しい環境パッケージで要素を作る際は、必ず次の優先順位で実現手段を選ぶ。上位で解決できる要素を下位（特に C# 手続きメッシュ）で力押ししない。**有料アセットの本体導入は標準経路に含めない**（git 完結・再利用性を保つため、CC0 公開素材と既存資産の横展開で完結させる）。
 
 1. **Tier 1（最優先）: リポジトリ内の既存共有資産・シェーダー・プレハブ・パッケージ**
 2. **Tier 2: CC0 公開素材（Poly Haven / ambientCG 等）の取り込み・Blender による FBX/LOD 変換および多方向ベイク（[DS-012](TEXTURE_PIPELINE_SPEC.md) 準拠）**
@@ -78,17 +87,7 @@
 - **計測（画面）**: 撮影の入口に `-groundExposure true`（`region-woodland.ps1 -GroundExposure`、`region-map.ps1 -GroundExposure`）を付けると、`RegionTerrainViewMenu.Capture` で撮る各視点について、同じフォルダの `ground-exposure.csv` に距離帯ごとの地面の画素・露出画素・被覆を書く（`RegionGroundExposure`）。地面（`RegionTerrain`・`RegionDryCreekGround`・`Road Margin` のシェーダー）を距離入りの印で描き、植生・Props あり／なしの2回の描画を比べる。傾き 44° を超える面は除く。通路・砂浜・岩棚のような意図して空ける面も地面として数えるため、目標は視点ごとに決め、差の理由を `belowTargetReason` に書く。草原の区画のように描画の直前に作られる物は、計測の前に1回描画してそろえる。
 - **中景**: 近景の株を遠くまで同じ大きさで置かない。林床は 40〜135 m で株を2倍にし、1 m² あたりの数を約4分の1にした同じ目標の環（`ScatterFloorRing`）で続ける。
 
-適用例（2026-11-28、seed 9、太陽 38°。配置の被覆は上から、画面の被覆は撮影視点から）：
-
-| 対象 | 変えたこと | 被覆（前 → 後） | 残る差 |
-|---|---|---|---|
-| 温帯林 | 林床の株（近景）＋中景の環＋遠景の床色＋葉カードのミップ被覆保持 | 上から 0〜30 m 4.0〜5.4% → 67〜75%、30〜100 m 4〜26% → 72%。画面の mid 視点 60〜150 m 30% → 95%、near 30〜60 m 10% → 93% | 遠景視点 150〜400 m は形の被覆 49% → 51%。樹冠の間は床色の下草で読ませる（形の計測には出ない） |
-| 密林 | 同上 | 上から 0〜30 m 14.7〜19.7% → 76〜87%、30〜100 m 15〜38% → 85% | 遠景視点の形の被覆 75〜76%（樹冠が大半を覆う） |
-| 草原（`-GrasslandSample` seed 8） | 変更なし（計測のみ） | 画面 0〜30 m 72〜89%、30 m 以遠 90〜99% | 被覆は目安以上。中遠景の株の粒が点に見える差は形と陰影の課題 |
-| 岩の海岸（汀線の丸礫） | 固定の9群×4個をやめ、目標被覆 0.85 から間隔を決め、高さ 0.09〜2.2 m に広げた | 画面 near 10〜30 m 72% → 83%、30〜60 m 38% → 45% | 奥の平らな岩棚は意図した裸岩で、材質の単調さが残る |
-| 入り江・砂丘の浜 | 変更なし（計測のみ） | 画面 mid 30〜60 m 18〜47% | 大半が意図した砂浜。浜を除く比較には空ける面の印が要る |
-
-下草の三角形は、温帯林で 666k → 1.07M（株のカード化の後）、密林で 1.14M → 1.47M。GPU 時間は未計測。[林の前後](../../artifacts/region-map/woodland-groundcover/before-after-seed9.png)（生成物、ignored）。
+- 2026-11-28 の各環境適用例（温帯林・密林・草原・海岸）と三角形数の記録は [履歴](../archive/REGION_MAP_EXPLORATION_HISTORY.md) へ移した。
 
 - **遠景（150 m 以遠）**: 下草は床の焼き込み色（`BakeForestFloor`）で受け持つ。同じ `FloorCoverTarget` の分布で樹冠の下を暗くし、46 m 以内は塗らず 110 m まで半分、135 m 以遠で全量にして環の境目を出さない。形の被覆の計測（§3.3 画面）には床色は出ないため、遠景は画で判定する。株を遠くまで増やす案と樹木のインポスターは §4.4 のとおり不採用。
 
@@ -187,8 +186,8 @@ flowchart TD
 
 ```powershell
 .\scripts\check-env-package-review.ps1 -ReviewDir "D:\AI-Runs\VastCore\<作業名>"
-# 地表が主役の新規制作・改修の返却
-.\scripts\check-env-package-review.ps1 -ReviewDir "D:\AI-Runs\VastCore\<作業名>" -RequireGroundEvidence
+# 地表が主役・部品先行の新規制作・改修の返却
+.\scripts\check-env-package-review.ps1 -ReviewDir "D:\AI-Runs\VastCore\<作業名>" -RequireGroundEvidence -RequirePartsGate
 ```
 
 ### 5.1 `package-review.json` 最小スキーマ
@@ -277,6 +276,8 @@ flowchart TD
 - 地表が主役の返却で、`iterations` の各巡に `kept`（真偽値）が無い、または `kept: false` に `rejectReason` が無い（戻した理由は §4.4 にも1行残す）
 - `stopReason` が `escalated_after_pivot` なのに `iterations` に `structuralPivot: true` の記録がない（数値微調整だけで諦めた）
 
+`-RequirePartsGate` 指定時（または該当欄が存在する場合）は、(1) `partsReadiness` に `objects` / `textures` / `shaders` の 3 分類（`status`: `reused` | `extracted_shared` | `built_first` | `delegated` | `not_needed`、`delegated` 時は `delegateTarget` または `packetPath`）があること、(2) `sceneModels` が空なら `sceneModelsNote` があること、(3) `remainingGaps` が 1 件以上なら `residualTasks` に 6 項目（`purpose`, `effect`, `requirements`, `currentState`, `owner`, `nextMove`）があること、(4) `index.html` が存在することを要求する（未指定時は WARN）。`nextEntrypoint`（`actor`, `summary`）で次担当も引き継ぐ。
+
 `-RequireGroundEvidence` または `groundEvidence` がある場合は、地形・材質・Props の比較画像と所見、距離帯ごとの被覆率（`groundEvidence.coverage`：`method` と `bands[]` に `band`（`near`・`mid` 必須）・`target`・`measured`。下回る帯は `belowTargetReason` が要る。値は §3.3 の配置か画面の計測から取る）、想定図の出所、撮影条件、候補版、通常入口での操作の証跡を要求する。完成想定図と Unity 前後の画像の重複、巡の画像の使い回し（`unityBeforeImage` との重複含む）、3軸比較画像同士の使い回し、近・中景の最終画に残った `primitiveFallback: true`、1巡の返却も拒否する。既存の検証記録は従来のコマンドで開ける。通過後に比較ページを開き、地表の三つの差が縮んだか、残る差は何かを監修が判定する。
 
 ### 5.3 比較レビューページと 3D Props ライブラリの標準構築ガイドライン（全エージェント共通）
@@ -297,6 +298,8 @@ Codex・Claude・Antigravity のいずれが環境パッケージを提出する
    python scripts/build-props-inventory.py --props3d "D:\AI-Runs\VastCore\props-3d"
    # 3. package-review.json から標準比較レビューページを生成
    python scripts/build-env-review-page.py "D:\AI-Runs\VastCore\<作業名>" --props3d "D:\AI-Runs\VastCore\props-3d"
+   # 4. environment-readiness.json を更新し、全体進捗・導線ハブ（D:\AI-Runs\VastCore\work-hub\index.html）を再生成
+   python scripts/build-work-hub.py --check && python scripts/build-work-hub.py
    ```
 
 ---
@@ -322,6 +325,23 @@ Risk tier: routine
 Autonomy: DS-015 §4 に従い、共有資産照合→実装→診断→Round 2→必要時ピボット→機械検証→正本同期→commit/push まで自律完遂
 Stop only if: 未承認の有料アセット導入・Packages変更、GPU予算前提の変更、構造ピボット後の未収束、初回の大方針分岐
 Creative checkpoint: 選択済み intent と proof slice（未確定なら方向案2〜3件を先出ししつつ調査・基準撮影を進める）
-Sync on close: 該当設計文書（DS-011/013/014等）と runtime-state.md（サイズ上限厳守）
-Start from: codex/vc-development-readiness-20260711, docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md, <該当spec>
+Sync on close: 該当設計文書（DS-011/013/014等）、environment-readiness.json、runtime-state.md（サイズ上限厳守）
+Start from: codex/vc-development-readiness-20260711, docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md, docs/02_design/environment-readiness.json, <該当spec>
+```
+
+### 6.2 部品調達・共通化用 Mission Packet テンプレート
+
+景観構築の前に不足オブジェクト・テクスチャ・シェーダー、または `sample_only` 部品の共通化を切り出す場合は、以下を埋めて別セッションへ渡す。
+
+```text
+[VASTCORE PARTS MISSION]
+Outcome: <対象環境>で使う <オブジェクト / テクスチャ / シェーダー> を実行時呼出可能な共有部品として揃える
+Why now: 本編構築前に不足部品を先行調達し、手続き箱・重複実装を防ぐ
+Scope: 対象部品と配置先（Assets/Art/Models/ / Resources/ / Scripts/RegionMap/View/） / 含まない: 本編レイアウト全面改修・有料アセット導入
+Acceptance:
+  - 参照実景・実寸・ピボット・LOD基準（DS-011 / DS-012）の遵守
+  - scripts/check-textures.ps1 / props-3d 書き出し / docs/props-inventory.html 更新
+  - environment-readiness.json の該当部品ステータスを ready へ更新し build-work-hub.py を再生成
+Stop only if: ライセンス不明・Packages変更・未決の美術方向分岐
+Start from: codex/vc-development-readiness-20260711, docs/02_design/environment-readiness.json, docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md
 ```

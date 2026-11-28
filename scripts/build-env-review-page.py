@@ -65,7 +65,7 @@ def status_badge(status: str) -> str:
     return f'<span class="badge {cls}">{esc(status)}</span>'
 
 
-def build_html(review_dir: Path, m: dict, inventory_url: str, props3d_dir: Path) -> str:
+def build_html(review_dir: Path, m: dict, inventory_url: str, props3d_dir: Path, hub_url: str) -> str:
     target = m.get("targetConceptImage", "")
     before = m.get("unityBeforeImage", "")
     after = m.get("unityAfterImage", "")
@@ -151,6 +151,51 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, props3d_dir: Path)
     cov = ground.get("coverage", {})
     cov_str = " / ".join(f"{b['band']}: {b['measured']*100:.1f}% (目標 {b['target']*100:.0f}%)" for b in cov.get("bands", []))
 
+    parts_rows = ""
+    for pr in m.get("partsReadiness", []):
+        cat_label = {"objects": "オブジェクト", "textures": "テクスチャ", "shaders": "シェーダー"}.get(pr.get("category", ""), pr.get("category", ""))
+        st_val = pr.get("status", "")
+        st_cls = {"reused": "ok", "extracted_shared": "good", "built_first": "good", "delegated": "mid", "not_needed": "ok"}.get(st_val, "mid")
+        del_info = pr.get("delegateTarget") or pr.get("packetPath") or ""
+        del_note = f"<div class='muted'>委任先: <code>{esc(del_info)}</code></div>" if del_info else ""
+        parts_rows += (
+            f"<tr><td><span class='tag'>{esc(cat_label)}</span></td>"
+            f"<td><strong>{esc(pr.get('name'))}</strong></td>"
+            f"<td><span class='badge {st_cls}'>{esc(st_val)}</span>{del_note}</td>"
+            f"<td><code>{esc(pr.get('source'))}</code></td>"
+            f"<td class='muted'>{esc(pr.get('notes', '—'))}</td></tr>"
+        )
+    parts_section = (
+        f"<table><thead><tr><th>分類</th><th>部品名</th><th>調達状態</th><th>出所 / パス</th><th>備考</th></tr></thead><tbody>{parts_rows}</tbody></table>"
+        if parts_rows
+        else "<p class='muted'>partsReadiness 未記録（旧形式レビュー。新規提出では DS-015 §2.0 に従い記録）</p>"
+    )
+
+    res_rows = ""
+    for rt in m.get("residualTasks", []):
+        res_rows += (
+            f"<tr><td><strong>{esc(rt.get('id', '—'))}</strong><div class='muted'>担当: {esc(rt.get('owner'))}</div></td>"
+            f"<td><strong>目的:</strong> {esc(rt.get('purpose'))}<div class='muted'><strong>効果:</strong> {esc(rt.get('effect'))}</div></td>"
+            f"<td class='muted'>{esc(rt.get('requirements'))}</td>"
+            f"<td class='muted'>{esc(rt.get('currentState'))}</td>"
+            f"<td>{esc(rt.get('nextMove'))}</td></tr>"
+        )
+    if res_rows:
+        residual_section = f"<table><thead><tr><th>ID / 担当</th><th>目的・効果</th><th>完了要件</th><th>現在地</th><th>次の一手</th></tr></thead><tbody>{res_rows}</tbody></table>"
+    else:
+        gaps = m.get("remainingGaps", [])
+        if gaps:
+            residual_section = "<ul>" + "".join(f"<li>{esc(g)}</li>" for g in gaps) + "</ul>"
+        else:
+            residual_section = "<p class='muted'>残作業なし</p>"
+
+    next_ep = m.get("nextEntrypoint")
+    next_ep_html = (
+        f"<div class='card' style='margin-top:12px;'><strong>次の導線:</strong> 担当 <code>{esc(next_ep.get('actor', '—'))}</code> ／ {esc(next_ep.get('summary', ''))}</div>"
+        if isinstance(next_ep, dict)
+        else ""
+    )
+
     return f"""<!doctype html>
 <html lang="ja">
 <head>
@@ -231,7 +276,7 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, props3d_dir: Path)
       <h1>DS-015 目標 vs 実現レビュー: {esc(m.get('packageId'))}</h1>
       <div class="muted">通常入口: <code>{esc(m.get('entryMenu'))}</code> ／ 全画像クリックで拡大表示（←/→切替・Esc閉じる）・3Dモデルはクリックでリアルタイム自由操作</div>
     </div>
-    <div><a href="{esc(inventory_url)}">→ 全Props 3Dライブラリ・バイオーム別一覧を開く</a></div>
+    <div><a href="{esc(hub_url)}">→ 全体進捗・部品導線ハブ</a> ／ <a href="{esc(inventory_url)}">→ 全Props 3Dライブラリ・バイオーム別一覧を開く</a></div>
   </div>
 
   <div class="meta-cards">
@@ -298,6 +343,13 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, props3d_dir: Path)
     <thead><tr><th>巡</th><th>診断（理想図との乖離）</th><th>実施した修正</th><th>種別</th><th>証拠画</th></tr></thead>
     <tbody>{iter_rows}</tbody>
   </table>
+
+  <h2>8. 部品先行チェック（オブジェクト / テクスチャ / シェーダー）</h2>
+  {parts_section}
+
+  <h2>9. 残作業・今後の課題と次の導線（6項目記録）</h2>
+  {residual_section}
+  {next_ep_html}
 </div>
 
 <div class="lightbox" id="lightbox">
@@ -398,12 +450,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build DS-015 standardized review HTML page.")
     parser.add_argument("review_dir", type=Path)
     parser.add_argument("--inventory-url", default="file:///C:/Users/PLANNER007/VastCore/VastCore/docs/props-inventory.html")
+    parser.add_argument("--hub-url", default="file:///D:/AI-Runs/VastCore/work-hub/index.html")
     parser.add_argument("--props3d", type=Path, default=Path("D:/AI-Runs/VastCore/props-3d"))
     args = parser.parse_args()
     rdir = args.review_dir.resolve()
     manifest = json.loads((rdir / "package-review.json").read_text(encoding="utf-8-sig"))
     out = rdir / "index.html"
-    out.write_text(build_html(rdir, manifest, args.inventory_url, args.props3d), encoding="utf-8")
+    out.write_text(build_html(rdir, manifest, args.inventory_url, args.props3d, args.hub_url), encoding="utf-8")
     print(f"Wrote {out} ({out.stat().st_size} bytes)")
 
 

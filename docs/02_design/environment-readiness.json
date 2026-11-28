@@ -1,0 +1,838 @@
+{
+  "schemaVersion": "1.0",
+  "updated": "2026-11-29",
+  "ownerSpec": "docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md",
+  "stageSpec": "docs/02_design/REGION_MAP_EXPLORATION_SPEC.md",
+  "workflowGates": [
+    {
+      "gate": "Gate 0: 全体進捗・既存部品照合",
+      "purpose": "着手の前に全体進捗（単独 vs ダイブ本編）と既存部品（オブジェクト・テクスチャ・シェーダー）を照合し、車輪の再発明と重複実装を防ぐ",
+      "actions": [
+        "python scripts/build-work-hub.py --summary を実行し、対象バイオームの現状・部品充足・委任推奨・未統合ブランチを確認する",
+        "docs/props-inventory.html と sharedComponents 台帳で、本編から呼べる部品とサンプル専用部品の区別を確認する"
+      ],
+      "owner": "assistant"
+    },
+    {
+      "gate": "Gate 1: 依頼フレーミング・理想図先出し",
+      "purpose": "1パッケージ単位・完成想定図・既存資産再利用・数値/比較画像の合格線を実装前に確定する",
+      "actions": [
+        "対象が複数パッケージに跨る場合は SP-021 のボトルネック（ダイブ本編）順に 1 パッケージ単位へ分割する",
+        "完成想定図（targetConceptImage）と参照実景を用意し、未承認の大方針分岐があれば先にユーザーへ選択肢を提示する"
+      ],
+      "owner": "shared"
+    },
+    {
+      "gate": "Gate 2: 部品先行調達・委任判断",
+      "purpose": "景観の組み立て前に不足するオブジェクト・テクスチャ・シェーダーを揃え、重い部品制作は別セッションへ委任する",
+      "actions": [
+        "Objects / Textures / Shaders の 3 カテゴリを reused / extracted_shared / built_first / delegated に仕分ける",
+        "サンプル専用コード（sample_only）に埋もれた部品は先に共通化（extracted_shared）してから本編へ組み込む",
+        "建物キット・複数 FBX/LOD・新規 PBR セットなど制作負荷が高い部品が不足している場合は、DS-015 §6.2 の Mission Packet で別セッションへ委任しユーザーへ報告する"
+      ],
+      "owner": "shared"
+    },
+    {
+      "gate": "Gate 3: 景観構築・自律2巡収束",
+      "purpose": "通常入口から同条件撮影・4軸乖離診断・構造修正を最低 2 巡完遂する",
+      "actions": [
+        "DS-015 §4 に従い Round 1 -> 4軸診断 -> Round 2（必要時 構造ピボット 1 回）まで自律で実行する",
+        "DS-015 §4.4 の不採用手法テーブルを確認し、同じ条件の失敗試行を繰り返さない"
+      ],
+      "owner": "assistant"
+    },
+    {
+      "gate": "Gate 4: 標準報告ページ・全体ハブ更新",
+      "purpose": "比較結果・使用部品・3D Props・進捗状況を可視化し、機械検証を通過させる",
+      "actions": [
+        "python scripts/build-env-review-page.py で D:\\AI-Runs\\VastCore\\<作業名>\\index.html を生成する",
+        ".\\scripts\\check-env-package-review.ps1 -ReviewDir ... -RequireGroundEvidence -RequirePartsGate を通過させる",
+        "docs/02_design/environment-readiness.json と D:\\AI-Runs\\VastCore\\work-hub\\index.html を最新化する"
+      ],
+      "owner": "assistant"
+    },
+    {
+      "gate": "Gate 5: 残作業6項目記録・次導線提案",
+      "purpose": "残作業を有耶無耶にせず、目的・効果・要件・現在地・担当・次の一手の 6 項目で正本へ残し、次の作業への導線を切らさない",
+      "actions": [
+        "package-review.json の residualTasks と environment-readiness.json の residualBacklog に 6 項目形式で記録する",
+        "ユーザーへの報告に、確認待ち項目と次の推奨エントリ（別セッションへの委任または次区間）を明記する"
+      ],
+      "owner": "shared"
+    }
+  ],
+  "biomes": [
+    {
+      "id": "sandstone_mesa",
+      "nameJa": "砂岩・メサ・峡谷",
+      "stageSection": "段8・基盤",
+      "specPath": "docs/02_design/REGION_TERRAIN_LOOK_SPEC.md",
+      "standaloneStatus": "done",
+      "diveIntegrationStatus": "done",
+      "idealTarget": {
+        "status": "accepted",
+        "path": "D:/AI-Runs/VastCore/review-20261126-sediment-direction/index.html",
+        "acceptedDate": "2026-11-26",
+        "note": "表面T0〜T5・崖方式A・Weather Maker空を本人が承認済み"
+      },
+      "parts": {
+        "objects": {
+          "status": "ready",
+          "existing": [
+            "Assets/Art/Models/NAT/* (層状岩・丸礫・スラブ等)",
+            "Assets/Art/Models/RUB/*",
+            "Assets/Art/Models/EXP/exp_monolith_fragment",
+            "Assets/Resources/RegionMap3D/FracturedRock.asset",
+            "Assets/Scripts/RegionMap/View/RegionFracturedRocks.cs"
+          ],
+          "missing": [],
+          "delegateRecommended": false
+        },
+        "textures": {
+          "status": "ready",
+          "existing": [
+            "Assets/Resources/RegionMap3D/Surfaces/* (Cliff/Crust/Deposit/Mudstone/Sand/Talus/Wash)",
+            "Assets/Resources/RegionMap3D/DesertPlants.png",
+            "Assets/Art/Textures/*"
+          ],
+          "missing": [],
+          "delegateRecommended": false
+        },
+        "shaders": {
+          "status": "ready",
+          "existing": [
+            "Assets/Resources/RegionMap3D/RegionTerrain.shader",
+            "Assets/Resources/RegionMap3D/RegionProp.shader",
+            "Assets/Resources/RegionMap3D/RegionFracturedRockImpostor.shader",
+            "Assets/Resources/RegionMap3D/RegionPlants.shader",
+            "Assets/Resources/RegionMap3D/RegionSandstone.hlsl",
+            "Assets/Resources/RegionMap3D/RegionAtmosphere.hlsl",
+            "Assets/Resources/RegionMap3D/RegionShadows.hlsl"
+          ],
+          "missing": [],
+          "delegateRecommended": false
+        }
+      },
+      "latestReview": {
+        "path": "D:/AI-Runs/VastCore/mesa-cliff-form/index.html",
+        "image": "D:/AI-Runs/VastCore/mesa-cliff-form/after-timing-s8/look-far.png",
+        "date": "2026-11-28",
+        "note": "中景の崖・割れ岩再照明LOD適用済み。残りは錐・扇状地の面の形、アーチ・峡谷"
+      },
+      "nextMove": {
+        "actor": "assistant",
+        "lane": "Advance",
+        "actionType": "dive_integration",
+        "summary": "錐・扇状地の面の形およびアーチ・峡谷の拡張を後続工程で対応"
+      }
+    },
+    {
+      "id": "grassland",
+      "nameJa": "草原・平野",
+      "stageSection": "段9・区間A",
+      "specPath": "docs/OPERATOR_WORKFLOW.md",
+      "standaloneStatus": "done",
+      "diveIntegrationStatus": "done",
+      "idealTarget": {
+        "status": "accepted",
+        "path": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/index.html",
+        "acceptedDate": "2026-11-28",
+        "note": "USGS/NPS植生資料照合と傾いた2枚草株により着地負荷33ms以下・継ぎ目修正まで達成"
+      },
+      "parts": {
+        "objects": {
+          "status": "ready",
+          "existing": [
+            "Assets/Scripts/RegionMap/View/RegionGrasslandCover.cs",
+            "Assets/Art/Models/NAT/nat_grass_tussock",
+            "Assets/Art/Models/NAT/nat_grassland_outcrop",
+            "Assets/Art/Models/NAT/nat_meadow_shrub",
+            "Assets/Art/Models/NAT/nat_meadow_turf_skirt"
+          ],
+          "missing": [
+            "4系統草株のカタログ登録と最終美術採否（本人判断待ち）"
+          ],
+          "delegateRecommended": false
+        },
+        "textures": {
+          "status": "ready",
+          "existing": [
+            "Assets/Resources/RegionMap3D/MeadowTussocks.png",
+            "Assets/Resources/RegionMap3D/MeadowTussocksLayout.json",
+            "Assets/Resources/RegionMap3D/Surfaces/*"
+          ],
+          "missing": [],
+          "delegateRecommended": false
+        },
+        "shaders": {
+          "status": "ready",
+          "existing": [
+            "Assets/Resources/RegionMap3D/RegionGrasslandCover.shader",
+            "Assets/Resources/RegionMap3D/RegionGrasslandHabitat.hlsl",
+            "Assets/Resources/RegionMap3D/RegionTerrain.shader"
+          ],
+          "missing": [],
+          "delegateRecommended": false
+        }
+      },
+      "latestReview": {
+        "path": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/index.html",
+        "image": "D:/AI-Runs/VastCore/grassland-landing/after-coverage/grassland-ground.png",
+        "date": "2026-11-29",
+        "note": "着地後2秒33ms超 5->0、草0.1〜0.2秒、チャンク境界継ぎ目修正済み"
+      },
+      "nextMove": {
+        "actor": "user",
+        "lane": "Acceptance",
+        "actionType": "user_acceptance",
+        "summary": "4系統のカタログ美術採否と、投影輪郭・稜線穂の実機確認"
+      }
+    },
+    {
+      "id": "town_road",
+      "nameJa": "現代都市・街・道路・路肩",
+      "stageSection": "段9・区間B",
+      "specPath": "docs/02_design/REGION_MAP_EXPLORATION_SPEC.md",
+      "standaloneStatus": "done",
+      "diveIntegrationStatus": "in_progress",
+      "idealTarget": {
+        "status": "accepted",
+        "path": "D:/AI-Runs/VastCore/stage9-target/stage9-before-target-after.png",
+        "acceptedDate": "2026-11-29",
+        "note": "Unity実画面に描き足した完成想定図を2026-11-29に本人が受け入れ済み"
+      },
+      "parts": {
+        "objects": {
+          "status": "partial",
+          "existing": [
+            "Assets/Scripts/RegionMap/Core/RegionTownSolids.cs",
+            "Assets/Scripts/RegionMap/View/RegionRoadVergeDetail.cs",
+            "Assets/Scripts/RegionMap/View/RegionRoadLandscape.cs",
+            "Assets/Prefabs/CoastalVerge/nat_coastal_verge.prefab",
+            "Assets/Art/ModernCity/Prefabs (サンプル用。固定サイズ)"
+          ],
+          "missing": [
+            "街の木・路肩植栽を既存パッケージ部品へ統一（3巡目が作業ツリーで進行中）",
+            "DS-011 建物・街路Props FBX の実行時ロード経路（現状 Editor AssetDatabase 依存のみ）",
+            "近景歩行水準の建物モジュール・屋根設備バリエーション"
+          ],
+          "delegateRecommended": true
+        },
+        "textures": {
+          "status": "ready",
+          "existing": [
+            "Assets/Art/ModernCity/Textures/Portable/Bricks102_Color.jpg",
+            "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+            "Assets/Art/ModernCity/Textures/Storefront/Limestone_Mottled_Color.jpg",
+            "Assets/Resources/RegionMap3D/WoodlandFoliage.png"
+          ],
+          "missing": [
+            "歩行視点での建物壁面法線・粗さマップ適用"
+          ],
+          "delegateRecommended": false
+        },
+        "shaders": {
+          "status": "ready",
+          "existing": [
+            "Assets/Resources/RegionMap3D/RegionTownSolid.shader",
+            "Assets/Resources/RegionMap3D/RegionRoadMargin.shader",
+            "Assets/Resources/RegionMap3D/RegionTreeContactShadow.shader (作業ツリーで追加中)"
+          ],
+          "missing": [],
+          "delegateRecommended": false
+        }
+      },
+      "latestReview": {
+        "path": "D:/AI-Runs/VastCore/stage9-town-round2/index.html",
+        "image": "D:/AI-Runs/VastCore/stage9-town-round2/sheet-round2c.png",
+        "date": "2026-11-29",
+        "note": "2巡目完了後に3巡目設計（stage9-town-round3/design.md）と実装が作業ツリーで進行中"
+      },
+      "nextMove": {
+        "actor": "assistant",
+        "lane": "Advance",
+        "actionType": "shared_extraction",
+        "summary": "進行中の街3巡目（既存林・道路部品への統一）を完了し比較ページ・検査通過後に本人確認へ回す"
+      }
+    },
+    {
+      "id": "water_shore",
+      "nameJa": "水環境・水際・越波",
+      "stageSection": "段9・区間C",
+      "specPath": "docs/02_design/COASTAL_WATER_SPEC.md",
+      "standaloneStatus": "done",
+      "diveIntegrationStatus": "not_started",
+      "idealTarget": {
+        "status": "accepted",
+        "path": "D:/AI-Runs/VastCore/coastal-water/concept.png",
+        "acceptedDate": "2026-11-28",
+        "note": "DS-013 水面・岸の接触・護岸の飛沫と水筋サンプルで合意済み"
+      },
+      "parts": {
+        "objects": {
+          "status": "partial",
+          "existing": [
+            "Packages/com.vastcore.water/",
+            "Assets/Prefabs/CoastalVerge/nat_coastal_verge.prefab",
+            "Assets/Art/Models/NAT/*"
+          ],
+          "missing": [
+            "本編ダイブチャンク（湖岸・海岸）へ水環境パッケージを接続するブリッジ",
+            "護岸・消波・桟橋等の構造Props（必要時 DS-011 から展開）"
+          ],
+          "delegateRecommended": false
+        },
+        "textures": {
+          "status": "ready",
+          "existing": [
+            "Packages/com.vastcore.water/",
+            "Assets/Resources/RegionMap3D/Surfaces/Sand"
+          ],
+          "missing": [],
+          "delegateRecommended": false
+        },
+        "shaders": {
+          "status": "ready",
+          "existing": [
+            "Packages/com.vastcore.water/Shaders/ShoreContact.shader",
+            "Assets/Resources/RegionMap3D/RegionCoastWater.shader",
+            "Assets/Resources/RegionMap3D/RegionDuneSwash.hlsl"
+          ],
+          "missing": [],
+          "delegateRecommended": false
+        }
+      },
+      "latestReview": {
+        "path": "D:/AI-Runs/VastCore/coastal-water/index.html",
+        "image": "D:/AI-Runs/VastCore/coastal-water/road-sequence.png",
+        "date": "2026-11-28",
+        "note": "単独サンプルは完了。次は区間Cとして本編ダイブ先の湖岸・海岸へ組み込む"
+      },
+      "nextMove": {
+        "actor": "assistant",
+        "lane": "Advance",
+        "actionType": "dive_integration",
+        "summary": "区間C: DS-013 水面・岸接触・濡れ帯を本編ダイブチャンクへ統合（DS-015 2巡比較）"
+      }
+    },
+    {
+      "id": "woodland_park",
+      "nameJa": "森林・密林・自然公園・涸れ沢",
+      "stageSection": "段9・区間D",
+      "specPath": "docs/02_design/NATURAL_ENVIRONMENT_PACKAGES_SPEC.md",
+      "standaloneStatus": "done",
+      "diveIntegrationStatus": "not_started",
+      "idealTarget": {
+        "status": "accepted",
+        "path": "D:/AI-Runs/VastCore/woodland-ds015-cards/target.png",
+        "acceptedDate": "2026-11-28",
+        "note": "DS-015 カード化で温帯林・密林・自然公園・涸れ沢の単独品質は達成済み"
+      },
+      "parts": {
+        "objects": {
+          "status": "ready",
+          "existing": [
+            "Assets/Scripts/RegionMap/View/RegionWoodlandGeometry.cs",
+            "Assets/Scripts/RegionMap/View/RegionWoodlandView.cs",
+            "Assets/Art/WoodlandDryCreek/tree_small_02.fbx",
+            "Assets/Art/Models/NAT/nat_dry_root_log",
+            "Assets/Resources/RegionMap3D/Footpath.prefab"
+          ],
+          "missing": [
+            "本編ダイブチャンク（RegionChunkView）からの森林・密林・公園の共通呼び出し接続"
+          ],
+          "delegateRecommended": false
+        },
+        "textures": {
+          "status": "ready",
+          "existing": [
+            "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+            "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+            "Assets/Resources/RegionMap3D/Woodland/forest_floor_diff_1k.jpg"
+          ],
+          "missing": [],
+          "delegateRecommended": false
+        },
+        "shaders": {
+          "status": "ready",
+          "existing": [
+            "Assets/Resources/RegionMap3D/RegionWoodland.shader",
+            "Assets/Resources/RegionMap3D/RegionParkFoliage.shader",
+            "Assets/Resources/RegionMap3D/RegionDryCreekGround.shader"
+          ],
+          "missing": [],
+          "delegateRecommended": false
+        }
+      },
+      "latestReview": {
+        "path": "D:/AI-Runs/VastCore/woodland-ds015-cards/index.html",
+        "image": "D:/AI-Runs/VastCore/woodland-ds015-cards/target.png",
+        "date": "2026-11-29",
+        "note": "遠景木インポスターは効果差なしで不採用（DS-015 §4.4 記録済み）"
+      },
+      "nextMove": {
+        "actor": "assistant",
+        "lane": "Advance",
+        "actionType": "dive_integration",
+        "summary": "区間D: RegionWoodlandGeometry 等の既存森林部品を本編ダイブチャンクへ接続"
+      }
+    },
+    {
+      "id": "coast_beach",
+      "nameJa": "海岸（砂浜・砂丘・岩礁）",
+      "stageSection": "段9・区間E",
+      "specPath": "docs/02_design/NATURAL_ENVIRONMENT_PACKAGES_SPEC.md",
+      "standaloneStatus": "done",
+      "diveIntegrationStatus": "not_started",
+      "idealTarget": {
+        "status": "partial",
+        "path": "D:/AI-Runs/VastCore/coast-and-cave/coast-directions.png",
+        "acceptedDate": "",
+        "note": "方向図あり。区間E着手前に代表区間の完成想定図と DS-015 realizationMap を確定する"
+      },
+      "parts": {
+        "objects": {
+          "status": "partial",
+          "existing": [
+            "Assets/Scripts/RegionMap/View/RegionDuneBeach.cs",
+            "Assets/Scripts/RegionMap/View/RegionPocketBeach.cs",
+            "Assets/Scripts/RegionMap/View/RegionRockyCoast.cs",
+            "Assets/Scripts/RegionMap/View/RegionCoastRockfall.cs",
+            "Assets/Prefabs/CoastalVerge/nat_coastal_verge.prefab",
+            "Assets/Art/Models/NAT/nat_pebble_cluster"
+          ],
+          "missing": [
+            "流木・海食岩・浜草など海岸固有 Props の実行時展開",
+            "本編ダイブの海岸バイオームチャンク接続"
+          ],
+          "delegateRecommended": true
+        },
+        "textures": {
+          "status": "ready",
+          "existing": [
+            "Assets/Resources/RegionMap3D/Surfaces/Sand",
+            "Assets/Resources/RegionMap3D/Surfaces/Cliff",
+            "Assets/Prefabs/CoastalVerge/*"
+          ],
+          "missing": [],
+          "delegateRecommended": false
+        },
+        "shaders": {
+          "status": "ready",
+          "existing": [
+            "Assets/Resources/RegionMap3D/RegionCoastWater.shader",
+            "Assets/Resources/RegionMap3D/RegionDuneSwash.hlsl",
+            "Assets/Resources/RegionMap3D/RegionTerrain.shader"
+          ],
+          "missing": [],
+          "delegateRecommended": false
+        }
+      },
+      "latestReview": {
+        "path": "D:/AI-Runs/VastCore/coast-and-cave/index.html",
+        "image": "D:/AI-Runs/VastCore/coast-and-cave/coast-directions.png",
+        "date": "2026-11-28",
+        "note": "DS-015 導入前の調整履歴あり。区間Eは DS-015 §6 に沿って部品照合から再構成する"
+      },
+      "nextMove": {
+        "actor": "assistant",
+        "lane": "Advance",
+        "actionType": "dive_integration",
+        "summary": "区間E: 海岸代表区間の完成想定図確定後、不足海岸Props手配と本編海岸チャンク統合を実施"
+      }
+    },
+    {
+      "id": "cave",
+      "nameJa": "洞窟・折り返し地形",
+      "stageSection": "段9・区間E",
+      "specPath": "docs/02_design/NATURAL_ENVIRONMENT_PACKAGES_SPEC.md",
+      "standaloneStatus": "branch_unmerged",
+      "diveIntegrationStatus": "not_started",
+      "idealTarget": {
+        "status": "partial",
+        "path": "D:/AI-Runs/VastCore/coast-and-cave/cave-directions.png",
+        "acceptedDate": "",
+        "note": "洞窟方向図あり。layered-cave ブランチ統合後に実画面ベースの想定図を確定する"
+      },
+      "parts": {
+        "objects": {
+          "status": "partial",
+          "existing": [
+            "Assets/Art/Models/NAT/nat_cliff_overhang_cap",
+            "Assets/Art/Models/NAT/nat_stratified_slab",
+            "Assets/Art/Models/RUB/*"
+          ],
+          "missing": [
+            "layered-cave ブランチの未統合 8 commit の統合",
+            "洞窟入口・崩落岩塊・鍾乳石等の洞窟Props実行時展開"
+          ],
+          "delegateRecommended": true
+        },
+        "textures": {
+          "status": "partial",
+          "existing": [
+            "Assets/Resources/RegionMap3D/Surfaces/Cliff",
+            "Assets/Resources/RegionMap3D/Surfaces/Mudstone",
+            "Assets/Resources/RegionMap3D/Surfaces/Deposit"
+          ],
+          "missing": [
+            "洞窟内の湿潤岩盤・鉱脈/苔の P0 PBR セット"
+          ],
+          "delegateRecommended": false
+        },
+        "shaders": {
+          "status": "partial",
+          "existing": [
+            "Assets/Resources/RegionMap3D/RegionTerrain.shader"
+          ],
+          "missing": [
+            "layered-cave 側の RegionTerrain.shader / RegionTerrainViewMenu.cs / RegionPlantView.cs 衝突解消と統合"
+          ],
+          "delegateRecommended": false
+        }
+      },
+      "latestReview": {
+        "path": "D:/AI-Runs/VastCore/coast-and-cave/index.html",
+        "image": "D:/AI-Runs/VastCore/coast-and-cave/cave-directions.png",
+        "date": "2026-11-28",
+        "note": "layered-cave worktree に 8 commit が未統合のまま残っている"
+      },
+      "nextMove": {
+        "actor": "assistant",
+        "lane": "Unlock",
+        "actionType": "branch_merge",
+        "summary": "区間E: layered-cave を統合し3ファイルの衝突を解消、洞窟視点で検証してから本編へ組み込む"
+      }
+    },
+    {
+      "id": "weather_sky",
+      "nameJa": "気象・空・雲・谷霧・雷雨",
+      "stageSection": "段8・区間E",
+      "specPath": "docs/02_design/CLIMATE_VISUAL_INTEGRATION_SPEC.md",
+      "standaloneStatus": "done",
+      "diveIntegrationStatus": "partial",
+      "idealTarget": {
+        "status": "accepted",
+        "path": "D:/AI-Runs/VastCore/weather-environments/weather-composition.png",
+        "acceptedDate": "2026-11-27",
+        "note": "空・雲・風流れ（Weather Maker + Linear）は終了済み。局地雷雨と谷霧はサンプル検証済み"
+      },
+      "parts": {
+        "objects": {
+          "status": "ready",
+          "existing": [
+            "Packages/com.vastcore.weather/",
+            "Assets/Scripts/RegionMap/View/RegionWeatherMaker.cs",
+            "Assets/Scripts/RegionMap/View/RegionCloudLayer.cs"
+          ],
+          "missing": [
+            "局地雷雨・谷霧エフェクトの本編ダイブバイオーム連携"
+          ],
+          "delegateRecommended": false
+        },
+        "textures": {
+          "status": "ready",
+          "existing": [
+            "Assets/Scripts/RegionMap/View/RegionCloudShapeShift.cs"
+          ],
+          "missing": [],
+          "delegateRecommended": false
+        },
+        "shaders": {
+          "status": "ready",
+          "existing": [
+            "Assets/Resources/RegionMap3D/RegionSky.shader",
+            "Assets/Resources/RegionMap3D/RegionAtmosphere.hlsl"
+          ],
+          "missing": [],
+          "delegateRecommended": false
+        }
+      },
+      "latestReview": {
+        "path": "D:/AI-Runs/VastCore/weather-environments/index.html",
+        "image": "D:/AI-Runs/VastCore/weather-environments/final-street.png",
+        "date": "2026-11-28",
+        "note": "空・雲は完了。2D個々の雲輪郭一致の差・局地天候のダイブ連動が残り"
+      },
+      "nextMove": {
+        "actor": "assistant",
+        "lane": "Advance",
+        "actionType": "dive_integration",
+        "summary": "区間E: 局地雷雨・谷霧（CLIMATE_VISUAL_INTEGRATION_SPEC §7-9）を本編ダイブ先へ接続"
+      }
+    }
+  ],
+  "sharedComponents": [
+    {
+      "id": "ds011_fbx_library",
+      "nameJa": "DS-011 環境 Props FBX 群 (118ファイル / 7ドメイン)",
+      "category": "object",
+      "path": "Assets/Art/Models/",
+      "runtimeCallable": false,
+      "scope": "sample_only",
+      "license": "自作 + CC0 PBR",
+      "notes": "EditorのAssetDatabase経由でのみ読込（RegionPropAssetDatabase.cs）。本編ランタイムから直接呼ぶにはAddressables/Resources等の実行時読込経路が必要"
+    },
+    {
+      "id": "region_woodland_geometry",
+      "nameJa": "森林・公園・密林 樹木・葉カード幾何生成",
+      "category": "generator",
+      "path": "Assets/Scripts/RegionMap/View/RegionWoodlandGeometry.cs",
+      "runtimeCallable": true,
+      "scope": "both",
+      "license": "プロジェクト内実装 + CC0樹皮/葉",
+      "notes": "Plant(NaturePark/Forest) を提供。街の木・道路の木・森林の本編統合の共通呼び出し先候補"
+    },
+    {
+      "id": "region_road_verge_detail",
+      "nameJa": "道路路肩の短草・礫ディテール生成",
+      "category": "generator",
+      "path": "Assets/Scripts/RegionMap/View/RegionRoadVergeDetail.cs",
+      "runtimeCallable": true,
+      "scope": "both",
+      "license": "プロジェクト内実装",
+      "notes": "道路サンプルと街道路縁の路肩表現で共通利用可能"
+    },
+    {
+      "id": "region_road_landscape",
+      "nameJa": "道路サンプル景観（生垣・並木）",
+      "category": "generator",
+      "path": "Assets/Scripts/RegionMap/View/RegionRoadLandscape.cs",
+      "runtimeCallable": true,
+      "scope": "sample_only",
+      "license": "プロジェクト内実装",
+      "notes": "道路サンプル固有コードを含み、樹冠部分を共通部品へ切り出す対象"
+    },
+    {
+      "id": "region_town_solids",
+      "nameJa": "街 建物・街路・中景セル生成",
+      "category": "generator",
+      "path": "Assets/Scripts/RegionMap/Core/RegionTownSolids.cs",
+      "runtimeCallable": true,
+      "scope": "main_dive",
+      "license": "プロジェクト内実装",
+      "notes": "2D開発地図と連動して近景・中景建物を生成。木の部分は既存部品へ統一中"
+    },
+    {
+      "id": "region_grassland_cover",
+      "nameJa": "草原 ワーカースレッド草タイル生成",
+      "category": "generator",
+      "path": "Assets/Scripts/RegionMap/View/RegionGrasslandCover.cs",
+      "runtimeCallable": true,
+      "scope": "main_dive",
+      "license": "プロジェクト内実装 + CC0草株",
+      "notes": "着地負荷基準（33ms以下・2秒以内）を満たすメイン非同期草展開"
+    },
+    {
+      "id": "region_fractured_rocks",
+      "nameJa": "砂岩 割れ岩＋遠景再照明インポスター",
+      "category": "object",
+      "path": "Assets/Scripts/RegionMap/View/RegionFracturedRocks.cs",
+      "runtimeCallable": true,
+      "scope": "main_dive",
+      "license": "プロジェクト内実装",
+      "notes": "Assets/Resources/RegionMap3D/FracturedRock.asset とペアで本編砂岩地に組込済み"
+    },
+    {
+      "id": "coastal_verge_prefab",
+      "nameJa": "海岸・路肩 共通プレハブ",
+      "category": "object",
+      "path": "Assets/Prefabs/CoastalVerge/nat_coastal_verge.prefab",
+      "runtimeCallable": true,
+      "scope": "sample_only",
+      "license": "DS-011準拠 + CC0 Ground007",
+      "notes": "角礫・短草・乾草の2段LOD。海岸・道路路肩で再利用"
+    },
+    {
+      "id": "modern_city_kit",
+      "nameJa": "ModernCity 建築パーツ・CC0壁テクスチャ",
+      "category": "object",
+      "path": "Assets/Art/ModernCity/",
+      "runtimeCallable": false,
+      "scope": "sample_only",
+      "license": "テクスチャはCC0 (Bricks102/Concrete034/Limestone)。Prefabメッシュは許可記録未確認",
+      "notes": "壁面CC0テクスチャは TownSolid.mat 経由で本編再利用済み。Prefabは固定形状のため別asmdefのまま保留"
+    },
+    {
+      "id": "terrain_surfaces_pbr",
+      "nameJa": "地形表面 PBR 7種 (Cliff/Crust/Deposit/Mudstone/Sand/Talus/Wash)",
+      "category": "texture",
+      "path": "Assets/Resources/RegionMap3D/Surfaces/",
+      "runtimeCallable": true,
+      "scope": "main_dive",
+      "license": "CC0 (Poly Haven / ambientCG)",
+      "notes": "トライプラナー地形材質の共通基盤"
+    },
+    {
+      "id": "woodland_foliage_atlas",
+      "nameJa": "広葉・針葉 枝葉アルファ抜き 2x2 アトラス",
+      "category": "texture",
+      "path": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+      "runtimeCallable": true,
+      "scope": "main_dive",
+      "license": "CC0 (tree_small_02 / fir_sapling_medium) Blender Cycles ベイク",
+      "notes": "森林・公園・街の樹冠で共用"
+    },
+    {
+      "id": "meadow_tussocks_atlas",
+      "nameJa": "草原 草株マルチビューベイク アトラス",
+      "category": "texture",
+      "path": "Assets/Resources/RegionMap3D/MeadowTussocks.png",
+      "runtimeCallable": true,
+      "scope": "main_dive",
+      "license": "CC0 植物 Blender ベイク",
+      "notes": "草原カバーおよび植物カードで使用"
+    },
+    {
+      "id": "desert_plants_atlas",
+      "nameJa": "砂岩・乾燥地帯 植生アトラス",
+      "category": "texture",
+      "path": "Assets/Resources/RegionMap3D/DesertPlants.png",
+      "runtimeCallable": true,
+      "scope": "main_dive",
+      "license": "CC0 植物ベイク",
+      "notes": "RegionPlantView で使用"
+    },
+    {
+      "id": "region_core_shaders",
+      "nameJa": "地形・大気・影・Props・街 共通シェーダー群",
+      "category": "shader",
+      "path": "Assets/Resources/RegionMap3D/",
+      "runtimeCallable": true,
+      "scope": "main_dive",
+      "license": "プロジェクト内実装 (URP)",
+      "notes": "RegionAtmosphere.hlsl / RegionShadows.hlsl / RegionTerrain.shader / RegionProp.shader / RegionTownSolid.shader / RegionWoodland.shader 等"
+    },
+    {
+      "id": "water_package",
+      "nameJa": "水環境パッケージ (ShoreContact / 波面 / 泡)",
+      "category": "shader",
+      "path": "Packages/com.vastcore.water/",
+      "runtimeCallable": true,
+      "scope": "sample_only",
+      "license": "プロジェクト内パッケージ",
+      "notes": "DS-013 単独サンプルで検証済み。区間Cで本編ダイブ先へ接続予定"
+    },
+    {
+      "id": "weather_package",
+      "nameJa": "天候・空パッケージ (Weather Maker 連携)",
+      "category": "shader",
+      "path": "Packages/com.vastcore.weather/",
+      "runtimeCallable": true,
+      "scope": "main_dive",
+      "license": "Weather Maker + プロジェクト内連携",
+      "notes": "空・雲・2D風同期は本編統合済み"
+    }
+  ],
+  "efficiencyLessons": {
+    "successFactors": [
+      "1回の依頼を 1 パッケージ（1対象）に絞る",
+      "実装前に完成想定図と参照写真（出典付き）を確定する",
+      "既存共有資産・CC0素材・Blenderベイクを優先再利用し、手続き箱・頂点カラー単色で代用しない",
+      "数値基準（フレーム時間・被覆率）と比較画像で合否を決め、最低 2 巡（必要時構造ピボット）まで回す"
+    ],
+    "antiPatterns": [
+      "複数パッケージ一括依頼（2026-11-28 Codex 一括: 1.5時間で全出ししたが Box/Tube 品質で全面作り直し）",
+      "部品の棚卸しをせず街・環境ごとに専用の単純メッシュ（AddTree等）を新規実装すること",
+      "合格基準や想定図のないまま Refine コミットを繰り返す力押し"
+    ]
+  },
+  "residualBacklog": [
+    {
+      "id": "RES-001",
+      "area": "段9・区間B（街3巡目）",
+      "priority": "high",
+      "status": "in_progress",
+      "purpose": "街の木・路肩植栽を既存パッケージ（林・道路）の共通部品に揃え、重複実装を排除する",
+      "effect": "街・林・道路で樹木ディテールと影の統一感が揃い、完成想定図との乖離が縮まる",
+      "requirements": "RegionWoodlandGeometry / RegionRoadVergeDetail を共通呼び出し化し、着地負荷（33ms以下・草2秒以内）と EditMode 48件を通過、比較ページを出力",
+      "currentState": "作業ツリーで RegionTownSolids.cs / RegionTownTrees.cs / RegionWoodlandGeometry.cs / RegionRoadLandscape.cs 等の変更が進行中",
+      "owner": "assistant",
+      "nextMove": "作業ツリーの変更を完結・検証し、D:\\AI-Runs\\VastCore\\stage9-town-round3\\index.html を生成して commit/push する"
+    },
+    {
+      "id": "RES-002",
+      "area": "段9・区間C（水環境 DS-013）",
+      "priority": "high",
+      "status": "pending",
+      "purpose": "単独サンプルで作成した水面・岸接触・濡れ帯を本編ダイブ先の湖岸・海岸へ組み込む",
+      "effect": "探索から降り立った水辺に波面と岸の接触表現がそのまま現れる",
+      "requirements": "Packages/com.vastcore.water と RegionChunkView の接続、DS-015 §6 に基づく 2 巡比較と機械検査通過",
+      "currentState": "単独サンプル（D:/AI-Runs/VastCore/coastal-water/index.html）完了済み、本編未接続",
+      "owner": "assistant",
+      "nextMove": "街3巡目の完了後、DS-015 §6 Mission Packet で区間Cを着手する"
+    },
+    {
+      "id": "RES-003",
+      "area": "段9・区間D（森林・密林・公園 DS-014）",
+      "priority": "medium",
+      "status": "pending",
+      "purpose": "単独サンプルで高品質化した温帯林・密林・公園パッケージを本編ダイブチャンクへ統合する",
+      "effect": "森林バイオームへ降下した際に、枝葉カード・樹皮PBR・林床被覆が本編でも維持される",
+      "requirements": "RegionWoodlandGeometry / RegionWoodlandView のチャンク対応、着地負荷計測、DS-015 検証通過",
+      "currentState": "単独サンプル（woodland-ds015-cards）完了、本編未接続",
+      "owner": "assistant",
+      "nextMove": "区間C完了後、森林チャンク統合の Mission Packet で着手する"
+    },
+    {
+      "id": "RES-004",
+      "area": "段9・区間E（洞窟 layered-cave 統合と海岸）",
+      "priority": "medium",
+      "status": "pending",
+      "purpose": "別worktreeの未統合8 commit（layered-cave）を統合し、洞窟・海岸を本編ダイブ先へ接続する",
+      "effect": "折り返し地形（洞窟）と海岸が本編から探索可能になる",
+      "requirements": "RegionTerrain.shader / RegionTerrainViewMenu.cs / RegionPlantView.cs の競合解消、不足海岸/洞窟Props調達、DS-015 検証",
+      "currentState": "layered-cave worktree に8 commit が残置、海岸は単独サンプルのみ",
+      "owner": "assistant",
+      "nextMove": "区間D完了後、layered-cave 統合を先行し不足Propsがあれば §6.2 パケットで委任する"
+    },
+    {
+      "id": "RES-005",
+      "area": "部品基盤（DS-011 実行時読み込み）",
+      "priority": "medium",
+      "status": "pending",
+      "purpose": "Assets/Art/Models/ 配下の DS-011 FBX 群（118ファイル）を Editor 専用ではなく本編ランタイムからも配置可能にする",
+      "effect": "街・海岸・洞窟・森林で高精細 FBX Props を直接再利用でき、手続き箱への逃避を根絶できる",
+      "requirements": "RegionPropAssetDatabase.cs の AssetDatabase 依存を外す Resources/Addressables/事前登録カタログ等のランタイム読込経路の実装",
+      "currentState": "Editor検証専用（PropsRealAssets = false 既定）。本編ビルド・実行時は未参照",
+      "owner": "delegate",
+      "nextMove": "DS-015 §6.2 部品調達 Mission Packet で専用セッションへ切り出して実装する"
+    },
+    {
+      "id": "RES-006",
+      "area": "計測（PC Player GPU時間）",
+      "priority": "low",
+      "status": "pending",
+      "purpose": "Editor測定に留まっている草原・街・森林の GPU 描画時間を Windows PC Player（1600x900）で実測する",
+      "effect": "1.2 ms 等 GPU 予算に対する正確なボトルネック判断が可能になる",
+      "requirements": "Windows x64 Player ビルドでのフレーム/GPU計測と package-review.json への反映",
+      "currentState": "Editor上での計測値のみ記録（gpuMs: null）",
+      "owner": "assistant",
+      "nextMove": "区間B〜D統合後の Player ビルド確認バッチで一括計測する"
+    },
+    {
+      "id": "RES-007",
+      "area": "段5（巨大構造物 画像生成）",
+      "priority": "medium",
+      "status": "hold",
+      "purpose": "巨大構造物の形を画像生成から逆算する 4 枚を生成し方向を決定する",
+      "effect": "SP-021 大元の目的である巨大人工構造物のプロシージャル生成へ着手できる",
+      "requirements": "環境内で利用可能な画像生成ツールの準備（ユーザー側条件確認）",
+      "currentState": "本人の道具用意待ち（01M826EJVYAQ286JCV61M303BM）",
+      "owner": "user",
+      "nextMove": "本人が画像生成ツールを用意後、エージェントが 4 枚を生成して方向選択を提示する"
+    },
+    {
+      "id": "RES-008",
+      "area": "ユーザー確認待ち一式（街2巡目・2D細部・Voyage・物理パッド）",
+      "priority": "high",
+      "status": "waiting_user",
+      "purpose": "既に実装・撮影済みの成果について本人の実機操作感と視覚受入を確定する",
+      "effect": "SP-021 段2・7・9・10 の保留判断が確定し、手戻りなく次工程へ進める",
+      "requirements": "街2巡目(stage9-town-round2)の見た目確認、2D写真縮尺細部(seed 9)、Voyage通貫プレイ、物理ゲームパッド操作確認",
+      "currentState": "実機ビルド・比較ページは準備済み、本人確認待ち",
+      "owner": "user",
+      "nextMove": "本人が確認後、修正要否のみフィードバックし、修正不要なら承認済みとして次区間へ進む"
+    }
+  ]
+}
