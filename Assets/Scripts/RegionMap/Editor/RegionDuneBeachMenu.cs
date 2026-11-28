@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -101,6 +102,8 @@ namespace Vastcore.RegionMap.Editor
                         RegionTerrainViewMenu.Capture(camera, path, Shots[i] + "-high.png");
                     }
                 }
+                if (RegionMapMenu.Argument("-coastStudy", "false") == "true")
+                    CaptureStudy(camera, sun, beach, output);
                 Debug.Log($"[DuneBeach] PASS normal menu {entry}; both tide menu items and matched views.");
                 EditorApplication.Exit(0);
             }
@@ -109,6 +112,43 @@ namespace Vastcore.RegionMap.Editor
                 Debug.LogException(exception);
                 EditorApplication.Exit(1);
             }
+        }
+
+        private static void CaptureStudy(Camera camera, Light sun, RegionDuneBeach beach, string output)
+        {
+            var folder = Path.Combine(output, "study");
+            Directory.CreateDirectory(folder);
+            SetSun(camera, sun, 38f);
+            Place(camera, beach, 2);
+            if (!EditorApplication.ExecuteMenuItem(Menu + "Low Tide")) throw new InvalidOperationException("Low Tide study failed.");
+            var grass = beach.transform.Find("Dune grass colonies").gameObject;
+            var blades = beach.transform.Find("Wind-bent grasses on the front slope").gameObject;
+            Debug.Log($"[CoastStudy] grass atlasTriangles={RegionCoastReview.Geometry(grass)} bladeTriangles={RegionCoastReview.Geometry(blades)}");
+            RegionCoastReview.Capture(camera, folder, "grass", visible =>
+            {
+                grass.SetActive(visible);
+                blades.SetActive(visible);
+            });
+            Place(camera, beach, 3);
+            Debug.Log(FormattableString.Invariant($"[CoastStudy] dune swash eye={camera.transform.position:F3} pitch={camera.transform.eulerAngles.x:F2} yaw={camera.transform.eulerAngles.y:F2} fov={camera.fieldOfView:F1}"));
+            foreach (bool high in new[] { false, true })
+            {
+                if (!EditorApplication.ExecuteMenuItem(Menu + (high ? "High Tide" : "Low Tide")) || beach.IsHighTide != high)
+                    throw new InvalidOperationException("Swash study tide switch failed.");
+                string tide = high ? "high" : "low";
+                Phase(2.05f, "runup");
+                Phase(4.5f, "retreat");
+                Phase(5.95f, "drain");
+
+                void Phase(float time, string name)
+                {
+                    beach.SetWaveTime(time);
+                    RegionTerrainViewMenu.Capture(camera, folder, $"{tide}-{name}.png");
+                    Debug.Log(FormattableString.Invariant($"[CoastStudy] dune tide={tide} phase={name} seconds={time:F2}"));
+                }
+            }
+            beach.SetWaveTime(4.5f);
+            RegionCoastReview.Capture(camera, folder, "swash", beach.SetSwashVisible);
         }
 
         private static void SetSun(Camera camera, Light sun, float angle)
@@ -141,9 +181,95 @@ namespace Vastcore.RegionMap.Editor
                     eye = new Vector3(101f, beach.Seed == 8 ? 3.363f : 3.379f, beach.ShoreAt(101f) + 20.3f);
                     look = new Vector3(-25f, -2.4f, -2.1f);
                     break;
+                case 3:
+                    camera.fieldOfView = 47f;
+                    eye = new Vector3(109f, 3.15f, beach.ShoreAt(109f) + 5.2f);
+                    look = new Vector3(-32f, -7.1f, -5.2f);
+                    break;
                 default: throw new ArgumentOutOfRangeException(nameof(shot));
             }
             camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look));
+        }
+    }
+
+    internal static class RegionCoastReview
+    {
+        internal static long Geometry(GameObject root)
+        {
+            long count = 0;
+            foreach (MeshFilter filter in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                Mesh mesh = filter.sharedMesh;
+                for (int part = 0; part < mesh.subMeshCount; part++)
+                    if (mesh.GetTopology(part) == MeshTopology.Triangles)
+                        count += mesh.GetIndexCount(part) / 3;
+            }
+            return count;
+        }
+
+        // Matches the Editor readback technique used by the grassland comparison.
+        internal static void Capture(Camera camera, string folder, string label, Action<bool> setActive = null)
+        {
+            var before = new List<double>();
+            var after = new List<double>();
+            var previous = camera.targetTexture;
+            var active = RenderTexture.active;
+            var target = new RenderTexture(1600, 900, 24, RenderTextureFormat.Default) { antiAliasing = 4 };
+            var pixel = new Texture2D(1, 1, TextureFormat.RGB24, false);
+            try
+            {
+                if (setActive != null)
+                {
+                    setActive(false);
+                    RegionTerrainViewMenu.Capture(camera, folder, label + "-off.png");
+                    setActive(true);
+                    RegionTerrainViewMenu.Capture(camera, folder, label + "-on.png");
+                }
+
+                camera.targetTexture = target;
+                for (int i = 0; i < 6; i++) Render();
+                for (int round = 0; round < 6; round++)
+                {
+                    if (setActive != null && round % 2 == 0) Batch(false, before);
+                    Batch(true, after);
+                    if (setActive != null && round % 2 != 0) Batch(false, before);
+                }
+            }
+            finally
+            {
+                setActive?.Invoke(true);
+                camera.targetTexture = previous;
+                RenderTexture.active = active;
+                target.Release();
+                UnityEngine.Object.DestroyImmediate(target);
+                UnityEngine.Object.DestroyImmediate(pixel);
+            }
+
+            Debug.Log(FormattableString.Invariant($"[CoastStudy] {label} editorReadback1600x900Ms off={Median(before):F2} on={Median(after):F2} samplesPerState={after.Count} graphics={SystemInfo.graphicsDeviceName}"));
+
+            void Batch(bool visible, List<double> durations)
+            {
+                setActive?.Invoke(visible);
+                Render();
+                for (int i = 0; i < 6; i++) durations.Add(Render());
+            }
+
+            double Render()
+            {
+                var clock = Stopwatch.StartNew();
+                camera.Render();
+                RenderTexture.active = target;
+                pixel.ReadPixels(new Rect(0, 0, 1, 1), 0, 0);
+                RenderTexture.active = active;
+                return clock.Elapsed.TotalMilliseconds;
+            }
+        }
+
+        private static double Median(List<double> values)
+        {
+            if (values.Count == 0) return double.NaN;
+            values.Sort();
+            return 0.5 * (values[values.Count / 2] + values[(values.Count - 1) / 2]);
         }
     }
 }

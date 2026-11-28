@@ -41,6 +41,7 @@ namespace Vastcore.RegionMap
         public int Seed => groundShape.Seed;
         public Vector2 TidePool => Basin;
         public float GroundHeight(float x, float z) => groundShape.HeightAt(x, z);
+        public int BeddingVertexCount => groundShape.BeddingVertexCount;
 
         public static RegionPocketBeach Build(RegionData region, RegionPropCatalog catalog, int seed)
         {
@@ -87,7 +88,6 @@ namespace Vastcore.RegionMap
             // On this height field the terrain's own shadow produces a thin vertical streak across the cove.
             // Keep the rocks' contact shadows on the terrain.
             shoreRenderer.shadowCastingMode = ShadowCastingMode.Off;
-
             bool[] low = patch.SeaAt(LowWater);
             bool[] high = patch.SeaAt(HighWater);
             int basin = patch.IndexAt(Basin.x, Basin.y);
@@ -110,6 +110,9 @@ namespace Vastcore.RegionMap
 
             seaMaterial = WaterMaterial(1f);
             poolMaterial = WaterMaterial(2f);
+            seaMaterial.SetTexture("_CoveBanks", groundMap);
+            seaMaterial.SetFloat("_CoveReflectionStrength", 1f);
+            poolMaterial.SetFloat("_CoveReflectionStrength", 1f);
             poolMaterial.SetTexture("_Shore", retainedDepth);
             resources.Add(seaMaterial);
             resources.Add(poolMaterial);
@@ -144,6 +147,8 @@ namespace Vastcore.RegionMap
             seaMaterial.SetFloat("_FixedTime", time);
             poolMaterial.SetFloat("_FixedTime", time);
         }
+
+        public void SetHeadlandBedding(bool enabled) => groundShape.SetBedding(terrain, enabled);
 
         private void OnDestroy()
         {
@@ -330,6 +335,9 @@ namespace Vastcore.RegionMap
             internal readonly int Seed;
             internal readonly Vector2 Reef;
 
+            private readonly List<(int Index, float HeightBefore)> bedding = new List<(int, float)>();
+            internal int BeddingVertexCount => bedding.Count;
+
             internal CoveTerrain(RegionData region, Vector2 contact, float seaYaw, int seed)
             {
                 Seed = seed;
@@ -403,6 +411,7 @@ namespace Vastcore.RegionMap
                     exposure[i] = Mathf.Lerp(0.16f, 0.64f, bank) * local + 0.36f * reefRock;
                     materialWeight[i] = Mathf.Clamp01(stone[i] + sand[i]);
                 }
+                ShapeHeadlandBedding();
             }
 
             internal float Shore(float x)
@@ -438,6 +447,81 @@ namespace Vastcore.RegionMap
                 return Mathf.Max(platform, Mathf.Max(rock, gutter));
             }
 
+            private void ShapeHeadlandBedding()
+            {
+                uint noise = unchecked((uint)Seed * 747u);
+                var before = (float[])ground.Clone();
+                // These ledges share the actual slope mesh. Their outer edges taper at joints and their
+                // inner edges disappear into the face several metres up the slope.
+                Bed(3.8f, -121f, -48f, 4.3f);
+                Bed(7.0f, -111f, -52f, 4.65f);
+                Bed(10.9f, -116f, -58f, 3.15f);
+                Bed(14.25f, -101f, -57f, 3.50f);
+                for (int i = 0; i < before.Length; i++)
+                    if (ground[i] - before[i] > 0.001f) bedding.Add((i, before[i]));
+
+                void Bed(float level, float first, float last, float reach)
+                {
+                    int from = Mathf.RoundToInt((first + HalfSpan) / Step);
+                    int to = Mathf.RoundToInt((last + HalfSpan) / Step);
+                    for (int ix = from; ix <= to; ix++)
+                    {
+                        float x = ix * Step - HalfSpan;
+                        float broad = RegionNoise.Gradient(x * 0.062f, level * 0.18f, noise);
+                        float block = RegionNoise.Gradient(x * 0.24f, level * 0.71f, noise + 51u);
+                        float lift = level + 0.031f * (x + 84f) + 1.18f * broad + 0.31f * block;
+                        float edge = RegionNoise.Smooth(first, first + 5f, x) * (1f - RegionNoise.Smooth(last - 7f, last, x));
+                        float crack = Mathf.Abs(Mathf.Repeat(x * 0.10f + level * 0.147f + 0.25f * broad, 1f) - 0.5f);
+                        float width = reach * edge * Mathf.Lerp(0.42f, 1.40f, RegionNoise.Smooth(0.02f, 0.24f, crack))
+                            * (0.91f + 0.43f * block);
+                        if (width < 0.42f || !TryContour(x, lift, out float contour)) continue;
+                        float lip = contour - width;
+                        int start = Mathf.RoundToInt((lip - 3f + HalfSpan) / Step);
+                        int end = Mathf.RoundToInt((contour + 1.5f + HalfSpan) / Step);
+                        for (int iz = start; iz <= end; iz++)
+                        {
+                            int i = ix + iz * Resolution;
+                            if (before[i] < 1.65f) continue;
+                            float z = iz * Step - HalfSpan;
+                            float front = RegionNoise.Smooth(lip - 2.45f, lip + 0.45f, z);
+                            float tail = 1f - RegionNoise.Smooth(contour - 0.4f, contour + 1.2f, z);
+                            float platform = lift - 0.17f - (contour - z) * (0.10f + 0.046f * block);
+                            ground[i] = Mathf.Max(ground[i], Mathf.Lerp(before[i], platform, front * tail));
+                        }
+                    }
+                }
+
+                bool TryContour(float x, float height, out float position)
+                {
+                    float shore = Shore(x);
+                    float prev = PlainHeight(x, shore);
+                    for (float distance = 1.2f; distance < 52f; distance += 1.2f)
+                    {
+                        float z = shore + distance;
+                        float next = PlainHeight(x, z);
+                        if (prev < height && next >= height)
+                        {
+                            position = z - 1.2f * (1f - Mathf.InverseLerp(prev, next, height));
+                            return true;
+                        }
+                        prev = next;
+                    }
+                    position = 0f;
+                    return false;
+                }
+
+                float PlainHeight(float x, float z) => SampleHeight(before, Resolution, (x + HalfSpan) / Step, (z + HalfSpan) / Step);
+            }
+
+            internal void SetBedding(Mesh mesh, bool enabled)
+            {
+                Vector3[] vertices = mesh.vertices;
+                foreach ((int index, float heightBefore) in bedding)
+                    vertices[index].y = enabled ? ground[index] : heightBefore;
+                mesh.vertices = vertices;
+                mesh.RecalculateNormals();
+            }
+
             internal Mesh CreateMesh(out Color32[] colors)
             {
                 colors = new Color32[ground.Length];
@@ -457,7 +541,10 @@ namespace Vastcore.RegionMap
                     float heath = RegionNoise.Smooth(-0.29f, 0.33f, grain);
                     Color bare = Color.Lerp(new Color(0.29f, 0.27f, 0.19f), new Color(0.16f, 0.21f, 0.13f), heath);
                     Color sediment = Color.Lerp(new Color(0.55f, 0.53f, 0.48f), new Color(0.68f, 0.61f, 0.46f), sand[i]);
-                    colors[i] = Color.Lerp(bare, sediment, materialWeight[i]);
+                    Color32 color = Color.Lerp(bare, sediment, materialWeight[i]);
+                    // The terrain reads RGB. The water also samples bank elevation from the same map.
+                    color.a = (byte)Mathf.RoundToInt(255f * Mathf.Clamp01((ground[i] + 6f) / 42f));
+                    colors[i] = color;
                     if (x == Resolution - 1 || z == Resolution - 1) continue;
                     indices[k++] = i; indices[k++] = i + Resolution; indices[k++] = i + 1;
                     indices[k++] = i + 1; indices[k++] = i + Resolution; indices[k++] = i + Resolution + 1;

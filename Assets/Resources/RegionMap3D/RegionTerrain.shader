@@ -30,6 +30,7 @@ Shader "Vastcore/RegionTerrain"
         [HideInInspector] _CoastalGroundTone ("Coastal sediment tone", Vector) = (0.43, 0.47, 0.50, 0)
         [HideInInspector] _CoastalShelfDetail ("Coastal flat rock projection", Float) = 0
         [HideInInspector] _DuneSand ("Wind-shaped beach sand", Float) = 0
+        [HideInInspector] _DuneWaterline ("Dune tide and wave time", Vector) = (0, -1, 0, 0)
         [HideInInspector][NoScaleOffset] _BiomeGroundMap ("Biome turf", 2D) = "white" {}
         [HideInInspector][NoScaleOffset] _BiomeGroundNormal ("Biome turf normals", 2D) = "bump" {}
         [HideInInspector][NoScaleOffset] _BiomeGroundRoughness ("Biome turf roughness", 2D) = "white" {}
@@ -64,6 +65,7 @@ Shader "Vastcore/RegionTerrain"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "RegionAtmosphere.hlsl"
+            #include "RegionDuneSwash.hlsl"
             #include "RegionShadows.hlsl"
 
             TEXTURE2D(_BaseMap);
@@ -89,6 +91,7 @@ Shader "Vastcore/RegionTerrain"
                 half4 _CoastalGroundTone;
                 half _CoastalShelfDetail;
                 half _DuneSand;
+                float4 _DuneWaterline;
             CBUFFER_END
 
             #if defined(REGION_SANDSTONE)
@@ -274,6 +277,21 @@ Shader "Vastcore/RegionTerrain"
                     float fresnel = pow(1.0 - saturate(dot(eye, shade)), 3.5);
                     half3 reflectedSky = RegionFogColor(reflect(-eye, shade), light.direction);
                     color = lerp(color, reflectedSky * 0.80h, 0.51h * sandFilm * fresnel);
+                }
+                if (_DuneSand > 0.5h && _DuneWaterline.z > 0.5)
+                {
+                    float relativeHeight = input.positionWS.y - _DuneWaterline.x;
+                    if (relativeHeight >= -0.045 && relativeHeight <= 0.66)
+                    {
+                        float time = _DuneWaterline.y >= 0.0 ? _DuneWaterline.y : _Time.y;
+                        half2 swash = DuneSwash(input.positionWS.xz, relativeHeight, time);
+                        float3 eye = SafeNormalize(_WorldSpaceCameraPos - input.positionWS);
+                        half angle = 1.0h - saturate(dot(eye, shade));
+                        half3 sky = RegionFogColor(reflect(-eye, shade), light.direction);
+                        half3 film = color * 0.56h + sky * (0.19h + angle * 0.29h);
+                        color = lerp(color, film, swash.x * 0.56h);
+                        color = lerp(color, half3(0.62h, 0.69h, 0.72h), swash.y * 0.78h);
+                    }
                 }
                 color = RegionApplyAir(color, input.positionWS);
                 return RegionOutput(color, 1);

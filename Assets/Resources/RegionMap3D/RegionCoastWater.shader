@@ -8,6 +8,9 @@ Shader "Vastcore/RegionCoastWater"
         [HideInInspector] _FixedTime ("Fixed comparison time", Float) = -1
         [HideInInspector] _CoveMode ("Cove sea or retained pool", Float) = 0
         [HideInInspector] _ShoreSpan ("Beach extents in metres", Vector) = (384, 384, 0, 0)
+        [NoScaleOffset] _CoveBanks ("Pocket beach bank colors and heights", 2D) = "black" {}
+        [HideInInspector] _CoveReflectionStrength ("Pocket beach reflection", Float) = 0
+        [HideInInspector] _DuneSwashStrength ("Film and foam on the dune beach", Float) = 0
     }
     SubShader
     {
@@ -20,15 +23,20 @@ Shader "Vastcore/RegionCoastWater"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "RegionAtmosphere.hlsl"
+            #include "RegionDuneSwash.hlsl"
 
             TEXTURE2D(_Shore);
             SAMPLER(sampler_Shore);
+            TEXTURE2D(_CoveBanks);
+            SAMPLER(sampler_CoveBanks);
             CBUFFER_START(UnityPerMaterial)
                 float _Extent;
                 float _WaveStrength;
                 float _FixedTime;
                 float _CoveMode;
                 float4 _ShoreSpan;
+                float _CoveReflectionStrength;
+                float _DuneSwashStrength;
             CBUFFER_END
 
             struct Varyings
@@ -65,6 +73,32 @@ Shader "Vastcore/RegionCoastWater"
                 return lerp(a, b, t.y);
             }
 
+            half3 PocketReflection(float3 p, float3 direction, half depth, half outside, bool pool)
+            {
+                half3 horizon = RegionFogColor(direction, _MainLightPosition.xyz);
+                half3 sky = lerp(horizon * half3(0.68h, 0.83h, 0.99h),
+                    half3(0.099h, 0.210h, 0.40h), smoothstep(-0.04, 0.83, direction.y));
+                if (pool || outside > 0.001h || depth > 8.8h || direction.y > 0.52) return sky;
+
+                // Trace the reflected direction through the local height field. The nearest bank wins.
+                float distance = 148.0;
+                [unroll]
+                for (int i = 0; i < 5; i++)
+                {
+                    float3 ray = p + direction * distance;
+                    float2 uv = ray.xz / _Extent + 0.5;
+                    float2 edge = min(uv, 1.0 - uv);
+                    half4 bank = SAMPLE_TEXTURE2D_GRAD(_CoveBanks, sampler_CoveBanks, saturate(uv), float2(0, 0), float2(0, 0));
+                    float height = 42.0 * bank.a - 6.0;
+                    half hit = smoothstep(-0.65, 1.9, height - ray.y) * smoothstep(0.0, 0.026, min(edge.x, edge.y));
+                    half strength = hit * (1.0h - smoothstep(99.0, 156.0, distance)) * 0.64h;
+                    half3 rock = lerp(half3(0.073h, 0.057h, 0.048h), bank.rgb * 0.52h, 0.69h);
+                    sky = lerp(sky, rock, strength);
+                    distance *= 0.61;
+                }
+                return sky;
+            }
+
             half3 CoveWater(float3 positionWS, half4 bottom, half outside, float time)
             {
                 bool beach = _CoveMode > 2.5;
@@ -94,7 +128,15 @@ Shader "Vastcore/RegionCoastWater"
                 half3 water = lerp(half3(0.018h, 0.067h, 0.104h), half3(0.055h, 0.221h, 0.225h), exp(-depth * 0.39h));
                 half attenuation = pool ? 0.50h : (beach ? 0.70h : 0.76h);
                 water = lerp(water, bed, exp(-depth * attenuation) * (pool ? 0.96h : 0.89h));
-                water = lerp(water, half3(0.235h, 0.38h, 0.51h), fresnel);
+                half3 reflected = half3(0.235h, 0.38h, 0.51h);
+                if (!beach && _CoveReflectionStrength > 0.0)
+                {
+                    float3 direction = reflect(-v, n);
+                    half3 pocket = PocketReflection(positionWS, direction, depth, outside, pool);
+                    reflected = lerp(reflected, pocket, _CoveReflectionStrength * (pool ? 0.81h : 0.67h));
+                    if (pool) fresnel = lerp(fresnel, max(fresnel, 0.17h), _CoveReflectionStrength);
+                }
+                water = lerp(water, reflected, fresnel);
                 half3 h = normalize(v + GetMainLight().direction);
                 water += pow(saturate(dot(n, h)), 100.0h) * half3(0.31h, 0.28h, 0.24h) * (beach ? 0.58h : 1.0h);
                 if (!pool)
@@ -105,6 +147,7 @@ Shader "Vastcore/RegionCoastWater"
                     half crests = smoothstep(0.68h, 0.97h, 0.5h + 0.36h * sin(swell) + 0.19h * CoastNoise(p * 0.63));
                     if (beach)
                     {
+                        if (_DuneSwashStrength > 0.5) swash = DuneSwash(p, -depth, time).y;
                         float breaker = depth * 1.34 - time * 0.31 + 0.30 * CoastNoise(p * 0.063) + 0.15 * grain;
                         float seam = abs(frac(breaker) - 0.5);
                         half edges = smoothstep(0.33h, 0.72h, CoastNoise(p * 2.68) * 0.65h + CoastNoise(p * 0.6) * 0.35h);

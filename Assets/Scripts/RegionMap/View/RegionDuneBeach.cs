@@ -22,6 +22,9 @@ namespace Vastcore.RegionMap
         private Mesh terrain;
         private Transform sea;
         private Material seaMaterial;
+        private Material sandMaterial;
+        private float waveTime = -1f;
+        private bool swashVisible = true;
         private Tide lowTide, highTide;
 
         public bool IsHighTide { get; private set; }
@@ -67,6 +70,7 @@ namespace Vastcore.RegionMap
             surface.SetFloat("_RockStart", 0.04f);
             surface.SetFloat("_RockFull", -0.04f);
             var sand = Own(RegionRockyCoast.CoastalSurface(surface, sand: true));
+            sandMaterial = sand;
             sand.SetFloat("_CoastalShelfDetail", 0f);
             sand.SetFloat("_DuneSand", 1f);
             sand.SetVector("_CoastalGroundTone", new Vector4(0.59f, 0.50f, 0.415f, 0f));
@@ -79,6 +83,7 @@ namespace Vastcore.RegionMap
             highTide = MakeTide(High);
             seaMaterial = Own(RegionPocketBeach.WaterMaterial(3f));
             seaMaterial.SetVector("_ShoreSpan", new Vector4(Width, Depth, 0f, 0f));
+            seaMaterial.SetFloat("_DuneSwashStrength", 1f);
             var seaMesh = Own(RegionPocketBeach.WaterPlane(Vector2.zero, new Vector2(9800f, 9800f)));
             var water = RegionTerrainView.AddPart(transform, "Atlantic sea", seaMesh, seaMaterial);
             water.shadowCastingMode = ShadowCastingMode.Off;
@@ -97,9 +102,25 @@ namespace Vastcore.RegionMap
             sea.localPosition = Vector3.up * (high ? High : Low);
             seaMaterial.SetTexture("_Shore", tide.DepthMap);
             terrain.SetUVs(2, tide.Surface);
+            UpdateSwashMaterial();
         }
 
-        public void SetWaveTime(float time) => seaMaterial.SetFloat("_FixedTime", time);
+        public void SetWaveTime(float time)
+        {
+            waveTime = time;
+            seaMaterial.SetFloat("_FixedTime", time);
+            UpdateSwashMaterial();
+        }
+
+        public void SetSwashVisible(bool visible)
+        {
+            swashVisible = visible;
+            seaMaterial.SetFloat("_DuneSwashStrength", visible ? 1f : 0f);
+            UpdateSwashMaterial();
+        }
+
+        private void UpdateSwashMaterial() =>
+            sandMaterial.SetVector("_DuneWaterline", new Vector4(sea.localPosition.y, waveTime, swashVisible ? 1f : 0f, 0f));
 
         private void AddRegionalBackground(RegionData region)
         {
@@ -321,19 +342,21 @@ namespace Vastcore.RegionMap
                     Yaw = 1.33f + (Next(rng) - 0.5f) * 1.0f, Sun = 0.95f, Sky = 0.91f,
                 });
             }
-            // Colonies at the dune toe spread around small sand catches landward of the wrack.
-            for (int colony = 0; colony < 24; colony++)
+            // Colonies spread in two overlapping lobes along the dune toe, with bare gaps between them.
+            for (int colony = 0; colony < 25; colony++)
             {
-                float x = 148f - 13.8f * colony + Mathf.Lerp(-3.1f, 3.1f, Next(rng));
-                float margin = Mathf.Lerp(4.3f, 9.4f, Next(rng));
-                float width = Mathf.Lerp(1.8f, 6.9f, Next(rng));
-                int count = 14 + rng.Next(27);
+                float x = 150f - 13.4f * colony + Mathf.Lerp(-4.0f, 4.0f, Next(rng));
+                float margin = Mathf.Lerp(5.0f, 13.8f, Next(rng));
+                float width = Mathf.Lerp(2.5f, 6.05f, Next(rng));
+                float stagger = Mathf.Lerp(1.1f, 2.55f, Next(rng));
+                int count = 40 + rng.Next(26);
                 for (int i = 0; i < count; i++)
                 {
                     float a = Next(rng) * 2f * Mathf.PI;
-                    float radius = Mathf.Sqrt(Next(rng));
-                    float px = x + width * Mathf.Cos(a) * radius;
-                    float d = margin + 1.65f * Mathf.Sin(a) * radius;
+                    float radius = Mathf.Pow(Next(rng), 0.81f);
+                    float lobe = i % 2 == 0 ? -0.64f : 1f;
+                    float px = x + width * (0.24f * lobe + Mathf.Cos(a) * radius);
+                    float d = margin + stagger * lobe + 2.75f * Mathf.Sin(a) * radius;
                     float z = ground.WrackAt(px) + d;
                     float y = ground.Sample(px, z);
                     if (y < High + 0.44f || d < 3.0f) continue;
@@ -342,54 +365,64 @@ namespace Vastcore.RegionMap
                     {
                         Kind = RegionPlantKind.Grass, Variant = 2 + rng.Next(2),
                         X = px, Y = y, Z = -z,
-                        Height = Mathf.Lerp(0.37f, 0.98f, Next(rng)), Sun = 0.95f, Sky = 0.91f,
+                        Height = Mathf.Lerp(0.36f, 1.04f, Next(rng)) * Mathf.Lerp(1.0f, 0.68f, radius),
+                        Yaw = Mathf.Lerp(-0.58f, 0.73f, Next(rng)), Sun = 0.95f, Sky = 0.91f,
                     });
                 }
             }
             GrassCount = plants.Count + pioneer.Count;
-            RegionPlantView.AddMeadowTufts(transform, plants, ground.Sample, "Dune grass colonies", new Color(0.91f, 0.82f, 0.56f));
-
-            // Use rooted blades on the front slope where crossed silhouettes read as spots.
-            var front = plants.FindAll(plant => plant.X > -147f && plant.X < 153f &&
-                plant.Variant >= 2 && -plant.Z - ground.WrackAt(plant.X) < 29f);
+            // Keep the low canopy and the distant atlas, and substitute rooted blades for tall cards on the front slope.
+            var front = plants.FindAll(UsesBlades);
+            plants.RemoveAll(UsesBlades);
             front.AddRange(pioneer);
+            RegionPlantView.AddMeadowTufts(transform, plants, ground.Sample, "Dune grass colonies", new Color(0.87f, 0.83f, 0.65f));
             AddFrontBlades(front);
+
+            bool UsesBlades(RegionPlant p) => p.Variant >= 2 && p.X > -145f && p.X < 163f &&
+                -p.Z - ground.WrackAt(p.X) < 30f;
         }
 
         private void AddFrontBlades(List<RegionPlant> plants)
         {
             var rng = new System.Random(ground.Seed * 4117 + 227);
-            var vertices = new List<Vector3>(plants.Count * 52);
+            var vertices = new List<Vector3>(plants.Count * 70);
             var light = new List<Color32>(vertices.Capacity);
             var alive = new List<int>(plants.Count * 66);
             var dry = new List<int>(plants.Count * 27);
             for (int clump = 0; clump < plants.Count; clump++)
             {
                 RegionPlant plant = plants[clump];
-                int leaves = 11 + rng.Next(6);
+                int leaves = 9 + rng.Next(6);
+                float wind = plant.Yaw * 0.55f + 0.19f * Mathf.Sin(plant.X * 0.17f);
+                var drift = new Vector3(-0.38f + wind * 0.48f, 0f, 0.83f);
                 for (int leaf = 0; leaf < leaves; leaf++)
                 {
                     float azimuth = Next(rng) * Mathf.PI * 2f;
                     var radial = new Vector3(Mathf.Cos(azimuth), 0f, Mathf.Sin(azimuth));
-                    Vector3 baseXZ = new Vector3(plant.X, 0f, -plant.Z) + radial * (0.23f * Next(rng));
+                    Vector3 baseXZ = new Vector3(plant.X, 0f, -plant.Z) + radial * (0.27f * Next(rng));
                     var basePoint = new Vector3(baseXZ.x, ground.Sample(baseXZ.x, baseXZ.z) - 0.014f, baseXZ.z);
-                    float height = plant.Height * Mathf.Lerp(0.48f, 1.20f, Next(rng));
-                    Vector3 lean = new Vector3(-0.34f, 0f, 0.83f) * (height * Mathf.Lerp(0.23f, 0.74f, Next(rng)))
-                        + radial * (height * 0.32f);
-                    Vector3 width = new Vector3(-radial.z, 0f, radial.x) * Mathf.Lerp(0.012f, 0.024f, Next(rng));
-                    Vector3 bend = basePoint + Vector3.up * (0.67f * height) + lean * 0.34f;
-                    Vector3 tip = basePoint + Vector3.up * (0.87f * height) + lean;
+                    float height = plant.Height * Mathf.Lerp(0.36f, 1.27f, Next(rng));
+                    Vector3 lean = (drift * Mathf.Lerp(0.28f, 0.94f, Next(rng)) + radial * 0.46f) * height;
+                    Vector3 across = new Vector3(-radial.z, 0f, radial.x) * Mathf.Lerp(0.010f, 0.026f, Next(rng));
+                    Vector3 lower = basePoint + Vector3.up * (0.38f * height) + lean * 0.12f;
+                    Vector3 upper = basePoint + Vector3.up * (0.79f * height) + lean * 0.55f;
+                    Vector3 tip = basePoint + Vector3.up * (Mathf.Lerp(0.79f, 1.06f, Next(rng)) * height) + lean;
+                    Vector3 twist = Vector3.Lerp(across, radial * across.magnitude, Next(rng) * 0.53f);
                     int start = vertices.Count;
-                    vertices.Add(basePoint - width); vertices.Add(basePoint + width);
-                    vertices.Add(bend - width * 0.78f); vertices.Add(bend + width * 0.78f);
+                    vertices.Add(basePoint - across * 0.69f); vertices.Add(basePoint + across * 0.69f);
+                    vertices.Add(lower - across); vertices.Add(lower + across);
+                    vertices.Add(upper - twist * 0.52f); vertices.Add(upper + twist * 0.52f);
                     vertices.Add(tip);
-                    light.Add(new Color32(150, 178, 255, 255)); light.Add(new Color32(150, 178, 255, 255));
-                    light.Add(new Color32(211, 223, 255, 255)); light.Add(new Color32(211, 223, 255, 255));
-                    light.Add(new Color32(255, 255, 255, 255));
-                    List<int> triangles = Next(rng) < 0.29f ? dry : alive;
+                    Lighting((byte)rng.Next(83, 135), 143, 2);
+                    Lighting((byte)rng.Next(161, 197), 206, 2);
+                    Lighting((byte)rng.Next(208, 246), 242, 2);
+                    Lighting(254, 255, 1);
+                    List<int> triangles = Next(rng) < 0.37f ? dry : alive;
                     triangles.Add(start); triangles.Add(start + 2); triangles.Add(start + 1);
                     triangles.Add(start + 1); triangles.Add(start + 2); triangles.Add(start + 3);
                     triangles.Add(start + 2); triangles.Add(start + 4); triangles.Add(start + 3);
+                    triangles.Add(start + 3); triangles.Add(start + 4); triangles.Add(start + 5);
+                    triangles.Add(start + 4); triangles.Add(start + 6); triangles.Add(start + 5);
                 }
             }
             var mesh = Own(new Mesh { name = "Wind-bent dune blades", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave });
@@ -402,11 +435,17 @@ namespace Vastcore.RegionMap
             Shader shader = Resources.Load<Shader>("RegionMap3D/RegionPlants");
             var green = Own(new Material(shader) { hideFlags = HideFlags.DontSave });
             var straw = Own(new Material(shader) { hideFlags = HideFlags.DontSave });
-            green.SetColor("_BaseColor", new Color(0.33f, 0.32f, 0.175f));
-            straw.SetColor("_BaseColor", new Color(0.46f, 0.375f, 0.19f));
+            green.SetColor("_BaseColor", new Color(0.28f, 0.32f, 0.157f));
+            straw.SetColor("_BaseColor", new Color(0.48f, 0.405f, 0.218f));
             var renderer = RegionTerrainView.AddPart(transform, "Wind-bent grasses on the front slope", mesh, green);
             renderer.sharedMaterials = new[] { green, straw };
             renderer.shadowCastingMode = ShadowCastingMode.Off;
+
+            void Lighting(byte sun, byte sky, int count)
+            {
+                var value = new Color32(sun, sky, 255, 255);
+                for (int i = 0; i < count; i++) light.Add(value);
+            }
         }
 
         private static float Next(System.Random rng) => (float)rng.NextDouble();

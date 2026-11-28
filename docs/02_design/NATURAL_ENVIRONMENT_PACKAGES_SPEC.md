@@ -36,8 +36,8 @@
 - 代表区間の前後比較は `Vastcore.RegionMap.Editor.RegionRockyCoastMenu.CaptureRockfallFromCommandLine` に同じ引数を渡す。前回Aと今回Aで、拡大地形の標高0 mを横切る岸を共有する。岸から沖まで外洋の連結水域に含まれることを確かめ、近景は水際から沖20 m・海面上3.4 mに置く。前後で遠・中・近のカメラ、太陽の方向と高度、波の時刻を固定する。
 - 岩肌と水際の仕上げを比較する場合は `Vastcore.RegionMap.Editor.RegionRockyCoastMenu.CaptureAppearanceFromCommandLine` に `-regionSeed`、`-regionOut`、`-sunAltitudes` を渡す。通常の `Seed 8 / Seed 9` メニューから現行の場面を開き、`0da4d2a` 時点の代表区間と同じ視点で撮る。太陽38°では、水面と礫の接地を見るため岸に沿う低い視点も撮る。
 - 海岸Cは `Vastcore > Region Map > Pocket Beach Sample > Seed 8 / Seed 9`。同じメニューの `Low Tide` と `High Tide` で潮位を切り替える。`Vastcore.RegionMap.Editor.RegionPocketBeachMenu.CaptureFromCommandLine` に `-regionSeed`、`-regionOut`、`-sunAltitudes` を渡すと、通常メニューから開いて遠・中・潮だまりの近景を2水位で撮る。
-- Cの代表カットは `Pocket Beach Sample > Seed 8` を開き、`Low Tide` と `Concept View` を選ぶ。`Vastcore.RegionMap.Editor.RegionPocketBeachMenu.CaptureConceptFromCommandLine` は同じメニューから1枚を撮る。
-- 海岸Bは `Vastcore > Region Map > Dune Beach Sample > Seed 8 / Seed 9`。`Low Tide` と `High Tide` で水際と濡れ砂が一緒に移る。`Vastcore.RegionMap.Editor.RegionDuneBeachMenu.CaptureFromCommandLine` に `-regionSeed`、`-regionOut`、`-sunAltitudes` を渡すと、通常メニューから遠・中・漂着帯の近景を撮る。
+- Cの代表カットは `Pocket Beach Sample > Seed 8` を開き、`Low Tide` と `Concept View` を選ぶ。`Vastcore.RegionMap.Editor.RegionPocketBeachMenu.CaptureConceptFromCommandLine` は同じメニューから1枚を撮る。`-coastStudy true` で対岸の岩層と反射を一つずつ入切した画像も撮る。
+- 海岸Bは `Vastcore > Region Map > Dune Beach Sample > Seed 8 / Seed 9`。`Low Tide` と `High Tide` で水際と濡れ砂が一緒に移る。`Vastcore.RegionMap.Editor.RegionDuneBeachMenu.CaptureFromCommandLine` に `-regionSeed`、`-regionOut`、`-sunAltitudes` を渡すと、通常メニューから遠・中・漂着帯の近景を撮る。`-coastStudy true` は各潮位で遡上・引き波・次の波の前を2.05、4.50、5.95秒に止め、草と水膜・残泡の入切も記録する。
 
 ## 洞窟Aの接続と部品
 
@@ -92,19 +92,19 @@ Aの割れ棚・丸礫、岩肌 `rock_boulder_cracked` と礫ごとの接地を�
 
 通常メニューを使い、2 seed・遠中近・太陽4条件・2水位で、岩棚を仕上げる前後の48組とメニューを開いた直後の2枚を撮った。seed 8・9の棚は31・43点、丸礫は15・13群。露出した砂浜の集計面積は低潮から満潮で2,881→1,342 m²、3,090→1,454 m²。地域生成後の構築は494・390 ms（Unity Editor、各1回）。[実景・完成想定図・固定視点の前後・低潮と満潮](<D:/AI-Runs/VastCore/coast-and-cave/pocket-beach/index.html>)
 
-初回は手前の斜面が潮だまりを隠したため、視点を固定して手前を低い波食棚にした。浅い段に割れ棚を埋め、短く途切れる節理を重ねると、岩盤の縁と水が読みやすくなった。地形自身の影が対岸に縦線を作ったため、Cでは地形メッシュの影の投射だけを切り、棚岩の接地影を残す。想定図との差は、対岸の張り出す岩層の少なさと、浅瀬に残る反射の周期・水底の見え方。
+初回は手前の斜面が潮だまりを隠したため、視点を固定して手前を低い波食棚にした。浅い段に割れ棚を埋め、短い節理を重ねて岩盤の縁を出す。Cでは地形自身の影が対岸に縦線を作ったため、地形の影の投射を切り、棚岩の接地影を残す。完成想定図に合わせた代表カットは、seed 8の低潮、太陽38°、縦FOV45°、俯角14°、波の時刻4.50秒を使う。[代表カットと完成想定図](<D:/AI-Runs/VastCore/coast-and-cave/pocket-beach/concept-comparison.html>)
 
-本人はこの比較を確認し、Bの代表区間を指定した。Cには完成想定図に寄せた代表カットも追加した。seed 8の低潮、太陽38°、縦FOV45°、俯角14°、波の時刻4.5でカメラを固定。手前の斜面を下げ、沖の岩礁を低い段が連なる形にし、浅瀬の底色から濡れ砂に明暗をつないだ。潮だまりは低潮で孤立し、満潮で外海につながることを2 seedで再確認した。対岸の細かな岩層、草、水面の反射に差が残る。[完成想定図とUnityの代表カット（制作途中の技術試作）](<D:/AI-Runs/VastCore/coast-and-cave/pocket-beach/concept-comparison.html>)
+対岸へ別メッシュの棚を重ねると出端が黒い帯に見えた。標高1.65 m以上の対岸の露岩で段の幅と高さを変え、既存地形の頂点を持ち上げると崖面と棚がつながった。浅瀬では底色・高さマップと水面法線を使い、空と対岸の反射を重ねても水底を読めるようにした。seed 8は667頂点を変更し、地形の三角形は増えない。湾の反射は既存マップを5点読む。潮だまりは2 seedとも低潮で孤立し満潮で外海へつながる。想定図との差は岩層の細かい割れ目と、映り込みの輪郭。再利用する場合は露岩・満潮位・溢れ口から岩層の範囲を決め、反射と底色を別々に評価する。[追加比較・代表カット・負荷](<D:/AI-Runs/VastCore/coast-and-cave/coast-polish.html#c>)
 
 ### 海岸B 砂浜と砂丘
 
 外洋につながる低い岸2地点を選び、緩い斜面を波打ち際から前砂丘まで続けた。湿砂と乾砂の境、砂浜上部の高潮による漂着、裸砂を挟む草の分布を参照した。[Cape Codの砂浜と植生](https://www.nps.gov/caco/learn/nature/beaches.htm)・[High Headの砂丘](https://www.nps.gov/caco/learn/nature/sand-dunes.htm)
 
-Cの海への連結判定、水深と砂底のマップ、砂の `Ground054`、潮位から0.03〜0.83 mの範囲で弱まる濡れを共用した。砂浜の反射を足し、泡の細い筋は水深に沿わせる。高潮位＋1.02 mより10 cm以上高い、起伏の緩い所に漂着片をまとめる。Aの流木・Cの丸礫を傾斜20°以下の支持面に置き、丸礫の底を個別に地表へ沈める。草の根元は漂着帯から陸側3 m以上。既存の草株アトラスを群落に使い、砂丘の裾に根元から傾く細い葉を加えた。
+Cの海への連結判定、水深と砂底のマップ、砂の `Ground054`、潮位から0.03〜0.83 mの範囲で弱まる濡れを共用した。海面と濡れ砂で同じ潮位・波の時刻を使い、遡上後の水膜に残った泡が引き波でちぎれ、次の波の前に薄くなる。高潮位＋1.02 mより10 cm以上高い緩斜面に漂着片をまとめ、Aの流木・Cの丸礫を傾斜20°以下の支持面に置く。礫の底を個別に沈め、株の配置点は漂着帯から陸側3 m以上にする。草株アトラスは低い群落と奥に使い、前砂丘の長い葉は根元・中ほど・先で曲げ、根元をずらして重ねる。[USGSの遡上帯](https://www.usgs.gov/media/images/waves-flow-a-beach-after-a-wave-break-area-called-a-swash-zone)
 
-通常メニューから seed 8・9、遠中近、日照4条件、2水位で初回と修正後を48組撮った。中央断面では低潮から満潮へ水際が陸側に15.41・15.79 m動いた。露出砂の集計は12,638→6,100 m²、12,602→6,123 m²。漂着帯と草の位置は2水位で共通。初回の白く均一な砂と小さく見えた草を、反射する濡れ砂、砂丘裾の細長い草、稜線側の低い草の群落へ調整した。実景との差は、草の葉の重なりと密度、広い浅瀬で泡が遡上して途切れる形。[参考写真・完成想定図・Unityの前後](<D:/AI-Runs/VastCore/coast-and-cave/dune-beach/index.html>)
+通常メニューから seed 8・9、遠・中・近、日照4条件、2水位で固定視点を再撮影した。中央断面では低潮から満潮へ水際が陸側に15.41・15.79 m動き、露出砂は12,638→6,100 m²、12,602→6,123 m²。漂着帯と草の位置は共通。前砂丘の近景で葉が重なり、引き波の泡が砂の上に残る。想定図と比べ、奥の草群の密度と波の厚みに差が残る。緩斜面では高潮位を基準に漂着帯を固定し、草と波の可動範囲を分けて再利用する。[参考写真・完成想定図・前後と引き波の位相](<D:/AI-Runs/VastCore/coast-and-cave/coast-polish.html#b>)
 
-地域生成後の構築は seed 8 が523→513 ms、seed 9 が515→542 ms（同じ Unity Editor、各1回）。地形の近距離格子は20.48万三角形で、草は斜面の短い株と長い葉を組み合わせ、低い浜には描画を出さない。
+地形の近距離格子は20.48万三角形。seed 8の草はアトラス80,310→75,882、立体の葉52,974→119,045三角形。草を入切した描画・読み戻しの中央値は8.28 ms（切）・9.04 ms（入）、Unity Editor・1600×900・RTX 4060 Ti、各36回。水膜・残泡の入切とCの計測は比較ページに掲載する。
 
 景観の採否と横展開は、本人が比較を見て決める。PC Playerでの1.2 ms予算と地域探索から洞窟入口への接続は、段5の残りの確認項目。
 

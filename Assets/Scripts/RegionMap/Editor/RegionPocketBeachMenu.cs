@@ -147,6 +147,8 @@ namespace Vastcore.RegionMap.Editor
                 Directory.CreateDirectory(output);
                 coast.SetWaveTime(4.5f);
                 RegionTerrainViewMenu.Capture(camera, output, "concept-view.png");
+                if (RegionMapMenu.Argument("-coastStudy", "false") == "true")
+                    CaptureStudy(camera, coast, output);
                 Debug.Log(FormattableString.Invariant($"[PocketBeach] PASS Concept View via Seed 8 and Low Tide; sun=38 wave=4.5 eye={camera.transform.position:F3} pitch={camera.transform.eulerAngles.x:F2} yaw={camera.transform.eulerAngles.y:F2} fov={camera.fieldOfView:F1}"));
                 EditorApplication.Exit(0);
             }
@@ -155,6 +157,23 @@ namespace Vastcore.RegionMap.Editor
                 Debug.LogException(exception);
                 EditorApplication.Exit(1);
             }
+        }
+
+        private static void CaptureStudy(Camera camera, RegionPocketBeach coast, string output)
+        {
+            var folder = Path.Combine(output, "study");
+            Directory.CreateDirectory(folder);
+            if (coast.BeddingVertexCount == 0)
+                throw new InvalidOperationException("The headland bedding study found no changed ground.");
+            var sea = coast.transform.Find("Sea").GetComponent<Renderer>().sharedMaterial;
+            var pool = coast.transform.Find("Retained tide pool").GetComponent<Renderer>().sharedMaterial;
+            RegionCoastReview.Capture(camera, folder, "bedding", coast.SetHeadlandBedding);
+            RegionCoastReview.Capture(camera, folder, "reflection", enabled =>
+            {
+                sea.SetFloat("_CoveReflectionStrength", enabled ? 1f : 0f);
+                pool.SetFloat("_CoveReflectionStrength", enabled ? 1f : 0f);
+            });
+            Debug.Log($"[CoastStudy] bedding vertices={coast.BeddingVertexCount} addedTriangles=0");
         }
 
         private static void Place(Camera camera, RegionPocketBeach coast, int shot)
