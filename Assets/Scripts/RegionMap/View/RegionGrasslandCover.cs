@@ -21,6 +21,7 @@ namespace Vastcore.RegionMap
         private const float DistantRadius = 306f;
         private const float TussockDistantRadius = 468f;
         private const int ColonySpacing = 4;
+        private const float UnderstoryProjection = 2.25f;
         private const float ColonyMaxHeight = 2f;
         private const int TilesPerFrame = 2;
 
@@ -301,13 +302,13 @@ namespace Vastcore.RegionMap
             bool shortGrass = layer == ShortGrassLayer;
             bool distant = layer == DistantLayer;
             bool colonySurface = colonies && distant;
+            bool colonyMiddle = colonies && layer == 0;
             int count = distant ? 27 : shortGrass ? (overlap ? 73 : 80) : layer == 1 ? 44 : 20;
             if (tussocks)
                 count = layer switch { ShortGrassLayer => 62, 1 => 32, DistantLayer => colonySurface ? 21 : 25, _ => 17 };
             int blades = layer == 1 ? 7 : 3;
             if (continuous && shortGrass) blades = 4;
             if (style == RegionGrasslandStyle.Denser && layer != 0) blades += shortGrass ? 3 : 5;
-            float spacing = (float)tileSize / count;
             uint salt = unchecked((uint)data.Spec.Seed * 2654435761u + 6947u + (uint)layer * 1124u);
             float east = key.x * (float)tileSize, south = key.y * (float)tileSize;
             float localX = (float)(east - originEast), localZ = (float)(south - originSouth);
@@ -319,80 +320,104 @@ namespace Vastcore.RegionMap
             float trailEast = (float)(originEast + (props?.CratesCenterX ?? 0f));
             float trailSouth = (float)(originSouth + (props?.CratesCenterZ ?? 0f));
             if (colonySurface) BuildColonySurface(part, localX, localZ, cell, tileSize, props);
-            for (int j = 0; j < count; j++)
-            for (int i = 0; i < count; i++)
+            if (colonyMiddle) Plant(14, salt + 37u, true);
+            Plant(count, salt, false);
+
+            return CreateTile(tile, style, colonySurface, colonyMiddle);
+
+            void Plant(int cells, uint plantSalt, bool understory)
             {
-                int ix = key.x * count + i, iz = key.y * count + j;
-                float x = (i + RegionNoise.Hash01(ix, iz, salt)) * spacing;
-                float z = (j + RegionNoise.Hash01(ix, iz, salt + 1)) * spacing;
-                float px = localX + x, pz = localZ + z;
-                float gx = (px - firstX) / cell, gz = (pz - firstZ) / cell;
-                if (gx < 0f || gz < 0f || gx >= n - 1 || gz >= n - 1) continue;
-                int v = Mathf.RoundToInt(gx) + Mathf.RoundToInt(gz) * n;
-                if (data.Biome[v] != RegionBiome.Grassland || data.Height[v] <= 0f || data.LakeDepth[v] > 0f ||
-                    (data.WaterCoverage?[v] ?? 0f) > 0.24f || (data.StructureCoverage?[v] ?? 0f) > 0.12f)
-                    continue;
-                float normalY = part.Normals[3 * v + 1];
-                float moisture = Mathf.Clamp01((data.Moisture[v] - 0.14f) / 0.46f);
-                float growth = Growth(east + x, south + z, moisture, style);
-                float trail = props != null ? Trail(east + x - trailEast, south + z - trailSouth) : 0f;
-                float coverage = shortGrass && overlap ? Mathf.Lerp(0.90f, 0.995f, growth)
-                    : Mathf.Lerp(shortGrass ? 0.76f : 0.47f, 0.98f, growth);
-                if (tussocks && !shortGrass) coverage = colonySurface ? 0.99f : Mathf.Lerp(0.69f, 0.995f, growth);
-                float cover = coverage * RegionNoise.Smooth(0.76f, 0.96f, normalY) * (1f - trail);
-                if (RegionNoise.Hash01(ix, iz, salt + 2) >= cover) continue;
-                if (props != null && Mathf.Abs(east + x - trailEast) < 9f && Mathf.Abs(south + z - trailSouth) < 7f &&
-                    OnRock(props, px, pz)) continue;
-                if (!part.TryGridHeight(px, pz, (int)gx + (int)gz * (n - 1), out float height)) continue;
-                float size = RegionNoise.Hash01(ix, iz, salt + 3);
-                var foot = new Vector3(x, height - 0.025f, -z);
-                float tuftAngle = 6.2831853f * RegionNoise.Hash01(ix, iz, salt + 9);
-                if (tussocks)
+                float spacing = (float)tileSize / cells;
+                bool grouped = colonyMiddle && !understory;
+                // High crowns can cross their source cell. Draw each root only in the tile it lands in.
+                int border = grouped ? 1 : 0;
+                float jitter = grouped ? 2.15f : understory ? 0.5f : 1f;
+                float inset = (1f - jitter) * 0.5f;
+                for (int j = -border; j < cells + border; j++)
+                for (int i = -border; i < cells + border; i++)
                 {
-                    var slope = new Vector2(-part.Normals[3 * v], part.Normals[3 * v + 2]) / normalY;
-                    float tuft = Noise((east + x) / 2.65f + 31f, (south + z) / 2.1f - 16f);
-                    bool meshLeaves = layer == 1 || (style == RegionGrasslandStyle.TussockGeometry && shortGrass);
-                    bool denseCrown = layer == 1 && style != RegionGrasslandStyle.TussockGeometry && tuft > 0.38f;
-                    if (colonySurface)
+                    int ix = key.x * cells + i, iz = key.y * cells + j;
+                    float x = (i + inset + jitter * RegionNoise.Hash01(ix, iz, plantSalt)) * spacing;
+                    float z = (j + inset + jitter * RegionNoise.Hash01(ix, iz, plantSalt + 1)) * spacing;
+                    if (grouped && (x < 0f || z < 0f || x >= tileSize || z >= tileSize)) continue;
+                    float px = localX + x, pz = localZ + z;
+                    float gx = (px - firstX) / cell, gz = (pz - firstZ) / cell;
+                    if (gx < 0f || gz < 0f || gx >= n - 1 || gz >= n - 1) continue;
+                    int v = Mathf.RoundToInt(gx) + Mathf.RoundToInt(gz) * n;
+                    if (data.Biome[v] != RegionBiome.Grassland || data.Height[v] <= 0f || data.LakeDepth[v] > 0f ||
+                        (data.WaterCoverage?[v] ?? 0f) > 0.24f || (data.StructureCoverage?[v] ?? 0f) > 0.12f)
+                        continue;
+                    float normalY = part.Normals[3 * v + 1];
+                    float moisture = Mathf.Clamp01((data.Moisture[v] - 0.14f) / 0.46f);
+                    float growth = Growth(east + x, south + z, moisture, style);
+                    float trail = props != null ? Trail(east + x - trailEast, south + z - trailSouth) : 0f;
+                    float tuft = colonyMiddle ? Noise((east + x) / 2.65f + 31f, (south + z) / 2.1f - 16f) : 0f;
+                    float coverage = shortGrass && overlap ? Mathf.Lerp(0.90f, 0.995f, growth)
+                        : Mathf.Lerp(shortGrass ? 0.76f : 0.47f, 0.98f, growth);
+                    if (tussocks && !shortGrass) coverage = colonySurface ? 0.99f : Mathf.Lerp(0.69f, 0.995f, growth);
+                    if (grouped) coverage *= Mathf.Lerp(0.32f, 0.83f, RegionNoise.Smooth(0.30f, 0.72f, tuft));
+                    if (understory) coverage = 1f;
+                    float cover = coverage * RegionNoise.Smooth(0.76f, 0.96f, normalY) * (1f - trail);
+                    if (RegionNoise.Hash01(ix, iz, plantSalt + 2) >= cover) continue;
+                    if (props != null && Mathf.Abs(east + x - trailEast) < 9f && Mathf.Abs(south + z - trailSouth) < 7f &&
+                        OnRock(props, px, pz)) continue;
+                    if (!part.TryGridHeight(px, pz, (int)gx + (int)gz * (n - 1), out float height)) continue;
+                    float size = RegionNoise.Hash01(ix, iz, plantSalt + 3);
+                    var foot = new Vector3(x, height - 0.025f, -z);
+                    float tuftAngle = 6.2831853f * RegionNoise.Hash01(ix, iz, plantSalt + 9);
+                    if (tussocks)
                     {
-                        float alongSlope = slope.sqrMagnitude > 0.015f ? Mathf.Atan2(slope.x, -slope.y) : -0.64f;
-                        tuftAngle = alongSlope + (size - 0.5f) * 1.5f;
+                        var slope = new Vector2(-part.Normals[3 * v], part.Normals[3 * v + 2]) / normalY;
+                        if (understory)
+                        {
+                            // The visible alpha footprint covers a fraction of an atlas frame, so the frames overlap widely.
+                            var light = new Color32((byte)(255 * growth), (byte)(255 * size), (byte)(255 * part.Sun[v]), (byte)(255 * moisture));
+                            AddTussockTop(foot, new Vector4(foot.x, foot.y, foot.z, layer), light, layer, slope, 1, tuftAngle,
+                                Mathf.Lerp(3.50f, 4.05f, size), Mathf.Lerp(0.36f, 0.58f, 0.5f * growth + 0.5f * tuft), UnderstoryProjection);
+                            continue;
+                        }
+                        if (!colonyMiddle) tuft = Noise((east + x) / 2.65f + 31f, (south + z) / 2.1f - 16f);
+                        bool meshLeaves = layer == 1 || (style == RegionGrasslandStyle.TussockGeometry && shortGrass);
+                        bool denseCrown = layer == 1 && style != RegionGrasslandStyle.TussockGeometry && tuft > 0.38f;
+                        if (colonySurface)
+                        {
+                            float alongSlope = slope.sqrMagnitude > 0.015f ? Mathf.Atan2(slope.x, -slope.y) : -0.64f;
+                            tuftAngle = alongSlope + (size - 0.5f) * 1.5f;
+                        }
+                        AddTussock(foot, slope, layer, growth, part.Sun[v], trail, size, tuft, tuftAngle,
+                            RegionNoise.Hash01(ix, iz, plantSalt + 8), meshLeaves, denseCrown, ix, iz, plantSalt,
+                            colonies && (layer == 0 || distant) ? moisture : 0f, colonySurface);
+                        if (colonySurface)
+                        {
+                            Vector3 normal = new Vector3(part.Normals[3 * v], normalY, -part.Normals[3 * v + 2]);
+                            while (_surfaceNormals.Count < _vertices.Count) _surfaceNormals.Add(normal);
+                        }
+                        continue;
                     }
-                    AddTussock(foot, slope, layer, growth, part.Sun[v], trail, size, tuft, tuftAngle,
-                        RegionNoise.Hash01(ix, iz, salt + 8), meshLeaves, denseCrown, ix, iz, salt,
-                        colonies && (layer == 0 || distant) ? moisture : 0f, colonySurface);
-                    if (colonySurface)
+                    float bladeHeight = shortGrass ? Mathf.Lerp(0.085f, 0.18f, growth) : Mathf.Lerp(0.14f, 0.42f, growth);
+                    if (distant) bladeHeight = Mathf.Lerp(0.18f, 0.72f, growth);
+                    bladeHeight *= Mathf.Lerp(0.58f, 1.45f, size) * (1f - trail * 0.72f);
+                    for (int b = 0; b < blades; b++)
                     {
-                        Vector3 normal = new Vector3(part.Normals[3 * v], normalY, -part.Normals[3 * v + 2]);
-                        while (_surfaceNormals.Count < _vertices.Count) _surfaceNormals.Add(normal);
+                        uint bladeSalt = plantSalt + (uint)(11 + 7 * b);
+                        float variation = RegionNoise.Hash01(ix, iz, bladeSalt);
+                        float azimuth = 6.2831853f * RegionNoise.Hash01(ix, iz, bladeSalt + 1);
+                        if (overlap) azimuth = tuftAngle + (b + 0.55f * variation) * (6.2831853f / blades);
+                        float length = bladeHeight * Mathf.Lerp(0.60f, 1.36f, variation);
+                        float width = distant ? Mathf.Lerp(0.28f, 0.68f, growth)
+                            : shortGrass ? (continuous ? 0.032f : overlap ? 0.053f : 0.022f) : layer == 1 ? 0.019f : 0.066f;
+                        float spread = distant ? 2.15f : shortGrass && overlap ? Mathf.Lerp(3.6f, 2.4f, growth)
+                            : overlap ? 1.15f : 0.68f;
+                        bool dry = layer == 1 && variation > 0.958f;
+                        var along = new Vector3(Mathf.Cos(azimuth), 0f, Mathf.Sin(azimuth));
+                        Vector3 offset = along * (spacing * (variation - 0.5f) * 0.86f);
+                        offset.y = (-part.Normals[3 * v] * offset.x + part.Normals[3 * v + 2] * offset.z) / normalY;
+                        AddBlade(foot + offset, along,
+                            dry ? Mathf.Min(0.79f, 0.22f + length * 1.1f) : length, width * (dry ? 0.31f : 0.65f + 0.62f * variation),
+                            growth, variation, part.Sun[v], layer, dry, spread);
                     }
-                    continue;
-                }
-                float bladeHeight = shortGrass ? Mathf.Lerp(0.085f, 0.18f, growth) : Mathf.Lerp(0.14f, 0.42f, growth);
-                if (distant) bladeHeight = Mathf.Lerp(0.18f, 0.72f, growth);
-                bladeHeight *= Mathf.Lerp(0.58f, 1.45f, size) * (1f - trail * 0.72f);
-                for (int b = 0; b < blades; b++)
-                {
-                    uint bladeSalt = salt + (uint)(11 + 7 * b);
-                    float variation = RegionNoise.Hash01(ix, iz, bladeSalt);
-                    float azimuth = 6.2831853f * RegionNoise.Hash01(ix, iz, bladeSalt + 1);
-                    if (overlap) azimuth = tuftAngle + (b + 0.55f * variation) * (6.2831853f / blades);
-                    float length = bladeHeight * Mathf.Lerp(0.60f, 1.36f, variation);
-                    float width = distant ? Mathf.Lerp(0.28f, 0.68f, growth)
-                        : shortGrass ? (continuous ? 0.032f : overlap ? 0.053f : 0.022f) : layer == 1 ? 0.019f : 0.066f;
-                    float spread = distant ? 2.15f : shortGrass && overlap ? Mathf.Lerp(3.6f, 2.4f, growth)
-                        : overlap ? 1.15f : 0.68f;
-                    bool dry = layer == 1 && variation > 0.958f;
-                    var along = new Vector3(Mathf.Cos(azimuth), 0f, Mathf.Sin(azimuth));
-                    Vector3 offset = along * (spacing * (variation - 0.5f) * 0.86f);
-                    offset.y = (-part.Normals[3 * v] * offset.x + part.Normals[3 * v + 2] * offset.z) / normalY;
-                    AddBlade(foot + offset, along,
-                        dry ? Mathf.Min(0.79f, 0.22f + length * 1.1f) : length, width * (dry ? 0.31f : 0.65f + 0.62f * variation),
-                        growth, variation, part.Sun[v], layer, dry, spread);
                 }
             }
-
-            return CreateTile(tile, style, colonySurface);
         }
 
         private void BuildColonySurface(RegionLookPart part, float localX, float localZ, float cell, int tileSize,
@@ -450,7 +475,7 @@ namespace Vastcore.RegionMap
             _indices.Add(c);
         }
 
-        private Tile CreateTile(Tile tile, RegionGrasslandStyle style, bool colonySurface)
+        private Tile CreateTile(Tile tile, RegionGrasslandStyle style, bool colonySurface, bool colonyMiddle)
         {
             if (_indices.Count == 0) return tile;
             bool tussocks = UsesTussocks(style);
@@ -484,6 +509,13 @@ namespace Vastcore.RegionMap
                 // The shader raises the canopy from these grounded vertices.
                 Bounds bounds = mesh.bounds;
                 bounds.Expand(new Vector3(0f, 2f * ColonyMaxHeight, 0f));
+                mesh.bounds = bounds;
+            }
+            if (colonyMiddle)
+            {
+                // Enclose the crowns stretched along contours by the vertex shader.
+                Bounds bounds = mesh.bounds;
+                bounds.Expand(new Vector3(2.4f, 0f, 2.4f));
                 mesh.bounds = bounds;
             }
             mesh.UploadMeshData(true);
@@ -535,6 +567,12 @@ namespace Vastcore.RegionMap
                 width *= 0.86f;
                 height *= 0.94f;
             }
+            else if (colonySurface)
+            {
+                // Use the existing distant crowns to carry the low foliage across the wider root spacing.
+                AddTussockTop(foot, root, light, layer, slope, 1, yaw + variantPick * Mathf.PI, 1.58f * width, height,
+                    UnderstoryProjection);
+            }
             else AddTussockTop(foot, root, light, layer, slope, variant, yaw, width, height);
 
             if (low) return;
@@ -560,7 +598,7 @@ namespace Vastcore.RegionMap
         }
 
         private void AddTussockTop(Vector3 foot, Vector4 root, Color32 light, int layer, Vector2 slope,
-            int variant, float yaw, float width, float height)
+            int variant, float yaw, float width, float height, float projection = 2f)
         {
             const int face = 2;
             Vector4 f = _tussockFrames[variant * 3 + face];
@@ -573,11 +611,11 @@ namespace Vastcore.RegionMap
             Vector3 bottom = length * (2f * f.y - 1f);
             Vector3 top = length * (2f * f.w - 1f);
             int first = _vertices.Count;
-            AddTussockVertex(left + bottom, root, light, AtlasUv(face, variant, f.x, f.y, 2f));
-            AddTussockVertex(right + bottom, root, light, AtlasUv(face, variant, f.z, f.y, 2f));
-            AddTussockVertex(right + top, root, light, AtlasUv(face, variant, f.z, f.w, 2f));
-            AddTussockVertex(left + top, root, light, AtlasUv(face, variant, f.x, f.w, 2f));
-            AddTussockVertex(center + Vector3.up * (height * 0.36f), root, light, AtlasUv(face, variant, 0.5f, 0.5f, 2f));
+            AddTussockVertex(left + bottom, root, light, AtlasUv(face, variant, f.x, f.y, projection));
+            AddTussockVertex(right + bottom, root, light, AtlasUv(face, variant, f.z, f.y, projection));
+            AddTussockVertex(right + top, root, light, AtlasUv(face, variant, f.z, f.w, projection));
+            AddTussockVertex(left + top, root, light, AtlasUv(face, variant, f.x, f.w, projection));
+            AddTussockVertex(center + Vector3.up * (height * 0.36f), root, light, AtlasUv(face, variant, 0.5f, 0.5f, projection));
             for (int edge = 0; edge < 4; edge++)
             {
                 _indices.Add(first + edge);

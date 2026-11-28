@@ -69,16 +69,23 @@ Shader "Vastcore/RegionGrasslandCover"
                 return positionWS.xz * float2(1.0, -1.0) + _GrasslandOrigin.xy;
             }
 
+            float GrasslandCanopyReach(float eyeDistance)
+            {
+                return GrasslandColonyAmount(eyeDistance) * (1.0 - smoothstep(317.0, 458.0, eyeDistance));
+            }
+
+            static const float CanopyLiftScale = 0.49;
+
             Varyings VertColony(Attributes input, float3 rootWS, float eyeDistance)
             {
                 float2 metres = GrasslandMetres(rootWS);
                 float3 groundNormal = TransformObjectToWorldNormal(input.normalOS);
                 float3 stand = GrasslandColony(metres, rootWS.y, GrasslandTerrainSlope(groundNormal), input.plant.r);
-                float reach = GrasslandColonyAmount(eyeDistance) * (1.0 - smoothstep(317.0, 458.0, eyeDistance));
+                float reach = GrasslandCanopyReach(eyeDistance);
                 float land = input.plant.g;
                 if (_GrasslandTrail.z > 0.5)
                     land *= 1.0 - GrasslandTrailWear(metres - _GrasslandTrail.xy);
-                float lift = 0.49 * GrasslandColonyHeight(stand.x) * reach * land;
+                float lift = CanopyLiftScale * GrasslandColonyHeight(stand.x) * reach * land;
                 Varyings o;
                 o.positionWS = rootWS + float3(0, lift - 0.025, 0);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
@@ -111,6 +118,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 Varyings o;
                 #if defined(GRASSLAND_TUSSOCKS)
                 if (input.tussock.z > 2.5) return VertColony(input, rootWS, eyeDistance);
+                bool understory = input.tussock.z > 2.125;
                 band = layer > 2.5 ? float2(315.0, 463.0) : layer > 1.5 ? float2(13.0, 23.5)
                     : layer > 0.5 ? float2(16.0, 29.5) : float2(112.0, 176.0);
                 bool distantTips = _GrasslandColonies > 0.5 && layer > 2.5;
@@ -119,21 +127,36 @@ Shader "Vastcore/RegionGrasslandCover"
                 reach = lerp(0.9, 1.0, input.plant.g);
                 fade = 1.0h - smoothstep(band.x * reach, band.y * reach, eyeDistance);
                 if (layer < 0.5) fade *= smoothstep(8.0, 24.0, eyeDistance);
-                if (layer > 2.5) fade *= distantTips ? smoothstep(38.0, 108.0, eyeDistance)
-                    : smoothstep(54.0, 119.0, eyeDistance);
+                if (layer > 2.5) fade *= understory ? smoothstep(47.0, 110.0, eyeDistance)
+                    : distantTips ? smoothstep(38.0, 108.0, eyeDistance) : smoothstep(54.0, 119.0, eyeDistance);
                 half amount = colonyTips ? smoothstep(28.0, 61.0, eyeDistance) : 0.0h;
+                half overlook = 0.0h;
+                if (colonyTips && layer < 0.5 && !understory && input.tussock.z > 1.5)
+                {
+                    float viewDown = (_WorldSpaceCameraPos.y - rootWS.y) / max(1.0, eyeDistance);
+                    overlook = smoothstep(0.15, 0.42, viewDown) * smoothstep(13.0, 32.0, eyeDistance);
+                }
                 half shadeGrowth = input.plant.r;
                 float3 groupNormal = float3(0, 1, 0);
+                float crownLift = 0.0;
                 [branch]
-                if (amount > 0.0h)
+                if (amount > 0.0h || overlook > 0.0h)
                 {
                     float3 groundNormal = distantTips ? TransformObjectToWorldNormal(input.normalOS) : float3(0, 1, 0);
                     float2 slope = GrasslandTerrainSlope(groundNormal);
                     float3 stand = GrasslandColony(GrasslandMetres(rootWS), rootWS.y, slope, input.plant.a);
                     half growth = stand.x;
                     shadeGrowth = growth;
+                    if (overlook > 0.0h)
+                    {
+                        // The high crowns overlap along the same contours that set the height of the lower grass.
+                        float2 tangent = float2(stand.z, stand.y);
+                        tangent *= rsqrt(max(0.0004, dot(tangent, tangent)));
+                        offset.xz += tangent * dot(offset.xz, tangent) * overlook * lerp(0.38, 0.82, growth);
+                    }
                     // Tips remain more numerous and stand taller in the thick part of the same colony.
-                    fade *= lerp(1.0h, lerp(distantTips ? 0.72h : 0.52h, 1.0h, growth), amount);
+                    if (!understory)
+                        fade *= lerp(1.0h, lerp(distantTips ? 0.72h : 0.52h, 1.0h, growth), amount);
                     float2 groundOffset = offset.xz * float2(1.0, -1.0);
                     float rootPlane = dot(slope, groundOffset);
                     float tipsHeight = distantTips ? lerp(0.54, 1.68, growth) : lerp(0.79, 1.18, growth);
@@ -143,6 +166,21 @@ Shader "Vastcore/RegionGrasslandCover"
                         // Continue the canopy's local shade across the wide card while its height stays fixed at the root.
                         shadeGrowth = saturate(growth + clamp(dot(stand.yz, groundOffset), -0.16, 0.16));
                         groupNormal = GrasslandColonyNormal(groundNormal, stand, 0.65);
+                        float support = CanopyLiftScale * GrasslandCanopyReach(eyeDistance)
+                            * smoothstep(0.78, 0.97, groundNormal.y);
+                        float canopyHeight = support * GrasslandColonyHeight(growth);
+                        if (understory)
+                        {
+                            crownLift = canopyHeight;
+                            float crownSlope = clamp(support * (2.14 * growth) * dot(stand.yz, groundOffset), -0.22, 0.22);
+                            offset.y = rootPlane + 0.55 * (offset.y - rootPlane) + crownSlope;
+                        }
+                        else
+                        {
+                            // Keep the side projection rooted and expose the tips above the lower crown.
+                            float stem = smoothstep(0.0, 0.44, offset.y - rootPlane);
+                            offset.y += stem * (canopyHeight + lerp(0.28, 0.76, growth) * amount);
+                        }
                     }
                 }
                 o.atlasAndFade = float4(input.tussock.xy, fade, eyeDistance);
@@ -154,8 +192,10 @@ Shader "Vastcore/RegionGrasslandCover"
                     // Leave the card's height intact as its silhouette thins at the LOD boundary.
                     float scale = fade > 0.004 ? lerp(0.70, 1.0, fade) : 0.0;
                     o.positionWS = TransformObjectToWorld(root + offset * scale);
+                    o.positionWS.y += crownLift;
                     o.positionCS = TransformWorldToHClip(o.positionWS);
-                    o.leaf = half4(lerp(input.plant.r, shadeGrowth, amount), input.plant.g, amount, input.plant.b);
+                    half lightingAmount = max(amount, 0.52h * overlook);
+                    o.leaf = half4(lerp(input.plant.r, shadeGrowth, lightingAmount), input.plant.g, lightingAmount, input.plant.b);
                     return o;
                 }
                 #endif
@@ -224,8 +264,11 @@ Shader "Vastcore/RegionGrasslandCover"
 
             half4 ShadeTussock(Varyings i)
             {
+                bool understory = i.crown.w > 2.125h;
+                if (understory && _GrasslandTrail.z > 0.5)
+                    clip(0.5h - GrasslandTrailWear(GrasslandMetres(i.positionWS) - _GrasslandTrail.xy));
                 half4 photo = SAMPLE_TEXTURE2D(_MeadowTussocks, sampler_MeadowTussocks, i.atlasAndFade.xy);
-                half cutoff = lerp(1.0h, 0.34h, i.atlasAndFade.z);
+                half cutoff = lerp(1.0h, understory ? 0.22h : 0.34h, i.atlasAndFade.z);
                 half edge = max(fwidth(photo.a), 0.13h);
                 clip(photo.a - cutoff);
                 half alpha = saturate(0.35h + (photo.a - cutoff) / edge);
@@ -252,6 +295,7 @@ Shader "Vastcore/RegionGrasslandCover"
                     half growth = i.leaf.r;
                     // Keep a little contrast on projected leaves as their lighting approaches the lower canopy.
                     half blend = 0.82h * i.leaf.b * smoothstep(56.0, 136.0, i.atlasAndFade.w);
+                    if (understory) blend = max(blend, 0.46h * i.leaf.b);
                     half detail = lerp(lerp(0.72h, 1.15h, height), 0.90h * lerp(0.92h, 1.16h, height), blend);
                     half3 colony = RegionDisplayToLinear(GrasslandColonyColor(growth)) * detail;
                     albedo = lerp(albedo, colony, lerp(0.84h * i.leaf.b, 1.0h, blend));
