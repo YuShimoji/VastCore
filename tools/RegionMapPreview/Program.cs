@@ -53,6 +53,7 @@ namespace Vastcore.RegionMap.Preview
             bool volume = false;
             float voxel = 1f;
             bool mesaSites = false;
+            bool groundCover = false;
             string look = null;
             string lookAt = null;
             string lookCenter = null;
@@ -137,6 +138,7 @@ namespace Vastcore.RegionMap.Preview
                     case "--mesa": detailSpec.Mesa = Float(value); a++; break;
                     case "--mesa-any": detailSpec.MesaAnyClimate = true; break;
                     case "--mesa-sites": mesaSites = true; break;
+                    case "--ground-cover": groundCover = true; break;
                     case "--look": look = value; a++; break;
                     case "--look-at": lookAt = value; a++; break;
                     case "--look-center": lookCenter = value; a++; break;
@@ -250,6 +252,7 @@ namespace Vastcore.RegionMap.Preview
             if (steepCoasts) DescribeSteepCoasts(data);
             if (coastSurvey) CoastSurvey.Write(data, stem);
             if (mesaSites) LookView.DescribeMesaSites(data);
+            if (groundCover) LookView.DescribeGroundCover(data);
             if (look != null) LookView.Write(data, stem, look, lookAt, lookCenter);
             if (sedimentOut != null) LookView.WriteSediment(data, sedimentOut, lookCenter, sedimentAmount, sedimentGravity, sedimentWater);
             if (routes && view3dFocus == null) RouteView.WriteRegion(data, options.Style, stem);

@@ -99,6 +99,27 @@ namespace Vastcore.RegionMap.Preview
                 cap / (double)land, rubble / (double)land, cap > 0 ? top : 0f, low));
         }
 
+        /// <summary>林の3案の下草が、通路を除く地面の何割を上から隠すかを距離帯ごとに出す（RegionGroundCover）。</summary>
+        public static void DescribeGroundCover(RegionData data)
+        {
+            int site = RegionWoodlandLayout.SelectSite(data);
+            float[] edges = { 0f, 10f, 30f, 60f, 100f };
+            foreach (RegionWoodlandPreset preset in new[] { RegionWoodlandPreset.Forest, RegionWoodlandPreset.Rainforest, RegionWoodlandPreset.NaturePark })
+            {
+                var spec = RegionWoodlandLayout.LookSpec(preset, data.MapXFromCell(site), data.MapYFromCell(site));
+                RegionLookScene scene = RegionLookScene.Build(data, spec);
+                var layout = RegionWoodlandLayout.Build(scene, preset, data.Spec.Seed, data.Spec.Seed);
+                var counts = new Dictionary<RegionWoodlandForm, int>();
+                foreach (var p in layout.Understory) counts[p.Form] = counts.TryGetValue(p.Form, out int c) ? c + 1 : 1;
+                var line = new System.Text.StringBuilder($"[ground-cover] seed={data.Spec.Seed} preset={preset} understory={layout.Understory.Count}");
+                foreach (var pair in counts) line.Append($" {pair.Key}={pair.Value}");
+                Console.WriteLine(line.ToString());
+                foreach (var band in RegionGroundCover.Measure(scene, layout, edges))
+                    Console.WriteLine(FormattableString.Invariant(
+                        $"  {band.MinDistance,3:F0}-{band.MaxDistance,3:F0} m cover={band.Coverage:P1} bare={band.BareShare:P1} cells={band.Samples}"));
+            }
+        }
+
         /// <summary>
         /// 場面（RegionLookScene）を作り、視点の絵を書き出す。look は "all"・"far"・"mid"・"near"・"map" をカンマで並べる。
         /// lookAt は試しの視点で、"東,南,地面からの高さ,見る先の東,南,地面からの高さ,画角" を ";" で並べる（東・南は場面の中心からの m）。

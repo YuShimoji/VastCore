@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Vastcore.RegionMap
 {
     public enum RegionWoodlandPreset { Forest, Rainforest, NaturePark }
-    public enum RegionWoodlandForm { Conifer, SpreadingTree, TallBroadleaf, Shrub, Fern, BroadleafHerb, Grass, ShortGrass }
+    public enum RegionWoodlandForm { Conifer, SpreadingTree, TallBroadleaf, Shrub, Fern, BroadleafHerb, Grass, ShortGrass, FloorCover }
 
     public readonly struct RegionWoodlandPlant
     {
@@ -69,6 +69,7 @@ namespace Vastcore.RegionMap
             float spacing = rainforest ? 8f : 9.7f;
             layout.Scatter(scene, layout.Canopy, StandRadius, spacing, unchecked((uint)shapeSeed), true);
             layout.Scatter(scene, layout.Understory, 100f, rainforest ? 2.05f : 2.4f, unchecked((uint)shapeSeed), false);
+            if (preset != RegionWoodlandPreset.NaturePark) layout.ScatterFloorCover(scene, unchecked((uint)shapeSeed));
             if (preset == RegionWoodlandPreset.NaturePark)
             {
                 layout.ScatterMeadowGrass(scene, unchecked((uint)shapeSeed));
@@ -163,6 +164,56 @@ namespace Vastcore.RegionMap
 
         private static bool IsDryGround(RegionData data, int index) =>
             data.Height[index] > 0f && data.LakeDepth[index] <= 0f && data.Biome[index] != RegionBiome.River;
+
+        // Radius of the forest-floor cover around the trail origin. Beyond it the baked floor colour
+        // and the sparse specimen ferns carry the ground; at that distance the view is grazing.
+        internal const float FloorCoverRadius = 46f;
+
+        /// <summary>
+        /// Target share of walkable floor hidden by low cover at a point. Patches go from open litter
+        /// to closed herb mats; the trail shoulder stays partly open so the path still reads.
+        /// </summary>
+        public float FloorCoverTarget(float east, float south)
+        {
+            if (Preset == RegionWoodlandPreset.NaturePark) return 0f;
+            bool rainforest = Preset == RegionWoodlandPreset.Rainforest;
+            float patch = RegionNoise.Smooth(-0.40f, 0.36f, RegionNoise.Gradient(east / 7.5f, south / 9.1f, layoutSeed + 3301u));
+            float colony = RegionNoise.Smooth(-0.30f, 0.30f, RegionNoise.FbmTurned(east / 23f, south / 27f, 2, layoutSeed + 3307u));
+            float target = rainforest ? 0.58f + 0.30f * colony + 0.10f * patch : 0.42f + 0.33f * colony + 0.17f * patch;
+            float shoulder = RegionNoise.Smooth(0.25f, 2.4f, TrailClearance(east, south));
+            float fade = 1f - RegionNoise.Smooth(FloorCoverRadius - 9f, FloorCoverRadius, (float)Math.Sqrt(east * east + south * south));
+            return Math.Min(0.9f, target) * (0.35f + 0.65f * shoulder) * fade;
+        }
+
+        // Low mats spaced from the coverage target (RegionGroundCover), not from a hand-tuned
+        // probability. The specimen ferns and shrubs above them keep their own placement.
+        private void ScatterFloorCover(RegionLookScene scene, uint shapeSeed)
+        {
+            bool rainforest = Preset == RegionWoodlandPreset.Rainforest;
+            float meanHeight = rainforest ? 0.58f : 0.46f;
+            const float maxTarget = 0.9f;
+            float spacing = RegionGroundCover.SpacingFor(maxTarget, RegionGroundCover.HiddenArea(RegionWoodlandForm.FloorCover, meanHeight));
+            uint salt = layoutSeed + 3313u;
+            int reach = (int)Math.Ceiling(FloorCoverRadius / spacing);
+            for (int iz = -reach; iz <= reach; iz++)
+            for (int ix = -reach; ix <= reach; ix++)
+            {
+                float east = (ix + 0.94f * (RegionNoise.Hash01(ix, iz, salt) - 0.5f)) * spacing;
+                float south = (iz + 0.94f * (RegionNoise.Hash01(ix, iz, salt + 1) - 0.5f)) * spacing;
+                float target = FloorCoverTarget(east, south);
+                if (target <= 0.01f) continue;
+                // Keep the rate proportional to -ln(1 - target) so each patch reaches its own share.
+                float acceptance = (float)(Math.Log(1.0 - target) / Math.Log(1.0 - maxTarget));
+                if (RegionNoise.Hash01(ix, iz, salt + 2) >= acceptance) continue;
+                float size = RegionNoise.Hash01(ix, iz, salt + 3);
+                float metres = meanHeight * (0.72f + 0.56f * size);
+                if (TrailClearance(east, south) < metres * RegionGroundCover.RadiusPerHeight(RegionWoodlandForm.FloorCover) * 0.5f) continue;
+                if (!TryGround(scene, east, south, out float height, out _)) continue;
+                int shape = (int)(6f * RegionNoise.Hash01(ix, iz, shapeSeed + 3319u));
+                float yaw = 360f * RegionNoise.Hash01(ix, iz, salt + 4);
+                Understory.Add(new RegionWoodlandPlant(RegionWoodlandForm.FloorCover, east, south, height, metres, yaw, shape));
+            }
+        }
 
         private void ScatterMeadowGrass(RegionLookScene scene, uint shapeSeed)
         {

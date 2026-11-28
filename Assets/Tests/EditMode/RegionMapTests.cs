@@ -104,6 +104,34 @@ namespace Vastcore.Tests.EditMode
             Assert.That(gap && thicket, Is.True, "Low crowns should form groups with intervening gaps on dry ground.");
         }
 
+        [TestCase(RegionWoodlandPreset.Forest, 0.55f)]
+        [TestCase(RegionWoodlandPreset.Rainforest, 0.65f)]
+        public void Woodland_FloorCoverHidesMostOfTheNearGroundButLeavesTheTrailOpen(RegionWoodlandPreset preset, float minimum)
+        {
+            var scene = WoodlandTestScene(150);
+            var layout = RegionWoodlandLayout.Build(scene, preset, 8, 8);
+            RegionGroundCover.Band[] bands = RegionGroundCover.Measure(scene, layout, new[] { 0f, 10f, 30f });
+            foreach (RegionGroundCover.Band band in bands)
+            {
+                Assert.That(band.Samples, Is.GreaterThan(1000));
+                Assert.That(band.Coverage, Is.GreaterThan(minimum),
+                    $"{preset} {band.MinDistance}-{band.MaxDistance} m leaves too much soil exposed.");
+            }
+            foreach (RegionWoodlandPlant plant in layout.Understory)
+                if (plant.Form == RegionWoodlandForm.FloorCover)
+                    Assert.That(layout.TrailClearance(plant.East, plant.South), Is.GreaterThan(0f));
+        }
+
+        [Test]
+        public void GroundCover_RateReachesTheTargetForIndependentPlacement()
+        {
+            float area = RegionGroundCover.HiddenArea(RegionWoodlandForm.FloorCover, 0.5f);
+            float rate = RegionGroundCover.RateFor(0.7f, area);
+            Assert.That(1.0 - System.Math.Exp(-rate * area), Is.EqualTo(0.7).Within(1e-4));
+            Assert.That(RegionGroundCover.HiddenArea(RegionWoodlandForm.Fern, 0.5f), Is.LessThan(area * 0.3f),
+                "Sparse fronds hide far less ground than a floor mat of the same height.");
+        }
+
         [Test]
         public void ParkWalk_StepsAlongTheDryTrailAndStopsAtAContinuousSection()
         {

@@ -85,6 +85,9 @@ namespace Vastcore.RegionMap
                 case RegionWoodlandForm.ShortGrass:
                     geometry.ShortGrass(rng, detailed);
                     break;
+                case RegionWoodlandForm.FloorCover:
+                    geometry.FloorMat(rng, shape, rainforest);
+                    break;
             }
             return geometry;
         }
@@ -492,6 +495,41 @@ namespace Vastcore.RegionMap
                     var straw = new Color32(161, 144, 89, 190);
                     Leaf(stalk, tip + Vector3.up * 0.11f, side * 0.027f, straw);
                 }
+            }
+        }
+
+        // A low herb clump (wood sorrel, seedlings, small ferns) that hides most of its own reach
+        // from above (RegionGroundCover.Fill 0.72). An outer ring of arching leaves rises to about
+        // half the reach; a few upright inner leaves give it height against the light. Colours stay
+        // close to the floor so clumps blend into the litter instead of reading as pasted paper.
+        private void FloorMat(System.Random rng, int shape, bool rainforest)
+        {
+            Color32 herb = rainforest ? new Color32(58, 92, 42, 190) : new Color32(70, 96, 46, 190);
+            Color32 pale = rainforest ? new Color32(84, 116, 52, 190) : new Color32(104, 118, 60, 190);
+            Color32 dry = new Color32(122, 104, 70, 190);
+            float dryShare = rainforest ? 0.04f : shape % 3 == 0 ? 0.16f : 0.06f;
+            float turn = Range(rng, 0f, 6.283f);
+            const int outer = 9;
+            for (int i = 0; i < outer; i++)
+            {
+                float a = turn + i * 6.283f / outer + Range(rng, -0.25f, 0.25f);
+                Vector3 d = Compass(a);
+                float length = Range(rng, 0.62f, 1.02f);
+                Vector3 root = d * Range(rng, 0.05f, 0.20f) + Vector3.up * Range(rng, 0.10f, 0.22f);
+                Vector3 tip = d * length + Vector3.up * Range(rng, 0.06f, 0.30f);
+                Vector3 side = Compass(a + 1.57f) * length * Range(rng, 0.20f, 0.28f);
+                double pick = rng.NextDouble();
+                Color32 tone = pick < dryShare ? dry : pick < 0.45 ? pale : herb;
+                Leaf(root, tip, side, Tone(tone, Range(rng, 0.80f, 1.12f)));
+            }
+            const int inner = 4;
+            for (int i = 0; i < inner; i++)
+            {
+                float a = turn + 0.4f + i * 6.283f / inner + Range(rng, -0.3f, 0.3f);
+                Vector3 d = Compass(a);
+                Vector3 tip = d * Range(rng, 0.30f, 0.48f) + Vector3.up * Range(rng, 0.42f, 0.62f);
+                Leaf(Vector3.up * 0.04f, tip, Compass(a + 1.57f) * Range(rng, 0.10f, 0.15f),
+                    Tone(i % 2 == 0 ? pale : herb, Range(rng, 0.90f, 1.15f)));
             }
         }
 

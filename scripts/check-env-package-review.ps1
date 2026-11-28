@@ -205,6 +205,31 @@ if ($strictGround) {
             Add-Err 'groundEvidence.playEvidence must point to a nonempty recording, screenshot, or log of the intended action.'
         }
 
+        # Ground cover is measured, not judged by eye (DS-015 3.3): the share of walkable ground that
+        # plants and props hide from above, per distance band, against the band's target.
+        $cover = $ground.coverage
+        if ($null -eq $cover -or [string]::IsNullOrWhiteSpace([string]$cover.method)) {
+            Add-Err 'groundEvidence.coverage.method is required (for example RegionMapPreview --ground-cover).'
+        }
+        else {
+            $bands = @($cover.bands)
+            foreach ($required in @('near', 'mid')) {
+                if (-not ($bands | Where-Object { $_.band -eq $required })) {
+                    Add-Err "groundEvidence.coverage.bands needs a '$required' entry."
+                }
+            }
+            foreach ($b in $bands) {
+                $target = [double]$b.target
+                $measured = [double]$b.measured
+                if ($target -le 0 -or $target -gt 1 -or $measured -lt 0 -or $measured -gt 1) {
+                    Add-Err "groundEvidence.coverage band '$($b.band)' needs target and measured as fractions between 0 and 1."
+                }
+                elseif ($measured -lt $target -and [string]::IsNullOrWhiteSpace([string]$b.belowTargetReason)) {
+                    Add-Err "groundEvidence.coverage band '$($b.band)' covers $measured of the ground, below its target $target, without belowTargetReason."
+                }
+            }
+        }
+
         $axisHashes = @{}
         foreach ($axis in @('terrain', 'material', 'props')) {
             $entry = $ground.$axis
