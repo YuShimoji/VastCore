@@ -7,18 +7,11 @@
 <style>
   :root {
     color-scheme: light;
-    --paper: #f7f6f0;
-    --ink: #202820;
-    --muted: #50594d;
-    --accent: #315238;
-    --line: #c0c4b5;
-    --tint: #e8ecdf;
-    --card: #ffffff;
-    --stage: #1d211d;
+    --paper: #f7f6f0; --ink: #202820; --muted: #50594d; --accent: #315238;
+    --line: #c0c4b5; --tint: #e8ecdf; --card: #ffffff; --stage: #202420;
     --heading: Georgia, "Yu Mincho", "Hiragino Mincho ProN", serif;
     font: 15px/1.6 "Segoe UI", "Yu Gothic", Meiryo, sans-serif;
-    background: var(--paper);
-    color: var(--ink);
+    background: var(--paper); color: var(--ink);
   }
   * { box-sizing: border-box; }
   body { margin: 0; }
@@ -36,15 +29,16 @@
   .filters button[aria-pressed="true"], .view-btn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
   .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0; }
   .toolbar input, .toolbar select { padding: 7px 10px; border: 1px solid var(--line); border-radius: 4px; font: inherit; background: var(--card); }
-  .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 16px; }
+  .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 16px; }
   .prop-card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
-  .stage { position: relative; aspect-ratio: 1 / 1; background: var(--stage); overflow: hidden; user-select: none; }
-  .tt-viewer { width: 100%; height: 100%; background-repeat: no-repeat; background-size: 400% 300%; cursor: grab; }
-  .tt-viewer:active { cursor: grabbing; }
+  .stage { position: relative; aspect-ratio: 1 / 1; background: var(--stage); overflow: hidden; }
+  .stage img.thumb { width: 100%; height: 100%; object-fit: contain; display: block; cursor: pointer; transition: transform .18s; }
+  .stage img.thumb:hover { transform: scale(1.03); }
   .stage img.preview { width: 100%; height: 100%; object-fit: contain; padding: 10px; cursor: zoom-in; background: repeating-conic-gradient(#262a26 0% 25%, #1e221e 0% 50%) 50% / 20px 20px; }
   .stage .placeholder { width: 100%; height: 100%; display: grid; place-items: center; text-align: center; padding: 16px; color: #9ea89a; font-size: .88rem; }
-  .stage-hud { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-  .stage-hud .pill { pointer-events: auto; background: rgba(0,0,0,.68); color: #e8efe6; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 2px 9px; font-size: .75rem; cursor: pointer; }
+  .stage-hud { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
+  .pill { background: rgba(16,22,18,.82); color: #eef4ec; border: 1px solid rgba(255,255,255,.24); border-radius: 999px; padding: 3px 10px; font-size: .76rem; cursor: pointer; }
+  .pill:hover { background: #315238; }
   .card-body { padding: 11px 13px 13px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   .card-title { font-weight: 700; font-size: .98rem; line-height: 1.35; }
   table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); font-size: .88rem; }
@@ -57,12 +51,26 @@
   .badge.todo { background: #ebeae4; color: #5b5e54; }
   .tag { display: inline-block; background: var(--tint); padding: 1px 6px; border-radius: 3px; font-size: .76rem; margin: 1px 3px 1px 0; }
   code { font-size: .8rem; background: #f0f1ec; padding: 1px 4px; border-radius: 3px; word-break: break-all; }
-  .modal { position: fixed; inset: 0; background: rgba(10,12,10,.88); display: none; place-items: center; z-index: 999; padding: 20px; }
-  .modal.open { display: grid; }
-  .modal-box { background: #1a1e1a; color: #eef2ea; border: 1px solid #3c463b; border-radius: 10px; max-width: min(92vw, 960px); max-height: 92vh; overflow: auto; padding: 16px; position: relative; }
-  .modal-close { position: absolute; top: 10px; right: 12px; background: #2d352d; color: #fff; border: 0; border-radius: 6px; padding: 5px 11px; cursor: pointer; font-size: .95rem; }
-  .modal-tt { width: min(72vw, 540px); height: min(72vw, 540px); background-repeat: no-repeat; background-size: 400% 300%; cursor: grab; border-radius: 6px; margin: 8px auto; }
-  .modal-img { max-width: 86vw; max-height: 76vh; display: block; margin: 8px auto; border-radius: 6px; }
+  .img-modal { position: fixed; inset: 0; background: rgba(10,12,10,.90); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 999; padding: 20px; }
+  .img-modal.open { display: flex; }
+  .img-modal img { max-width: 92vw; max-height: 82vh; border-radius: 6px; }
+  
+  .vc3d-modal { position: fixed; inset: 0; background: rgba(10,12,11,.90); display: none; place-items: center; z-index: 1000; padding: 16px; }
+  .vc3d-modal.open { display: grid; }
+  .vc3d-box { width: min(94vw, 1020px); height: min(90vh, 760px); background: #181c19; color: #eef2ea; border: 1px solid #3c463c; border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.65); }
+  .vc3d-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; background: #202621; border-bottom: 1px solid #353e35; }
+  .vc3d-title { font-weight: 700; font-size: 1rem; }
+  .vc3d-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .vc3d-btn { background: #2c352d; color: #eef2ea; border: 1px solid #485649; border-radius: 5px; padding: 4px 10px; font: inherit; font-size: .82rem; cursor: pointer; }
+  .vc3d-btn:hover { background: #39463b; }
+  .vc3d-btn[aria-pressed="true"] { background: #3b6b43; border-color: #6da86f; color: #fff; }
+  .vc3d-stage { position: relative; flex: 1; background: radial-gradient(circle at 50% 38%, #2a302b 0%, #151916 100%); overflow: hidden; }
+  .vc3d-stage canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  .vc3d-stage canvas:active { cursor: grabbing; }
+  .vc3d-hud-tl { position: absolute; top: 10px; left: 12px; background: rgba(16,20,17,.74); padding: 6px 10px; border-radius: 6px; font-size: .8rem; color: #cfd8cb; pointer-events: none; line-height: 1.45; }
+  .vc3d-hud-bl { position: absolute; bottom: 10px; left: 12px; background: rgba(16,20,17,.74); padding: 5px 10px; border-radius: 6px; font-size: .78rem; color: #b5c0b0; pointer-events: none; }
+  .vc3d-loading { position: absolute; inset: 0; display: grid; place-items: center; font-size: .95rem; color: #cfd8cb; background: rgba(20,24,21,.6); }
+
 </style>
 </head>
 <body>
@@ -70,14 +78,14 @@
   <header>
     <div>
       <h1>VastCore 全Props 3Dライブラリ・バイオーム別一覧</h1>
-      <div class="muted">更新: 2026-11-29 05:14 ／ 360°回転プレビューは左右ドラッグで回転・クリックで拡大。再生成: <code>python scripts/render-props-turntables.py &lt;Blender&gt;</code> → <code>python scripts/build-props-inventory.py</code></div>
+      <div class="muted">更新: 2026-11-29 05:58 ／ カードをクリックするとリアルタイム WebGL 3D ビューアーが開きます（左ドラッグ: 上下左右 360° 回転・右ドラッグ/Shift: パン・ホイール: ズーム・自動回転は既定 OFF）。</div>
     </div>
     <div><a href="project-gallery.html">← スクリーンショットと進捗へ</a></div>
   </header>
 
   <section class="stats">
     <div class="stat"><div class="muted">登録エントリ総数</div><div class="num">52</div></div>
-    <div class="stat"><div class="muted">360°回転プレビュー済</div><div class="num">23</div></div>
+    <div class="stat"><div class="muted">リアルタイム 3D 閲覧可</div><div class="num">23</div></div>
     <div class="stat"><div class="muted">実FBXモデル済</div><div class="num">23</div></div>
     <div class="stat"><div class="muted">Prefab / アトラス済</div><div class="num">8</div></div>
     <div class="stat"><div class="muted">未制作（カタログ定義）</div><div class="num">21</div></div>
@@ -99,7 +107,7 @@
     <select id="statusFilter">
       <option value="all">全状態</option>
       <option value="ready">実資産済（FBX / Prefab / アトラス）</option>
-      <option value="turntable">360°回転プレビューあり</option>
+      <option value="mesh3d">リアルタイム 3D 閲覧可のみ</option>
       <option value="fbx">実FBXのみ</option>
       <option value="prefab">Prefabのみ</option>
       <option value="atlas">CC0アトラス・LODのみ</option>
@@ -119,97 +127,393 @@
   </div>
 </div>
 
-<div class="modal" id="modal">
-  <div class="modal-box">
-    <button type="button" class="modal-close" id="modalClose">閉じる (Esc)</button>
-    <div id="modalTitle" style="font-weight:700; font-size:1.1rem; padding-right:90px;"></div>
-    <div id="modalBody"></div>
-    <div id="modalMeta" class="muted" style="color:#c1cbbd; margin-top:8px;"></div>
+<div class="img-modal" id="imgModal">
+  <img id="imgModalEl" src="" alt="">
+  <div id="imgModalCap" style="color:#dfe6da; margin-top:10px;"></div>
+  <button type="button" class="vc3d-btn" style="margin-top:8px;" onclick="document.getElementById('imgModal').classList.remove('open')">閉じる (Esc)</button>
+</div>
+
+<div class="vc3d-modal" id="vc3dModal">
+  <div class="vc3d-box">
+    <div class="vc3d-header">
+      <div class="vc3d-title" id="vc3dTitle">3D モデルビューアー</div>
+      <div class="vc3d-controls">
+        <button type="button" class="vc3d-btn" id="vc3dSpin" aria-pressed="false">自動回転: OFF</button>
+        <button type="button" class="vc3d-btn" id="vc3dGrid" aria-pressed="true">床グリッド (G)</button>
+        <button type="button" class="vc3d-btn" id="vc3dZoomIn">拡大 (+)</button>
+        <button type="button" class="vc3d-btn" id="vc3dZoomOut">縮小 (−)</button>
+        <button type="button" class="vc3d-btn" id="vc3dReset">視点リセット (R)</button>
+        <button type="button" class="vc3d-btn" id="vc3dClose">閉じる (Esc)</button>
+      </div>
+    </div>
+    <div class="vc3d-stage">
+      <canvas id="vc3dCanvas"></canvas>
+      <div class="vc3d-hud-tl" id="vc3dInfo"></div>
+      <div class="vc3d-hud-bl">左ドラッグ: 上下左右 360° 回転 ／ 右ドラッグ (または Shift+左): パン移動 ／ ホイール: ズーム ／ R: リセット</div>
+      <div class="vc3d-loading" id="vc3dLoading" style="display:none;">3D モデル読込中...</div>
+    </div>
   </div>
 </div>
 
+
 <script>
-const ITEMS = [{"id": "nat_stratified_slab", "nameJa": "層状砂岩スラブ・棚岩", "domain": "NAT", "priority": "P0", "tier": "L", "status": "fbx", "statusLabel": "実FBX済 (12件)", "biomes": ["desert_mesa"], "biomeTags": ["desert", "mesa", "canyon", "arid"], "packages": ["ds011_props", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/NAT/nat_stratified_slab/fractured_boulder__split_cleft_lod0.fbx", "Assets/Art/Models/NAT/nat_stratified_slab/fractured_boulder__split_cleft_lod1.fbx", "Assets/Art/Models/NAT/nat_stratified_slab/fractured_boulder__wedge_monolith_lod0.fbx", "Assets/Art/Models/NAT/nat_stratified_slab/fractured_boulder__wedge_monolith_lod1.fbx", "ほか8件"], "fbxCount": 12, "triangles": "1,280–5,120", "dimensions": "3.5×1.2×2.4m", "source": "DS-011 environment-props-catalog.json", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/nat_stratified_slab.jpg", "previewImage": ""}, {"id": "nat_sand_drift", "nameJa": "吹きだまり砂丘・風紋マウンド", "domain": "NAT", "priority": "P0", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (6件)", "biomes": ["desert_mesa"], "biomeTags": ["desert", "mesa", "arid"], "packages": ["ds011_props", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/NAT/nat_sand_drift/nat_sand_drift__crescent_leeward_lod0.fbx", "Assets/Art/Models/NAT/nat_sand_drift/nat_sand_drift__crescent_leeward_lod1.fbx", "Assets/Art/Models/NAT/nat_sand_drift/nat_sand_drift__ripple_mound_lod0.fbx", "Assets/Art/Models/NAT/nat_sand_drift/nat_sand_drift__ripple_mound_lod1.fbx", "ほか2件"], "fbxCount": 6, "triangles": "1,632–1,632", "dimensions": "2.8×0.45×1.8m", "source": "DS-011 environment-props-catalog.json", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/nat_sand_drift.jpg", "previewImage": ""}, {"id": "nat_pebble_cluster", "nameJa": "角礫・小石散乱クラスター", "domain": "NAT", "priority": "P0", "tier": "S", "status": "fbx", "statusLabel": "実FBX済 (10件)", "biomes": ["desert_mesa", "cave_mountain"], "biomeTags": ["desert", "mesa", "canyon", "mountain", "tundra"], "packages": ["ds011_props", "ds014_coast_cave", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/NAT/nat_pebble_cluster/nat_pebble_cluster__dense_talus_patch_lod0.fbx", "Assets/Art/Models/NAT/nat_pebble_cluster/nat_pebble_cluster__dense_talus_patch_lod1.fbx", "Assets/Art/Models/NAT/nat_pebble_cluster/nat_pebble_cluster__mossy_field_cobbles_lod0.fbx", "Assets/Art/Models/NAT/nat_pebble_cluster/nat_pebble_cluster__mossy_field_cobbles_lod1.fbx", "ほか6件"], "fbxCount": 10, "triangles": "1,600–2,720", "dimensions": "1.2×0.18×1.2m", "source": "DS-011 environment-props-catalog.json", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/nat_pebble_cluster.jpg", "previewImage": ""}, {"id": "nat_dry_root_log", "nameJa": "枯れ木・漂白流木・根株", "domain": "NAT", "priority": "P0", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (8件)", "biomes": ["desert_mesa", "grassland", "woodland"], "biomeTags": ["desert", "canyon", "savanna", "forest"], "packages": ["ds011_props", "ds014_woodland", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/NAT/nat_dry_root_log/nat_dry_root_log__bleached_trunk_lod0.fbx", "Assets/Art/Models/NAT/nat_dry_root_log/nat_dry_root_log__bleached_trunk_lod1.fbx", "Assets/Art/Models/NAT/nat_dry_root_log/nat_dry_root_log__exposed_root_stump_lod0.fbx", "Assets/Art/Models/NAT/nat_dry_root_log/nat_dry_root_log__exposed_root_stump_lod1.fbx", "ほか4件"], "fbxCount": 8, "triangles": "400–704", "dimensions": "2.4×0.6×0.7m", "source": "DS-011 environment-props-catalog.json", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/nat_dry_root_log.jpg", "previewImage": ""}, {"id": "nat_cliff_overhang_cap", "nameJa": "崖縁キャップ・割れ柱片", "domain": "NAT", "priority": "P0", "tier": "XL", "status": "fbx", "statusLabel": "実FBX済 (4件)", "biomes": ["desert_mesa"], "biomeTags": ["mesa", "canyon"], "packages": ["ds011_props", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/NAT/nat_cliff_overhang_cap/eroded_caprock_pillar__undercut_caprock_block_lod0.fbx", "Assets/Art/Models/NAT/nat_cliff_overhang_cap/eroded_caprock_pillar__undercut_caprock_block_lod1.fbx", "Assets/Art/Models/NAT/nat_cliff_overhang_cap/eroded_caprock_pillar__vertical_jointed_column_lod0.fbx", "Assets/Art/Models/NAT/nat_cliff_overhang_cap/eroded_caprock_pillar__vertical_jointed_column_lod1.fbx"], "fbxCount": 4, "triangles": "5,120–5,120", "dimensions": "8.0×6.0×5.0m", "source": "DS-011 environment-props-catalog.json", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/nat_cliff_overhang_cap.jpg", "previewImage": ""}, {"id": "rub_stone_rubble_pile", "nameJa": "石材瓦礫マウンド（3層セット）", "domain": "RUB", "priority": "P0", "tier": "L", "status": "fbx", "statusLabel": "実FBX済 (9件)", "biomes": ["desert_mesa", "grassland", "cave_mountain"], "biomeTags": ["desert", "mesa", "canyon", "mountain", "grassland"], "packages": ["ds011_props", "ds014_coast_cave", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/RUB/rub_stone_rubble_pile/directional_cone.fbx", "Assets/Art/Models/RUB/rub_stone_rubble_pile/rubble_cone_a_lod0.fbx", "Assets/Art/Models/RUB/rub_stone_rubble_pile/rubble_cone_a_lod1.fbx", "Assets/Art/Models/RUB/rub_stone_rubble_pile/rubble_cone_b_lod0.fbx", "ほか5件"], "fbxCount": 9, "triangles": "2,280–11,816", "dimensions": "3.0×0.9×3.0m", "source": "DS-011 environment-props-catalog.json", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/rub_stone_rubble_pile.jpg", "previewImage": ""}, {"id": "rub_masonry_blocks", "nameJa": "崩落切石ブロック群", "domain": "RUB", "priority": "P0", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (2件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/RUB/rub_masonry_blocks/rubble_wall_skirt_lod0.fbx", "Assets/Art/Models/RUB/rub_masonry_blocks/rubble_wall_skirt_lod1.fbx"], "fbxCount": 2, "triangles": "13,152–13,152", "dimensions": "1.2×0.6×0.8m", "source": "DS-011 environment-props-catalog.json", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/rub_masonry_blocks.jpg", "previewImage": ""}, {"id": "rub_concrete_debris", "nameJa": "コンクリート片・鉄筋露出瓦礫", "domain": "RUB", "priority": "P2", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.6×0.75×2.2m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "rub_wood_splinters", "nameJa": "破砕木材・折れ板スプリント", "domain": "RUB", "priority": "P1", "tier": "S", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "1.0×0.12×0.6m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "rub_scrap_metal_pile", "nameJa": "スクラップ金属・波板残骸", "domain": "RUB", "priority": "P2", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.0×0.55×1.6m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "str_ruin_pillar", "nameJa": "遺跡石柱・折れ柱キット", "domain": "STR", "priority": "P0", "tier": "L", "status": "fbx", "statusLabel": "実FBX済 (8件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/STR/str_ruin_pillar/str_ruin_pillar__broken_mid_diagonal_lod0.fbx", "Assets/Art/Models/STR/str_ruin_pillar/str_ruin_pillar__broken_mid_diagonal_lod1.fbx", "Assets/Art/Models/STR/str_ruin_pillar/str_ruin_pillar__fallen_drum_segment_lod0.fbx", "Assets/Art/Models/STR/str_ruin_pillar/str_ruin_pillar__fallen_drum_segment_lod1.fbx", "ほか4件"], "fbxCount": 8, "triangles": "832–3,236", "dimensions": "1.0×4.0×1.0m", "source": "DS-011 environment-props-catalog.json", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/str_ruin_pillar.jpg", "previewImage": ""}, {"id": "str_ruin_wall_segment", "nameJa": "崩落石壁・遺構壁モジュール", "domain": "STR", "priority": "P0", "tier": "L", "status": "fbx", "statusLabel": "実FBX済 (3件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/STR/str_ruin_wall_segment/wall-collapsed.fbx", "Assets/Art/Models/STR/str_ruin_wall_segment/wall-damaged.fbx", "Assets/Art/Models/STR/str_ruin_wall_segment/wall-intact.fbx"], "fbxCount": 3, "triangles": "10,800–10,800", "dimensions": "4.0×3.0×0.8m", "source": "DS-011 environment-props-catalog.json", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/str_ruin_wall_segment.jpg", "previewImage": ""}, {"id": "str_stone_stair_slab", "nameJa": "石段・スロープ導線モジュール", "domain": "STR", "priority": "P1", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.0×1.0×2.0m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "str_wooden_fence", "nameJa": "木柵・囲いモジュール", "domain": "STR", "priority": "P1", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (8件)", "biomes": ["desert_mesa", "grassland", "woodland"], "biomeTags": ["grassland", "forest", "savanna", "desert"], "packages": ["ds011_props", "ds014_woodland", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__post_end_cairn_lod0.fbx", "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__post_end_cairn_lod1.fbx", "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod0.fbx", "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod1.fbx", "ほか4件"], "fbxCount": 8, "triangles": "506–2,272", "dimensions": "2.0×1.2×0.25m", "source": "DS-011 environment-props-catalog.json", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/str_wooden_fence.jpg", "previewImage": ""}, {"id": "str_metal_barricade", "nameJa": "コンクリート/金属バリケード", "domain": "STR", "priority": "P2", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.0×1.0×0.6m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "str_scaffold_frame", "nameJa": "仮設足場・鉄骨フレーム", "domain": "STR", "priority": "P2", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.0×2.5×1.2m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "str_utility_pole", "nameJa": "電柱・街灯・誘導柱", "domain": "STR", "priority": "P2", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "0.5×7.0×0.5m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "cnt_wood_crate", "nameJa": "木製クレート（汎用補給木箱キット）", "domain": "CNT", "priority": "P0", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (6件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/CNT/cnt_wood_crate/broken_slat_open.fbx", "Assets/Art/Models/CNT/cnt_wood_crate/framed_xbrace_1m.fbx", "Assets/Art/Models/CNT/cnt_wood_crate/lid_open_1m.fbx", "Assets/Art/Models/CNT/cnt_wood_crate/long_crate_15x05m.fbx", "ほか2件"], "fbxCount": 6, "triangles": "2,348–3,804", "dimensions": "1.0×1.0×1.0m", "source": "DS-011 environment-props-catalog.json", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/cnt_wood_crate.jpg", "previewImage": ""}, {"id": "cnt_metal_cargo_container", "nameJa": "金属カーゴ・規格輸送箱", "domain": "CNT", "priority": "P2", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "6.0×2.6×2.4m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "cnt_wood_barrel", "nameJa": "木樽・貯蔵バレル", "domain": "CNT", "priority": "P0", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (2件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/CNT/cnt_wood_barrel/upright_closed.fbx", "Assets/Art/Models/CNT/cnt_wood_barrel/upright_open_filled.fbx"], "fbxCount": 2, "triangles": "3,656–3,684", "dimensions": "0.65×0.9×0.65m", "source": "DS-011 environment-props-catalog.json", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/cnt_wood_barrel.jpg", "previewImage": ""}, {"id": "cnt_steel_drum", "nameJa": "スチールドラム缶", "domain": "CNT", "priority": "P2", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "0.6×0.9×0.6m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "cnt_fabric_sack", "nameJa": "麻袋・物資サック群", "domain": "CNT", "priority": "P0", "tier": "S", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "0.6×0.45×0.45m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "cnt_supply_pallet", "nameJa": "荷役パレット・台板", "domain": "CNT", "priority": "P1", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (2件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/CNT/cnt_supply_pallet/cargo-damaged.fbx", "Assets/Art/Models/CNT/cnt_supply_pallet/cargo-intact.fbx"], "fbxCount": 2, "triangles": "2,304–5,076", "dimensions": "1.2×0.15×1.0m", "source": "DS-011 environment-props-catalog.json", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/cnt_supply_pallet.jpg", "previewImage": ""}, {"id": "cnt_relic_chest", "nameJa": "探検箱・遺物格納チェスト", "domain": "CNT", "priority": "P1", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "1.0×0.65×0.55m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "mac_field_generator", "nameJa": "携帯発電機・動力ユニット", "domain": "MAC", "priority": "P2", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "1.4×1.0×0.8m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "mac_pipe_module", "nameJa": "産業配管・バルブモジュール", "domain": "MAC", "priority": "P2", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.0×0.6×0.6m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "mac_antenna_relay", "nameJa": "観測アンテナ・通信中継塔", "domain": "MAC", "priority": "P2", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "1.2×4.5×1.2m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "mac_ore_cart_rail", "nameJa": "採掘トロッコ・木製枕木レール", "domain": "MAC", "priority": "P1", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["desert_mesa", "cave_mountain"], "biomeTags": ["canyon", "mesa", "mountain"], "packages": ["ds011_props", "ds014_coast_cave", "sp021_mesa_grassland"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.0×1.1×1.2m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "mac_solar_array", "nameJa": "太陽光パネル架台", "domain": "MAC", "priority": "P2", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["desert_mesa", "grassland"], "biomeTags": ["desert", "mesa", "savanna", "grassland"], "packages": ["ds011_props", "sp021_mesa_grassland"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.4×1.6×1.5m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "set_expedition_tent", "nameJa": "調査天幕・野営テント", "domain": "SET", "priority": "P0", "tier": "L", "status": "fbx", "statusLabel": "実FBX済 (2件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/SET/set_expedition_tent/shelter-damaged.fbx", "Assets/Art/Models/SET/set_expedition_tent/shelter-intact.fbx"], "fbxCount": 2, "triangles": "2,784–3,576", "dimensions": "3.2×2.1×2.6m", "source": "DS-011 environment-props-catalog.json", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/set_expedition_tent.jpg", "previewImage": ""}, {"id": "set_campfire_hearth", "nameJa": "石囲い焚き火・野営炉", "domain": "SET", "priority": "P0", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (4件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/SET/set_campfire_hearth/set_campfire_hearth__cold_ash_pit_lod0.fbx", "Assets/Art/Models/SET/set_campfire_hearth/set_campfire_hearth__cold_ash_pit_lod1.fbx", "Assets/Art/Models/SET/set_campfire_hearth/set_campfire_hearth__stone_ring_logs_lod0.fbx", "Assets/Art/Models/SET/set_campfire_hearth/set_campfire_hearth__stone_ring_logs_lod1.fbx"], "fbxCount": 4, "triangles": "1,112–1,572", "dimensions": "1.1×0.35×1.1m", "source": "DS-011 environment-props-catalog.json", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/set_campfire_hearth.jpg", "previewImage": ""}, {"id": "set_work_table_bench", "nameJa": "作業台・調査テーブルと椅子", "domain": "SET", "priority": "P1", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "1.6×0.8×0.8m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "set_trail_signpost", "nameJa": "道標・標識・経路マーカー", "domain": "SET", "priority": "P0", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (6件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/SET/set_trail_signpost/marker-damaged.fbx", "Assets/Art/Models/SET/set_trail_signpost/marker-intact.fbx", "Assets/Art/Models/SET/set_trail_signpost/set_trail_signpost__meadow_wood_post_lod0.fbx", "Assets/Art/Models/SET/set_trail_signpost/set_trail_signpost__meadow_wood_post_lod1.fbx", "ほか2件"], "fbxCount": 6, "triangles": "1,116–1,892", "dimensions": "0.6×2.2×0.6m", "source": "DS-011 environment-props-catalog.json", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/set_trail_signpost.jpg", "previewImage": ""}, {"id": "set_lantern_beacon", "nameJa": "ランタン・照明・信号灯", "domain": "SET", "priority": "P1", "tier": "S", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "0.3×0.5×0.3m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "exp_monolith_fragment", "nameJa": "モノリス破片・幾何学巨石片", "domain": "EXP", "priority": "P0", "tier": "XL", "status": "fbx", "statusLabel": "実FBX済 (6件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/EXP/exp_monolith_fragment/exp_monolith_fragment__split_twin_slabs_lod0.fbx", "Assets/Art/Models/EXP/exp_monolith_fragment/exp_monolith_fragment__split_twin_slabs_lod1.fbx", "Assets/Art/Models/EXP/exp_monolith_fragment/exp_monolith_fragment__tilted_shard_embedded_lod0.fbx", "Assets/Art/Models/EXP/exp_monolith_fragment/exp_monolith_fragment__tilted_shard_embedded_lod1.fbx", "ほか2件"], "fbxCount": 6, "triangles": "972–1,944", "dimensions": "2.4×6.5×1.2m", "source": "DS-011 environment-props-catalog.json", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/exp_monolith_fragment.jpg", "previewImage": ""}, {"id": "exp_stone_altar_pedestal", "nameJa": "遺跡台座・儀式祭壇", "domain": "EXP", "priority": "P1", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.8×1.5×2.8m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "exp_survey_marker", "nameJa": "探索測量標・座標ビーコン", "domain": "EXP", "priority": "P0", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "0.8×1.8×0.8m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "exp_carved_relief_stele", "nameJa": "刻文石碑・境界碑", "domain": "EXP", "priority": "P1", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "0.9×2.4×0.45m", "source": "DS-011 environment-props-catalog.json", "turntable": "", "previewImage": ""}, {"id": "nat_grass_tussock", "nameJa": "草原の草株モデル", "domain": "NAT", "priority": "P0+", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (6件・追加)", "biomes": ["grassland", "woodland"], "biomeTags": ["grassland", "woodland"], "packages": ["ds011_props", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx", "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx", "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx", "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx"], "fbxCount": 6, "triangles": "532–903", "dimensions": "実寸", "source": "Assets/Art/Models/ (カタログ外追加実モデル)", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/nat_grass_tussock.jpg", "previewImage": ""}, {"id": "nat_grassland_outcrop", "nameJa": "草原・森林の露岩", "domain": "NAT", "priority": "P0+", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (6件・追加)", "biomes": ["grassland", "woodland"], "biomeTags": ["grassland", "woodland"], "packages": ["ds011_props", "sp021_mesa_grassland", "ds014_woodland"], "assetPaths": ["Assets/Art/Models/NAT/nat_grassland_outcrop/nat_grassland_outcrop__moss_capped_boulder_lod0.fbx", "Assets/Art/Models/NAT/nat_grassland_outcrop/nat_grassland_outcrop__moss_capped_boulder_lod1.fbx", "Assets/Art/Models/NAT/nat_grassland_outcrop/nat_grassland_outcrop__rounded_granite_shelf_lod0.fbx", "Assets/Art/Models/NAT/nat_grassland_outcrop/nat_grassland_outcrop__rounded_granite_shelf_lod1.fbx"], "fbxCount": 6, "triangles": "2,560–5,120", "dimensions": "実寸", "source": "Assets/Art/Models/ (カタログ外追加実モデル)", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/nat_grassland_outcrop.jpg", "previewImage": ""}, {"id": "nat_meadow_shrub", "nameJa": "草地・林縁の低木", "domain": "NAT", "priority": "P0+", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (4件・追加)", "biomes": ["grassland", "woodland"], "biomeTags": ["grassland", "woodland"], "packages": ["ds011_props", "sp021_mesa_grassland", "ds014_woodland"], "assetPaths": ["Assets/Art/Models/NAT/nat_meadow_shrub/nat_meadow_shrub__leafy_hedge_shrub_lod0.fbx", "Assets/Art/Models/NAT/nat_meadow_shrub/nat_meadow_shrub__leafy_hedge_shrub_lod1.fbx", "Assets/Art/Models/NAT/nat_meadow_shrub/nat_meadow_shrub__windswept_low_bush_lod0.fbx", "Assets/Art/Models/NAT/nat_meadow_shrub/nat_meadow_shrub__windswept_low_bush_lod1.fbx"], "fbxCount": 4, "triangles": "3,324–4,432", "dimensions": "実寸", "source": "Assets/Art/Models/ (カタログ外追加実モデル)", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/nat_meadow_shrub.jpg", "previewImage": ""}, {"id": "nat_meadow_turf_skirt", "nameJa": "露岩・柵の足元草スカート", "domain": "NAT", "priority": "P0+", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (4件・追加)", "biomes": ["grassland", "woodland"], "biomeTags": ["grassland", "woodland"], "packages": ["ds011_props", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/NAT/nat_meadow_turf_skirt/nat_meadow_turf_skirt__turf_mound_ring_lod0.fbx", "Assets/Art/Models/NAT/nat_meadow_turf_skirt/nat_meadow_turf_skirt__turf_mound_ring_lod1.fbx", "Assets/Art/Models/NAT/nat_meadow_turf_skirt/nat_meadow_turf_skirt__worn_trail_verge_lod0.fbx", "Assets/Art/Models/NAT/nat_meadow_turf_skirt/nat_meadow_turf_skirt__worn_trail_verge_lod1.fbx"], "fbxCount": 4, "triangles": "2,016–2,016", "dimensions": "実寸", "source": "Assets/Art/Models/ (カタログ外追加実モデル)", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/nat_meadow_turf_skirt.jpg", "previewImage": ""}, {"id": "nat_coastal_verge", "nameJa": "海岸・路肩 角礫＋短草プレハブ (2段LOD)", "domain": "NAT", "priority": "P0", "tier": "M", "status": "prefab", "statusLabel": "Prefab済 (2段LOD)", "biomes": ["coast_water", "urban_road"], "biomeTags": ["coast", "road_verge"], "packages": ["ds014_coast_cave", "modern_city_road"], "assetPaths": ["Assets/Prefabs/CoastalVerge/nat_coastal_verge.prefab"], "fbxCount": 1, "triangles": "LOD0/LOD1", "dimensions": "1.1m路肩対応", "source": "DS-011 / 07e476f (Ground007 + 角礫 + 短草)", "turntable": "", "previewImage": ""}, {"id": "creek_fern_02", "nameJa": "枯れ沢シダ実モデル (Poly Haven fern_02)", "domain": "NAT", "priority": "P0", "tier": "S", "status": "fbx", "statusLabel": "実FBX済 (CC0)", "biomes": ["woodland", "coast_water"], "biomeTags": ["forest", "creek"], "packages": ["ds014_woodland"], "assetPaths": ["Assets/Art/WoodlandDryCreek/fern_02_1k.fbx"], "fbxCount": 1, "triangles": "1K CC0", "dimensions": "実寸", "source": "Poly Haven fern_02 (CC0-1.0, 21125b7)", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/creek_fern_02.jpg", "previewImage": ""}, {"id": "creek_tree_small_02", "nameJa": "枯れ沢広葉樹実モデル (Poly Haven tree_small_02)", "domain": "NAT", "priority": "P0", "tier": "L", "status": "fbx", "statusLabel": "実FBX済 (CC0)", "biomes": ["woodland"], "biomeTags": ["forest", "creek"], "packages": ["ds014_woodland"], "assetPaths": ["Assets/Art/WoodlandDryCreek/tree_small_02.fbx"], "fbxCount": 1, "triangles": "1K CC0", "dimensions": "約4.5m", "source": "Poly Haven tree_small_02 (CC0-1.0, 21125b7)", "turntable": "file:///D:/AI-Runs/VastCore/props-turntables/creek_tree_small_02.jpg", "previewImage": ""}, {"id": "atlas_woodland_foliage", "nameJa": "森林・低木・林床 2×2 アルファ抜き枝葉アトラス", "domain": "NAT", "priority": "P0", "tier": "M", "status": "atlas", "statusLabel": "CC0アトラス済 (実影対応)", "biomes": ["woodland"], "biomeTags": ["forest", "rainforest", "park"], "packages": ["ds014_woodland", "shared_atlas_lod"], "assetPaths": ["Assets/Resources/RegionMap3D/WoodlandFoliage.png", "scripts/bake-woodland-foliage.py"], "fbxCount": 0, "triangles": "2 tris/card", "dimensions": "1024×1024", "source": "Poly Haven tree_small_02 + fir_sapling_medium (CC0-1.0)", "turntable": "", "previewImage": "../Assets/Resources/RegionMap3D/WoodlandFoliage.png"}, {"id": "atlas_meadow_tussocks", "nameJa": "草原・公園 草株多方向投影アトラス", "domain": "NAT", "priority": "P0", "tier": "S", "status": "atlas", "statusLabel": "CC0アトラス済 (多方向)", "biomes": ["grassland", "woodland", "coast_water"], "biomeTags": ["grassland", "meadow", "park", "dune"], "packages": ["sp021_mesa_grassland", "ds014_woodland", "shared_atlas_lod"], "assetPaths": ["Assets/Resources/RegionMap3D/MeadowTussocks.png", "scripts/bake-meadow-tussocks.py"], "fbxCount": 0, "triangles": "2–4 tris/clump", "dimensions": "1024×1024", "source": "Poly Haven grass_medium_01 + 02 (CC0-1.0)", "turntable": "", "previewImage": "../Assets/Resources/RegionMap3D/MeadowTussocks.png"}, {"id": "impostor_fractured_rock", "nameJa": "遠景砂岩 割れ岩 再照明インポスター LOD", "domain": "NAT", "priority": "P0", "tier": "L", "status": "atlas", "statusLabel": "インポスターLOD済", "biomes": ["desert_mesa", "cave_mountain"], "biomeTags": ["desert", "mesa", "canyon"], "packages": ["sp021_mesa_grassland", "shared_atlas_lod"], "assetPaths": ["Assets/Resources/RegionMap3D/FracturedRock.asset", "Assets/Resources/RegionMap3D/RegionFracturedRockImpostor.shader"], "fbxCount": 0, "triangles": "LOD1 + Impostor", "dimensions": "遠景切替", "source": "RegionFracturedRockBake.cs (5513993)", "turntable": "", "previewImage": ""}, {"id": "modern_city_assembled", "nameJa": "現代都市 組立済み建物・区画プレハブ (3種)", "domain": "STR", "priority": "P2", "tier": "M–XL", "status": "prefab", "statusLabel": "Prefab済 (3種)", "biomes": ["urban_road"], "biomeTags": ["urban", "city", "modern", "road"], "packages": ["modern_city_road"], "assetPaths": ["Assets/Art/ModernCity/Prefabs/Assembled/ (Brick shops, Corner cafe, Corner offices)"], "fbxCount": 3, "triangles": "キット一式", "dimensions": "モジュラー", "source": "Assets/Art/ModernCity/ (手続きキット生成)", "turntable": "", "previewImage": ""}, {"id": "modern_city_buildings", "nameJa": "現代都市 モジュラー建築外装・階段・屋根パーツ (47種)", "domain": "STR", "priority": "P2", "tier": "M–XL", "status": "prefab", "statusLabel": "Prefab済 (47種)", "biomes": ["urban_road"], "biomeTags": ["urban", "city", "modern", "road"], "packages": ["modern_city_road"], "assetPaths": ["Assets/Art/ModernCity/Prefabs/Buildings/ (Brick blank bay, Brick paired window, Brick shop display, Brick shop entrance, Brick window, Canvas awning, ほか41種)"], "fbxCount": 47, "triangles": "キット一式", "dimensions": "モジュラー", "source": "Assets/Art/ModernCity/ (手続きキット生成)", "turntable": "", "previewImage": ""}, {"id": "modern_city_props", "nameJa": "現代都市 街路・カフェ・オフィス・設備小道具群 (80種)", "domain": "SET", "priority": "P2", "tier": "M–XL", "status": "prefab", "statusLabel": "Prefab済 (80種)", "biomes": ["urban_road"], "biomeTags": ["urban", "city", "modern", "road"], "packages": ["modern_city_road"], "assetPaths": ["Assets/Art/ModernCity/Prefabs/Props/ (Bentwood cafe chair, Beveled cafe table, Bike rack, Bistro stool, Bollard, Bottle tray, ほか74種)"], "fbxCount": 80, "triangles": "キット一式", "dimensions": "モジュラー", "source": "Assets/Art/ModernCity/ (手続きキット生成)", "turntable": "", "previewImage": ""}, {"id": "modern_city_street", "nameJa": "現代都市 道路・歩道・交差点・駐車場モジュール (12種)", "domain": "STR", "priority": "P2", "tier": "M–XL", "status": "prefab", "statusLabel": "Prefab済 (12種)", "biomes": ["urban_road"], "biomeTags": ["urban", "city", "modern", "road"], "packages": ["modern_city_road"], "assetPaths": ["Assets/Art/ModernCity/Prefabs/Street/ (Block ground, Crossing walkway, Crossroad, Junction road, Parking bay, Paving tile, ほか6種)"], "fbxCount": 12, "triangles": "キット一式", "dimensions": "モジュラー", "source": "Assets/Art/ModernCity/ (手続きキット生成)", "turntable": "", "previewImage": ""}];
+
+(function() {
+  const CACHE = {};
+  const PENDING = {};
+  window.__VC3D_LOAD = function(id, data) {
+    CACHE[id] = data;
+    if (PENDING[id]) { PENDING[id].forEach(fn => fn(data)); delete PENDING[id]; }
+  };
+
+  function loadMeshBundle(id, url) {
+    return new Promise((resolve, reject) => {
+      if (CACHE[id]) return resolve(CACHE[id]);
+      if (!PENDING[id]) PENDING[id] = [];
+      PENDING[id].push(resolve);
+      const s = document.createElement('script');
+      s.src = url;
+      s.onerror = () => reject(new Error('Failed to load ' + url));
+      document.head.appendChild(s);
+    });
+  }
+
+  // Minimal 4x4 matrix math (column-major)
+  function perspective(fovRad, aspect, near, far) {
+    const f = 1 / Math.tan(fovRad / 2), nf = 1 / (near - far);
+    return new Float32Array([f / aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+  }
+  function lookAt(eye, target, up) {
+    let zx = eye[0]-target[0], zy = eye[1]-target[1], zz = eye[2]-target[2];
+    let zl = Math.hypot(zx, zy, zz) || 1; zx/=zl; zy/=zl; zz/=zl;
+    let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+    let xl = Math.hypot(xx, xy, xz) || 1; xx/=xl; xy/=xl; xz/=xl;
+    let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+    return new Float32Array([
+      xx, yx, zx, 0,
+      xy, yy, zy, 0,
+      xz, yz, zz, 0,
+      -(xx*eye[0]+xy*eye[1]+xz*eye[2]),
+      -(yx*eye[0]+yy*eye[1]+yz*eye[2]),
+      -(zx*eye[0]+zy*eye[1]+zz*eye[2]),
+      1
+    ]);
+  }
+  function mulMat4(a, b) {
+    const out = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      for (let r = 0; r < 4; r++) {
+        out[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+      }
+    }
+    return out;
+  }
+
+  const modal = document.getElementById('vc3dModal');
+  const canvas = document.getElementById('vc3dCanvas');
+  const titleEl = document.getElementById('vc3dTitle');
+  const infoEl = document.getElementById('vc3dInfo');
+  const loadingEl = document.getElementById('vc3dLoading');
+  const btnSpin = document.getElementById('vc3dSpin');
+  const btnGrid = document.getElementById('vc3dGrid');
+
+  let gl = null, meshProg = null, lineProg = null;
+  let meshBuffers = null, gridBuffer = null, gridCount = 0;
+  let currentData = null, animId = null;
+
+  // Orbit camera state
+  let yaw = -0.68, pitch = 0.38, dist = 3.0, baseDist = 3.0;
+  let target = [0, 0.5, 0], baseTarget = [0, 0.5, 0];
+  let autoSpin = false, showGrid = true;
+
+  function initGL() {
+    if (gl) return true;
+    gl = canvas.getContext('webgl', { antialias: true, alpha: true });
+    if (!gl) return false;
+
+    function compile(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return sh;
+    }
+    function link(vs, fs) {
+      const p = gl.createProgram();
+      gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+      gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      return p;
+    }
+
+    meshProg = link(
+      `attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUv;
+       uniform mat4 uMvp; varying vec3 vNor; varying vec2 vUv;
+       void main() { vNor = aNor; vUv = aUv; gl_Position = uMvp * vec4(aPos, 1.0); }`,
+      `precision mediump float;
+       uniform sampler2D uTex; uniform float uHasTex;
+       varying vec3 vNor; varying vec2 vUv;
+       void main() {
+         vec3 n = normalize(vNor);
+         vec3 l1 = normalize(vec3(0.55, 0.80, 0.45));
+         vec3 l2 = normalize(vec3(-0.65, 0.35, -0.55));
+         vec3 l3 = normalize(vec3(0.0, 0.25, -0.95));
+         float d1 = max(dot(n, l1), 0.0);
+         float d2 = max(dot(n, l2), 0.0);
+         float d3 = max(dot(n, l3), 0.0);
+         vec3 hemi = mix(vec3(0.24, 0.25, 0.23), vec3(0.46, 0.49, 0.46), n.y * 0.5 + 0.5);
+         vec3 light = hemi + d1 * vec3(0.88, 0.85, 0.78) + d2 * vec3(0.28, 0.32, 0.38) + d3 * vec3(0.22, 0.21, 0.19);
+         vec3 base = uHasTex > 0.5 ? texture2D(uTex, vec2(vUv.x, 1.0 - vUv.y)).rgb : vec3(0.64, 0.61, 0.56);
+         gl_FragColor = vec4(base * light, 1.0);
+       }`
+    );
+
+    lineProg = link(
+      `attribute vec3 aPos; attribute vec3 aCol; uniform mat4 uMvp; varying vec3 vCol;
+       void main() { vCol = aCol; gl_Position = uMvp * vec4(aPos, 1.0); }`,
+      `precision mediump float; varying vec3 vCol;
+       void main() { gl_FragColor = vec4(vCol, 1.0); }`
+    );
+    gl.enable(gl.DEPTH_TEST);
+    return true;
+  }
+
+  function buildGrid(extent) {
+    const lines = [];
+    const step = extent > 8 ? 2.0 : extent > 3 ? 1.0 : 0.5;
+    const count = Math.max(4, Math.ceil(extent / step));
+    const maxC = count * step;
+    for (let i = -count; i <= count; i++) {
+      const c = i * step;
+      const isAxis = i === 0;
+      const colX = isAxis ? [0.68, 0.32, 0.32] : [0.28, 0.32, 0.28];
+      const colZ = isAxis ? [0.34, 0.48, 0.74] : [0.28, 0.32, 0.28];
+      lines.push(-maxC, 0, c, ...colX, maxC, 0, c, ...colX);
+      lines.push(c, 0, -maxC, ...colZ, c, 0, maxC, ...colZ);
+    }
+    if (gridBuffer) gl.deleteBuffer(gridBuffer);
+    gridBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, gridBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lines), gl.STATIC_DRAW);
+    gridCount = lines.length / 6;
+  }
+
+  function uploadMesh(data) {
+    if (meshBuffers) {
+      gl.deleteBuffer(meshBuffers.pos);
+      gl.deleteBuffer(meshBuffers.nor);
+      gl.deleteBuffer(meshBuffers.uv);
+      if (meshBuffers.tex) gl.deleteTexture(meshBuffers.tex);
+    }
+    const pos = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, pos);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data.pos), gl.STATIC_DRAW);
+    const nor = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, nor);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data.nor), gl.STATIC_DRAW);
+    const uv = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, uv);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data.uv), gl.STATIC_DRAW);
+
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([165, 158, 145, 255]));
+    const buf = { pos, nor, uv, count: data.pos.length / 3, tex, hasTex: false };
+    if (data.tex) {
+      const img = new Image();
+      img.onload = () => {
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        buf.hasTex = true;
+      };
+      img.src = data.tex;
+    }
+    meshBuffers = buf;
+
+    const h = data.size[1] || 1.0;
+    const rad = Math.max(0.25, data.radius || 1.0);
+    baseTarget = [0, h * 0.48, 0];
+    baseDist = (rad / Math.sin(0.39)) * 1.38;
+    resetView();
+    buildGrid(Math.max(rad * 2.2, 2.0));
+  }
+
+  function resetView() {
+    yaw = -0.68;
+    pitch = 0.36;
+    dist = baseDist;
+    target = [...baseTarget];
+  }
+
+  function renderFrame() {
+    if (!modal.classList.contains('open')) { animId = null; return; }
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+    const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    if (autoSpin) yaw += 0.009;
+    const eye = [
+      target[0] + dist * Math.cos(pitch) * Math.sin(yaw),
+      target[1] + dist * Math.sin(pitch),
+      target[2] + dist * Math.cos(pitch) * Math.cos(yaw)
+    ];
+    const proj = perspective(0.78, w / h, Math.max(0.02, dist * 0.01), dist * 40);
+    const view = lookAt(eye, target, [0, 1, 0]);
+    const mvp = mulMat4(proj, view);
+
+    if (showGrid && gridBuffer) {
+      gl.useProgram(lineProg);
+      gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, 'uMvp'), false, mvp);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gridBuffer);
+      const aP = gl.getAttribLocation(lineProg, 'aPos');
+      const aC = gl.getAttribLocation(lineProg, 'aCol');
+      gl.enableVertexAttribArray(aP);
+      gl.enableVertexAttribArray(aC);
+      gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 24, 0);
+      gl.vertexAttribPointer(aC, 3, gl.FLOAT, false, 24, 12);
+      gl.drawArrays(gl.LINES, 0, gridCount);
+    }
+
+    if (meshBuffers) {
+      gl.useProgram(meshProg);
+      gl.uniformMatrix4fv(gl.getUniformLocation(meshProg, 'uMvp'), false, mvp);
+      gl.uniform1f(gl.getUniformLocation(meshProg, 'uHasTex'), meshBuffers.hasTex ? 1.0 : 0.0);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, meshBuffers.tex);
+      gl.uniform1i(gl.getUniformLocation(meshProg, 'uTex'), 0);
+
+      const aP = gl.getAttribLocation(meshProg, 'aPos');
+      const aN = gl.getAttribLocation(meshProg, 'aNor');
+      const aU = gl.getAttribLocation(meshProg, 'aUv');
+      gl.bindBuffer(gl.ARRAY_BUFFER, meshBuffers.pos);
+      gl.enableVertexAttribArray(aP);
+      gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, meshBuffers.nor);
+      gl.enableVertexAttribArray(aN);
+      gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, meshBuffers.uv);
+      gl.enableVertexAttribArray(aU);
+      gl.vertexAttribPointer(aU, 2, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, meshBuffers.count);
+    }
+    animId = requestAnimationFrame(renderFrame);
+  }
+
+  // Standard 3D mouse/pointer controls
+  let dragMode = null, lastX = 0, lastY = 0;
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('pointerdown', e => {
+    autoSpin = false;
+    btnSpin.setAttribute('aria-pressed', 'false');
+    btnSpin.textContent = '自動回転: OFF';
+    dragMode = (e.button === 2 || e.button === 1 || e.shiftKey) ? 'pan' : 'orbit';
+    lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragMode) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    if (dragMode === 'orbit') {
+      yaw -= dx * 0.0085;
+      pitch = Math.max(-0.35, Math.min(1.48, pitch + dy * 0.0085));
+    } else {
+      const scale = dist * 0.0018;
+      const rx = Math.cos(yaw), rz = -Math.sin(yaw);
+      target[0] -= dx * scale * rx;
+      target[2] -= dx * scale * rz;
+      target[1] += dy * scale;
+    }
+  });
+  const endDrag = () => { dragMode = null; };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    dist = Math.max(baseDist * 0.2, Math.min(baseDist * 5.0, dist * (e.deltaY > 0 ? 1.12 : 0.89)));
+  }, { passive: false });
+
+  btnSpin.onclick = () => {
+    autoSpin = !autoSpin;
+    btnSpin.setAttribute('aria-pressed', String(autoSpin));
+    btnSpin.textContent = autoSpin ? '自動回転: ON' : '自動回転: OFF';
+  };
+  btnGrid.onclick = () => {
+    showGrid = !showGrid;
+    btnGrid.setAttribute('aria-pressed', String(showGrid));
+  };
+  document.getElementById('vc3dZoomIn').onclick = () => { dist = Math.max(baseDist * 0.2, dist * 0.82); };
+  document.getElementById('vc3dZoomOut').onclick = () => { dist = Math.min(baseDist * 5.0, dist * 1.22); };
+  document.getElementById('vc3dReset').onclick = resetView;
+  function close3D() { modal.classList.remove('open'); }
+  document.getElementById('vc3dClose').onclick = close3D;
+  modal.addEventListener('click', e => { if (e.target === modal) close3D(); });
+  document.addEventListener('keydown', e => {
+    if (!modal.classList.contains('open')) return;
+    if (e.key === 'Escape') close3D();
+    if (e.key === 'r' || e.key === 'R') resetView();
+    if (e.key === 'g' || e.key === 'G') btnGrid.click();
+  });
+
+  window.openVC3DViewer = async function(propId, title, meshUrl, metaText) {
+    titleEl.textContent = `${title} (${propId})`;
+    infoEl.textContent = metaText || '';
+    autoSpin = false;
+    btnSpin.setAttribute('aria-pressed', 'false');
+    btnSpin.textContent = '自動回転: OFF';
+    modal.classList.add('open');
+    if (!initGL()) {
+      infoEl.textContent = 'WebGL が利用できません';
+      return;
+    }
+    loadingEl.style.display = 'grid';
+    try {
+      const data = await loadMeshBundle(propId, meshUrl);
+      currentData = data;
+      uploadMesh(data);
+      const s = data.size || [0,0,0];
+      infoEl.textContent = `寸法: ${s[0]} × ${s[1]} × ${s[2]} m（Y=0 接地済） ／ 三角形: ${data.tris.toLocaleString()} ${metaText ? '／ ' + metaText : ''}`;
+      if (!animId) renderFrame();
+    } catch (err) {
+      infoEl.textContent = '3Dデータ読込エラー: ' + err.message;
+    } finally {
+      loadingEl.style.display = 'none';
+    }
+  };
+})();
+
+const ITEMS = [{"id": "nat_stratified_slab", "nameJa": "層状砂岩スラブ・棚岩", "domain": "NAT", "priority": "P0", "tier": "L", "status": "fbx", "statusLabel": "実FBX済 (12件)", "biomes": ["desert_mesa"], "biomeTags": ["desert", "mesa", "canyon", "arid"], "packages": ["ds011_props", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/NAT/nat_stratified_slab/fractured_boulder__split_cleft_lod0.fbx", "Assets/Art/Models/NAT/nat_stratified_slab/fractured_boulder__split_cleft_lod1.fbx", "Assets/Art/Models/NAT/nat_stratified_slab/fractured_boulder__wedge_monolith_lod0.fbx", "Assets/Art/Models/NAT/nat_stratified_slab/fractured_boulder__wedge_monolith_lod1.fbx", "ほか8件"], "fbxCount": 12, "triangles": "1,280–5,120", "dimensions": "3.5×1.2×2.4m", "source": "DS-011 environment-props-catalog.json", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/nat_stratified_slab.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/nat_stratified_slab.js", "previewImage": ""}, {"id": "nat_sand_drift", "nameJa": "吹きだまり砂丘・風紋マウンド", "domain": "NAT", "priority": "P0", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (6件)", "biomes": ["desert_mesa"], "biomeTags": ["desert", "mesa", "arid"], "packages": ["ds011_props", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/NAT/nat_sand_drift/nat_sand_drift__crescent_leeward_lod0.fbx", "Assets/Art/Models/NAT/nat_sand_drift/nat_sand_drift__crescent_leeward_lod1.fbx", "Assets/Art/Models/NAT/nat_sand_drift/nat_sand_drift__ripple_mound_lod0.fbx", "Assets/Art/Models/NAT/nat_sand_drift/nat_sand_drift__ripple_mound_lod1.fbx", "ほか2件"], "fbxCount": 6, "triangles": "1,632–1,632", "dimensions": "2.8×0.45×1.8m", "source": "DS-011 environment-props-catalog.json", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/nat_sand_drift.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/nat_sand_drift.js", "previewImage": ""}, {"id": "nat_pebble_cluster", "nameJa": "角礫・小石散乱クラスター", "domain": "NAT", "priority": "P0", "tier": "S", "status": "fbx", "statusLabel": "実FBX済 (10件)", "biomes": ["desert_mesa", "cave_mountain"], "biomeTags": ["desert", "mesa", "canyon", "mountain", "tundra"], "packages": ["ds011_props", "ds014_coast_cave", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/NAT/nat_pebble_cluster/nat_pebble_cluster__dense_talus_patch_lod0.fbx", "Assets/Art/Models/NAT/nat_pebble_cluster/nat_pebble_cluster__dense_talus_patch_lod1.fbx", "Assets/Art/Models/NAT/nat_pebble_cluster/nat_pebble_cluster__mossy_field_cobbles_lod0.fbx", "Assets/Art/Models/NAT/nat_pebble_cluster/nat_pebble_cluster__mossy_field_cobbles_lod1.fbx", "ほか6件"], "fbxCount": 10, "triangles": "1,600–2,720", "dimensions": "1.2×0.18×1.2m", "source": "DS-011 environment-props-catalog.json", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/nat_pebble_cluster.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/nat_pebble_cluster.js", "previewImage": ""}, {"id": "nat_dry_root_log", "nameJa": "枯れ木・漂白流木・根株", "domain": "NAT", "priority": "P0", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (8件)", "biomes": ["desert_mesa", "grassland", "woodland"], "biomeTags": ["desert", "canyon", "savanna", "forest"], "packages": ["ds011_props", "ds014_woodland", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/NAT/nat_dry_root_log/nat_dry_root_log__bleached_trunk_lod0.fbx", "Assets/Art/Models/NAT/nat_dry_root_log/nat_dry_root_log__bleached_trunk_lod1.fbx", "Assets/Art/Models/NAT/nat_dry_root_log/nat_dry_root_log__exposed_root_stump_lod0.fbx", "Assets/Art/Models/NAT/nat_dry_root_log/nat_dry_root_log__exposed_root_stump_lod1.fbx", "ほか4件"], "fbxCount": 8, "triangles": "400–704", "dimensions": "2.4×0.6×0.7m", "source": "DS-011 environment-props-catalog.json", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/nat_dry_root_log.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/nat_dry_root_log.js", "previewImage": ""}, {"id": "nat_cliff_overhang_cap", "nameJa": "崖縁キャップ・割れ柱片", "domain": "NAT", "priority": "P0", "tier": "XL", "status": "fbx", "statusLabel": "実FBX済 (4件)", "biomes": ["desert_mesa"], "biomeTags": ["mesa", "canyon"], "packages": ["ds011_props", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/NAT/nat_cliff_overhang_cap/eroded_caprock_pillar__undercut_caprock_block_lod0.fbx", "Assets/Art/Models/NAT/nat_cliff_overhang_cap/eroded_caprock_pillar__undercut_caprock_block_lod1.fbx", "Assets/Art/Models/NAT/nat_cliff_overhang_cap/eroded_caprock_pillar__vertical_jointed_column_lod0.fbx", "Assets/Art/Models/NAT/nat_cliff_overhang_cap/eroded_caprock_pillar__vertical_jointed_column_lod1.fbx"], "fbxCount": 4, "triangles": "5,120–5,120", "dimensions": "8.0×6.0×5.0m", "source": "DS-011 environment-props-catalog.json", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/nat_cliff_overhang_cap.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/nat_cliff_overhang_cap.js", "previewImage": ""}, {"id": "rub_stone_rubble_pile", "nameJa": "石材瓦礫マウンド（3層セット）", "domain": "RUB", "priority": "P0", "tier": "L", "status": "fbx", "statusLabel": "実FBX済 (9件)", "biomes": ["desert_mesa", "grassland", "cave_mountain"], "biomeTags": ["desert", "mesa", "canyon", "mountain", "grassland"], "packages": ["ds011_props", "ds014_coast_cave", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/RUB/rub_stone_rubble_pile/directional_cone.fbx", "Assets/Art/Models/RUB/rub_stone_rubble_pile/rubble_cone_a_lod0.fbx", "Assets/Art/Models/RUB/rub_stone_rubble_pile/rubble_cone_a_lod1.fbx", "Assets/Art/Models/RUB/rub_stone_rubble_pile/rubble_cone_b_lod0.fbx", "ほか5件"], "fbxCount": 9, "triangles": "2,280–11,816", "dimensions": "3.0×0.9×3.0m", "source": "DS-011 environment-props-catalog.json", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/rub_stone_rubble_pile.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/rub_stone_rubble_pile.js", "previewImage": ""}, {"id": "rub_masonry_blocks", "nameJa": "崩落切石ブロック群", "domain": "RUB", "priority": "P0", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (2件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/RUB/rub_masonry_blocks/rubble_wall_skirt_lod0.fbx", "Assets/Art/Models/RUB/rub_masonry_blocks/rubble_wall_skirt_lod1.fbx"], "fbxCount": 2, "triangles": "13,152–13,152", "dimensions": "1.2×0.6×0.8m", "source": "DS-011 environment-props-catalog.json", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/rub_masonry_blocks.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/rub_masonry_blocks.js", "previewImage": ""}, {"id": "rub_concrete_debris", "nameJa": "コンクリート片・鉄筋露出瓦礫", "domain": "RUB", "priority": "P2", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.6×0.75×2.2m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "rub_wood_splinters", "nameJa": "破砕木材・折れ板スプリント", "domain": "RUB", "priority": "P1", "tier": "S", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "1.0×0.12×0.6m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "rub_scrap_metal_pile", "nameJa": "スクラップ金属・波板残骸", "domain": "RUB", "priority": "P2", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.0×0.55×1.6m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "str_ruin_pillar", "nameJa": "遺跡石柱・折れ柱キット", "domain": "STR", "priority": "P0", "tier": "L", "status": "fbx", "statusLabel": "実FBX済 (8件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/STR/str_ruin_pillar/str_ruin_pillar__broken_mid_diagonal_lod0.fbx", "Assets/Art/Models/STR/str_ruin_pillar/str_ruin_pillar__broken_mid_diagonal_lod1.fbx", "Assets/Art/Models/STR/str_ruin_pillar/str_ruin_pillar__fallen_drum_segment_lod0.fbx", "Assets/Art/Models/STR/str_ruin_pillar/str_ruin_pillar__fallen_drum_segment_lod1.fbx", "ほか4件"], "fbxCount": 8, "triangles": "832–3,236", "dimensions": "1.0×4.0×1.0m", "source": "DS-011 environment-props-catalog.json", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/str_ruin_pillar.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/str_ruin_pillar.js", "previewImage": ""}, {"id": "str_ruin_wall_segment", "nameJa": "崩落石壁・遺構壁モジュール", "domain": "STR", "priority": "P0", "tier": "L", "status": "fbx", "statusLabel": "実FBX済 (3件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/STR/str_ruin_wall_segment/wall-collapsed.fbx", "Assets/Art/Models/STR/str_ruin_wall_segment/wall-damaged.fbx", "Assets/Art/Models/STR/str_ruin_wall_segment/wall-intact.fbx"], "fbxCount": 3, "triangles": "10,800–10,800", "dimensions": "4.0×3.0×0.8m", "source": "DS-011 environment-props-catalog.json", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/str_ruin_wall_segment.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/str_ruin_wall_segment.js", "previewImage": ""}, {"id": "str_stone_stair_slab", "nameJa": "石段・スロープ導線モジュール", "domain": "STR", "priority": "P1", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.0×1.0×2.0m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "str_wooden_fence", "nameJa": "木柵・囲いモジュール", "domain": "STR", "priority": "P1", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (8件)", "biomes": ["desert_mesa", "grassland", "woodland"], "biomeTags": ["grassland", "forest", "savanna", "desert"], "packages": ["ds011_props", "ds014_woodland", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__post_end_cairn_lod0.fbx", "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__post_end_cairn_lod1.fbx", "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod0.fbx", "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod1.fbx", "ほか4件"], "fbxCount": 8, "triangles": "506–2,272", "dimensions": "2.0×1.2×0.25m", "source": "DS-011 environment-props-catalog.json", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/str_wooden_fence.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/str_wooden_fence.js", "previewImage": ""}, {"id": "str_metal_barricade", "nameJa": "コンクリート/金属バリケード", "domain": "STR", "priority": "P2", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.0×1.0×0.6m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "str_scaffold_frame", "nameJa": "仮設足場・鉄骨フレーム", "domain": "STR", "priority": "P2", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.0×2.5×1.2m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "str_utility_pole", "nameJa": "電柱・街灯・誘導柱", "domain": "STR", "priority": "P2", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "0.5×7.0×0.5m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "cnt_wood_crate", "nameJa": "木製クレート（汎用補給木箱キット）", "domain": "CNT", "priority": "P0", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (6件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/CNT/cnt_wood_crate/broken_slat_open.fbx", "Assets/Art/Models/CNT/cnt_wood_crate/framed_xbrace_1m.fbx", "Assets/Art/Models/CNT/cnt_wood_crate/lid_open_1m.fbx", "Assets/Art/Models/CNT/cnt_wood_crate/long_crate_15x05m.fbx", "ほか2件"], "fbxCount": 6, "triangles": "2,348–3,804", "dimensions": "1.0×1.0×1.0m", "source": "DS-011 environment-props-catalog.json", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/cnt_wood_crate.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/cnt_wood_crate.js", "previewImage": ""}, {"id": "cnt_metal_cargo_container", "nameJa": "金属カーゴ・規格輸送箱", "domain": "CNT", "priority": "P2", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "6.0×2.6×2.4m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "cnt_wood_barrel", "nameJa": "木樽・貯蔵バレル", "domain": "CNT", "priority": "P0", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (2件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/CNT/cnt_wood_barrel/upright_closed.fbx", "Assets/Art/Models/CNT/cnt_wood_barrel/upright_open_filled.fbx"], "fbxCount": 2, "triangles": "3,656–3,684", "dimensions": "0.65×0.9×0.65m", "source": "DS-011 environment-props-catalog.json", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/cnt_wood_barrel.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/cnt_wood_barrel.js", "previewImage": ""}, {"id": "cnt_steel_drum", "nameJa": "スチールドラム缶", "domain": "CNT", "priority": "P2", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "0.6×0.9×0.6m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "cnt_fabric_sack", "nameJa": "麻袋・物資サック群", "domain": "CNT", "priority": "P0", "tier": "S", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "0.6×0.45×0.45m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "cnt_supply_pallet", "nameJa": "荷役パレット・台板", "domain": "CNT", "priority": "P1", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (2件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/CNT/cnt_supply_pallet/cargo-damaged.fbx", "Assets/Art/Models/CNT/cnt_supply_pallet/cargo-intact.fbx"], "fbxCount": 2, "triangles": "2,304–5,076", "dimensions": "1.2×0.15×1.0m", "source": "DS-011 environment-props-catalog.json", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/cnt_supply_pallet.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/cnt_supply_pallet.js", "previewImage": ""}, {"id": "cnt_relic_chest", "nameJa": "探検箱・遺物格納チェスト", "domain": "CNT", "priority": "P1", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "1.0×0.65×0.55m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "mac_field_generator", "nameJa": "携帯発電機・動力ユニット", "domain": "MAC", "priority": "P2", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "1.4×1.0×0.8m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "mac_pipe_module", "nameJa": "産業配管・バルブモジュール", "domain": "MAC", "priority": "P2", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.0×0.6×0.6m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "mac_antenna_relay", "nameJa": "観測アンテナ・通信中継塔", "domain": "MAC", "priority": "P2", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "1.2×4.5×1.2m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "mac_ore_cart_rail", "nameJa": "採掘トロッコ・木製枕木レール", "domain": "MAC", "priority": "P1", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["desert_mesa", "cave_mountain"], "biomeTags": ["canyon", "mesa", "mountain"], "packages": ["ds011_props", "ds014_coast_cave", "sp021_mesa_grassland"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.0×1.1×1.2m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "mac_solar_array", "nameJa": "太陽光パネル架台", "domain": "MAC", "priority": "P2", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["desert_mesa", "grassland"], "biomeTags": ["desert", "mesa", "savanna", "grassland"], "packages": ["ds011_props", "sp021_mesa_grassland"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.4×1.6×1.5m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "set_expedition_tent", "nameJa": "調査天幕・野営テント", "domain": "SET", "priority": "P0", "tier": "L", "status": "fbx", "statusLabel": "実FBX済 (2件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/SET/set_expedition_tent/shelter-damaged.fbx", "Assets/Art/Models/SET/set_expedition_tent/shelter-intact.fbx"], "fbxCount": 2, "triangles": "2,784–3,576", "dimensions": "3.2×2.1×2.6m", "source": "DS-011 environment-props-catalog.json", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/set_expedition_tent.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/set_expedition_tent.js", "previewImage": ""}, {"id": "set_campfire_hearth", "nameJa": "石囲い焚き火・野営炉", "domain": "SET", "priority": "P0", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (4件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/SET/set_campfire_hearth/set_campfire_hearth__cold_ash_pit_lod0.fbx", "Assets/Art/Models/SET/set_campfire_hearth/set_campfire_hearth__cold_ash_pit_lod1.fbx", "Assets/Art/Models/SET/set_campfire_hearth/set_campfire_hearth__stone_ring_logs_lod0.fbx", "Assets/Art/Models/SET/set_campfire_hearth/set_campfire_hearth__stone_ring_logs_lod1.fbx"], "fbxCount": 4, "triangles": "1,112–1,572", "dimensions": "1.1×0.35×1.1m", "source": "DS-011 environment-props-catalog.json", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/set_campfire_hearth.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/set_campfire_hearth.js", "previewImage": ""}, {"id": "set_work_table_bench", "nameJa": "作業台・調査テーブルと椅子", "domain": "SET", "priority": "P1", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "1.6×0.8×0.8m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "set_trail_signpost", "nameJa": "道標・標識・経路マーカー", "domain": "SET", "priority": "P0", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (6件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/SET/set_trail_signpost/marker-damaged.fbx", "Assets/Art/Models/SET/set_trail_signpost/marker-intact.fbx", "Assets/Art/Models/SET/set_trail_signpost/set_trail_signpost__meadow_wood_post_lod0.fbx", "Assets/Art/Models/SET/set_trail_signpost/set_trail_signpost__meadow_wood_post_lod1.fbx", "ほか2件"], "fbxCount": 6, "triangles": "1,116–1,892", "dimensions": "0.6×2.2×0.6m", "source": "DS-011 environment-props-catalog.json", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/set_trail_signpost.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/set_trail_signpost.js", "previewImage": ""}, {"id": "set_lantern_beacon", "nameJa": "ランタン・照明・信号灯", "domain": "SET", "priority": "P1", "tier": "S", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "0.3×0.5×0.3m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "exp_monolith_fragment", "nameJa": "モノリス破片・幾何学巨石片", "domain": "EXP", "priority": "P0", "tier": "XL", "status": "fbx", "statusLabel": "実FBX済 (6件)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": ["Assets/Art/Models/EXP/exp_monolith_fragment/exp_monolith_fragment__split_twin_slabs_lod0.fbx", "Assets/Art/Models/EXP/exp_monolith_fragment/exp_monolith_fragment__split_twin_slabs_lod1.fbx", "Assets/Art/Models/EXP/exp_monolith_fragment/exp_monolith_fragment__tilted_shard_embedded_lod0.fbx", "Assets/Art/Models/EXP/exp_monolith_fragment/exp_monolith_fragment__tilted_shard_embedded_lod1.fbx", "ほか2件"], "fbxCount": 6, "triangles": "972–1,944", "dimensions": "2.4×6.5×1.2m", "source": "DS-011 environment-props-catalog.json", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/exp_monolith_fragment.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/exp_monolith_fragment.js", "previewImage": ""}, {"id": "exp_stone_altar_pedestal", "nameJa": "遺跡台座・儀式祭壇", "domain": "EXP", "priority": "P1", "tier": "L", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "2.8×1.5×2.8m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "exp_survey_marker", "nameJa": "探索測量標・座標ビーコン", "domain": "EXP", "priority": "P0", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "0.8×1.8×0.8m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "exp_carved_relief_stele", "nameJa": "刻文石碑・境界碑", "domain": "EXP", "priority": "P1", "tier": "M", "status": "catalog_only", "statusLabel": "未制作 (カタログ定義)", "biomes": ["exploration"], "biomeTags": ["all"], "packages": ["ds011_props"], "assetPaths": [], "fbxCount": 0, "triangles": "—", "dimensions": "0.9×2.4×0.45m", "source": "DS-011 environment-props-catalog.json", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "nat_grass_tussock", "nameJa": "草原の草株モデル", "domain": "NAT", "priority": "P0+", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (6件・追加)", "biomes": ["grassland", "woodland"], "biomeTags": ["grassland", "woodland"], "packages": ["ds011_props", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx", "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx", "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx", "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx"], "fbxCount": 6, "triangles": "532–903", "dimensions": "実寸", "source": "Assets/Art/Models/ (カタログ外追加実モデル)", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/nat_grass_tussock.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/nat_grass_tussock.js", "previewImage": ""}, {"id": "nat_grassland_outcrop", "nameJa": "草原・森林の露岩", "domain": "NAT", "priority": "P0+", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (6件・追加)", "biomes": ["grassland", "woodland"], "biomeTags": ["grassland", "woodland"], "packages": ["ds011_props", "sp021_mesa_grassland", "ds014_woodland"], "assetPaths": ["Assets/Art/Models/NAT/nat_grassland_outcrop/nat_grassland_outcrop__moss_capped_boulder_lod0.fbx", "Assets/Art/Models/NAT/nat_grassland_outcrop/nat_grassland_outcrop__moss_capped_boulder_lod1.fbx", "Assets/Art/Models/NAT/nat_grassland_outcrop/nat_grassland_outcrop__rounded_granite_shelf_lod0.fbx", "Assets/Art/Models/NAT/nat_grassland_outcrop/nat_grassland_outcrop__rounded_granite_shelf_lod1.fbx"], "fbxCount": 6, "triangles": "2,560–5,120", "dimensions": "実寸", "source": "Assets/Art/Models/ (カタログ外追加実モデル)", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/nat_grassland_outcrop.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/nat_grassland_outcrop.js", "previewImage": ""}, {"id": "nat_meadow_shrub", "nameJa": "草地・林縁の低木", "domain": "NAT", "priority": "P0+", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (4件・追加)", "biomes": ["grassland", "woodland"], "biomeTags": ["grassland", "woodland"], "packages": ["ds011_props", "sp021_mesa_grassland", "ds014_woodland"], "assetPaths": ["Assets/Art/Models/NAT/nat_meadow_shrub/nat_meadow_shrub__leafy_hedge_shrub_lod0.fbx", "Assets/Art/Models/NAT/nat_meadow_shrub/nat_meadow_shrub__leafy_hedge_shrub_lod1.fbx", "Assets/Art/Models/NAT/nat_meadow_shrub/nat_meadow_shrub__windswept_low_bush_lod0.fbx", "Assets/Art/Models/NAT/nat_meadow_shrub/nat_meadow_shrub__windswept_low_bush_lod1.fbx"], "fbxCount": 4, "triangles": "3,324–4,432", "dimensions": "実寸", "source": "Assets/Art/Models/ (カタログ外追加実モデル)", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/nat_meadow_shrub.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/nat_meadow_shrub.js", "previewImage": ""}, {"id": "nat_meadow_turf_skirt", "nameJa": "露岩・柵の足元草スカート", "domain": "NAT", "priority": "P0+", "tier": "M", "status": "fbx", "statusLabel": "実FBX済 (4件・追加)", "biomes": ["grassland", "woodland"], "biomeTags": ["grassland", "woodland"], "packages": ["ds011_props", "sp021_mesa_grassland"], "assetPaths": ["Assets/Art/Models/NAT/nat_meadow_turf_skirt/nat_meadow_turf_skirt__turf_mound_ring_lod0.fbx", "Assets/Art/Models/NAT/nat_meadow_turf_skirt/nat_meadow_turf_skirt__turf_mound_ring_lod1.fbx", "Assets/Art/Models/NAT/nat_meadow_turf_skirt/nat_meadow_turf_skirt__worn_trail_verge_lod0.fbx", "Assets/Art/Models/NAT/nat_meadow_turf_skirt/nat_meadow_turf_skirt__worn_trail_verge_lod1.fbx"], "fbxCount": 4, "triangles": "2,016–2,016", "dimensions": "実寸", "source": "Assets/Art/Models/ (カタログ外追加実モデル)", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/nat_meadow_turf_skirt.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/nat_meadow_turf_skirt.js", "previewImage": ""}, {"id": "nat_coastal_verge", "nameJa": "海岸・路肩 角礫＋短草プレハブ (2段LOD)", "domain": "NAT", "priority": "P0", "tier": "M", "status": "prefab", "statusLabel": "Prefab済 (2段LOD)", "biomes": ["coast_water", "urban_road"], "biomeTags": ["coast", "road_verge"], "packages": ["ds014_coast_cave", "modern_city_road"], "assetPaths": ["Assets/Prefabs/CoastalVerge/nat_coastal_verge.prefab"], "fbxCount": 1, "triangles": "LOD0/LOD1", "dimensions": "1.1m路肩対応", "source": "DS-011 / 07e476f (Ground007 + 角礫 + 短草)", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "creek_fern_02", "nameJa": "枯れ沢シダ実モデル (Poly Haven fern_02)", "domain": "NAT", "priority": "P0", "tier": "S", "status": "fbx", "statusLabel": "実FBX済 (CC0)", "biomes": ["woodland", "coast_water"], "biomeTags": ["forest", "creek"], "packages": ["ds014_woodland"], "assetPaths": ["Assets/Art/WoodlandDryCreek/fern_02_1k.fbx"], "fbxCount": 1, "triangles": "1K CC0", "dimensions": "実寸", "source": "Poly Haven fern_02 (CC0-1.0, 21125b7)", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/creek_fern_02.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/creek_fern_02.js", "previewImage": ""}, {"id": "creek_tree_small_02", "nameJa": "枯れ沢広葉樹実モデル (Poly Haven tree_small_02)", "domain": "NAT", "priority": "P0", "tier": "L", "status": "fbx", "statusLabel": "実FBX済 (CC0)", "biomes": ["woodland"], "biomeTags": ["forest", "creek"], "packages": ["ds014_woodland"], "assetPaths": ["Assets/Art/WoodlandDryCreek/tree_small_02.fbx"], "fbxCount": 1, "triangles": "1K CC0", "dimensions": "約4.5m", "source": "Poly Haven tree_small_02 (CC0-1.0, 21125b7)", "thumb": "file:///D:/AI-Runs/VastCore/props-3d/thumbs/creek_tree_small_02.jpg", "mesh3d": "file:///D:/AI-Runs/VastCore/props-3d/meshes/creek_tree_small_02.js", "previewImage": ""}, {"id": "atlas_woodland_foliage", "nameJa": "森林・低木・林床 2×2 アルファ抜き枝葉アトラス", "domain": "NAT", "priority": "P0", "tier": "M", "status": "atlas", "statusLabel": "CC0アトラス済 (実影対応)", "biomes": ["woodland"], "biomeTags": ["forest", "rainforest", "park"], "packages": ["ds014_woodland", "shared_atlas_lod"], "assetPaths": ["Assets/Resources/RegionMap3D/WoodlandFoliage.png", "scripts/bake-woodland-foliage.py"], "fbxCount": 0, "triangles": "2 tris/card", "dimensions": "1024×1024", "source": "Poly Haven tree_small_02 + fir_sapling_medium (CC0-1.0)", "thumb": "", "mesh3d": "", "previewImage": "../Assets/Resources/RegionMap3D/WoodlandFoliage.png"}, {"id": "atlas_meadow_tussocks", "nameJa": "草原・公園 草株多方向投影アトラス", "domain": "NAT", "priority": "P0", "tier": "S", "status": "atlas", "statusLabel": "CC0アトラス済 (多方向)", "biomes": ["grassland", "woodland", "coast_water"], "biomeTags": ["grassland", "meadow", "park", "dune"], "packages": ["sp021_mesa_grassland", "ds014_woodland", "shared_atlas_lod"], "assetPaths": ["Assets/Resources/RegionMap3D/MeadowTussocks.png", "scripts/bake-meadow-tussocks.py"], "fbxCount": 0, "triangles": "2–4 tris/clump", "dimensions": "1024×1024", "source": "Poly Haven grass_medium_01 + 02 (CC0-1.0)", "thumb": "", "mesh3d": "", "previewImage": "../Assets/Resources/RegionMap3D/MeadowTussocks.png"}, {"id": "impostor_fractured_rock", "nameJa": "遠景砂岩 割れ岩 再照明インポスター LOD", "domain": "NAT", "priority": "P0", "tier": "L", "status": "atlas", "statusLabel": "インポスターLOD済", "biomes": ["desert_mesa", "cave_mountain"], "biomeTags": ["desert", "mesa", "canyon"], "packages": ["sp021_mesa_grassland", "shared_atlas_lod"], "assetPaths": ["Assets/Resources/RegionMap3D/FracturedRock.asset", "Assets/Resources/RegionMap3D/RegionFracturedRockImpostor.shader"], "fbxCount": 0, "triangles": "LOD1 + Impostor", "dimensions": "遠景切替", "source": "RegionFracturedRockBake.cs (5513993)", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "modern_city_assembled", "nameJa": "現代都市 組立済み建物・区画プレハブ (3種)", "domain": "STR", "priority": "P2", "tier": "M–XL", "status": "prefab", "statusLabel": "Prefab済 (3種)", "biomes": ["urban_road"], "biomeTags": ["urban", "city", "modern", "road"], "packages": ["modern_city_road"], "assetPaths": ["Assets/Art/ModernCity/Prefabs/Assembled/ (Brick shops, Corner cafe, Corner offices)"], "fbxCount": 3, "triangles": "キット一式", "dimensions": "モジュラー", "source": "Assets/Art/ModernCity/ (手続きキット生成)", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "modern_city_buildings", "nameJa": "現代都市 モジュラー建築外装・階段・屋根パーツ (47種)", "domain": "STR", "priority": "P2", "tier": "M–XL", "status": "prefab", "statusLabel": "Prefab済 (47種)", "biomes": ["urban_road"], "biomeTags": ["urban", "city", "modern", "road"], "packages": ["modern_city_road"], "assetPaths": ["Assets/Art/ModernCity/Prefabs/Buildings/ (Brick blank bay, Brick paired window, Brick shop display, Brick shop entrance, Brick window, Canvas awning, ほか41種)"], "fbxCount": 47, "triangles": "キット一式", "dimensions": "モジュラー", "source": "Assets/Art/ModernCity/ (手続きキット生成)", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "modern_city_props", "nameJa": "現代都市 街路・カフェ・オフィス・設備小道具群 (80種)", "domain": "SET", "priority": "P2", "tier": "M–XL", "status": "prefab", "statusLabel": "Prefab済 (80種)", "biomes": ["urban_road"], "biomeTags": ["urban", "city", "modern", "road"], "packages": ["modern_city_road"], "assetPaths": ["Assets/Art/ModernCity/Prefabs/Props/ (Bentwood cafe chair, Beveled cafe table, Bike rack, Bistro stool, Bollard, Bottle tray, ほか74種)"], "fbxCount": 80, "triangles": "キット一式", "dimensions": "モジュラー", "source": "Assets/Art/ModernCity/ (手続きキット生成)", "thumb": "", "mesh3d": "", "previewImage": ""}, {"id": "modern_city_street", "nameJa": "現代都市 道路・歩道・交差点・駐車場モジュール (12種)", "domain": "STR", "priority": "P2", "tier": "M–XL", "status": "prefab", "statusLabel": "Prefab済 (12種)", "biomes": ["urban_road"], "biomeTags": ["urban", "city", "modern", "road"], "packages": ["modern_city_road"], "assetPaths": ["Assets/Art/ModernCity/Prefabs/Street/ (Block ground, Crossing walkway, Crossroad, Junction road, Parking bay, Paving tile, ほか6種)"], "fbxCount": 12, "triangles": "キット一式", "dimensions": "モジュラー", "source": "Assets/Art/ModernCity/ (手続きキット生成)", "thumb": "", "mesh3d": "", "previewImage": ""}];
 const BIOMES = {"desert_mesa": "砂漠・メサ・峡谷", "grassland": "草原・平野", "woodland": "森林・密林・自然公園", "coast_water": "海岸・水辺", "cave_mountain": "洞窟・山岳・寒冷", "urban_road": "現代都市・道路・施設", "exploration": "探索・遺構・全環境共通"};
 const PKGS = {"ds011_props": "DS-011 共通Props", "sp021_mesa_grassland": "SP-021 砂岩・草原", "ds014_woodland": "DS-014 森林・密林・公園・枯れ沢", "ds014_coast_cave": "DS-014 海岸・洞窟", "modern_city_road": "現代都市・道路", "shared_atlas_lod": "共有アトラス・インポスターLOD"};
-const COLS = 4, ROWS = 3, FRAMES = 12;
 let activeBiome = 'all', activePkg = 'all', viewMode = 'grid';
-let spinTimers = [];
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function badgeClass(s) { return s === 'fbx' ? 'ok' : s === 'prefab' ? 'prefab' : s === 'atlas' ? 'atlas' : 'todo'; }
 
-function setFrame(el, frame) {
-  const f = ((frame % FRAMES) + FRAMES) % FRAMES;
-  const col = f % COLS, row = Math.floor(f / COLS);
-  el.style.backgroundPosition = `${(col / (COLS - 1)) * 100}% ${(row / (ROWS - 1)) * 100}%`;
-  el.dataset.frame = String(f);
+function openImgModal(src, cap) {
+  document.getElementById('imgModalEl').src = src;
+  document.getElementById('imgModalCap').textContent = cap;
+  document.getElementById('imgModal').classList.add('open');
 }
-
-function attachTurntable(el) {
-  setFrame(el, 0);
-  let dragging = false, startX = 0, startFrame = 0;
-  el.addEventListener('pointerdown', e => {
-    dragging = true; startX = e.clientX; startFrame = Number(el.dataset.frame || 0);
-    el.setPointerCapture(e.pointerId);
-  });
-  el.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    const step = Math.round((e.clientX - startX) / 18);
-    setFrame(el, startFrame + step);
-  });
-  const stop = () => { dragging = false; };
-  el.addEventListener('pointerup', stop);
-  el.addEventListener('pointercancel', stop);
-}
-
-function openModalTurntable(it) {
-  const modal = document.getElementById('modal');
-  document.getElementById('modalTitle').textContent = `${it.nameJa} (${it.id}) — 360° 回転ビュー（左右ドラッグ）`;
-  document.getElementById('modalBody').innerHTML = `<div class="modal-tt" id="modalTT" style="background-image:url('${esc(it.turntable)}')"></div>
-    <div style="text-align:center;"><button type="button" class="view-btn" id="modalSpin">自動回転 切替</button></div>`;
-  document.getElementById('modalMeta').textContent = `規模: ${it.dimensions} ／ 三角形: ${it.triangles} ／ 出典: ${it.source}`;
-  const tt = document.getElementById('modalTT');
-  attachTurntable(tt);
-  let timer = setInterval(() => setFrame(tt, Number(tt.dataset.frame || 0) + 1), 160);
-  document.getElementById('modalSpin').onclick = () => {
-    if (timer) { clearInterval(timer); timer = null; }
-    else { timer = setInterval(() => setFrame(tt, Number(tt.dataset.frame || 0) + 1), 160); }
-  };
-  modal.dataset.timerId = String(timer);
-  modal._clearTimer = () => { if (timer) clearInterval(timer); };
-  modal.classList.add('open');
-}
-
-function openModalImage(title, src, meta) {
-  const modal = document.getElementById('modal');
-  document.getElementById('modalTitle').textContent = title;
-  document.getElementById('modalBody').innerHTML = `<img class="modal-img" src="${esc(src)}">`;
-  document.getElementById('modalMeta').textContent = meta;
-  modal._clearTimer = null;
-  modal.classList.add('open');
-}
-
-function closeModal() {
-  const modal = document.getElementById('modal');
-  if (modal._clearTimer) modal._clearTimer();
-  modal.classList.remove('open');
-}
-document.getElementById('modalClose').onclick = closeModal;
-document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.getElementById('imgModal').addEventListener('click', e => { if (e.target.id === 'imgModal') e.target.classList.remove('open'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('imgModal').classList.remove('open'); });
 
 function render() {
-  spinTimers.forEach(t => clearInterval(t));
-  spinTimers = [];
   const q = document.getElementById('search').value.trim().toLowerCase();
   const st = document.getElementById('statusFilter').value;
   const rows = ITEMS.filter(it => {
     if (activeBiome !== 'all' && !it.biomes.includes(activeBiome)) return false;
     if (activePkg !== 'all' && !it.packages.includes(activePkg)) return false;
     if (st === 'ready' && it.status === 'catalog_only') return false;
-    if (st === 'turntable' && !it.turntable) return false;
-    if (!['all','ready','turntable'].includes(st) && it.status !== st) return false;
+    if (st === 'mesh3d' && !it.mesh3d) return false;
+    if (!['all','ready','mesh3d'].includes(st) && it.status !== st) return false;
     if (q) {
       const hay = (it.id + ' ' + it.nameJa + ' ' + it.domain + ' ' + it.source + ' ' + it.assetPaths.join(' ') + ' ' + it.biomeTags.join(' ')).toLowerCase();
       if (!hay.includes(q)) return false;
@@ -226,15 +530,12 @@ function render() {
   if (viewMode === 'grid') {
     grid.innerHTML = rows.map((it, idx) => {
       let stageHtml = '';
-      if (it.turntable) {
-        stageHtml = `<div class="tt-viewer" data-idx="${idx}" style="background-image:url('${esc(it.turntable)}')"></div>
-          <div class="stage-hud">
-            <button type="button" class="pill spin-btn" data-idx="${idx}">▶ 回転</button>
-            <button type="button" class="pill zoom-tt-btn" data-idx="${idx}">拡大 360°</button>
-          </div>`;
+      if (it.mesh3d && it.thumb) {
+        stageHtml = `<img class="thumb open-3d" data-idx="${idx}" src="${esc(it.thumb)}" alt="${esc(it.nameJa)}">
+          <div class="stage-hud"><button type="button" class="pill open-3d" data-idx="${idx}">3D で閲覧</button></div>`;
       } else if (it.previewImage) {
-        stageHtml = `<img class="preview zoom-img-btn" data-idx="${idx}" src="${esc(it.previewImage)}" alt="${esc(it.nameJa)}">
-          <div class="stage-hud"><span class="pill">クリック拡大</span></div>`;
+        stageHtml = `<img class="preview open-img" data-idx="${idx}" src="${esc(it.previewImage)}" alt="${esc(it.nameJa)}">
+          <div class="stage-hud"><button type="button" class="pill open-img" data-idx="${idx}">拡大表示</button></div>`;
       } else {
         stageHtml = `<div class="placeholder"><div><strong>${esc(it.statusLabel)}</strong><br>${esc(it.dimensions)}<br>${esc(it.triangles)}</div></div>`;
       }
@@ -250,23 +551,13 @@ function render() {
       </article>`;
     }).join('');
 
-    grid.querySelectorAll('.tt-viewer').forEach(el => attachTurntable(el));
-    grid.querySelectorAll('.spin-btn').forEach(btn => {
-      let timer = null;
-      btn.addEventListener('click', () => {
-        const viewer = btn.closest('.stage').querySelector('.tt-viewer');
-        if (timer) { clearInterval(timer); timer = null; btn.textContent = '▶ 回転'; }
-        else {
-          timer = setInterval(() => setFrame(viewer, Number(viewer.dataset.frame || 0) + 1), 160);
-          spinTimers.push(timer);
-          btn.textContent = '⏸ 停止';
-        }
-      });
-    });
-    grid.querySelectorAll('.zoom-tt-btn').forEach(btn => btn.addEventListener('click', () => openModalTurntable(rows[Number(btn.dataset.idx)])));
-    grid.querySelectorAll('.zoom-img-btn').forEach(img => img.addEventListener('click', () => {
-      const it = rows[Number(img.dataset.idx)];
-      openModalImage(it.nameJa, it.previewImage, `ID: ${it.id} ／ 出典: ${it.source}`);
+    grid.querySelectorAll('.open-3d').forEach(el => el.addEventListener('click', () => {
+      const it = rows[Number(el.dataset.idx)];
+      window.openVC3DViewer(it.id, it.nameJa, it.mesh3d, it.source);
+    }));
+    grid.querySelectorAll('.open-img').forEach(el => el.addEventListener('click', () => {
+      const it = rows[Number(el.dataset.idx)];
+      openImgModal(it.previewImage, `${it.nameJa} (${it.id}) — ${it.source}`);
     }));
   } else {
     document.getElementById('tbody').innerHTML = rows.map(it => `

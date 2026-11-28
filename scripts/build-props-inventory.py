@@ -1,20 +1,26 @@
 """Generate the interactive VastCore Props 3D Library & Inventory HTML grouped by biome and package.
 
 Features:
-    - Interactive 3D turntable cards (drag to rotate 360 deg, auto-spin toggle, fullscreen 3D modal)
-    - Click-to-zoom Lightbox for all 2D atlas / reference images
+    - Grounded, uncropped 3/4 studio thumbnails for every real FBX prop
+    - Real-time offline WebGL 3D Orbit Viewer (left-drag free orbit, right-drag/Shift pan, wheel zoom,
+      Y=0 ground grid, auto-rotate OFF by default, R to reset) over file:// with zero CORS errors
+    - Click-to-zoom Lightbox for 2D atlas / texture assets
     - Biome, package, implementation status filters + keyword search + Card / Table view toggle
 
 Usage:
-    python scripts/build-props-inventory.py [--output docs/props-inventory.html] [--turntables D:/AI-Runs/VastCore/props-turntables]
+    python scripts/build-props-inventory.py [--output docs/props-inventory.html] [--props3d D:/AI-Runs/VastCore/props-3d]
 """
 
 import argparse
 import html
 import json
+import sys
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vc3d_viewer_embed import VC3D_CSS, VC3D_HTML, VC3D_JS
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -66,27 +72,28 @@ def scan_model_files(repo: Path) -> dict[str, list[dict]]:
             if len(parts) >= 3:
                 domain, prop_id, fname = parts[0], parts[1], parts[-1]
                 by_prop[prop_id].append({
-                    "domain": domain,
-                    "file": fname,
-                    "rel": f"Assets/Art/Models/{rel}",
-                    "tris": tris_map.get(rel, 0),
+                    "domain": domain, "file": fname,
+                    "rel": f"Assets/Art/Models/{rel}", "tris": tris_map.get(rel, 0),
                 })
     return by_prop
 
 
-def collect_items(repo: Path, turntables_dir: Path) -> list[dict]:
+def collect_items(repo: Path, props3d_dir: Path) -> list[dict]:
     catalog_path = repo / "docs/02_design/environment-props-catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8-sig"))
     fbx_by_prop = scan_model_files(repo)
 
-    def turntable_url(pid: str) -> str:
-        p = turntables_dir / f"{pid}.jpg"
+    def thumb_url(pid: str) -> str:
+        p = props3d_dir / "thumbs" / f"{pid}.jpg"
+        return to_file_url(p) if p.exists() else ""
+
+    def mesh_url(pid: str) -> str:
+        p = props3d_dir / "meshes" / f"{pid}.js"
         return to_file_url(p) if p.exists() else ""
 
     items: list[dict] = []
     seen_ids: set[str] = set()
 
-    # 1. DS-011 Catalog Props (38 archetypes)
     for p in catalog.get("props", []):
         pid = p["id"]
         seen_ids.add(pid)
@@ -109,26 +116,16 @@ def collect_items(repo: Path, turntables_dir: Path) -> list[dict]:
         dims = p.get("dimensionsM", {})
         dim_str = f"{dims.get('x', '?')}×{dims.get('y', '?')}×{dims.get('z', '?')}m" if dims else "—"
         items.append({
-            "id": pid,
-            "nameJa": p.get("nameJa", pid),
-            "domain": p.get("domain", "NAT"),
-            "priority": p.get("priority", "—"),
-            "tier": p.get("tier", "—"),
-            "status": status,
+            "id": pid, "nameJa": p.get("nameJa", pid), "domain": p.get("domain", "NAT"),
+            "priority": p.get("priority", "—"), "tier": p.get("tier", "—"), "status": status,
             "statusLabel": f"実FBX済 ({len(fbxs)}件)" if fbxs else "未制作 (カタログ定義)",
-            "biomes": biomes,
-            "biomeTags": btags,
-            "packages": sorted(set(packages)),
+            "biomes": biomes, "biomeTags": btags, "packages": sorted(set(packages)),
             "assetPaths": [f["rel"] for f in fbxs[:4]] + ([f"ほか{len(fbxs)-4}件"] if len(fbxs) > 4 else []),
-            "fbxCount": len(fbxs),
-            "triangles": tri_summary,
-            "dimensions": dim_str,
+            "fbxCount": len(fbxs), "triangles": tri_summary, "dimensions": dim_str,
             "source": "DS-011 environment-props-catalog.json",
-            "turntable": turntable_url(pid),
-            "previewImage": "",
+            "thumb": thumb_url(pid), "mesh3d": mesh_url(pid), "previewImage": "",
         })
 
-    # 2. Extra real FBX props in Assets/Art/Models
     extra_meta = {
         "nat_grassland_outcrop": ("草原・森林の露岩", ["grassland", "woodland"], ["ds011_props", "sp021_mesa_grassland", "ds014_woodland"]),
         "nat_grass_tussock": ("草原の草株モデル", ["grassland", "woodland"], ["ds011_props", "sp021_mesa_grassland"]),
@@ -142,103 +139,77 @@ def collect_items(repo: Path, turntables_dir: Path) -> list[dict]:
         lod0_tris = [f["tris"] for f in fbxs if "lod1" not in f["file"].lower() and f["tris"] > 0]
         tri_summary = f"{min(lod0_tris):,}–{max(lod0_tris):,}" if lod0_tris else "—"
         items.append({
-            "id": pid,
-            "nameJa": name_ja,
-            "domain": fbxs[0]["domain"],
-            "priority": "P0+",
-            "tier": "M",
-            "status": "fbx",
-            "statusLabel": f"実FBX済 ({len(fbxs)}件・追加)",
-            "biomes": biomes,
-            "biomeTags": biomes,
-            "packages": pkgs,
-            "assetPaths": [f["rel"] for f in fbxs[:4]],
-            "fbxCount": len(fbxs),
-            "triangles": tri_summary,
-            "dimensions": "実寸",
+            "id": pid, "nameJa": name_ja, "domain": fbxs[0]["domain"], "priority": "P0+", "tier": "M",
+            "status": "fbx", "statusLabel": f"実FBX済 ({len(fbxs)}件・追加)",
+            "biomes": biomes, "biomeTags": biomes, "packages": pkgs,
+            "assetPaths": [f["rel"] for f in fbxs[:4]], "fbxCount": len(fbxs),
+            "triangles": tri_summary, "dimensions": "実寸",
             "source": "Assets/Art/Models/ (カタログ外追加実モデル)",
-            "turntable": turntable_url(pid),
-            "previewImage": "",
+            "thumb": thumb_url(pid), "mesh3d": mesh_url(pid), "previewImage": "",
         })
 
-    # 3. Package-specific real Prefabs, CC0 FBX, and Shared Atlases
     special_assets = [
         {
-            "id": "nat_coastal_verge",
-            "nameJa": "海岸・路肩 角礫＋短草プレハブ (2段LOD)",
-            "domain": "NAT", "priority": "P0", "tier": "M", "status": "prefab",
-            "statusLabel": "Prefab済 (2段LOD)",
+            "id": "nat_coastal_verge", "nameJa": "海岸・路肩 角礫＋短草プレハブ (2段LOD)",
+            "domain": "NAT", "priority": "P0", "tier": "M", "status": "prefab", "statusLabel": "Prefab済 (2段LOD)",
             "biomes": ["coast_water", "urban_road"], "biomeTags": ["coast", "road_verge"],
             "packages": ["ds014_coast_cave", "modern_city_road"],
             "assetPaths": ["Assets/Prefabs/CoastalVerge/nat_coastal_verge.prefab"],
             "fbxCount": 1, "triangles": "LOD0/LOD1", "dimensions": "1.1m路肩対応",
             "source": "DS-011 / 07e476f (Ground007 + 角礫 + 短草)",
-            "turntable": "", "previewImage": "",
+            "thumb": "", "mesh3d": "", "previewImage": "",
         },
         {
-            "id": "creek_fern_02",
-            "nameJa": "枯れ沢シダ実モデル (Poly Haven fern_02)",
-            "domain": "NAT", "priority": "P0", "tier": "S", "status": "fbx",
-            "statusLabel": "実FBX済 (CC0)",
-            "biomes": ["woodland", "coast_water"], "biomeTags": ["forest", "creek"],
-            "packages": ["ds014_woodland"],
+            "id": "creek_fern_02", "nameJa": "枯れ沢シダ実モデル (Poly Haven fern_02)",
+            "domain": "NAT", "priority": "P0", "tier": "S", "status": "fbx", "statusLabel": "実FBX済 (CC0)",
+            "biomes": ["woodland", "coast_water"], "biomeTags": ["forest", "creek"], "packages": ["ds014_woodland"],
             "assetPaths": ["Assets/Art/WoodlandDryCreek/fern_02_1k.fbx"],
             "fbxCount": 1, "triangles": "1K CC0", "dimensions": "実寸",
             "source": "Poly Haven fern_02 (CC0-1.0, 21125b7)",
-            "turntable": turntable_url("creek_fern_02"), "previewImage": "",
+            "thumb": thumb_url("creek_fern_02"), "mesh3d": mesh_url("creek_fern_02"), "previewImage": "",
         },
         {
-            "id": "creek_tree_small_02",
-            "nameJa": "枯れ沢広葉樹実モデル (Poly Haven tree_small_02)",
-            "domain": "NAT", "priority": "P0", "tier": "L", "status": "fbx",
-            "statusLabel": "実FBX済 (CC0)",
-            "biomes": ["woodland"], "biomeTags": ["forest", "creek"],
-            "packages": ["ds014_woodland"],
+            "id": "creek_tree_small_02", "nameJa": "枯れ沢広葉樹実モデル (Poly Haven tree_small_02)",
+            "domain": "NAT", "priority": "P0", "tier": "L", "status": "fbx", "statusLabel": "実FBX済 (CC0)",
+            "biomes": ["woodland"], "biomeTags": ["forest", "creek"], "packages": ["ds014_woodland"],
             "assetPaths": ["Assets/Art/WoodlandDryCreek/tree_small_02.fbx"],
             "fbxCount": 1, "triangles": "1K CC0", "dimensions": "約4.5m",
             "source": "Poly Haven tree_small_02 (CC0-1.0, 21125b7)",
-            "turntable": turntable_url("creek_tree_small_02"), "previewImage": "",
+            "thumb": thumb_url("creek_tree_small_02"), "mesh3d": mesh_url("creek_tree_small_02"), "previewImage": "",
         },
         {
-            "id": "atlas_woodland_foliage",
-            "nameJa": "森林・低木・林床 2×2 アルファ抜き枝葉アトラス",
-            "domain": "NAT", "priority": "P0", "tier": "M", "status": "atlas",
-            "statusLabel": "CC0アトラス済 (実影対応)",
+            "id": "atlas_woodland_foliage", "nameJa": "森林・低木・林床 2×2 アルファ抜き枝葉アトラス",
+            "domain": "NAT", "priority": "P0", "tier": "M", "status": "atlas", "statusLabel": "CC0アトラス済 (実影対応)",
             "biomes": ["woodland"], "biomeTags": ["forest", "rainforest", "park"],
             "packages": ["ds014_woodland", "shared_atlas_lod"],
             "assetPaths": ["Assets/Resources/RegionMap3D/WoodlandFoliage.png", "scripts/bake-woodland-foliage.py"],
             "fbxCount": 0, "triangles": "2 tris/card", "dimensions": "1024×1024",
             "source": "Poly Haven tree_small_02 + fir_sapling_medium (CC0-1.0)",
-            "turntable": "", "previewImage": "../Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+            "thumb": "", "mesh3d": "", "previewImage": "../Assets/Resources/RegionMap3D/WoodlandFoliage.png",
         },
         {
-            "id": "atlas_meadow_tussocks",
-            "nameJa": "草原・公園 草株多方向投影アトラス",
-            "domain": "NAT", "priority": "P0", "tier": "S", "status": "atlas",
-            "statusLabel": "CC0アトラス済 (多方向)",
+            "id": "atlas_meadow_tussocks", "nameJa": "草原・公園 草株多方向投影アトラス",
+            "domain": "NAT", "priority": "P0", "tier": "S", "status": "atlas", "statusLabel": "CC0アトラス済 (多方向)",
             "biomes": ["grassland", "woodland", "coast_water"], "biomeTags": ["grassland", "meadow", "park", "dune"],
             "packages": ["sp021_mesa_grassland", "ds014_woodland", "shared_atlas_lod"],
             "assetPaths": ["Assets/Resources/RegionMap3D/MeadowTussocks.png", "scripts/bake-meadow-tussocks.py"],
             "fbxCount": 0, "triangles": "2–4 tris/clump", "dimensions": "1024×1024",
             "source": "Poly Haven grass_medium_01 + 02 (CC0-1.0)",
-            "turntable": "", "previewImage": "../Assets/Resources/RegionMap3D/MeadowTussocks.png",
+            "thumb": "", "mesh3d": "", "previewImage": "../Assets/Resources/RegionMap3D/MeadowTussocks.png",
         },
         {
-            "id": "impostor_fractured_rock",
-            "nameJa": "遠景砂岩 割れ岩 再照明インポスター LOD",
-            "domain": "NAT", "priority": "P0", "tier": "L", "status": "atlas",
-            "statusLabel": "インポスターLOD済",
+            "id": "impostor_fractured_rock", "nameJa": "遠景砂岩 割れ岩 再照明インポスター LOD",
+            "domain": "NAT", "priority": "P0", "tier": "L", "status": "atlas", "statusLabel": "インポスターLOD済",
             "biomes": ["desert_mesa", "cave_mountain"], "biomeTags": ["desert", "mesa", "canyon"],
             "packages": ["sp021_mesa_grassland", "shared_atlas_lod"],
             "assetPaths": ["Assets/Resources/RegionMap3D/FracturedRock.asset", "Assets/Resources/RegionMap3D/RegionFracturedRockImpostor.shader"],
             "fbxCount": 0, "triangles": "LOD1 + Impostor", "dimensions": "遠景切替",
             "source": "RegionFracturedRockBake.cs (5513993)",
-            "turntable": "", "previewImage": "",
+            "thumb": "", "mesh3d": "", "previewImage": "",
         },
     ]
     items.extend(special_assets)
 
-    # 4. ModernCity Prefab Kit grouped by category
     mc_root = repo / "Assets/Art/ModernCity/Prefabs"
     if mc_root.exists():
         mc_groups = [
@@ -256,8 +227,7 @@ def collect_items(repo: Path, turntables_dir: Path) -> list[dict]:
             if len(prefabs) > 6:
                 sample_names.append(f"ほか{len(prefabs)-6}種")
             items.append({
-                "id": f"modern_city_{sub.lower()}",
-                "nameJa": f"{label} ({len(prefabs)}種)",
+                "id": f"modern_city_{sub.lower()}", "nameJa": f"{label} ({len(prefabs)}種)",
                 "domain": dom, "priority": "P2", "tier": "M–XL", "status": "prefab",
                 "statusLabel": f"Prefab済 ({len(prefabs)}種)",
                 "biomes": ["urban_road"], "biomeTags": ["urban", "city", "modern", "road"],
@@ -265,7 +235,7 @@ def collect_items(repo: Path, turntables_dir: Path) -> list[dict]:
                 "assetPaths": [f"Assets/Art/ModernCity/Prefabs/{sub}/ ({', '.join(sample_names)})"],
                 "fbxCount": len(prefabs), "triangles": "キット一式", "dimensions": "モジュラー",
                 "source": "Assets/Art/ModernCity/ (手続きキット生成)",
-                "turntable": "", "previewImage": "",
+                "thumb": "", "mesh3d": "", "previewImage": "",
             })
 
     return items
@@ -282,7 +252,7 @@ def render_html(items: list[dict]) -> str:
     }
     biome_labels = {gid: label for gid, label, _ in BIOME_GROUPS}
     status_counts = Counter(it["status"] for it in items)
-    tt_count = sum(1 for it in items if it.get("turntable"))
+    mesh3d_count = sum(1 for it in items if it.get("mesh3d"))
 
     matrix_rows = []
     for gid, blabel, _ in BIOME_GROUPS:
@@ -320,18 +290,11 @@ def render_html(items: list[dict]) -> str:
 <style>
   :root {{
     color-scheme: light;
-    --paper: #f7f6f0;
-    --ink: #202820;
-    --muted: #50594d;
-    --accent: #315238;
-    --line: #c0c4b5;
-    --tint: #e8ecdf;
-    --card: #ffffff;
-    --stage: #1d211d;
+    --paper: #f7f6f0; --ink: #202820; --muted: #50594d; --accent: #315238;
+    --line: #c0c4b5; --tint: #e8ecdf; --card: #ffffff; --stage: #202420;
     --heading: Georgia, "Yu Mincho", "Hiragino Mincho ProN", serif;
     font: 15px/1.6 "Segoe UI", "Yu Gothic", Meiryo, sans-serif;
-    background: var(--paper);
-    color: var(--ink);
+    background: var(--paper); color: var(--ink);
   }}
   * {{ box-sizing: border-box; }}
   body {{ margin: 0; }}
@@ -349,15 +312,16 @@ def render_html(items: list[dict]) -> str:
   .filters button[aria-pressed="true"], .view-btn[aria-pressed="true"] {{ background: var(--accent); color: #fff; border-color: var(--accent); }}
   .toolbar {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0; }}
   .toolbar input, .toolbar select {{ padding: 7px 10px; border: 1px solid var(--line); border-radius: 4px; font: inherit; background: var(--card); }}
-  .lib-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 16px; }}
+  .lib-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 16px; }}
   .prop-card {{ background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }}
-  .stage {{ position: relative; aspect-ratio: 1 / 1; background: var(--stage); overflow: hidden; user-select: none; }}
-  .tt-viewer {{ width: 100%; height: 100%; background-repeat: no-repeat; background-size: 400% 300%; cursor: grab; }}
-  .tt-viewer:active {{ cursor: grabbing; }}
+  .stage {{ position: relative; aspect-ratio: 1 / 1; background: var(--stage); overflow: hidden; }}
+  .stage img.thumb {{ width: 100%; height: 100%; object-fit: contain; display: block; cursor: pointer; transition: transform .18s; }}
+  .stage img.thumb:hover {{ transform: scale(1.03); }}
   .stage img.preview {{ width: 100%; height: 100%; object-fit: contain; padding: 10px; cursor: zoom-in; background: repeating-conic-gradient(#262a26 0% 25%, #1e221e 0% 50%) 50% / 20px 20px; }}
   .stage .placeholder {{ width: 100%; height: 100%; display: grid; place-items: center; text-align: center; padding: 16px; color: #9ea89a; font-size: .88rem; }}
-  .stage-hud {{ position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }}
-  .stage-hud .pill {{ pointer-events: auto; background: rgba(0,0,0,.68); color: #e8efe6; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 2px 9px; font-size: .75rem; cursor: pointer; }}
+  .stage-hud {{ position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }}
+  .pill {{ background: rgba(16,22,18,.82); color: #eef4ec; border: 1px solid rgba(255,255,255,.24); border-radius: 999px; padding: 3px 10px; font-size: .76rem; cursor: pointer; }}
+  .pill:hover {{ background: #315238; }}
   .card-body {{ padding: 11px 13px 13px; display: flex; flex-direction: column; gap: 6px; flex: 1; }}
   .card-title {{ font-weight: 700; font-size: .98rem; line-height: 1.35; }}
   table {{ width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); font-size: .88rem; }}
@@ -370,12 +334,10 @@ def render_html(items: list[dict]) -> str:
   .badge.todo {{ background: #ebeae4; color: #5b5e54; }}
   .tag {{ display: inline-block; background: var(--tint); padding: 1px 6px; border-radius: 3px; font-size: .76rem; margin: 1px 3px 1px 0; }}
   code {{ font-size: .8rem; background: #f0f1ec; padding: 1px 4px; border-radius: 3px; word-break: break-all; }}
-  .modal {{ position: fixed; inset: 0; background: rgba(10,12,10,.88); display: none; place-items: center; z-index: 999; padding: 20px; }}
-  .modal.open {{ display: grid; }}
-  .modal-box {{ background: #1a1e1a; color: #eef2ea; border: 1px solid #3c463b; border-radius: 10px; max-width: min(92vw, 960px); max-height: 92vh; overflow: auto; padding: 16px; position: relative; }}
-  .modal-close {{ position: absolute; top: 10px; right: 12px; background: #2d352d; color: #fff; border: 0; border-radius: 6px; padding: 5px 11px; cursor: pointer; font-size: .95rem; }}
-  .modal-tt {{ width: min(72vw, 540px); height: min(72vw, 540px); background-repeat: no-repeat; background-size: 400% 300%; cursor: grab; border-radius: 6px; margin: 8px auto; }}
-  .modal-img {{ max-width: 86vw; max-height: 76vh; display: block; margin: 8px auto; border-radius: 6px; }}
+  .img-modal {{ position: fixed; inset: 0; background: rgba(10,12,10,.90); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 999; padding: 20px; }}
+  .img-modal.open {{ display: flex; }}
+  .img-modal img {{ max-width: 92vw; max-height: 82vh; border-radius: 6px; }}
+  {VC3D_CSS}
 </style>
 </head>
 <body>
@@ -383,14 +345,14 @@ def render_html(items: list[dict]) -> str:
   <header>
     <div>
       <h1>VastCore 全Props 3Dライブラリ・バイオーム別一覧</h1>
-      <div class="muted">更新: {now_str} ／ 360°回転プレビューは左右ドラッグで回転・クリックで拡大。再生成: <code>python scripts/render-props-turntables.py &lt;Blender&gt;</code> → <code>python scripts/build-props-inventory.py</code></div>
+      <div class="muted">更新: {now_str} ／ カードをクリックするとリアルタイム WebGL 3D ビューアーが開きます（左ドラッグ: 上下左右 360° 回転・右ドラッグ/Shift: パン・ホイール: ズーム・自動回転は既定 OFF）。</div>
     </div>
     <div><a href="project-gallery.html">← スクリーンショットと進捗へ</a></div>
   </header>
 
   <section class="stats">
     <div class="stat"><div class="muted">登録エントリ総数</div><div class="num">{len(items)}</div></div>
-    <div class="stat"><div class="muted">360°回転プレビュー済</div><div class="num">{tt_count}</div></div>
+    <div class="stat"><div class="muted">リアルタイム 3D 閲覧可</div><div class="num">{mesh3d_count}</div></div>
     <div class="stat"><div class="muted">実FBXモデル済</div><div class="num">{status_counts['fbx']}</div></div>
     <div class="stat"><div class="muted">Prefab / アトラス済</div><div class="num">{status_counts['prefab'] + status_counts['atlas']}</div></div>
     <div class="stat"><div class="muted">未制作（カタログ定義）</div><div class="num">{status_counts['catalog_only']}</div></div>
@@ -412,7 +374,7 @@ def render_html(items: list[dict]) -> str:
     <select id="statusFilter">
       <option value="all">全状態</option>
       <option value="ready">実資産済（FBX / Prefab / アトラス）</option>
-      <option value="turntable">360°回転プレビューあり</option>
+      <option value="mesh3d">リアルタイム 3D 閲覧可のみ</option>
       <option value="fbx">実FBXのみ</option>
       <option value="prefab">Prefabのみ</option>
       <option value="atlas">CC0アトラス・LODのみ</option>
@@ -432,97 +394,40 @@ def render_html(items: list[dict]) -> str:
   </div>
 </div>
 
-<div class="modal" id="modal">
-  <div class="modal-box">
-    <button type="button" class="modal-close" id="modalClose">閉じる (Esc)</button>
-    <div id="modalTitle" style="font-weight:700; font-size:1.1rem; padding-right:90px;"></div>
-    <div id="modalBody"></div>
-    <div id="modalMeta" class="muted" style="color:#c1cbbd; margin-top:8px;"></div>
-  </div>
+<div class="img-modal" id="imgModal">
+  <img id="imgModalEl" src="" alt="">
+  <div id="imgModalCap" style="color:#dfe6da; margin-top:10px;"></div>
+  <button type="button" class="vc3d-btn" style="margin-top:8px;" onclick="document.getElementById('imgModal').classList.remove('open')">閉じる (Esc)</button>
 </div>
+{VC3D_HTML}
 
 <script>
+{VC3D_JS}
 const ITEMS = {data_json};
 const BIOMES = {biome_json};
 const PKGS = {pkg_json};
-const COLS = 4, ROWS = 3, FRAMES = 12;
 let activeBiome = 'all', activePkg = 'all', viewMode = 'grid';
-let spinTimers = [];
 
 function esc(s) {{ return String(s).replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c])); }}
 function badgeClass(s) {{ return s === 'fbx' ? 'ok' : s === 'prefab' ? 'prefab' : s === 'atlas' ? 'atlas' : 'todo'; }}
 
-function setFrame(el, frame) {{
-  const f = ((frame % FRAMES) + FRAMES) % FRAMES;
-  const col = f % COLS, row = Math.floor(f / COLS);
-  el.style.backgroundPosition = `${{(col / (COLS - 1)) * 100}}% ${{(row / (ROWS - 1)) * 100}}%`;
-  el.dataset.frame = String(f);
+function openImgModal(src, cap) {{
+  document.getElementById('imgModalEl').src = src;
+  document.getElementById('imgModalCap').textContent = cap;
+  document.getElementById('imgModal').classList.add('open');
 }}
-
-function attachTurntable(el) {{
-  setFrame(el, 0);
-  let dragging = false, startX = 0, startFrame = 0;
-  el.addEventListener('pointerdown', e => {{
-    dragging = true; startX = e.clientX; startFrame = Number(el.dataset.frame || 0);
-    el.setPointerCapture(e.pointerId);
-  }});
-  el.addEventListener('pointermove', e => {{
-    if (!dragging) return;
-    const step = Math.round((e.clientX - startX) / 18);
-    setFrame(el, startFrame + step);
-  }});
-  const stop = () => {{ dragging = false; }};
-  el.addEventListener('pointerup', stop);
-  el.addEventListener('pointercancel', stop);
-}}
-
-function openModalTurntable(it) {{
-  const modal = document.getElementById('modal');
-  document.getElementById('modalTitle').textContent = `${{it.nameJa}} (${{it.id}}) — 360° 回転ビュー（左右ドラッグ）`;
-  document.getElementById('modalBody').innerHTML = `<div class="modal-tt" id="modalTT" style="background-image:url('${{esc(it.turntable)}}')"></div>
-    <div style="text-align:center;"><button type="button" class="view-btn" id="modalSpin">自動回転 切替</button></div>`;
-  document.getElementById('modalMeta').textContent = `規模: ${{it.dimensions}} ／ 三角形: ${{it.triangles}} ／ 出典: ${{it.source}}`;
-  const tt = document.getElementById('modalTT');
-  attachTurntable(tt);
-  let timer = setInterval(() => setFrame(tt, Number(tt.dataset.frame || 0) + 1), 160);
-  document.getElementById('modalSpin').onclick = () => {{
-    if (timer) {{ clearInterval(timer); timer = null; }}
-    else {{ timer = setInterval(() => setFrame(tt, Number(tt.dataset.frame || 0) + 1), 160); }}
-  }};
-  modal.dataset.timerId = String(timer);
-  modal._clearTimer = () => {{ if (timer) clearInterval(timer); }};
-  modal.classList.add('open');
-}}
-
-function openModalImage(title, src, meta) {{
-  const modal = document.getElementById('modal');
-  document.getElementById('modalTitle').textContent = title;
-  document.getElementById('modalBody').innerHTML = `<img class="modal-img" src="${{esc(src)}}">`;
-  document.getElementById('modalMeta').textContent = meta;
-  modal._clearTimer = null;
-  modal.classList.add('open');
-}}
-
-function closeModal() {{
-  const modal = document.getElementById('modal');
-  if (modal._clearTimer) modal._clearTimer();
-  modal.classList.remove('open');
-}}
-document.getElementById('modalClose').onclick = closeModal;
-document.getElementById('modal').addEventListener('click', e => {{ if (e.target.id === 'modal') closeModal(); }});
-document.addEventListener('keydown', e => {{ if (e.key === 'Escape') closeModal(); }});
+document.getElementById('imgModal').addEventListener('click', e => {{ if (e.target.id === 'imgModal') e.target.classList.remove('open'); }});
+document.addEventListener('keydown', e => {{ if (e.key === 'Escape') document.getElementById('imgModal').classList.remove('open'); }});
 
 function render() {{
-  spinTimers.forEach(t => clearInterval(t));
-  spinTimers = [];
   const q = document.getElementById('search').value.trim().toLowerCase();
   const st = document.getElementById('statusFilter').value;
   const rows = ITEMS.filter(it => {{
     if (activeBiome !== 'all' && !it.biomes.includes(activeBiome)) return false;
     if (activePkg !== 'all' && !it.packages.includes(activePkg)) return false;
     if (st === 'ready' && it.status === 'catalog_only') return false;
-    if (st === 'turntable' && !it.turntable) return false;
-    if (!['all','ready','turntable'].includes(st) && it.status !== st) return false;
+    if (st === 'mesh3d' && !it.mesh3d) return false;
+    if (!['all','ready','mesh3d'].includes(st) && it.status !== st) return false;
     if (q) {{
       const hay = (it.id + ' ' + it.nameJa + ' ' + it.domain + ' ' + it.source + ' ' + it.assetPaths.join(' ') + ' ' + it.biomeTags.join(' ')).toLowerCase();
       if (!hay.includes(q)) return false;
@@ -539,15 +444,12 @@ function render() {{
   if (viewMode === 'grid') {{
     grid.innerHTML = rows.map((it, idx) => {{
       let stageHtml = '';
-      if (it.turntable) {{
-        stageHtml = `<div class="tt-viewer" data-idx="${{idx}}" style="background-image:url('${{esc(it.turntable)}}')"></div>
-          <div class="stage-hud">
-            <button type="button" class="pill spin-btn" data-idx="${{idx}}">▶ 回転</button>
-            <button type="button" class="pill zoom-tt-btn" data-idx="${{idx}}">拡大 360°</button>
-          </div>`;
+      if (it.mesh3d && it.thumb) {{
+        stageHtml = `<img class="thumb open-3d" data-idx="${{idx}}" src="${{esc(it.thumb)}}" alt="${{esc(it.nameJa)}}">
+          <div class="stage-hud"><button type="button" class="pill open-3d" data-idx="${{idx}}">3D で閲覧</button></div>`;
       }} else if (it.previewImage) {{
-        stageHtml = `<img class="preview zoom-img-btn" data-idx="${{idx}}" src="${{esc(it.previewImage)}}" alt="${{esc(it.nameJa)}}">
-          <div class="stage-hud"><span class="pill">クリック拡大</span></div>`;
+        stageHtml = `<img class="preview open-img" data-idx="${{idx}}" src="${{esc(it.previewImage)}}" alt="${{esc(it.nameJa)}}">
+          <div class="stage-hud"><button type="button" class="pill open-img" data-idx="${{idx}}">拡大表示</button></div>`;
       }} else {{
         stageHtml = `<div class="placeholder"><div><strong>${{esc(it.statusLabel)}}</strong><br>${{esc(it.dimensions)}}<br>${{esc(it.triangles)}}</div></div>`;
       }}
@@ -563,23 +465,13 @@ function render() {{
       </article>`;
     }}).join('');
 
-    grid.querySelectorAll('.tt-viewer').forEach(el => attachTurntable(el));
-    grid.querySelectorAll('.spin-btn').forEach(btn => {{
-      let timer = null;
-      btn.addEventListener('click', () => {{
-        const viewer = btn.closest('.stage').querySelector('.tt-viewer');
-        if (timer) {{ clearInterval(timer); timer = null; btn.textContent = '▶ 回転'; }}
-        else {{
-          timer = setInterval(() => setFrame(viewer, Number(viewer.dataset.frame || 0) + 1), 160);
-          spinTimers.push(timer);
-          btn.textContent = '⏸ 停止';
-        }}
-      }});
-    }});
-    grid.querySelectorAll('.zoom-tt-btn').forEach(btn => btn.addEventListener('click', () => openModalTurntable(rows[Number(btn.dataset.idx)])));
-    grid.querySelectorAll('.zoom-img-btn').forEach(img => img.addEventListener('click', () => {{
-      const it = rows[Number(img.dataset.idx)];
-      openModalImage(it.nameJa, it.previewImage, `ID: ${{it.id}} ／ 出典: ${{it.source}}`);
+    grid.querySelectorAll('.open-3d').forEach(el => el.addEventListener('click', () => {{
+      const it = rows[Number(el.dataset.idx)];
+      window.openVC3DViewer(it.id, it.nameJa, it.mesh3d, it.source);
+    }}));
+    grid.querySelectorAll('.open-img').forEach(el => el.addEventListener('click', () => {{
+      const it = rows[Number(el.dataset.idx)];
+      openImgModal(it.previewImage, `${{it.nameJa}} (${{it.id}}) — ${{it.source}}`);
     }}));
   }} else {{
     document.getElementById('tbody').innerHTML = rows.map(it => `
@@ -619,13 +511,13 @@ render();
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build interactive VastCore Props 3D Library & Inventory HTML.")
     parser.add_argument("--output", type=Path, default=REPO_ROOT / "docs/props-inventory.html")
-    parser.add_argument("--turntables", type=Path, default=Path("D:/AI-Runs/VastCore/props-turntables"))
+    parser.add_argument("--props3d", type=Path, default=Path("D:/AI-Runs/VastCore/props-3d"))
     args = parser.parse_args()
-    items = collect_items(REPO_ROOT, args.turntables)
+    items = collect_items(REPO_ROOT, args.props3d)
     out = args.output if args.output.is_absolute() else REPO_ROOT / args.output
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render_html(items), encoding="utf-8")
-    print(f"Wrote {out} ({len(items)} items, {sum(1 for i in items if i['turntable'])} with 3D turntables, {out.stat().st_size} bytes)")
+    print(f"Wrote {out} ({len(items)} items, {sum(1 for i in items if i['mesh3d'])} with realtime 3D viewer, {out.stat().st_size} bytes)")
 
 
 if __name__ == "__main__":

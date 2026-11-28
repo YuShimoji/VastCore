@@ -286,16 +286,16 @@ Codex・Claude・Antigravity のいずれが環境パッケージを提出する
    - **目標 vs 実現の視覚比較**: 「完成想定図 vs 今回実機」「変更前 vs 今回実機」の 2 本のドラッグ比較スライダー＋部位別クローズアップ 3 列比較（`package-review.json` の `cropRegions` で 3〜4 部位を自動クロップ）。
    - **項目別 目標 vs 実現度マトリクス**: `goals` 配列に各評価項目の「目指したこと・変更前・実現したこと・達成度（達成/大幅改善/一部改善/残差あり）・残る差」を記述する。
    - **全画像のクリック拡大（Lightbox）**: 参照写真・想定図・前後・クロップ・3 軸切り分け・別地点のすべてをクリックでフルスクリーン拡大（原寸/フィット切替・←/→キー・Esc）可能にする。
-   - **使用モデル・Props の 3D 回転ライブラリ表示**: `sceneModels` 配列にスクショ内の全モデル/Props を記載し、文字列一覧ではなく 360° 回転ターンテーブル（左右ドラッグ回転・自動回転・拡大モーダル）または実物アトラス画像をカード表示する（`file://` で CORS なし動作）。
+   - **使用モデル・Props の 3D 閲覧ライブラリ表示**: `sceneModels` 配列にスクショ内の全モデル/Props を記載し、文字列一覧ではなく接地済みサムネイル（見切れなし）とリアルタイム WebGL 3D オービットビューア（Y=0 床グリッド接地・左ドラッグ自由360°上下左右回転・右/Shiftドラッグでパン・ホイール拡大縮小・自動回転は初期OFF＋操作時自動停止・`R`視点リセット・`G`グリッド切替・`file://`でCORSなし動作）で表示する。
    - **全 Props 一覧への導線**: ページ上部と Props 節から [docs/props-inventory.html](../props-inventory.html)（全バイオーム・パッケージ別 3D ライブラリ）へリンクする。
 2. **標準生成コマンド（返却前に実行）**:
    ```powershell
-   # 1. 新規/更新 FBX がある場合に 360° ターンテーブル（12アングル・JPEG）を生成
-   python scripts/render-props-turntables.py "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" --out "D:\AI-Runs\VastCore\props-turntables"
+   # 1. 新規/更新 FBX がある場合に接地済みサムネイル＋WebGL 3D メッシュバンドルを書き出し
+   python scripts/export-props-3d-library.py "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" --out "D:\AI-Runs\VastCore\props-3d"
    # 2. 全 Props バイオーム・パッケージ別 3D ライブラリ（docs/props-inventory.html）を更新
-   python scripts/build-props-inventory.py
+   python scripts/build-props-inventory.py --props3d "D:\AI-Runs\VastCore\props-3d"
    # 3. package-review.json から標準比較レビューページを生成
-   python scripts/build-env-review-page.py "D:\AI-Runs\VastCore\<作業名>"
+   python scripts/build-env-review-page.py "D:\AI-Runs\VastCore\<作業名>" --props3d "D:\AI-Runs\VastCore\props-3d"
    ```
 
 ---

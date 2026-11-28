@@ -5,18 +5,23 @@ Features:
     - Click-to-zoom fullscreen Lightbox on EVERY image (with keyboard Left/Right/Esc)
     - Automatic side-by-side closeup crops (Target / Before / Final) via Pillow
     - Goal-vs-Achievement evaluation matrix
-    - 3D Turntable Library cards for all models & props visible in the screenshot (drag 360 deg + spin + zoom)
+    - Realtime WebGL 3D Orbit Viewer library cards for all models & props visible in the screenshot
+      (grounded on Y=0 grid, free 360 orbit, pan, zoom, auto-rotate OFF by default, R to reset)
     - Ground 3-axis isolation (terrain / material / props), multi-seed & sun sweep gallery
 
 Usage:
-    python scripts/build-env-review-page.py <review_dir> [--inventory-url <url>] [--turntables D:/AI-Runs/VastCore/props-turntables]
+    python scripts/build-env-review-page.py <review_dir> [--inventory-url <url>] [--props3d D:/AI-Runs/VastCore/props-3d]
 """
 
 import argparse
 import html
 import json
+import sys
 from pathlib import Path
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vc3d_viewer_embed import VC3D_CSS, VC3D_HTML, VC3D_JS
 
 
 def esc(val) -> str:
@@ -44,10 +49,8 @@ def generate_crops(review_dir: Path, target_rel: str, before_rel: str, after_rel
         for key, im in imgs.items():
             w, h = im.size
             crop_box = (
-                max(0, int(w * box[0])),
-                max(0, int(h * box[1])),
-                min(w, int(w * box[2])),
-                min(h, int(h * box[3])),
+                max(0, int(w * box[0])), max(0, int(h * box[1])),
+                min(w, int(w * box[2])), min(h, int(h * box[3])),
             )
             sub = im.crop(crop_box).resize((480, 300), Image.Resampling.LANCZOS)
             out_rel = f"crops/crop-{idx+1}-{key}.jpg"
@@ -62,13 +65,12 @@ def status_badge(status: str) -> str:
     return f'<span class="badge {cls}">{esc(status)}</span>'
 
 
-def build_html(review_dir: Path, m: dict, inventory_url: str, turntables_dir: Path) -> str:
+def build_html(review_dir: Path, m: dict, inventory_url: str, props3d_dir: Path) -> str:
     target = m.get("targetConceptImage", "")
     before = m.get("unityBeforeImage", "")
     after = m.get("unityAfterImage", "")
     crops = generate_crops(review_dir, target, before, after, m.get("cropRegions", []))
 
-    # Reference photo cards
     ref_photos = m.get("referenceImages", [])
     if ref_photos:
         cards = "".join(
@@ -86,23 +88,16 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, turntables_dir: Pa
         )
         ref_html = f"<ul>{refs_list}</ul>"
 
-    # Goals vs achievement matrix
     goals_rows = "".join(
         f"<tr><td><strong>{esc(g['item'])}</strong></td>"
-        f"<td>{esc(g['target'])}</td>"
-        f"<td>{esc(g['before'])}</td>"
-        f"<td>{esc(g['achieved'])}</td>"
-        f"<td>{status_badge(g.get('status', '改善'))}</td>"
-        f"<td class='muted'>{esc(g.get('gap', 'なし'))}</td></tr>"
+        f"<td>{esc(g['target'])}</td><td>{esc(g['before'])}</td><td>{esc(g['achieved'])}</td>"
+        f"<td>{status_badge(g.get('status', '改善'))}</td><td class='muted'>{esc(g.get('gap', 'なし'))}</td></tr>"
         for g in m.get("goals", [])
     )
 
-    # Closeup crop rows
     crop_blocks = ""
     for c in crops:
-        t_src = c["files"].get("target", "")
-        b_src = c["files"].get("before", "")
-        a_src = c["files"].get("after", "")
+        t_src, b_src, a_src = c["files"].get("target", ""), c["files"].get("before", ""), c["files"].get("after", "")
         crop_blocks += f"""
         <div class="crop-block">
           <h3>{esc(c['title'])} <span class="muted">{esc(c['note'])}</span></h3>
@@ -113,35 +108,30 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, turntables_dir: Pa
           </div>
         </div>"""
 
-    # Scene models/props 3D library cards
+    # Resolve 3D mesh bundles and grounded thumbnails for scene models
     scene_models = []
     for sm in m.get("sceneModels", []):
         item = dict(sm)
-        tt = item.get("turntable", "")
-        if not tt:
-            cand = turntables_dir / f"{item['id']}.jpg"
-            if cand.exists():
-                tt = to_file_url(cand)
-        item["turntable"] = tt
+        mesh_id = item.get("model3dId") or item["id"]
+        thumb_path = props3d_dir / "thumbs" / f"{mesh_id}.jpg"
+        mesh_path = props3d_dir / "meshes" / f"{mesh_id}.js"
+        item["model3dId"] = mesh_id
+        item["thumb"] = to_file_url(thumb_path) if thumb_path.exists() else ""
+        item["mesh3d"] = to_file_url(mesh_path) if mesh_path.exists() else ""
         scene_models.append(item)
     scene_models_json = json.dumps(scene_models, ensure_ascii=False)
 
-    # Iterations table
     iter_parts = []
     for it in m.get("iterations", []):
         ev_img = it.get("evidenceImage")
         ev_cell = f'<img class="mini zoomable" src="{esc(ev_img)}" data-caption="Round {esc(it.get("round"))} 証拠画">' if ev_img else "—"
         kind_label = "構造ピボット" if it.get("structuralPivot") else "収束修正"
         iter_parts.append(
-            f"<tr><td>Round {esc(it.get('round'))}</td>"
-            f"<td>{esc(it.get('diagnosis'))}</td>"
-            f"<td>{esc(it.get('action'))}</td>"
-            f"<td>{kind_label}</td>"
-            f"<td>{ev_cell}</td></tr>"
+            f"<tr><td>Round {esc(it.get('round'))}</td><td>{esc(it.get('diagnosis'))}</td>"
+            f"<td>{esc(it.get('action'))}</td><td>{kind_label}</td><td>{ev_cell}</td></tr>"
         )
     iter_rows = "".join(iter_parts)
 
-    # Ground 3-axis isolation
     ground = m.get("groundEvidence", {})
     axis_cards = ""
     for axis, label in [("terrain", "地形（基準）"), ("material", "材質・樹冠（下層なし）"), ("props", "Props・接地（全部入り）")]:
@@ -152,7 +142,6 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, turntables_dir: Pa
                 f'<figcaption><strong>{label}</strong><div class="muted">{esc(ae.get("finding", ""))}</div></figcaption></figure>'
             )
 
-    # Extra gallery images
     extra_cards = "".join(
         f'<figure><img class="zoomable" src="{esc(e["image"])}" data-caption="{esc(e["caption"])}"><figcaption>{esc(e["caption"])}</figcaption></figure>'
         for e in m.get("extraCaptures", [])
@@ -170,12 +159,7 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, turntables_dir: Pa
 <title>DS-015 比較レビュー: {esc(m.get('packageId'))}</title>
 <style>
   :root {{
-    --bg: #141714;
-    --panel: #1d211d;
-    --ink: #eef1ea;
-    --muted: #aab5a2;
-    --line: #323a31;
-    --accent: #6da86f;
+    --bg: #141714; --panel: #1d211d; --ink: #eef1ea; --muted: #aab5a2; --line: #323a31; --accent: #6da86f;
     font: 14.5px/1.6 system-ui, "Segoe UI", "Yu Gothic", sans-serif;
   }}
   * {{ box-sizing: border-box; }}
@@ -222,13 +206,14 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, turntables_dir: Pa
   .crop-block {{ margin-top: 14px; }}
   .lib-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }}
   .prop-card {{ background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }}
-  .stage {{ position: relative; aspect-ratio: 1 / 1; background: #141814; overflow: hidden; user-select: none; }}
-  .tt-viewer {{ width: 100%; height: 100%; background-repeat: no-repeat; background-size: 400% 300%; cursor: grab; }}
-  .tt-viewer:active {{ cursor: grabbing; }}
+  .stage {{ position: relative; aspect-ratio: 1 / 1; background: #181c18; overflow: hidden; }}
+  .stage img.thumb {{ width: 100%; height: 100%; object-fit: contain; display: block; cursor: pointer; transition: transform .18s; }}
+  .stage img.thumb:hover {{ transform: scale(1.03); }}
   .stage img.preview {{ width: 100%; height: 100%; object-fit: contain; padding: 8px; cursor: zoom-in; background: repeating-conic-gradient(#242924 0% 25%, #1a1e1a 0% 50%) 50% / 18px 18px; }}
   .stage .placeholder {{ width: 100%; height: 100%; display: grid; place-items: center; text-align: center; padding: 14px; color: var(--muted); font-size: .85rem; }}
-  .stage-hud {{ position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; justify-content: space-between; pointer-events: none; }}
-  .pill {{ pointer-events: auto; background: rgba(0,0,0,.72); color: #eef2ea; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 2px 9px; font-size: .75rem; cursor: pointer; }}
+  .stage-hud {{ position: absolute; right: 8px; bottom: 8px; }}
+  .pill {{ background: rgba(16,22,18,.82); color: #eef2ea; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 3px 10px; font-size: .76rem; cursor: pointer; }}
+  .pill:hover {{ background: #3b6b43; }}
   .card-body {{ padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 5px; }}
   .lightbox {{ position: fixed; inset: 0; background: rgba(6,8,6,.92); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 999; padding: 20px; }}
   .lightbox.open {{ display: flex; }}
@@ -236,7 +221,7 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, turntables_dir: Pa
   .lb-img.actual {{ max-width: none; max-height: none; cursor: zoom-in; }}
   .lb-bar {{ display: flex; gap: 10px; align-items: center; margin-top: 10px; color: #dfe6da; font-size: .9rem; flex-wrap: wrap; justify-content: center; }}
   .lb-btn {{ background: #2a322a; color: #fff; border: 1px solid #485447; border-radius: 6px; padding: 5px 12px; cursor: pointer; font: inherit; }}
-  .modal-tt {{ width: min(76vw, 560px); height: min(76vw, 560px); background-repeat: no-repeat; background-size: 400% 300%; cursor: grab; border-radius: 8px; }}
+  {VC3D_CSS}
 </style>
 </head>
 <body>
@@ -244,7 +229,7 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, turntables_dir: Pa
   <div class="top-bar">
     <div>
       <h1>DS-015 目標 vs 実現レビュー: {esc(m.get('packageId'))}</h1>
-      <div class="muted">通常入口: <code>{esc(m.get('entryMenu'))}</code> ／ 全画像クリックで拡大表示（←/→で切替・Escで閉じる）</div>
+      <div class="muted">通常入口: <code>{esc(m.get('entryMenu'))}</code> ／ 全画像クリックで拡大表示（←/→切替・Esc閉じる）・3Dモデルはクリックでリアルタイム自由操作</div>
     </div>
     <div><a href="{esc(inventory_url)}">→ 全Props 3Dライブラリ・バイオーム別一覧を開く</a></div>
   </div>
@@ -298,7 +283,7 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, turntables_dir: Pa
   {crop_blocks}
 
   <h2>4. このスクショに映っている全モデル・Props 3Dライブラリ</h2>
-  <p class="muted">360°ターンテーブル付きの実モデルは<strong>左右ドラッグで回転・拡大</strong>できます。全バイオーム・全パッケージの網羅一覧は <a href="{esc(inventory_url)}">全Props 3Dライブラリ</a> を参照してください。</p>
+  <p class="muted">カードをクリックするとリアルタイム WebGL 3D ビューアーが開きます（左ドラッグ: 上下左右 360° 回転・右ドラッグ/Shift: パン・ホイール: ズーム・自動回転は既定 OFF）。全バイオーム・全パッケージの網羅一覧は <a href="{esc(inventory_url)}">全Props 3Dライブラリ</a> を参照してください。</p>
   <div id="sceneModelsGrid" class="lib-grid"></div>
 
   <h2>5. 参照した実景写真・出典</h2>
@@ -325,49 +310,22 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, turntables_dir: Pa
     <button type="button" class="lb-btn" id="lbClose">閉じる (Esc)</button>
   </div>
 </div>
+{VC3D_HTML}
 
 <script>
+{VC3D_JS}
 const SCENE_MODELS = {scene_models_json};
-const COLS = 4, ROWS = 3, FRAMES = 12;
-
 function esc(s) {{ return String(s).replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c])); }}
 
-function setFrame(el, frame) {{
-  const f = ((frame % FRAMES) + FRAMES) % FRAMES;
-  const col = f % COLS, row = Math.floor(f / COLS);
-  el.style.backgroundPosition = `${{(col / (COLS - 1)) * 100}}% ${{(row / (ROWS - 1)) * 100}}%`;
-  el.dataset.frame = String(f);
-}}
-
-function attachTurntable(el) {{
-  setFrame(el, 0);
-  let dragging = false, startX = 0, startFrame = 0;
-  el.addEventListener('pointerdown', e => {{
-    dragging = true; startX = e.clientX; startFrame = Number(el.dataset.frame || 0);
-    el.setPointerCapture(e.pointerId);
-  }});
-  el.addEventListener('pointermove', e => {{
-    if (!dragging) return;
-    setFrame(el, startFrame + Math.round((e.clientX - startX) / 18));
-  }});
-  const stop = () => {{ dragging = false; }};
-  el.addEventListener('pointerup', stop);
-  el.addEventListener('pointercancel', stop);
-}}
-
-// Render 3D library cards for scene models
 const smGrid = document.getElementById('sceneModelsGrid');
 smGrid.innerHTML = SCENE_MODELS.map((sm, idx) => {{
   let stageHtml = '';
-  if (sm.turntable) {{
-    stageHtml = `<div class="tt-viewer" data-idx="${{idx}}" style="background-image:url('${{esc(sm.turntable)}}')"></div>
-      <div class="stage-hud">
-        <button type="button" class="pill sm-spin" data-idx="${{idx}}">▶ 回転</button>
-        <button type="button" class="pill sm-zoom-tt" data-idx="${{idx}}">拡大 360°</button>
-      </div>`;
+  if (sm.mesh3d && sm.thumb) {{
+    stageHtml = `<img class="thumb open-3d" data-idx="${{idx}}" src="${{esc(sm.thumb)}}" alt="${{esc(sm.nameJa)}}">
+      <div class="stage-hud"><button type="button" class="pill open-3d" data-idx="${{idx}}">3D で閲覧</button></div>`;
   }} else if (sm.previewImage) {{
     stageHtml = `<img class="preview zoomable" src="${{esc(sm.previewImage)}}" data-caption="${{esc(sm.nameJa)}} (${{esc(sm.id)}})">
-      <div class="stage-hud"><span class="pill">クリック拡大</span></div>`;
+      <div class="stage-hud"><span class="pill">拡大表示</span></div>`;
   }} else {{
     stageHtml = `<div class="placeholder"><div><span class="tag">${{esc(sm.kind)}}</span><br><br>${{esc(sm.count)}}</div></div>`;
   }}
@@ -383,21 +341,11 @@ smGrid.innerHTML = SCENE_MODELS.map((sm, idx) => {{
   </article>`;
 }}).join('');
 
-smGrid.querySelectorAll('.tt-viewer').forEach(el => attachTurntable(el));
-smGrid.querySelectorAll('.sm-spin').forEach(btn => {{
-  let timer = null;
-  btn.addEventListener('click', () => {{
-    const v = btn.closest('.stage').querySelector('.tt-viewer');
-    if (timer) {{ clearInterval(timer); timer = null; btn.textContent = '▶ 回転'; }}
-    else {{ timer = setInterval(() => setFrame(v, Number(v.dataset.frame || 0) + 1), 160); btn.textContent = '⏸ 停止'; }}
-  }});
-}});
-smGrid.querySelectorAll('.sm-zoom-tt').forEach(btn => btn.addEventListener('click', () => {{
-  const sm = SCENE_MODELS[Number(btn.dataset.idx)];
-  openLightboxTurntable(sm.turntable, `${{sm.nameJa}} (${{sm.id}}) — 360° 回転ビュー（左右ドラッグ）`);
+smGrid.querySelectorAll('.open-3d').forEach(el => el.addEventListener('click', () => {{
+  const sm = SCENE_MODELS[Number(el.dataset.idx)];
+  window.openVC3DViewer(sm.model3dId, sm.nameJa, sm.mesh3d, `配置数: ${{sm.count}}`);
 }}));
 
-// Sliders
 document.querySelectorAll('.slider-ctrl').forEach(input => {{
   input.addEventListener('input', () => {{
     const box = document.querySelector(`.ba[data-slider="${{input.dataset.target}}"]`);
@@ -407,59 +355,31 @@ document.querySelectorAll('.slider-ctrl').forEach(input => {{
   }});
 }});
 
-// Lightbox for all zoomable images + 360 turntable modal
 const lb = document.getElementById('lightbox');
 const lbContent = document.getElementById('lbContent');
 const lbCaption = document.getElementById('lbCaption');
-let zoomList = [];
-let lbIndex = -1;
-let lbTimer = null;
+let zoomList = [], lbIndex = -1;
 
 function refreshZoomList() {{
   zoomList = Array.from(document.querySelectorAll('img.zoomable'));
-  zoomList.forEach((img, idx) => {{
-    img.onclick = () => openLightboxIndex(idx);
-  }});
+  zoomList.forEach((img, idx) => {{ img.onclick = () => openLightboxIndex(idx); }});
 }}
-
 function openLightboxIndex(idx) {{
-  if (lbTimer) {{ clearInterval(lbTimer); lbTimer = null; }}
   lbIndex = (idx + zoomList.length) % zoomList.length;
   const img = zoomList[lbIndex];
   openLightboxSrc(img.getAttribute('src'), img.dataset.caption || img.alt || '');
 }}
-
 function openLightboxSrc(src, caption) {{
-  if (lbTimer) {{ clearInterval(lbTimer); lbTimer = null; }}
   lbContent.innerHTML = `<img class="lb-img" id="lbImg" src="${{esc(src)}}">`;
   lbCaption.textContent = caption;
-  document.getElementById('lbActual').style.display = 'inline-block';
   lb.classList.add('open');
 }}
-
-function openLightboxTurntable(src, caption) {{
-  if (lbTimer) {{ clearInterval(lbTimer); lbTimer = null; }}
-  lbContent.innerHTML = `<div class="modal-tt" id="lbTT" style="background-image:url('${{esc(src)}}')"></div>`;
-  lbCaption.textContent = caption;
-  document.getElementById('lbActual').style.display = 'none';
-  const tt = document.getElementById('lbTT');
-  attachTurntable(tt);
-  lbTimer = setInterval(() => setFrame(tt, Number(tt.dataset.frame || 0) + 1), 160);
-  lb.classList.add('open');
-}}
-
-function closeLightbox() {{
-  if (lbTimer) {{ clearInterval(lbTimer); lbTimer = null; }}
-  lb.classList.remove('open');
-}}
+function closeLightbox() {{ lb.classList.remove('open'); }}
 
 document.getElementById('lbClose').onclick = closeLightbox;
 document.getElementById('lbPrev').onclick = () => {{ if (zoomList.length) openLightboxIndex(lbIndex - 1); }};
 document.getElementById('lbNext').onclick = () => {{ if (zoomList.length) openLightboxIndex(lbIndex + 1); }};
-document.getElementById('lbActual').onclick = () => {{
-  const im = document.getElementById('lbImg');
-  if (im) im.classList.toggle('actual');
-}};
+document.getElementById('lbActual').onclick = () => {{ const im = document.getElementById('lbImg'); if (im) im.classList.toggle('actual'); }};
 lb.addEventListener('click', e => {{ if (e.target === lb) closeLightbox(); }});
 document.addEventListener('keydown', e => {{
   if (!lb.classList.contains('open')) return;
@@ -478,12 +398,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build DS-015 standardized review HTML page.")
     parser.add_argument("review_dir", type=Path)
     parser.add_argument("--inventory-url", default="file:///C:/Users/PLANNER007/VastCore/VastCore/docs/props-inventory.html")
-    parser.add_argument("--turntables", type=Path, default=Path("D:/AI-Runs/VastCore/props-turntables"))
+    parser.add_argument("--props3d", type=Path, default=Path("D:/AI-Runs/VastCore/props-3d"))
     args = parser.parse_args()
     rdir = args.review_dir.resolve()
     manifest = json.loads((rdir / "package-review.json").read_text(encoding="utf-8-sig"))
     out = rdir / "index.html"
-    out.write_text(build_html(rdir, manifest, args.inventory_url, args.turntables), encoding="utf-8")
+    out.write_text(build_html(rdir, manifest, args.inventory_url, args.props3d), encoding="utf-8")
     print(f"Wrote {out} ({out.stat().st_size} bytes)")
 
 
