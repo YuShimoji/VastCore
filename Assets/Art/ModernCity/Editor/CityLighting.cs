@@ -67,6 +67,10 @@ namespace Vastcore.ModernCity.Editor
                 foreach (float z in new[] { front + 1.45f, front + 3.3f, plot.Length - 1.1f })
                     positions.Add(new Vector3(x, storey + y, z));
 
+                // Keep a pair at the stair approach so the hall does not interpolate straight from
+                // the front room to the probes behind the stair enclosure.
+                foreach (float y in new[] { 0.72f, 2.16f })
+                    positions.Add(new Vector3(plot.StairX - 1.04f, storey + y, plot.StairZ - 0.63f));
                 float mid = plot.Width * 0.5f;
                 positions.Add(new Vector3(mid, storey + 1.45f, front - 1.0f));
                 positions.Add(new Vector3(mid, storey + 1.45f, plot.Length + 0.9f));
@@ -98,20 +102,20 @@ namespace Vastcore.ModernCity.Editor
             var root = CityKitAssets.Group("Street reflections", null, Vector3.zero).transform;
             var zones = new[]
             {
-                ("West street", "Street_reflection", new Vector3(-25f, 3.15f, 0.8f), new Vector3(69f, 20f, 30f)),
-                ("Main junction", "Junction_reflection", new Vector3(29f, 3.25f, -0.55f), new Vector3(64f, 25f, 34f)),
-                ("East crossing", "East_reflection", new Vector3(88f, 4.2f, 0.3f), new Vector3(100f, 25f, 32f)),
-                ("South lane", "South_lane_reflection", new Vector3(11f, 2.8f, -34f), new Vector3(65f, 12f, 31f))
+                ("West street", "Street_reflection", new Vector3(-25f, 3.15f, 0.8f), new Vector3(69f, 20f, 30f), 128),
+                ("Main junction", "Junction_reflection", new Vector3(29f, 3.25f, -0.55f), new Vector3(64f, 25f, 34f), 256),
+                ("East crossing", "East_reflection", new Vector3(88f, 4.2f, 0.3f), new Vector3(100f, 25f, 32f), 128),
+                ("South lane", "South_lane_reflection", new Vector3(11f, 2.8f, -34f), new Vector3(65f, 12f, 31f), 128)
             };
             var captures = new List<(ReflectionProbe Probe, Cubemap Map)>();
-            foreach (var (name, file, origin, size) in zones)
+            foreach (var (name, file, origin, size, bakedResolution) in zones)
             {
                 var probe = CityKitAssets.Group(name, root, origin).AddComponent<ReflectionProbe>();
                 probe.mode = bake ? ReflectionProbeMode.Custom : ReflectionProbeMode.Realtime;
                 probe.refreshMode = ReflectionProbeRefreshMode.OnAwake;
                 probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.IndividualFaces;
                 probe.renderDynamicObjects = bake;
-                probe.resolution = bake ? 128 : 64;
+                probe.resolution = bake ? bakedResolution : 64;
                 probe.hdr = true;
                 probe.size = size;
                 probe.blendDistance = 4;

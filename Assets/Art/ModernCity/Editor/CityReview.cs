@@ -34,6 +34,10 @@ namespace Vastcore.ModernCity.Editor
                 .Count(probe => probe.customBakedTexture);
             if (lightProbes == 0 || reflections != 4)
                 throw new InvalidOperationException("The imported sample is missing its baked lighting or reflections.");
+            var distant = GameObject.Find(CityDistantFrontage.GroupName);
+            if (!distant || distant.transform.childCount == 0 || distant.GetComponentsInChildren<Collider>().Length != 0)
+                throw new InvalidOperationException("The imported sample needs visual-only distant frontage.");
+            int distantCount = distant.transform.childCount;
             if (!EditorApplication.ExecuteMenuItem("Vastcore/Modern City/Variants..."))
                 throw new InvalidOperationException("The imported kit could not open the Variants window.");
             var variant = CityKitMenu.GenerateStreet(AlternateSeed, CityStreetPlan.SideStreet, CityDetail.Furnished);
@@ -58,6 +62,7 @@ namespace Vastcore.ModernCity.Editor
                 $"{Application.unityVersion}; {GraphicsSettings.currentRenderPipeline?.name}; {PlayerSettings.colorSpace}.",
                 sampleCheck, layoutCheck,
                 $"Imported sample uses {lightProbes} baked room probes and {reflections} baked reflection maps.",
+                $"Imported distant frontage has {distantCount} visual-only instances.",
                 $"{parts.Length} distinct imported Prefabs across the 12 m lobby and 16 m shop.",
                 $"Saved {ImportReviewScene} in the recipient project."
             });
@@ -92,6 +97,7 @@ namespace Vastcore.ModernCity.Editor
             CityBuildingKit.Bake(kit, palette);
             CityStorefrontKit.Bake(kit, palette);
             CityStreetKit.Bake(kit, palette);
+            CityDistantFrontage.Bake(kit, palette);
             CityProps.Bake(kit, palette);
             CityCafeFurnishings.Bake(kit, palette);
             CityPalette.BakeSky();
@@ -426,6 +432,22 @@ namespace Vastcore.ModernCity.Editor
                         renderer.lightProbeUsage = LightProbeUsage.BlendProbes;
                 }
 
+                var frontage = GameObject.Find(CityDistantFrontage.GroupName);
+                if (frontage)
+                    CaptureFrontageComparison(review, output, shots, frontage);
+
+                var deskLights = Object.FindObjectsByType<Light>(FindObjectsSortMode.None)
+                    .Where(light => light.name == "Reception and directory" && light.shadows == LightShadows.Soft).ToArray();
+                if (deskLights.Length > 0)
+                {
+                    var lobby = shots.Single(shot => shot.Name == "office-lobby");
+                    foreach (var light in deskLights)
+                        light.shadows = LightShadows.None;
+                    Shot(review, output, lobby.Name + "-without-desk-shadows", lobby.From, lobby.At, lobby.FieldOfView, 2);
+                    foreach (var light in deskLights)
+                        light.shadows = LightShadows.Soft;
+                }
+
                 File.WriteAllLines(Path.Combine(output, "render-timings.tsv"), timings);
                 File.WriteAllLines(Path.Combine(output, "capture.txt"), new[]
                 {
@@ -441,6 +463,43 @@ namespace Vastcore.ModernCity.Editor
             finally
             {
                 Object.DestroyImmediate(rig);
+            }
+        }
+
+        private static void CaptureFrontageComparison(Camera camera, string output,
+            (string Name, Vector3 From, Vector3 At, float FieldOfView)[] shots, GameObject frontage)
+        {
+            var times = new List<string> { "pair\tfrontage_on_ms\tfrontage_off_ms" };
+            try
+            {
+                frontage.SetActive(false);
+                foreach (var shot in shots.Where(shot => shot.Name == "perimeter-far" || shot.Name == "south-walk" ||
+                    shot.Name == "east-crossing"))
+                    Shot(camera, output, shot.Name + "-without-frontage", shot.From, shot.At, shot.FieldOfView, 2);
+
+                var crossing = shots.Single(shot => shot.Name == "east-crossing");
+                camera.transform.SetPositionAndRotation(crossing.From, Quaternion.LookRotation(crossing.At - crossing.From));
+                camera.fieldOfView = crossing.FieldOfView;
+                for (int i = 0; i < 5; i++)
+                {
+                    bool onFirst = i % 2 == 0;
+                    double first = TimeFrontage(onFirst);
+                    double second = TimeFrontage(!onFirst);
+                    double on = onFirst ? first : second;
+                    double off = onFirst ? second : first;
+                    times.Add(FormattableString.Invariant($"{i + 1}\t{on:F2}\t{off:F2}"));
+                }
+            }
+            finally
+            {
+                frontage.SetActive(true);
+            }
+            File.WriteAllLines(Path.Combine(output, "frontage-paired-timings.tsv"), times);
+
+            double TimeFrontage(bool active)
+            {
+                frontage.SetActive(active);
+                return Measure(camera);
             }
         }
 

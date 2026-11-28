@@ -66,12 +66,18 @@ namespace Vastcore.ModernCity.Editor
             });
             Part("Column", m =>
                 m.Box(p.Concrete, new Vector3(0, 1.5f, 0), new Vector3(0.34f, 3, 0.34f), true));
-            Part("Partition", m => Wall(m, p.Paint, 0.12f));
+            Part("Partition", m =>
+            {
+                Wall(m, p.Paint, 0.12f);
+                Skirting(m, p.Stone, -1.999f, 1.999f);
+            });
             Part("Meeting room screen", m => Window(m, p, p.Paint, 0, 3.54f, 0.46f, 2.64f, false));
             Part("Open partition", m =>
             {
                 Opening(m, p.Paint, 0, 1.6f, 0, 2.32f, 0.12f);
                 Frame(m, p.Timber, 0, 1.6f, 0, 2.32f, false);
+                Skirting(m, p.Stone, -1.999f, -0.88f);
+                Skirting(m, p.Stone, 0.88f, 1.999f);
             });
             Part("Paved slab", m => Slab(m, p, p.Paving));
             Part("Plaster slab", m => Slab(m, p, p.Stone));
@@ -100,6 +106,7 @@ namespace Vastcore.ModernCity.Editor
                 m.Box(p.Metal, new Vector3(0, 0.845f, -1.451f), new Vector3(3.4f, 0.055f, 0.18f));
             });
             Part("Workshop roof monitor", m => RoofMonitor(m, p));
+            Part("Offset roof headhouse", m => RoofHeadhouse(m, p));
             Part("Terrace guard", m =>
                 Guard(m, p, new Vector3(-2, 0, 0), new Vector3(2, 0, 0), true));
             Part("Roof plant screen", m =>
@@ -124,6 +131,24 @@ namespace Vastcore.ModernCity.Editor
         {
             model.Box(palette.Paint, new Vector3(0, -0.13f, 0), new Vector3(Bay, 0.22f, Bay), true);
             model.Box(finish, new Vector3(0, -0.02f, 0), new Vector3(Bay, 0.04f, Bay), true);
+        }
+
+        private static void Skirting(CityModel m, Material finish, float start, float end)
+        {
+            foreach (float z in new[] { -0.069f, 0.069f })
+                m.Box(finish, new Vector3((start + end) * 0.5f, 0.056f, z),
+                    new Vector3(end - start, 0.112f, 0.026f));
+        }
+
+        private static void RoofHeadhouse(CityModel m, CityPalette p)
+        {
+            m.BeveledBox(p.FacadeStoneShade, new Vector3(0, 0.96f, 0), new Vector3(6.2f, 1.92f, 4.25f), 0.044f);
+            m.BeveledBox(p.Dark, new Vector3(0.88f, 2.30f, 0.15f), new Vector3(4.45f, 0.82f, 3.72f), 0.035f);
+            m.Box(p.Metal, new Vector3(-0.92f, 1.95f, 0), new Vector3(4.6f, 0.105f, 4.46f));
+            m.Box(p.Metal, new Vector3(0.88f, 2.75f, 0.15f), new Vector3(4.67f, 0.12f, 3.94f));
+            m.Box(p.Dark, new Vector3(-1.71f, 1.48f, -2.137f), new Vector3(2.16f, 0.49f, 0.07f));
+            for (int i = 0; i < 3; i++)
+                m.Box(p.Metal, new Vector3(-1.71f, 1.33f + i * 0.145f, -2.177f), new Vector3(2.01f, 0.04f, 0.04f));
         }
 
         private static void RoofMonitor(CityModel m, CityPalette p)

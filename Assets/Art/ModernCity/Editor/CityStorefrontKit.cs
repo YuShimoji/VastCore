@@ -159,7 +159,7 @@ namespace Vastcore.ModernCity.Editor
             internal readonly Material Coping = CityPalette.Make("Storefront sill stone", "989184", 0.24f);
             internal readonly Material Frame = CityPalette.Make("Storefront anodised bronze", "55473D", 0.47f, 0.48f);
             internal readonly Material LightMetal = CityPalette.Make("Storefront brushed bronze", "917B62", 0.56f, 0.52f);
-            internal readonly Material Glazing = CityPalette.Make("Storefront clear glazing", "ABC5C8", 0.93f, 0.12f,
+            internal readonly Material Glazing = CityPalette.Make("Storefront clear glazing", "ABC5C8", 0.97f, 0.19f,
                 glass: true, glassOpacity: 0.13f, preserveSpecular: true);
 
             internal Finishes(CityPalette basePalette) => Base = basePalette;

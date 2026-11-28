@@ -152,6 +152,11 @@ namespace Vastcore.ModernCity.Editor
                 kit.Place(CityKitAssets.Street, "Walkway", streets, new Vector3(x, 0, RearStreet + 6));
             }
 
+            // The rear walk passes planted forecourts before the background blocks.
+            foreach (int x in new[] { 20, 51, 94, 105 })
+                kit.Place(CityKitAssets.Street, "Planted court", streets, new Vector3(x, 0, 55));
+            kit.Place(CityKitAssets.Street, "Planted court", streets, new Vector3(109, 0, 32));
+
             foreach (int x in new[] { 54, 62, 84, 92, 100 })
             foreach (int z in new[] { 16, 24, 32, -24, -32 })
             {
@@ -167,8 +172,8 @@ namespace Vastcore.ModernCity.Editor
             {
                 kit.Place(CityKitAssets.Street, "Side street", streets, new Vector3(x, 0, -34));
                 kit.Place(CityKitAssets.Street, "Walkway", streets, new Vector3(x, -ApronDrop, -28));
-                if (x >= -2 && x <= 26)
-                    kit.Place(CityKitAssets.Street, "Walkway", streets, new Vector3(x, 0, -40), 180);
+                string workshopWalk = x >= -2 && x <= 26 ? "Walkway" : "Paving tile";
+                kit.Place(CityKitAssets.Street, workshopWalk, streets, new Vector3(x, 0, -40), 180);
             }
             for (int x = -38; x <= 42; x += 8)
                 if (x < -2 || x > 26)

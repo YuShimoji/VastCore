@@ -110,11 +110,12 @@ namespace Vastcore.ModernCity.Editor
     {
         private const string PortableMaps = CityKitAssets.Root + "/Textures/Portable/";
         internal const string LimestoneMap = CityKitAssets.Root + "/Textures/Storefront/Limestone_Mottled_Color.jpg";
+        private const string LimestoneNormal = CityKitAssets.Root + "/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg";
         internal readonly Material Asphalt = Textured("Asphalt", PortableMaps + "Asphalt010_Color.jpg", "CFD4DB", 4, 0.05f);
         internal readonly Material Paving = Textured("Paving", PortableMaps + "PavingStones073_Color.jpg", "CFCCC6", 3.5f, 0.16f);
         internal readonly Material Stone = Make("Warm limestone", "A9A396", 0.23f);
-        internal readonly Material FacadeStone = Textured("Limestone facade", LimestoneMap, "DED6C8", 2.4f, 0.2f);
-        internal readonly Material FacadeStoneShade = Textured("Limestone facade shade", LimestoneMap, "C9C6BC", 1.95f, 0.22f);
+        internal readonly Material FacadeStone = Textured("Limestone facade", LimestoneMap, "DED6C8", 2.4f, 0.2f, LimestoneNormal, 0.34f);
+        internal readonly Material FacadeStoneShade = Textured("Limestone facade shade", LimestoneMap, "C9C6BC", 1.95f, 0.22f, LimestoneNormal, 0.29f);
         internal readonly Material PavementStone = Textured("Limestone paving", LimestoneMap, "CFC9BA", 1.73f, 0.15f);
         internal readonly Material Brick = Textured("Brick", PortableMaps + "Bricks102_Color.jpg", "C8B9AE", 2.5f, 0.15f);
         internal readonly Material Timber = Textured("Timber", PortableMaps + "RawPlankWall_Color.jpg", "BCA78E", 2, 0.34f,
@@ -159,7 +160,7 @@ namespace Vastcore.ModernCity.Editor
         }
 
         internal static Material Textured(string name, string colorPath, string color, float tileMetres, float gloss,
-            string normalPath = null)
+            string normalPath = null, float normalStrength = 0.65f)
         {
             var albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(colorPath);
             if (albedo == null)
@@ -173,7 +174,7 @@ namespace Vastcore.ModernCity.Editor
                 if (normal == null)
                     throw new InvalidOperationException("Missing normal map at " + normalPath);
                 material.SetTexture("_BumpMap", normal);
-                material.SetFloat("_BumpScale", 0.65f);
+                material.SetFloat("_BumpScale", normalStrength);
                 material.EnableKeyword("_NORMALMAP");
             }
             EditorUtility.SetDirty(material);

@@ -24,7 +24,7 @@
             "origin": "generated",
             "generator": "Assets/Art/ModernCity/Editor/CityLighting.cs",
             "license": "project",
-            "notes": "128 px per face HDR reflections for four street sections captured from the seed 417 sample using Unity."
+            "notes": "HDR reflections for four street sections captured in Unity from seed 417. Main junction uses 256 px per face; the other three use 128 px."
         }
     ]
 }

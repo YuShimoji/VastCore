@@ -12,7 +12,7 @@ namespace Vastcore.ModernCity.Editor
 {
     internal enum CityRoom { Cafe, Retail, Reception, Office, Studio, Storage }
     internal enum CityStreetPlan { CornerShops, SideStreet }
-    internal enum CityRoof { Parapet, Cornice, Lantern, Monitor }
+    internal enum CityRoof { Parapet, Cornice, Lantern, Monitor, Headhouse }
 
     internal sealed class CityPlot
     {
@@ -85,6 +85,7 @@ namespace Vastcore.ModernCity.Editor
             bool narrow = street == CityStreetPlan.SideStreet;
             var plots = Design(seed, street);
             CityStreetKit.Assemble(kit, root, narrow);
+            CityDistantFrontage.Assemble(kit, root);
             var sun = LightScene();
             CreateWalkthrough(plots[0]);
             var block = new CityBlock(scene, root, sun, plots);
@@ -107,11 +108,11 @@ namespace Vastcore.ModernCity.Editor
                 new CityPlot("Brick shops", junction - 42 - offset * 4, 10.7f, 3 + rng.Next(2), 3, 2 + rng.Next(2), 0,
                     CityFacade.Brick, CityRoom.Retail, CityRoom.Office, roof: CityRoof.Cornice),
                 new CityPlot("Corner offices", junction + 8, 10.4f, 5, 4, 5 + rng.Next(2), 0,
-                    CityFacade.Glass, CityRoom.Reception, CityRoom.Office, upperSetback: true),
+                    CityFacade.Glass, CityRoom.Reception, CityRoom.Office, upperSetback: true, roof: CityRoof.Lantern),
                 new CityPlot("Stone shop row", junction + 30, 11f, 3, 3 + rng.Next(2), 3 + rng.Next(2), 0,
                     CityFacade.Stone, CityRoom.Retail, CityRoom.Office, recessedStorefront: true),
                 new CityPlot("Across the street", 26, southEdge, 4 + rng.Next(2), 3, 3 + rng.Next(2), 180,
-                    CityFacade.Brick, CityRoom.Cafe, CityRoom.Studio, upperSetback: true),
+                    CityFacade.Brick, CityRoom.Cafe, CityRoom.Studio, upperSetback: true, roof: CityRoof.Headhouse),
                 new CityPlot("Lane building", 3, -11.4f, 3, 3, 2 + rng.Next(2), 180,
                     CityFacade.Stone, CityRoom.Retail, CityRoom.Storage, roof: CityRoof.Lantern),
                 new CityPlot("South offices", -11, southEdge - 0.5f, 4, 4, 4 + rng.Next(2), 180,
@@ -121,7 +122,8 @@ namespace Vastcore.ModernCity.Editor
                 new CityPlot("Market square", -52, -6, 3, 3, 3 + rng.Next(2), -90,
                     CityFacade.Stone, CityRoom.Retail, CityRoom.Studio, roof: CityRoof.Cornice),
                 new CityPlot("East corner offices", 82, 10.65f, 4, 3, narrow ? 4 : 5, 0,
-                    CityFacade.Glass, CityRoom.Reception, CityRoom.Office, upperSetback: true, forecourt: true),
+                    CityFacade.Glass, CityRoom.Reception, CityRoom.Office, upperSetback: true,
+                    roof: CityRoof.Headhouse, forecourt: true),
                 new CityPlot("East shop row", 124, 7f, 3, 3, 2 + rng.Next(2), 90,
                     CityFacade.Stone, CityRoom.Retail, CityRoom.Studio, recessedStorefront: true,
                     roof: CityRoof.Lantern, forecourt: true),
@@ -181,10 +183,15 @@ namespace Vastcore.ModernCity.Editor
                 Place(kit, parapet, roof, plot.Width, 0, centre, -90);
             }
 
-            if (plot.UpperSetback && plot.Facade == CityFacade.Glass)
-                Place(kit, "Roof plant screen", roof, plot.Width * 0.5f, 0, plot.Length - 5.0f);
+            if (plot.UpperSetback && plot.Facade == CityFacade.Glass && plot.Roof != CityRoof.Headhouse)
+            {
+                float equipmentBay = plot.Roof == CityRoof.Lantern ? 3.2f : plot.Width * 0.5f;
+                Place(kit, "Roof plant screen", roof, equipmentBay, 0, plot.Length - 5.0f);
+            }
             if (plot.Roof == CityRoof.Lantern)
                 Place(kit, "Roof lantern", roof, plot.Width - 4.15f, 0, plot.Length - 4.1f);
+            if (plot.Roof == CityRoof.Headhouse)
+                Place(kit, "Offset roof headhouse", roof, plot.Width - 4.25f, 0, plot.Length - 3.5f);
             if (plot.Roof == CityRoof.Monitor)
                 for (float x = 4; x < plot.Width - 3; x += 4)
                     Place(kit, "Workshop roof monitor", roof, x, 0, plot.Length * 0.5f);
@@ -242,6 +249,8 @@ namespace Vastcore.ModernCity.Editor
                     left = CityStorefrontKit.Window;
                 Place(kit, left, floorRoot, 0, 0, centre, 90);
                 string right = z == plot.Deep - 1 ? BlankFor(plot.Facade) : WindowFor(plot.Facade, rng.Next(2));
+                if (floor == 0 && z == 0 && plot.Forecourt && plot.GroundRoom == CityRoom.Retail && !plot.RecessedStorefront)
+                    right = StreetFront(plot, false);
                 Place(kit, right, floorRoot, plot.Width, 0, centre, -90);
             }
         }

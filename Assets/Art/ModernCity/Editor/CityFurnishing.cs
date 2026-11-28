@@ -93,8 +93,12 @@ namespace Vastcore.ModernCity.Editor
             }
             At("Delivery van", 56, 0, -16, 90);
             At("Sedan", 44, 0, -16, 90);
-            At("Street tree", 35.6f, kerb, -8.85f, 101);
-            At("Street tree", 47.0f, kerb, -8.66f, 153);
+            At("Courtyard tree", 109.6f, 0.116f, 32.6f, 128);
+            At("Street tree", 38.7f + junction, kerb, -8.85f, 101);
+            // The lower, broader crown sits across from the recessed stone storefront glazing.
+            var reflectionTree = kit.Place(CityKitAssets.Props, "Street tree", parent,
+                new Vector3(43.2f + junction, kerb, -9.17f), 153);
+            reflectionTree.transform.localScale = new Vector3(1.12f, 0.83f, 1.06f);
             foreach (float z in new[] { -5.1f, -2.05f, 2.05f, 5.1f })
                 At("Bollard", 117.05f, kerb - CityStreetKit.ApronDrop, z);
             foreach (int x in new[] { -36, -26, -12, 31, 39, 43 })
@@ -343,8 +347,12 @@ namespace Vastcore.ModernCity.Editor
             if (use == CityRoom.Reception)
             {
                 float desk = plot.EntranceX - 1.8f;
-                Spot("Reception and directory", desk + 0.71f, 2.58f, 4.01f,
-                    new Vector3(desk, 0.95f, 6.04f), 5.5f, 76, 3.6f);
+                var deskLight = Spot("Reception and directory", desk + 0.71f, 2.58f, 4.01f,
+                    new Vector3(desk, 0.95f, 5.54f), 5.5f, 76, 3.6f);
+                deskLight.shadows = LightShadows.Soft;
+                deskLight.shadowStrength = 0.76f;
+                deskLight.shadowBias = 0.15f;
+                deskLight.shadowNormalBias = 0.25f;
                 Spot("Window seating", plot.EntranceX - 3.2f, 2.66f, 2.2f,
                     new Vector3(plot.EntranceX - 3.8f, 0.56f, 1.24f), 5.1f, 85, 2.4f);
                 float guide = plot.Width - 5.25f;
@@ -354,8 +362,13 @@ namespace Vastcore.ModernCity.Editor
             else if (!storefront)
                 PointLight("Front room light", Mathf.Min(5.2f, plot.Width * 0.32f), 2.28f, 2.61f + setback, 7.6f,
                     use == CityRoom.Cafe ? new Color(1, 0.82f, 0.61f) : new Color(1, 0.94f, 0.83f));
+            if (use == CityRoom.Retail && !storefront && plot.Forecourt)
+                Spot("Corner window display", plot.Width - 1.95f, 2.65f, 2.8f,
+                    new Vector3(plot.Width - 3.25f, 0.88f, 0.67f), 5.2f, 83, 4.3f);
             if (storefront)
             {
+                Spot("Wall shelf wash", 1.4f, 2.56f, 3.68f,
+                    new Vector3(0.48f, 1.18f, 3.18f), 3.25f, 68, 2.15f);
                 Spot("Front room fill", plot.EntranceX - 1.54f, 2.65f, 2.05f,
                     new Vector3(plot.EntranceX - 3.15f, .83f, 2.68f), 6.5f, 112, 2.2f);
                 PointLight("Window merchandise", plot.Width - 2.05f, 1.84f, .76f, 3.62f,
@@ -369,10 +382,10 @@ namespace Vastcore.ModernCity.Editor
             Spot("Downlight over stair", plot.StairX - 0.6f, 2.64f, plot.StairZ - 1f,
                 new Vector3(plot.StairX - 0.46f, 1.01f, plot.StairZ + 1.38f), 5.2f, 74, 2.9f);
             PointLight("Mid landing wall light", plot.StairX + 0.35f, 1.95f, plot.Length - 0.36f,
-                2.55f, new Color(1f, 0.87f, 0.71f), 0.59f);
+                2.55f, new Color(1f, 0.91f, 0.82f), 0.75f);
         }
 
-        private void Spot(string name, float x, float y, float z, Vector3 aim, float range, float angle, float intensity)
+        private Light Spot(string name, float x, float y, float z, Vector3 aim, float range, float angle, float intensity)
         {
             var from = new Vector3(x, y, z);
             var light = CityKitAssets.Group(name, parent, from).AddComponent<Light>();
@@ -383,6 +396,7 @@ namespace Vastcore.ModernCity.Editor
             light.spotAngle = angle;
             light.innerSpotAngle = angle * 0.58f;
             light.intensity = intensity;
+            return light;
         }
 
         private void PointLight(string name, float x, float y, float z, float range, Color color, float intensity = 0.88f)
