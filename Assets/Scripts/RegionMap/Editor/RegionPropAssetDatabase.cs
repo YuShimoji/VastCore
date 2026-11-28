@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 namespace Vastcore.RegionMap.Editor
@@ -59,6 +61,105 @@ namespace Vastcore.RegionMap.Editor
             foreach (RegionPropModel model in models)
                 if (model.Lod0 == null) return false;
             return true;
+        }
+
+        [MenuItem("Vastcore/Region Map/Rebuild DS-011 Runtime Prop Registry")]
+        public static RegionPropAssetRegistry RebuildRuntimeRegistry()
+        {
+            var catalogs = new List<RegionPropAssetRegistry.CatalogEntry>();
+            if (AssetDatabase.IsValidFolder(RegionPropAssets.ModelsRoot))
+            {
+                string[] domainDirs = Directory.GetDirectories(RegionPropAssets.ModelsRoot);
+                Array.Sort(domainDirs, StringComparer.OrdinalIgnoreCase);
+                foreach (string domainDir in domainDirs)
+                {
+                    string domain = Path.GetFileName(domainDir).ToUpperInvariant();
+                    string[] catalogDirs = Directory.GetDirectories(domainDir);
+                    Array.Sort(catalogDirs, StringComparer.OrdinalIgnoreCase);
+                    foreach (string catalogDir in catalogDirs)
+                    {
+                        string catalogId = Path.GetFileName(catalogDir);
+                        var loadable = new List<string>();
+                        foreach (string file in Directory.GetFiles(catalogDir))
+                        {
+                            if (file.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
+                            string path = file.Replace('\\', '/');
+                            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) != null) loadable.Add(path);
+                        }
+                        List<RegionPropModelFiles> grouped = RegionPropAssets.GroupModelFiles(loadable);
+                        if (grouped.Count == 0) continue;
+
+                        var entry = new RegionPropAssetRegistry.CatalogEntry
+                        {
+                            Domain = domain,
+                            CatalogId = catalogId
+                        };
+                        foreach (RegionPropModelFiles files in grouped)
+                        {
+                            GameObject lod0 = AssetDatabase.LoadAssetAtPath<GameObject>(files.Lod0);
+                            if (lod0 == null) continue;
+                            GameObject lod1 = files.Lod1.Length > 0 ? AssetDatabase.LoadAssetAtPath<GameObject>(files.Lod1) : null;
+                            entry.Variants.Add(new RegionPropAssetRegistry.VariantEntry
+                            {
+                                Variant = files.Variant,
+                                Lod0 = lod0,
+                                Lod1 = lod1
+                            });
+                        }
+                        if (entry.Variants.Count > 0) catalogs.Add(entry);
+                    }
+                }
+            }
+
+            var textures = new List<RegionPropAssetRegistry.TextureEntry>();
+            foreach (string texPath in RegionPropAssets.AllSharedTexturePaths())
+            {
+                Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+                if (tex != null)
+                {
+                    textures.Add(new RegionPropAssetRegistry.TextureEntry
+                    {
+                        AssetPath = texPath,
+                        Texture = tex
+                    });
+                }
+            }
+
+            if (!AssetDatabase.IsValidFolder("Assets/Resources"))
+                AssetDatabase.CreateFolder("Assets", "Resources");
+            if (!AssetDatabase.IsValidFolder("Assets/Resources/RegionMap3D"))
+                AssetDatabase.CreateFolder("Assets/Resources", "RegionMap3D");
+
+            RegionPropAssetRegistry registry = AssetDatabase.LoadAssetAtPath<RegionPropAssetRegistry>(RegionPropAssetRegistry.AssetPath);
+            if (registry == null)
+            {
+                registry = ScriptableObject.CreateInstance<RegionPropAssetRegistry>();
+                AssetDatabase.CreateAsset(registry, RegionPropAssetRegistry.AssetPath);
+            }
+
+            registry.Catalogs = catalogs;
+            registry.Textures = textures;
+            registry.InvalidateCache();
+            EditorUtility.SetDirty(registry);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[DS-011] Rebuilt runtime prop registry: {catalogs.Count} catalogs, {textures.Count} textures -> {RegionPropAssetRegistry.AssetPath}");
+            return registry;
+        }
+
+        public static void RebuildRuntimeRegistryFromCommandLine()
+        {
+            RebuildRuntimeRegistry();
+        }
+    }
+
+    /// <summary>Player ビルド前に DS-011 実行時レジストリを最新化するビルドフック。</summary>
+    public sealed class RegionPropRegistryBuildHook : IPreprocessBuildWithReport
+    {
+        public int callbackOrder => 0;
+
+        public void OnPreprocessBuild(BuildReport report)
+        {
+            RegionPropAssetDatabase.RebuildRuntimeRegistry();
         }
     }
 

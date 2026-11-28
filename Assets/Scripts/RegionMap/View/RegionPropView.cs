@@ -53,9 +53,10 @@ namespace Vastcore.RegionMap
                 result.PlacedCount++;
             }
 
-            if (slice.UseRealAssets && RegionPropAssets.Source != null)
+            IRegionPropAssetSource source = slice.UseRealAssets ? RegionPropAssets.ResolveSource() : null;
+            if (source != null)
             {
-                AddRealAssets(parent, slice, palette, heightAt, slice.RenderedHeightAt ?? heightAt, result, weatherGrassland);
+                AddRealAssets(parent, slice, palette, source, heightAt, slice.RenderedHeightAt ?? heightAt, result, weatherGrassland);
                 // 同じ場所に2組を重ねないよう、実アセットの組を出してプレースホルダの組を隠す（比較の撮影で入れ替える）
                 root.SetActive(false);
             }
@@ -87,7 +88,7 @@ namespace Vastcore.RegionMap
             public MaterialPropertyBlock Block;
         }
 
-        private static void AddRealAssets(Transform parent, RegionPropProofSlice slice, Palette palette,
+        private static void AddRealAssets(Transform parent, RegionPropProofSlice slice, Palette palette, IRegionPropAssetSource source,
             Func<float, float, float> heightAt, Func<float, float, float> renderedHeightAt, Result result, bool weatherGrassland)
         {
             var realRoot = new GameObject("DS011_Props_Real");
@@ -98,7 +99,7 @@ namespace Vastcore.RegionMap
             var ctx = new RealContext
             {
                 Shader = propShader != null ? propShader : palette.Shader,
-                Source = RegionPropAssets.Source,
+                Source = source,
                 Biome = slice.Biome,
                 UseGrasslandVariants = slice.UseGrasslandVariants || slice.Biome == RegionBiome.Grassland,
                 WeatherGrassland = weatherGrassland && slice.Biome == RegionBiome.Grassland,

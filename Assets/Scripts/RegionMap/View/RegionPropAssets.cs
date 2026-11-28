@@ -59,8 +59,46 @@ namespace Vastcore.RegionMap
     /// </summary>
     public static class RegionPropAssets
     {
-        /// <summary>Editor が登録する読み出し口。null の間は実アセットを使わない。</summary>
+        /// <summary>Editor または実行時レジストリが登録する読み出し口。null の間は実アセットを使わない。</summary>
         public static IRegionPropAssetSource Source;
+
+        /// <summary>Source が未登録なら Resources 焼き込み済みの RegionPropAssetRegistry を補完解決する。</summary>
+        public static IRegionPropAssetSource ResolveSource()
+        {
+            if (Source != null) return Source;
+            RegionPropAssetRegistry loaded = RegionPropAssetRegistry.LoadFromResources();
+            if (loaded != null) Source = loaded;
+            return Source;
+        }
+
+        /// <summary>SurfaceFor が参照する全共有テクスチャの Assets 相対パス一覧（単一正本）。</summary>
+        public static IReadOnlyList<string> AllSharedTexturePaths()
+        {
+            return new[]
+            {
+                WoodSet + "raw_plank_wall_diff_2k.jpg",
+                WoodSet + "raw_plank_wall_nor_gl_2k.jpg",
+                WoodSet + "raw_plank_wall_rough_2k.jpg",
+                StoneSet + "worn_rock_natural_01_diff_2k.jpg",
+                StoneSet + "worn_rock_natural_01_nor_gl_2k.jpg",
+                GraniteSet + "mossy_granite_outcrop_diff_1k.jpg",
+                GraniteSet + "mossy_granite_outcrop_nor_gl_1k.jpg",
+                GraniteSet + "mossy_granite_outcrop_rough_1k.jpg",
+                LichenRockSet + "lichen_rock_diff_1k.jpg",
+                LichenRockSet + "lichen_rock_nor_gl_1k.jpg",
+                LichenRockSet + "lichen_rock_rough_1k.jpg",
+                MeadowTurfSet + "Grass005_1K-JPG_Color.jpg",
+                MeadowTurfSet + "Grass005_1K-JPG_NormalGL.jpg",
+                MeadowTurfSet + "Grass005_1K-JPG_Roughness.jpg",
+                MeadowLoamSet + "Ground009_1K-JPG_Color.jpg",
+                MeadowLoamSet + "Ground009_1K-JPG_NormalGL.jpg",
+                MeadowLoamSet + "Ground009_1K-JPG_Roughness.jpg",
+                MeadowFoliageSet + "meadow_foliage_blade_diff_1k.jpg",
+                MeadowFoliageSet + "meadow_foliage_blade_nor_gl_1k.jpg",
+                MeadowFoliageSet + "meadow_foliage_blade_rough_1k.jpg",
+                SandColor
+            };
+        }
 
         public const string ModelsRoot = "Assets/Art/Models";
         public const string WoodSet = "Assets/Art/Textures/CNT/weathered_pine_timber/";

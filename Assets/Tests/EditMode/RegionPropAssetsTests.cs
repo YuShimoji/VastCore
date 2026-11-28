@@ -222,5 +222,89 @@ namespace Vastcore.Tests.EditMode
             Assert.Greater(grassLog.MossMask, 0.0f);
             Assert.Less(grassLog.TopDust, desertLog.TopDust * 0.2f);
         }
+
+        [Test]
+        public void RuntimeRegistry_ServesModelsAndTexturesWithoutAssetDatabase()
+        {
+            RegionPropAssetRegistry registry = ScriptableObject.CreateInstance<RegionPropAssetRegistry>();
+            var lod0 = new GameObject("mock_lod0");
+            var lod1 = new GameObject("mock_lod1");
+            var tex = new Texture2D(2, 2);
+            try
+            {
+                registry.Catalogs.Add(new RegionPropAssetRegistry.CatalogEntry
+                {
+                    Domain = "NAT",
+                    CatalogId = "nat_stratified_slab",
+                    Variants =
+                    {
+                        new RegionPropAssetRegistry.VariantEntry
+                        {
+                            Variant = "slab_a",
+                            Lod0 = lod0,
+                            Lod1 = lod1
+                        }
+                    }
+                });
+                registry.Textures.Add(new RegionPropAssetRegistry.TextureEntry
+                {
+                    AssetPath = RegionPropAssets.StoneSet + "worn_rock_natural_01_diff_2k.jpg",
+                    Texture = tex
+                });
+
+                IReadOnlyList<RegionPropModel> models = registry.Models("nat", "nat_stratified_slab");
+                Assert.AreEqual(1, models.Count);
+                Assert.AreEqual("slab_a", models[0].Variant);
+                Assert.AreSame(lod0, models[0].Lod0);
+                Assert.AreSame(lod1, models[0].Lod1);
+                Assert.AreEqual(0, registry.Models("NAT", "unknown_prop").Count);
+
+                Assert.AreSame(tex, registry.Texture((RegionPropAssets.StoneSet + "worn_rock_natural_01_diff_2k.jpg").Replace('/', '\\')));
+                Assert.IsNull(registry.Texture("Assets/Art/Textures/missing.jpg"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(lod0);
+                Object.DestroyImmediate(lod1);
+                Object.DestroyImmediate(tex);
+                Object.DestroyImmediate(registry);
+            }
+        }
+
+        [Test]
+        public void ResolveSource_AndSharedTexturePaths_CoverAllSurfaceMappings()
+        {
+            IRegionPropAssetSource previous = RegionPropAssets.Source;
+            RegionPropAssetRegistry mock = ScriptableObject.CreateInstance<RegionPropAssetRegistry>();
+            try
+            {
+                RegionPropAssets.Source = mock;
+                Assert.AreSame(mock, RegionPropAssets.ResolveSource());
+
+                var shared = new HashSet<string>(RegionPropAssets.AllSharedTexturePaths());
+                var samples = new[]
+                {
+                    RegionPropAssets.SurfaceFor("wood-light"),
+                    RegionPropAssets.SurfaceFor("Sandstone_PBR_Pale"),
+                    RegionPropAssets.SurfaceFor("Mat_Granite_Mossy"),
+                    RegionPropAssets.SurfaceFor("Mat_Granite_ShadedBase", weatherGrassland: true),
+                    RegionPropAssets.SurfaceFor("Mat_Meadow_Turf"),
+                    RegionPropAssets.SurfaceFor("Mat_Meadow_Loam"),
+                    RegionPropAssets.SurfaceFor("Mat_Grass_LushBlade"),
+                    RegionPropAssets.SurfaceFor("P0_Fine_Sand")
+                };
+                foreach (RegionPropSurface s in samples)
+                {
+                    if (!string.IsNullOrEmpty(s.ColorPath)) Assert.IsTrue(shared.Contains(s.ColorPath), "Missing color: " + s.ColorPath);
+                    if (!string.IsNullOrEmpty(s.NormalPath)) Assert.IsTrue(shared.Contains(s.NormalPath), "Missing normal: " + s.NormalPath);
+                    if (!string.IsNullOrEmpty(s.RoughnessPath)) Assert.IsTrue(shared.Contains(s.RoughnessPath), "Missing rough: " + s.RoughnessPath);
+                }
+            }
+            finally
+            {
+                RegionPropAssets.Source = previous;
+                Object.DestroyImmediate(mock);
+            }
+        }
     }
 }

@@ -64,6 +64,9 @@ def validate_readiness(data: dict) -> list[str]:
         nm = b.get("nextMove", {})
         if not nm.get("actor") or not nm.get("summary"):
             errors.append(f"biome '{bid}' nextMove requires actor and summary.")
+        pkt = nm.get("packetPath", "")
+        if pkt and not Path(pkt).exists():
+            errors.append(f"biome '{bid}' nextMove.packetPath does not exist: {pkt}")
 
     for sc in data.get("sharedComponents", []):
         sid = sc.get("id", "<unknown>")
@@ -76,6 +79,9 @@ def validate_readiness(data: dict) -> list[str]:
         for field in REQUIRED_RESIDUAL_FIELDS:
             if not str(item.get(field, "")).strip():
                 errors.append(f"residualBacklog '{rid}' missing required field: {field}")
+        pkt = item.get("packetPath", "")
+        if pkt and not Path(pkt).exists():
+            errors.append(f"residualBacklog '{rid}' packetPath does not exist: {pkt}")
     return errors
 
 
@@ -94,6 +100,8 @@ def print_summary(data: dict) -> None:
             f"理想図={ideal} | 部品={p_str}"
         )
         print(f"      次の一手 [{nm.get('actor')}/{nm.get('actionType')}]: {nm.get('summary')}")
+        if nm.get("packetPath"):
+            print(f"      Packet: {nm.get('packetPath')}")
         for cat in REQUIRED_PART_CATS:
             cobj = parts.get(cat, {})
             if cobj.get("delegateRecommended"):
@@ -115,7 +123,8 @@ def print_summary(data: dict) -> None:
     open_items = [r for r in backlog if r.get("status") != "done"]
     print(f"\n[4] 残作業バックログ ({len(open_items)}件)")
     for r in open_items:
-        print(f"  - {r.get('id')} [{r.get('priority')}/{r.get('status')}/担当:{r.get('owner')}] {r.get('area')}: {r.get('nextMove')}")
+        pkt = f" | Packet: {r.get('packetPath')}" if r.get("packetPath") else ""
+        print(f"  - {r.get('id')} [{r.get('priority')}/{r.get('status')}/担当:{r.get('owner')}] {r.get('area')}: {r.get('nextMove')}{pkt}")
 
 
 def scan_review_dirs(runs_dir: Path) -> list[dict]:
@@ -212,6 +221,8 @@ def build_html(data: dict, reviews: list[dict]) -> str:
         rev_link = f'<a href="{esc(rev_url)}" target="_blank">報告ページ</a>' if rev_url else "—"
 
         nm = b.get("nextMove", {})
+        pkt = nm.get("packetPath", "")
+        pkt_link = f'<div style="margin-top:4px;"><a href="{esc(to_file_url(pkt))}" target="_blank">Mission Packet を開く</a></div>' if pkt else ""
         biome_rows += (
             f"<tr>"
             f"<td><strong>{esc(b.get('nameJa'))}</strong><div class='muted'><code>{esc(b.get('id'))}</code> / {esc(b.get('stageSection'))}</div>"
@@ -220,12 +231,18 @@ def build_html(data: dict, reviews: list[dict]) -> str:
             f"<td>{status_badge(ideal.get('status', '?'))}<br>{ideal_link}<div class='muted'>{esc(ideal.get('note', ''))}</div></td>"
             f"{parts_cells}"
             f"<td>{thumb_html}<div style='margin-top:4px;'>{rev_link}</div><div class='muted'>{esc(rev.get('date', ''))}</div></td>"
-            f"<td><span class='tag'>{esc(nm.get('actor'))} / {esc(nm.get('actionType'))}</span><div>{esc(nm.get('summary'))}</div></td>"
+            f"<td><span class='tag'>{esc(nm.get('actor'))} / {esc(nm.get('actionType'))}</span><div>{esc(nm.get('summary'))}</div>{pkt_link}</td>"
             f"</tr>"
         )
 
+    backlog_items = []
+    for item in data.get("residualBacklog", []):
+        entry = dict(item)
+        if entry.get("packetPath"):
+            entry["packetUrl"] = to_file_url(entry["packetPath"])
+        backlog_items.append(entry)
     shared_json = json.dumps(data.get("sharedComponents", []), ensure_ascii=False)
-    backlog_json = json.dumps(data.get("residualBacklog", []), ensure_ascii=False)
+    backlog_json = json.dumps(backlog_items, ensure_ascii=False)
 
     review_rows = ""
     for rv in reviews:
@@ -438,7 +455,7 @@ function renderBacklog() {{
     <td><strong>目的:</strong> ${{esc(x.purpose)}}<br><span class="muted"><strong>効果:</strong> ${{esc(x.effect)}}</span></td>
     <td class="muted">${{esc(x.requirements)}}</td>
     <td class="muted">${{esc(x.currentState)}}</td>
-    <td>${{esc(x.nextMove)}}</td>
+    <td><div style="margin-bottom:4px;">${{esc(x.nextMove)}}</div>${{x.packetUrl ? `<a href="${{esc(x.packetUrl)}}" target="_blank">Mission Packet を開く</a>` : ''}}</td>
   </tr>`).join('');
   document.getElementById('backlogBody').innerHTML = rows || '<tr><td colspan="6" class="muted">該当なし</td></tr>';
 }}
