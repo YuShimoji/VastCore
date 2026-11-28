@@ -60,6 +60,12 @@ namespace Vastcore.RegionMap
                 plants.SetTexture("_BarkNormal", barkNormal);
                 plants.SetTexture("_BarkRough", barkRough);
             }
+            Texture2D foliageAtlas = Resources.Load<Texture2D>("RegionMap3D/WoodlandFoliage");
+            if (foliageAtlas)
+            {
+                plants.SetFloat("_HasFoliageAtlas", 1f);
+                plants.SetTexture("_WoodlandFoliageAtlas", foliageAtlas);
+            }
             Vector4[] meadowFrames = null;
             if (park)
             {
@@ -142,7 +148,7 @@ namespace Vastcore.RegionMap
                 var cell = new Vector2Int(Mathf.FloorToInt(plant.East / size), Mathf.FloorToInt(plant.South / size));
                 if (!tiles.TryGetValue(cell, out RegionWoodlandGeometry tile))
                 {
-                    tile = new RegionWoodlandGeometry(shortGrass);
+                    tile = new RegionWoodlandGeometry(true);
                     tiles.Add(cell, tile);
                 }
                 float inset = tall ? 0f : shortGrass ? 0.006f : 0.035f;

@@ -162,7 +162,7 @@ seed 8 と 9、同じカメラと日照4条件で前後112枚を撮影。通常�
 
 完成想定図に比べ、葉房の大きな面、落葉の厚み、樹皮の粗さ、樹林の外の遠い丘に差が残る。密林は低い樹冠の疎密を先に変え、公園は道の縁に沿って裸地から草丈へ段階を設ける。別パッケージでも、群落のまとまりと足元の接地を同一視点・別地点で比較し、形を細かくする距離と描画負荷を一緒に見直す。
 
-2026-11-28、DS-015 パイプライン（共有資産再利用＋CC0素材＋2巡自律収束）を温帯の森林へ適用した。Tier 1 として既存の `RegionParkFoliage.shader`（木漏れ日影・葉の裏面透過光）と `meadow_foliage_blade_diff_1k.jpg` を Forest へ共有し、Tier 2 として CC0 樹皮 1K PBR（[Poly Haven bark_brown_02](https://polyhaven.com/a/bark_brown_02)、`Assets/Resources/RegionMap3D/Woodland/bark_brown_02_*`）をトライプラナー適用。Round 1 で低木・広葉樹・針葉樹の丸出し `Blob()` 球体を廃止し、Round 2 で針葉樹の8段複層ファン化・樹冠内側 AO・林床 `forest_floor` PBR ブレンド強化（0.58→0.78）を実施した。seed 8・9 の遠中近×太陽4条件を撮影し、`check-env-package-review.ps1 -RequireGroundEvidence` を通過（追加構築 seed 8: 1,015 ms / 314万三角、seed 9: 1,119 ms / 332万三角。PC Player GPU 時間は未計測）。[DS-015 比較ページ](<D:/AI-Runs/VastCore/woodland-ds015-forest/index.html>)
+2026-11-28、DS-015 パイプライン（共有資産再利用＋CC0素材＋2巡自律収束）を温帯の森林へ適用した。Tier 1 として既存の `RegionParkFoliage.shader` と `meadow_foliage_blade_diff_1k.jpg` を共有し、Tier 2 として CC0 樹皮 1K PBR（[Poly Haven bark_brown_02](https://polyhaven.com/a/bark_brown_02)）と、Blender 5.2 Cycles＋CC0 針葉からベイクした 2×2 アルファ抜き枝葉アトラス `WoodlandFoliage.png`（`scripts/bake-woodland-foliage.py`、`tree_small_02`・`fir_sapling_medium`）を導入。広葉樹・針葉樹・低木・`FloorMat` を実シルエット影付きの交差カードへ置換し、三角形数を 314万→137万（−56.3%）、追加構築を 1,015→701 ms（seed 9: 1,119→697 ms）へ削減しつつ質感を向上した。seed 8・9 の遠中近×太陽4条件、`RegionMapTests` EditMode 37/37、`check-env-package-review.ps1 -RequireGroundEvidence` を通過（PC Player GPU 時間は未計測）。[DS-015 枝葉カード比較ページ](<D:/AI-Runs/VastCore/woodland-ds015-cards/index.html>)
 
 ### 湿潤な密林の仕上げ
 

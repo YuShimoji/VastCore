@@ -6,8 +6,10 @@ Shader "Vastcore/RegionWoodland"
         [HideInInspector] _ParkFoliage ("Park foliage lighting", Float) = 0
         [HideInInspector] _ParkDapple ("Park canopy light gaps", Float) = 0
         [HideInInspector] _HasBark ("Has bark PBR", Float) = 0
+        [HideInInspector] _HasFoliageAtlas ("Has woodland foliage atlas", Float) = 0
         [NoScaleOffset] _ParkGrassAtlas ("Park meadow projections", 2D) = "white" {}
         [NoScaleOffset] _ParkLeafDetail ("Park leaf detail", 2D) = "gray" {}
+        [NoScaleOffset] _WoodlandFoliageAtlas ("Woodland foliage atlas", 2D) = "white" {}
         [NoScaleOffset] _BarkDiff ("Bark diffuse", 2D) = "white" {}
         [NoScaleOffset] _BarkNormal ("Bark normal", 2D) = "bump" {}
         [NoScaleOffset] _BarkRough ("Bark roughness", 2D) = "white" {}
@@ -33,6 +35,8 @@ Shader "Vastcore/RegionWoodland"
             SAMPLER(sampler_ParkGrassAtlas);
             TEXTURE2D(_ParkLeafDetail);
             SAMPLER(sampler_ParkLeafDetail);
+            TEXTURE2D(_WoodlandFoliageAtlas);
+            SAMPLER(sampler_WoodlandFoliageAtlas);
             TEXTURE2D(_BarkDiff);
             SAMPLER(sampler_BarkDiff);
             TEXTURE2D(_BarkNormal);
@@ -45,6 +49,7 @@ Shader "Vastcore/RegionWoodland"
                 half _ParkFoliage;
                 half _ParkDapple;
                 half _HasBark;
+                half _HasFoliageAtlas;
             CBUFFER_END
 
             struct Attributes
@@ -147,11 +152,17 @@ Shader "Vastcore/RegionWoodland"
                     half3 bounce = lerp(half3(0.16h, 0.20h, 0.14h), half3(0.44h, 0.48h, 0.38h), up);
                     illumination = bounce + sun.color * sun.shadowAttenuation *
                         (0.66h * diffuse + half3(0.17h, 0.20h, 0.07h) * throughLeaf);
-                    if (input.color.a < 0.60h)
+                    if (input.color.a < 0.50h)
                     {
                         half4 tuft = SAMPLE_TEXTURE2D(_ParkGrassAtlas, sampler_ParkGrassAtlas, input.uv);
                         clip(tuft.a - 0.32h);
                         albedo = RegionToLinear(tuft.rgb) * (0.55h + 0.95h * tint);
+                    }
+                    else if (input.color.a < 0.68h && _HasFoliageAtlas > 0.5h)
+                    {
+                        half4 card = SAMPLE_TEXTURE2D(_WoodlandFoliageAtlas, sampler_WoodlandFoliageAtlas, input.uv);
+                        clip(card.a - 0.36h);
+                        albedo = RegionToLinear(card.rgb) * (0.36h + 0.92h * albedo);
                     }
                     else
                     {

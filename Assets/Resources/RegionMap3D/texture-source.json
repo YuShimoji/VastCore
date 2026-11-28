@@ -22,6 +22,17 @@
       "retrieved": "2026-11-28",
       "tileMetres": 0,
       "notes": "Grass Medium 01 (low and mixed clumps) and https://polyhaven.com/a/grass_medium_02 (tall fine clumps). Four arrangements, each with two side projections and one top projection. MeadowTussocksLayout records the padded cutout bounds. Diffuse and cutout from the originals with neutral ambient occlusion and a green tint in the compact crown."
+    },
+    {
+      "files": ["WoodlandFoliage.png"],
+      "origin": "generated",
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "generator": "scripts/bake-woodland-foliage.py",
+      "license": "CC0-1.0",
+      "author": "Rico Cilliers, Rob Tuytel",
+      "retrieved": "2026-11-28",
+      "tileMetres": 0,
+      "notes": "2x2 alpha-cutout woodland foliage atlas combining tree_small_02 (broadleaf/shrub sprigs) and https://polyhaven.com/a/fir_sapling_medium (conifer needle sprays) with mipmap RGB bleed dilation."
     }
   ]
 }
