@@ -8,6 +8,7 @@ Shader "Vastcore/Weather/Volume"
         _SunlitColor ("Sunlit", Color) = (1,1,1,1)
         _ShadeColor ("Shade", Color) = (0.45,0.55,0.65,1)
         _AerialHaze ("Aerial Haze", Color) = (0.65,0.72,0.77,1)
+        [HideInInspector] _ValleyFilaments ("Valley fog filaments", Float) = 1
     }
     SubShader
     {
@@ -38,6 +39,7 @@ Shader "Vastcore/Weather/Volume"
                 float _HazeExtinction;
                 float _Flash;
                 float _WeatherSeed;
+                float _ValleyFilaments;
             CBUFFER_END
 
             struct Attributes
@@ -118,7 +120,18 @@ Shader "Vastcore/Weather/Volume"
                         (1.0 - smoothstep(crest, crest + 0.23, height));
                     upperWisps *= smoothstep(0.19, 0.80, patch * 0.62 + wisp * 0.38) * 0.37;
                     float floor = smoothstep(-1.0, -0.83, p.y);
-                    return edge * floor * (lowLayer + upperWisps);
+                    float filament = 0;
+                    float shelf = abs(p.x - bend);
+                    float filamentHeight = crest + 0.25 + (wisp - 0.5) * 0.24;
+                    if (_ValleyFilaments > 0.0 && shelf > 0.26 && abs(height - filamentHeight) < 0.22)
+                    {
+                        // Elongated patches on the shoulders, with a gap above the main fog bank.
+                        float streak = WeatherNoise(float3(air.x * 1.19 + air.y * 0.21 + wisp * 0.54, 6.5, air.y * 0.43));
+                        float shoulder = smoothstep(0.26, 0.54, shelf) * (1.0 - smoothstep(0.67, 0.94, shelf));
+                        float cap = 1.0 - smoothstep(0.015, 0.115, abs(height - filamentHeight - (streak - 0.5) * 0.14));
+                        filament = shoulder * cap * smoothstep(0.43, 0.72, streak) * (0.66 * _ValleyFilaments);
+                    }
+                    return edge * floor * (lowLayer + upperWisps + filament);
                 }
 
                 if (shape == 4)

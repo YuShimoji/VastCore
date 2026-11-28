@@ -2,6 +2,8 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Vastcore.Weather.Editor")]
+
 namespace Vastcore.Weather
 {
     [ExecuteAlways, DisallowMultipleComponent, RequireComponent(typeof(Camera), typeof(Skybox))]
@@ -46,6 +48,7 @@ namespace Vastcore.Weather
         public bool HasPuddleReflection => street != null && street.ReflectionAvailable;
         public bool HasDetailedValley => valley != null;
         public bool UseLegacyValley { get; set; }
+        internal WeatherValleyFinish ValleyFinish { get; set; }
 
         public float ValleyElevationAt(float x, float z)
         {
@@ -173,7 +176,7 @@ namespace Vastcore.Weather
             {
                 geometry = new WeatherSampleGeometry(world.transform, field, haze, sunlight, toSun, preset.HazePerKilometer, seed);
                 if (detailedValley)
-                    valley = new WeatherValleyScene(geometry, valleyAssets, seed);
+                    valley = new WeatherValleyScene(geometry, valleyAssets, seed, ValleyFinish);
                 else
                     geometry.Build(site);
             }

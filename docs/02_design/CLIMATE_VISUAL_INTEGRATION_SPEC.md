@@ -159,4 +159,10 @@ A の固有値は体積の中心 (−140, 154, 5190) m、寸法 5600 × 356 × 1
 
 `Vastcore > Weather > Open Environment Sample` から Play、`Mountain valley fog` に切り替え、山腹・谷床・谷床の霧なしを確認。再撮影は `Vastcore.Weather.Editor.WeatherReview.CaptureValleyComparisonFromCommandLine` に `-weatherOut` を渡す。Unity 6000.3.6f1／Direct3D 11／RTX 4060 Ti／1600×900、同期読み戻し込み7回の中央値は山腹の霧あり3.79 → 2.69 ms、谷床6.50 → 4.47 ms。場面生成47.65 → 798.22 ms。Player の GPU 時間は未計測。
 
-谷床の霧ありで約29 mの枝葉と106 mの木が読め、約221 mは樹冠の輪郭が残る。約434 mと726 mは霧なしでも地形が一部を遮る。完成想定との差は、手前から中腹の樹冠の密度・輪郭、露岩の細部、霧上面の細い流れ。海岸で次に素材を選ぶ際、岬と対岸の輪郭を無地で先に確認し、水際の岩や植生を遮蔽と縮尺に効く場所に配置する。
+谷床の霧ありで約29 mの枝葉と106 mの木が読め、約221 mは樹冠の輪郭が残る。約434 mと726 mは霧なしでも地形が一部を遮る。海岸で素材を選ぶ際も、岬と対岸の輪郭を無地で先に確認し、水際の岩や植生を遮蔽と縮尺に効く場所に配置する。
+
+山腹では広葉樹の複数の葉群と針葉樹の段状の枝を重ねる。固定の山腹地点から約645〜955 mにかけて、簡略樹形の比率を上げる。再利用時は先に同配置の詳細・簡略メッシュで輪郭と奥行きを比較する。露岩は斜面で途切れる数か所に分け、小片を添え、既存の苔岩色を三方向投影する。霧は一体積のまま、中腹側の上端に薄い流れを作る。
+
+再撮影の `-weatherRefinement` は前版9acbb02、現版、山腹の追加樹林を全て簡略化した状態を同条件で出力する。露岩と霧上端の入切、霧の12秒・36秒も出力する。前版の再現9枚と現版の霧なし谷床は前回の画像に全画素一致。山腹の追加樹林は詳細試写1,158,396 → 現版617,917三角形、同じ配置の全簡略は170,292。近景の葉先、岩の割れ目、浮いた霧の高さにはラフとの差が残る。[今回の比較と負荷](<D:/AI-Runs/VastCore/weather-environments/valley-fog-realism/index.html#refinement>)
+
+通常メニューの Play 検証は `Vastcore.Weather.Editor.WeatherReview.VerifyValleyPlayFromCommandLine` に `-batchmode -weatherOut <出力先>` を付けて実行できる。Play 後に登録メニューから作った場面で3視点・霧なし、街路の降雨と通過後、海上の積乱雲と谷霧への復帰を確認した。[Play の画像と結果](<D:/AI-Runs/VastCore/weather-environments/valley-fog-realism/index.html#refinement-play>)

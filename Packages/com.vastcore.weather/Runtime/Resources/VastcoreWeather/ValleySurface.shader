@@ -144,7 +144,18 @@ Shader "Vastcore/Weather/Valley Surface"
                             SAMPLE_TEXTURE2D(_RockRoughness, sampler_RockRoughness, rockUV).r, exposure), detail);
                     }
                 }
-                else if (_SurfaceKind > 1.5)
+                else if (_SurfaceKind > 2.5 && _UseTerrainMaps > 0.5)
+                {
+                    float3 weights = max(pow(abs(normal), 5.0), 0.0001);
+                    weights /= weights.x + weights.y + weights.z;
+                    float3 rockUV = input.positionWS / 5.7;
+                    half3 stoneX = SAMPLE_TEXTURE2D(_RockMap, sampler_RockMap, rockUV.zy).rgb;
+                    half3 stoneY = SAMPLE_TEXTURE2D(_RockMap, sampler_RockMap, rockUV.xz).rgb;
+                    half3 stoneZ = SAMPLE_TEXTURE2D(_RockMap, sampler_RockMap, rockUV.xy).rgb;
+                    half3 stone = stoneX * weights.x + stoneY * weights.y + stoneZ * weights.z;
+                    albedo *= clamp(stone * 2.9, 0.53, 1.54);
+                }
+                else if (_SurfaceKind > 1.5 && _SurfaceKind < 2.5)
                 {
                     float leafClusters = Grain(xz * 0.91 + input.positionWS.y * float2(0.48, -0.85));
                     albedo *= lerp(0.77, 1.22, leafClusters);

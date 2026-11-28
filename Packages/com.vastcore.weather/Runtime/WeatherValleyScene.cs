@@ -18,8 +18,17 @@ namespace Vastcore.Weather
         internal bool Available => ForestColor && ForestNormal && ForestRoughness && RockColor && RockNormal && RockRoughness;
     }
 
+    internal enum WeatherValleyFinish
+    {
+        Current,
+        Previous,
+        ReducedGrove
+    }
+
     internal sealed class WeatherValleyScene
     {
+        internal const string BedrockName = "Valley jointed bedrock";
+        internal const string GroveName = "Valley overlook grove";
         private const float FloorEyeX = -350f;
         private const float FloorEyeZ = 3160f;
         private const float TrackGrade = 0.185f;
@@ -33,7 +42,7 @@ namespace Vastcore.Weather
         private readonly float[] north;
         private readonly Vector3[] terrain;
 
-        public WeatherValleyScene(WeatherSampleGeometry geometry, WeatherValleyAssets assets, int seed)
+        public WeatherValleyScene(WeatherSampleGeometry geometry, WeatherValleyAssets assets, int seed, WeatherValleyFinish finish)
         {
             this.geometry = geometry;
             seedOffset = (seed & 255) * 0.413f;
@@ -58,7 +67,9 @@ namespace Vastcore.Weather
             }
             geometry.Render("Valley slopes and overlapping ridges", BuildTerrain(), 0f, surface);
             BuildWater();
-            BuildForest(seed);
+            BuildForest(seed, finish);
+            if (finish != WeatherValleyFinish.Previous)
+                BuildBedrock(seed);
         }
 
         public float HeightAt(float x, float z)
@@ -166,7 +177,7 @@ namespace Vastcore.Weather
             geometry.Render("Valley stream", water.Mesh(), 1f, surface);
         }
 
-        private void BuildForest(int seed)
+        private void BuildForest(int seed, WeatherValleyFinish finish)
         {
             var forest = new WeatherSampleGeometry.Blocks();
             var random = new System.Random(seed ^ 6103);
@@ -193,17 +204,10 @@ namespace Vastcore.Weather
                         Between(random, 6.8f, 17f), near);
                 }
             }
-            for (float z = -1930f; z <= -970f; z += 12f)
-            for (float x = -2880f; x <= -2150f; x += 12f)
-            {
-                float px = x + Between(random, -5.0f, 5.0f);
-                float pz = z + Between(random, -5.0f, 5.0f);
-                float grove = Noise(px * 0.0094f, pz * 0.0083f);
-                if (grove < 0.31f || random.NextDouble() > 0.34 + ForestCover(px, pz) * 0.60)
-                    continue;
-                bool nearby = pz < -1510f && px > -2750f;
-                Tree(forest, random, new Vector3(px, HeightAt(px, pz), pz), Between(random, 10f, 24f), nearby);
-            }
+            // Keep the valley-floor vegetation at its previous seed positions.
+            AddPreviousOverlookGrove(finish == WeatherValleyFinish.Previous ? forest : null, random);
+            if (finish != WeatherValleyFinish.Previous)
+                AddOverlookGrove(seed, finish == WeatherValleyFinish.ReducedGrove);
             AddFloorUndergrowth(forest, random);
             geometry.Render("Valley forest stands", forest.Mesh(), 2f, surface);
 
@@ -220,6 +224,189 @@ namespace Vastcore.Weather
                 else
                     Tree(marker, treeSeed, specimen, 12f, true, true);
                 geometry.Render("Valley landmark " + (int)distance, marker.Mesh(), 2f, surface);
+            }
+        }
+
+        private void AddPreviousOverlookGrove(WeatherSampleGeometry.Blocks forest, System.Random random)
+        {
+            for (float z = -1930f; z <= -970f; z += 12f)
+            for (float x = -2880f; x <= -2150f; x += 12f)
+            {
+                float px = x + Between(random, -5.0f, 5.0f);
+                float pz = z + Between(random, -5.0f, 5.0f);
+                float grove = Noise(px * 0.0094f, pz * 0.0083f);
+                if (grove < 0.31f || random.NextDouble() > 0.34 + ForestCover(px, pz) * 0.60)
+                    continue;
+                bool nearby = pz < -1510f && px > -2750f;
+                Vector3 root = forest == null ? Vector3.zero : new Vector3(px, HeightAt(px, pz), pz);
+                Tree(forest, random, root, Between(random, 10f, 24f), nearby);
+            }
+        }
+
+        private void AddOverlookGrove(int seed, bool simplified)
+        {
+            var grove = new WeatherSampleGeometry.Blocks();
+            var layout = new System.Random(seed ^ 4799);
+            const float spacing = 9.5f;
+            for (float z = -2040f; z <= -915f; z += spacing)
+            for (float x = -2960f; x <= -1970f; x += spacing)
+            {
+                float px = x + Between(layout, -0.45f, 0.45f) * spacing;
+                float pz = z + Between(layout, -0.45f, 0.45f) * spacing;
+                float broad = Noise(px * 0.0072f, pz * 0.0064f);
+                float edge = Smooth(-2960f, -2810f, px) * (1f - Smooth(-2150f, -1970f, px)) *
+                    (1f - Smooth(-1110f, -915f, pz));
+                var clearing = new Vector2((px + 2425f) / 49f, (pz + 1690f) / 82f);
+                float chance = edge * Smooth(0.22f, 0.60f, broad) * Smooth(0.63f, 1.45f, clearing.magnitude);
+                if (layout.NextDouble() > chance * 0.92f)
+                    continue;
+
+                bool conifer = Noise(px * 0.0039f, pz * 0.0053f) + Between(layout, -0.19f, 0.19f) > 0.53f;
+                float height = Between(layout, 13f, 30f) * (conifer ? 1.10f : 1f);
+                var shape = new System.Random(layout.Next());
+                var root = new Vector3(px, HeightAt(px, pz) - 0.24f, pz);
+                float fromOverlook = Vector2.Distance(new Vector2(px, pz), new Vector2(-2410f, -2110f));
+                bool near = fromOverlook < 355f;
+                bool compact = simplified || Smooth(645f, 955f, fromOverlook) > Noise(px * 0.042f, pz * 0.036f);
+                OverlookTree(grove, shape, root, height, conifer, near, compact);
+            }
+            geometry.Render(GroveName, grove.Mesh(), 2f, surface);
+        }
+
+        private static void OverlookTree(WeatherSampleGeometry.Blocks grove, System.Random shape,
+            Vector3 root, float height, bool conifer, bool near, bool simplified)
+        {
+            Color shade = Color.Lerp(Tone(0x22372D), Tone(0x414C30), Between(shape, 0f, 1f));
+            Color light = Color.Lerp(Tone(0x3D5A42), Tone(0x77764A), Between(shape, 0f, 1f));
+            Color bark = Tone(0x4B3E35);
+            float phase = Between(shape, 0f, Mathf.PI * 2f);
+            if (simplified)
+            {
+                if (conifer)
+                {
+                    for (int level = 0; level < 3; level++)
+                    {
+                        float t = level * 0.5f;
+                        Skirt(grove, root + Vector3.up * (height * Mathf.Lerp(0.20f, 0.71f, t)),
+                            height * Mathf.Lerp(0.23f, 0.09f, t), height * Mathf.Lerp(0.49f, 0.29f, t),
+                            phase + level * 1.1f, 7, Color.Lerp(shade, light, t * 0.78f));
+                    }
+                }
+                else
+                    RoundCrown(grove, root + Vector3.up * (height * 0.34f), height * 0.28f, height * 0.64f,
+                        phase, 6, shade, light);
+                return;
+            }
+            if (near)
+                TaperedBranch(grove, root, root + Vector3.up * (height * 0.91f), height * 0.017f, height * 0.002f, bark);
+            if (!conifer)
+            {
+                float reach = height * Between(shape, 0.246f, 0.335f);
+                int lobes = near ? 6 : 3;
+                for (int index = 0; index < lobes; index++)
+                {
+                    float angle = phase + index * 2.39996f;
+                    float spread = Between(shape, 0.30f, 0.77f);
+                    var offset = new Vector3(Mathf.Cos(angle) * reach * spread, height * Between(shape, 0.36f, 0.64f),
+                        Mathf.Sin(angle) * reach * spread);
+                    float radius = reach * Between(shape, 0.51f, 0.80f);
+                    float depth = height * Between(shape, 0.27f, 0.42f);
+                    RoundCrown(grove, root + offset, radius, depth, angle, near ? 7 : 5, shade,
+                        Color.Lerp(shade, light, Between(shape, 0.57f, 1f)));
+                    if (near)
+                        TaperedBranch(grove, root + Vector3.up * (height * 0.31f), root + offset + Vector3.up * (depth * 0.45f),
+                            height * 0.008f, height * 0.0015f, bark);
+                }
+                return;
+            }
+
+            float radiusAtBase = height * Between(shape, 0.18f, 0.27f);
+            int levels = near ? 7 : 4;
+            int fans = near ? 7 : 5;
+            for (int level = 0; level < levels; level++)
+            {
+                float t = level / (float)(levels - 1);
+                Vector3 hub = root + Vector3.up * (height * Mathf.Lerp(0.28f, 0.92f, t));
+                Color needles = Color.Lerp(shade, light, 0.18f + t * 0.64f);
+                for (int fan = 0; fan < fans; fan++)
+                {
+                    float angle = phase + 6.283185f * fan / fans + level * 1.67f;
+                    var direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                    var across = new Vector3(-direction.z, 0f, direction.x);
+                    float reach = radiusAtBase * Mathf.Lerp(1f, 0.17f, t) * Between(shape, 0.74f, 1.28f);
+                    Vector3 edge = hub + reach * direction + Vector3.up * (height * Between(shape, -0.055f, 0.019f));
+                    Vector3 fold = Vector3.Lerp(hub, edge, 0.56f);
+                    Vector3 peak = hub + Vector3.up * (height * Mathf.Lerp(0.16f, 0.105f, t));
+                    Vector3 left = fold + across * (reach * 0.31f);
+                    Vector3 right = fold - across * (reach * 0.25f);
+                    grove.Quad(peak, left, edge, right, needles);
+                    grove.Quad(right, edge, left, hub, shade);
+                }
+            }
+        }
+
+        private void BuildBedrock(int seed)
+        {
+            var beds = new WeatherSampleGeometry.Blocks();
+            var random = new System.Random(seed ^ 2719);
+            var exposures = new[]
+            {
+                new Vector2(-2485f, -1751f), new Vector2(-2433f, -1707f),
+                new Vector2(-2403f, -1652f), new Vector2(-2336f, -1618f)
+            };
+            foreach (Vector2 center in exposures)
+            {
+                AddBedrockSlab(beds, random, center, Between(random, 9f, 18f), Between(random, 11f, 24f),
+                    Between(random, 5.6f, 8.8f));
+                for (int index = 0; index < 8; index++)
+                {
+                    var offset = new Vector2(Between(random, -10f, 32f), Between(random, -17f, 28f));
+                    float radius = Between(random, 1.9f, 7.8f);
+                    AddBedrockSlab(beds, random, center + offset, radius, radius * Between(random, 0.72f, 1.52f),
+                        radius * Between(random, 0.29f, 0.68f));
+                }
+            }
+            geometry.Render(BedrockName, beds.Mesh(), 3f, surface);
+        }
+
+        private void AddBedrockSlab(WeatherSampleGeometry.Blocks beds, System.Random random, Vector2 center,
+            float width, float length, float exposure)
+        {
+            const int sides = 7;
+            float bearing = Between(random, 0.72f, 1.13f);
+            var along = new Vector2(Mathf.Cos(bearing), Mathf.Sin(bearing));
+            var across = new Vector2(along.y, -along.x);
+            float phase = Between(random, -0.47f, 0.47f);
+            Color shoulder = Color.Lerp(Tone(0x7B817B), Tone(0x9D9B88), Between(random, 0f, 1f));
+            Color baseTint = Tone(0x45514A);
+            int first = -1;
+            for (int ring = 0; ring < 3; ring++)
+            {
+                float scale = ring == 2 ? 0.71f : 1f;
+                for (int side = 0; side < sides; side++)
+                {
+                    float theta = 6.283185f * side / sides + phase;
+                    float seam = Mathf.Sin(side * 2.93f + phase);
+                    Vector2 radial = (Mathf.Cos(theta) * width * across + Mathf.Sin(theta) * length * along) *
+                        (1f + seam * 0.22f);
+                    Vector2 p = center + scale * radial + along * (ring == 2 ? length * 0.10f : 0f);
+                    float y = HeightAt(p.x, p.y) + (ring == 0 ? -1.2f : exposure * (ring * 0.43f + seam * 0.12f));
+                    int vertex = beds.AddVertex(new Vector3(p.x, y, p.y), Color.Lerp(baseTint, shoulder, 0.37f * ring + seam * 0.24f));
+                    if (first < 0)
+                        first = vertex;
+                }
+            }
+            int top = beds.AddVertex(new Vector3(center.x, HeightAt(center.x, center.y) + exposure, center.y), shoulder);
+            for (int side = 0; side < sides; side++)
+            {
+                int next = (side + 1) % sides;
+                beds.AddFace(first + 2 * sides + side, top, first + 2 * sides + next);
+                for (int ring = 0; ring < 2; ring++)
+                {
+                    int edge = first + ring * sides;
+                    beds.AddFace(edge + side, edge + sides + side, edge + sides + next);
+                    beds.AddFace(edge + side, edge + sides + next, edge + next);
+                }
             }
         }
 
@@ -317,15 +504,16 @@ namespace Vastcore.Weather
             float reach = height * Between(random, 0.20f, 0.30f);
             float phase = Between(random, 0f, Mathf.PI * 2f);
             bool rounded = deciduous || random.NextDouble() < 0.47;
-            if (near)
+            if (near && forest != null)
             {
                 float diameter = height * 0.036f;
                 forest.Box(root + Vector3.up * (height * 0.30f), new Vector3(diameter, height * 0.60f, diameter), Tone(0x554C3F));
             }
             if (rounded)
             {
-                RoundCrown(forest, root + Vector3.up * (height * 0.34f), reach * 1.08f, height * 0.64f,
-                    phase, near ? 9 : 6, dark, tips);
+                if (forest != null)
+                    RoundCrown(forest, root + Vector3.up * (height * 0.34f), reach * 1.08f, height * 0.64f,
+                        phase, near ? 9 : 6, dark, tips);
                 if (near)
                 {
                     int clusters = deciduous ? 7 : 3;
@@ -336,12 +524,14 @@ namespace Vastcore.Weather
                         float taper = Between(random, 0.39f, 0.68f);
                         Vector3 limb = new Vector3(Mathf.Cos(azimuth) * reach * 0.56f, height * lift,
                             Mathf.Sin(azimuth) * reach * 0.63f);
-                        RoundCrown(forest, root + limb, reach * taper, height * Between(random, 0.21f, 0.36f),
-                            azimuth, deciduous ? 9 : 7, dark, Color.Lerp(dark, tips, Between(random, 0.57f, 0.87f)));
+                        float depth = height * Between(random, 0.21f, 0.36f);
+                        Color accent = Color.Lerp(dark, tips, Between(random, 0.57f, 0.87f));
+                        if (forest != null)
+                            RoundCrown(forest, root + limb, reach * taper, depth, azimuth, deciduous ? 9 : 7, dark, accent);
                     }
                 }
             }
-            else
+            else if (forest != null)
             {
                 int layers = near ? 5 : 3;
                 for (int layer = 0; layer < layers; layer++)

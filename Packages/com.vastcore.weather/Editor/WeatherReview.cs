@@ -12,7 +12,12 @@ namespace Vastcore.Weather.Editor
 {
     public static class WeatherReview
     {
-        [MenuItem("Vastcore/Weather/Open Environment Sample")]
+        private const string EnvironmentMenu = "Vastcore/Weather/Open Environment Sample";
+        private const string PlayOutput = "Vastcore.Weather.ValleyPlayOutput";
+        private const string PlayDeadline = "Vastcore.Weather.ValleyPlayDeadline";
+        private const string PlayExitCode = "Vastcore.Weather.ValleyPlayExitCode";
+
+        [MenuItem(EnvironmentMenu)]
         public static void OpenEnvironmentSample()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
@@ -190,6 +195,7 @@ namespace Vastcore.Weather.Editor
             string output = Argument(args, "-weatherOut");
             if (string.IsNullOrWhiteSpace(output))
                 throw new ArgumentException("Specify -weatherOut with the valley comparison directory.");
+            bool refinement = Array.IndexOf(args, "-weatherRefinement") >= 0;
             RequireShaders();
             Directory.CreateDirectory(output);
             var performance = new StringBuilder()
@@ -199,14 +205,21 @@ namespace Vastcore.Weather.Editor
             var poses = new StringBuilder().AppendLine("Version\tView\tPosition\tRotation\tVertical FOV\tNear\tFar");
             var sections = new StringBuilder().AppendLine("Version\tSection Z (m)\tX (m)\tElevation (m)");
             var landmarks = new StringBuilder().AppendLine("Nominal Z offset (m)\tDistance (m)\tCrown pixel X\tCrown pixel Y\tTrunk pixel X\tTrunk pixel Y");
+            var groveGeometry = new StringBuilder().AppendLine("Version\tVertices\tTriangles");
             var baselineCameras = new string[3];
-            foreach (bool legacy in new[] { true, false })
+            string[] versions = refinement ? new[] { "before", "after", "reduced-grove" } : new[] { "before", "after" };
+            foreach (string version in versions)
             {
-                string version = legacy ? "before" : "after";
+                bool before = version == "before";
+                bool reduced = version == "reduced-grove";
+                bool legacy = before && !refinement;
                 string folder = Path.Combine(output, version);
                 Directory.CreateDirectory(folder);
                 WeatherEnvironmentSample sample = CreateScene(false, !legacy);
                 sample.UseLegacyValley = legacy;
+                if (refinement)
+                    sample.ValleyFinish = before ? WeatherValleyFinish.Previous :
+                        reduced ? WeatherValleyFinish.ReducedGrove : WeatherValleyFinish.Current;
                 sample.ShowControls = false;
                 var clock = Stopwatch.StartNew();
                 sample.Open(WeatherSampleSite.MountainValleyFog, 17);
@@ -215,13 +228,18 @@ namespace Vastcore.Weather.Editor
                     throw new InvalidOperationException("The valley comparison did not open the requested terrain.");
                 Camera camera = sample.SampleCamera;
                 using var frame = new Capture(camera, 1600, 900, null);
-                for (int view = 0; view < 3; view++)
+                if (refinement && !before)
+                {
+                    Mesh grove = GameObject.Find(WeatherValleyScene.GroveName).GetComponent<MeshFilter>().sharedMesh;
+                    groveGeometry.AppendLine(version + "\t" + grove.vertexCount + "\t" + (grove.GetIndexCount(0) / 3));
+                }
+                for (int view = 0; view < (reduced ? 1 : 3); view++)
                 {
                     sample.PlaceView(view);
                     string cameraState = string.Join("\t", view.ToString(CultureInfo.InvariantCulture),
                         camera.transform.position.ToString("F5"), camera.transform.rotation.ToString("F6"),
                         Format(camera.fieldOfView), Format(camera.nearClipPlane), Format(camera.farClipPlane));
-                    if (legacy)
+                    if (before)
                         baselineCameras[view] = cameraState;
                     else if (baselineCameras[view] != cameraState)
                         throw new InvalidOperationException("The valley comparison cameras differ for view " + view + ".");
@@ -230,9 +248,20 @@ namespace Vastcore.Weather.Editor
                     frame.Save(Path.Combine(folder, $"view{view}-clear.png"));
                     double clearTime = frame.MedianRenderMilliseconds();
                     CaptureForm(frame, Path.Combine(folder, $"view{view}-form.png"));
+                    if (refinement && !before && !reduced && view == 0)
+                    {
+                        MeshRenderer rock = GameObject.Find(WeatherValleyScene.BedrockName).GetComponent<MeshRenderer>();
+                        rock.enabled = false;
+                        frame.Save(Path.Combine(folder, "view0-no-bedrock.png"));
+                        rock.enabled = true;
+                    }
                     sample.SetFrame(sample.FeaturedTime, false);
+                    Material mist = refinement
+                        ? GameObject.Find("Weather Volume 1").GetComponent<MeshRenderer>().sharedMaterial : null;
+                    if (mist && before)
+                        mist.SetFloat("_ValleyFilaments", 0f);
                     frame.Save(Path.Combine(folder, $"view{view}-fog.png"));
-                    if (!legacy && view == 1)
+                    if (!before && view == 1)
                     {
                         foreach (int offset in new[] { 28, 96, 220, 420, 690 })
                         {
@@ -248,9 +277,19 @@ namespace Vastcore.Weather.Editor
                         }
                     }
                     double fogTime = frame.MedianRenderMilliseconds();
+                    if (mist && !before && !reduced && view == 0)
+                    {
+                        mist.SetFloat("_ValleyFilaments", 0f);
+                        frame.Save(Path.Combine(folder, "view0-no-filaments.png"));
+                        mist.SetFloat("_ValleyFilaments", 1f);
+                        sample.SetFrame(36f, false);
+                        frame.Save(Path.Combine(folder, "view0-fog-36s.png"));
+                    }
                     performance.AppendLine(string.Join("\t", version, view.ToString(CultureInfo.InvariantCulture),
                         Format(clock.Elapsed.TotalMilliseconds), Format(clearTime), Format(fogTime)));
                 }
+                if (reduced)
+                    continue;
                 foreach (int north in new[] { 3160, 5200, 7900 })
                 for (int east = -7000; east <= 7000; east += 100)
                     sections.AppendLine(string.Join("\t", version, north.ToString(CultureInfo.InvariantCulture),
@@ -260,6 +299,127 @@ namespace Vastcore.Weather.Editor
             File.WriteAllText(Path.Combine(output, "elevation-sections.tsv"), sections.ToString());
             File.WriteAllText(Path.Combine(output, "landmarks.tsv"), landmarks.ToString());
             File.WriteAllText(Path.Combine(output, "capture-timing.tsv"), performance.ToString());
+            if (refinement)
+                File.WriteAllText(Path.Combine(output, "grove-geometry.tsv"), groveGeometry.ToString());
+        }
+
+        public static void VerifyValleyPlayFromCommandLine()
+        {
+            if (!Application.isBatchMode)
+                throw new InvalidOperationException("Run this test in a batch Editor without -quit.");
+            string output = Argument(Environment.GetCommandLineArgs(), "-weatherOut");
+            if (string.IsNullOrWhiteSpace(output))
+                throw new ArgumentException("Specify -weatherOut for the Play checks.");
+            RequireShaders();
+            output = Path.GetFullPath(output);
+            Directory.CreateDirectory(output);
+            if (!EditorApplication.ExecuteMenuItem(EnvironmentMenu) ||
+                !UnityEngine.Object.FindFirstObjectByType<WeatherEnvironmentSample>())
+                throw new InvalidOperationException("The registered menu did not open the weather sample.");
+
+            SessionState.SetString(PlayOutput, output);
+            SessionState.SetFloat(PlayDeadline, (float)EditorApplication.timeSinceStartup + 120f);
+            SessionState.SetInt(PlayExitCode, -1);
+            ResumeValleyPlay();
+            EditorApplication.isPlaying = true;
+        }
+
+        [InitializeOnLoadMethod]
+        private static void ResumeValleyPlay()
+        {
+            if (!Application.isBatchMode || string.IsNullOrEmpty(SessionState.GetString(PlayOutput, "")))
+                return;
+            EditorApplication.update -= CheckValleyInPlay;
+            EditorApplication.update += CheckValleyInPlay;
+        }
+
+        private static void CheckValleyInPlay()
+        {
+            try
+            {
+                int exitCode = SessionState.GetInt(PlayExitCode, -1);
+                if (exitCode >= 0)
+                {
+                    if (!EditorApplication.isPlayingOrWillChangePlaymode)
+                        FinishValleyCheck(exitCode);
+                    return;
+                }
+                if (EditorApplication.timeSinceStartup >= SessionState.GetFloat(PlayDeadline, 0f))
+                    throw new TimeoutException("The weather sample did not reach a rendered Play frame.");
+                if (!EditorApplication.isPlaying || Time.frameCount < 2)
+                    return;
+                EditorApplication.update -= CheckValleyInPlay;
+                WeatherEnvironmentSample sample = UnityEngine.Object.FindFirstObjectByType<WeatherEnvironmentSample>();
+                if (!sample || sample.Site != WeatherSampleSite.StreetThunderstorm)
+                    throw new InvalidOperationException("The registered menu did not keep the street sample through Play startup.");
+
+                string output = SessionState.GetString(PlayOutput, "");
+                var result = new StringBuilder().AppendLine(EnvironmentMenu)
+                    .AppendLine("Play frame " + Time.frameCount + " / " + Application.unityVersion + " / " + SystemInfo.graphicsDeviceType);
+                CheckStreet(sample);
+                using (var frame = new Capture(sample.SampleCamera, 1600, 900, () => sample.PrepareStreetReflection()))
+                {
+                    sample.SetFrame(42f, false);
+                    frame.Save(Path.Combine(output, "street-rain.png"));
+                    sample.SetFrame(77f, false);
+                    frame.Save(Path.Combine(output, "street-after-rain.png"));
+                    string streetLook = sample.HasDetailedStreet ? "detailed street" : "package fallback";
+                    result.AppendLine($"Street thunderstorm ({streetLook}): localized rain at 42 s, standing water at 77 s.");
+
+                    foreach (WeatherValleyFinish finish in new[] { WeatherValleyFinish.Previous, WeatherValleyFinish.Current })
+                    {
+                        string version = finish == WeatherValleyFinish.Previous ? "before" : "after";
+                        sample.ValleyFinish = finish;
+                        sample.Open(WeatherSampleSite.MountainValleyFog, 17);
+                        if (!sample.HasDetailedValley || sample.Field.Preset.Volumes.Length != 1 ||
+                            sample.Field.Preset.Volumes[0].Shape != WeatherShape.StratifiedFog)
+                            throw new InvalidOperationException("The sample did not open the stratified valley fog.");
+                        if (finish == WeatherValleyFinish.Previous)
+                            GameObject.Find("Weather Volume 1").GetComponent<MeshRenderer>().sharedMaterial.SetFloat("_ValleyFilaments", 0f);
+                        for (int view = 0; view < 3; view++)
+                        {
+                            sample.PlaceView(view);
+                            frame.Save(Path.Combine(output, $"{version}-view{view}-fog.png"));
+                        }
+                        sample.PlaceView(1);
+                        sample.SetFrame(12f, true);
+                        if (sample.Field.Preset.Volumes.Length != 0)
+                            throw new InvalidOperationException("The clear comparison still has a fog volume.");
+                        frame.Save(Path.Combine(output, $"{version}-view1-clear.png"));
+                        result.AppendLine($"{version}: valley views 1, 2, 3; view 2 clear; seed 17; 12 s.");
+                    }
+
+                    sample.Open(WeatherSampleSite.CumulonimbusAcrossSea, 17);
+                    if (Array.Find(sample.Field.Preset.Volumes, volume => volume.Shape == WeatherShape.Tower) == null)
+                        throw new InvalidOperationException("The sea storm lost its convective tower.");
+                    frame.Save(Path.Combine(output, "sea-storm.png"));
+                    sample.Open(WeatherSampleSite.MountainValleyFog, 17);
+                    sample.SetFrame(36f, false);
+                    frame.Save(Path.Combine(output, "after-view0-36s-return.png"));
+                    result.AppendLine("Sea storm: tower present; switched back to valley fog and rendered at 36 s.");
+                }
+                File.WriteAllText(Path.Combine(output, "play-checks.txt"), result.ToString());
+                FinishValleyCheck(0);
+            }
+            catch (Exception exception)
+            {
+                UnityEngine.Debug.LogException(exception);
+                FinishValleyCheck(1);
+            }
+        }
+
+        private static void FinishValleyCheck(int exitCode)
+        {
+            EditorApplication.update -= CheckValleyInPlay;
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                SessionState.SetInt(PlayExitCode, exitCode);
+                ResumeValleyPlay();
+                EditorApplication.isPlaying = false;
+                return;
+            }
+            SessionState.EraseString(PlayOutput);
+            EditorApplication.Exit(exitCode);
         }
 
         private static void CaptureForm(Capture frame, string path)
