@@ -37,7 +37,7 @@
 | 6 ゲームを載せる | 目的・報酬・進行・保存・演出 | 未着手（入口のみ）。案A の後、要素と大きさは「保留」（`01M84QPNKRE5XXVTF20ZHEN8RF`） | ゲームの中身は本人が決める。開発担当は分類・目的・見返り・数値を決めて実装へ入れない | 止めている（範囲外。再開は本人の指示） |
 | 7 ダイブと地上の移動 | 地図の地点から地上へ降り、徒歩・バギー・ドローンで動き、地図へ戻る | 実装済み。チャンクの読み込みと原点の移動、ゲームパッド対応の Windows x64 版 | 物理パッドは未確認。仕様の正本が無い | 本人（実機で操作） |
 | 8 地上の地形・表面・空 | 地形の形、表面の素材、植生の基礎、空・雲・霞 | 砂岩は方向・表面 T0〜T5・崖の形（方式 A）・空（Weather Maker）まで本人が選んだ（[見え方](REGION_TERRAIN_LOOK_SPEC.md)・[表面](REGION_SURFACE_MATERIALS_SPEC.md)）。他のバイオームは表面の汎用化（`936d2b7`）と草原の被覆 | 錐・扇状地の面、アーチ・峡谷。砂岩以外のバイオームの地形の形 | 開発担当 |
-| 9 バイオームの環境パッケージ | 草原・林・海岸・洞窟・水・道路・街・気象の部品と配置 | ダイブ先には草原と割れ岩だけ（`RegionChunkStreamer`）。林・海岸・洞窟（[DS-014](NATURAL_ENVIRONMENT_PACKAGES_SPEC.md)）、水（[DS-013](COASTAL_WATER_SPEC.md)）、道路・街（[DS-011](ENVIRONMENT_PROPS_CATALOG_SPEC.md)）、[気象](CLIMATE_VISUAL_INTEGRATION_SPEC.md)は独立サンプル | バイオームとの対応が無い。地面と草の被覆が別々の実装。完成想定図との差が大きく、巡ごとの改善が小さい（2026-11-29、開発担当の評価） | 開発担当（9節の段9 の決定に沿う） |
+| 9 バイオームの環境パッケージ | 草原・林・海岸・洞窟・水・道路・街・気象の部品と配置 | 完成想定図（seed 9 の街の北端の3視点を実画面に描き足し、[前後](<D:/AI-Runs/VastCore/stage9-target/stage9-target-compare.png>)）は本人の確認待ち（2026-11-29）。ダイブ先は草原と割れ岩だけ（`RegionChunkStreamer`）。林・海岸・洞窟（[DS-014](NATURAL_ENVIRONMENT_PACKAGES_SPEC.md)）、水（[DS-013](COASTAL_WATER_SPEC.md)）、道路・街（[DS-011](ENVIRONMENT_PROPS_CATALOG_SPEC.md)）、[気象](CLIMATE_VISUAL_INTEGRATION_SPEC.md)は独立サンプル | バイオームとの対応、地面と草の被覆の一本化、2Dの街・道路の3D化が無い | 開発担当（9節の段9 の決定に沿う） |
 | 10 体験の外枠 | タイトル・船内・端末・画面遷移・音 | [SP-022](VOYAGE_SPEC.md)。タイトルから地上へ降りて戻る一巡を撮影21枚で確認 | 本人が手で遊んだ操作感と音の釣り合いは未確認 | 本人 |
 | 横断 制作手順 | 環境の制作・検証・試した手法の記録 | [DS-015](ENVIRONMENT_PRODUCTION_PIPELINE.md)・`scripts/check-env-package-review.ps1`・[DS-012](TEXTURE_PIPELINE_SPEC.md) | 効果は未検証（次の環境作業で DS-015 4.4節の表が使われるか） | 開発担当 |
 
