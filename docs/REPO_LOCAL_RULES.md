@@ -119,6 +119,10 @@ the same version, entry point, and conditions. Limit other reads to the relevant
   that affect compilation or capture. Coordinate use of an existing
   verification copy with its active owner and sync only the candidate files.
   During contention, continue independent work and retain valid evidence.
+- Multi-element play-experience requests (controls, transitions, audio, UI art,
+  rooms, dialogue; e.g. SP-022 Voyage) follow the `build-game-experience` skill.
+  Here: capture entry `Vastcore.Voyage.Editor.VoyageSmoke.RunFromCommandLine`
+  after its `wait_unity_quiet.ps1` returns 0; audio ledger `Assets/Audio/SOURCES.md`.
 - When adding or changing textures, follow `docs/02_design/TEXTURE_PIPELINE_SPEC.md`
   and pass `scripts/check-textures.ps1` (no Unity needed; `-Pixels` adds the
   pixel checks through Unity).
