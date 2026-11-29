@@ -30,6 +30,20 @@ namespace Vastcore.Weather.Editor
                 view.AlignViewToObject(sample.transform);
         }
 
+        [MenuItem("Vastcore/Weather/Open Cumulonimbus Sample")]
+        public static void OpenCumulonimbusSample()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+
+            WeatherEnvironmentSample sample = CreateScene();
+            sample.Open(WeatherSampleSite.CumulonimbusAcrossSea, 17);
+            Selection.activeGameObject = sample.gameObject;
+            SceneView view = SceneView.lastActiveSceneView;
+            if (view)
+                view.AlignViewToObject(sample.transform);
+        }
+
         [MenuItem("Vastcore/Weather/Save Current Preset")]
         public static void SaveCurrentPreset()
         {
@@ -513,7 +527,8 @@ namespace Vastcore.Weather.Editor
                         frame.Save(stem + "-lightning.png");
                     }
                     if (site == WeatherSampleSite.MorningGlory || site == WeatherSampleSite.GreatPlainsSupercell ||
-                        site == WeatherSampleSite.RidgeCloudBands)
+                        site == WeatherSampleSite.RidgeCloudBands || site == WeatherSampleSite.CumulonimbusAcrossSea ||
+                        site == WeatherSampleSite.CumulonimbusBeyondRidge)
                     {
                         sample.PlaceView(0);
                         sample.SetFrame(104f, false);
@@ -529,6 +544,87 @@ namespace Vastcore.Weather.Editor
             File.WriteAllText(Path.Combine(output, "capture-timing.tsv"), report.ToString());
         }
 
+        public static void CaptureCumulonimbusComparisonFromCommandLine()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            string output = Argument(args, "-weatherOut");
+            if (string.IsNullOrWhiteSpace(output))
+                throw new ArgumentException("Specify -weatherOut with the cumulonimbus comparison directory.");
+            Directory.CreateDirectory(output);
+            RequireShaders();
+
+            var sample = CreateScene(false, false);
+            sample.ShowControls = false;
+            const int width = 1600;
+            const int height = 900;
+            var report = new StringBuilder();
+            report.AppendLine(Application.unityVersion + " / " + SystemInfo.graphicsDeviceType + " / " + SystemInfo.graphicsDeviceName);
+            report.AppendLine(width + " x " + height + " / median milliseconds for Camera.Render plus synchronous pixel readback");
+            report.AppendLine("Preset\tSetup ms\tClear render ms\tWeather render ms");
+
+            WeatherSampleSite[] sites =
+            {
+                WeatherSampleSite.CumulonimbusAcrossSea,
+                WeatherSampleSite.CumulonimbusBeyondRidge,
+                WeatherSampleSite.GreatPlainsSupercell,
+                WeatherSampleSite.MorningGlory,
+                WeatherSampleSite.RidgeCloudBands
+            };
+
+            using (var frame = new Capture(sample.SampleCamera, width, height, null))
+            {
+                foreach (WeatherSampleSite site in sites)
+                {
+                    var watch = Stopwatch.StartNew();
+                    sample.Open(site, 17);
+                    watch.Stop();
+                    double setup = watch.Elapsed.TotalMilliseconds;
+                    string stem = Path.Combine(output, site.ToString());
+
+                    sample.SetFrame(sample.FeaturedTime, true);
+                    frame.Save(stem + "-clear.png");
+                    double baseline = frame.MedianRenderMilliseconds();
+
+                    sample.SetFrame(sample.FeaturedTime, false);
+                    frame.Save(stem + "-weather.png");
+                    double withWeather = frame.MedianRenderMilliseconds();
+
+                    sample.PlaceView(1);
+                    frame.Save(stem + "-alternate.png");
+                    sample.PlaceView(2);
+                    frame.Save(stem + "-detail.png");
+
+                    if (site == WeatherSampleSite.CumulonimbusAcrossSea)
+                    {
+                        sample.PlaceView(0);
+                        float[] motionTimes = { 0f, 12f, 24f, 36f, 48f, 60f, 72f };
+                        foreach (float t in motionTimes)
+                        {
+                            sample.SetFrame(t, false);
+                            frame.Save(Path.Combine(output, $"motion-{t:00}s.png"));
+                        }
+
+                        sample.SetFrame(12f, false);
+                        sample.SetSunOverride(30f, 112f, WeatherSamplePresets.Tone(0x285A94), WeatherSamplePresets.Tone(0xA4BDCF), WeatherSamplePresets.Tone(0xFFEBD0));
+                        frame.Save(Path.Combine(output, "sun-day34.png"));
+
+                        sample.SetSunOverride(58f, 95f, WeatherSamplePresets.Tone(0x215596), WeatherSamplePresets.Tone(0xA6C4DB), WeatherSamplePresets.Tone(0xFFF8EB));
+                        frame.Save(Path.Combine(output, "sun-noon.png"));
+
+                        sample.SetSunOverride(10f, 118f, WeatherSamplePresets.Tone(0x2A476C), WeatherSamplePresets.Tone(0xD2A98E), WeatherSamplePresets.Tone(0xFFB478));
+                        frame.Save(Path.Combine(output, "sun-golden.png"));
+
+                        sample.SetSunOverride(16f, 195f, WeatherSamplePresets.Tone(0x22466F), WeatherSamplePresets.Tone(0x9BB5C9), WeatherSamplePresets.Tone(0xFFE0B8));
+                        frame.Save(Path.Combine(output, "sun-backlit.png"));
+                    }
+
+                    report.AppendLine(string.Join("\t", site.ToString(), Format(setup), Format(baseline), Format(withWeather)));
+                }
+            }
+
+            File.WriteAllText(Path.Combine(output, "capture-timing.tsv"), report.ToString());
+        }
+
         private static void RequireShaders()
         {
             foreach (string resource in new[] { "Volume", "Precipitation", "Puddle", "SampleSurface", "SampleSky", "StreetPaving" })
@@ -537,6 +633,8 @@ namespace Vastcore.Weather.Editor
                 if (!shader || !shader.isSupported || ShaderUtil.ShaderHasError(shader))
                     throw new InvalidOperationException("Weather shader is missing or invalid: " + resource);
             }
+            if (!Resources.Load<ComputeShader>("VastcoreWeather/WeatherCloudNoise"))
+                throw new InvalidOperationException("Weather compute shader is missing: WeatherCloudNoise");
         }
 
         private static void CheckStreet(WeatherEnvironmentSample sample)
@@ -596,6 +694,7 @@ namespace Vastcore.Weather.Editor
             {
                 var sample = new double[7];
                 var pixel = new Rect(target.width / 2, target.height / 2, 1, 1);
+                Render(pixel);
                 Render(pixel);
                 for (int index = 0; index < sample.Length; index++)
                 {

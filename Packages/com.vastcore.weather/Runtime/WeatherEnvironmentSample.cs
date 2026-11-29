@@ -28,6 +28,8 @@ namespace Vastcore.Weather
         private float seconds;
         private bool clearSky;
         private bool playing;
+        private float playbackSpeed = 1f;
+        private int sunMode;
         private WeatherSampleSite builtSite;
         private int builtSeed;
 
@@ -85,7 +87,8 @@ namespace Vastcore.Weather
             builtSite = site;
             builtSeed = seed;
             clearSky = false;
-            playing = false;
+            playing = Application.IsPlaying(gameObject);
+            sunMode = 0;
             world = new GameObject("Weather Environment") { hideFlags = HideFlags.DontSave };
             SceneManager.MoveGameObjectToScene(world, gameObject.scene);
 
@@ -106,6 +109,8 @@ namespace Vastcore.Weather
             Color haze = preset.AerialHaze;
             Color sunlight;
             float altitude;
+            float azimuth = 47f;
+            float cirrus = 0f;
             switch (site)
             {
                 case WeatherSampleSite.StreetThunderstorm:
@@ -119,11 +124,22 @@ namespace Vastcore.Weather
                     zenith = Tone(0x4C78AB);
                     sunlight = Tone(0xFFC797);
                     altitude = site == WeatherSampleSite.MorningGlory ? 7f : 11f;
+                    cirrus = site == WeatherSampleSite.MountainValleyFog ? 0f : 0.28f;
                     break;
                 case WeatherSampleSite.GreatPlainsSupercell:
                     zenith = Tone(0x415C72);
                     sunlight = Tone(0xEAD6AA);
                     altitude = 21f;
+                    azimuth = 104f;
+                    cirrus = 0.22f;
+                    break;
+                case WeatherSampleSite.CumulonimbusAcrossSea:
+                case WeatherSampleSite.CumulonimbusBeyondRidge:
+                    zenith = Tone(0x285A94);
+                    sunlight = Tone(0xFFEBD0);
+                    altitude = 30f;
+                    azimuth = 112f;
+                    cirrus = 0.36f;
                     break;
                 default:
                     zenith = Tone(0x3E79B2);
@@ -149,13 +165,14 @@ namespace Vastcore.Weather
                 zenith = Tone(0x83A1BF);
                 sunlight = Tone(0xFFE5BE);
             }
-            sun.transform.rotation = Quaternion.Euler(altitude, 47f, 0f);
+            sun.transform.rotation = Quaternion.Euler(altitude, azimuth, 0f);
             sun.color = sunlight;
             Vector3 toSun = -sun.transform.forward;
             sky.SetColor("_Zenith", zenith);
             sky.SetColor("_Horizon", haze);
             sky.SetColor("_Sun", sunlight);
             sky.SetVector("_SunDirection", toSun);
+            sky.SetFloat("_CirrusStrength", cirrus);
             GetComponent<Skybox>().material = sky;
 
             Camera camera = SampleCamera;
@@ -238,6 +255,24 @@ namespace Vastcore.Weather
                 field.SetFrame(seconds);
         }
 
+        public void SetSunOverride(float altitudeDegrees, float azimuthDegrees, Color zenith, Color horizon, Color sunlight)
+        {
+            if (!sun || !sky || preset == null)
+                return;
+
+            sun.transform.rotation = Quaternion.Euler(altitudeDegrees, azimuthDegrees, 0f);
+            sun.color = sunlight;
+            Vector3 toSun = -sun.transform.forward;
+            preset.AerialHaze = horizon;
+            sky.SetColor("_Zenith", zenith);
+            sky.SetColor("_Horizon", horizon);
+            sky.SetColor("_Sun", sunlight);
+            sky.SetVector("_SunDirection", toSun);
+            geometry?.UpdateSun(horizon, sunlight, toSun);
+            if (field)
+                field.SetFrame(seconds);
+        }
+
         public void SetFrame(float time, bool clearConditions)
         {
             clearSky = clearConditions;
@@ -255,7 +290,7 @@ namespace Vastcore.Weather
             if (world && (site != builtSite || seed != builtSeed))
                 Open(site, seed);
             else if (playing && Application.IsPlaying(gameObject))
-                SetFrame(Mathf.Repeat(seconds + Time.deltaTime, 110f), clearSky);
+                SetFrame(Mathf.Repeat(seconds + Time.deltaTime * playbackSpeed, 110f), clearSky);
         }
 
         private void LateUpdate()
@@ -269,7 +304,7 @@ namespace Vastcore.Weather
             if (!showControls || !Application.IsPlaying(gameObject) || !field)
                 return;
 
-            GUILayout.BeginArea(new Rect(12f, 12f, Mathf.Max(220f, Mathf.Min(292f, Screen.width - 24f)), 167f), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(12f, 12f, Mathf.Max(240f, Mathf.Min(320f, Screen.width - 24f)), 198f), GUI.skin.box);
             GUILayout.Label(SiteNames[(int)site]);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Previous site"))
@@ -291,12 +326,42 @@ namespace Vastcore.Weather
             GUILayout.Label(seconds.ToString("0.0") + " s", GUILayout.Width(55f));
             float next = GUILayout.HorizontalSlider(seconds, 0f, 110f);
             GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            string speedLabel = "Speed " + playbackSpeed.ToString("0") + "x";
+            if (GUILayout.Button(speedLabel))
+                playbackSpeed = playbackSpeed < 3f ? 4f : (playbackSpeed < 10f ? 12f : 1f);
+            string[] sunNames = { "Sun: 3/4 Day", "Sun: Noon", "Sun: Golden", "Sun: Backlit" };
+            if (GUILayout.Button(sunNames[sunMode]))
+            {
+                sunMode = (sunMode + 1) % sunNames.Length;
+                ApplySunPreset(sunMode);
+            }
+            GUILayout.EndHorizontal();
             if (!Mathf.Approximately(next, seconds))
             {
                 playing = false;
                 SetFrame(next, clearSky);
             }
             GUILayout.EndArea();
+        }
+
+        private void ApplySunPreset(int mode)
+        {
+            switch (mode)
+            {
+                case 1:
+                    SetSunOverride(58f, 95f, Tone(0x215596), Tone(0xA6C4DB), Tone(0xFFF8EB));
+                    break;
+                case 2:
+                    SetSunOverride(10f, 118f, Tone(0x2A476C), Tone(0xD2A98E), Tone(0xFFB478));
+                    break;
+                case 3:
+                    SetSunOverride(16f, 195f, Tone(0x22466F), Tone(0x9BB5C9), Tone(0xFFE0B8));
+                    break;
+                default:
+                    SetSunOverride(30f, 112f, Tone(0x285A94), Tone(0xA4BDCF), Tone(0xFFEBD0));
+                    break;
+            }
         }
 
         private void ChangeSite(int delta) =>

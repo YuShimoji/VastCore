@@ -58,11 +58,13 @@ namespace Vastcore.Weather
         {
             Vector3 motion = new Vector3(10f, 0f, -13f);
             WeatherVolume lower = Form(WeatherShape.Anvil, new Vector3(-340f, 1720f, 1200f),
-                new Vector3(4700f, 1250f, 3900f), 4f, 300f, 0xAEBCCA, 0x424C5B);
+                new Vector3(4700f, 1250f, 3900f), 4.4f, 300f, 0xA8B8C8, 0x3A4555);
             WeatherVolume tower = Form(WeatherShape.Tower, new Vector3(-890f, 3800f, 2250f),
-                new Vector3(3400f, 5700f, 3400f), 3.2f, 420f, 0xBCCBDD, 0x455366);
+                new Vector3(3600f, 5900f, 3600f), 3.6f, 400f, 0xBBCBDD, 0x3D4B5F);
             lower.DriftMetersPerSecond = motion;
+            lower.FlowRadiansPerSecond = 0.16f;
             tower.DriftMetersPerSecond = motion;
+            tower.FlowRadiansPerSecond = 0.22f;
             preset.Volumes = new[] { tower, lower };
             preset.Rain = new WeatherRainCell
             {
@@ -80,6 +82,7 @@ namespace Vastcore.Weather
             };
             preset.AerialHaze = Tone(0x9AAAB8);
             preset.HazePerKilometer = 0.11f;
+            preset.VolumeSteps = 44;
         }
 
         private static void OriginalFog(WeatherPreset preset)
@@ -108,77 +111,103 @@ namespace Vastcore.Weather
         private static void Cumulonimbus(WeatherPreset preset, bool ridge)
         {
             float z = ridge ? 26900f : 36800f;
-            var tower = Form(WeatherShape.Tower, new Vector3(-1900f, 7460f, z),
-                new Vector3(14400f, 14500f, 11600f), 1.65f, 1080f, 0xFFF9EB, 0x8399B3);
-            tower.FlowRadiansPerSecond = 0.024f;
-            var anvil = Form(WeatherShape.Anvil, new Vector3(4750f, 12200f, z + 960f),
-                new Vector3(21100f, 2800f, 10700f), 1.25f, 1050f, 0xFFFAEB, 0x8C9DB2);
-            anvil.FlowRadiansPerSecond = 0.034f;
-            preset.Volumes = new[] { anvil, tower };
+            Vector3 stormDrift = new Vector3(14f, 0f, -4f);
+
+            var tower = Form(WeatherShape.Tower, new Vector3(-1900f, 7950f, z),
+                new Vector3(15800f, 15800f, 12800f), 3.10f, 920f, 0xFFF5E2, 0x425A78);
+            tower.FlowRadiansPerSecond = 0.28f;
+            tower.DriftMetersPerSecond = stormDrift;
+
+            var anvil = Form(WeatherShape.Anvil, new Vector3(5800f, 12450f, z + 600f),
+                new Vector3(26400f, 4800f, 12800f), 1.95f, 860f, 0xFFF6E6, 0x465F7D);
+            anvil.FlowRadiansPerSecond = 0.42f;
+            anvil.DriftMetersPerSecond = new Vector3(24f, 0f, -4f);
+
+            var feeder = Form(WeatherShape.Tower, new Vector3(-7600f, 5200f, z - 2800f),
+                new Vector3(8800f, 8800f, 7800f), 2.85f, 760f, 0xFFF3DE, 0x445D7B);
+            feeder.FlowRadiansPerSecond = 0.32f;
+            feeder.DriftMetersPerSecond = new Vector3(12f, 0f, -4f);
+
+            var cumulusLeft = Form(WeatherShape.CumulusField, new Vector3(-13500f, 2600f, z - 6200f),
+                new Vector3(8600f, 3600f, 6200f), 2.65f, 650f, 0xFFF3DC, 0x4B6482);
+            cumulusLeft.FlowRadiansPerSecond = 0.18f;
+            cumulusLeft.DriftMetersPerSecond = new Vector3(10f, 0f, -3f);
+
+            var cumulusRight = Form(WeatherShape.CumulusField, new Vector3(14800f, 2750f, z - 4500f),
+                new Vector3(9200f, 3700f, 6400f), 2.65f, 670f, 0xFFF3DC, 0x4B6482);
+            cumulusRight.FlowRadiansPerSecond = 0.18f;
+            cumulusRight.DriftMetersPerSecond = new Vector3(10f, 0f, -3f);
+
+            preset.Volumes = new[] { anvil, tower, feeder, cumulusLeft, cumulusRight };
             preset.Rain = new WeatherRainCell
             {
-                Intensity = ridge ? 0.18f : 0.58f,
-                CenterAtGroundMeters = new Vector3(-1100f, 15f, z - 950f),
-                RadiusMeters = new Vector2(2100f, 2700f),
-                CloudBaseMeters = 1950f,
-                CurtainExtinctionPerKilometer = 0.72f,
-                CurtainColor = Tone(0x859CAD)
+                Intensity = ridge ? 0.34f : 0.85f,
+                CenterAtGroundMeters = new Vector3(-1600f, 15f, z - 700f),
+                RadiusMeters = new Vector2(2700f, 3200f),
+                DriftMetersPerSecond = stormDrift,
+                CloudBaseMeters = 2650f,
+                CurtainExtinctionPerKilometer = 2.0f,
+                CurtainColor = Tone(0x39495B),
+                LightningIntervalSeconds = 22f
             };
-            preset.AerialHaze = Tone(0xA6C2D3);
-            preset.HazePerKilometer = ridge ? 0.014f : 0.011f;
+            preset.AerialHaze = Tone(0xA4BDCF);
+            preset.HazePerKilometer = ridge ? 0.013f : 0.010f;
+            preset.VolumeSteps = 60;
         }
 
         private static void Roll(WeatherPreset preset)
         {
             var lead = Form(WeatherShape.RollCloud, new Vector3(0f, 675f, 2650f),
-                new Vector3(106000f, 1120f, 1820f), 3.20f, 260f, 0xFFE2C6, 0x536987);
+                new Vector3(106000f, 1220f, 1950f), 3.80f, 260f, 0xFFE2C6, 0x4A607D);
             var follower = Form(WeatherShape.RollCloud, new Vector3(-3710f, 654f, 7550f),
-                new Vector3(94000f, 940f, 1420f), 2.3f, 274f, 0xF5D5C0, 0x617694);
+                new Vector3(94000f, 1020f, 1520f), 2.75f, 274f, 0xF5D5C0, 0x566B88);
             lead.YawDegrees = -26f;
             follower.YawDegrees = -26f;
             lead.DriftMetersPerSecond = new Vector3(5.26f, 0f, -10.79f);
             follower.DriftMetersPerSecond = lead.DriftMetersPerSecond;
-            lead.FlowRadiansPerSecond = 0.12f;
-            follower.FlowRadiansPerSecond = 0.095f;
+            lead.FlowRadiansPerSecond = 0.28f;
+            follower.FlowRadiansPerSecond = 0.22f;
             preset.Volumes = new[] { follower, lead };
             preset.AerialHaze = Tone(0xB5ADAB);
             preset.HazePerKilometer = 0.040f;
+            preset.VolumeSteps = 48;
         }
 
         private static void CloudBands(WeatherPreset preset)
         {
             var lower = Form(WeatherShape.Lenticular, new Vector3(-2300f, 1990f, 8180f),
-                new Vector3(7800f, 880f, 2830f), 2.55f, 415f, 0xFFE1C9, 0x8A8FAD);
+                new Vector3(7800f, 920f, 2830f), 3.10f, 415f, 0xFFE1C9, 0x6F7894);
             var middle = Form(WeatherShape.Lenticular, new Vector3(300f, 2900f, 11000f),
-                new Vector3(9400f, 1010f, 2950f), 2.0f, 530f, 0xF4CDBB, 0x7E8EAD);
+                new Vector3(9400f, 1060f, 2950f), 2.50f, 530f, 0xF4CDBB, 0x687996);
             var upper = Form(WeatherShape.Lenticular, new Vector3(2950f, 4190f, 14500f),
-                new Vector3(8200f, 1050f, 2800f), 2.05f, 510f, 0xF8CEB8, 0x7990AC);
+                new Vector3(8200f, 1100f, 2800f), 2.55f, 510f, 0xF8CEB8, 0x657A96);
             lower.YawDegrees = -5f;
             middle.YawDegrees = 15f;
             upper.YawDegrees = 22f;
-            lower.FlowRadiansPerSecond = 0.13f;
-            middle.FlowRadiansPerSecond = -0.18f;
-            upper.FlowRadiansPerSecond = 0.065f;
+            lower.FlowRadiansPerSecond = 0.28f;
+            middle.FlowRadiansPerSecond = -0.34f;
+            upper.FlowRadiansPerSecond = 0.20f;
             preset.Volumes = new[] { upper, middle, lower };
             preset.AerialHaze = Tone(0xACA9AD);
             preset.HazePerKilometer = 0.021f;
+            preset.VolumeSteps = 48;
         }
 
         private static void Supercell(WeatherPreset preset)
         {
-            var updraft = Form(WeatherShape.RotatingUpdraft, new Vector3(-4660f, 6000f, 22900f),
-                new Vector3(15800f, 11900f, 12600f), 2.15f, 940f, 0x9EAAB7, 0x2F3946);
+            var updraft = Form(WeatherShape.RotatingUpdraft, new Vector3(-4660f, 6200f, 22900f),
+                new Vector3(16400f, 12400f, 13000f), 2.75f, 940f, 0xB2BECC, 0x26313E);
             var wall = Form(WeatherShape.Anvil, new Vector3(-7240f, 1960f, 21600f),
-                new Vector3(10600f, 2840f, 7100f), 3.05f, 735f, 0x8998A7, 0x2C3744);
-            var anvil = Form(WeatherShape.Anvil, new Vector3(2800f, 10580f, 24600f),
-                new Vector3(23600f, 2900f, 13000f), 1.7f, 1150f, 0xC9CDD0, 0x4A5C70);
-            Vector3 drift = new Vector3(9f, 0f, -4f);
-            anvil.DriftMetersPerSecond = drift;
-            anvil.FlowRadiansPerSecond = 0.047f;
+                new Vector3(11000f, 2900f, 7400f), 3.55f, 735f, 0x93A3B3, 0x222C38);
+            var anvil = Form(WeatherShape.Anvil, new Vector3(3200f, 10880f, 24600f),
+                new Vector3(25400f, 3200f, 13400f), 2.05f, 1150f, 0xD5D9DC, 0x3D4F63);
+            Vector3 drift = new Vector3(11f, 0f, -5f);
+            anvil.DriftMetersPerSecond = new Vector3(16f, 0f, -5f);
+            anvil.FlowRadiansPerSecond = 0.24f;
             updraft.DriftMetersPerSecond = drift;
-            updraft.FlowRadiansPerSecond = 0.17f;
+            updraft.FlowRadiansPerSecond = 0.34f;
             wall.DriftMetersPerSecond = drift;
-            wall.FlowRadiansPerSecond = 0.062f;
+            wall.FlowRadiansPerSecond = 0.18f;
             preset.Volumes = new[] { anvil, updraft, wall };
             preset.Rain = new WeatherRainCell
             {
@@ -188,13 +217,13 @@ namespace Vastcore.Weather
                 DriftMetersPerSecond = drift,
                 WindMetersPerSecond = new Vector2(12f, -3.0f),
                 CloudBaseMeters = 7150f,
-                CurtainExtinctionPerKilometer = 0.62f,
-                CurtainColor = Tone(0x5B7281),
+                CurtainExtinctionPerKilometer = 0.85f,
+                CurtainColor = Tone(0x526778),
                 LightningIntervalSeconds = 17f
             };
             preset.AerialHaze = Tone(0xA3A79F);
             preset.HazePerKilometer = 0.011f;
-            preset.VolumeSteps = 36;
+            preset.VolumeSteps = 52;
         }
 
         private static WeatherVolume Form(WeatherShape shape, Vector3 center, Vector3 size,

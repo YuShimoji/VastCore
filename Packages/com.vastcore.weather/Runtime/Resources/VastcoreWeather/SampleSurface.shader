@@ -22,6 +22,7 @@ Shader "Vastcore/Weather/Sample Surface"
             float _SurfaceKind;
             float _Wetness;
         CBUFFER_END
+        float _WeatherTime;
         ENDHLSL
 
         Pass
@@ -94,12 +95,27 @@ Shader "Vastcore/Weather/Sample Surface"
                 }
                 else if (_SurfaceKind > 0.5)
                 {
-                    float wave = stripe * 0.31 + sin(worldPosition.x * 0.44 + worldPosition.z * 0.79) * 0.08;
-                    float attenuation = 1.0 - smoothstep(80.0, 2300.0, distanceToEye);
-                    float fresnel = pow(1.0 - saturate(view.y + wave * 0.11 * attenuation), 5.5);
-                    float sunGlint = pow(saturate(dot(reflect(-view, normal), _SunDirection.xyz)), 88.0);
-                    color = lerp(input.color * (0.70 + 0.53 * wave * attenuation), _Horizon.rgb * 0.60, fresnel * 0.62)
-                        + _Sun.rgb * sunGlint * 0.26;
+                    float t = _WeatherTime * 0.45;
+                    float2 pA = worldPosition.xz * 0.045 + float2(-t * 0.32, t * 0.21);
+                    float2 pB = float2(worldPosition.x * 0.13 + worldPosition.z * 0.09, worldPosition.z * 0.15 - worldPosition.x * 0.07) + float2(t * 0.48, -t * 0.35);
+                    float2 pC = worldPosition.xz * 0.36 + float2(-t * 0.62, -t * 0.44);
+                    float g0 = Grain(pA);
+                    float g1 = Grain(pB);
+                    float g2 = Grain(pC);
+                    float wave = g0 * 0.55 + g1 * 0.30 + g2 * 0.15;
+                    float eps = 0.25;
+                    float gx = (Grain(pA + float2(eps, 0)) - g0) * 0.55 + (Grain(pB + float2(eps, 0)) - g1) * 0.30;
+                    float gz = (Grain(pA + float2(0, eps)) - g0) * 0.55 + (Grain(pB + float2(0, eps)) - g1) * 0.30;
+                    float attenuation = 1.0 - smoothstep(120.0, 3200.0, distanceToEye);
+                    float3 waveNormal = normalize(float3(-gx * 0.42 * attenuation, 1.0, -gz * 0.42 * attenuation));
+                    float ndv = saturate(dot(waveNormal, view));
+                    float fresnel = pow(1.0 - ndv, 4.8);
+                    float sunGlint = pow(saturate(dot(reflect(-view, waveNormal), _SunDirection.xyz)), 180.0);
+                    float3 deepWater = input.color * lerp(0.76, 1.06, 0.5 + wave * attenuation);
+                    float stormShadow = 1.0 - 0.26 * smoothstep(16000.0, 34000.0, worldPosition.z);
+                    deepWater *= stormShadow;
+                    float3 skyRefl = lerp(_Horizon.rgb * 0.74, float3(0.26, 0.42, 0.62), saturate(ndv * 0.55));
+                    color = lerp(deepWater, skyRefl, fresnel * 0.72) + _Sun.rgb * sunGlint * 0.50;
                 }
                 float air = exp(-distanceToEye * _DistantHaze);
                 return half4(lerp(_Horizon.rgb, color, air), 1.0);

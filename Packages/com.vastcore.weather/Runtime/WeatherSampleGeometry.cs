@@ -301,6 +301,15 @@ namespace Vastcore.Weather
             puddles.Add(puddle);
         }
 
+        public void UpdateSun(Color horizon, Color sunlight, Vector3 toSun)
+        {
+            if (!material)
+                return;
+            material.SetColor("_Horizon", horizon);
+            material.SetColor("_Sun", sunlight);
+            material.SetVector("_SunDirection", toSun);
+        }
+
         public void UpdateWetness()
         {
             foreach (WeatherPuddle puddle in puddles)

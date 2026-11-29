@@ -277,20 +277,19 @@
           }
         },
         "shaders": {
-          "status": "partial",
+          "status": "ready",
           "existing": [
+            "Assets/Resources/RegionMap3D/VastcoreSurfaceTech.hlsl",
             "Assets/Resources/RegionMap3D/RegionTownSolid.shader",
             "Assets/Resources/RegionMap3D/RegionRoadMargin.shader",
             "Assets/Resources/RegionMap3D/RegionTreeContactShadow.shader"
           ],
-          "missing": [
-            "RegionTownSolid.shader のフルPBR化（法線・粗さ・GGX鏡面）と基礎接地スカート・窓 Interior Mapping（DS-016 T1/T10/T14）"
-          ],
+          "missing": [],
           "delegateRecommended": false,
           "quality": {
-            "status": "below_target",
-            "targetGap": "RegionTownSolid.shader が Albedo＋Lambert 拡散光のみで鏡面反射・法線凹凸が無く、窓も単色暗部＋空反射に留まる",
-            "evidence": null
+            "status": "meets_target",
+            "targetGap": null,
+            "evidence": "D:/AI-Runs/VastCore/spatial-tech-s1-s2/proof-dry-clear.png"
           }
         }
       },
@@ -304,7 +303,8 @@
         "actor": "assistant",
         "lane": "Advance",
         "actionType": "base_parts",
-        "summary": "段9-2 の続き：街路樹の葉の質を参照写真（D:/AI-Runs/VastCore/stage9-town-reference/）で詰め、次に方向2の家（SP-021 4.2）"
+        "packetPath": "D:/AI-Runs/VastCore/mission-packets/genre-packs/G2-urban-architecture-trim-pack.md",
+        "summary": "段9-2 / ジャンル2：中層棟・店舗・物置・駐車車両モデルと 2K 建築共有 Trim Sheet・路面 DBuffer デカールを整備（SP-021 4.2）"
       }
     },
     {
@@ -645,58 +645,65 @@
           "status": "ready",
           "existing": [
             "Packages/com.vastcore.weather/",
+            "Packages/com.vastcore.weather/Runtime/WeatherSamplePresets.cs",
             "Assets/Scripts/RegionMap/View/RegionWeatherMaker.cs",
             "Assets/Scripts/RegionMap/View/RegionCloudLayer.cs"
           ],
           "missing": [
-            "局地雷雨・谷霧エフェクトの本編ダイブバイオーム連携"
+            "局地雷雨・谷霧・体積積乱雲エフェクトの本編ダイブバイオーム連携"
           ],
           "delegateRecommended": false,
           "quality": {
-            "status": "unassessed",
-            "targetGap": null,
-            "evidence": null
+            "status": "ready",
+            "targetGap": "単独気象サンプルは達成。本編 RegionMap ダイブ接続と PC Player GPU 計測は区間Eへ持ち越し",
+            "evidence": "D:/AI-Runs/VastCore/cumulonimbus-realism/index.html"
           }
         },
         "textures": {
           "status": "ready",
           "existing": [
+            "Packages/com.vastcore.weather/Runtime/Resources/VastcoreWeather/WeatherCloudNoise.compute",
+            "Packages/com.vastcore.weather/Runtime/WeatherCloudNoise.cs",
             "Assets/Scripts/RegionMap/View/RegionCloudShapeShift.cs"
           ],
           "missing": [],
           "delegateRecommended": false,
           "quality": {
-            "status": "unassessed",
+            "status": "ready",
             "targetGap": null,
-            "evidence": null
+            "evidence": "D:/AI-Runs/VastCore/cumulonimbus-realism/index.html"
           }
         },
         "shaders": {
           "status": "ready",
           "existing": [
+            "Packages/com.vastcore.weather/Runtime/Resources/VastcoreWeather/Volume.shader",
+            "Packages/com.vastcore.weather/Runtime/Resources/VastcoreWeather/SampleSky.shader",
+            "Packages/com.vastcore.weather/Runtime/Resources/VastcoreWeather/SampleSurface.shader",
             "Assets/Resources/RegionMap3D/RegionSky.shader",
             "Assets/Resources/RegionMap3D/RegionAtmosphere.hlsl"
           ],
           "missing": [],
           "delegateRecommended": false,
           "quality": {
-            "status": "unassessed",
+            "status": "ready",
             "targetGap": null,
-            "evidence": null
+            "evidence": "D:/AI-Runs/VastCore/cumulonimbus-realism/index.html"
           }
         }
       },
       "latestReview": {
-        "path": "D:/AI-Runs/VastCore/weather-environments/index.html",
-        "image": "D:/AI-Runs/VastCore/weather-environments/final-street.png",
-        "date": "2026-11-28",
-        "note": "空・雲は完了。2D個々の雲輪郭一致の差・局地天候のダイブ連動が残り"
+        "path": "D:/AI-Runs/VastCore/cumulonimbus-realism/index.html",
+        "image": "D:/AI-Runs/VastCore/cumulonimbus-realism/after/CumulonimbusAcrossSea-weather.png",
+        "date": "2026-11-30",
+        "note": "128^3 Perlin-Worley + 32^3 Curl/Worley 3Dノイズ・6段多重散乱・暗い雲底・対流沸き立ち/シア運動を実装。1600x900 D3D11 定常 3.39〜3.85ms（初回常駐 8.13ms）、PlayMode 非回帰通過"
       },
       "nextMove": {
         "actor": "assistant",
         "lane": "Advance",
         "actionType": "dive_integration",
-        "summary": "区間E: 局地雷雨・谷霧（CLIMATE_VISUAL_INTEGRATION_SPEC §7-9）を本編ダイブ先へ接続"
+        "packetPath": "D:/AI-Runs/VastCore/mission-packets/genre-packs/G1-rain-wet-weather-pack.md",
+        "summary": "区間E / ジャンル1: 雨天・湿潤アセットパック（雨垂れDBufferデカール・水たまり・降水・谷霧）を本編ダイブ先へ接続"
       }
     }
   ],
@@ -1088,17 +1095,17 @@
     },
     {
       "id": "region_core_shaders",
-      "nameJa": "地形・大気・影・Props・街 共通シェーダー群",
+      "nameJa": "地形・大気・影・Props・街・共通3D技術シェーダー群",
       "category": "shader",
       "path": "Assets/Resources/RegionMap3D/",
       "runtimeCallable": true,
       "scope": "main_dive",
       "license": "プロジェクト内実装 (URP)",
-      "notes": "RegionAtmosphere.hlsl / RegionShadows.hlsl / RegionTerrain.shader / RegionProp.shader / RegionTownSolid.shader / RegionWoodland.shader 等",
+      "notes": "VastcoreSurfaceTech.hlsl / RegionAtmosphere.hlsl / RegionShadows.hlsl / RegionTerrain.shader / RegionProp.shader / RegionTownSolid.shader / EnvironmentPackageGround.shader 等",
       "quality": {
         "status": "below_target",
-        "targetGap": "RegionTerrain/RegionProp はフルPBR済だが、RegionTownSolid（Albedo+Lambertのみ）・EnvironmentPackageGround（線形補間のみ）・CaveStone（通路テクスチャOFF）に表現格差がある。共通HLSL化とPOM/HeightBlend/Wetness展開が必要（DS-016 Phase S1）",
-        "evidence": null,
+        "targetGap": "Phase S1・S2（VastcoreSurfaceTech.hlsl、RegionTownSolid 5種法線＋Interior Mapping＋DBuffer Decal、EnvironmentPackageGround 3層Height Blend）は実装・検証済み。残るは layered-cave 統合時の CaveStone.shader 刷新（ジャンル3 Packet）",
+        "evidence": "D:/AI-Runs/VastCore/spatial-tech-s1-s2/proof-dry-clear.png",
         "lod": "unknown",
         "lod0Triangles": null,
         "licenseRecorded": true

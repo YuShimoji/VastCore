@@ -12,7 +12,8 @@ namespace Vastcore.Weather
         ValleyFog = 4,
         RainCurtain = 5,
         Lenticular = 6,
-        StratifiedFog = 7
+        StratifiedFog = 7,
+        CumulusField = 8
     }
 
     [Serializable]
@@ -83,6 +84,6 @@ namespace Vastcore.Weather
         public WeatherRainCell Rain = new WeatherRainCell();
         public Color AerialHaze = new Color(0.65f, 0.72f, 0.77f);
         [Min(0f)] public float HazePerKilometer = 0.015f;
-        [Range(16, 64)] public int VolumeSteps = 32;
+        [Range(16, 96)] public int VolumeSteps = 32;
     }
 }

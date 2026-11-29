@@ -166,3 +166,12 @@ A の固有値は体積の中心 (−140, 154, 5190) m、寸法 5600 × 356 × 1
 再撮影の `-weatherRefinement` は前版9acbb02、現版、山腹の追加樹林を全て簡略化した状態を同条件で出力する。露岩と霧上端の入切、霧の12秒・36秒も出力する。前版の再現9枚と現版の霧なし谷床は前回の画像に全画素一致。山腹の追加樹林は詳細試写1,158,396 → 現版617,917三角形、同じ配置の全簡略は170,292。近景の葉先、岩の割れ目、浮いた霧の高さにはラフとの差が残る。[今回の比較と負荷](<D:/AI-Runs/VastCore/weather-environments/valley-fog-realism/index.html#refinement>)
 
 通常メニューの Play 検証は `Vastcore.Weather.Editor.WeatherReview.VerifyValleyPlayFromCommandLine` に `-batchmode -weatherOut <出力先>` を付けて実行できる。Play 後に登録メニューから作った場面で3視点・霧なし、街路の降雨と通過後、海上の積乱雲と谷霧への復帰を確認した。[Play の画像と結果](<D:/AI-Runs/VastCore/weather-environments/valley-fog-realism/index.html#refinement-play>)
+
+## 10. 積乱雲と体積雲の立体化・動的表現（2026-11-30）
+
+`Packages/com.vastcore.weather/` の体積雲表現（`CumulonimbusAcrossSea`・`CumulonimbusBeyondRidge` を中心に、`GreatPlainsSupercell`・`MorningGlory`・`RidgeCloudBands`・`StreetThunderstorm` の各雲形）を、旧2オクターブ雑音の均一な塊から多層散乱・自己陰影・対流運動を持つ立体積雲へ刷新した（`ValleyFog` と `StratifiedFog` は変更せず非回帰を維持）。
+
+- **シームレス 3D ノイズ生成（`WeatherCloudNoise.compute` / `WeatherCloudNoise.cs`）**: 起動時に GPU Compute Shader で周期境界の `128^3` 3D Perlin-Worley + 3尺度 Worley 形状テクスチャ（`GenerateShape`）と、`32^3` 高周波 Worley＋疑似 Curl 乱流テクスチャ（`GenerateDetail`）を生成・キャッシュする。Editor から PlayMode への遷移で GPU バッファが再生成された場合も `IsCreated()` を検査して即座に再構築する。
+- **有機マクロ造形と多重散乱レイマーチ（`Volume.shader`）**: `SmoothMin` による多葉対流塔・平坦な暗い雲底・オーバーシューティングトップ・風下へ広がる繊維質かなとこ・地平線規模感のための周辺積雲（`WeatherShape.CumulusField`）を構成し、6段の実寸光線マーチ（非等方スケールを保つ `_WeatherSun` 行列変換）・3オクターブ多重散乱・Beer-Powder・Dual-Lobe Henyey-Greenstein 位相・上向き空遮蔽と雲底減衰・内部雷発光を組み合わせた。
+- **生きた対流運動と画面操作**: 積乱雲・スーパーセル・ロール雲・レンズ雲で上昇流・頂部の放射状発散・かなとこの高度シア流・Curl ドメインワープおよび移動ドリフトを有効化し、72秒間で26.06%の画素変化を確認した。`WeatherEnvironmentSample` は PlayMode 起動時に自動で時間進行を開始し、速度切替（`1x / 4x / 12x`）と太陽プリセット切替（`3/4 Day / Noon / Golden / Backlit`）を備える。`SampleSky.shader` に流れる高層巻雲、`SampleSurface.shader` に非周期 FBM 海面波紋を追加した。
+- **Unity 入口と計測・検証**: メニュー `Vastcore > Weather > Open Cumulonimbus Sample`（および `Open Environment Sample`）から確認できる。`Vastcore.Weather.Editor.WeatherReview.CaptureCumulonimbusComparisonFromCommandLine` で前後比較・太陽4条件・時系列（0s〜72s）を撮影し、Unity 6000.3.6f1 / Direct3D 11 / RTX 4060 Ti / 1600×900（7回中央値）で `CumulonimbusBeyondRidge` 3.85 ms、`GreatPlainsSupercell` 3.39 ms、`MorningGlory` 3.74 ms、`RidgeCloudBands` 1.57 ms、`CumulonimbusAcrossSea`（初回シェーダー常駐込み）8.13 ms を記録した。`VerifyValleyPlayFromCommandLine` により街路雷雨・山岳谷霧・海上積乱雲の PlayMode 動作を `ExitCode=0` で確認済み。[積乱雲比較・動きGIF・太陽スイープ](<D:/AI-Runs/VastCore/cumulonimbus-realism/index.html>)

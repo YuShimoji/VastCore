@@ -27,11 +27,17 @@ Shader "Vastcore/Weather/Volume"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
+            TEXTURE3D(_CloudShapeTex);
+            SAMPLER(sampler_CloudShapeTex);
+            TEXTURE3D(_CloudDetailTex);
+            SAMPLER(sampler_CloudDetailTex);
+
             CBUFFER_START(UnityPerMaterial)
                 float4 _SunlitColor;
                 float4 _ShadeColor;
                 float4 _AerialHaze;
                 float4 _VolumeDetail;
+                float4 _VolumeScale;
                 float3 _WeatherSun;
                 float _Shape;
                 float _Extinction;
@@ -40,6 +46,8 @@ Shader "Vastcore/Weather/Volume"
                 float _Flash;
                 float _WeatherSeed;
                 float _ValleyFilaments;
+                float _UseCloudNoiseTex;
+                float _WeatherTime;
             CBUFFER_END
 
             struct Attributes
@@ -88,22 +96,188 @@ Shader "Vastcore/Weather/Volume"
                 return length((p - center) / radius) - 1.0;
             }
 
-            float Tower(float3 p)
+            float SmoothMin(float a, float b, float k)
             {
-                float shape = Ellipsoid(p, float3(-0.12, -0.43, 0), float3(0.76, 0.46, 0.75));
-                shape = min(shape, Ellipsoid(p, float3(-0.03, -0.06, 0.02), float3(0.67, 0.64, 0.69)));
-                shape = min(shape, Ellipsoid(p, float3(0.15, 0.48, -0.08), float3(0.52, 0.44, 0.55)));
-                shape = min(shape, Ellipsoid(p, float3(-0.48, -0.14, 0.15), float3(0.40, 0.39, 0.46)));
-                shape = min(shape, Ellipsoid(p, float3(-0.27, 0.37, 0.13), float3(0.46, 0.39, 0.45)));
-                shape = min(shape, Ellipsoid(p, float3(0.45, -0.25, -0.14), float3(0.42, 0.41, 0.49)));
-                return max(shape - 0.07, (-p.y - 0.81) * 3.7);
+                float h = saturate(0.5 + 0.5 * (b - a) / max(k, 1e-4));
+                return lerp(b, a, h) - k * h * (1.0 - h);
             }
 
-            float Density(float3 p, int shape)
+            float CloudRemap(float v, float lo1, float hi1, float lo2, float hi2)
+            {
+                float t = saturate((v - lo1) / max(hi1 - lo1, 1e-5));
+                return lerp(lo2, hi2, t);
+            }
+
+            float HenyeyGreenstein(float cosTheta, float g)
+            {
+                float g2 = g * g;
+                float denom = max(1.0 + g2 - 2.0 * g * cosTheta, 0.001);
+                return (1.0 - g2) / (4.0 * 3.14159265 * pow(denom, 1.5));
+            }
+
+            float DualLobePhase(float cosTheta)
+            {
+                float f = HenyeyGreenstein(cosTheta, 0.72);
+                float b = HenyeyGreenstein(cosTheta, -0.22);
+                return lerp(b, f, 0.74) * 3.2;
+            }
+
+            float TowerEnvelope(float3 p)
+            {
+                // Broad heavy condensation base collar
+                float baseCollar = Ellipsoid(p, float3(-0.04, -0.60, 0.0), float3(0.86, 0.25, 0.80));
+                // Lower rising convective mass
+                float lowerBody = Ellipsoid(p, float3(-0.10, -0.34, 0.04), float3(0.76, 0.36, 0.74));
+                // Mid convective core with slight downwind lean (+X)
+                float midCore = Ellipsoid(p, float3(-0.01, 0.04, -0.02), float3(0.64, 0.44, 0.65));
+                // Flanking cauliflower shoulders and side turrets
+                float leftTurret = Ellipsoid(p, float3(-0.46, -0.18, 0.14), float3(0.42, 0.34, 0.44));
+                float rightTurret = Ellipsoid(p, float3(0.42, -0.22, -0.14), float3(0.44, 0.32, 0.44));
+                float frontLeftShoulder = Ellipsoid(p, float3(-0.30, 0.26, -0.22), float3(0.40, 0.34, 0.38));
+                float backRightShoulder = Ellipsoid(p, float3(0.22, 0.30, 0.22), float3(0.42, 0.33, 0.40));
+                float midLeftBulge = Ellipsoid(p, float3(-0.42, 0.06, -0.06), float3(0.36, 0.30, 0.38));
+                // Upper boiling collar below tropopause
+                float upperCrown = Ellipsoid(p, float3(0.10, 0.48, -0.04), float3(0.56, 0.30, 0.56));
+                // Prominent overshooting top dome
+                float overshoot = Ellipsoid(p, float3(0.06, 0.72, -0.03), float3(0.34, 0.22, 0.34));
+
+                float s = SmoothMin(baseCollar, lowerBody, 0.16);
+                s = SmoothMin(s, midCore, 0.18);
+                s = SmoothMin(s, leftTurret, 0.15);
+                s = SmoothMin(s, rightTurret, 0.15);
+                s = SmoothMin(s, frontLeftShoulder, 0.15);
+                s = SmoothMin(s, backRightShoulder, 0.15);
+                s = SmoothMin(s, midLeftBulge, 0.13);
+                s = SmoothMin(s, upperCrown, 0.16);
+                s = SmoothMin(s, overshoot, 0.12);
+
+                // Crisp flat condensation base around p.y = -0.82
+                float flatBase = (-p.y - 0.80) * 4.2;
+                return max(s - 0.05, flatBase);
+            }
+
+            float AnvilEnvelope(float3 p)
+            {
+                // Thick billowing upwind crown anchored inside the tower, flaring into a wide fibrous downwind (+X) anvil
+                float upwindCore = Ellipsoid(p, float3(-0.34, -0.08, 0.0), float3(0.54, 0.64, 0.72));
+                float midCanopy = Ellipsoid(p, float3(0.12, 0.14, -0.02), float3(0.72, 0.42, 0.72));
+                float downwindShelf = Ellipsoid(p, float3(0.52, 0.22, 0.04), float3(0.46, 0.24, 0.54));
+                float s = SmoothMin(upwindCore, midCanopy, 0.24);
+                s = SmoothMin(s, downwindShelf, 0.22);
+                float ceiling = (p.y - 0.66) * 2.4;
+                return max(s - 0.03, ceiling);
+            }
+
+            float CumulusFieldEnvelope(float3 p)
+            {
+                float c0 = Ellipsoid(p, float3(-0.52, -0.22, 0.10), float3(0.36, 0.44, 0.48));
+                float c1 = Ellipsoid(p, float3(-0.08, 0.02, -0.06), float3(0.42, 0.64, 0.52));
+                float c2 = Ellipsoid(p, float3(0.44, -0.18, 0.12), float3(0.34, 0.46, 0.48));
+                float c3 = Ellipsoid(p, float3(-0.22, 0.24, 0.06), float3(0.26, 0.42, 0.34));
+                float c4 = Ellipsoid(p, float3(0.22, 0.14, -0.08), float3(0.24, 0.36, 0.32));
+                float s = SmoothMin(c0, c1, 0.11);
+                s = SmoothMin(s, c2, 0.11);
+                s = SmoothMin(s, c3, 0.10);
+                s = SmoothMin(s, c4, 0.10);
+                return max(s - 0.03, (-p.y - 0.66) * 4.5);
+            }
+
+            float CloudMacroAndCoord(float3 p, int shape, out float3 shapeCoord, out float3 detailCoord, out float edgeBias)
+            {
+                float3 seedShift = _WeatherSeed * float3(0.071, 0.113, 0.043);
+                float3 noiseSpace = p * _VolumeDetail.xyz * 0.5 + seedShift;
+                float flow = _VolumeDetail.w;
+                float envelope = 1.0;
+                edgeBias = 1.0;
+
+                if (shape == 0)
+                {
+                    envelope = TowerEnvelope(p);
+                    float height01 = saturate(p.y * 0.5 + 0.5);
+                    float2 radial = normalize(p.xz + float2(1e-4, 1e-4));
+                    float topSpread = smoothstep(0.28, 0.95, height01);
+                    shapeCoord = noiseSpace * 0.20;
+                    shapeCoord.y -= flow * 0.14;
+                    shapeCoord.xz -= radial * flow * 0.07 * topSpread;
+                    detailCoord = shapeCoord * 3.1 + float3(0.0, -flow * 0.28, 0.0);
+                    edgeBias = lerp(0.75, 1.35, smoothstep(0.06, 0.58, height01));
+                }
+                else if (shape == 1)
+                {
+                    envelope = AnvilEnvelope(p);
+                    float height01 = saturate(p.y * 0.5 + 0.5);
+                    shapeCoord = float3(noiseSpace.x * 0.095, noiseSpace.y * 0.34, noiseSpace.z * 0.18);
+                    shapeCoord.x -= flow * (0.18 + 0.14 * height01);
+                    detailCoord = float3(shapeCoord.x * 1.45, shapeCoord.y * 4.2, shapeCoord.z * 3.4) - float3(flow * 0.36, 0.0, 0.0);
+                    edgeBias = 1.25;
+                }
+                else if (shape == 8)
+                {
+                    envelope = CumulusFieldEnvelope(p);
+                    shapeCoord = noiseSpace * 0.23;
+                    shapeCoord.x -= flow * 0.10;
+                    shapeCoord.y -= flow * 0.08;
+                    detailCoord = shapeCoord * 2.9 + float3(-flow * 0.16, -flow * 0.18, 0.0);
+                    edgeBias = 1.15;
+                }
+                else if (shape == 2)
+                {
+                    float along = p.x;
+                    float3 q = p;
+                    q.y += 0.07 * sin(26.0 * along) + 0.045 * sin(9.0 * along);
+                    float theta = atan2(q.z, q.y);
+                    float crossSection = 0.80 + 0.08 * cos(theta * 2.0 + along * 38.0 - flow);
+                    envelope = length(q.zy / float2(crossSection, 0.82)) - 1.0;
+                    envelope = max(envelope, (abs(along) - 0.97) * 9.0);
+                    shapeCoord = float3(noiseSpace.x * 0.08, noiseSpace.y * 0.22, noiseSpace.z * 0.22);
+                    shapeCoord.y += 0.16 * sin(theta * 2.0 + along * 48.0 - flow);
+                    shapeCoord.z += 0.13 * cos(theta + along * 28.0 - flow);
+                    detailCoord = shapeCoord * 2.8;
+                    edgeBias = 1.2;
+                }
+                else if (shape == 3)
+                {
+                    float3 original = p;
+                    float y = saturate(p.y * 0.5 + 0.5);
+                    float3 q = p;
+                    q.x -= (y - 0.43) * 0.86;
+                    q.z -= y * 0.13;
+                    float angle = atan2(q.z, q.x);
+                    float radius = length(q.xz * float2(1.0, 1.15));
+                    float lobes = 0.62 + 0.14 * cos(y * 5.2) + 0.10 * sin(y * 34.0 - angle * 2.0 - flow);
+                    envelope = max(radius / lobes - 1.0, max((-q.y - 0.78) * 3.5, (q.y - 0.81) * 3.1));
+                    envelope = SmoothMin(envelope, Ellipsoid(original, float3(-0.43, -0.76, 0.05), float3(0.40, 0.19, 0.44)), 0.12);
+                    float sine, cosine;
+                    sincos(flow + y * 1.17, sine, cosine);
+                    float2 rotXZ = mul(float2x2(cosine, -sine, sine, cosine), noiseSpace.xz - seedShift.xz);
+                    shapeCoord = float3(rotXZ.x, noiseSpace.y, rotXZ.y) * 0.20;
+                    shapeCoord.y += 0.08 * sin(angle * 2.0 - y * 30.0 - flow);
+                    detailCoord = shapeCoord * 2.9;
+                    edgeBias = 1.25;
+                }
+                else if (shape == 6)
+                {
+                    float3 q = p;
+                    q.y -= 0.18 * q.x + 0.08 * sin(q.x * 3.3);
+                    envelope = Ellipsoid(q, float3(0, 0, 0), float3(0.95, 0.68, 0.82));
+                    shapeCoord = float3(noiseSpace.x * 0.11, noiseSpace.y * 0.32, noiseSpace.z * 0.16);
+                    shapeCoord.x -= flow * 0.22;
+                    detailCoord = shapeCoord * 2.5 - float3(flow * 0.38, 0.0, 0.0);
+                    edgeBias = 1.05;
+                }
+                else
+                {
+                    shapeCoord = noiseSpace * 0.18;
+                    detailCoord = shapeCoord * 2.8;
+                }
+
+                return envelope;
+            }
+
+            float LegacyDensity(float3 p, int shape)
             {
                 float3 noiseSpace = p * _VolumeDetail.xyz * 0.5 + _WeatherSeed * float3(0.071, 0.113, 0.043);
                 float flow = _VolumeDetail.w;
-                float envelope;
 
                 if (shape == 7)
                 {
@@ -125,7 +299,6 @@ Shader "Vastcore/Weather/Volume"
                     float filamentHeight = crest + 0.25 + (wisp - 0.5) * 0.24;
                     if (_ValleyFilaments > 0.0 && shelf > 0.26 && abs(height - filamentHeight) < 0.22)
                     {
-                        // Elongated patches on the shoulders, with a gap above the main fog bank.
                         float streak = WeatherNoise(float3(air.x * 1.19 + air.y * 0.21 + wisp * 0.54, 6.5, air.y * 0.43));
                         float shoulder = smoothstep(0.26, 0.54, shelf) * (1.0 - smoothstep(0.67, 0.94, shelf));
                         float cap = 1.0 - smoothstep(0.015, 0.115, abs(height - filamentHeight - (streak - 0.5) * 0.14));
@@ -145,75 +318,90 @@ Shader "Vastcore/Weather/Volume"
 
                 if (shape == 5)
                 {
-                    float horizontal = 1.0 - smoothstep(0.35, 0.91, length(p.xz + float2((p.y + 1.0) * 0.10, p.y * 0.04)));
-                    float threads = WeatherNoise(float3(noiseSpace.x * 1.9 + p.y * 0.65,
-                        noiseSpace.y * 0.06 - flow, noiseSpace.z * 0.93));
-                    float pockets = WeatherNoise(float3(noiseSpace.x * 0.30, 9.1, noiseSpace.z * 0.48));
-                    return horizontal * smoothstep(-1.0, -0.92, p.y) *
-                        (1.0 - smoothstep(0.39, 0.99, p.y - (pockets - 0.5) * 0.36)) *
-                        (0.16 + 0.53 * threads + 0.47 * pockets);
+                    float taper = 1.0 + (p.y + 1.0) * 0.12;
+                    float horizontal = 1.0 - smoothstep(0.32, 0.92, length(p.xz * taper + float2((p.y + 1.0) * 0.12, p.y * 0.04)));
+                    float threads = WeatherNoise(float3(noiseSpace.x * 2.1 + p.y * 0.75,
+                        noiseSpace.y * 0.08 - flow * 1.6, noiseSpace.z * 1.1));
+                    float pockets = WeatherNoise(float3(noiseSpace.x * 0.34, 9.1 - flow * 0.3, noiseSpace.z * 0.52));
+                    float virga = smoothstep(-0.98, -0.58, p.y);
+                    return horizontal * virga *
+                        (1.0 - smoothstep(0.38, 0.98, p.y - (pockets - 0.5) * 0.34)) *
+                        (0.18 + 0.54 * threads + 0.46 * pockets);
                 }
 
-                if (shape == 2)
+                return 0.0;
+            }
+
+            float CloudDensityCoarse(float3 p, int shape)
+            {
+                float3 shapeCoord, detailCoord;
+                float edgeBias;
+                float envelope = CloudMacroAndCoord(p, shape, shapeCoord, detailCoord, edgeBias);
+                if (envelope > 0.34)
+                    return 0.0;
+
+                float macro = 0.5;
+                if (_UseCloudNoiseTex > 0.5)
                 {
-                    float along = p.x;
-                    p.y += 0.07 * sin(30.0 * along) + 0.05 * sin(9.0 * along);
-                    float theta = atan2(p.z, p.y);
-                    float crossSection = 0.81 + 0.075 * cos(theta * 2.0 + along * 42.0 - flow);
-                    envelope = length(p.zy / float2(crossSection, 0.83)) - 1.0;
-                    envelope = max(envelope, (abs(along) - 0.97) * 9.0);
-                    noiseSpace.x *= 0.32;
-                    noiseSpace.y += 0.69 * sin(theta * 2.0 + along * 58.0 - flow);
-                    noiseSpace.z += 0.55 * cos(theta + along * 31.0 - flow);
-                }
-                else if (shape == 3)
-                {
-                    // Bent axis with a layered, wider base and translating helical detail.
-                    float3 original = p;
-                    float y = saturate(p.y * 0.5 + 0.5);
-                    p.x -= (y - 0.43) * 0.89;
-                    p.z -= y * 0.14;
-                    float angle = atan2(p.z, p.x);
-                    float radius = length(p.xz * float2(1.0, 1.15));
-                    float lobes = 0.62 + 0.14 * cos(y * 5.2) + 0.10 * sin(y * 36.0 - angle * 2.0 - flow);
-                    envelope = max(radius / lobes - 1.0, max((-p.y - 0.78) * 3.5, (p.y - 0.81) * 3.1));
-                    envelope = min(envelope, Ellipsoid(original, float3(-0.43, -0.76, 0.05), float3(0.38, 0.18, 0.42)));
-                    float sine, cosine;
-                    sincos(flow + y * 1.17, sine, cosine);
-                    noiseSpace.xz = mul(float2x2(cosine, -sine, sine, cosine), noiseSpace.xz - _WeatherSeed * float2(0.071, 0.043));
-                    noiseSpace.xz += _WeatherSeed * float2(0.071, 0.043);
-                    noiseSpace.y += 0.36 * sin(angle * 2.0 - y * 34.0 - flow);
-                }
-                else if (shape == 1)
-                {
-                    envelope = min(Ellipsoid(p, float3(-0.11, -0.08, 0.0), float3(0.65, 0.62, 0.80)),
-                        Ellipsoid(p, float3(0.28, 0.04, -0.05), float3(0.68, 0.33, 0.64)));
-                    noiseSpace.x *= 0.42;
-                    noiseSpace.y *= 1.65;
-                    noiseSpace.x -= flow;
-                }
-                else if (shape == 6)
-                {
-                    p.y -= 0.18 * p.x + 0.08 * sin(p.x * 3.3);
-                    envelope = Ellipsoid(p, float3(0, 0, 0), float3(0.95, 0.70, 0.82));
-                    noiseSpace.x *= 0.55;
-                    noiseSpace.y *= 1.75;
-                    noiseSpace.x -= flow;
+                    float4 s = SAMPLE_TEXTURE3D_LOD(_CloudShapeTex, sampler_CloudShapeTex, shapeCoord, 0);
+                    macro = s.r * 0.50 + s.g * 0.25 + s.b * 0.16 + s.a * 0.09;
                 }
                 else
                 {
-                    envelope = Tower(p);
-                    noiseSpace.y -= flow;
+                    macro = WeatherNoise(shapeCoord * 6.0);
                 }
 
-                if (envelope > 0.23)
+                float height01 = saturate(p.y * 0.5 + 0.5);
+                float baseFill = (shape == 0 || shape == 8) ? lerp(0.20, 0.0, smoothstep(0.04, 0.26, height01)) : 0.0;
+                float macroWidth = (shape == 2) ? 0.56 : (shape == 1 ? 0.64 : 0.68);
+                float d = saturate((baseFill + (macro - 0.52) * macroWidth - envelope) * 7.5);
+                float boxFade = saturate((1.0 - max(abs(p.x), max(abs(p.y), abs(p.z)))) * 12.0);
+                return d * boxFade;
+            }
+
+            float CloudDensityDetailed(float3 p, int shape, out float envelopeOut)
+            {
+                float3 shapeCoord, detailCoord;
+                float edgeBias;
+                float envelope = CloudMacroAndCoord(p, shape, shapeCoord, detailCoord, edgeBias);
+                envelopeOut = envelope;
+                if (envelope > 0.34)
                     return 0.0;
-                float broad = WeatherNoise(noiseSpace);
-                float detail = WeatherNoise(noiseSpace * 2.43 + 7.2);
-                float erosion = (broad - 0.52) * (shape == 2 ? 0.53 : 0.32) + (detail - 0.55) * 0.14;
-                float density = saturate((erosion - envelope) * 2.65);
-                float boxFade = saturate((1.0 - max(abs(p.x), max(abs(p.y), abs(p.z)))) * 14.0);
-                return density * boxFade * (0.58 + 0.57 * broad);
+
+                float macro = 0.5;
+                float fineErode = 0.5;
+                if (_UseCloudNoiseTex > 0.5)
+                {
+                    float4 dSamp = SAMPLE_TEXTURE3D_LOD(_CloudDetailTex, sampler_CloudDetailTex, detailCoord, 0);
+                    float3 curlWarp = float3(dSamp.b - 0.5, dSamp.a - 0.5, (dSamp.b - dSamp.a) * 0.7) * 0.085;
+                    float4 sSamp = SAMPLE_TEXTURE3D_LOD(_CloudShapeTex, sampler_CloudShapeTex, shapeCoord + curlWarp, 0);
+                    macro = sSamp.r * 0.48 + sSamp.g * 0.26 + sSamp.b * 0.17 + sSamp.a * 0.09;
+                    fineErode = dSamp.r * 0.56 + dSamp.g * 0.44;
+                }
+                else
+                {
+                    float b = WeatherNoise(shapeCoord * 6.0);
+                    float f = WeatherNoise(detailCoord * 6.0 + 7.2);
+                    macro = b;
+                    fineErode = f;
+                }
+
+                float height01 = saturate(p.y * 0.5 + 0.5);
+                float baseFill = (shape == 0 || shape == 8) ? lerp(0.20, 0.0, smoothstep(0.04, 0.26, height01)) : 0.0;
+                float macroWidth = (shape == 2) ? 0.56 : (shape == 1 ? 0.64 : 0.68);
+                float macroDensity = saturate((baseFill + (macro - 0.52) * macroWidth - envelope) * 7.8);
+                if (macroDensity <= 0.002)
+                    return 0.0;
+
+                // Edge-weighted high-frequency Worley cauliflower carving (core stays solid & heavy!)
+                float edgeFactor = (1.0 - saturate(macroDensity * 0.85)) * edgeBias;
+                float anvilWisp = (shape == 1) ? lerp(0.75, 1.35, saturate(p.x * 0.5 + 0.5)) : 1.0;
+                float detailCut = (1.0 - fineErode) * 0.72 * edgeFactor * anvilWisp;
+                float density = saturate(CloudRemap(macroDensity, detailCut, 1.0, 0.0, 1.0));
+
+                float innerMod = lerp(0.82, 1.24, macro * 0.65 + fineErode * 0.35);
+                float boxFade = saturate((1.0 - max(abs(p.x), max(abs(p.y), abs(p.z)))) * 12.0);
+                return density * boxFade * innerMod;
             }
 
             float2 IntersectBounds(float3 eye, float3 direction)
@@ -274,8 +462,6 @@ Shader "Vastcore/Weather/Volume"
                 }
                 clip(limits.y - limits.x - 0.00001);
 
-                // Rasterize the back of the box so the volume also renders from inside.
-                // Test its entry depth against opaque geometry, rather than its back face.
                 float4 entry = TransformWorldToHClip(eye + direction * limits.x);
                 float entryDepth = entry.z / entry.w;
                 #if !UNITY_REVERSED_Z
@@ -284,46 +470,157 @@ Shader "Vastcore/Weather/Volume"
 
                 int shape = (int)_Shape;
                 int steps = (int)_VolumeSteps;
-                // A rain curtain varies much less vertically than a convective cloud.
                 if (shape == 5)
                     steps = min(steps, (limits.y - limits.x) < 320.0 ? 8 : 16);
-                float stride = (limits.y - limits.x) / steps;
+
+                float totalDist = limits.y - limits.x;
+                float stride = totalDist / steps;
                 float dither = frac(52.9829189 * frac(dot(floor(input.positionCS.xy), float2(0.06711056, 0.00583715))));
-                float along = limits.x + stride * lerp(0.30, 0.70, dither);
-                float3 sunOS = normalize(mul((float3x3)GetWorldToObjectMatrix(), _WeatherSun));
-                float forward = pow(saturate(dot(direction, _WeatherSun)), 6.0);
+                float along = limits.x + stride * lerp(0.20, 0.80, dither);
+
+                float3 sunWS = normalize(_WeatherSun);
+                // Object-space step per world meter (do NOT renormalize — preserves non-uniform box aspect!)
+                float3 sunOSPerMeter = mul((float3x3)GetWorldToObjectMatrix(), sunWS);
+                float3 upOSPerMeter = mul((float3x3)GetWorldToObjectMatrix(), float3(0, 1, 0));
+                float cosTheta = dot(direction, sunWS);
+                float forward = pow(saturate(cosTheta), 6.0);
+                float hgPhase = DualLobePhase(cosTheta);
+
+                bool isLegacyFogOrRain = (shape == 4 || shape == 5 || shape == 7);
+                float minScale = max(_VolumeScale.w, 100.0);
+                float lightRangeMeters = clamp(minScale * 0.42, 350.0, 5200.0);
+
+                static const float LightFracs[6] = { 0.025, 0.075, 0.16, 0.30, 0.50, 0.78 };
+                static const float LightWeights[6] = { 0.035, 0.060, 0.095, 0.150, 0.220, 0.340 };
+
                 float transmittance = 1.0;
                 float3 radiance = 0.0;
+
                 [loop]
-                for (int index = 0; index < steps; ++index, along += stride)
+                for (int index = 0; index < steps; ++index)
                 {
-                    float3 p = 2.0 * (eyeOS + rayOS * along);
-                    float density = Density(p, shape);
-                    if (density <= 0.002)
-                        continue;
-                    float3 color = _ShadeColor.rgb;
-                    if (shape == 7)
-                    {
-                        float height = saturate(p.y * 0.5 + 0.5);
-                        float light = saturate(0.18 + height * 0.65 + forward * 0.23);
-                        color = lerp(_ShadeColor.rgb, _SunlitColor.rgb, light);
-                    }
-                    else if (shape != 5)
-                    {
-                        float exposed = density - Density(p + sunOS * 0.15, shape);
-                        float height = saturate(p.y * 0.5 + 0.5);
-                        float light = saturate(0.28 + height * 0.43 + exposed * 1.25 - density * 0.12);
-                        color = lerp(_ShadeColor.rgb, _SunlitColor.rgb, light);
-                        color += _SunlitColor.rgb * (forward * 0.14 + _Flash * 0.25);
-                    }
-                    float air = exp(-along * _HazeExtinction);
-                    color = lerp(_AerialHaze.rgb, color, air);
-                    float opacity = 1.0 - exp(-density * _Extinction * stride);
-                    radiance += transmittance * opacity * color;
-                    transmittance *= 1.0 - opacity;
-                    if (transmittance < 0.015)
+                    if (along >= limits.y || transmittance < 0.015)
                         break;
+
+                    float3 p = 2.0 * (eyeOS + rayOS * along);
+
+                    if (isLegacyFogOrRain)
+                    {
+                        float density = LegacyDensity(p, shape);
+                        if (density <= 0.002)
+                        {
+                            along += stride;
+                            continue;
+                        }
+                        float3 color = _ShadeColor.rgb;
+                        if (shape == 7)
+                        {
+                            float height = saturate(p.y * 0.5 + 0.5);
+                            float light = saturate(0.18 + height * 0.65 + forward * 0.23);
+                            color = lerp(_ShadeColor.rgb, _SunlitColor.rgb, light);
+                        }
+                        else if (shape == 4)
+                        {
+                            float3 sunOSUnit = normalize(sunOSPerMeter);
+                            float exposed = density - LegacyDensity(p + sunOSUnit * 0.15, shape);
+                            float height = saturate(p.y * 0.5 + 0.5);
+                            float light = saturate(0.28 + height * 0.43 + exposed * 1.25 - density * 0.12);
+                            color = lerp(_ShadeColor.rgb, _SunlitColor.rgb, light);
+                            color += _SunlitColor.rgb * (forward * 0.14 + _Flash * 0.25);
+                        }
+                        float air = exp(-along * _HazeExtinction);
+                        color = lerp(_AerialHaze.rgb, color, air);
+                        float opacity = 1.0 - exp(-density * _Extinction * stride);
+                        radiance += transmittance * opacity * color;
+                        transmittance *= 1.0 - opacity;
+                        along += stride;
+                        continue;
+                    }
+
+                    // Volumetric Cloud Raymarch with coarse empty-space skipping
+                    float envelope;
+                    float density = CloudDensityDetailed(p, shape, envelope);
+                    if (density <= 0.002)
+                    {
+                        along += (envelope > 0.34) ? stride * 1.75 : stride;
+                        continue;
+                    }
+
+                    // 6-step world-space exponential light march along sun vector
+                    float sunOpticalDepth = 0.0;
+                    [unroll]
+                    for (int l = 0; l < 6; ++l)
+                    {
+                        float distM = lightRangeMeters * LightFracs[l];
+                        float3 lp = p + sunOSPerMeter * (2.0 * distM);
+                        if (max(abs(lp.x), max(abs(lp.y), abs(lp.z))) < 1.02)
+                        {
+                            float dummyEnv;
+                            float ld = (l < 1) ? CloudDensityDetailed(lp, shape, dummyEnv) : CloudDensityCoarse(lp, shape);
+                            sunOpticalDepth += ld * _Extinction * (lightRangeMeters * LightWeights[l]) * 2.25;
+                        }
+                    }
+
+                    // 1-tap upward sky probe for heavy cloud base & overhang shading
+                    float upProbeDist = clamp(minScale * 0.12, 120.0, 1400.0);
+                    float upDensity = CloudDensityCoarse(p + upOSPerMeter * (2.0 * upProbeDist), shape);
+                    float height01 = saturate(p.y * 0.5 + 0.5);
+
+                    // 3-octave multi-scattering approximation + Beer-Powder edge contrast
+                    float sunScatter = 0.0;
+                    float amp = 1.0;
+                    float atten = 1.0;
+                    float phaseScale = 1.0;
+                    [unroll]
+                    for (int oct = 0; oct < 3; ++oct)
+                    {
+                        float pTerm = lerp(1.0, hgPhase, phaseScale);
+                        sunScatter += amp * exp(-sunOpticalDepth * atten) * pTerm;
+                        amp *= 0.46;
+                        atten *= 0.36;
+                        phaseScale *= 0.38;
+                    }
+
+                    float powder = 1.0 - 0.62 * exp(-sunOpticalDepth * 2.2 - density * 3.0);
+                    float baseDirectMask = (shape == 0 || shape == 8)
+                        ? lerp(0.10, 1.0, smoothstep(0.05, 0.34, height01))
+                        : (shape == 1 ? lerp(0.24, 1.0, smoothstep(0.18, 0.55, height01)) : 1.0);
+                    float directLight = saturate(sunScatter * powder * 0.94 * baseDirectMask);
+
+                    // Height-dependent sky fill + dark rain-cooled storm base
+                    float baseWeight = smoothstep(-0.02, 0.38, height01);
+                    float skyOcclusion = exp(-upDensity * 1.85);
+                    float3 baseShadowColor = _ShadeColor.rgb * lerp(0.24, 0.78, baseWeight);
+                    float3 skyFillColor = lerp(_ShadeColor.rgb, _AerialHaze.rgb * 0.90 + _ShadeColor.rgb * 0.32, 0.42);
+                    float3 ambient = lerp(baseShadowColor, skyFillColor, baseWeight * (0.28 + 0.72 * skyOcclusion));
+
+                    float3 directColor = _SunlitColor.rgb * (1.38 * directLight);
+                    float3 sampleColor = ambient + directColor;
+
+                    // Localized internal lightning glow inside convective core
+                    if (_Flash > 0.001)
+                    {
+                        float coreDist = length(p - float3(0.0, -0.15, 0.0));
+                        float internalGlow = exp(-coreDist * 2.1) * (0.55 + 0.45 * density);
+                        sampleColor += float3(0.70, 0.84, 1.0) * (_Flash * 1.65 * internalGlow);
+                    }
+
+                    // Gentle highlight rolloff so bright sunlit cauliflower ridges keep detail in Linear space
+                    float peak = max(sampleColor.r, max(sampleColor.g, sampleColor.b));
+                    sampleColor /= (1.0 + 0.16 * peak);
+
+                    float air = exp(-along * _HazeExtinction);
+                    sampleColor = lerp(_AerialHaze.rgb, sampleColor, air);
+
+                    float sigmaT = max(density * _Extinction, 1e-6);
+                    float stepTransmittance = exp(-sigmaT * stride);
+                    float integ = 1.0 - stepTransmittance;
+                    radiance += transmittance * integ * sampleColor;
+                    transmittance *= stepTransmittance;
+
+                    along += stride;
                 }
+
                 Fragment output;
                 output.color = half4(radiance, 1.0 - transmittance);
                 output.depth = saturate(entryDepth);

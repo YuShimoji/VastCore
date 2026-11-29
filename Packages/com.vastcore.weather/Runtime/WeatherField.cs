@@ -96,6 +96,8 @@ namespace Vastcore.Weather
                 return;
 
             properties ??= new MaterialPropertyBlock();
+            WeatherCloudNoise.EnsureReady();
+            Shader.SetGlobalFloat("_WeatherTime", weatherSeconds);
             Vector3 toSun = sun ? -sun.transform.forward : new Vector3(-0.48f, 0.66f, -0.57f).normalized;
             float flash = hasRain ? UpdateRain(preset.Rain, toSun) : 0f;
             for (int index = 0; index < count; index++)
@@ -252,19 +254,34 @@ namespace Vastcore.Weather
             properties.Clear();
             properties.SetFloat("_Shape", (float)shape);
             properties.SetFloat("_Extinction", extinction * 0.001f);
-            properties.SetFloat("_VolumeSteps", Mathf.Clamp(preset.VolumeSteps, 16, 64));
+            properties.SetFloat("_VolumeSteps", Mathf.Clamp(preset.VolumeSteps, 16, 96));
             properties.SetFloat("_Flash", flash);
             properties.SetColor("_SunlitColor", light);
             properties.SetColor("_ShadeColor", shade);
             properties.SetColor("_AerialHaze", preset.AerialHaze);
             properties.SetFloat("_HazeExtinction", preset.HazePerKilometer * 0.001f);
             properties.SetVector("_WeatherSun", sunDirection);
+            Vector3 scale = target.transform.localScale;
+            properties.SetVector("_VolumeScale", new Vector4(scale.x, scale.y, scale.z, Mathf.Min(scale.x, Mathf.Min(scale.y, scale.z))));
             properties.SetVector("_VolumeDetail", new Vector4(
-                target.transform.localScale.x / Mathf.Max(1f, detailSize),
-                target.transform.localScale.y / Mathf.Max(1f, detailSize),
-                target.transform.localScale.z / Mathf.Max(1f, detailSize),
+                scale.x / Mathf.Max(1f, detailSize),
+                scale.y / Mathf.Max(1f, detailSize),
+                scale.z / Mathf.Max(1f, detailSize),
                 flow));
             properties.SetFloat("_WeatherSeed", (seed + index * 61) & 4095);
+            properties.SetFloat("_WeatherTime", weatherSeconds);
+            Texture shapeTex = WeatherCloudNoise.ShapeTexture;
+            Texture detailTex = WeatherCloudNoise.DetailTexture;
+            if (shapeTex && detailTex)
+            {
+                properties.SetTexture("_CloudShapeTex", shapeTex);
+                properties.SetTexture("_CloudDetailTex", detailTex);
+                properties.SetFloat("_UseCloudNoiseTex", 1f);
+            }
+            else
+            {
+                properties.SetFloat("_UseCloudNoiseTex", 0f);
+            }
             target.SetPropertyBlock(properties);
         }
 
