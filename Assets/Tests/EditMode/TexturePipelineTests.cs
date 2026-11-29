@@ -142,6 +142,7 @@ namespace Vastcore.Tests.EditMode
                 Assert.IsFalse(rough.sRGBTexture);
                 Assert.IsTrue(color.sRGBTexture);
                 Assert.IsTrue(color.mipmapEnabled);
+                Assert.IsTrue(color.streamingMipmaps);
                 Assert.AreEqual(TextureImporterCompression.CompressedHQ, color.textureCompression);
                 Assert.LessOrEqual(color.maxTextureSize, 2048);
 

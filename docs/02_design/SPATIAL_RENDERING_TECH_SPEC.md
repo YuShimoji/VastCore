@@ -106,14 +106,13 @@ flowchart LR
 
 ---
 
-## 5. 基盤有効化ロードマップ（ProjectSettings / 共通 HLSL の段階整備）
+## 5. 基盤有効化ロードマップと実装状況（Phase S1〜S3）
 
-現在未有効のエンジン基盤と共通シェーダー部品は、以下の優先順で計画的に解放する（実行時は単独スライスまたは対象区間の Mission Packet で検証する）。
-
-1. **Phase S1（共通 HLSL 抽出・既存シェーダーのフルPBR化）**:
-   - `RegionSurfaceMaterials.hlsl` と `RegionProp.shader` に分散している Biplanar・TileBreak・HeightBlend・TopDust/Moss/Wetness・SpecularAA・適応型 POM 関数を、どのシェーダーからも `#include` できる共通ヘッダ（`VastcoreSurfaceTech.hlsl`）へ整理し、`RegionTownSolid.shader`・`EnvironmentPackageGround.shader`・統合時の `CaveStone.shader` へ適用する。
-2. **Phase S2（URP DBuffer Decal & Mipmap Streaming 有効化 — 要 Renderer/QualitySettings 変更確認）**:
-   - `Assets/Settings/PC_Renderer.asset` に `DecalRendererFeature`（DBuffer 方式、Normal Blend 有効）を追加し、都市・遺跡・洞窟の汚れ/ひび割れデカールを解禁する。
-   - `ProjectSettings/QualitySettings.asset` の `streamingMipmapsActive: 1`（予算 512〜1024 MB）と DS-012 インポート規則の `streamingMipmaps` を連動させ、2K PBR・Trim Sheet 拡充時の VRAM 膨張を防ぐ。
-3. **Phase S3（GPU Resident Drawer & APV 検証 — 要 PC Player 計測）**:
-   - 段9 の中層棟・街路樹・森林の本編統合に合わせ、`PC_RPAsset.asset` で `GPU Resident Drawer`（Instanced Drawing）の ON/OFF 実機フレーム時間を計測し、CPU ドローコール削減効果を検証する。洞窟・室内拠点では Adaptive Probe Volumes（APV）またはベイク済み局所 SH ボリュームを比較検証する。
+1. **Phase S1（共通 HLSL 抽出・既存シェーダーのフルPBR化 — 2026-11-30 基盤実装済）**:
+   - 共通ヘッダ [VastcoreSurfaceTech.hlsl](../../Assets/Resources/RegionMap3D/VastcoreSurfaceTech.hlsl)（`VastcoreSpecularAA`, `VastcoreSpecularOcclusion`, `VastcoreHeightBlend3`, `VastcoreParallaxOcclusion`, `VastcoreApplyPorousWetness`, `VastcoreInteriorWindow`）と天候・配信ランタイム制御 [VastcoreSpatialRendering.cs](../../Assets/Scripts/RegionMap/View/VastcoreSpatialRendering.cs) を新設。
+   - [RegionTownSolid.shader](../../Assets/Resources/RegionMap3D/RegionTownSolid.shader)（＋`TownSolid.mat`）に 5 種の CC0 NormalGL 配線・GGX 鏡面・基礎接地スカート・窓 Interior Mapping・DBuffer Decal・雨天濡れ対応を統合し、[EnvironmentPackageGround.shader](../../Assets/Resources/RegionMap3D/EnvironmentPackageGround.shader) を 3 層 Height Blend＋DBuffer Decal＋雨天水膜対応へ刷新済み。残る洞窟 `CaveStone.shader` は区間E（ジャンル3 Packet）統合時に同基盤へ載せ替える。
+2. **Phase S2（URP DBuffer Decal & Mipmap Streaming 有効化 — 2026-11-30 実装済）**:
+   - [PC_Renderer.asset](../../Assets/Settings/PC_Renderer.asset) に `DecalRendererFeature`（DBuffer 方式・`AlbedoNormalMAOS`・描画距離 500 m）を登録済み（冪等メニュー [VastcoreSpatialSetupMenu.cs](../../Assets/Scripts/RegionMap/Editor/VastcoreSpatialSetupMenu.cs)）。
+   - [TexturePipelineUnity.cs](../../Assets/Scripts/TexturePipeline/Editor/TexturePipelineUnity.cs) で 3D テクスチャ初回取込時の `streamingMipmaps = true` を自動付与し、ランタイム起動時に `QualitySettings.streamingMipmapsActive = true`（予算 768 MB）を有効化済み。
+3. **Phase S3（ジャンル別アセット拡充 & GPU Resident Drawer / APV 実機計測 — 次工程）**:
+   - ジャンル別制作 ⇄ 独立レビューループ（`D:\AI-Runs\VastCore\mission-packets\GENRE_PROMPTS_AND_REVIEW_LOOP.md` の全6ジャンル＋監査 Packet）により、雨天パック・都市中層棟/2K Trim Sheet・洞窟統合・海岸/水際・森林LOD・遺構/産業 Props を順次拡充し、PC Player で `GPU Resident Drawer` の実フレーム時間を検証する。

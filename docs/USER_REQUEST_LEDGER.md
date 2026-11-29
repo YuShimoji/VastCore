@@ -211,6 +211,12 @@
 
   反映：5層16技術の恒久仕様 [DS-016 3D空間表現技術体系](02_design/SPATIAL_RENDERING_TECH_SPEC.md) を新設し、[DS-015](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md)・[REPO_LOCAL_RULES.md](REPO_LOCAL_RULES.md)・[OPERATOR_WORKFLOW.md](OPERATOR_WORKFLOW.md)・[environment-readiness.json](02_design/environment-readiness.json)・`scripts/check-env-package-review.ps1`・`scripts/build-env-review-page.py` へ統合。テクスチャ張替えとフルPBR配線（法線・粗さ・AO）・HeightBlend・Biplanar を依頼待ち禁止の自律必須とし、POM+PDO・DBuffer Decal・多孔質濡れ・指向性間接光+Specular Occlusion・Interior Mapping・Trim Sheet 等の適用と語彙外の能動提案を標準ゲート化した。
 
+- 2026-11-30（DS-016 推奨残作業の完遂とジャンル別 制作⇄レビューループ Prompt 整備）。本人原文：
+  > 残作業について進めて完了させてください。推奨される修正や改善については全面的に採用してください。
+  > あらためて各エージェントに作業を依頼できるようになったら、Promptを書いて欲しいです。制作と、レビューのループが回せる状態にして欲しいです。このプロジェクトでも雨天になっているアセットパックや、環境パッケージ、バイオーム、モデルなど特に取り揃えたいです。ジャンルごとのまとまりでPromptを書いてください。
+
+  反映：DS-016 Phase S1・S2（`VastcoreSurfaceTech.hlsl`・`VastcoreSpatialRendering.cs`・`RegionTownSolid.shader` フルPBR＋Interior Mapping・`EnvironmentPackageGround.shader` 3層Height Blend・`PC_Renderer.asset` DBuffer Decal・`TexturePipelineUnity.cs` Mipmap Streaming）を実装・実機レンダリング検証し、雨天・都市・洞窟・海岸水際・森林湿地・遺構産業の6ジャンル制作 Prompt と独立監査レビュー Prompt を `D:\AI-Runs\VastCore\mission-packets\GENRE_PROMPTS_AND_REVIEW_LOOP.md`（および `genre-packs/`）へ整備した。
+
 ## Standing Reporting Preferences
 
 - Use Japanese for normal project reports.

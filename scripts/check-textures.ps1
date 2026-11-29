@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     # 検査そのものの試験（tools/TextureAudit の --self-test）
     [switch]$SelfTest,

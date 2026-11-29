@@ -47,7 +47,7 @@ flowchart LR
 
    `origin` は downloaded（`source` に URL）・generated（`generator` にこのリポジトリの道具のパス）・original（手で作った物）。`license` は CC0-1.0・CC-BY-4.0・project。`tileMetres` は繰り返す素材の横1枚の実寸（m）で、画素密度の検査に使う。
 
-5. Unity で開く。`.meta` が無い画像（初めての取り込み）には、場所と種類から sRGB・Normal map の型・DX の緑の反転・mipmap・aniso 4・最大の辺・圧縮（色と法線は CompressedHQ）・Read/Write 切が入り、画素の検査の指摘が Console に出る。既にある画像の設定は変えない（直す時は画像を選んで `Vastcore/Textures/Apply Import Rules To Selection`）。
+5. Unity で開く。`.meta` が無い画像（初めての取り込み）には、場所と種類から sRGB・Normal map の型・DX の緑の反転・mipmap・streamingMipmaps・aniso 4・最大の辺・圧縮（色と法線は CompressedHQ）・Read/Write 切が入り、画素の検査の指摘が Console に出る。既にある画像の設定は変えない（直す時は画像を選んで `Vastcore/Textures/Apply Import Rules To Selection`）。
 6. `.\scripts\check-textures.ps1` を通してから、画像と `.meta` と記録を一緒に commit する。
 
 ## 4. 検査

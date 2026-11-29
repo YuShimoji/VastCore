@@ -27,16 +27,39 @@ Material:
         m_Texture: {fileID: 2800000, guid: 22df3dceaf1b4644bb8c414608ea42db, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _BrickNormalMap:
+        m_Texture: {fileID: 2800000, guid: eaf63068dee05694c9aeea52ef5f9d41, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _ConcreteMap:
         m_Texture: {fileID: 2800000, guid: dbf0257c765f3a84eabb369fe75dc677, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ConcreteNormalMap:
+        m_Texture: {fileID: 2800000, guid: db341817fb6ec3b488e3e2857ec0568d, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _LimestoneMap:
         m_Texture: {fileID: 2800000, guid: e9e5431c091961a45915da8f3a7fd624, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _MetalNormalMap:
+        m_Texture: {fileID: 2800000, guid: 98a277125911f7646ac95b25845aa238, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PlasterNormalMap:
+        m_Texture: {fileID: 2800000, guid: c47f1c0e0ac790d43906ad663eac72d3, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RoofTileNormalMap:
+        m_Texture: {fileID: 2800000, guid: 1ab441bef7b145a45bb423199b364df4, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
-    m_Floats: []
+    m_Floats:
+    - _InteriorDepth: 1
+    - _NormalScale: 1
+    - _SkirtHeight: 0.65
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []

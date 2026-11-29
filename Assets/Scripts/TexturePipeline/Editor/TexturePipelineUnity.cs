@@ -97,6 +97,11 @@ namespace Vastcore.TexturePipeline.Editor
                 importer.mipmapEnabled = true;
                 changes.Add("mipmap → 入");
             }
+            if (zone.requireMips && !ui && !importer.streamingMipmaps)
+            {
+                importer.streamingMipmaps = true;
+                changes.Add("streamingMipmaps → 入");
+            }
             if (zone.requireMips && !ui && importer.anisoLevel < 4)
             {
                 importer.anisoLevel = 4;
