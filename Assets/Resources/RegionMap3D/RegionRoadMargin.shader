@@ -25,7 +25,11 @@ Shader "Vastcore/RegionMap/Road Margin"
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "RegionAtmosphere.hlsl"
+            #include "RegionShadows.hlsl"
 
             TEXTURE2D(_Gravel); SAMPLER(sampler_Gravel);
             TEXTURE2D(_GravelNormal); SAMPLER(sampler_GravelNormal);
@@ -163,10 +167,19 @@ Shader "Vastcore/RegionMap/Road Margin"
                         normal = normalize(lerp(normal, relief, visible));
                     }
                 }
-                half3 baseColor = lerp(lerp(gravel, loam, soil), turf, grass);
+                half3 baseColor = RegionToLinear(lerp(lerp(gravel, loam, soil), turf, grass));
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
-                half3 light = SampleSH(normal) + sun.color * (saturate(dot(normal, sun.direction)) * sun.shadowAttenuation);
-                return half4(MixFog(baseColor * light, input.fog), alpha);
+                AmbientOcclusionFactor occlusion = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS));
+                half terrainSun = RegionShadowsEnabled() ? RegionSunVisibility(input.positionWS, normal, 0.0) : 1.0h;
+                half sunlit = min(sun.shadowAttenuation, terrainSun);
+                half direct = saturate(dot(normal, sun.direction)) * sunlit * occlusion.directAmbientOcclusion;
+                half3 indirect = RegionIndirectDiffuse(normal, sun.direction, sunlit, 1.0h)
+                    * RegionMultiBounceAO(occlusion.indirectAmbientOcclusion, baseColor);
+                half3 color = baseColor * (sun.color * direct + indirect);
+                half roughness = lerp(lerp(0.84h, 0.92h, soil), 0.90h, grass);
+                float3 viewDir = SafeNormalize(_WorldSpaceCameraPos - input.positionWS);
+                color += RegionDirectSpecular(normal, (half3)viewDir, sun.direction, sun.color, direct, roughness, half3(0.03h, 0.03h, 0.03h));
+                return RegionOutput(RegionApplyAir(color, input.positionWS), alpha);
             }
             ENDHLSL
         }

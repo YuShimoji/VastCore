@@ -41,6 +41,7 @@ Shader "Vastcore/EnvironmentPackageGround"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl"
             #include "RegionAtmosphere.hlsl"
+            #include "RegionShadows.hlsl"
             #include "VastcoreSurfaceTech.hlsl"
 
             TEXTURE2D(_Colour0); SAMPLER(sampler_Colour0);
@@ -154,11 +155,15 @@ Shader "Vastcore/EnvironmentPackageGround"
                 VastcoreApplyPorousWetness(surface.albedo, postRoughness, lighting.normalWS, geomNormal, input.positionWS, microHeight, _LocalWetness);
                 postRoughness = VastcoreSpecularAA(lighting.normalWS, postRoughness);
                 surface.smoothness = 1.0h - postRoughness;
-                lighting.bakedGI = SampleSH(lighting.normalWS);
+                half sunlit = MainLightRealtimeShadow(lighting.shadowCoord);
+                if (RegionShadowsEnabled())
+                    sunlit = min(sunlit, RegionSunVisibility(input.positionWS, geomNormal, 0.0));
+                half3 indirectDiffuse = RegionIndirectDiffuse(lighting.normalWS, _MainLightPosition.xyz, sunlit, 1.0h);
+                lighting.bakedGI = indirectDiffuse * (RegionMultiBounceAO(surface.occlusion, surface.albedo) / max(surface.occlusion, 0.001h));
 
                 half4 result = UniversalFragmentPBR(lighting, surface);
                 result.rgb = RegionApplyAir(result.rgb, input.positionWS);
-                return result;
+                return RegionOutput(result.rgb, result.a);
             }
             ENDHLSL
         }

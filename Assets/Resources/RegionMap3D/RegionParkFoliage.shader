@@ -119,5 +119,7 @@ Shader "Vastcore/RegionParkFoliage"
             }
             ENDHLSL
         }
+        UsePass "Vastcore/RegionWoodland/DEPTHONLY"
+        UsePass "Vastcore/RegionWoodland/DEPTHNORMALS"
     }
 }

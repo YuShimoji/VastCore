@@ -20,6 +20,8 @@ Shader "Review/VastCore URP GLB"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
+        #include "../RegionAtmosphere.hlsl"
+        #include "../RegionShadows.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         TEXTURE2D(_NormalTex); SAMPLER(sampler_NormalTex);
         TEXTURE2D(_MR); SAMPLER(sampler_MR);
@@ -94,7 +96,11 @@ Shader "Review/VastCore URP GLB"
                 lighting.normalWS = normal;
                 lighting.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 lighting.shadowCoord = TransformWorldToShadowCoord(i.positionWS);
-                lighting.bakedGI = SampleSH(normal);
+                half sunlit = MainLightRealtimeShadow(lighting.shadowCoord);
+                if (RegionShadowsEnabled())
+                    sunlit = min(sunlit, RegionSunVisibility(i.positionWS, normal, 0.25));
+                lighting.bakedGI = RegionIndirectDiffuse(normal, _MainLightPosition.xyz, sunlit, 1.0h)
+                    * RegionMultiBounceAO(1.0h, color.rgb);
                 lighting.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
                 lighting.shadowMask = 1;
                 SurfaceData surface = (SurfaceData)0;
@@ -104,7 +110,8 @@ Shader "Review/VastCore URP GLB"
                 surface.metallic = _Metallic * mr.b;
                 surface.smoothness = 1 - _Roughness * mr.g;
                 surface.occlusion = 1;
-                return UniversalFragmentPBR(lighting, surface);
+                half4 result = UniversalFragmentPBR(lighting, surface);
+                return RegionOutput(RegionApplyAir(result.rgb, i.positionWS), result.a);
             }
             ENDHLSL
         }
@@ -145,6 +152,33 @@ Shader "Review/VastCore URP GLB"
             #pragma fragment DepthFrag
             #pragma multi_compile _ LOD_FADE_CROSSFADE
             half4 DepthFrag(Varyings i) : SV_Target { Base(i); return i.positionCS.z; }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode"="DepthNormalsOnly" }
+            ZWrite On
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment NormalsFrag
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
+            half4 NormalsFrag(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
+            {
+                Base(i);
+                half3 map = SAMPLE_TEXTURE2D(_NormalTex, sampler_NormalTex, i.uv).xyz * 2 - 1;
+                half3 normal = normalize(i.normalWS);
+                if (_NormalScale > 0)
+                    normal = normalize(normal * max(.001h, map.z) + _NormalScale * (i.tangentWS * map.x + i.bitangentWS * map.y));
+                normal *= IS_FRONT_VFACE(face, 1, -1);
+                #if defined(_GBUFFER_NORMALS_OCT)
+                    float2 oct = PackNormalOctQuadEncode(normal);
+                    return half4(PackFloat2To888(saturate(oct * 0.5 + 0.5)), 0);
+                #else
+                    return half4(normal, 0);
+                #endif
+            }
             ENDHLSL
         }
     }

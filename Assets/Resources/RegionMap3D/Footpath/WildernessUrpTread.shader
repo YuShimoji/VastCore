@@ -13,8 +13,12 @@ Shader "Review/VastCore URP Footpath"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "../RegionAtmosphere.hlsl"
+            #include "../RegionShadows.hlsl"
             struct Attributes { float3 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; };
             struct Varyings
             {
@@ -42,11 +46,17 @@ Shader "Review/VastCore URP Footpath"
             }
             half4 Frag(Varyings i) : SV_Target
             {
-                Light sun=GetMainLight(TransformWorldToShadowCoord(i.positionWS));
-                half3 normal=normalize(i.normalWS);
-                half3 albedo=lerp(half3(.29,.167,.111),half3(.34,.214,.153),SmoothGrain(i.positionWS.xz*31));
-                half3 color=albedo*(SampleSH(normal)+sun.color*saturate(dot(normal,sun.direction))*sun.shadowAttenuation);
-                return half4(color,i.alpha*(.43+SmoothGrain(i.positionWS.xz*5)*.28));
+                Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
+                AmbientOcclusionFactor occlusion = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.positionCS));
+                half3 normal = normalize(i.normalWS);
+                half terrainSun = RegionShadowsEnabled() ? RegionSunVisibility(i.positionWS, normal, 0.0) : 1.0h;
+                half sunlit = min(sun.shadowAttenuation, terrainSun);
+                half direct = saturate(dot(normal, sun.direction)) * sunlit * occlusion.directAmbientOcclusion;
+                half3 albedo = lerp(half3(.29,.167,.111), half3(.34,.214,.153), SmoothGrain(i.positionWS.xz * 31));
+                half3 indirect = RegionIndirectDiffuse(normal, sun.direction, sunlit, 1.0h)
+                    * RegionMultiBounceAO(occlusion.indirectAmbientOcclusion, albedo);
+                half3 color = albedo * (sun.color * direct + indirect);
+                return RegionOutput(RegionApplyAir(color, i.positionWS), i.alpha * (.43h + SmoothGrain(i.positionWS.xz * 5) * .28h));
             }
             ENDHLSL
         }

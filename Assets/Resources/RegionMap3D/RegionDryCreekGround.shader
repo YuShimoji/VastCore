@@ -39,6 +39,8 @@ Shader "Vastcore/RegionDryCreekGround"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "RegionAtmosphere.hlsl"
+            #include "RegionShadows.hlsl"
 
             TEXTURE2D(_LitterColor);  SAMPLER(sampler_LitterColor);
             TEXTURE2D(_LitterNormal);
@@ -149,7 +151,11 @@ Shader "Vastcore/RegionDryCreekGround"
                     lighting.shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 #endif
                 lighting.fogCoord = input.fog;
-                lighting.bakedGI = SampleSH(lighting.normalWS);
+                half sunlit = MainLightRealtimeShadow(lighting.shadowCoord);
+                if (RegionShadowsEnabled())
+                    sunlit = min(sunlit, RegionSunVisibility(input.positionWS, shapeNormal, 0.0));
+                lighting.bakedGI = RegionIndirectDiffuse(lighting.normalWS, _MainLightPosition.xyz, sunlit, 1.0h)
+                    * (RegionMultiBounceAO(occlusion, colour) / max(occlusion, 0.001h));
                 lighting.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
                 lighting.shadowMask = half4(1, 1, 1, 1);
 
@@ -160,8 +166,8 @@ Shader "Vastcore/RegionDryCreekGround"
                 surface.occlusion = occlusion;
                 surface.alpha = 1;
                 half4 result = UniversalFragmentPBR(lighting, surface);
-                result.rgb = MixFog(result.rgb, lighting.fogCoord);
-                return result;
+                result.rgb = RegionApplyAir(result.rgb, input.positionWS);
+                return RegionOutput(result.rgb, result.a);
             }
             ENDHLSL
         }

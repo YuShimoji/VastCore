@@ -250,36 +250,38 @@ Shader "Vastcore/RegionTerrain"
                     terrainSun = RegionSunVisibility(input.positionWS, normal, _LooseRock > 0.5 ? 4.0 : 0.0);
                 half sunlit = min(light.shadowAttenuation, terrainSun);
                 half direct = saturate(dot(shade, light.direction)) * sunlit * occlusion.directAmbientOcclusion;
-                // 岩の下では、空からの光も減らす。影の中の空の光は、空の青を強めに受ける
+                // 岩の下では、空からの光も減らす。影の中の空の光は、空の青を強めに受け、方向別バウンスと色付きAOを加える
                 half open = 0.35 + 0.65 * input.color.r;
-                half3 tint = dot(_RegionShadowTint.rgb, 1.0) > 0.0 ? lerp(_RegionShadowTint.rgb, 1.0, sunlit) : 1.0;
-                half3 ambient = SampleSH(shade) * open * tint;
-                // 日の当たる地面と向かいの岩壁からの照り返し。下や横を向いた面、影の中ほど受ける
-                half3 bounce = _RegionBounceColor.rgb * saturate(0.55 - 0.45 * shade.y) * (0.45 + 0.55 * (1.0 - sunlit)) * (0.5 + 0.5 * open);
-                // 写真素材の AO は、空の光と照り返しだけを弱める（日の光は形の影が受け持つ）
-                half3 color = albedo * (light.color * direct + (ambient + bounce) * occlusion.indirectAmbientOcclusion * surfaceOcclusion);
+                half indirectAO = occlusion.indirectAmbientOcclusion * surfaceOcclusion;
+                half3 indirectDiffuse = RegionIndirectDiffuse(shade, light.direction, sunlit, open)
+                    * RegionMultiBounceAO(indirectAO, albedo);
+                half3 color = albedo * (light.color * direct + indirectDiffuse);
+
+                float3 viewDirection = SafeNormalize(_WorldSpaceCameraPos - input.positionWS);
+                float2 screenUV = GetNormalizedScreenSpaceUV(input.positionCS);
                 #if defined(REGION_SANDSTONE) || defined(REGION_BIOME_SURFACE)
                 [branch]
                 if (specularWeight > 0.001)
                 {
-                    // URP の Lit と同じ近似の GGX（反射率 0.04）。乾いた砂岩・草地なので強さを絞る（設計 3.3 節）
-                    float3 viewDirection = normalize(_WorldSpaceCameraPos - input.positionWS);
-                    float3 halfDirection = SafeNormalize(float3(light.direction) + viewDirection);
-                    float r = max(roughness * roughness, 0.0078125);
-                    float r2 = r * r;
-                    float nh = saturate(dot(float3(shade), halfDirection));
-                    float lh = saturate(dot(float3(light.direction), halfDirection));
-                    float d = nh * nh * (r2 - 1.0) + 1.00001;
-                    float specularTerm = r2 / ((d * d) * max(0.1, lh * lh) * (r * 4.0 + 2.0));
-                    color += light.color * direct * (0.04 * specularTerm * specularWeight);
+                    half3 f0 = half3(0.04h, 0.04h, 0.04h) * specularWeight;
+                    color += RegionDirectSpecular(shade, viewDirection, light.direction, light.color, direct, roughness, f0);
+                    color += RegionIndirectSpecular(shade, viewDirection, light.direction, light.color,
+                        roughness, f0, indirectAO, input.positionWS, screenUV, false);
                 }
+                else
+                {
+                    color += RegionIndirectSpecular(shade, viewDirection, light.direction, light.color,
+                        0.90h, half3(0.015h, 0.015h, 0.015h), indirectAO, input.positionWS, screenUV, false);
+                }
+                #else
+                color += RegionIndirectSpecular(shade, viewDirection, light.direction, light.color,
+                    0.90h, half3(0.015h, 0.015h, 0.015h), indirectAO, input.positionWS, screenUV, false);
                 #endif
                 if (sandFilm > 0.001h)
                 {
-                    float3 eye = SafeNormalize(_WorldSpaceCameraPos - input.positionWS);
-                    float fresnel = pow(1.0 - saturate(dot(eye, shade)), 3.5);
-                    half3 reflectedSky = RegionFogColor(reflect(-eye, shade), light.direction);
-                    color = lerp(color, reflectedSky * 0.80h, 0.51h * sandFilm * fresnel);
+                    float fresnel = pow(1.0 - saturate(dot(viewDirection, shade)), 3.5);
+                    half3 reflectedSky = RegionEvaluateSky(reflect(-viewDirection, shade), light.direction, light.color);
+                    color = lerp(color, reflectedSky * 0.85h, 0.51h * sandFilm * fresnel);
                 }
                 if (_DuneSand > 0.5h && _DuneWaterline.z > 0.5)
                 {
@@ -288,10 +290,9 @@ Shader "Vastcore/RegionTerrain"
                     {
                         float time = _DuneWaterline.y >= 0.0 ? _DuneWaterline.y : _Time.y;
                         half2 swash = DuneSwash(input.positionWS.xz, relativeHeight, time);
-                        float3 eye = SafeNormalize(_WorldSpaceCameraPos - input.positionWS);
-                        half angle = 1.0h - saturate(dot(eye, shade));
-                        half3 sky = RegionFogColor(reflect(-eye, shade), light.direction);
-                        half3 film = color * 0.56h + sky * (0.19h + angle * 0.29h);
+                        half angle = 1.0h - saturate(dot(viewDirection, shade));
+                        half3 sky = RegionEvaluateSky(reflect(-viewDirection, shade), light.direction, light.color);
+                        half3 film = color * 0.56h + sky * (0.20h + angle * 0.30h);
                         color = lerp(color, film, swash.x * 0.56h);
                         color = lerp(color, half3(0.62h, 0.69h, 0.72h), swash.y * 0.78h);
                     }

@@ -73,11 +73,9 @@ Shader "Vastcore/RegionCoastWater"
                 return lerp(a, b, t.y);
             }
 
-            half3 PocketReflection(float3 p, float3 direction, half depth, half outside, bool pool)
+            half3 PocketReflection(float3 p, float3 direction, half depth, half outside, bool pool, float3 sunDir, half3 sunColor)
             {
-                half3 horizon = RegionFogColor(direction, _MainLightPosition.xyz);
-                half3 sky = lerp(horizon * half3(0.68h, 0.83h, 0.99h),
-                    half3(0.099h, 0.210h, 0.40h), smoothstep(-0.04, 0.83, direction.y));
+                half3 sky = RegionEvaluateSky(direction, sunDir, sunColor);
                 if (pool || outside > 0.001h || depth > 8.8h || direction.y > 0.52) return sky;
 
                 // Trace the reflected direction through the local height field. The nearest bank wins.
@@ -99,7 +97,7 @@ Shader "Vastcore/RegionCoastWater"
                 return sky;
             }
 
-            half3 CoveWater(float3 positionWS, half4 bottom, half outside, float time)
+            half3 CoveWater(float3 positionWS, half4 bottom, half outside, float time, Light sun, half sunlit)
             {
                 bool beach = _CoveMode > 2.5;
                 bool pool = _CoveMode > 1.5 && !beach;
@@ -128,17 +126,21 @@ Shader "Vastcore/RegionCoastWater"
                 half3 water = lerp(half3(0.018h, 0.067h, 0.104h), half3(0.055h, 0.221h, 0.225h), exp(-depth * 0.39h));
                 half attenuation = pool ? 0.50h : (beach ? 0.70h : 0.76h);
                 water = lerp(water, bed, exp(-depth * attenuation) * (pool ? 0.96h : 0.89h));
-                half3 reflected = half3(0.235h, 0.38h, 0.51h);
+                half3 envIrradiance = sun.color * (sunlit * max(0.15h, (half)sun.direction.y) * 0.45h)
+                    + RegionIndirectDiffuse(half3(0, 1, 0), sun.direction, sunlit, 1.0h) * 0.75h;
+                water *= max(envIrradiance, half3(0.35h, 0.35h, 0.35h));
+
+                float3 direction = reflect(-v, n);
+                half3 reflected = RegionEvaluateSky(direction, sun.direction, sun.color);
                 if (!beach && _CoveReflectionStrength > 0.0)
                 {
-                    float3 direction = reflect(-v, n);
-                    half3 pocket = PocketReflection(positionWS, direction, depth, outside, pool);
+                    half3 pocket = PocketReflection(positionWS, direction, depth, outside, pool, sun.direction, sun.color);
                     reflected = lerp(reflected, pocket, _CoveReflectionStrength * (pool ? 0.81h : 0.67h));
                     if (pool) fresnel = lerp(fresnel, max(fresnel, 0.17h), _CoveReflectionStrength);
                 }
                 water = lerp(water, reflected, fresnel);
-                half3 h = normalize(v + GetMainLight().direction);
-                water += pow(saturate(dot(n, h)), 100.0h) * half3(0.31h, 0.28h, 0.24h) * (beach ? 0.58h : 1.0h);
+                half3 h = normalize(v + sun.direction);
+                water += pow(saturate(dot(n, h)), 120.0h) * sun.color * sunlit * (beach ? 0.22h : 0.36h);
                 if (!pool)
                 {
                     half lace = smoothstep(0.27h, 0.72h, CoastNoise(p * 1.9 + time * 0.35) * 0.60h + grain * 0.40h);
@@ -155,7 +157,8 @@ Shader "Vastcore/RegionCoastWater"
                     }
                     half breaking = smoothstep(0.1h, 0.55h, depth) * (1.0h - smoothstep(0.66h, 2.0h, depth));
                     half foam = swash * lerp(0.48h, 0.88h, exposure) + crests * breaking * exposure * lace * wave;
-                    water = lerp(water, half3(0.74h, 0.81h, 0.82h), saturate(foam));
+                    half3 foamTint = half3(0.74h, 0.81h, 0.82h) * (sun.color * sunlit * 0.35h + RegionIndirectDiffuse(half3(0, 1, 0), sun.direction, sunlit, 1.0h));
+                    water = lerp(water, max(foamTint, half3(0.22h, 0.25h, 0.27h)), saturate(foam));
                 }
                 return water;
             }
@@ -168,8 +171,11 @@ Shader "Vastcore/RegionCoastWater"
                 float2 distanceOutside = max(max(-input.grid, input.grid - 1.0), 0.0) * span;
                 half offshore = saturate(length(distanceOutside) / 90.0);
                 float time = _FixedTime >= 0.0 ? _FixedTime : _Time.y;
+                Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
+                half terrainSun = RegionShadowsEnabled() ? RegionSunVisibility(input.positionWS, half3(0, 1, 0), 0.5) : 1.0h;
+                half sunlit = min(sun.shadowAttenuation, terrainSun);
                 if (_CoveMode > 0.5)
-                    return RegionOutput(RegionApplyAir(CoveWater(input.positionWS, bottom, offshore, time), input.positionWS), 1.0);
+                    return RegionOutput(RegionApplyAir(CoveWater(input.positionWS, bottom, offshore, time, sun, sunlit), input.positionWS), 1.0);
                 half2 bathymetry = bottom.rg;
                 half depth = lerp(bathymetry.r * 31.875, 32.0, offshore);
                 half exposure = bathymetry.g * (1.0 - offshore);
@@ -186,15 +192,20 @@ Shader "Vastcore/RegionCoastWater"
                 half fresnel = 0.022 + 0.72 * pow(saturate(1.0 - dot(n, v)), 4.0);
                 half shallow = exp(-depth * 0.19);
                 half3 water = lerp(half3(0.015, 0.074, 0.110), half3(0.102, 0.264, 0.238), shallow);
-                water = lerp(water, half3(0.39, 0.52, 0.59), fresnel);
-                half3 h = normalize(v + GetMainLight().direction);
-                water += pow(saturate(dot(n, h)), 90.0) * half3(0.38, 0.34, 0.27);
+                half3 envIrradiance = sun.color * (sunlit * max(0.15h, (half)sun.direction.y) * 0.45h)
+                    + RegionIndirectDiffuse(half3(0, 1, 0), sun.direction, sunlit, 1.0h) * 0.75h;
+                water *= max(envIrradiance, half3(0.35h, 0.35h, 0.35h));
+                half3 skyRefl = RegionEvaluateSky(reflect(-v, n), sun.direction, sun.color);
+                water = lerp(water, skyRefl, fresnel);
+                half3 h = normalize(v + sun.direction);
+                water += pow(saturate(dot(n, h)), 110.0) * sun.color * sunlit * 0.40h;
 
                 half wave = 0.38 + 0.32 * sin(swell) + 0.16 * sin(ripple) * fine + 0.24 * CoastNoise(p * 0.33);
                 half whitewater = smoothstep(0.62, 0.97, wave) * smoothstep(0.24, 0.72, spread + exposure * 0.26);
                 half breaking = smoothstep(0.15, 0.8, depth) * (1.0 - smoothstep(0.9, 3.25, depth));
                 half foam = whitewater * breaking * exposure * _WaveStrength * lerp(0.5, 1.0, broad);
-                water = lerp(water, half3(0.73, 0.82, 0.8), saturate(foam * 1.28));
+                half3 foamTint = half3(0.73, 0.82, 0.8) * (sun.color * sunlit * 0.35h + RegionIndirectDiffuse(half3(0, 1, 0), sun.direction, sunlit, 1.0h));
+                water = lerp(water, max(foamTint, half3(0.22h, 0.25h, 0.27h)), saturate(foam * 1.28));
                 return RegionOutput(RegionApplyAir(water, input.positionWS), 1.0);
             }
             ENDHLSL

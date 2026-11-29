@@ -57,6 +57,10 @@ namespace Vastcore.RegionMap
         public float Temperature, Tint;
         public float BloomIntensity, BloomThreshold = 1.1f;
         public float VignetteIntensity;
+        public Color SplitShadowTint = new Color(0.5f, 0.5f, 0.5f);
+        public Color SplitHighlightTint = new Color(0.5f, 0.5f, 0.5f);
+        public float SplitBalance = 0f;
+        public float AirMieStrength = 0.28f;
 
         public static RegionAtmosphere Create(Preset preset)
         {
@@ -67,17 +71,19 @@ namespace Vastcore.RegionMap
                     {
                         Name = "golden",
                         SunAltitudeDegrees = 12f,
-                        SunColor = new Color(1f, 0.66f, 0.38f), SunIntensity = 3.6f,
-                        AmbientSky = new Color(0.50f, 0.56f, 0.72f), AmbientEquator = new Color(0.66f, 0.54f, 0.50f), AmbientGround = new Color(0.48f, 0.33f, 0.24f),
-                        AmbientIntensity = 1.1f,
+                        SunColor = new Color(1f, 0.64f, 0.35f), SunIntensity = 3.8f,
+                        AmbientSky = new Color(0.44f, 0.53f, 0.76f), AmbientEquator = new Color(0.68f, 0.55f, 0.49f), AmbientGround = new Color(0.46f, 0.32f, 0.22f),
+                        AmbientIntensity = 1.05f,
                         Zenith = new Color(0.25f, 0.40f, 0.72f), SkyIntensity = 1.05f,
                         Fog = new Color(0.66f, 0.68f, 0.78f), FogTowardSun = new Color(1f, 0.86f, 0.64f), FogTowardSunSharpness = 5f,
                         FogDensity = 0.00014f, FogMax = 0.88f,
-                        Bounce = new Color(0.95f, 0.52f, 0.30f), BounceIntensity = 0.85f,
-                        ShadowTint = new Color(0.93f, 0.96f, 1.06f),
+                        Bounce = new Color(0.96f, 0.54f, 0.30f), BounceIntensity = 0.82f,
+                        ShadowTint = new Color(0.80f, 0.88f, 1.16f),
                         SunGlow = new Color(1f, 0.78f, 0.48f), SunGlowSize = 8f, SunGlowStrength = 0.9f,
-                        Tonemap = TonemappingMode.ACES, PostExposure = 0.75f, Contrast = 6f, Saturation = 4f,
-                        Temperature = 6f, BloomIntensity = 0.35f, BloomThreshold = 1.0f, VignetteIntensity = 0.22f,
+                        Tonemap = TonemappingMode.ACES, PostExposure = 0.68f, Contrast = 4f, Saturation = 4f,
+                        Temperature = 6f, BloomIntensity = 0.36f, BloomThreshold = 0.95f, VignetteIntensity = 0.18f,
+                        SplitShadowTint = new Color(0.44f, 0.48f, 0.58f), SplitHighlightTint = new Color(0.57f, 0.51f, 0.43f),
+                        SplitBalance = 5f, AirMieStrength = 0.45f,
                     };
                 case Preset.DustHaze:
                     return new RegionAtmosphere
@@ -97,23 +103,27 @@ namespace Vastcore.RegionMap
                         SunGlow = new Color(1f, 0.86f, 0.64f), SunGlowSize = 4f, SunGlowStrength = 0.6f,
                         Tonemap = TonemappingMode.ACES, PostExposure = 0.35f, Contrast = -12f, Saturation = -2f,
                         Temperature = 6f, BloomIntensity = 0.25f, BloomThreshold = 1.0f, VignetteIntensity = 0.16f,
+                        SplitShadowTint = new Color(0.50f, 0.49f, 0.48f), SplitHighlightTint = new Color(0.53f, 0.51f, 0.47f),
+                        SplitBalance = 0f, AirMieStrength = 0.35f,
                     };
                 default:
                     return new RegionAtmosphere
                     {
                         Name = "clear",
                         SunAltitudeDegrees = RegionVolumePatch.DefaultSunAltitudeDegrees,
-                        SunColor = new Color(1f, 0.95f, 0.87f), SunIntensity = 3.0f,
-                        AmbientSky = new Color(0.55f, 0.64f, 0.80f), AmbientEquator = new Color(0.62f, 0.58f, 0.54f), AmbientGround = new Color(0.47f, 0.37f, 0.28f),
-                        AmbientIntensity = 0.85f,
-                        Zenith = new Color(0.26f, 0.47f, 0.82f), SkyIntensity = 1.0f,
+                        SunColor = new Color(1f, 0.93f, 0.81f), SunIntensity = 3.2f,
+                        AmbientSky = new Color(0.46f, 0.63f, 0.88f), AmbientEquator = new Color(0.66f, 0.67f, 0.70f), AmbientGround = new Color(0.44f, 0.36f, 0.27f),
+                        AmbientIntensity = 0.96f,
+                        Zenith = new Color(0.30f, 0.52f, 0.84f), SkyIntensity = 1.0f,
                         Fog = new Color(0.72f, 0.79f, 0.88f), FogTowardSun = new Color(0.92f, 0.89f, 0.82f), FogTowardSunSharpness = 6f,
                         FogDensity = 0.00008f, FogMax = 0.85f,
-                        Bounce = new Color(0.90f, 0.62f, 0.42f), BounceIntensity = 0.35f,
-                        ShadowTint = new Color(0.92f, 0.96f, 1.06f),
+                        Bounce = new Color(0.92f, 0.70f, 0.48f), BounceIntensity = 0.52f,
+                        ShadowTint = new Color(0.90f, 0.95f, 1.07f),
                         SunGlow = new Color(1f, 0.92f, 0.78f), SunGlowSize = 32f, SunGlowStrength = 0.6f,
-                        Tonemap = TonemappingMode.Neutral, PostExposure = 0.05f, Contrast = 12f, Saturation = 4f,
-                        Temperature = 0f, BloomIntensity = 0.15f, BloomThreshold = 1.2f, VignetteIntensity = 0.15f,
+                        Tonemap = TonemappingMode.ACES, PostExposure = 0.25f, Contrast = 2f, Saturation = 3f,
+                        Temperature = 1f, BloomIntensity = 0.22f, BloomThreshold = 1.08f, VignetteIntensity = 0.12f,
+                        SplitShadowTint = new Color(0.485f, 0.50f, 0.525f), SplitHighlightTint = new Color(0.525f, 0.51f, 0.485f),
+                        SplitBalance = -15f, AirMieStrength = 0.26f,
                     };
             }
         }
@@ -171,6 +181,9 @@ namespace Vastcore.RegionMap
             Shader.SetGlobalVector("_RegionFogParams", new Vector4(FogDensity, FogFalloffMeters, groundHeight, FogMax));
             Shader.SetGlobalVector("_RegionBounceColor", (Vector4)(Bounce.linear * BounceIntensity));
             Shader.SetGlobalVector("_RegionShadowTint", (Vector4)ShadowTint);
+            Color zenithLin = Zenith.linear * SkyIntensity;
+            Shader.SetGlobalVector("_RegionSkyZenith", new Vector4(zenithLin.r, zenithLin.g, zenithLin.b, 1f));
+            Shader.SetGlobalVector("_RegionEnvParams", new Vector4(0f, AirMieStrength, 1f, 1f));
 
             Shader skyShader = Resources.Load<Shader>(SkyShaderResource);
             if (skyShader != null)
@@ -178,7 +191,7 @@ namespace Vastcore.RegionMap
                 var sky = new Material(skyShader) { name = "Region Sky", hideFlags = HideFlags.DontSave };
                 ownAsset?.Invoke(sky);
                 // SetVector は色空間で変換されないので、線形の値をそのまま渡せる
-                sky.SetVector("_ZenithColor", (Vector4)(Zenith.linear * SkyIntensity));
+                sky.SetVector("_ZenithColor", (Vector4)zenithLin);
                 sky.SetVector("_SunGlowColor", (Vector4)SunGlow.linear);
                 sky.SetFloat("_SunGlowSize", SunGlowSize);
                 sky.SetFloat("_SunGlowStrength", SunGlowStrength);
@@ -210,10 +223,15 @@ namespace Vastcore.RegionMap
             WhiteBalance balance = profile.Add<WhiteBalance>(true);
             balance.temperature.Override(Temperature);
             balance.tint.Override(Tint);
+            SplitToning splitToning = profile.Add<SplitToning>(true);
+            splitToning.shadows.Override(SplitShadowTint);
+            splitToning.highlights.Override(SplitHighlightTint);
+            splitToning.balance.Override(SplitBalance);
             Bloom bloom = profile.Add<Bloom>(true);
             bloom.intensity.Override(BloomIntensity);
             bloom.threshold.Override(BloomThreshold);
-            bloom.scatter.Override(0.65f);
+            bloom.scatter.Override(0.70f);
+            bloom.highQualityFiltering.Override(true);
             Vignette vignette = profile.Add<Vignette>(true);
             vignette.intensity.Override(VignetteIntensity);
             vignette.smoothness.Override(0.45f);

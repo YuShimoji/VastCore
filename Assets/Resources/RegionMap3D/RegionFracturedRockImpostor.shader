@@ -13,6 +13,8 @@ Shader "Vastcore/RegionMap/Fractured Rock Impostor"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "RegionAtmosphere.hlsl"
+        #include "RegionShadows.hlsl"
         TEXTURE2D_ARRAY(_RockAlbedo); SAMPLER(sampler_RockAlbedo);
         TEXTURE2D_ARRAY(_RockNormals); SAMPLER(sampler_RockNormals);
 
@@ -77,22 +79,28 @@ Shader "Vastcore/RegionMap/Fractured Rock Impostor"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_instancing
-            #pragma multi_compile_fog
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
 
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 half4 a, b;
                 half2 weights = ReadCoverage(input, a, b);
-                half3 color = a.rgb * weights.x + b.rgb * weights.y;
+                half3 color = RegionToLinear(a.rgb * weights.x + b.rgb * weights.y);
                 half3 na = SAMPLE_TEXTURE2D_ARRAY(_RockNormals, sampler_RockNormals, input.uv, input.views.x).rgb * 2 - 1;
                 half3 nb = SAMPLE_TEXTURE2D_ARRAY(_RockNormals, sampler_RockNormals, input.uv, input.views.y).rgb * 2 - 1;
-                half3 normalWS = TransformObjectToWorldNormal(na * weights.x + nb * weights.y);
-                Light sun = GetMainLight();
-                half3 diffuse = LightingLambert(sun.color, sun.direction, normalWS);
-                half3 gi = SampleSH(normalWS);
-                half3 lit = color * (diffuse + gi);
-                return half4(MixFog(lit, input.fogCoord), 1);
+                half3 normalWS = normalize(TransformObjectToWorldNormal(na * weights.x + nb * weights.y));
+                Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
+                AmbientOcclusionFactor occlusion = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS));
+                half terrainSun = RegionShadowsEnabled() ? RegionSunVisibility(input.positionWS, normalWS, 2.0) : 1.0h;
+                half sunlit = min(sun.shadowAttenuation, terrainSun);
+                half direct = saturate(dot(normalWS, sun.direction)) * sunlit * occlusion.directAmbientOcclusion;
+                half3 indirect = RegionIndirectDiffuse(normalWS, sun.direction, sunlit, 1.0h)
+                    * RegionMultiBounceAO(occlusion.indirectAmbientOcclusion, color);
+                half3 lit = color * (sun.color * direct + indirect);
+                return RegionOutput(RegionApplyAir(lit, input.positionWS), 1);
             }
             ENDHLSL
         }

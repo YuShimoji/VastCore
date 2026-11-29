@@ -25,6 +25,7 @@ Shader "RegionMap3D/RegionTreeContactShadow"
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "RegionAtmosphere.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 half4 _ShadowColor;
                 float _FadeStart, _FadeEnd;
@@ -54,7 +55,8 @@ Shader "RegionMap3D/RegionTreeContactShadow"
                 o.positionCS = TransformWorldToHClip(world);
                 o.corner = input.corner;
                 float distance = length(world - GetCameraPositionWS());
-                o.strength = input.color.a * smoothstep(_FadeStart, _FadeEnd, distance) * smoothstep(0.05, 0.25, toSun.y);
+                half airFade = RegionTransmittance(world);
+                o.strength = input.color.a * smoothstep(_FadeStart, _FadeEnd, distance) * smoothstep(0.05, 0.25, toSun.y) * airFade;
                 return o;
             }
 
@@ -62,7 +64,9 @@ Shader "RegionMap3D/RegionTreeContactShadow"
             {
                 half falloff = saturate(1.0h - dot(i.corner, i.corner));
                 falloff *= falloff;
-                return half4(lerp(half3(1, 1, 1), _ShadowColor.rgb, falloff * i.strength), 1);
+                half3 skyShadowTint = dot(_RegionShadowTint.rgb, 1.0h) > 0.001h
+                    ? saturate(_ShadowColor.rgb * _RegionShadowTint.rgb) : _ShadowColor.rgb;
+                return half4(lerp(half3(1, 1, 1), skyShadowTint, falloff * i.strength), 1);
             }
             ENDHLSL
         }

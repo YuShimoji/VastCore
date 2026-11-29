@@ -237,32 +237,20 @@ Shader "Vastcore/RegionProp"
                 half terrainSun = RegionShadowsEnabled() ? RegionSunVisibility(input.positionWS, geometricNormal, 0.5) : 1.0;
                 half sunlit = min(light.shadowAttenuation, terrainSun);
                 half direct = saturate(dot(shade, light.direction)) * sunlit * occlusion.directAmbientOcclusion;
-                half3 tint = dot(_RegionShadowTint.rgb, 1.0) > 0.0 ? lerp(_RegionShadowTint.rgb, 1.0, sunlit) : 1.0;
-                half3 ambient = SampleSH(shade) * tint;
-                half3 bounce = _RegionBounceColor.rgb * saturate(0.55 - 0.45 * shade.y) * (0.45 + 0.55 * (1.0 - sunlit));
                 // 地面に接する所は空の光が届きにくい（帯の下ほど暗く）
                 half contact = 1.0 - 0.35 * skirt * skirt;
-                half indirectOcclusion = occlusion.indirectAmbientOcclusion * contact * textureOcclusion;
+                half indirectAO = occlusion.indirectAmbientOcclusion * contact * textureOcclusion;
+                half3 indirectDiffuse = RegionIndirectDiffuse(shade, light.direction, sunlit, 1.0h)
+                    * RegionMultiBounceAO(indirectAO, albedo);
                 half3 diffuseColor = albedo * (1.0 - metallic);
-                half3 color = diffuseColor * (light.color * direct + (ambient + bounce) * indirectOcclusion);
+                half3 color = diffuseColor * (light.color * direct + indirectDiffuse);
 
-                // URP の Lit と同じ近似の GGX。乾いた素材なので反射率 0.04（金属は色）
-                float3 viewDirection = normalize(_WorldSpaceCameraPos - input.positionWS);
-                float3 halfDirection = SafeNormalize(float3(light.direction) + viewDirection);
-                float r = max(roughness * roughness, 0.0078125);
-                float r2 = r * r;
-                float nh = saturate(dot(float3(shade), halfDirection));
-                float lh = saturate(dot(float3(light.direction), halfDirection));
-                float d = nh * nh * (r2 - 1.0) + 1.00001;
-                float specularTerm = r2 / ((d * d) * max(0.1, lh * lh) * (r * 4.0 + 2.0));
-                half3 f0 = lerp(half3(0.04, 0.04, 0.04), albedo, metallic);
-                color += light.color * direct * f0 * specularTerm;
-                if (_PackedSurface > 0.5)
-                {
-                    half3 reflected = GlossyEnvironmentReflection(reflect(-viewDirection, shade),
-                        input.positionWS, roughness, indirectOcclusion, GetNormalizedScreenSpaceUV(input.positionCS));
-                    color += reflected * f0;
-                }
+                float3 viewDirection = SafeNormalize(_WorldSpaceCameraPos - input.positionWS);
+                float2 screenUV = GetNormalizedScreenSpaceUV(input.positionCS);
+                half3 f0 = lerp(half3(0.04h, 0.04h, 0.04h), albedo, metallic);
+                color += RegionDirectSpecular(shade, (half3)viewDirection, light.direction, light.color, direct, roughness, f0);
+                color += RegionIndirectSpecular(shade, (half3)viewDirection, light.direction, light.color,
+                    roughness, f0, indirectAO, input.positionWS, screenUV, _PackedSurface > 0.5);
 
                 color = RegionApplyAir(color, input.positionWS);
                 return RegionOutput(color, 1);

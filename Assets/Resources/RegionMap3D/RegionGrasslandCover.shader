@@ -25,11 +25,13 @@ Shader "Vastcore/RegionGrasslandCover"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_local _ GRASSLAND_TUSSOCKS
             #pragma multi_compile_local_fragment _ GRASSLAND_COVERAGE_MASK
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "RegionAtmosphere.hlsl"
+            #include "RegionShadows.hlsl"
             #include "RegionGrasslandHabitat.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
@@ -384,11 +386,17 @@ Shader "Vastcore/RegionGrasslandCover"
                 if (i.atlasAndFade.w < 72.0)
                     sun.shadowAttenuation = MainLightRealtimeShadow(TransformWorldToShadowCoord(i.positionWS));
                 half3 normal = normalize(i.crown.xyz);
-                half sunlit = min(sun.shadowAttenuation, i.leaf.a);
+                half terrainSun = (RegionShadowsEnabled() && i.atlasAndFade.w < 120.0)
+                    ? RegionSunVisibility(i.positionWS, normal, 0.25) : i.leaf.a;
+                half sunlit = min(sun.shadowAttenuation, terrainSun);
                 half direct = GrasslandColonyDiffuse(saturate(dot(normal, sun.direction)),
                     GrasslandColonyTransmission(growth, sun.direction.y));
-                half3 ambient = SampleSH(normal) + _RegionBounceColor.rgb * 0.16h;
-                half3 color = albedo * (sun.color * sunlit * direct + ambient * GrasslandColonyOcclusion(growth));
+                half3 viewDir = SafeNormalize(_WorldSpaceCameraPos - i.positionWS);
+                half backScatter = pow(saturate(dot(viewDir, -normalize(sun.direction + normal * 0.35h))), 3.0h) * 0.16h * sunlit;
+                half3 sssTint = half3(1.22h, 1.32h, 0.58h);
+                half occ = GrasslandColonyOcclusion(growth);
+                half3 ambient = RegionIndirectDiffuse(normal, sun.direction, sunlit, 1.0h) * RegionMultiBounceAO(occ, albedo);
+                half3 color = albedo * (sun.color * sunlit * direct + ambient) + albedo * sssTint * sun.color * backScatter;
                 return GrasslandOutput(color, i.positionWS, alpha);
             }
 
@@ -411,6 +419,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 [branch]
                 if (i.atlasAndFade.w < 58.0)
                     sun.shadowAttenuation = MainLightRealtimeShadow(TransformWorldToShadowCoord(i.positionWS));
+                AmbientOcclusionFactor ssao = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.positionCS));
 
                 half tileV = frac(i.atlasAndFade.y * 2.0h);
                 half growth = i.leaf.r;
@@ -430,16 +439,20 @@ Shader "Vastcore/RegionGrasslandCover"
                     * lerp(0.92h, 1.08h, variation) * lerp(0.84h, 1.16h, standWave);
                 half3 albedo = texLinear * patchTint;
 
-                half sunlit = min(sun.shadowAttenuation, i.leaf.b);
+                half terrainSun = (RegionShadowsEnabled() && i.atlasAndFade.w < 120.0)
+                    ? RegionSunVisibility(i.positionWS, normal, 0.25) : i.leaf.b;
+                half sunlit = min(sun.shadowAttenuation, terrainSun);
                 half facing = saturate(dot(normal, sun.direction) * 0.78h + 0.22h);
                 half ao = lerp(lerp(0.84h, 0.98h, overlookFactor), 1.06h, smoothstep(0.06h, 0.56h, tileV));
-                ao = lerp(ao, 0.98h, distLift);
+                ao = lerp(ao, 0.98h, distLift) * lerp(0.82h, 1.0h, ssao.indirectAmbientOcclusion);
                 half3 viewDir = SafeNormalize(_WorldSpaceCameraPos - i.positionWS);
-                half sss = pow(saturate(dot(viewDir, -sun.direction)), 2.5h) * smoothstep(0.22h, 0.85h, tileV) * 0.22h;
+                half sss = pow(saturate(dot(viewDir, -normalize(sun.direction + normal * 0.35h))), 2.8h)
+                    * smoothstep(0.20h, 0.85h, tileV) * 0.32h;
+                half3 sssTint = half3(1.22h, 1.32h, 0.58h);
 
-                half3 ambient = (SampleSH(normal) + _RegionBounceColor.rgb * 0.18h) * ao;
-                half3 directLight = sun.color * sunlit * (facing * lerp(lerp(0.88h, 0.98h, overlookFactor), 1.08h, tileV) + sss);
-                half3 color = albedo * (directLight + ambient);
+                half3 ambient = RegionIndirectDiffuse(normal, sun.direction, sunlit, 1.0h) * RegionMultiBounceAO(saturate(ao), albedo);
+                half3 directLight = sun.color * sunlit * (facing * lerp(lerp(0.88h, 0.98h, overlookFactor), 1.08h, tileV));
+                half3 color = albedo * (directLight + ambient) + albedo * sssTint * sun.color * (sunlit * sss);
                 return GrasslandOutput(color, i.positionWS, alpha);
             }
 
@@ -483,6 +496,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 [branch]
                 if (i.atlasAndFade.w < 55.0)
                     sun.shadowAttenuation = MainLightRealtimeShadow(TransformWorldToShadowCoord(i.positionWS));
+                AmbientOcclusionFactor ssao = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.positionCS));
                 half3 albedo = RegionToLinear(photo.rgb);
                 half luma = dot(albedo, half3(0.2126h, 0.7152h, 0.0722h));
                 half3 tint = lerp(half3(1.12h, 0.97h, 0.63h), half3(0.84h, 1.07h, 0.64h), i.leaf.r);
@@ -495,11 +509,12 @@ Shader "Vastcore/RegionGrasslandCover"
                 {
                     height = lerp(height, saturate((frameUv.y - 0.10) * 1.20), 0.55h);
                 }
-                half sunlit = min(sun.shadowAttenuation, i.leaf.a);
+                half terrainSun = (RegionShadowsEnabled() && i.atlasAndFade.w < 120.0)
+                    ? RegionSunVisibility(i.positionWS, normal, 0.25) : i.leaf.a;
+                half sunlit = min(sun.shadowAttenuation, terrainSun);
                 half facing = saturate(dot(normal, sun.direction));
                 half direct = (0.22h + 0.82h * facing) * lerp(0.68h, 1.12h, height);
                 half3 ambientNormal = half3(0, 1, 0);
-                half bounce = 0.23h;
                 half occlusion = lerp(0.58h, 1.03h, height);
                 if (i.leaf.b > 0.0h)
                 {
@@ -523,7 +538,6 @@ Shader "Vastcore/RegionGrasslandCover"
                     // Keep the silhouette and let subpixel tips settle into the same light as the lower canopy.
                     direct = lerp(direct, GrasslandColonyDiffuse(facing, filtered), blend);
                     ambientNormal = normalize(lerp(ambientNormal, normal, blend));
-                    bounce = lerp(bounce, 0.16h, blend);
                     occlusion = lerp(occlusion, GrasslandColonyOcclusion(growth), blend);
                 }
                 if (i.crown.w > 1.0h && i.crown.w < 1.40625h)
@@ -540,8 +554,13 @@ Shader "Vastcore/RegionGrasslandCover"
                 }
                 // The bake already contains the darker leaf mass inside the tuft. Limit the broad face's diffuse response.
                 direct *= lerp(1.0h, lerp(0.60h, 0.75h, height), body ? 1.0h : 0.70h * profileShare);
-                half3 ambient = SampleSH(ambientNormal) + _RegionBounceColor.rgb * bounce;
-                half3 color = albedo * (sun.color * sunlit * direct + ambient * occlusion);
+                occlusion *= lerp(0.84h, 1.0h, ssao.indirectAmbientOcclusion);
+                half3 viewDir = SafeNormalize(_WorldSpaceCameraPos - i.positionWS);
+                half sss = pow(saturate(dot(viewDir, -normalize(sun.direction + ambientNormal * 0.35h))), 3.0h) * height * 0.28h;
+                half3 sssTint = half3(1.22h, 1.32h, 0.58h);
+                half3 ambient = RegionIndirectDiffuse(ambientNormal, sun.direction, sunlit, 1.0h)
+                    * RegionMultiBounceAO(saturate(occlusion), albedo);
+                half3 color = albedo * (sun.color * sunlit * direct + ambient) + albedo * sssTint * sun.color * (sunlit * sss);
                 return GrasslandOutput(color, i.positionWS, alpha);
             }
             #endif
@@ -557,7 +576,9 @@ Shader "Vastcore/RegionGrasslandCover"
                 if (i.crown.w > 0.5) return ShadeTussock(i);
                 #endif
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
-                half sunlit = min(sun.shadowAttenuation, i.leaf.a);
+                AmbientOcclusionFactor ssao = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.positionCS));
+                half terrainSun = RegionShadowsEnabled() ? RegionSunVisibility(i.positionWS, half3(0, 1, 0), 0.25) : i.leaf.a;
+                half sunlit = min(sun.shadowAttenuation, terrainSun);
                 half direct = 0.29h + 0.60h * saturate(sun.direction.y);
                 if (_GrasslandContinuous > 0.5)
                 {
@@ -566,9 +587,13 @@ Shader "Vastcore/RegionGrasslandCover"
                     half facing = saturate(abs(dot(face, sun.direction)) * rsqrt(max(1e-12, dot(face, face))));
                     direct *= lerp(0.54h, 1.10h, facing);
                 }
-                half transmission = 0.22h * pow(saturate(dot(normalize(i.positionWS - _WorldSpaceCameraPos), sun.direction)), 3.0h);
-                half3 ambient = SampleSH(half3(0, 1, 0)) + _RegionBounceColor.rgb * 0.22h;
-                half3 color = i.leaf.rgb * (sun.color * sunlit * (direct + transmission) + ambient);
+                half3 viewDir = SafeNormalize(_WorldSpaceCameraPos - i.positionWS);
+                half transmission = 0.30h * pow(saturate(dot(viewDir, -sun.direction)), 3.0h);
+                half3 sssTint = half3(1.22h, 1.32h, 0.58h);
+                half3 ambient = RegionIndirectDiffuse(half3(0, 1, 0), sun.direction, sunlit, 1.0h)
+                    * RegionMultiBounceAO(lerp(0.82h, 1.0h, ssao.indirectAmbientOcclusion), i.leaf.rgb);
+                half3 color = i.leaf.rgb * (sun.color * sunlit * direct + ambient)
+                    + i.leaf.rgb * sssTint * sun.color * (sunlit * transmission);
                 return GrasslandOutput(color, i.positionWS, 1.0h);
             }
             ENDHLSL

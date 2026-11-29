@@ -34,8 +34,8 @@ Shader "Vastcore/RegionPlants"
                 half _Cutoff;
                 half _MeadowTurf;
             CBUFFER_END
-            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; half4 light : COLOR; };
-            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float3 positionWS : TEXCOORD1; half2 light : TEXCOORD2; };
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; half4 light : COLOR; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float3 positionWS : TEXCOORD1; half3 normalWS : TEXCOORD2; half2 light : TEXCOORD3; };
 
             Varyings Vert(Attributes input)
             {
@@ -43,6 +43,7 @@ Shader "Vastcore/RegionPlants"
                 VertexPositionInputs p = GetVertexPositionInputs(input.positionOS.xyz);
                 o.positionCS = p.positionCS;
                 o.positionWS = p.positionWS;
+                o.normalWS = normalize(lerp(TransformObjectToWorldNormal(input.normalOS), half3(0, 1, 0), 0.35h));
                 o.uv = input.uv;
                 o.light = input.light.rg;
                 return o;
@@ -62,19 +63,136 @@ Shader "Vastcore/RegionPlants"
                 AmbientOcclusionFactor occlusion = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.positionCS));
                 half terrainSun = RegionShadowsEnabled() ? RegionSunVisibility(i.positionWS, float3(0, 1, 0), 0.0) : i.light.x;
                 half sunlit = min(sun.shadowAttenuation, terrainSun);
-                half direct = sunlit * saturate(0.30h + 0.55h * sun.direction.y);
-                // 低い太陽を背にした葉は、光が透けて明るく見える
-                float3 view = normalize(i.positionWS - _WorldSpaceCameraPos);
-                half through = pow(saturate(dot(view, sun.direction)), 4.0) * 0.45h * sunlit;
-                half3 tint = dot(_RegionShadowTint.rgb, 1.0) > 0.0 ? lerp(_RegionShadowTint.rgb, 1.0, sunlit) : 1.0;
-                half3 sky = SampleSH(half3(0,1,0)) * (0.4h + 0.6h * i.light.y) * tint + 0.5h * _RegionBounceColor.rgb;
-                half3 color = albedo * (sun.color * (direct + through) + sky * occlusion.indirectAmbientOcclusion);
+                float3 view = SafeNormalize(_WorldSpaceCameraPos - i.positionWS);
+                half3 normal = normalize(i.normalWS);
+                half skyOpen = 0.44h + 0.56h * i.light.y;
+                half indirectAO = lerp(0.80h, 1.0h, occlusion.indirectAmbientOcclusion);
+                half3 color = RegionFoliageLighting(albedo, normal, (half3)view, sun.direction, sun.color,
+                    sunlit, skyOpen, indirectAO, 0.30h, 0.26h);
                 return RegionOutput(RegionApplyAir(color, i.positionWS), leaf.a);
             }
             ENDHLSL
         }
-        UsePass "Universal Render Pipeline/Lit/ShadowCaster"
-        UsePass "Universal Render Pipeline/Lit/DepthOnly"
-        UsePass "Universal Render Pipeline/Lit/DepthNormals"
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode"="ShadowCaster" }
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+            Cull Off
+            HLSLPROGRAM
+            #pragma vertex ShadowVert
+            #pragma fragment ShadowFrag
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+            TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+            CBUFFER_START(UnityPerMaterial)
+                float4 _BaseMap_ST;
+                half4 _BaseColor;
+                half _Cutoff;
+                half _MeadowTurf;
+            CBUFFER_END
+            float3 _LightDirection;
+            float3 _LightPosition;
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; };
+            Varyings ShadowVert(Attributes input)
+            {
+                Varyings o;
+                float3 posWS = TransformObjectToWorld(input.positionOS.xyz);
+                float3 normWS = TransformObjectToWorldNormal(input.normalOS);
+                float3 dir = _LightDirection;
+                #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
+                dir = normalize(_LightPosition - posWS);
+                #endif
+                o.positionCS = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(posWS, normWS, dir)));
+                o.uv = input.uv;
+                return o;
+            }
+            half4 ShadowFrag(Varyings i) : SV_Target
+            {
+                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff);
+                return 0;
+            }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode"="DepthOnly" }
+            ZWrite On
+            ColorMask R
+            Cull Off
+            HLSLPROGRAM
+            #pragma vertex VertDepth
+            #pragma fragment FragDepth
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+            CBUFFER_START(UnityPerMaterial)
+                float4 _BaseMap_ST;
+                half4 _BaseColor;
+                half _Cutoff;
+                half _MeadowTurf;
+            CBUFFER_END
+            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; };
+            Varyings VertDepth(Attributes input)
+            {
+                Varyings o;
+                o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                o.uv = input.uv;
+                return o;
+            }
+            half FragDepth(Varyings i) : SV_Target
+            {
+                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff);
+                return i.positionCS.z;
+            }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode"="DepthNormalsOnly" }
+            ZWrite On
+            Cull Off
+            HLSLPROGRAM
+            #pragma vertex VertNormals
+            #pragma fragment FragNormals
+            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl"
+            TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+            CBUFFER_START(UnityPerMaterial)
+                float4 _BaseMap_ST;
+                half4 _BaseColor;
+                half _Cutoff;
+                half _MeadowTurf;
+            CBUFFER_END
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; half3 normalWS : TEXCOORD0; float2 uv : TEXCOORD1; };
+            Varyings VertNormals(Attributes input)
+            {
+                Varyings o;
+                o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                o.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                o.uv = input.uv;
+                return o;
+            }
+            half4 FragNormals(Varyings i) : SV_Target
+            {
+                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff);
+                float3 normalWS = normalize(i.normalWS);
+                #if defined(_GBUFFER_NORMALS_OCT)
+                    float2 oct = PackNormalOctQuadEncode(normalWS);
+                    return half4(PackFloat2To888(saturate(oct * 0.5 + 0.5)), 0);
+                #else
+                    return half4(normalWS, 0);
+                #endif
+            }
+            ENDHLSL
+        }
     }
 }

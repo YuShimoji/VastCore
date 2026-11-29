@@ -262,13 +262,12 @@ Shader "RegionMap3D/RegionTownSolid"
                 half terrainSun = RegionShadowsEnabled() ? RegionSunVisibility(i.positionWS, geomNormal, 0.0) : 1.0h;
                 half sunlit = min(sun.shadowAttenuation, terrainSun) * ssao.directAmbientOcclusion;
                 half direct = sunlit * saturate(dot(normalWS, sun.direction));
-                half3 tint = dot(_RegionShadowTint.rgb, 1.0) > 0.0 ? lerp(_RegionShadowTint.rgb, 1.0, sunlit) : 1.0;
 
-                half up = saturate(normalWS.y * 0.5h + 0.5h);
                 half totalAO = ssao.indirectAmbientOcclusion * surfaceAO;
-                half3 sky = SampleSH(normalWS) * (0.55h + 0.45h * up) * tint + (1.0h - up) * 0.8h * _RegionBounceColor.rgb;
+                half3 sky = RegionIndirectDiffuse(normalWS, sun.direction, sunlit, 1.0h);
+                half3 indirectDiffuse = sky * RegionMultiBounceAO(totalAO, albedo);
                 half3 diffuseColor = albedo * (1.0h - metallic);
-                half3 color = diffuseColor * (sun.color * direct + sky * totalAO);
+                half3 color = diffuseColor * (sun.color * direct + indirectDiffuse);
 
                 float3 halfDir = SafeNormalize(float3(sun.direction) + viewDirWS);
                 float r = max((float)roughness * (float)roughness, 0.0078125);
@@ -281,16 +280,17 @@ Shader "RegionMap3D/RegionTownSolid"
                 color += sun.color * direct * f0 * (half)specTerm;
 
                 half specOcc = VastcoreSpecularOcclusion(saturate(dot(normalWS, (half3)viewDirWS)), totalAO, roughness);
-                half3 envRefl = GlossyEnvironmentReflection(reflect(-(half3)viewDirWS, normalWS),
-                    i.positionWS, roughness, specOcc, GetNormalizedScreenSpaceUV(i.positionCS));
+                half3 envRefl = max(
+                    RegionEvaluateSky(reflect(-(half3)viewDirWS, normalWS), sun.direction, sun.color) * 0.45h * specOcc * (1.0h - roughness * 0.72h),
+                    GlossyEnvironmentReflection(reflect(-(half3)viewDirWS, normalWS),
+                        i.positionWS, roughness, specOcc, GetNormalizedScreenSpaceUV(i.positionCS)));
                 color += envRefl * f0 * 0.65h;
 
                 if (glass > 0.001h)
                 {
                     half fresnel = 0.05h + 0.58h * pow(1.0h - saturate(dot((half3)viewDirWS, geomNormal)), 3.5h);
                     half3 reflDir = reflect(-(half3)viewDirWS, geomNormal);
-                    half3 skyFallback = lerp(half3(0.45h, 0.54h, 0.66h), half3(0.24h, 0.38h, 0.62h), saturate(reflDir.y));
-                    half3 reflected = max(SampleSH(reflDir), skyFallback * 0.65h) * 0.90h;
+                    half3 reflected = RegionEvaluateSky(reflDir, sun.direction, sun.color) * 0.90h;
                     half sunLum = dot(sun.color, half3(0.2126h, 0.7152h, 0.0722h));
                     float2 buildingSeed = floor(i.positionWS.xz * 0.0833) + roomKey * float2(13.1, 29.7);
                     half3 interior = VastcoreInteriorWindow(
