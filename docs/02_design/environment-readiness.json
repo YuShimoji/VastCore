@@ -1168,7 +1168,7 @@
       "requirements": "方式は採用済み（D:/AI-Runs/VastCore/asset-pipeline/method-comparison.md）。部品ごとの実写の参照写真。CC0 の出所と許可の記録。着地後2秒の最長33 ms 以下・草2秒以内（街 seed 9・草原 seed 8）。3地点の想定図との比較ページ",
       "currentState": "方式は本人が採用（2026-11-29）。街路樹は2種：jacaranda_tree（CC0）を build_card_tree.py で LOD0〜2 にしたものと、ambientCG LeafSet010（CC0、本人許可）の葉で build_plane_tree.py が育てた樹冠の密なプラタナス（2026-11-30、街の木の約65%）。戸建ては build_house.py（Blender 自作の34変種）と ambientCG CC0 の4素材を RegionHouseAssets でプレハブにし RegionHouses が近景に立てる。降下の最後の2割は生成待ちが0になって0.2秒たつまで遅く進める。3地点の比較（D:/AI-Runs/VastCore/stage9-base-parts/compare3/index.html）で木の葉の画素は想定図 0.21〜0.26 に対し 0.18〜0.23（ジャカランダだけでは 0.13〜0.16）。プラタナスを入れた街の着地3回合格（最長 16.4〜28.8 ms・草 0.55〜1.01 秒、3回目は別の Unity と重なり生成が時間切れで撮り直し）。物置・車は箱",
       "owner": "assistant",
-      "nextMove": "開発担当：(1) スクリプト変更直後の初回の着地だけ重い（Editor のみか Player でも出るかは (3) で確かめる）。(2) 木の色と大きさ（プラタナスは想定図の木より明るく小さい。vista-sw の樹冠は 0.18 対 0.25）。(3) PC Player の GPU 計測（街の着地を Player で測る経路がまだ無い。既存の RegionFootpathBenchmark は小道だけ）。(4) 中層棟・物置・車。測り方：D:/vcv/VastCore/scripts/region-map.ps1 -Mode explore -ModernDevelopment -GrasslandGround -Seed 9 -LookCenter '59.30,68.41'",
+      "nextMove": "開発担当：(1) スクリプト変更直後の初回の着地だけ重い（Editor のみか Player でも出るかは (3) で確かめる）。(2) 木の色と大きさ（プラタナスは想定図の木より明るく小さい。vista-sw の樹冠は 0.18 対 0.25）。(3) PC Player の GPU 計測（街の着地を Player で測る経路がまだ無い。既存の RegionFootpathBenchmark は小道だけ）。(4) 中層棟・物置・車。測り方（リポジトリのルートから）：./scripts/region-map.ps1 -Mode explore -ModernDevelopment -GrasslandGround -Seed 9 -LookCenter '59.30,68.41'",
       "packetPath": "D:/AI-Runs/VastCore/asset-pipeline/next-session-prompt.md"
     },
     {
