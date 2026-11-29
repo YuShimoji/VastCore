@@ -13,6 +13,7 @@ namespace Vastcore.RegionMap.Editor
 {
     public static partial class RegionEnvironmentPackageMenu
     {
+        private const string UrbanPreviewMenu = Menu + "Residential Preview/";
         private const string PlayQueueKey = "Vastcore.EnvironmentPackages.PlayQueue";
         private const string PlayIndexKey = "Vastcore.EnvironmentPackages.PlayIndex";
         private const string PlayReadyKey = "Vastcore.EnvironmentPackages.PlayReady";
@@ -30,6 +31,68 @@ namespace Vastcore.RegionMap.Editor
         private static float maxEyeError;
         private static bool capturedMidpoint;
 
+        [MenuItem(UrbanPreviewMenu + "Walk", false, 100)]
+        private static void ResidentialWalk() => ShowResidentialView("ground");
+
+        [MenuItem(UrbanPreviewMenu + "Look Down", false, 101)]
+        private static void ResidentialOverview() => ShowResidentialView("overview");
+
+        [MenuItem(UrbanPreviewMenu + "Curb and Front Garden", false, 102)]
+        private static void ResidentialClose() => ShowResidentialView("close");
+
+        [MenuItem(UrbanPreviewMenu + "Park Edge", false, 103)]
+        private static void ResidentialPark() => ShowResidentialView("park");
+
+        [MenuItem(UrbanPreviewMenu + "Sun 60 Degrees", false, 120)]
+        private static void ResidentialSun60() => SetResidentialSun(60);
+
+        [MenuItem(UrbanPreviewMenu + "Sun 38 Degrees", false, 121)]
+        private static void ResidentialSun38() => SetResidentialSun(38);
+
+        [MenuItem(UrbanPreviewMenu + "Sun 20 Degrees", false, 122)]
+        private static void ResidentialSun20() => SetResidentialSun(20);
+
+        [MenuItem(UrbanPreviewMenu + "Sun 10 Degrees", false, 123)]
+        private static void ResidentialSun10() => SetResidentialSun(10);
+
+        [MenuItem(UrbanPreviewMenu + "Walk", true)]
+        [MenuItem(UrbanPreviewMenu + "Look Down", true)]
+        [MenuItem(UrbanPreviewMenu + "Curb and Front Garden", true)]
+        [MenuItem(UrbanPreviewMenu + "Park Edge", true)]
+        [MenuItem(UrbanPreviewMenu + "Sun 60 Degrees", true)]
+        [MenuItem(UrbanPreviewMenu + "Sun 38 Degrees", true)]
+        [MenuItem(UrbanPreviewMenu + "Sun 20 Degrees", true)]
+        [MenuItem(UrbanPreviewMenu + "Sun 10 Degrees", true)]
+        private static bool IsResidentialPreview()
+        {
+            GameObject sample = GameObject.Find(PreviewRoot);
+            return sample && Camera.main && RenderSettings.sun &&
+                PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(sample) == PrefabPath(UrbanResidential);
+        }
+
+        private static void ShowResidentialView(string id)
+        {
+            Camera camera = Camera.main;
+            if (!IsResidentialPreview() || !camera.TryGetComponent(out RegionParkWalk walk)) return;
+            View view = ReadLayout(UrbanResidential).views.First(v => v.id == id);
+            walk.enabled = id == "ground";
+            SetView(camera, view);
+            SceneView.lastActiveSceneView?.AlignViewToObject(camera.transform);
+        }
+
+        private static void SetResidentialSun(int altitude)
+        {
+            if (!IsResidentialPreview()) return;
+            SetPreviewSun(RenderSettings.sun, altitude);
+            SceneView.RepaintAll();
+            EditorApplication.QueuePlayerLoopUpdate();
+        }
+
+        private static void SetPreviewSun(Light sun, int altitude)
+        {
+            sun.transform.rotation = Quaternion.Euler(altitude, -38f, 0f);
+        }
+
         public static void ReviewFromCommandLine()
         {
             try
@@ -46,8 +109,10 @@ namespace Vastcore.RegionMap.Editor
                 bool quick = RegionMapMenu.Argument("-environmentQuickReview", "false") == "true";
                 foreach (string id in ids)
                 {
+                    var buildWatch = Stopwatch.StartNew();
                     Rebuild(id);
-                    CapturePackage(id, quick);
+                    buildWatch.Stop();
+                    CapturePackage(id, quick, buildWatch.Elapsed.TotalMilliseconds);
                 }
                 if (quick)
                 {
@@ -65,7 +130,7 @@ namespace Vastcore.RegionMap.Editor
             }
         }
 
-        private static void CapturePackage(string id, bool quick)
+        private static void CapturePackage(string id, bool quick, double prefabBuildMs)
         {
             string folder = OutputFolder(id);
             Directory.CreateDirectory(folder);
@@ -74,6 +139,8 @@ namespace Vastcore.RegionMap.Editor
             var watch = Stopwatch.StartNew();
             OpenMenuFor(id);
             watch.Stop();
+            if (id == UrbanResidential && RenderPipelineName() != "PC_RPAsset")
+                throw new InvalidOperationException("The residential review requires PC_RPAsset.");
             Layout layout = ReadLayout(id);
             Camera camera = Camera.main;
             Light sun = RenderSettings.sun;
@@ -95,15 +162,20 @@ namespace Vastcore.RegionMap.Editor
                 .Select(role => package.transform.Find(role)?.gameObject).Where(o => o).ToArray();
 
             if (details.Length == 0) throw new InvalidOperationException("No environmental Props in " + id);
+            bool residential = id == UrbanResidential;
+            if (residential) CheckResidentialPreviewMenus(camera, sun, layout, folder);
             foreach (View view in layout.views)
             {
                 SetView(camera, view);
                 foreach (int altitude in quick ? new[] { 38 } : Altitudes)
                 {
-                    sun.transform.rotation = Quaternion.Euler(altitude, -38f, 0f);
-                    foreach (GameObject item in details) item.SetActive(false);
-                    RegionTerrainViewMenu.Capture(camera, folder, $"{view.id}-{altitude}-without-props.png");
-                    foreach (GameObject item in details) item.SetActive(true);
+                    SetPreviewSun(sun, altitude);
+                    if (!residential || altitude == 38)
+                    {
+                        foreach (GameObject item in details) item.SetActive(false);
+                        RegionTerrainViewMenu.Capture(camera, folder, $"{view.id}-{altitude}-without-props.png");
+                        foreach (GameObject item in details) item.SetActive(true);
+                    }
                     RegionTerrainViewMenu.Capture(camera, folder, $"{view.id}-{altitude}.png");
                     if (altitude != 38) continue;
                     if (water) water.gameObject.SetActive(false);
@@ -113,7 +185,7 @@ namespace Vastcore.RegionMap.Editor
                 }
             }
             SetView(camera, layout.views.First(v => v.id == "overview"));
-            sun.transform.rotation = Quaternion.Euler(38f, -38f, 0f);
+            SetPreviewSun(sun, 38);
             foreach (GameObject item in details) item.SetActive(false);
             if (water) water.gameObject.SetActive(false);
             CaptureUntexturedTerrain(terrain, camera, folder);
@@ -125,9 +197,38 @@ namespace Vastcore.RegionMap.Editor
             var lowerRenderers = new HashSet<Renderer>(groups.SelectMany(g => g.GetLODs().Skip(1).SelectMany(l => l.renderers)));
             long triangles = package.GetComponentsInChildren<MeshFilter>().Where(f => !lowerRenderers.Contains(f.GetComponent<Renderer>()))
                 .Sum(f => TriangleCount(f.sharedMesh));
-            string result = FormattableString.Invariant($"menu={MenuPathFor(id)}\nopenMs={watch.Elapsed.TotalMilliseconds:F1}\nparts={layout.parts.Length}\nlodGroups={groups.Length}\nlod0Triangles={triangles}");
+            string result = FormattableString.Invariant(
+                $"menu={MenuPathFor(id)}\nprefabBuildMs={prefabBuildMs:F1}\nopenMs={watch.Elapsed.TotalMilliseconds:F1}\nparts={layout.parts.Length}\nlodGroups={groups.Length}\nlod0Triangles={triangles}");
             File.WriteAllText(Path.Combine(folder, "unity-metrics.txt"), result);
         }
+
+        private static void CheckResidentialPreviewMenus(Camera camera, Light sun, Layout layout, string folder)
+        {
+            var entries = new[] {
+                ("Look Down", "overview"), ("Curb and Front Garden", "close"), ("Park Edge", "park"), ("Walk", "ground")
+            };
+            var verified = new List<string>();
+            foreach (var (label, id) in entries)
+            {
+                View target = layout.views.First(v => v.id == id);
+                if (!EditorApplication.ExecuteMenuItem(UrbanPreviewMenu + label) ||
+                    Vector3.Distance(camera.transform.position, Point(target.eye)) > 0.01f)
+                    throw new InvalidOperationException("Residential preview could not select " + label);
+                verified.Add(label);
+            }
+            foreach (int altitude in Altitudes)
+            {
+                string label = $"Sun {altitude} Degrees";
+                if (!EditorApplication.ExecuteMenuItem(UrbanPreviewMenu + label) ||
+                    Mathf.Abs(Mathf.Asin(-sun.transform.forward.y) * Mathf.Rad2Deg - altitude) > 0.1f)
+                    throw new InvalidOperationException("Residential preview could not select " + label);
+                verified.Add(label);
+            }
+            File.WriteAllLines(Path.Combine(folder, "preview-menu-result.txt"), verified);
+        }
+
+        private static string RenderPipelineName() =>
+            UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline?.name ?? "Built-in";
 
         private static void CaptureUntexturedTerrain(Transform terrain, Camera camera, string folder)
         {
@@ -233,6 +334,7 @@ namespace Vastcore.RegionMap.Editor
 
         private static string MenuPathFor(string id) => Menu + (id switch
         {
+            UrbanResidential => UrbanResidentialLabel,
             "RiverGravelBar" => "River Gravel Bar",
             "WoodlandDeadwood" => "Woodland Deadwood",
             "RoadDrainage" => "Road Drainage",

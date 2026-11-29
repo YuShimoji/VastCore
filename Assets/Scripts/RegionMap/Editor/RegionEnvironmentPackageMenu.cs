@@ -15,6 +15,8 @@ namespace Vastcore.RegionMap.Editor
     {
         private const string Root = "Assets/Art/EnvironmentPackages/";
         private const string Menu = "Vastcore/Region Map/Environment Packages/";
+        private const string UrbanResidential = "UrbanSuburbanResidential";
+        private const string UrbanResidentialLabel = "Urban Suburban Residential";
         private const string RuralCoastal = "RuralCoastal/";
         private const string RuralCoastalMenu = "Rural Coastal/";
         private const string Terrain = "terrain";
@@ -82,6 +84,9 @@ namespace Vastcore.RegionMap.Editor
             public bool packed = false;
         }
 
+        [MenuItem(Menu + UrbanResidentialLabel)]
+        public static void OpenUrbanSuburbanResidential() => Open(UrbanResidential);
+
         [MenuItem(Menu + "River Gravel Bar")]
         public static void OpenRiverGravelBar() => Open("RiverGravelBar");
 
@@ -124,10 +129,12 @@ namespace Vastcore.RegionMap.Editor
             if (!asset) throw new FileNotFoundException("Missing environment layout", path);
             var layout = JsonUtility.FromJson<Layout>(asset.text);
             if (layout == null || string.IsNullOrWhiteSpace(layout.label) || string.IsNullOrWhiteSpace(layout.reference) ||
-                layout.views == null || layout.views.Length != 2 || !layout.views.Any(v => v.id == "ground") ||
-                !layout.views.Any(v => v.id == "overview") || layout.walk == null || layout.walk.Length < 2 ||
+                layout.views == null || !layout.views.Any(v => v.id == "ground") ||
+                !layout.views.Any(v => v.id == "overview") || layout.views.Any(v => string.IsNullOrWhiteSpace(v.id)) ||
+                layout.views.Select(v => v.id).Distinct(StringComparer.Ordinal).Count() != layout.views.Length ||
+                layout.walk == null || layout.walk.Length < 2 ||
                 layout.parts == null || !layout.parts.Any(p => p.role == Terrain))
-                throw new InvalidDataException("Layout needs a label, reference, two views, a walk and terrain: " + path);
+                throw new InvalidDataException("Layout needs a label, reference, unique views including ground and overview, a walk and terrain: " + path);
             foreach (Part part in layout.parts)
             {
                 if (string.IsNullOrWhiteSpace(part.name) || string.IsNullOrWhiteSpace(part.asset) ||
@@ -419,20 +426,30 @@ namespace Vastcore.RegionMap.Editor
             var camera = new GameObject("Main Camera").AddComponent<Camera>();
             camera.tag = "MainCamera";
             camera.nearClipPlane = 0.07f;
-            camera.farClipPlane = 210f;
+            bool residential = id == UrbanResidential;
+            camera.farClipPlane = residential ? 390f : 210f;
             var sun = new GameObject("Package Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.shadowBias = 0.08f;
             sun.shadowNormalBias = 0.22f;
             RegionAtmosphere air = RegionAtmosphere.Create(RegionAtmosphere.Preset.ClearAfternoon);
             air.SunAltitudeDegrees = 38f;
-            air.SunIntensity = 2.35f;
-            air.AmbientIntensity = 1.1f;
+            air.SunIntensity = residential ? 2.05f : 2.35f;
+            air.AmbientIntensity = residential ? 1.16f : 1.1f;
             air.BloomIntensity = 0f;
             air.VignetteIntensity = 0f;
-            air.FogDensity = 0.001f;
+            air.FogDensity = residential ? 0.00185f : 0.001f;
+            if (residential)
+            {
+                air.Zenith = new Color(0.42f, 0.59f, 0.77f);
+                air.Fog = new Color(0.66f, 0.74f, 0.83f);
+                air.FogFalloffMeters = 48f;
+                air.Contrast = 6f;
+                air.Saturation = -2f;
+            }
             air.PrepareSun();
             air.Apply(camera, sun, 0f, asset => asset.hideFlags &= ~HideFlags.DontSave);
+            if (residential) SetPreviewSun(sun, 38);
             MeshCollider[] ground = sample.transform.Find(Terrain).GetComponentsInChildren<MeshCollider>();
             camera.gameObject.AddComponent<RegionParkWalk>().Configure(GroundRoute(layout.WalkPoints, ground));
             SetView(camera, layout.views.First(v => v.id == "ground"));
