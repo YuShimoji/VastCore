@@ -9,6 +9,7 @@ Shader "Vastcore/RegionGrasslandCover"
         [HideInInspector] _GrasslandAlphaToMask ("Alpha to coverage", Float) = 0
         [NoScaleOffset] _MeadowTussocks ("Meadow tussocks", 2D) = "white" {}
         [NoScaleOffset] _MeadowClumps ("Meadow clumps", 2D) = "white" {}
+        [NoScaleOffset] _MeadowFarCanopy ("Meadow far canopy", 2D) = "white" {}
     }
     SubShader
     {
@@ -74,7 +75,7 @@ Shader "Vastcore/RegionGrasslandCover"
 
             float GrasslandCanopyReach(float eyeDistance)
             {
-                return GrasslandColonyAmount(eyeDistance) * (1.0 - smoothstep(317.0, 458.0, eyeDistance));
+                return smoothstep(48.0, 92.0, eyeDistance) * (1.0 - smoothstep(320.0, 458.0, eyeDistance));
             }
 
             float MeadowRibbonWeight(float eyeDistance)
@@ -82,14 +83,13 @@ Shader "Vastcore/RegionGrasslandCover"
                 return smoothstep(19.0, 25.0, eyeDistance) * (1.0 - smoothstep(36.0, 44.0, eyeDistance));
             }
 
-            static const float CanopyLiftScale = 0.49;
+            static const float CanopyLiftScale = 0.42;
             static const half SideRidgeWeightScale = 0.40h;
 
             float GrasslandCanopyLiftFraction(float eyeDistance)
             {
-                // Leave room for the middle crowns to emerge while both projection layers are active.
-                float overlap = smoothstep(40.0, 61.0, eyeDistance) * (1.0 - smoothstep(92.0, 165.0, eyeDistance));
-                return 1.0 - 0.78 * overlap;
+                float overlap = smoothstep(45.0, 75.0, eyeDistance) * (1.0 - smoothstep(115.0, 175.0, eyeDistance));
+                return 1.0 - 0.55 * overlap;
             }
 
             Varyings VertColony(Attributes input, float3 rootWS, float eyeDistance)
@@ -104,11 +104,49 @@ Shader "Vastcore/RegionGrasslandCover"
                 float lift = CanopyLiftScale * GrasslandColonyHeight(stand.x) * reach * land;
                 lift *= GrasslandCanopyLiftFraction(eyeDistance);
                 Varyings o;
-                o.positionWS = rootWS + float3(0, lift - 0.025, 0);
+                o.positionWS = rootWS + float3(0, lift - 0.03, 0);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.atlasAndFade = float4(metres, reach * land, eyeDistance);
-                o.crown = half4(GrasslandColonyNormal(groundNormal, stand, 0.65 * reach * land), input.tussock.z);
+                o.crown = half4(GrasslandColonyNormal(groundNormal, stand, 0.72 * reach * land), input.tussock.z);
                 o.leaf = half4(stand.x, 0.0h, 0.0h, input.plant.b);
+                return o;
+            }
+
+            Varyings VertWideCurtain(Attributes input, float3 root, float3 offset, float3 rootWS, float eyeDistance, float layer)
+            {
+                float reach = lerp(0.90, 1.0, input.plant.g);
+                float fade = 1.0;
+                if (layer > 2.5)
+                {
+                    fade = smoothstep(82.0, 125.0, eyeDistance) * (1.0 - smoothstep(320.0 * reach, 456.0 * reach, eyeDistance));
+                }
+                else if (layer > 0.5)
+                {
+                    fade = 1.0 - smoothstep(25.0 * reach, 35.0 * reach, eyeDistance);
+                }
+                else
+                {
+                    fade = smoothstep(20.0, 32.0, eyeDistance) * (1.0 - smoothstep(108.0 * reach, 146.0 * reach, eyeDistance));
+                }
+
+                float3 groundNormal = normalize(TransformObjectToWorldNormal(input.normalOS));
+                float2 metres = GrasslandMetres(rootWS);
+                float3 stand = GrasslandColony(metres, rootWS.y, GrasslandTerrainSlope(groundNormal), input.plant.a);
+                if (layer > 2.5 && eyeDistance > 125.0)
+                {
+                    float viewSlope = abs(dot(_WorldSpaceCameraPos - rootWS, groundNormal)) / max(1.0, eyeDistance);
+                    float ridgeProfile = smoothstep(125.0, 195.0, eyeDistance) * (1.0 - smoothstep(0.055, 0.20, viewSlope));
+                    offset.y += max(0.0, offset.y) * ridgeProfile * 0.40;
+                }
+
+                float scale = fade > 0.01 ? lerp(0.86, 1.0, fade) : 0.0;
+                Varyings o;
+                o.positionWS = TransformObjectToWorld(root + offset * scale);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.atlasAndFade = float4(input.tussock.xy, fade, eyeDistance);
+                half3 lightNormal = normalize(lerp(groundNormal, half3(0.0h, 1.0h, 0.0h), 0.28h));
+                o.crown = half4(lightNormal, input.tussock.z);
+                o.leaf = half4(input.plant.r, input.plant.g, input.plant.b, stand.x);
                 return o;
             }
             #endif
@@ -135,6 +173,8 @@ Shader "Vastcore/RegionGrasslandCover"
                 Varyings o;
                 #if defined(GRASSLAND_TUSSOCKS)
                 if (input.tussock.z > 2.5) return VertColony(input, rootWS, eyeDistance);
+                if (input.tussock.z > 1.55 && input.tussock.z < 1.85)
+                    return VertWideCurtain(input, root, offset, rootWS, eyeDistance, layer);
                 bool understory = input.tussock.z > 2.125;
                 bool inclined = input.tussock.z > 2.375;
                 band = layer > 2.5 ? float2(315.0, 463.0) : layer > 1.5 ? float2(13.0, 23.5)
@@ -290,7 +330,27 @@ Shader "Vastcore/RegionGrasslandCover"
                 #endif
                 half3 leafLinear = RegionDisplayToLinear(leaf);
                 if (_GrasslandColonies > 0.5)
-                    leafLinear *= MeadowLeafTone(eyeDistance, smoothstep(0.13, 0.64, offset.y * fade));
+                {
+                    // Align close 3D accent blades with the calibrated dry-olive meadow curtain palette.
+                    half hNorm = saturate(offset.y * 1.45h);
+                    half3 bladeBase = RegionDisplayToLinear(half3(0.18h, 0.21h, 0.10h));
+                    half3 bladeMid = RegionDisplayToLinear(half3(0.34h, 0.37h, 0.17h));
+                    half3 bladeTip = RegionDisplayToLinear(half3(0.45h, 0.45h, 0.22h));
+                    half3 headCol = RegionDisplayToLinear(half3(0.60h, 0.54h, 0.27h));
+                    half3 cBlade = hNorm < 0.45h
+                        ? lerp(bladeBase, bladeMid, hNorm / 0.45h)
+                        : lerp(bladeMid, bladeTip, (hNorm - 0.45h) / 0.55h);
+                    cBlade = lerp(cBlade, headCol, input.plant.a * smoothstep(0.25h, 0.75h, hNorm));
+                    cBlade *= lerp(0.84h, 1.14h, input.plant.g);
+                    leafLinear = cBlade * lerp(0.56h, 1.04h, smoothstep(0.05h, 0.70h, hNorm));
+                    if (layer > 1.5 && layer < 2.5)
+                    {
+                        float accentFade = 1.0 - smoothstep(10.0, 16.5, eyeDistance);
+                        float s = accentFade > 0.01 ? lerp(0.55, 1.0, accentFade) : 0.0;
+                        o.positionWS = TransformObjectToWorld(root + offset * s);
+                        o.positionCS = TransformWorldToHClip(o.positionWS);
+                    }
+                }
                 o.leaf = half4(leafLinear, input.plant.b);
                 return o;
             }
@@ -309,8 +369,9 @@ Shader "Vastcore/RegionGrasslandCover"
             {
                 float2 metres = i.atlasAndFade.xy;
                 half growth = i.leaf.r;
-                half3 albedo = RegionDisplayToLinear(GrasslandColonyColor(growth)) * GrasslandColonyGrain(metres, growth) * 0.90h;
-                albedo *= MeadowLeafTone(i.atlasAndFade.w, 0.21h);
+                half3 farCanopy = SampleMeadowFarCanopy(metres, growth);
+                half3 macroWave = RegionDisplayToLinear(GrasslandColonyColor(growth)) * 0.62h * GrasslandColonyGrain(metres, growth);
+                half3 albedo = lerp(farCanopy, macroWave, 0.24h);
                 half coverage = i.atlasAndFade.z;
                 if (_GrasslandTrail.z > 0.5)
                     coverage *= 1.0h - GrasslandTrailWear(metres - _GrasslandTrail.xy);
@@ -328,6 +389,57 @@ Shader "Vastcore/RegionGrasslandCover"
                     GrasslandColonyTransmission(growth, sun.direction.y));
                 half3 ambient = SampleSH(normal) + _RegionBounceColor.rgb * 0.16h;
                 half3 color = albedo * (sun.color * sunlit * direct + ambient * GrasslandColonyOcclusion(growth));
+                return GrasslandOutput(color, i.positionWS, alpha);
+            }
+
+            half4 ShadeWideCurtain(Varyings i)
+            {
+                half4 photo = SAMPLE_TEXTURE2D(_MeadowClumps, sampler_MeadowClumps, i.atlasAndFade.xy);
+                if (_GrasslandTrail.z > 0.5)
+                {
+                    float2 trailOff = GrasslandMetres(i.positionWS) - _GrasslandTrail.xy;
+                    [branch]
+                    if (abs(trailOff.x) < 25.0 && abs(trailOff.y) < 18.0)
+                        photo.a *= 1.0h - GrasslandTrailWear(trailOff);
+                }
+                half cutoff = lerp(0.96h, 0.34h, i.atlasAndFade.z);
+                half edge = max(fwidth(photo.a), 0.12h);
+                clip(photo.a - cutoff);
+                half alpha = saturate(0.38h + (photo.a - cutoff) / edge);
+
+                Light sun = GetMainLight();
+                [branch]
+                if (i.atlasAndFade.w < 58.0)
+                    sun.shadowAttenuation = MainLightRealtimeShadow(TransformWorldToShadowCoord(i.positionWS));
+
+                half tileV = frac(i.atlasAndFade.y * 2.0h);
+                half growth = i.leaf.r;
+                half variation = i.leaf.g;
+                half standWave = i.leaf.a;
+                half3 normal = normalize(i.crown.xyz);
+                half wave = lerp(growth, standWave, smoothstep(14.0, 54.0, i.atlasAndFade.w));
+                half3 texLinear = CalibrateMeadowOlive(RegionToLinear(photo.rgb) * 1.06h, tileV);
+                float viewDown = (_WorldSpaceCameraPos.y - i.positionWS.y) / max(1.0, i.atlasAndFade.w);
+                half overlookFactor = smoothstep(0.14, 0.36, viewDown) * smoothstep(10.0, 26.0, i.atlasAndFade.w);
+                half distLift = smoothstep(22.0, 78.0, i.atlasAndFade.w);
+                half rootLift = lerp(0.24h, 0.90h, max(overlookFactor, distLift));
+                half3 canopyRef = CalibrateMeadowOlive(half3(0.044h, 0.070h, 0.009h), 0.50h);
+                texLinear = lerp(texLinear, max(texLinear, canopyRef), (1.0h - smoothstep(0.0h, 0.62h, tileV)) * rootLift);
+
+                half3 patchTint = lerp(half3(1.14h, 1.02h, 0.82h), half3(0.86h, 1.02h, 0.84h), wave)
+                    * lerp(0.92h, 1.08h, variation) * lerp(0.84h, 1.16h, standWave);
+                half3 albedo = texLinear * patchTint;
+
+                half sunlit = min(sun.shadowAttenuation, i.leaf.b);
+                half facing = saturate(dot(normal, sun.direction) * 0.78h + 0.22h);
+                half ao = lerp(lerp(0.84h, 0.98h, overlookFactor), 1.06h, smoothstep(0.06h, 0.56h, tileV));
+                ao = lerp(ao, 0.98h, distLift);
+                half3 viewDir = SafeNormalize(_WorldSpaceCameraPos - i.positionWS);
+                half sss = pow(saturate(dot(viewDir, -sun.direction)), 2.5h) * smoothstep(0.22h, 0.85h, tileV) * 0.22h;
+
+                half3 ambient = (SampleSH(normal) + _RegionBounceColor.rgb * 0.18h) * ao;
+                half3 directLight = sun.color * sunlit * (facing * lerp(lerp(0.88h, 0.98h, overlookFactor), 1.08h, tileV) + sss);
+                half3 color = albedo * (directLight + ambient);
                 return GrasslandOutput(color, i.positionWS, alpha);
             }
 
@@ -439,6 +551,8 @@ Shader "Vastcore/RegionGrasslandCover"
                 #if defined(GRASSLAND_TUSSOCKS)
                 [branch]
                 if (i.crown.w > 2.5) return ShadeColony(i);
+                [branch]
+                if (i.crown.w > 1.55 && i.crown.w < 1.85) return ShadeWideCurtain(i);
                 [branch]
                 if (i.crown.w > 0.5) return ShadeTussock(i);
                 #endif

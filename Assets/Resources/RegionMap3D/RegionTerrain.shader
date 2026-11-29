@@ -20,6 +20,7 @@ Shader "Vastcore/RegionTerrain"
         [HideInInspector] _SedimentRect ("Sediment map placement", Vector) = (0, 0, 0, 0)
         [HideInInspector] _GrasslandSurface ("Grassland coordinates", Vector) = (0, 0, 0, 0)
         [HideInInspector] _GrasslandTrail ("Sample trail anchor", Vector) = (0, 0, 0, 0)
+        [HideInInspector][NoScaleOffset] _MeadowFarCanopy ("Meadow far canopy", 2D) = "white" {}
         [HideInInspector][NoScaleOffset] _WoodlandTrailRows ("Woodland trail footprint", 2D) = "black" {}
         [HideInInspector] _WoodlandTrail ("Woodland trail coordinates", Vector) = (0, 0, 0, 0)
         [HideInInspector] _RegionBiomeParams ("Biome surface settings", Vector) = (0, 0, 0, 0)

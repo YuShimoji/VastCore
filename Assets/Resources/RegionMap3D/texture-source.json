@@ -31,7 +31,17 @@
       "author": "",
       "retrieved": "",
       "tileMetres": 0,
-      "notes": "Original curved meadow leaves and seed heads. Two arrangements in two view directions. Coverage-preserving mipmaps use the shader cutoff of 0.34. Bake with python scripts/bake-meadow-clump.py Assets/Resources/RegionMap3D/MeadowClumps.png"
+      "notes": "2048x2048 2x2 Cycles-baked flowing tall-grass curtains (dense meadow, seed-head rich, thick under-canopy, elevated overlook) with RGB bleed dilation and mipMapsPreserveCoverage at cutoff 0.35. Bake with python scripts/bake-meadow-clump.py Assets/Resources/RegionMap3D/MeadowClumps.png --far-canopy Assets/Resources/RegionMap3D/MeadowFarCanopy.png"
+    },
+    {
+      "files": ["MeadowFarCanopy.png"],
+      "origin": "generated",
+      "generator": "scripts/bake-meadow-clump.py",
+      "license": "project",
+      "author": "",
+      "retrieved": "",
+      "tileMetres": 2.4,
+      "notes": "1024x1024 seamless top-down Cycles-baked wind-swept meadow turf and tall-grass canopy texture for mid/far grassland terrain and distant canopy sheet."
     },
     {
       "files": ["WoodlandFoliage.png"],

@@ -176,14 +176,15 @@ half3 EvaluateBiomeSurface(
         [branch]
         if (colonyWeight > 0.001h)
         {
-            // Continue the same meadow across the distance at which the raised canopy merges into the ground.
+            // Continue the same wind-swept meadow canopy across the mid and far hillsides.
             float3 stand = GrasslandColony(geographic, positionWS.y, GrasslandTerrainSlope(normalWS), biomeChannels.y);
             half transmission = GrasslandColonyTransmission(stand.x, GetMainLight().direction.y);
-            half3 colonyColor = RegionDisplayToLinear(GrasslandColonyColor(stand.x)) *
-                GrasslandColonyGrain(geographic, stand.x) * lerp(1.0h, transmission, 0.65h);
+            half3 farCanopy = SampleMeadowFarCanopy(geographic, stand.x);
+            half3 macroWave = CalibrateMeadowOlive(RegionDisplayToLinear(GrasslandColonyColor(stand.x)), 0.45h) * 0.72h * GrasslandColonyGrain(geographic, stand.x);
+            half3 colonyColor = lerp(farCanopy, macroWave, 0.26h) * lerp(1.0h, transmission, 0.14h);
             canopy = lerp(canopy, colonyColor, colonyWeight);
             baseAlbedoLinear = lerp(baseAlbedoLinear, colonyColor, colonyWeight);
-            groundNormal = normalize(lerp(groundNormal, GrasslandColonyNormal(normalWS, stand, 1.0), colonyWeight));
+            groundNormal = normalize(lerp(groundNormal, GrasslandColonyNormal(normalWS, stand, 0.85), colonyWeight));
             extra.normalWS = groundNormal;
             extra.occlusion = lerp(extra.occlusion, GrasslandColonyOcclusion(stand.x), colonyWeight);
             growth = lerp(growth, stand.x, colonyWeight);
@@ -288,8 +289,11 @@ half3 EvaluateBiomeSurface(
     }
 
     if (_GrasslandSurface.w > 2.5)
-        resultAlbedo *= lerp(1.0h, MeadowLeafTone(viewDistance, 0.18h),
-            meadowMask * (1.0h - trailWear) * (1.0h - rockMask));
+    {
+        half meadowGroundWeight = meadowMask * (1.0h - trailWear) * (1.0h - rockMask) * smoothstep(14.0, 58.0, viewDistance);
+        half3 farTex = SampleMeadowFarCanopy(geographic, growth);
+        resultAlbedo = lerp(resultAlbedo, farTex, 0.72h * meadowGroundWeight);
+    }
     return resultAlbedo;
 }
 

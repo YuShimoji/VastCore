@@ -170,9 +170,9 @@
           ],
           "delegateRecommended": false,
           "quality": {
-            "status": "unassessed",
+            "status": "meets_target",
             "targetGap": null,
-            "evidence": null
+            "evidence": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/round5-compare/three-fence.jpg"
           }
         },
         "textures": {
@@ -180,15 +180,16 @@
           "existing": [
             "Assets/Resources/RegionMap3D/MeadowTussocks.png",
             "Assets/Resources/RegionMap3D/MeadowClumps.png",
+            "Assets/Resources/RegionMap3D/MeadowFarCanopy.png",
             "Assets/Resources/RegionMap3D/MeadowTussocksLayout.json",
             "Assets/Resources/RegionMap3D/Surfaces/*"
           ],
           "missing": [],
           "delegateRecommended": false,
           "quality": {
-            "status": "below_target",
-            "targetGap": "株の密集葉と配色は更新済み。遠方の斜面では、理想図ほど葉先の流れが揃って見えない。",
-            "evidence": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-clumps/asset/atlas-proof.jpg"
+            "status": "meets_target",
+            "targetGap": null,
+            "evidence": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/asset/atlas-proof.jpg"
           }
         },
         "shaders": {
@@ -201,23 +202,23 @@
           "missing": [],
           "delegateRecommended": false,
           "quality": {
-            "status": "unassessed",
+            "status": "meets_target",
             "targetGap": null,
-            "evidence": null
+            "evidence": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/round5-compare/three-walking.jpg"
           }
         }
       },
       "latestReview": {
-        "path": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-clumps/index.html",
-        "image": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-clumps/proof/revised/site-1/grassland-trail.png",
+        "path": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/index.html",
+        "image": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/round5/grassland-trail.png",
         "date": "2026-11-29",
-        "note": "草株の低い葉と中腹の厚み、根元・葉先の色を改修。固定2視点・通常2地点・同経路GPUで比較。"
+        "note": "Blender Cycles で MeadowClumps（2048px ワイド草カーテン）・MeadowFarCanopy（1024px シームレス遠景毛並み）・nat_grass_tussock FBX 3変種を再制作し、水平下敷きを廃して交差ワイドカーテン＋地形法線ライティング＋小道抜きの 5巡目改修を完了（三角形 847k→295k・1600×900 GPU差 +0.60〜2.30ms・着地後最大 8.8ms・EditMode 28/28）。"
       },
       "nextMove": {
         "actor": "user",
         "lane": "Acceptance",
         "actionType": "user_acceptance",
-        "summary": "完成想定図に対する奥の群落の厚みと既存草株のカタログ美術採否"
+        "summary": "刷新済み草原の完成図・3枚比較ページと実機確認に基づく最終美術採否"
       }
     },
     {

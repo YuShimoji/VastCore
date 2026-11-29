@@ -1,6 +1,9 @@
 #ifndef REGION_GRASSLAND_HABITAT_INCLUDED
 #define REGION_GRASSLAND_HABITAT_INCLUDED
 
+TEXTURE2D(_MeadowFarCanopy);
+SAMPLER(sampler_MeadowFarCanopy);
+
 // Same hash and cubic interpolation as RegionGrasslandCover.
 float GrasslandHash(int2 p)
 {
@@ -173,6 +176,28 @@ half GrasslandTrailWear(float2 offset)
     float crossTrack = abs(offset.y - (2.0 - 0.48 * offset.x + 0.65 * sin(0.29 * offset.x)));
     crossTrack += (GrasslandNoise(offset * 1.3) - 0.5) * 0.27;
     return (1.0 - smoothstep(0.30, 0.85, crossTrack)) * (1.0 - smoothstep(14.0, 25.0, abs(offset.x)));
+}
+
+// Calibrate Cycles-baked olive grass toward a natural muted dry-olive meadow palette.
+half3 CalibrateMeadowOlive(half3 linearCol, half heightFactor)
+{
+    half luma = dot(linearCol, half3(0.2126h, 0.7152h, 0.0722h));
+    half3 muted = lerp(luma.xxx, linearCol, 0.68h);
+    muted *= half3(1.22h, 1.00h, 1.24h);
+    half3 tipWarm = lerp(half3(1.0h, 1.0h, 1.0h), half3(1.18h, 1.06h, 0.84h), smoothstep(0.55h, 0.95h, heightFactor));
+    return muted * tipWarm;
+}
+
+// Two-scale seamless sampling of the wind-swept overhead canopy texture along the global meadow breeze.
+half3 SampleMeadowFarCanopy(float2 metres, half growth)
+{
+    float2 flow = float2(dot(metres, float2(0.59, 0.81)), dot(metres, float2(-0.81, 0.59)));
+    half3 s0 = SAMPLE_TEXTURE2D(_MeadowFarCanopy, sampler_MeadowFarCanopy, flow * (1.0 / 3.1)).rgb;
+    half3 s1 = SAMPLE_TEXTURE2D(_MeadowFarCanopy, sampler_MeadowFarCanopy, flow * (1.0 / 7.3) + float2(0.37, 0.61)).rgb;
+    half3 texColor = lerp(s0, s1, 0.40h);
+    half3 linearCol = CalibrateMeadowOlive(RegionToLinear(texColor) * 1.48h, 0.50h);
+    half3 waveTint = lerp(half3(1.14h, 1.02h, 0.82h), half3(0.86h, 1.02h, 0.84h), growth);
+    return linearCol * waveTint;
 }
 
 #endif

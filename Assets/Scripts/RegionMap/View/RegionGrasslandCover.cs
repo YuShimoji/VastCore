@@ -30,10 +30,13 @@ namespace Vastcore.RegionMap
         private const float CrownWithRibbons = 2.0625f;
         private const float MeadowSideProjection = 1.4375f;
         private const float MeadowBodyProjection = 1.46875f;
+        private const float WideCurtainProjection = 1.60f;
         private const float ColonyMaxHeight = 2f;
+        private const float BaseWindAngle = -0.94f; // Flows toward screen-right in grassland-trail (+east, +south).
         // Streamed ground: main-thread time for turning finished tiles into meshes, and worker builds at once.
         private const float UploadBudgetMs = 1.5f;
         private const int MaxBuildsInFlight = 3;
+        private static Texture2D s_farCanopyTexture;
 
         private sealed class Tile
         {
@@ -186,7 +189,7 @@ namespace Vastcore.RegionMap
             RegionGrasslandStyle style = Style;
             bool canopy = HasCanopy(style);
             bool tussocks = UsesTussocks(style);
-            int lastLayer = style == RegionGrasslandStyle.Colonies ? MeadowRibbonLayer : canopy ? DistantLayer : ShortGrassLayer;
+            int lastLayer = style == RegionGrasslandStyle.Colonies ? DistantLayer : canopy ? DistantLayer : ShortGrassLayer;
             LastBuildMs = 0f;
             MissingTiles = 0;
             if (above >= Radius(canopy ? DistantLayer : 0)) return;
@@ -222,7 +225,7 @@ namespace Vastcore.RegionMap
 
             int built = 0;
             _buildWatch.Restart();
-            if (tussocks) LoadTussockFrames();
+            if (tussocks && style != RegionGrasslandStyle.Colonies) LoadTussockFrames();
             if (_streamer != null)
             {
                 // Streamed ground: the vertex lists are built on worker threads (nearest first) and the main
@@ -334,6 +337,14 @@ namespace Vastcore.RegionMap
 
         private float Radius(int layer)
         {
+            if (Style == RegionGrasslandStyle.Colonies)
+                return layer switch
+                {
+                    ShortGrassLayer => 17f,
+                    DetailLayer => 36f,
+                    DistantLayer => 460f,
+                    _ => 148f
+                };
             if (UsesTussocks(Style))
                 return layer switch
                 {
@@ -341,7 +352,7 @@ namespace Vastcore.RegionMap
                     DetailLayer => 30f,
                     MeadowRibbonLayer => 44f,
                     DistantLayer => TussockDistantRadius,
-                    _ => Style == RegionGrasslandStyle.Colonies ? 146f : 177f
+                    _ => 177f
                 };
             if (layer == DistantLayer) return DistantRadius;
             bool continuous = Style == RegionGrasslandStyle.Continuous;
@@ -381,14 +392,18 @@ namespace Vastcore.RegionMap
                 _material.SetFloat("_GrasslandColonies", style == RegionGrasslandStyle.Colonies ? 1f : 0f);
                 if (tussocks)
                 {
-                    Texture2D atlas = Resources.Load<Texture2D>(TussockAtlas);
-                    if (atlas == null) throw new InvalidOperationException("草株のアトラス MeadowTussocks が見つかりません。");
-                    _material.SetTexture("_MeadowTussocks", atlas);
                     if (style == RegionGrasslandStyle.Colonies)
                     {
                         Texture2D clumps = Resources.Load<Texture2D>("RegionMap3D/MeadowClumps");
                         if (clumps == null) throw new InvalidOperationException("The meadow clump atlas is missing.");
                         _material.SetTexture("_MeadowClumps", clumps);
+                        _material.SetTexture("_MeadowFarCanopy", FarCanopyTexture());
+                    }
+                    else
+                    {
+                        Texture2D atlas = Resources.Load<Texture2D>(TussockAtlas);
+                        if (atlas == null) throw new InvalidOperationException("草株のアトラス MeadowTussocks が見つかりません。");
+                        _material.SetTexture("_MeadowTussocks", atlas);
                     }
                     _material.SetFloat("_GrasslandAlphaToMask", 1f);
                     _material.EnableKeyword("GRASSLAND_TUSSOCKS");
@@ -402,20 +417,20 @@ namespace Vastcore.RegionMap
             if (tussocks) mesh.SetUVs(1, g._tussockData);
             mesh.SetColors(g._colors);
             mesh.SetTriangles(g._indices, 0);
+            if (g._surfaceNormals.Count == g._vertices.Count && g._surfaceNormals.Count > 0)
+                mesh.SetNormals(g._surfaceNormals);
             if (colonySurface)
             {
-                mesh.SetNormals(g._surfaceNormals);
-                // Leave upper headroom for the standing seed heads raised by the shader.
+                // Leave upper headroom for the standing seed heads and elevated ridge silhouettes.
                 Bounds bounds = mesh.bounds;
                 float upperMargin = ColonyMaxHeight + 2.30f;
                 bounds.SetMinMax(bounds.min - Vector3.up * ColonyMaxHeight, bounds.max + Vector3.up * upperMargin);
                 mesh.bounds = bounds;
             }
-            if (colonyMiddle)
+            if (colonyMiddle || style == RegionGrasslandStyle.Colonies)
             {
-                // Enclose the stretched crowns and the taller standing profiles.
                 Bounds bounds = mesh.bounds;
-                bounds.Expand(new Vector3(2.4f, 1.5f, 2.4f));
+                bounds.Expand(new Vector3(3.2f, 1.8f, 3.2f));
                 mesh.bounds = bounds;
             }
             mesh.UploadMeshData(true);
@@ -505,6 +520,14 @@ namespace Vastcore.RegionMap
                 var props = _props;
                 float trailEast = (float)(originEast + (props?.CratesCenterX ?? 0f));
                 float trailSouth = (float)(originSouth + (props?.CratesCenterZ ?? 0f));
+                if (colonies)
+                {
+                    BuildColonies(part, layer, tileSize, east, south, localX, localZ, firstX, firstZ, cell, n, salt,
+                        props, trailEast, trailSouth);
+                    ColonySurface = colonySurface;
+                    ColonyMiddle = false;
+                    return _indices.Count != 0;
+                }
                 if (layer == MeadowRibbonLayer)
                 {
                     // Nearby meadow ribbons share the roots of layer zero, without extending the dense detail ring.
@@ -521,6 +544,136 @@ namespace Vastcore.RegionMap
                 ColonySurface = colonySurface;
                 ColonyMiddle = colonyMiddle;
                 return _indices.Count != 0;
+
+                void BuildColonies(RegionLookPart lookPart, int targetLayer, int sizeM, float tileEast, float tileSouth,
+                    float offX, float offZ, float originX, float originZ, float gridCell, int res, uint baseSalt,
+                    RegionPropProofSlice sliceProps, float tEast, float tSouth)
+                {
+                    if (targetLayer == DistantLayer)
+                    {
+                        BuildColonySurface(lookPart, offX, offZ, gridCell, sizeM, sliceProps);
+                        PlantColonyCurtains(22, baseSalt, targetLayer);
+                        return;
+                    }
+                    if (targetLayer == ShortGrassLayer)
+                    {
+                        PlantColonyAccents(22, baseSalt);
+                        return;
+                    }
+                    int gridCells = targetLayer == DetailLayer ? 21 : 11;
+                    if (targetLayer == DistantLayer) gridCells = 18;
+                    PlantColonyCurtains(gridCells, baseSalt, targetLayer);
+
+                    void PlantColonyCurtains(int cells, uint plantSalt, int cLayer)
+                    {
+                        float spacing = (float)sizeM / cells;
+                        for (int j = 0; j < cells; j++)
+                        for (int i = 0; i < cells; i++)
+                        {
+                            int ix = key.x * cells + i, iz = key.y * cells + j;
+                            float jScale = cLayer == DetailLayer ? 0.80f : 1.0f;
+                            float jInset = 0.5f * (1f - jScale);
+                            float x = (i + jInset + jScale * RegionNoise.Hash01(ix, iz, plantSalt)) * spacing;
+                            float z = (j + jInset + jScale * RegionNoise.Hash01(ix, iz, plantSalt + 1)) * spacing;
+                            float px = offX + x, pz = offZ + z;
+                            float gx = (px - originX) / gridCell, gz = (pz - originZ) / gridCell;
+                            if (gx < 0f || gz < 0f || gx >= res - 1 || gz >= res - 1) continue;
+                            int v = Mathf.RoundToInt(gx) + Mathf.RoundToInt(gz) * res;
+                            if (data.Biome[v] != RegionBiome.Grassland || data.Height[v] <= 0f || data.LakeDepth[v] > 0f ||
+                                (data.WaterCoverage?[v] ?? 0f) > 0.24f || (data.StructureCoverage?[v] ?? 0f) > 0.12f)
+                                continue;
+                            float normalY = lookPart.Normals[3 * v + 1];
+                            float moisture = Mathf.Clamp01((data.Moisture[v] - 0.14f) / 0.46f);
+                            float growth = Growth(tileEast + x, tileSouth + z, moisture, RegionGrasslandStyle.Colonies);
+                            float trail = sliceProps != null ? Trail(tileEast + x - tEast, tileSouth + z - tSouth) : 0f;
+                            float shoulder = sliceProps != null ? TrailShoulder(tileEast + x - tEast, tileSouth + z - tSouth) : 0f;
+                            if (cLayer == DetailLayer ? trail > 0.10f : (trail > 0.02f || shoulder > 0.35f)) continue;
+                            float baseCover = cLayer == DistantLayer ? 0.94f : Mathf.Lerp(0.86f, 0.99f, growth);
+                            float cover = baseCover * RegionNoise.Smooth(0.74f, 0.96f, normalY);
+                            if (RegionNoise.Hash01(ix, iz, plantSalt + 2) >= cover) continue;
+                            if (sliceProps != null && Mathf.Abs(tileEast + x - tEast) < 9f && Mathf.Abs(tileSouth + z - tSouth) < 7f &&
+                                OnRock(sliceProps, px, pz)) continue;
+                            if (!lookPart.TryGridHeight(px, pz, (int)gx + (int)gz * (res - 1), out float height)) continue;
+
+                            float size = RegionNoise.Hash01(ix, iz, plantSalt + 3);
+                            float variantPick = RegionNoise.Hash01(ix, iz, plantSalt + 8);
+                            float windWave = Noise((tileEast + x) / 28f + 11f, (tileSouth + z) / 23f - 7f) - 0.5f;
+                            float angleJitter = cLayer == DetailLayer ? 0.24f : (cLayer == 0 ? 0.56f : 0.46f);
+                            float windAngle = BaseWindAngle + windWave * 0.42f + (RegionNoise.Hash01(ix, iz, plantSalt + 9) - 0.5f) * angleJitter;
+                            var slope = new Vector2(-lookPart.Normals[3 * v], lookPart.Normals[3 * v + 2]) / normalY;
+                            Vector3 groundNormal = new Vector3(lookPart.Normals[3 * v], normalY, -lookPart.Normals[3 * v + 2]);
+                            var foot = new Vector3(x, height - 0.065f, -z);
+                            var root = new Vector4(foot.x, foot.y, foot.z, cLayer);
+                            var light = new Color32((byte)(255 * growth), (byte)(255 * size), (byte)(255 * lookPart.Sun[v]), (byte)(255 * moisture));
+                            float trailScale = Mathf.Lerp(1f, 0.30f, shoulder);
+                            float trailWidthScale = Mathf.Lerp(1f, 0.52f, shoulder);
+
+                            if (cLayer == DetailLayer)
+                            {
+                                float w = Mathf.Lerp(1.65f, 2.18f, size) * trailWidthScale;
+                                float h = Mathf.Lerp(0.56f, 0.92f, 0.55f * growth + 0.45f * size) * trailScale;
+                                int primaryTile = (growth > 0.52f || variantPick > 0.58f) ? 1 : 0;
+                                AddWideCurtain(foot, root, light, groundNormal, slope, windAngle, windAngle - 0.80f, w, h, 0.24f, primaryTile);
+                                AddWideCurtain(foot, root, light, groundNormal, slope, windAngle, windAngle + 0.12f, w * 0.96f, h * 0.92f, 0.28f, 2);
+                                AddWideCurtain(foot, root, light, groundNormal, slope, windAngle, windAngle + 0.82f, w * 1.04f, h * 0.95f, 0.44f, 3);
+                            }
+                            else if (cLayer == 0)
+                            {
+                                float w = Mathf.Lerp(2.90f, 3.85f, size) * trailWidthScale;
+                                float h = Mathf.Lerp(0.54f, 0.88f, 0.55f * growth + 0.45f * size) * trailScale;
+                                int tileA = variantPick > 0.52f ? 1 : 0;
+                                AddWideCurtain(foot, root, light, groundNormal, slope, windAngle, windAngle - 0.48f, w, h, 0.58f, 3);
+                                AddWideCurtain(foot, root, light, groundNormal, slope, windAngle, windAngle + 0.44f, w * 0.96f, h * 1.02f, 0.32f, tileA);
+                            }
+                            else
+                            {
+                                float w = Mathf.Lerp(6.20f, 8.40f, size);
+                                float h = Mathf.Lerp(0.62f, 1.04f, 0.60f * growth + 0.40f * size);
+                                int tileB = variantPick > 0.48f ? 1 : 0;
+                                AddWideCurtain(foot, root, light, groundNormal, slope, windAngle, windAngle - 0.44f, w, h, 0.64f, 3);
+                                AddWideCurtain(foot, root, light, groundNormal, slope, windAngle, windAngle + 0.40f, w * 0.94f, h * 1.04f, 0.36f, tileB);
+                            }
+                        }
+                    }
+
+                    void PlantColonyAccents(int cells, uint plantSalt)
+                    {
+                        float spacing = (float)sizeM / cells;
+                        for (int j = 0; j < cells; j++)
+                        for (int i = 0; i < cells; i++)
+                        {
+                            int ix = key.x * cells + i, iz = key.y * cells + j;
+                            float x = (i + RegionNoise.Hash01(ix, iz, plantSalt)) * spacing;
+                            float z = (j + RegionNoise.Hash01(ix, iz, plantSalt + 1)) * spacing;
+                            float px = offX + x, pz = offZ + z;
+                            float gx = (px - originX) / gridCell, gz = (pz - originZ) / gridCell;
+                            if (gx < 0f || gz < 0f || gx >= res - 1 || gz >= res - 1) continue;
+                            int v = Mathf.RoundToInt(gx) + Mathf.RoundToInt(gz) * res;
+                            if (data.Biome[v] != RegionBiome.Grassland || data.Height[v] <= 0f || data.LakeDepth[v] > 0f ||
+                                (data.WaterCoverage?[v] ?? 0f) > 0.24f || (data.StructureCoverage?[v] ?? 0f) > 0.12f)
+                                continue;
+                            float normalY = lookPart.Normals[3 * v + 1];
+                            float moisture = Mathf.Clamp01((data.Moisture[v] - 0.14f) / 0.46f);
+                            float growth = Growth(tileEast + x, tileSouth + z, moisture, RegionGrasslandStyle.Colonies);
+                            float trail = sliceProps != null ? Trail(tileEast + x - tEast, tileSouth + z - tSouth) : 0f;
+                            if (trail > 0.10f) continue;
+                            float shoulder = sliceProps != null ? TrailShoulder(tileEast + x - tEast, tileSouth + z - tSouth) : 0f;
+                            float cover = Mathf.Lerp(0.84f, 0.98f, growth) * RegionNoise.Smooth(0.75f, 0.96f, normalY);
+                            if (RegionNoise.Hash01(ix, iz, plantSalt + 2) >= cover) continue;
+                            if (sliceProps != null && Mathf.Abs(tileEast + x - tEast) < 9f && Mathf.Abs(tileSouth + z - tSouth) < 7f &&
+                                OnRock(sliceProps, px, pz)) continue;
+                            if (!lookPart.TryGridHeight(px, pz, (int)gx + (int)gz * (res - 1), out float height)) continue;
+
+                            float size = RegionNoise.Hash01(ix, iz, plantSalt + 3);
+                            float windWave = Noise((tileEast + x) / 28f + 11f, (tileSouth + z) / 23f - 7f) - 0.5f;
+                            float windAngle = BaseWindAngle + windWave * 0.42f;
+                            var slope = new Vector2(-lookPart.Normals[3 * v], lookPart.Normals[3 * v + 2]) / normalY;
+                            Vector3 groundNormal = new Vector3(lookPart.Normals[3 * v], normalY, -lookPart.Normals[3 * v + 2]);
+                            var foot = new Vector3(x, height - 0.045f, -z);
+                            AddCloseAccentBlades(foot, groundNormal, slope, growth, lookPart.Sun[v], size, shoulder, windAngle, ix, iz, plantSalt, spacing);
+                        }
+                    }
+                }
 
                 void Plant(int cells, uint plantSalt, bool understory, bool volume = false)
                 {
@@ -797,6 +950,81 @@ namespace Vastcore.RegionMap
             private static Vector3 AtlasUv(int face, int variant, float u, float v, float projection) =>
                 new Vector3((face + u) * 0.25f, (3f - variant + v) * 0.25f, projection);
 
+            private static Vector3 WideCurtainUv(int tileIndex, float u, float v, float projection)
+            {
+                int col = tileIndex & 1;
+                int rowFromBottom = 1 - ((tileIndex >> 1) & 1);
+                float su = (col + Mathf.Lerp(0.015f, 0.985f, u)) * 0.5f;
+                float sv = (rowFromBottom + Mathf.Lerp(0.01f, 0.99f, v)) * 0.5f;
+                return new Vector3(su, sv, projection);
+            }
+
+            private void AddWideCurtain(Vector3 foot, Vector4 root, Color32 light, Vector3 groundNormal, Vector2 slope,
+                float windAngle, float curtainAngle, float width, float height, float outwardTilt, int tileIndex)
+            {
+                float cos = Mathf.Cos(curtainAngle), sin = Mathf.Sin(curtainAngle);
+                var across = new Vector3(cos, slope.x * cos + slope.y * sin, sin) * (width * 0.5f);
+                var outward = new Vector3(-sin, slope.y * cos - slope.x * sin, cos);
+                var windDir = new Vector3(Mathf.Cos(windAngle), 0f, Mathf.Sin(windAngle));
+                int first = _vertices.Count;
+                for (int row = 0; row < 3; row++)
+                {
+                    float t = row * 0.5f;
+                    Vector3 center = foot + windDir * (0.20f * height * t * t) + outward * (outwardTilt * height * t * t)
+                        + Vector3.up * (height * t);
+                    AddTussockVertex(center - across, root, light, WideCurtainUv(tileIndex, 0f, t, WideCurtainProjection));
+                    AddTussockVertex(center + across, root, light, WideCurtainUv(tileIndex, 1f, t, WideCurtainProjection));
+                    _surfaceNormals.Add(groundNormal);
+                    _surfaceNormals.Add(groundNormal);
+                }
+                AddQuad(first);
+                AddQuad(first + 2);
+            }
+
+            private void AddCloseAccentBlades(Vector3 foot, Vector3 groundNormal, Vector2 slope, float growth, float sun,
+                float size, float trail, float windAngle, int ix, int iz, uint salt, float spacing)
+            {
+                float trailScale = 1f - trail * 0.58f;
+                var root = new Vector4(foot.x, foot.y, foot.z, ShortGrassLayer);
+                for (int b = 0; b < 6; b++)
+                {
+                    uint bs = salt + (uint)(29 + 11 * b);
+                    float v0 = RegionNoise.Hash01(ix, iz, bs);
+                    float v1 = RegionNoise.Hash01(ix, iz, bs + 1);
+                    float v2 = RegionNoise.Hash01(ix, iz, bs + 2);
+                    bool head = b == 5 && (growth > 0.35f || v0 > 0.45f);
+                    float angle = windAngle + (v0 - 0.5f) * 1.10f;
+                    float ca = Mathf.Cos(angle), sa = Mathf.Sin(angle);
+                    var outward = new Vector3(ca, slope.x * ca + slope.y * sa, sa);
+                    var side = new Vector3(-sa, 0f, ca) * (head ? 0.0045f : Mathf.Lerp(0.0055f, 0.0095f, v1));
+                    float h = (head ? Mathf.Lerp(0.60f, 0.88f, v2) : Mathf.Lerp(0.32f, 0.66f, 0.5f * growth + 0.5f * v2))
+                        * Mathf.Lerp(0.82f, 1.18f, size) * trailScale;
+                    float arch = h * Mathf.Lerp(0.35f, 0.62f, v1);
+                    Vector3 offset = new Vector3((v1 - 0.5f) * spacing * 0.72f, 0f, (v2 - 0.5f) * spacing * 0.72f);
+                    offset.y = slope.x * offset.x + slope.y * offset.z;
+                    Vector3 start = foot + offset;
+                    var col = new Color32((byte)(255 * growth), (byte)(255 * v0), (byte)(255 * sun), head ? (byte)255 : (byte)0);
+                    int first = _vertices.Count;
+                    for (int row = 0; row < 2; row++)
+                    {
+                        float t = row * 0.48f;
+                        Vector3 p = start + outward * (arch * t * t) + Vector3.up * (h * t * (1.38f - 0.40f * t));
+                        Vector3 e = side * (1f - 0.45f * t);
+                        AddTussockVertex(p - e, root, col, Vector3.zero);
+                        AddTussockVertex(p + e, root, col, Vector3.zero);
+                        _surfaceNormals.Add(groundNormal);
+                        _surfaceNormals.Add(groundNormal);
+                    }
+                    Vector3 tip = start + outward * arch + Vector3.up * (h * 0.94f);
+                    AddTussockVertex(tip, root, col, Vector3.zero);
+                    _surfaceNormals.Add(groundNormal);
+                    AddQuad(first);
+                    _indices.Add(first + 2);
+                    _indices.Add(first + 4);
+                    _indices.Add(first + 3);
+                }
+            }
+
             private void AddMeadowRibbons(Vector3 foot, Vector2 slope, float growth, float sun, float size, float tuft,
                 float trail, float yaw, int ix, int iz, uint salt)
             {
@@ -1019,12 +1247,33 @@ namespace Vastcore.RegionMap
                 (1f - RegionNoise.Smooth(14f, 25f, Mathf.Abs(x)));
         }
 
+        private static float TrailShoulder(float x, float z)
+        {
+            float crossTrack = Mathf.Abs(z - (2f - 0.48f * x + 0.65f * Mathf.Sin(x * 0.29f)));
+            crossTrack += (Noise(x * 1.3f, z * 1.3f) - 0.5f) * 0.27f;
+            return (1f - RegionNoise.Smooth(0.65f, 2.25f, crossTrack)) *
+                (1f - RegionNoise.Smooth(14f, 25f, Mathf.Abs(x)));
+        }
+
+        private static Texture2D FarCanopyTexture()
+        {
+            if (s_farCanopyTexture == null)
+            {
+                s_farCanopyTexture = Resources.Load<Texture2D>("RegionMap3D/MeadowFarCanopy");
+                if (s_farCanopyTexture == null)
+                    throw new InvalidOperationException("The far meadow canopy texture MeadowFarCanopy is missing.");
+            }
+            return s_farCanopyTexture;
+        }
+
         internal static void BindGround(Material material, float east, float south, RegionPropProofSlice props = null,
             RegionGrasslandStyle style = RegionGrasslandStyle.Colonies)
         {
             float canopy = style == RegionGrasslandStyle.Colonies ? 3f
                 : UsesTussocks(style) ? 2f : style == RegionGrasslandStyle.Continuous ? 1f : 0f;
             material.SetVector("_GrasslandSurface", new Vector4(east, south, 1f, canopy));
+            if (style == RegionGrasslandStyle.Colonies)
+                material.SetTexture("_MeadowFarCanopy", FarCanopyTexture());
             if (props != null)
                 material.SetVector("_GrasslandTrail", new Vector4(east + props.CratesCenterX, south + props.CratesCenterZ, 1f, 0f));
         }
