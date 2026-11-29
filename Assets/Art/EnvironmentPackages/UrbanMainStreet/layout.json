@@ -1,0 +1,4404 @@
+{
+  "label": "地方都市の目抜き通り・店舗前と裏道",
+  "reference": "https://commons.wikimedia.org/wiki/File:Baylis_Street,_Wagga_Wagga.jpg",
+  "views": [
+    {
+      "id": "ground",
+      "eye": [
+        41.5,
+        1.68,
+        -3.2
+      ],
+      "look": [
+        14.5,
+        3.25,
+        8.2
+      ],
+      "fov": 54
+    },
+    {
+      "id": "overview",
+      "eye": [
+        49.0,
+        22.0,
+        -25.0
+      ],
+      "look": [
+        6.0,
+        2.2,
+        5.5
+      ],
+      "fov": 52
+    }
+  ],
+  "walk": [
+    {
+      "values": [
+        -24.0,
+        0,
+        2.6
+      ]
+    },
+    {
+      "values": [
+        -14.0,
+        0,
+        2.6
+      ]
+    },
+    {
+      "values": [
+        -4.0,
+        0,
+        2.6
+      ]
+    },
+    {
+      "values": [
+        6.0,
+        0,
+        2.6
+      ]
+    },
+    {
+      "values": [
+        16.0,
+        0,
+        2.6
+      ]
+    },
+    {
+      "values": [
+        26.0,
+        0,
+        2.6
+      ]
+    },
+    {
+      "values": [
+        31.2,
+        0,
+        2.8
+      ]
+    },
+    {
+      "values": [
+        31.2,
+        0,
+        8.5
+      ]
+    },
+    {
+      "values": [
+        31.2,
+        0,
+        14.5
+      ]
+    },
+    {
+      "values": [
+        30.5,
+        0,
+        19.8
+      ]
+    },
+    {
+      "values": [
+        22.0,
+        0,
+        19.8
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "Main street road, curbs, sidewalks, service lane and hills",
+      "role": "terrain",
+      "asset": "UrbanTerrain.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "AsphaltRoad",
+          "tint": "#E2DFD6",
+          "color": "Assets/Resources/MapGenerator/Textures/Asphalt010_1K-JPG/Asphalt010_1K-JPG_Color.jpg",
+          "normal": "Assets/Resources/MapGenerator/Textures/Asphalt010_1K-JPG/Asphalt010_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Resources/MapGenerator/Textures/Asphalt010_1K-JPG/Asphalt010_1K-JPG_Roughness.jpg",
+          "tile": 0.25,
+          "smoothness": 0.2,
+          "normalStrength": 0.68,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ConcreteCurb",
+          "tint": "#D4CFC4",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.78,
+          "smoothness": 0.24,
+          "normalStrength": 0.62,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SidewalkPaving",
+          "tint": "#E7D5BA",
+          "color": "Assets/Resources/MapGenerator/Textures/PavingStones099_1K-JPG/PavingStones099_1K-JPG_Color.jpg",
+          "normal": "Assets/Resources/MapGenerator/Textures/PavingStones099_1K-JPG/PavingStones099_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Resources/MapGenerator/Textures/PavingStones099_1K-JPG/PavingStones099_1K-JPG_Roughness.jpg",
+          "tile": 0.45,
+          "smoothness": 0.22,
+          "normalStrength": 0.62,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "BrickEdge",
+          "tint": "#C9755D",
+          "color": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.42,
+          "smoothness": 0.2,
+          "normalStrength": 0.68,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "groundLayers": [
+        {
+          "slot": "Soil",
+          "tint": "#8E7A64",
+          "color": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Roughness.jpg",
+          "tile": 0.85,
+          "smoothness": 0.14,
+          "normalStrength": 0.68,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Turf",
+          "tint": "#A4A778",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 0.55,
+          "smoothness": 0.14,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Gravel",
+          "tint": "#ACA79B",
+          "color": "Assets/Resources/RegionMap3D/Surfaces/Wash/Ground007_1K-JPG_Color.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Surfaces/Wash/Ground007_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Surfaces/Wash/Ground007_1K-JPG_Roughness.jpg",
+          "tile": 0.72,
+          "smoothness": 0.2,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "keepGroundSlots": [
+        "AsphaltRoad",
+        "ConcreteCurb",
+        "SidewalkPaving",
+        "BrickEdge"
+      ]
+    },
+    {
+      "name": "Road lane markings",
+      "role": "context",
+      "asset": "RoadMarkings.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "TrafficPaint",
+          "tint": "#E5E0D0",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.8,
+          "smoothness": 0.28,
+          "normalStrength": 0.28,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py"
+    },
+    {
+      "name": "Hero Building 1: Brick Verandah Shopfront",
+      "role": "context",
+      "asset": "ShopBuilding_BrickVerandah_lod0.fbx",
+      "lod1": "ShopBuilding_BrickVerandah_lod1.fbx",
+      "x": -5.0,
+      "y": 0.16,
+      "z": 4.5,
+      "yaw": -90.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "BrickWall",
+          "tint": "#CE7E68",
+          "color": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.42,
+          "smoothness": 0.18,
+          "normalStrength": 0.74,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "StuccoWall",
+          "tint": "#EFE1C6",
+          "color": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.5,
+          "smoothness": 0.18,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaintedBrick",
+          "tint": "#EAE5DA",
+          "color": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.42,
+          "smoothness": 0.22,
+          "normalStrength": 0.62,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#DDD6C8",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.8,
+          "smoothness": 0.24,
+          "normalStrength": 0.55,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#889199",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.42,
+          "normalStrength": 0.72,
+          "metallic": 0.32,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C4A07A",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.5,
+          "smoothness": 0.24,
+          "normalStrength": 0.66,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#50545A",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.42,
+          "normalStrength": 0.58,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#EDE7D2",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.9,
+          "smoothness": 0.32,
+          "normalStrength": 0.24,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ShopInterior",
+          "tint": "#2B2825",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.8,
+          "smoothness": 0.12,
+          "normalStrength": 0.3,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ShopGlass",
+          "tint": "#8BA4B4",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.94,
+          "normalStrength": 0.72,
+          "metallic": 0.12,
+          "opacity": 0.34
+        },
+        {
+          "slot": "UpperGlass",
+          "tint": "#222E38",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.92,
+          "normalStrength": 0.72,
+          "metallic": 0.12,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Hero Building 2: Stucco Balcony Commercial",
+      "role": "context",
+      "asset": "ShopBuilding_StuccoBalcony_lod0.fbx",
+      "lod1": "ShopBuilding_StuccoBalcony_lod1.fbx",
+      "x": 9.0,
+      "y": 0.16,
+      "z": 4.5,
+      "yaw": -90.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "BrickWall",
+          "tint": "#CE7E68",
+          "color": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.42,
+          "smoothness": 0.18,
+          "normalStrength": 0.74,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "StuccoWall",
+          "tint": "#EFE1C6",
+          "color": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.5,
+          "smoothness": 0.18,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaintedBrick",
+          "tint": "#EAE5DA",
+          "color": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.42,
+          "smoothness": 0.22,
+          "normalStrength": 0.62,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#DDD6C8",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.8,
+          "smoothness": 0.24,
+          "normalStrength": 0.55,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#889199",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.42,
+          "normalStrength": 0.72,
+          "metallic": 0.32,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C4A07A",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.5,
+          "smoothness": 0.24,
+          "normalStrength": 0.66,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#50545A",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.42,
+          "normalStrength": 0.58,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#EDE7D2",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.9,
+          "smoothness": 0.32,
+          "normalStrength": 0.24,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ShopInterior",
+          "tint": "#2B2825",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.8,
+          "smoothness": 0.12,
+          "normalStrength": 0.3,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ShopGlass",
+          "tint": "#8BA4B4",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.94,
+          "normalStrength": 0.72,
+          "metallic": 0.12,
+          "opacity": 0.34
+        },
+        {
+          "slot": "UpperGlass",
+          "tint": "#222E38",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.92,
+          "normalStrength": 0.72,
+          "metallic": 0.12,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Hero Building 3: Corner Store & Loading Service Wall",
+      "role": "context",
+      "asset": "ShopBuilding_CornerService_lod0.fbx",
+      "lod1": "ShopBuilding_CornerService_lod1.fbx",
+      "x": 22.0,
+      "y": 0.16,
+      "z": 4.5,
+      "yaw": -90.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "BrickWall",
+          "tint": "#CE7E68",
+          "color": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.42,
+          "smoothness": 0.18,
+          "normalStrength": 0.74,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "StuccoWall",
+          "tint": "#EFE1C6",
+          "color": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.5,
+          "smoothness": 0.18,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaintedBrick",
+          "tint": "#EAE5DA",
+          "color": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.42,
+          "smoothness": 0.22,
+          "normalStrength": 0.62,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#DDD6C8",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.8,
+          "smoothness": 0.24,
+          "normalStrength": 0.55,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#889199",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.42,
+          "normalStrength": 0.72,
+          "metallic": 0.32,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C4A07A",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.5,
+          "smoothness": 0.24,
+          "normalStrength": 0.66,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#50545A",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.42,
+          "normalStrength": 0.58,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#EDE7D2",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.9,
+          "smoothness": 0.32,
+          "normalStrength": 0.24,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ShopInterior",
+          "tint": "#2B2825",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.8,
+          "smoothness": 0.12,
+          "normalStrength": 0.3,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ShopGlass",
+          "tint": "#8BA4B4",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.94,
+          "normalStrength": 0.72,
+          "metallic": 0.12,
+          "opacity": 0.34
+        },
+        {
+          "slot": "UpperGlass",
+          "tint": "#222E38",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.92,
+          "normalStrength": 0.72,
+          "metallic": 0.12,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "West Main Street Shopfront Block",
+      "role": "context",
+      "asset": "ContextShopBlock_lod0.fbx",
+      "lod1": "ContextShopBlock_lod1.fbx",
+      "x": -24.0,
+      "y": 0.16,
+      "z": 4.5,
+      "yaw": -90.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "BrickWall",
+          "tint": "#CE7E68",
+          "color": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.42,
+          "smoothness": 0.18,
+          "normalStrength": 0.74,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "StuccoWall",
+          "tint": "#EFE1C6",
+          "color": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.5,
+          "smoothness": 0.18,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaintedBrick",
+          "tint": "#EAE5DA",
+          "color": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.42,
+          "smoothness": 0.22,
+          "normalStrength": 0.62,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#DDD6C8",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.8,
+          "smoothness": 0.24,
+          "normalStrength": 0.55,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#889199",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.42,
+          "normalStrength": 0.72,
+          "metallic": 0.32,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C4A07A",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.5,
+          "smoothness": 0.24,
+          "normalStrength": 0.66,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#50545A",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.42,
+          "normalStrength": 0.58,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#EDE7D2",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.9,
+          "smoothness": 0.32,
+          "normalStrength": 0.24,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ShopInterior",
+          "tint": "#2B2825",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.8,
+          "smoothness": 0.12,
+          "normalStrength": 0.3,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ShopGlass",
+          "tint": "#8BA4B4",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.94,
+          "normalStrength": 0.72,
+          "metallic": 0.12,
+          "opacity": 0.34
+        },
+        {
+          "slot": "UpperGlass",
+          "tint": "#222E38",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.92,
+          "normalStrength": 0.72,
+          "metallic": 0.12,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "South Side Opposite Shopfronts",
+      "role": "context",
+      "asset": "ContextShopBlock_lod0.fbx",
+      "lod1": "ContextShopBlock_lod1.fbx",
+      "x": 2.0,
+      "y": 0.16,
+      "z": -13.5,
+      "yaw": 90.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "BrickWall",
+          "tint": "#CE7E68",
+          "color": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.42,
+          "smoothness": 0.18,
+          "normalStrength": 0.74,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "StuccoWall",
+          "tint": "#EFE1C6",
+          "color": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.5,
+          "smoothness": 0.18,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaintedBrick",
+          "tint": "#EAE5DA",
+          "color": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.42,
+          "smoothness": 0.22,
+          "normalStrength": 0.62,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#DDD6C8",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.8,
+          "smoothness": 0.24,
+          "normalStrength": 0.55,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#889199",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.42,
+          "normalStrength": 0.72,
+          "metallic": 0.32,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C4A07A",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.5,
+          "smoothness": 0.24,
+          "normalStrength": 0.66,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#50545A",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.42,
+          "normalStrength": 0.58,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#EDE7D2",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.9,
+          "smoothness": 0.32,
+          "normalStrength": 0.24,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ShopInterior",
+          "tint": "#2B2825",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.8,
+          "smoothness": 0.12,
+          "normalStrength": 0.3,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ShopGlass",
+          "tint": "#8BA4B4",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.94,
+          "normalStrength": 0.72,
+          "metallic": 0.12,
+          "opacity": 0.34
+        },
+        {
+          "slot": "UpperGlass",
+          "tint": "#222E38",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.92,
+          "normalStrength": 0.72,
+          "metallic": 0.12,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "South Side West Shopfronts",
+      "role": "context",
+      "asset": "ContextShopBlock_lod0.fbx",
+      "lod1": "ContextShopBlock_lod1.fbx",
+      "x": -24.0,
+      "y": 0.16,
+      "z": -13.5,
+      "yaw": 90.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "BrickWall",
+          "tint": "#CE7E68",
+          "color": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.42,
+          "smoothness": 0.18,
+          "normalStrength": 0.74,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "StuccoWall",
+          "tint": "#EFE1C6",
+          "color": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.5,
+          "smoothness": 0.18,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaintedBrick",
+          "tint": "#EAE5DA",
+          "color": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Bricks105_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.42,
+          "smoothness": 0.22,
+          "normalStrength": 0.62,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#DDD6C8",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.8,
+          "smoothness": 0.24,
+          "normalStrength": 0.55,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#889199",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.42,
+          "normalStrength": 0.72,
+          "metallic": 0.32,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C4A07A",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.5,
+          "smoothness": 0.24,
+          "normalStrength": 0.66,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#50545A",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.42,
+          "normalStrength": 0.58,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#EDE7D2",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.9,
+          "smoothness": 0.32,
+          "normalStrength": 0.24,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ShopInterior",
+          "tint": "#2B2825",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.8,
+          "smoothness": 0.12,
+          "normalStrength": 0.3,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ShopGlass",
+          "tint": "#8BA4B4",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.94,
+          "normalStrength": 0.72,
+          "metallic": 0.12,
+          "opacity": 0.34
+        },
+        {
+          "slot": "UpperGlass",
+          "tint": "#222E38",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.92,
+          "normalStrength": 0.72,
+          "metallic": 0.12,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Background House 1",
+      "role": "context",
+      "asset": "Assets/Resources/RegionMap3D/Houses/house_1s_90x126_hip.prefab",
+      "lod1": "",
+      "x": -18.0,
+      "y": 0.14,
+      "z": 36.0,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [],
+      "source": "Direction-2 Australian house kit (scripts/blender/build_house.py)"
+    },
+    {
+      "name": "Background House 2",
+      "role": "context",
+      "asset": "Assets/Resources/RegionMap3D/Houses/house_1s_115x161_gable.prefab",
+      "lod1": "",
+      "x": 4.0,
+      "y": 0.14,
+      "z": 37.0,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [],
+      "source": "Direction-2 Australian house kit (scripts/blender/build_house.py)"
+    },
+    {
+      "name": "Background House 3",
+      "role": "context",
+      "asset": "Assets/Resources/RegionMap3D/Houses/house_2s_90x126_hip.prefab",
+      "lod1": "",
+      "x": 24.0,
+      "y": 0.14,
+      "z": 38.0,
+      "yaw": -90.0,
+      "scale": 1,
+      "materials": [],
+      "source": "Direction-2 Australian house kit (scripts/blender/build_house.py)"
+    },
+    {
+      "name": "Background House 4",
+      "role": "context",
+      "asset": "Assets/Resources/RegionMap3D/Houses/house_1s_115x161_gable.prefab",
+      "lod1": "",
+      "x": -12.0,
+      "y": 0.14,
+      "z": -32.0,
+      "yaw": 180.0,
+      "scale": 1,
+      "materials": [],
+      "source": "Direction-2 Australian house kit (scripts/blender/build_house.py)"
+    },
+    {
+      "name": "Background House 5",
+      "role": "context",
+      "asset": "Assets/Resources/RegionMap3D/Houses/house_1s_90x126_hip.prefab",
+      "lod1": "",
+      "x": 14.0,
+      "y": 0.14,
+      "z": -33.0,
+      "yaw": 180.0,
+      "scale": 1,
+      "materials": [],
+      "source": "Direction-2 Australian house kit (scripts/blender/build_house.py)"
+    },
+    {
+      "name": "Curb Storm Drain Grate 1",
+      "role": "landmark",
+      "asset": "DrainGrate_lod0.fbx",
+      "lod1": "DrainGrate_lod1.fbx",
+      "x": 25.0,
+      "y": 0.005,
+      "z": 0.0,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Curb Storm Drain Grate 2",
+      "role": "landmark",
+      "asset": "DrainGrate_lod0.fbx",
+      "lod1": "DrainGrate_lod1.fbx",
+      "x": 1.5,
+      "y": 0.005,
+      "z": 0.0,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Curb Storm Drain Grate 3",
+      "role": "landmark",
+      "asset": "DrainGrate_lod0.fbx",
+      "lod1": "DrainGrate_lod1.fbx",
+      "x": -20.0,
+      "y": 0.005,
+      "z": 0.0,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Timber & Iron Street Bench 1",
+      "role": "landmark",
+      "asset": "StreetBench_lod0.fbx",
+      "lod1": "StreetBench_lod1.fbx",
+      "x": 22.8,
+      "y": 0.16,
+      "z": 2.55,
+      "yaw": 180.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Timber & Iron Street Bench 2",
+      "role": "landmark",
+      "asset": "StreetBench_lod0.fbx",
+      "lod1": "StreetBench_lod1.fbx",
+      "x": 7.2,
+      "y": 0.16,
+      "z": 2.55,
+      "yaw": 180.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Timber & Iron Street Bench 3",
+      "role": "landmark",
+      "asset": "StreetBench_lod0.fbx",
+      "lod1": "StreetBench_lod1.fbx",
+      "x": -7.8,
+      "y": 0.16,
+      "z": 2.55,
+      "yaw": 180.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Hooded Street Trash Bin 1",
+      "role": "landmark",
+      "asset": "StreetTrashBin_lod0.fbx",
+      "lod1": "StreetTrashBin_lod1.fbx",
+      "x": 16.2,
+      "y": 0.16,
+      "z": 1.95,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Hooded Street Trash Bin 2",
+      "role": "landmark",
+      "asset": "StreetTrashBin_lod0.fbx",
+      "lod1": "StreetTrashBin_lod1.fbx",
+      "x": -0.5,
+      "y": 0.16,
+      "z": 1.95,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Hooded Street Trash Bin 3",
+      "role": "landmark",
+      "asset": "StreetTrashBin_lod0.fbx",
+      "lod1": "StreetTrashBin_lod1.fbx",
+      "x": 10.5,
+      "y": 0.16,
+      "z": -11.35,
+      "yaw": 180.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Main Street Lamp 1",
+      "role": "landmark",
+      "asset": "StreetLamp_lod0.fbx",
+      "lod1": "StreetLamp_lod1.fbx",
+      "x": 26.8,
+      "y": 0.16,
+      "z": 0.72,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Main Street Lamp 2",
+      "role": "landmark",
+      "asset": "StreetLamp_lod0.fbx",
+      "lod1": "StreetLamp_lod1.fbx",
+      "x": 11.5,
+      "y": 0.16,
+      "z": 0.72,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Main Street Lamp 3",
+      "role": "landmark",
+      "asset": "StreetLamp_lod0.fbx",
+      "lod1": "StreetLamp_lod1.fbx",
+      "x": -14.0,
+      "y": 0.16,
+      "z": 0.72,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Main Street Lamp 4",
+      "role": "landmark",
+      "asset": "StreetLamp_lod0.fbx",
+      "lod1": "StreetLamp_lod1.fbx",
+      "x": 20.0,
+      "y": 0.16,
+      "z": -10.25,
+      "yaw": 180.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Main Street Lamp 5",
+      "role": "landmark",
+      "asset": "StreetLamp_lod0.fbx",
+      "lod1": "StreetLamp_lod1.fbx",
+      "x": -8.0,
+      "y": 0.16,
+      "z": -10.25,
+      "yaw": 180.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Service Wall Exhaust Duct",
+      "role": "landmark",
+      "asset": "ExhaustDuct_lod0.fbx",
+      "lod1": "ExhaustDuct_lod1.fbx",
+      "x": 28.0,
+      "y": 0.16,
+      "z": 14.4,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Wall-Mounted AC Condenser 1",
+      "role": "landmark",
+      "asset": "ACCondenser_lod0.fbx",
+      "lod1": "ACCondenser_lod1.fbx",
+      "x": 28.0,
+      "y": 2.45,
+      "z": 8.6,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Wall-Mounted AC Condenser 2",
+      "role": "landmark",
+      "asset": "ACCondenser_lod0.fbx",
+      "lod1": "ACCondenser_lod1.fbx",
+      "x": 28.0,
+      "y": 3.15,
+      "z": 15.6,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Wall-Mounted AC Condenser 3",
+      "role": "landmark",
+      "asset": "ACCondenser_lod0.fbx",
+      "lod1": "ACCondenser_lod1.fbx",
+      "x": 20.5,
+      "y": 2.55,
+      "z": 17.0,
+      "yaw": -90.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Shopfront Projecting Sign 1",
+      "role": "landmark",
+      "asset": "ProjectingSign_lod0.fbx",
+      "lod1": "ProjectingSign_lod1.fbx",
+      "x": 25.8,
+      "y": 3.55,
+      "z": 4.5,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Shopfront Projecting Sign 2",
+      "role": "landmark",
+      "asset": "ProjectingSign_lod0.fbx",
+      "lod1": "ProjectingSign_lod1.fbx",
+      "x": 9.0,
+      "y": 3.65,
+      "z": 4.5,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Shopfront Projecting Sign 3",
+      "role": "landmark",
+      "asset": "ProjectingSign_lod0.fbx",
+      "lod1": "ProjectingSign_lod1.fbx",
+      "x": -5.0,
+      "y": 3.45,
+      "z": 4.5,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Service Alley Fence 1",
+      "role": "cluster",
+      "asset": "ServiceFence_lod0.fbx",
+      "lod1": "ServiceFence_lod1.fbx",
+      "x": 34.5,
+      "y": 0.14,
+      "z": 18.5,
+      "yaw": 90.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Service Alley Fence 2",
+      "role": "cluster",
+      "asset": "ServiceFence_lod0.fbx",
+      "lod1": "ServiceFence_lod1.fbx",
+      "x": 34.5,
+      "y": 0.14,
+      "z": 21.5,
+      "yaw": 90.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Service Alley Fence 3",
+      "role": "cluster",
+      "asset": "ServiceFence_lod0.fbx",
+      "lod1": "ServiceFence_lod1.fbx",
+      "x": 34.5,
+      "y": 0.14,
+      "z": 24.5,
+      "yaw": 90.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Service Alley Fence 4",
+      "role": "cluster",
+      "asset": "ServiceFence_lod0.fbx",
+      "lod1": "ServiceFence_lod1.fbx",
+      "x": 31.5,
+      "y": 0.14,
+      "z": 25.2,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Service Alley Fence 5",
+      "role": "cluster",
+      "asset": "ServiceFence_lod0.fbx",
+      "lod1": "ServiceFence_lod1.fbx",
+      "x": 28.5,
+      "y": 0.14,
+      "z": 25.2,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Service Alley Fence 6",
+      "role": "cluster",
+      "asset": "ServiceFence_lod0.fbx",
+      "lod1": "ServiceFence_lod1.fbx",
+      "x": 25.5,
+      "y": 0.14,
+      "z": 25.2,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Service Alley Fence 7",
+      "role": "cluster",
+      "asset": "ServiceFence_lod0.fbx",
+      "lod1": "ServiceFence_lod1.fbx",
+      "x": 22.5,
+      "y": 0.14,
+      "z": 25.2,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Service Alley Fence 8",
+      "role": "cluster",
+      "asset": "ServiceFence_lod0.fbx",
+      "lod1": "ServiceFence_lod1.fbx",
+      "x": 19.5,
+      "y": 0.14,
+      "z": 25.2,
+      "yaw": 0.0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ConcreteTrim",
+          "tint": "#D8D2C6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.85,
+          "smoothness": 0.25,
+          "normalStrength": 0.58,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FrameIron",
+          "tint": "#4E5258",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.44,
+          "normalStrength": 0.6,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "TimberSoffit",
+          "tint": "#C69D71",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.65,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MetalRoof",
+          "tint": "#98A0A7",
+          "color": "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.1,
+          "smoothness": 0.44,
+          "normalStrength": 0.68,
+          "metallic": 0.38,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignBoard",
+          "tint": "#F0EAD6",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Wooden Utility Pole 1",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/STR/str_utility_pole/wooden_power_pole_lod0.fbx",
+      "lod1": "Assets/Art/Models/STR/str_utility_pole/wooden_power_pole_lod1.fbx",
+      "x": 28.35,
+      "y": 0.14,
+      "z": 4.1,
+      "yaw": 15.0,
+      "scale": 1.0,
+      "materials": [],
+      "source": "DS-011 shared model STR/str_utility_pole"
+    },
+    {
+      "name": "Wooden Utility Pole 2",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/STR/str_utility_pole/wooden_power_pole_lod0.fbx",
+      "lod1": "Assets/Art/Models/STR/str_utility_pole/wooden_power_pole_lod1.fbx",
+      "x": -14.8,
+      "y": 0.14,
+      "z": 3.4,
+      "yaw": 12.0,
+      "scale": 1.0,
+      "materials": [],
+      "source": "DS-011 shared model STR/str_utility_pole"
+    },
+    {
+      "name": "Wooden Utility Pole 3",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/STR/str_utility_pole/wooden_power_pole_lod0.fbx",
+      "lod1": "Assets/Art/Models/STR/str_utility_pole/wooden_power_pole_lod1.fbx",
+      "x": 27.5,
+      "y": 0.14,
+      "z": -11.2,
+      "yaw": -170.0,
+      "scale": 1.0,
+      "materials": [],
+      "source": "DS-011 shared model STR/str_utility_pole"
+    },
+    {
+      "name": "Loading Bay Pallet 1",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/CNT/cnt_supply_pallet/pallet_standard_intact_lod0.fbx",
+      "lod1": "Assets/Art/Models/CNT/cnt_supply_pallet/pallet_standard_intact_lod1.fbx",
+      "x": 29.2,
+      "y": 0.15,
+      "z": 13.2,
+      "yaw": 12.0,
+      "scale": 1.0,
+      "materials": [],
+      "source": "DS-011 shared model CNT/cnt_supply_pallet"
+    },
+    {
+      "name": "Loading Bay Pallet 2",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/CNT/cnt_supply_pallet/pallet_worn_chipped_lod0.fbx",
+      "lod1": "Assets/Art/Models/CNT/cnt_supply_pallet/pallet_worn_chipped_lod1.fbx",
+      "x": 29.22,
+      "y": 0.29,
+      "z": 13.25,
+      "yaw": 18.0,
+      "scale": 1.0,
+      "materials": [],
+      "source": "DS-011 shared model CNT/cnt_supply_pallet"
+    },
+    {
+      "name": "Loading Bay Pallet 3",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/CNT/cnt_supply_pallet/pallet_standard_intact_lod0.fbx",
+      "lod1": "Assets/Art/Models/CNT/cnt_supply_pallet/pallet_standard_intact_lod1.fbx",
+      "x": 26.5,
+      "y": 0.15,
+      "z": 18.2,
+      "yaw": -78.0,
+      "scale": 1.0,
+      "materials": [],
+      "source": "DS-011 shared model CNT/cnt_supply_pallet"
+    },
+    {
+      "name": "Service Alley Steel Drum 1",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/CNT/cnt_steel_drum/ribbed_200L_upright_lod0.fbx",
+      "lod1": "Assets/Art/Models/CNT/cnt_steel_drum/ribbed_200L_upright_lod1.fbx",
+      "x": 28.8,
+      "y": 0.15,
+      "z": 15.8,
+      "yaw": 25.0,
+      "scale": 1.0,
+      "materials": [],
+      "source": "DS-011 shared model CNT/cnt_steel_drum"
+    },
+    {
+      "name": "Service Alley Steel Drum 2",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/CNT/cnt_steel_drum/ribbed_200L_upright_lod0.fbx",
+      "lod1": "Assets/Art/Models/CNT/cnt_steel_drum/ribbed_200L_upright_lod1.fbx",
+      "x": 29.1,
+      "y": 0.15,
+      "z": 16.5,
+      "yaw": -40.0,
+      "scale": 1.0,
+      "materials": [],
+      "source": "DS-011 shared model CNT/cnt_steel_drum"
+    },
+    {
+      "name": "Service Alley Steel Drum 3",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/CNT/cnt_steel_drum/ribbed_200L_upright_lod0.fbx",
+      "lod1": "Assets/Art/Models/CNT/cnt_steel_drum/ribbed_200L_upright_lod1.fbx",
+      "x": 23.0,
+      "y": 0.15,
+      "z": 18.6,
+      "yaw": 80.0,
+      "scale": 1.0,
+      "materials": [],
+      "source": "DS-011 shared model CNT/cnt_steel_drum"
+    },
+    {
+      "name": "Loading Bay Delivery Crate 1",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/CNT/cnt_wood_crate/framed_xbrace_1m.fbx",
+      "lod1": "",
+      "x": 29.2,
+      "y": 0.43,
+      "z": 13.2,
+      "yaw": 22.0,
+      "scale": 0.72,
+      "materials": [],
+      "source": "DS-011 shared model CNT/cnt_wood_crate"
+    },
+    {
+      "name": "Service Wall Pipe Valve",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/MAC/mac_pipe_module/valve_wheel_unit_lod0.fbx",
+      "lod1": "Assets/Art/Models/MAC/mac_pipe_module/valve_wheel_unit_lod1.fbx",
+      "x": 24.5,
+      "y": 1.15,
+      "z": 16.95,
+      "yaw": 0.0,
+      "scale": 0.85,
+      "materials": [],
+      "source": "DS-011 shared model MAC/mac_pipe_module"
+    },
+    {
+      "name": "Main Street Jacaranda Tree 1",
+      "role": "landmark",
+      "asset": "Assets/Resources/RegionMap3D/StreetTrees/StreetTreeJacaranda.prefab",
+      "lod1": "",
+      "x": 20.2,
+      "y": 0.1,
+      "z": 1.3,
+      "yaw": 24.0,
+      "scale": 0.63,
+      "materials": [],
+      "source": "Poly Haven CC0 jacaranda_tree via StreetTreeJacaranda.prefab"
+    },
+    {
+      "name": "Main Street Jacaranda Tree 2",
+      "role": "landmark",
+      "asset": "Assets/Resources/RegionMap3D/StreetTrees/StreetTreeJacaranda.prefab",
+      "lod1": "",
+      "x": 5.2,
+      "y": 0.1,
+      "z": 1.3,
+      "yaw": 138.0,
+      "scale": 0.68,
+      "materials": [],
+      "source": "Poly Haven CC0 jacaranda_tree via StreetTreeJacaranda.prefab"
+    },
+    {
+      "name": "Main Street Jacaranda Tree 3",
+      "role": "landmark",
+      "asset": "Assets/Resources/RegionMap3D/StreetTrees/StreetTreeJacaranda.prefab",
+      "lod1": "",
+      "x": -9.5,
+      "y": 0.1,
+      "z": 1.3,
+      "yaw": 252.0,
+      "scale": 0.65,
+      "materials": [],
+      "source": "Poly Haven CC0 jacaranda_tree via StreetTreeJacaranda.prefab"
+    },
+    {
+      "name": "Main Street Jacaranda Tree 4",
+      "role": "landmark",
+      "asset": "Assets/Resources/RegionMap3D/StreetTrees/StreetTreeJacaranda.prefab",
+      "lod1": "",
+      "x": -24.5,
+      "y": 0.1,
+      "z": 1.3,
+      "yaw": 60.0,
+      "scale": 0.66,
+      "materials": [],
+      "source": "Poly Haven CC0 jacaranda_tree via StreetTreeJacaranda.prefab"
+    },
+    {
+      "name": "Main Street Jacaranda Tree 5",
+      "role": "landmark",
+      "asset": "Assets/Resources/RegionMap3D/StreetTrees/StreetTreeJacaranda.prefab",
+      "lod1": "",
+      "x": 18.0,
+      "y": 0.1,
+      "z": -10.8,
+      "yaw": 110.0,
+      "scale": 0.66,
+      "materials": [],
+      "source": "Poly Haven CC0 jacaranda_tree via StreetTreeJacaranda.prefab"
+    },
+    {
+      "name": "Main Street Jacaranda Tree 6",
+      "role": "landmark",
+      "asset": "Assets/Resources/RegionMap3D/StreetTrees/StreetTreeJacaranda.prefab",
+      "lod1": "",
+      "x": 0.0,
+      "y": 0.1,
+      "z": -10.8,
+      "yaw": 215.0,
+      "scale": 0.64,
+      "materials": [],
+      "source": "Poly Haven CC0 jacaranda_tree via StreetTreeJacaranda.prefab"
+    },
+    {
+      "name": "Main Street Jacaranda Tree 7",
+      "role": "landmark",
+      "asset": "Assets/Resources/RegionMap3D/StreetTrees/StreetTreeJacaranda.prefab",
+      "lod1": "",
+      "x": -18.0,
+      "y": 0.1,
+      "z": -10.8,
+      "yaw": 305.0,
+      "scale": 0.68,
+      "materials": [],
+      "source": "Poly Haven CC0 jacaranda_tree via StreetTreeJacaranda.prefab"
+    },
+    {
+      "name": "Background Town Tree 1",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 38.0,
+      "y": -0.05,
+      "z": 24.0,
+      "yaw": 42.88,
+      "scale": 1.35,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Background Town Tree 2",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 15.0,
+      "y": -0.0407,
+      "z": 30.0,
+      "yaw": 180.91,
+      "scale": 1.45,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Background Town Tree 3",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -5.0,
+      "y": -0.0255,
+      "z": 32.0,
+      "yaw": 184.26,
+      "scale": 1.25,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Background Town Tree 4",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -28.0,
+      "y": -0.05,
+      "z": 28.0,
+      "yaw": 309.6,
+      "scale": 1.4,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Background Town Tree 5",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 32.0,
+      "y": -0.05,
+      "z": -22.0,
+      "yaw": 36.95,
+      "scale": 1.3,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Background Town Tree 6",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -4.0,
+      "y": -0.05,
+      "z": -26.0,
+      "yaw": 80.38,
+      "scale": 1.45,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Background Town Tree 7",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -32.0,
+      "y": -0.05,
+      "z": -24.0,
+      "yaw": 216.37,
+      "scale": 1.35,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Background Town Tree 8",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 42.0,
+      "y": 0.0311,
+      "z": -36.0,
+      "yaw": 200.36,
+      "scale": 1.55,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Background Town Tree 9",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -52.0,
+      "y": -0.0365,
+      "z": 14.0,
+      "yaw": 282.01,
+      "scale": 1.5,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Background Town Tree 10",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -56.0,
+      "y": -0.0352,
+      "z": -16.0,
+      "yaw": 197.21,
+      "scale": 1.45,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Background Town Tree 11",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -42.0,
+      "y": 0.2625,
+      "z": 45.0,
+      "yaw": 262.99,
+      "scale": 1.6,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Background Town Tree 12",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -48.0,
+      "y": 0.4748,
+      "z": -45.0,
+      "yaw": 276.52,
+      "scale": 1.5,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Background Town Tree 13",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 32.0,
+      "y": 0.7915,
+      "z": 48.0,
+      "yaw": 270.37,
+      "scale": 1.55,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Background Town Tree 14",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -62.0,
+      "y": -0.0428,
+      "z": 4.0,
+      "yaw": 211.15,
+      "scale": 1.55,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Background Town Tree 15",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -65.0,
+      "y": -0.0319,
+      "z": -14.0,
+      "yaw": 86.38,
+      "scale": 1.5,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Verge Grass Tuft 1",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod1.fbx",
+      "x": 19.8,
+      "y": 0.11,
+      "z": 1.0,
+      "yaw": 221.11,
+      "scale": 0.52,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Verge Grass Tuft 2",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod1.fbx",
+      "x": 20.5,
+      "y": 0.11,
+      "z": 1.6,
+      "yaw": 39.87,
+      "scale": 0.48,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Verge Grass Tuft 3",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod1.fbx",
+      "x": 4.8,
+      "y": 0.11,
+      "z": 1.0,
+      "yaw": 294.03,
+      "scale": 0.5,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Verge Grass Tuft 4",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod1.fbx",
+      "x": 5.5,
+      "y": 0.11,
+      "z": 1.6,
+      "yaw": 161.88,
+      "scale": 0.46,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Verge Grass Tuft 5",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod1.fbx",
+      "x": -9.9,
+      "y": 0.11,
+      "z": 1.0,
+      "yaw": 293.31,
+      "scale": 0.52,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Verge Grass Tuft 6",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod1.fbx",
+      "x": -9.2,
+      "y": 0.11,
+      "z": 1.6,
+      "yaw": 246.66,
+      "scale": 0.46,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Verge Grass Tuft 7",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod1.fbx",
+      "x": 27.0,
+      "y": 0.11,
+      "z": 26.2,
+      "yaw": 244.58,
+      "scale": 1.1,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Verge Grass Tuft 8",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod1.fbx",
+      "x": 30.5,
+      "y": 0.11,
+      "z": 26.5,
+      "yaw": 75.68,
+      "scale": 1.2,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Verge Grass Tuft 9",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod1.fbx",
+      "x": 33.5,
+      "y": 0.11,
+      "z": 26.3,
+      "yaw": 90.54,
+      "scale": 1.0,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Verge Grass Tuft 10",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod1.fbx",
+      "x": 26.0,
+      "y": 0.11,
+      "z": -14.5,
+      "yaw": 352.77,
+      "scale": 1.1,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Verge Grass Tuft 11",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod1.fbx",
+      "x": 12.0,
+      "y": 0.11,
+      "z": -14.8,
+      "yaw": 334.55,
+      "scale": 1.2,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Verge Grass Tuft 12",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod1.fbx",
+      "x": -15.0,
+      "y": 0.11,
+      "z": -14.6,
+      "yaw": 289.85,
+      "scale": 1.15,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "models": [
+    {
+      "files": [
+        "ACCondenser_lod0.fbx",
+        "ACCondenser_lod1.fbx",
+        "ContextShopBlock_lod0.fbx",
+        "ContextShopBlock_lod1.fbx",
+        "DrainGrate_lod0.fbx",
+        "DrainGrate_lod1.fbx",
+        "ExhaustDuct_lod0.fbx",
+        "ExhaustDuct_lod1.fbx",
+        "ProjectingSign_lod0.fbx",
+        "ProjectingSign_lod1.fbx",
+        "RoadMarkings.fbx",
+        "ServiceFence_lod0.fbx",
+        "ServiceFence_lod1.fbx",
+        "ShopBuilding_BrickVerandah_lod0.fbx",
+        "ShopBuilding_BrickVerandah_lod1.fbx",
+        "ShopBuilding_CornerService_lod0.fbx",
+        "ShopBuilding_CornerService_lod1.fbx",
+        "ShopBuilding_StuccoBalcony_lod0.fbx",
+        "ShopBuilding_StuccoBalcony_lod1.fbx",
+        "StreetBench_lod0.fbx",
+        "StreetBench_lod1.fbx",
+        "StreetLamp_lod0.fbx",
+        "StreetLamp_lod1.fbx",
+        "StreetTrashBin_lod0.fbx",
+        "StreetTrashBin_lod1.fbx",
+        "UrbanTerrain.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py"
+    }
+  ]
+}

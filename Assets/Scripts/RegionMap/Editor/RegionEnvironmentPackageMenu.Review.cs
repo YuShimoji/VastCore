@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -6,6 +7,8 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Profiling;
+using UnityEngine.Rendering;
 using Debug = UnityEngine.Debug;
 using Object = UnityEngine.Object;
 
@@ -240,8 +243,129 @@ namespace Vastcore.RegionMap.Editor
             RuralCoastal + "CliffTalus" => RuralCoastalMenu + "Cliff Talus",
             RuralCoastal + "FieldsAndBanks" => RuralCoastalMenu + "Fields and Banks",
             RuralCoastal + "HarborQuay" => RuralCoastalMenu + "Harbor Quay",
+            "UrbanMainStreet" => "Urban Main Street",
             _ => throw new ArgumentException("Unknown environment package: " + id),
         });
+
+        public static void MeasureGpuFromCommandLine()
+        {
+            RegionTerrainViewMenu.UseBuildQuality();
+            ShaderUtil.allowAsyncCompilation = false;
+            var run = MeasurePackageGpu();
+            EditorApplication.update += Tick;
+
+            void Tick()
+            {
+                try
+                {
+                    if (run.MoveNext()) return;
+                    EditorApplication.update -= Tick;
+                    Finish(null);
+                }
+                catch (Exception error)
+                {
+                    EditorApplication.update -= Tick;
+                    (run as IDisposable)?.Dispose();
+                    Finish(error);
+                }
+            }
+        }
+
+        private static IEnumerator MeasurePackageGpu()
+        {
+            var target = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32)
+            {
+                antiAliasing = 4,
+                hideFlags = HideFlags.HideAndDontSave,
+            };
+            target.Create();
+            try
+            {
+                if (!SystemInfo.supportsGpuRecorder)
+                    throw new InvalidOperationException("The active Unity Editor graphics device does not support the GPU Recorder.");
+                Profiler.enabled = true;
+                Profiler.SetAreaEnabled(ProfilerArea.GPU, true);
+                using var commands = new CommandBuffer { name = "Environment package GPU probe" };
+                var sampler = CustomSampler.Create("Environment package camera render", true);
+                var recorder = sampler.GetRecorder();
+                recorder.enabled = true;
+                var request = new RenderPipeline.StandardRequest { destination = target };
+                Camera active = null;
+                bool submitting = false;
+                RenderPipelineManager.beginCameraRendering += Begin;
+                RenderPipelineManager.endCameraRendering += End;
+                try
+                {
+                    string selected = RegionMapMenu.Argument("-environmentPackage", "UrbanMainStreet");
+                    string[] ids = selected == "RuralCoastal" ? RuralCoastalIds : new[] { selected };
+                    foreach (string id in ids)
+                    {
+                        OpenMenuFor(id);
+                        active = Camera.main;
+                        active.aspect = (float)target.width / target.height;
+                        var rows = new List<string> { "view,sample,gpu_ms" };
+                        foreach (View view in ReadLayout(id).views)
+                        {
+                            SetView(active, view);
+                            var samples = new List<double>(16);
+                            for (int frame = 0; frame < 64 && samples.Count < 16; frame++)
+                            {
+                                submitting = true;
+                                try { RenderPipeline.SubmitRenderRequest(active, request); }
+                                finally { submitting = false; }
+                                yield return null;
+                                long nanoseconds = recorder.gpuElapsedNanoseconds;
+                                if (frame < 8 || recorder.gpuSampleBlockCount != 1 || nanoseconds <= 0) continue;
+                                samples.Add(nanoseconds / 1000000.0);
+                            }
+                            if (samples.Count != 16)
+                                throw new InvalidOperationException($"GPU Recorder produced {samples.Count}/16 single-camera samples for {id}/{view.id}.");
+                            for (int i = 0; i < samples.Count; i++)
+                                rows.Add(FormattableString.Invariant($"{view.id},{i},{samples[i]:F4}"));
+                            double median = samples.OrderBy(value => value).Skip(7).Take(2).Average();
+                            Debug.Log(FormattableString.Invariant($"{id}/{view.id}: GPU median {median:F3} ms, 16 D3D11 samples"));
+                        }
+                        string folder = OutputFolder(id);
+                        Directory.CreateDirectory(folder);
+                        File.WriteAllLines(Path.Combine(folder, "gpu-d3d11-editor.csv"), rows);
+                        File.WriteAllText(Path.Combine(folder, "gpu-device.txt"), SystemInfo.graphicsDeviceName + "\n" + SystemInfo.graphicsDeviceType);
+                    }
+                }
+                finally
+                {
+                    RenderPipelineManager.beginCameraRendering -= Begin;
+                    RenderPipelineManager.endCameraRendering -= End;
+                    recorder.enabled = false;
+                    Profiler.SetAreaEnabled(ProfilerArea.GPU, false);
+                    Profiler.enabled = false;
+                }
+
+                void Begin(ScriptableRenderContext context, Camera camera)
+                {
+                    if (!submitting || camera != active) return;
+                    commands.Clear();
+                    commands.BeginSample(sampler);
+                    context.ExecuteCommandBuffer(commands);
+                }
+
+                void End(ScriptableRenderContext context, Camera camera)
+                {
+                    if (!submitting || camera != active) return;
+                    commands.Clear();
+                    commands.EndSample(sampler);
+                    context.ExecuteCommandBuffer(commands);
+                    context.Submit();
+                }
+            }
+            finally
+            {
+                if (target)
+                {
+                    target.Release();
+                    Object.DestroyImmediate(target);
+                }
+            }
+        }
 
         private static long TriangleCount(Mesh mesh)
         {

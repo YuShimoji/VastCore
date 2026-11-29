@@ -103,6 +103,9 @@ namespace Vastcore.RegionMap.Editor
         [MenuItem(Menu + RuralCoastalMenu + "Harbor Quay")]
         public static void OpenHarborQuay() => Open(RuralCoastal + "HarborQuay");
 
+        [MenuItem(Menu + "Urban Main Street")]
+        public static void OpenUrbanMainStreet() => Open("UrbanMainStreet");
+
         [MenuItem(Menu + "Rebuild Selected Package Prefab")]
         public static void RebuildSelected()
         {

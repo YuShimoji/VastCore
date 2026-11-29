@@ -12,6 +12,7 @@ ENVIRONMENT_PACKAGES = {
     "RuralCoastal/CliffTalus": ("崖錐・割れ岩の斜面", "cave_mountain", "NAT"),
     "RuralCoastal/FieldsAndBanks": ("農村の畑と畦", "grassland", "NAT"),
     "RuralCoastal/HarborQuay": ("港の岸壁と係船設備", "coast_water", "STR"),
+    "UrbanMainStreet": ("目抜き通り・店舗前と裏道", "urban_main_street", "STR"),
 }
 
 
