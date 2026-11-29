@@ -56,6 +56,7 @@ namespace Vastcore.RegionMap.Editor
             new System.Collections.Generic.List<(float, float, float)>();
         // Editor の再描画を除いたゲーム側の時間（PlayerLoop）と GC の停止時間。フレーム時間は Editor の処理でも揺れる
         private static Unity.Profiling.ProfilerRecorder _playerLoop, _gcCollect;
+        private static float _landingHold;
         private static bool _landingRecording;
         private static int _landingFrame;
         private static float _landingStart, _landedAt, _grassDoneAt;
@@ -891,7 +892,11 @@ namespace Vastcore.RegionMap.Editor
             LandingLog.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "{0},{1:0.000},{2:0.00},{3:0.00},{4:0.00},{5},{6:0.0},{7:0.00},{8:0.00},{9},{10}",
                 Time.frameCount, at, ms, loop, gc, world.Mode, above, streamer.LastStreamMs, streamer.GrassBuildMs, missing, chunks));
-            if (ground && _landedAt < 0f) _landedAt = at;
+            if (ground && _landedAt < 0f)
+            {
+                _landedAt = at;
+                _landingHold = world.DiveController != null ? world.DiveController.LastLandingHoldSeconds : 0f;
+            }
             if (_landedAt >= 0f && _grassDoneAt < 0f && missing == 0 && chunks == 0 && at - _landedAt > 0.1f) _grassDoneAt = at;
             bool settled = _grassDoneAt >= 0f && at - _grassDoneAt >= LandingRecordAfterGrass && at - _landedAt >= 4f;
             if (settled || at >= LandingRecordLimit)
@@ -932,6 +937,7 @@ namespace Vastcore.RegionMap.Editor
             summary += string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "。合格の線（着地後2秒の最長 {0:0} ms 以下・草2秒以内）: {1}（最長 {2:0.0} ms・草 {3}）",
                 LandingFrameLimitMs, pass ? "達成" : "未達", longest, grassInTime ? "間に合う" : "間に合わない");
+            summary += string.Format(System.Globalization.CultureInfo.InvariantCulture, "。着地の前にチャンクの生成を待った時間 {0:0.00} 秒", _landingHold);
             File.WriteAllText(Path.Combine(output, "landing-summary.txt"), summary);
             Debug.Log("[RegionMap] " + summary);
         }

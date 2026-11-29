@@ -12,6 +12,18 @@ namespace Vastcore.RegionMap
         public float DiveDurationSeconds = 2.1f;
         public float AscendDurationSeconds = 1.6f;
 
+        [Tooltip("降下の終わり（進み具合）から先は、チャンクの生成待ちが残る間ゆっくり進める。")]
+        public float LandingHoldFrom = 0.8f;
+        [Tooltip("生成待ちの間の降下の速さ（通常を 1 とした倍率）。")]
+        public float LandingHoldRate = 0.15f;
+        [Tooltip("生成待ちのために着地を遅らせる最長の秒数。")]
+        public float MaxLandingHoldSeconds = 2f;
+        [Tooltip("生成待ちが 0 になってから着地するまでに置く秒数（最後に作ったチャンクの初回の描画を降下中に済ませる）。")]
+        public float LandingSettleSeconds = 0.2f;
+
+        /// <summary>直近のダイブで、生成待ちのために着地を遅らせた秒数。</summary>
+        public float LastLandingHoldSeconds { get { return _held; } }
+
         public bool IsTransitioning { get { return _active; } }
         public bool IsAscending { get { return _ascending; } }
         public float Progress { get { return _progress; } }
@@ -22,6 +34,8 @@ namespace Vastcore.RegionMap
         private float _elapsed;
         private float _duration;
         private float _progress;
+        private float _held;
+        private float _settled;
         private double _targetEastM;
         private double _targetSouthM;
         private float _cloudCover;
@@ -58,6 +72,8 @@ namespace Vastcore.RegionMap
             _elapsed = 0f;
             _duration = Mathf.Max(0.4f, DiveDurationSeconds);
             _progress = 0f;
+            _held = 0f;
+            _settled = 0f;
             _active = true;
 
             ApplyFrame(0f);
@@ -129,7 +145,18 @@ namespace Vastcore.RegionMap
         {
             if (!_active) return;
 
-            _elapsed += Time.unscaledDeltaTime;
+            float dt = Time.unscaledDeltaTime;
+            // 着地の瞬間にチャンクの実体化が重なると、着地後に 60 ms 台のフレームが出る（2026-11-29 計測、
+            // 生成待ちが残った回だけ）。降下の終わりは高さも向きもほとんど動かないので、そこで生成を待つ。
+            _settled = _streamer != null && _streamer.PendingBuildCount > 0 ? 0f : _settled + dt;
+            if (!_ascending && !_approach && _streamer != null && _settled < LandingSettleSeconds &&
+                _elapsed >= _duration * LandingHoldFrom && _held < MaxLandingHoldSeconds)
+            {
+                float slowed = dt * LandingHoldRate;
+                _held += dt - slowed;
+                dt = slowed;
+            }
+            _elapsed += dt;
             _progress = Mathf.Clamp01(_elapsed / _duration);
             ApplyFrame(_progress);
 
