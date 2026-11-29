@@ -54,6 +54,9 @@ namespace Vastcore.RegionMap.Editor
             public string lod1 = "";
             public float x = 0f, y = 0f, z = 0f, yaw = 0f, scale = 1f;
             public MaterialSlot[] materials = Array.Empty<MaterialSlot>();
+            public MaterialSlot[] groundLayers;
+            public string[] keepGroundSlots = Array.Empty<string>();
+            public string[] foliageSlots = Array.Empty<string>();
             public string source = "";
         }
 
@@ -148,6 +151,9 @@ namespace Vastcore.RegionMap.Editor
             instance.transform.SetParent(parent, false);
             instance.transform.SetLocalPositionAndRotation(new Vector3(part.x, part.y, part.z), Quaternion.Euler(0f, part.yaw, 0f));
             instance.transform.localScale = Vector3.one * (part.scale > 0f ? part.scale : 1f);
+            Material ground = part.groundLayers is { Length: > 0 }
+                ? PackageGroundMaterial(folder, part.groundLayers, materials)
+                : null;
             GameObject near = AddModel(part.asset);
             if (!string.IsNullOrEmpty(part.lod1))
             {
@@ -181,9 +187,18 @@ namespace Vastcore.RegionMap.Editor
                     for (int i = 0; i < slots.Length; i++)
                     {
                         string name = slots[i] ? slots[i].name : "";
+                        if (ground && !(part.keepGroundSlots?.Contains(name, StringComparer.OrdinalIgnoreCase) ?? false))
+                        {
+                            slots[i] = ground;
+                            continue;
+                        }
                         MaterialSlot slot = part.materials?.FirstOrDefault(s => s.slot.Equals(name, StringComparison.OrdinalIgnoreCase))
                             ?? part.materials?.FirstOrDefault(s => s.slot == "*");
-                        if (slot != null) slots[i] = PackageMaterial(folder, slot, materials);
+                        if (slot != null)
+                        {
+                            bool foliage = part.foliageSlots?.Contains(name, StringComparer.OrdinalIgnoreCase) ?? false;
+                            slots[i] = PackageMaterial(folder, slot, materials, foliage);
+                        }
                         else if (path.StartsWith(RegionPropAssets.ModelsRoot + "/", StringComparison.Ordinal))
                             slots[i] = PackageMaterial(folder, SharedSurface(name), materials);
                     }
@@ -206,9 +221,45 @@ namespace Vastcore.RegionMap.Editor
             };
         }
 
-        private static Material PackageMaterial(string folder, MaterialSlot slot, Dictionary<string, Material> materials)
+        private static Material PackageGroundMaterial(string folder, MaterialSlot[] layers, Dictionary<string, Material> materials)
+        {
+            if (layers.Length != 3)
+                throw new InvalidDataException("Terrain paint requires three layers in vertex RGB order.");
+            string key = string.Join("|", layers.Select(layer => JsonUtility.ToJson(layer)));
+            if (materials.TryGetValue(key, out Material cached)) return cached;
+            string path = folder + "/Materials/Ground-" + Hash128.Compute(key).ToString().Substring(0, 10) + ".mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!material)
+            {
+                var shader = Shader.Find("Vastcore/EnvironmentPackageGround");
+                if (!shader) throw new InvalidOperationException("Environment ground shader is missing.");
+                material = new Material(shader) { name = "Ground", enableInstancing = true };
+                for (int i = 0; i < layers.Length; i++)
+                {
+                    MaterialSlot layer = layers[i];
+                    string colourPath = AssetPath(folder, layer.color);
+                    var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(colourPath);
+                    var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(AssetPath(folder, layer.normal));
+                    if (!texture || !normal || !ColorUtility.TryParseHtmlString(layer.tint, out Color tint))
+                        throw new InvalidDataException("Invalid terrain colour, normal or tint: " + layer.slot);
+                    material.SetTexture("_Colour" + i, texture);
+                    material.SetTexture("_Normal" + i, normal);
+                    material.SetColor("_Tint" + i, tint);
+                    var importer = AssetImporter.GetAtPath(colourPath) as TextureImporter;
+                    float decodeColour = importer != null && !importer.sRGBTexture ? 1f : 0f;
+                    material.SetVector("_Layer" + i, new Vector4(layer.tile, layer.normalStrength, layer.smoothness, decodeColour));
+                }
+                AssetDatabase.CreateAsset(material, path);
+            }
+            materials.Add(key, material);
+            return material;
+        }
+
+        private static Material PackageMaterial(string folder, MaterialSlot slot, Dictionary<string, Material> materials,
+            bool foliage = false)
         {
             string key = JsonUtility.ToJson(slot);
+            if (foliage) key += ":foliage";
             if (materials.TryGetValue(key, out Material existing)) return existing;
             string name = new string(slot.slot.Select(ch => char.IsLetterOrDigit(ch) || ch == '_' ? ch : '_').ToArray()).Trim('_');
             if (name.Length == 0) name = "Surface";
@@ -222,7 +273,9 @@ namespace Vastcore.RegionMap.Editor
 
             bool transparent = slot.opacity > 0f && slot.opacity < 1f;
             bool cutout = slot.cutoff > 0f;
-            Shader shader = Shader.Find(transparent || cutout ? "Universal Render Pipeline/Lit" : "Vastcore/RegionProp");
+            string shaderName = foliage ? "Vastcore/RegionPlants"
+                : transparent || cutout ? "Universal Render Pipeline/Lit" : "Vastcore/RegionProp";
+            Shader shader = Shader.Find(shaderName);
             if (!shader) throw new InvalidOperationException("Environment package material shader is missing.");
             var material = new Material(shader) { name = name, enableInstancing = true };
             Color tint = Color.white;
@@ -230,12 +283,17 @@ namespace Vastcore.RegionMap.Editor
                 throw new InvalidDataException("Invalid material tint " + slot.tint + " on " + name);
             tint.a = transparent ? slot.opacity : 1f;
             material.SetColor("_BaseColor", tint);
-            material.SetFloat("_Metallic", slot.metallic);
             float tile = slot.tile > 0f ? slot.tile : 1f;
             float normalStrength = slot.normalStrength > 0f ? slot.normalStrength : 1f;
             Bind("_BaseMap", slot.color);
-            if (transparent || cutout)
+            if (foliage)
             {
+                material.SetFloat("_Cutoff", slot.cutoff);
+                material.EnableKeyword("_ALPHATEST_ON");
+            }
+            else if (transparent || cutout)
+            {
+                material.SetFloat("_Metallic", slot.metallic);
                 material.SetTextureScale("_BaseMap", Vector2.one * tile);
                 material.SetFloat("_Smoothness", slot.smoothness);
                 material.SetFloat("_BumpScale", normalStrength);
@@ -264,6 +322,7 @@ namespace Vastcore.RegionMap.Editor
             }
             else
             {
+                material.SetFloat("_Metallic", slot.metallic);
                 material.SetFloat("_UvScale", tile);
                 material.SetFloat("_Roughness", 1f - slot.smoothness);
                 material.SetFloat("_NormalStrength", normalStrength);

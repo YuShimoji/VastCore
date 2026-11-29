@@ -127,13 +127,14 @@ def print_summary(data: dict) -> None:
         print(f"  - {r.get('id')} [{r.get('priority')}/{r.get('status')}/担当:{r.get('owner')}] {r.get('area')}: {r.get('nextMove')}{pkt}")
 
 
-def scan_review_dirs(runs_dir: Path) -> list[dict]:
+def scan_review_dirs(runs_dir: Path, current_dirs: list[Path]) -> list[dict]:
     results: list[dict] = []
     if not runs_dir.exists():
         return results
     manifests = [*runs_dir.glob("*/package-review.json"),
                  *(runs_dir / "environment-packages").glob("*/package-review.json")]
-    for manifest in sorted(manifests):
+    current = {runs_dir / path / "package-review.json" for path in current_dirs}
+    for manifest in sorted(set(manifests) - current) + sorted(current):
         rdir = manifest.parent
         try:
             m = json.loads(manifest.read_text(encoding="utf-8-sig"))
@@ -141,9 +142,12 @@ def scan_review_dirs(runs_dir: Path) -> list[dict]:
             continue
         idx = rdir / "index.html"
         metrics = m.get("metrics", {})
+        package_id = m.get("packageId", rdir.name)
+        if manifest in current and idx.is_file():
+            results = [row for row in results if row["packageId"] != package_id]
         results.append({
             "folder": rdir.name,
-            "packageId": m.get("packageId", rdir.name),
+            "packageId": package_id,
             "stopReason": m.get("stopReason", "—"),
             "rounds": len(m.get("iterations", [])),
             "triangles": metrics.get("triangles"),
@@ -508,7 +512,8 @@ def main() -> int:
         print_summary(data)
         return 0
 
-    reviews = scan_review_dirs(args.runs_dir)
+    current_dirs = [Path(sc["reviewDir"]) for sc in data.get("sharedComponents", []) if sc.get("reviewDir")]
+    reviews = scan_review_dirs(args.runs_dir, current_dirs)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(build_html(data, reviews), encoding="utf-8")
     print(f"Wrote {args.out} ({args.out.stat().st_size} bytes)")

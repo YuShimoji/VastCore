@@ -13,7 +13,7 @@
       "origin": "original",
       "license": "project",
       "author": "VastCore",
-      "notes": "Artist-shaped bank profile, sediment strips, shallow section and root snag authored in Blender. References are visual only."
+      "notes": "Blender-shaped channel, bank profile and sediment relief. Pebble cluster pieces are placed against the support triangles. Bank RGB vertex weights blend soil, meadow turf and gravel."
     },
     {
       "files": [
@@ -23,7 +23,17 @@
       "source": "https://polyhaven.com/a/tree_small_02",
       "license": "CC0-1.0",
       "author": "Rico Cilliers",
-      "notes": "Existing Assets/Art/WoodlandDryCreek/tree_small_02.fbx Far meshes combined into a separate bank prop. Lower LOD decimated. Original textures reused in place."
+      "notes": "Existing Assets/Art/WoodlandDryCreek/tree_small_02.fbx Far meshes with added crown sprig geometry mapped to the shared WoodlandFoliage atlas. Lower LOD retains fewer sprigs."
+    },
+    {
+      "files": [
+        "GroundFoliage_lod*.fbx"
+      ],
+      "origin": "original",
+      "source": "Assets/Resources/RegionMap3D/MeadowTussocks.png",
+      "license": "project",
+      "author": "VastCore",
+      "notes": "Terrain-aligned ground plants. The shared vegetation atlas has its own CC0 source entry."
     }
   ]
 }

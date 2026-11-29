@@ -155,7 +155,39 @@
         }
       ],
       "source": "Original VastCore geometry; ambientCG Asphalt010, Ground007, Grass005 and Ground009 (CC0); Poly Haven Lichen Rock (CC0) shoulder normal at reduced strength",
-      "lod1": "shoulder_ditch_segment_lod1.fbx"
+      "lod1": "shoulder_ditch_segment_lod1.fbx",
+      "groundLayers": [
+        {
+          "slot": "Soil",
+          "color": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_NormalGL.jpg",
+          "tint": "#827567",
+          "tile": 0.91,
+          "normalStrength": 0.67,
+          "smoothness": 0.12
+        },
+        {
+          "slot": "Turf",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "tint": "#918467",
+          "tile": 0.79,
+          "normalStrength": 0.57,
+          "smoothness": 0.14
+        },
+        {
+          "slot": "Gravel",
+          "color": "Assets/Resources/RegionMap3D/Surfaces/Wash/Ground007_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/weathered_lichen_rock/lichen_rock_nor_gl_1k.jpg",
+          "tint": "#ADAA96",
+          "tile": 0.85,
+          "normalStrength": 0.83,
+          "smoothness": 0.25
+        }
+      ],
+      "keepGroundSlots": [
+        "WeatheredAsphalt"
+      ]
     },
     {
       "name": "Rural edge and center road paint",
@@ -188,48 +220,63 @@
       "materials": [
         {
           "slot": "CuredConcrete",
-          "tint": "#D6D2C4",
+          "tint": "#BDB9AE",
           "smoothness": 0.25,
           "metallic": 0,
-          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
-          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
-          "normalStrength": 0.55
+          "color": "Assets/Art/Textures/STR/concrete_road_barrier_02/concrete_road_barrier_02_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/STR/concrete_road_barrier_02/concrete_road_barrier_02_nor_gl_1k.jpg",
+          "normalStrength": 0.74,
+          "roughness": "Assets/Art/Textures/STR/concrete_road_barrier_02/concrete_road_barrier_02_arm_1k.jpg",
+          "packed": true,
+          "tile": 1.55
         },
         {
           "slot": "CastConcreteEdge",
-          "tint": "#AFACA1",
+          "tint": "#A7A296",
           "smoothness": 0.27,
           "metallic": 0,
-          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
-          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
-          "normalStrength": 0.5
+          "color": "Assets/Art/Textures/STR/concrete_road_barrier_02/concrete_road_barrier_02_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/STR/concrete_road_barrier_02/concrete_road_barrier_02_nor_gl_1k.jpg",
+          "normalStrength": 0.74,
+          "roughness": "Assets/Art/Textures/STR/concrete_road_barrier_02/concrete_road_barrier_02_arm_1k.jpg",
+          "packed": true,
+          "tile": 1.55
         },
         {
           "slot": "LowerSiltStain",
-          "tint": "#928774",
+          "tint": "#817F68",
           "smoothness": 0.34,
           "metallic": 0,
-          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
-          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
-          "normalStrength": 0.48
+          "color": "Assets/Art/Textures/STR/concrete_road_barrier_02/concrete_road_barrier_02_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/STR/concrete_road_barrier_02/concrete_road_barrier_02_nor_gl_1k.jpg",
+          "normalStrength": 0.74,
+          "roughness": "Assets/Art/Textures/STR/concrete_road_barrier_02/concrete_road_barrier_02_arm_1k.jpg",
+          "packed": true,
+          "tile": 1.55
         },
         {
           "slot": "DeepConcretePipe",
-          "tint": "#655D53",
+          "tint": "#777067",
           "smoothness": 0.31,
           "metallic": 0,
-          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
-          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
-          "normalStrength": 0.42
+          "color": "Assets/Art/Textures/STR/concrete_road_barrier_02/concrete_road_barrier_02_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/STR/concrete_road_barrier_02/concrete_road_barrier_02_nor_gl_1k.jpg",
+          "normalStrength": 0.74,
+          "roughness": "Assets/Art/Textures/STR/concrete_road_barrier_02/concrete_road_barrier_02_arm_1k.jpg",
+          "packed": true,
+          "tile": 1.55
         },
         {
           "slot": "ExposedConcreteJoint",
-          "tint": "#756D5D",
+          "tint": "#6E675A",
           "smoothness": 0.17,
           "metallic": 0,
-          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
-          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
-          "normalStrength": 0.65
+          "color": "Assets/Art/Textures/STR/concrete_road_barrier_02/concrete_road_barrier_02_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/STR/concrete_road_barrier_02/concrete_road_barrier_02_nor_gl_1k.jpg",
+          "normalStrength": 0.74,
+          "roughness": "Assets/Art/Textures/STR/concrete_road_barrier_02/concrete_road_barrier_02_arm_1k.jpg",
+          "packed": true,
+          "tile": 1.55
         }
       ],
       "source": "Original VastCore geometry; FHWA visual reference https://www.fhwa.dot.gov/engineering/hydraulics/pubs/08090/HDS4_608.pdf; ambientCG Concrete034 (CC0)",
@@ -397,6 +444,46 @@
       ],
       "source": "Original VastCore geometry; GameProjects Meadow Foliage Blade (CC0)",
       "lod1": "graded_verge_grass_lod1.fbx"
+    },
+    {
+      "name": "まとまりのある低い地被",
+      "role": "cover",
+      "asset": "GroundFoliage_lod0.fbx",
+      "lod1": "GroundFoliage_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "LowGrass",
+          "color": "Assets/Resources/RegionMap3D/MeadowTussocks.png",
+          "tint": "#C3D88B",
+          "smoothness": 0.09,
+          "cutoff": 0.36
+        },
+        {
+          "slot": "StrawGrass",
+          "color": "Assets/Resources/RegionMap3D/MeadowTussocks.png",
+          "tint": "#C6C48B",
+          "smoothness": 0.09,
+          "cutoff": 0.36
+        },
+        {
+          "slot": "VergeShrub",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#A5B583",
+          "cutoff": 0.39,
+          "smoothness": 0.09
+        }
+      ],
+      "source": "VastCore shared CC0-derived MeadowTussocks or WoodlandFoliage atlas; geometry follows measured terrain",
+      "foliageSlots": [
+        "LowGrass",
+        "StrawGrass",
+        "VergeShrub"
+      ]
     }
   ]
 }

@@ -48,6 +48,24 @@
       "inputSha256": "6d8238b9cc1bbb5f5766396c2db26f2219c0d0e5ca226fb81dcc44bdb35045e8"
     },
     {
+      "fbx": "GroundFoliage_lod0.fbx",
+      "source": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "Terrain-aligned broadleaf ground cover. The shared atlas has its own CC0 source entry.",
+      "sha256": "ebe2f809121f4e4fd0a09607b51a0cb7c6a3eac22136da76ffb87c31d094a4bf",
+      "triangles": 55396
+    },
+    {
+      "fbx": "GroundFoliage_lod1.fbx",
+      "source": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "Terrain-aligned broadleaf ground cover. The shared atlas has its own CC0 source entry.",
+      "sha256": "114d5be05c001d88684e57155a47a28673554f8ddcd28d34a202db9c9b000c47",
+      "triangles": 22668
+    },
+    {
       "fbx": "raised_litter.fbx",
       "sha256": "1d54528498cc265569b116acb9d79e8098e3a5c84bd25bcf9f6bf79d0a5fd86f",
       "triangles": 1080,
@@ -95,31 +113,34 @@
     },
     {
       "fbx": "woodland_floor.fbx",
-      "sha256": "06b22a981030890ceb11dd7794bf184f257a78772b111a4812f0a464b0ada13b",
+      "sha256": "4b18524853f78ee5ac8fcf9fa9b365463e5e32a6e0692dccb1303d8a6d2bbcce",
       "triangles": 15488,
       "source": "https://polyhaven.com/a/forest_floor",
       "author": "Forest Floor as a shared material",
-      "license": "project"
+      "license": "project",
+      "notes": "Refined elevations. RGB vertex weights blend soil, leaf litter and damp leaf litter; alpha carries sheltered ground darkening."
     },
     {
       "fbx": "woodland_tree_lod0.fbx",
-      "sha256": "ad38d1341cc950f928bf17d76d7eb3537661e188912b38d970d74301a682f2d7",
-      "triangles": 47454,
+      "sha256": "882463ac65f5e5182abdd1e1c49de0e73942c14abef8f73fd2c1d69c9f90e921",
+      "triangles": 48181,
       "source": "https://polyhaven.com/a/tree_small_02",
       "author": "Rico Cilliers",
       "license": "CC0-1.0",
       "input": "tree_small_02.fbx",
-      "inputSha256": "cdc5bef66a88f500857e85dbb0134e2fd0a67e05a8a45588a532af842aaa901c"
+      "inputSha256": "cdc5bef66a88f500857e85dbb0134e2fd0a67e05a8a45588a532af842aaa901c",
+      "notes": "Original tree_small_02 branches with additional sprig geometry mapped to the shared WoodlandFoliage atlas."
     },
     {
       "fbx": "woodland_tree_lod1.fbx",
-      "sha256": "d0c0fee230537ca15db7b53b85a0f39f7f05b1abf6c66972d4aeeb19d9679118",
-      "triangles": 16060,
+      "sha256": "6de3db5f62d9e52e2c158feb3cf96e273156f475710a5e9574948edcfd8f6ac9",
+      "triangles": 16425,
       "source": "https://polyhaven.com/a/tree_small_02",
       "author": "Rico Cilliers",
       "license": "CC0-1.0",
       "input": "tree_small_02.fbx",
-      "inputSha256": "cdc5bef66a88f500857e85dbb0134e2fd0a67e05a8a45588a532af842aaa901c"
+      "inputSha256": "cdc5bef66a88f500857e85dbb0134e2fd0a67e05a8a45588a532af842aaa901c",
+      "notes": "Original tree_small_02 branches with additional sprig geometry mapped to the shared WoodlandFoliage atlas."
     },
     {
       "fbx": "woodland_undergrowth_lod0.fbx",

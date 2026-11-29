@@ -595,7 +595,8 @@
       "runtimeCallable": true,
       "scope": "sample_only",
       "license": "プロジェクト内制作 + CC0 素材",
-      "notes": "未受入（2026-11-29）: 想定図の受け入れ・本編経路のGPU計測・被覆の目標が未達。段9で使う時に想定図から作り直す。区間C向け。浅瀬・礫の筋・高岸・根付き流木。Unityの環境パッケージメニューで地上と俯瞰を比較し、歩行確認済み。"
+      "notes": "区間C向け。岸の段差、濡れ礫から草への境、丸礫の接地を改修し、独立Prefabで32.44mの歩行を確認。地上の被覆は近14.4%・中29.6%（河床を含む）。想定図の受入、本編の配置とPlayer GPUは未確認。",
+      "reviewDir": "environment-packages/ground-refinement/round-4/RiverGravelBar"
     },
     {
       "id": "woodland_deadwood_prefab",
@@ -605,7 +606,8 @@
       "runtimeCallable": true,
       "scope": "sample_only",
       "license": "Poly Haven CC0 とプロジェクト内制作",
-      "notes": "未受入（2026-11-29）: 想定図の受け入れ・本編経路のGPU計測・被覆の目標が未達。段9で使う時に想定図から作り直す。区間D向け。腐植、根返り、朽木、折れ株、落葉と下草。Unityの独立サンプルで歩行確認済み。"
+      "notes": "区間D向け。腐植と落葉の起伏、根返りの脇の下草、樹冠を改修し、独立Prefabで8.27mの歩行を確認。地上の被覆は近34.8%・中75.5%（小径を含む）。想定図の受入、本編の配置とPlayer GPUは未確認。",
+      "reviewDir": "environment-packages/ground-refinement/round-4/WoodlandDeadwood"
     },
     {
       "id": "road_drainage_prefab",
@@ -615,7 +617,8 @@
       "runtimeCallable": true,
       "scope": "sample_only",
       "license": "プロジェクト内制作 + CC0 素材",
-      "notes": "未受入（2026-11-29）: 想定図の受け入れ・本編経路のGPU計測・被覆の目標が未達。段9で使う時に想定図から作り直す。区間B向け。舗装端・法面・側溝・吐口2形状と護床。Unityの独立サンプルで歩行確認済み。"
+      "notes": "区間B向け。法面の草と土の溝、吐口のコンクリート材、護床の接地を改修し、独立Prefabで12.36mの歩行を確認。地上の被覆は近38.5%・中43.5%（舗装と通水部を含む）。想定図の受入、本編の配置とPlayer GPUは未確認。",
+      "reviewDir": "environment-packages/ground-refinement/round-4/RoadDrainage"
     },
     {
       "id": "region_woodland_geometry",

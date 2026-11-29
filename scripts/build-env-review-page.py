@@ -69,6 +69,7 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, props3d_dir: Path,
     target = m.get("targetConceptImage", "")
     before = m.get("unityBeforeImage", "")
     after = m.get("unityAfterImage", "")
+    after_label = f"Unity 候補（第{len(m.get('iterations', []))}巡）"
     crops = generate_crops(review_dir, target, before, after, m.get("cropRegions", []))
 
     ref_photos = m.get("referenceImages", [])
@@ -104,7 +105,7 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, props3d_dir: Path,
           <div class="grid3">
             <figure><img class="zoomable" src="{esc(t_src)}" data-caption="{esc(c['title'])} — 完成想定図"><figcaption>完成想定図（目指した画）</figcaption></figure>
             <figure><img class="zoomable" src="{esc(b_src)}" data-caption="{esc(c['title'])} — 変更前"><figcaption>変更前（Before）</figcaption></figure>
-            <figure><img class="zoomable" src="{esc(a_src)}" data-caption="{esc(c['title'])} — 今回実機"><figcaption>今回実機（After / Round 2）</figcaption></figure>
+            <figure><img class="zoomable" src="{esc(a_src)}" data-caption="{esc(c['title'])} — {after_label}"><figcaption>{after_label}</figcaption></figure>
           </div>
         </div>"""
 
@@ -291,28 +292,28 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, props3d_dir: Path,
     <div class="slider-wrap">
       <div class="slider-head">
         <h3 style="margin:0;">完成想定図（左） vs 今回実機（右）</h3>
-        <div><button type="button" class="pill" onclick="openLightboxSrc('{esc(target)}','完成想定図（目標）')">想定図拡大</button> <button type="button" class="pill" onclick="openLightboxSrc('{esc(after)}','今回実機（Round 2）')">実機拡大</button></div>
+        <div><button type="button" class="pill" onclick="openLightboxSrc('{esc(target)}','完成想定図（目標）')">想定図拡大</button> <button type="button" class="pill" onclick="openLightboxSrc('{esc(after)}','{after_label}')">候補拡大</button></div>
       </div>
       <div class="ba" data-slider="s1">
         <img src="{esc(after)}" alt="今回実機">
         <img class="top-layer" src="{esc(target)}" alt="完成想定図">
         <div class="divider"></div>
         <span class="ba-label left">完成想定図（目標）</span>
-        <span class="ba-label right">今回実機（Round 2）</span>
+        <span class="ba-label right">{after_label}</span>
       </div>
       <input class="slider-ctrl" type="range" min="0" max="100" value="50" data-target="s1">
     </div>
     <div class="slider-wrap">
       <div class="slider-head">
         <h3 style="margin:0;">変更前（左） vs 今回実機（右）</h3>
-        <div><button type="button" class="pill" onclick="openLightboxSrc('{esc(before)}','変更前（Before）')">変更前拡大</button> <button type="button" class="pill" onclick="openLightboxSrc('{esc(after)}','今回実機（Round 2）')">実機拡大</button></div>
+        <div><button type="button" class="pill" onclick="openLightboxSrc('{esc(before)}','変更前（Before）')">変更前拡大</button> <button type="button" class="pill" onclick="openLightboxSrc('{esc(after)}','{after_label}')">候補拡大</button></div>
       </div>
       <div class="ba" data-slider="s2">
         <img src="{esc(after)}" alt="今回実機">
         <img class="top-layer" src="{esc(before)}" alt="変更前">
         <div class="divider"></div>
         <span class="ba-label left">変更前（Before）</span>
-        <span class="ba-label right">今回実機（Round 2）</span>
+        <span class="ba-label right">{after_label}</span>
       </div>
       <input class="slider-ctrl" type="range" min="0" max="100" value="50" data-target="s2">
     </div>

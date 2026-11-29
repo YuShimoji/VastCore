@@ -33,10 +33,16 @@ namespace Vastcore.RegionMap.Editor
                 RegionTerrainViewMenu.UseBuildQuality();
                 string requested = RegionMapMenu.Argument("-environmentPackage", "all");
                 string[] ids = requested == "all" ? ReviewIds : new[] { requested };
+                bool quick = RegionMapMenu.Argument("-environmentQuickReview", "false") == "true";
                 foreach (string id in ids)
                 {
                     Rebuild(id);
-                    CapturePackage(id);
+                    CapturePackage(id, quick);
+                }
+                if (quick)
+                {
+                    Finish(null);
+                    return;
                 }
                 SessionState.SetString(PlayQueueKey, string.Join(",", ids));
                 SessionState.SetInt(PlayIndexKey, 0);
@@ -49,7 +55,7 @@ namespace Vastcore.RegionMap.Editor
             }
         }
 
-        private static void CapturePackage(string id)
+        private static void CapturePackage(string id, bool quick)
         {
             string folder = OutputFolder(id);
             Directory.CreateDirectory(folder);
@@ -71,7 +77,7 @@ namespace Vastcore.RegionMap.Editor
             foreach (View view in layout.views)
             {
                 SetView(camera, view);
-                foreach (int altitude in Altitudes)
+                foreach (int altitude in quick ? new[] { 38 } : Altitudes)
                 {
                     sun.transform.rotation = Quaternion.Euler(altitude, -38f, 0f);
                     foreach (GameObject item in details) item.SetActive(false);

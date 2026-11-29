@@ -40,7 +40,7 @@ Last Updated: 2026-11-29
 
 ## Current Trust Assessment
 
-- 段9の独立環境パッケージは [制作一覧](02_design/ENVIRONMENT_PACKAGE_CATALOG.md)。川の礫州と岸、林床の倒木と根返り、道路沿いの排水と路肩のPrefabを追加。Unity 6000.3.6f1 の通常メニューから3件ともPlayで歩行を完走。地上・俯瞰と日照4条件の [比較ページ](<D:/AI-Runs/VastCore/work-hub/index.html>) は DS-015 の地表・部品検査を通過。本編のチャンク接続とPlayer GPUは未確認。
+- 段9の [独立環境パッケージ3件](02_design/ENVIRONMENT_PACKAGE_CATALOG.md) は、足元の起伏、地表材、草の群れと礫の接地を改修。Unity 6000.3.6f1 で地上・俯瞰を日照4条件で確認し、通常メニューのPlayを全3件完走。[修正前後の地上画像](<D:/AI-Runs/VastCore/environment-packages/ground-refinement/comparison-round-4.jpg>) と [比較ページ](<D:/AI-Runs/VastCore/work-hub/index.html>) を用意。想定図の受入と本編B・C・Dの配置、PC PlayerのGPUは各区間で確認する。
 - 再開確認（PLANNER007、2026-11-27、`0eea2e1`）：Unity 6000.3.6f1 の EditMode 702/702・PlayMode 9/9。状態・素材検査と RegionMapPreview Release ビルドも通過。2026-11-25 統合版も同じ検査を通過（EditMode 666/666・PlayMode 9/9）。
 - 2026-11-21〜26 の探索画面・拡大表示・軸E/F/H・命名・3D砂岩初期確認と過去の本人回答ポインタは [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) へ原文のまま移した。今も効く選択は SP-021 9節。
 - 本人の回答（サーチのゲーム性、2026-11-23、`01M82CXPP4H2DKENWRZT0V0MGH`）：近い案は「組み合わせ」、記述「CとBがより近い。ゲームシステムとして。ナラティブについては要検討。」。足りないものは総当たり・見返り・目的と終わり・方角で、記述「モニュメント発見に寄っており、資材獲得や何らかの基地発見など、より広範で実利的な目的を持たせたい。」。「など」は地点の中身・探す目的と依頼・別の地域をまたぐ収集・拡大表示との連動で、ストアの記述は [USER_REQUEST_LEDGER](USER_REQUEST_LEDGER.md)。最初に作る大きさは「選んだ案の最小の実装まで」。

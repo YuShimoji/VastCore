@@ -118,7 +118,36 @@
           "cutoff": 0.0
         }
       ],
-      "source": "https://polyhaven.com/a/forest_floor"
+      "source": "https://polyhaven.com/a/forest_floor",
+      "groundLayers": [
+        {
+          "slot": "Soil",
+          "color": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_NormalGL.jpg",
+          "tint": "#74674F",
+          "tile": 0.85,
+          "normalStrength": 0.67,
+          "smoothness": 0.12
+        },
+        {
+          "slot": "Leaf litter",
+          "color": "Assets/Resources/RegionMap3D/Woodland/forest_floor_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/forest_floor_nor_gl_1k.jpg",
+          "tint": "#ADAA80",
+          "tile": 0.66,
+          "normalStrength": 0.87,
+          "smoothness": 0.07999999999999996
+        },
+        {
+          "slot": "Wet leaf litter",
+          "color": "Assets/Resources/RegionMap3D/Woodland/forest_floor_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/forest_floor_nor_gl_1k.jpg",
+          "tint": "#696148",
+          "tile": 1.01,
+          "normalStrength": 0.87,
+          "smoothness": 0.21999999999999997
+        }
+      ]
     },
     {
       "name": "根返りを伴う朽ちた倒木",
@@ -268,7 +297,7 @@
       "asset": "decayed_stump_lod0.fbx",
       "lod1": "decayed_stump_lod1.fbx",
       "x": -3.02,
-      "y": 0.085,
+      "y": 0.0659,
       "z": 2.1,
       "yaw": 32,
       "scale": 1.12,
@@ -292,7 +321,7 @@
       "asset": "decayed_stump_lod0.fbx",
       "lod1": "decayed_stump_lod1.fbx",
       "x": -5.4,
-      "y": 0.3943,
+      "y": 0.4934,
       "z": 4.35,
       "yaw": -44,
       "scale": 0.65,
@@ -316,7 +345,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": -1.81,
-      "y": -0.0166,
+      "y": 0.0087,
       "z": 1.17,
       "yaw": -24,
       "scale": 0.82,
@@ -340,7 +369,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": -1.55,
-      "y": 0.0023,
+      "y": 0.0454,
       "z": 1.28,
       "yaw": 42,
       "scale": 0.63,
@@ -364,7 +393,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": -2.07,
-      "y": -0.0374,
+      "y": -0.0521,
       "z": 1.15,
       "yaw": 117,
       "scale": 0.71,
@@ -388,7 +417,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": 0.07,
-      "y": 0.0305,
+      "y": 0.0293,
       "z": 1.03,
       "yaw": 95,
       "scale": 0.86,
@@ -412,7 +441,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": 1.41,
-      "y": -0.1424,
+      "y": -0.1348,
       "z": 0.01,
       "yaw": -75,
       "scale": 0.66,
@@ -436,7 +465,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": 2.85,
-      "y": 0.0374,
+      "y": -0.0348,
       "z": 1.16,
       "yaw": 86,
       "scale": 1.04,
@@ -460,7 +489,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": 3.27,
-      "y": 0.1333,
+      "y": 0.0881,
       "z": 1.37,
       "yaw": -14,
       "scale": 0.95,
@@ -484,7 +513,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": 3.65,
-      "y": 0.245,
+      "y": 0.1826,
       "z": 1.64,
       "yaw": 43,
       "scale": 0.75,
@@ -508,7 +537,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": 4.15,
-      "y": 0.1229,
+      "y": 0.1271,
       "z": 0.54,
       "yaw": 84,
       "scale": 0.89,
@@ -532,7 +561,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": -3.3,
-      "y": -0.0259,
+      "y": -0.049,
       "z": 1.51,
       "yaw": -26,
       "scale": 0.86,
@@ -556,7 +585,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": -3.86,
-      "y": -0.0094,
+      "y": -0.0575,
       "z": 2.05,
       "yaw": 47,
       "scale": 0.88,
@@ -580,7 +609,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": -4.14,
-      "y": -0.0118,
+      "y": -0.0109,
       "z": 1.88,
       "yaw": -45,
       "scale": 0.74,
@@ -604,7 +633,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": -4.1,
-      "y": -0.0915,
+      "y": -0.0468,
       "z": 0.53,
       "yaw": -57,
       "scale": 0.78,
@@ -628,7 +657,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": -4.35,
-      "y": -0.0807,
+      "y": -0.0697,
       "z": 0.66,
       "yaw": 35,
       "scale": 0.89,
@@ -652,7 +681,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": -5.75,
-      "y": 0.2667,
+      "y": 0.376,
       "z": 3.69,
       "yaw": 128,
       "scale": 1.08,
@@ -676,7 +705,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": 6.87,
-      "y": 0.0239,
+      "y": -0.1469,
       "z": 2.41,
       "yaw": 107,
       "scale": 1.21,
@@ -700,7 +729,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": 6.62,
-      "y": 0.0426,
+      "y": -0.0618,
       "z": 2.65,
       "yaw": -59,
       "scale": 0.78,
@@ -724,7 +753,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": 4.84,
-      "y": 0.0404,
+      "y": 0.0358,
       "z": -4.93,
       "yaw": 40,
       "scale": 1.05,
@@ -748,7 +777,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": 5.37,
-      "y": 0.0649,
+      "y": 0.1225,
       "z": -5.1,
       "yaw": 67,
       "scale": 0.93,
@@ -772,7 +801,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": -4.58,
-      "y": -0.0687,
+      "y": -0.032,
       "z": -3.81,
       "yaw": 13,
       "scale": 0.81,
@@ -796,7 +825,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": -5.75,
-      "y": -0.0918,
+      "y": -0.0112,
       "z": -2.9,
       "yaw": 78,
       "scale": 1.22,
@@ -820,7 +849,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": 1.77,
-      "y": 0.2435,
+      "y": 0.28,
       "z": 4.15,
       "yaw": 49,
       "scale": 0.95,
@@ -844,7 +873,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": 1.49,
-      "y": 0.305,
+      "y": 0.3878,
       "z": 4.7,
       "yaw": 126,
       "scale": 0.77,
@@ -868,7 +897,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": 1.3,
-      "y": 0.3501,
+      "y": 0.4512,
       "z": 4.99,
       "yaw": -63,
       "scale": 0.84,
@@ -892,7 +921,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": -0.67,
-      "y": 0.43,
+      "y": 0.4098,
       "z": 0.65,
       "yaw": 10,
       "scale": 0.33,
@@ -916,7 +945,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": -0.83,
-      "y": 0.43,
+      "y": 0.4077,
       "z": 0.69,
       "yaw": 101,
       "scale": 0.26,
@@ -940,7 +969,7 @@
       "asset": "forest_fern_lod0.fbx",
       "lod1": "forest_fern_lod1.fbx",
       "x": 0.79,
-      "y": 0.0466,
+      "y": 0.0526,
       "z": 1.2,
       "yaw": 51,
       "scale": 0.58,
@@ -964,7 +993,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -2.12,
-      "y": -0.0012,
+      "y": 0.0138,
       "z": 1.43,
       "yaw": -26,
       "scale": 1.16,
@@ -988,7 +1017,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -2.75,
-      "y": 0.0991,
+      "y": 0.0813,
       "z": 2.85,
       "yaw": 107,
       "scale": 1.12,
@@ -1012,7 +1041,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -4.14,
-      "y": 0.0599,
+      "y": -0.0043,
       "z": 2.67,
       "yaw": -157,
       "scale": 0.94,
@@ -1036,7 +1065,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -4.96,
-      "y": 0.2209,
+      "y": 0.2173,
       "z": 3.67,
       "yaw": 40,
       "scale": 1.22,
@@ -1060,7 +1089,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 0.77,
-      "y": 0.0979,
+      "y": 0.101,
       "z": 1.71,
       "yaw": -93,
       "scale": 0.88,
@@ -1084,7 +1113,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 1.31,
-      "y": 0.0884,
+      "y": 0.0915,
       "z": 1.57,
       "yaw": 113,
       "scale": 0.72,
@@ -1108,7 +1137,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 2.56,
-      "y": 0.1493,
+      "y": 0.1563,
       "z": 1.83,
       "yaw": -83,
       "scale": 1.03,
@@ -1132,7 +1161,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 3.87,
-      "y": 0.2701,
+      "y": 0.2308,
       "z": 1.71,
       "yaw": 16,
       "scale": 1.23,
@@ -1156,7 +1185,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 4.74,
-      "y": 0.2264,
+      "y": 0.2436,
       "z": 2.13,
       "yaw": -151,
       "scale": 1.33,
@@ -1180,7 +1209,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 5.49,
-      "y": 0.1665,
+      "y": 0.1225,
       "z": 2.66,
       "yaw": 54,
       "scale": 0.95,
@@ -1204,7 +1233,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 6.01,
-      "y": 0.075,
+      "y": -0.0125,
       "z": 3.27,
       "yaw": 88,
       "scale": 0.91,
@@ -1228,7 +1257,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 5.67,
-      "y": -0.0072,
+      "y": 0.0353,
       "z": -4.4,
       "yaw": 72,
       "scale": 1.27,
@@ -1252,7 +1281,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -4.5,
-      "y": -0.1048,
+      "y": -0.0361,
       "z": -3.61,
       "yaw": 11,
       "scale": 1.09,
@@ -1276,7 +1305,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -5.4,
-      "y": -0.1336,
+      "y": -0.1653,
       "z": -1.28,
       "yaw": -38,
       "scale": 1.04,
@@ -1300,7 +1329,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -6.7,
-      "y": -0.0892,
+      "y": -0.1037,
       "z": -1.69,
       "yaw": 35,
       "scale": 1.05,
@@ -1324,7 +1353,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -7.03,
-      "y": 0.2522,
+      "y": 0.2017,
       "z": 3.18,
       "yaw": -75,
       "scale": 1.25,
@@ -1348,7 +1377,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -7.4,
-      "y": 0.4429,
+      "y": 0.4402,
       "z": 4.67,
       "yaw": 30,
       "scale": 1.22,
@@ -1372,7 +1401,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -6.05,
-      "y": 0.5206,
+      "y": 0.513,
       "z": 5.61,
       "yaw": 129,
       "scale": 1.17,
@@ -1396,7 +1425,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -2.47,
-      "y": 0.5258,
+      "y": 0.5152,
       "z": 6.21,
       "yaw": -87,
       "scale": 1.4,
@@ -1420,7 +1449,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -1.26,
-      "y": 0.5502,
+      "y": 0.541,
       "z": 6.81,
       "yaw": 8,
       "scale": 1.1,
@@ -1444,7 +1473,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 0.28,
-      "y": 0.464,
+      "y": 0.5314,
       "z": 6.42,
       "yaw": 149,
       "scale": 1.36,
@@ -1468,7 +1497,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 2.39,
-      "y": 0.2852,
+      "y": 0.4063,
       "z": 6.07,
       "yaw": -82,
       "scale": 1.25,
@@ -1492,7 +1521,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 3.34,
-      "y": 0.2384,
+      "y": 0.3989,
       "z": 6.21,
       "yaw": -117,
       "scale": 1.11,
@@ -1516,7 +1545,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 4.16,
-      "y": 0.1365,
+      "y": 0.2446,
       "z": 8.56,
       "yaw": -106,
       "scale": 1.07,
@@ -1540,7 +1569,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 6.65,
-      "y": 0.0174,
+      "y": 0.0793,
       "z": 8.01,
       "yaw": -156,
       "scale": 1.45,
@@ -1564,7 +1593,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 8.18,
-      "y": 0.0017,
+      "y": -0.0915,
       "z": 5.76,
       "yaw": -133,
       "scale": 1.24,
@@ -1588,7 +1617,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -8,
-      "y": 0.5226,
+      "y": 0.5517,
       "z": 9,
       "yaw": -26,
       "scale": 1.6810802502316708,
@@ -1612,7 +1641,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -6.2,
-      "y": 0.5486,
+      "y": 0.5414,
       "z": 11,
       "yaw": 178,
       "scale": 2.087193345223621,
@@ -1636,7 +1665,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -2.4,
-      "y": 0.8426,
+      "y": 0.8213,
       "z": 12,
       "yaw": -24,
       "scale": 2.0108234775188647,
@@ -1660,7 +1689,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 0.9,
-      "y": 0.5636,
+      "y": 0.544,
       "z": 11,
       "yaw": 12,
       "scale": 1.5351708530191637,
@@ -1684,7 +1713,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 4.7,
-      "y": 0.7808,
+      "y": 0.7547,
       "z": 13,
       "yaw": -38,
       "scale": 2.269086297706614,
@@ -1708,7 +1737,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 7.1,
-      "y": 0.8331,
+      "y": 0.874,
       "z": 14,
       "yaw": 99,
       "scale": 1.779298048570647,
@@ -1732,7 +1761,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 10,
-      "y": 0.5861,
+      "y": 0.5414,
       "z": 13,
       "yaw": 128,
       "scale": 2.226492758002193,
@@ -1756,7 +1785,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -10.7,
-      "y": 0.5524,
+      "y": 0.5616,
       "z": 12.2,
       "yaw": 34,
       "scale": 1.6962388293281618,
@@ -1780,7 +1809,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -10,
-      "y": 0.5843,
+      "y": 0.5419,
       "z": 17,
       "yaw": -127,
       "scale": 2.022550983204612,
@@ -1804,7 +1833,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -6.7,
-      "y": 0.7035,
+      "y": 0.6926,
       "z": 18.1,
       "yaw": 170,
       "scale": 2.3112233726717664,
@@ -1828,7 +1857,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": -3.1,
-      "y": 0.8468,
+      "y": 0.7203,
       "z": 17.45,
       "yaw": 66,
       "scale": 2.062866073862028,
@@ -1852,7 +1881,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 1.2,
-      "y": 0.8945,
+      "y": 0.807,
       "z": 16.88,
       "yaw": 34,
       "scale": 1.5410951273413098,
@@ -1876,7 +1905,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 2.9,
-      "y": 0.7451,
+      "y": 0.7206,
       "z": 17.7,
       "yaw": -126,
       "scale": 2.167742990328295,
@@ -1900,7 +1929,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 4.15,
-      "y": 0.4843,
+      "y": 0.5469,
       "z": 19.1,
       "yaw": 167,
       "scale": 1.6523249170397245,
@@ -1924,7 +1953,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 6.23,
-      "y": 0.8921,
+      "y": 0.947,
       "z": 16.44,
       "yaw": 111,
       "scale": 1.555016661820701,
@@ -1948,7 +1977,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 9.67,
-      "y": 0.6029,
+      "y": 0.469,
       "z": 17.25,
       "yaw": -86,
       "scale": 2.2674386602446974,
@@ -1972,7 +2001,7 @@
       "asset": "woodland_undergrowth_lod0.fbx",
       "lod1": "woodland_undergrowth_lod1.fbx",
       "x": 12.1,
-      "y": 0.308,
+      "y": 0.3207,
       "z": 18.01,
       "yaw": -69,
       "scale": 1.6277177240294856,
@@ -1996,7 +2025,7 @@
       "asset": "woodland_tree_lod0.fbx",
       "lod1": "woodland_tree_lod1.fbx",
       "x": -6.48,
-      "y": 0.2098,
+      "y": 0.2552,
       "z": 3.85,
       "yaw": 12,
       "scale": 1.31,
@@ -2030,9 +2059,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 02",
@@ -2040,7 +2079,7 @@
       "asset": "woodland_tree_lod0.fbx",
       "lod1": "woodland_tree_lod1.fbx",
       "x": 5.1,
-      "y": 0.14,
+      "y": 0.0967,
       "z": 3.3,
       "yaw": -75,
       "scale": 1.52,
@@ -2074,9 +2113,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 03",
@@ -2084,7 +2133,7 @@
       "asset": "woodland_tree_lod0.fbx",
       "lod1": "woodland_tree_lod1.fbx",
       "x": -0.1,
-      "y": 0.4251,
+      "y": 0.4926,
       "z": 6.0,
       "yaw": -17,
       "scale": 1.45,
@@ -2118,9 +2167,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 04",
@@ -2128,7 +2187,7 @@
       "asset": "woodland_tree_lod0.fbx",
       "lod1": "woodland_tree_lod1.fbx",
       "x": -5.2,
-      "y": 0.5228,
+      "y": 0.4721,
       "z": 7.9,
       "yaw": 64,
       "scale": 1.55,
@@ -2162,9 +2221,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 05",
@@ -2172,7 +2241,7 @@
       "asset": "woodland_tree_lod0.fbx",
       "lod1": "woodland_tree_lod1.fbx",
       "x": 4.08,
-      "y": 0.1086,
+      "y": 0.2632,
       "z": 7.27,
       "yaw": 78,
       "scale": 1.46,
@@ -2206,9 +2275,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 06",
@@ -2216,7 +2295,7 @@
       "asset": "woodland_tree_lod0.fbx",
       "lod1": "woodland_tree_lod1.fbx",
       "x": 8.08,
-      "y": -0.0205,
+      "y": 0.0059,
       "z": 6.6,
       "yaw": -67,
       "scale": 1.49,
@@ -2250,9 +2329,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 07",
@@ -2260,7 +2349,7 @@
       "asset": "woodland_tree_lod0.fbx",
       "lod1": "woodland_tree_lod1.fbx",
       "x": 7.78,
-      "y": -0.1141,
+      "y": -0.3566,
       "z": -0.92,
       "yaw": -115,
       "scale": 1.43,
@@ -2294,9 +2383,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 08",
@@ -2304,7 +2403,7 @@
       "asset": "woodland_tree_lod1.fbx",
       "lod1": "",
       "x": -7.43,
-      "y": -0.1355,
+      "y": -0.1447,
       "z": -1.9,
       "yaw": 81,
       "scale": 1.25,
@@ -2338,9 +2437,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 09",
@@ -2348,7 +2457,7 @@
       "asset": "woodland_tree_lod1.fbx",
       "lod1": "",
       "x": -8.81,
-      "y": 0.5576,
+      "y": 0.6566,
       "z": 8.24,
       "yaw": -15,
       "scale": 1.18,
@@ -2382,9 +2491,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 10",
@@ -2392,7 +2511,7 @@
       "asset": "woodland_tree_lod1.fbx",
       "lod1": "",
       "x": 1.57,
-      "y": 0.3615,
+      "y": 0.4223,
       "z": 10.39,
       "yaw": -58,
       "scale": 1.15,
@@ -2426,9 +2545,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 11",
@@ -2436,7 +2565,7 @@
       "asset": "woodland_tree_lod1.fbx",
       "lod1": "",
       "x": -0.69,
-      "y": 0.5171,
+      "y": 0.48,
       "z": 10.69,
       "yaw": 65,
       "scale": 1.24,
@@ -2470,9 +2599,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 12",
@@ -2480,7 +2619,7 @@
       "asset": "woodland_tree_lod1.fbx",
       "lod1": "",
       "x": -2.42,
-      "y": 0.4169,
+      "y": 0.4406,
       "z": 9.25,
       "yaw": 78,
       "scale": 1.51,
@@ -2514,9 +2653,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 13",
@@ -2524,7 +2673,7 @@
       "asset": "woodland_tree_lod1.fbx",
       "lod1": "",
       "x": -9.55,
-      "y": 0.3607,
+      "y": 0.3461,
       "z": 3.51,
       "yaw": 31,
       "scale": 1.75,
@@ -2558,9 +2707,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 14",
@@ -2568,7 +2727,7 @@
       "asset": "woodland_tree_lod1.fbx",
       "lod1": "",
       "x": 9.61,
-      "y": 0.1764,
+      "y": 0.1178,
       "z": 10.71,
       "yaw": -23,
       "scale": 1.64,
@@ -2602,9 +2761,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 15",
@@ -2612,7 +2781,7 @@
       "asset": "woodland_tree_lod1.fbx",
       "lod1": "",
       "x": -5.69,
-      "y": 0.7803,
+      "y": 0.7999,
       "z": 12.62,
       "yaw": 113,
       "scale": 1.43,
@@ -2646,9 +2815,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 16",
@@ -2656,7 +2835,7 @@
       "asset": "woodland_tree_lod1.fbx",
       "lod1": "",
       "x": 2.95,
-      "y": 0.7545,
+      "y": 0.7926,
       "z": 13.03,
       "yaw": -83,
       "scale": 1.55,
@@ -2690,9 +2869,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 17",
@@ -2700,7 +2889,7 @@
       "asset": "woodland_tree_lod1.fbx",
       "lod1": "",
       "x": -0.02,
-      "y": 1.0596,
+      "y": 1.1209,
       "z": 15.14,
       "yaw": -12,
       "scale": 1.45,
@@ -2734,9 +2923,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 18",
@@ -2744,7 +2943,7 @@
       "asset": "woodland_tree_lod1.fbx",
       "lod1": "",
       "x": 5.75,
-      "y": 0.9193,
+      "y": 0.8969,
       "z": 15.89,
       "yaw": 118,
       "scale": 1.65,
@@ -2778,9 +2977,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 19",
@@ -2788,7 +2997,7 @@
       "asset": "woodland_tree_lod1.fbx",
       "lod1": "",
       "x": -8.35,
-      "y": 0.8189,
+      "y": 0.8272,
       "z": 14.92,
       "yaw": 27,
       "scale": 1.55,
@@ -2822,9 +3031,19 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
     },
     {
       "name": "疎林の樹木 20",
@@ -2832,7 +3051,7 @@
       "asset": "woodland_tree_lod1.fbx",
       "lod1": "",
       "x": 10.4,
-      "y": 0.1784,
+      "y": 0.2438,
       "z": 19.14,
       "yaw": 49,
       "scale": 1.77,
@@ -2866,9 +3085,51 @@
           "smoothness": 0.24,
           "tile": 1.0,
           "cutoff": 0.1
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
         }
       ],
-      "source": "https://polyhaven.com/a/tree_small_02"
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "まとまりのある低い地被",
+      "role": "cover",
+      "asset": "GroundFoliage_lod0.fbx",
+      "lod1": "GroundFoliage_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "Bracken",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#BBB79B",
+          "smoothness": 0.09,
+          "cutoff": 0.36
+        },
+        {
+          "slot": "ForestHerbs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#BFCAA4",
+          "smoothness": 0.09,
+          "cutoff": 0.36
+        }
+      ],
+      "source": "VastCore shared CC0-derived MeadowTussocks or WoodlandFoliage atlas; geometry follows measured terrain",
+      "foliageSlots": [
+        "Bracken",
+        "ForestHerbs"
+      ]
     }
   ]
 }

@@ -58,3 +58,7 @@ SP-021 段9の地上景観用。完成想定図と将来の本編接続は [SP-0
 `Vastcore > Region Map > Environment Packages` で `River Gravel Bar`、`Woodland Deadwood`、`Road Drainage` を開き、Play で歩行経路を確認する。W/S で前後、A/D で視線、Space で自動歩行、Home で始点に戻る。別シーンへ持ち込む場合は `Assets/Art/EnvironmentPackages/<名前>/<名前>.prefab` を配置する。
 
 構成の編集元は各フォルダの `layout.json`。`parts` は地形・水面・背景・地被・群れ・個体を持ち、各部品が FBX、LOD、材質と出所を参照する。`views` と `walk` は代表区画の撮影・歩行用。`layout.json` を選んで `Rebuild Selected Package Prefab` から再生成する。
+
+地表の `groundLayers` は頂点の RGB で3種の材質の割合、Aで地表の暗さを指定する。`keepGroundSlots` で舗装面の材質を保ち、`foliageSlots` で草と葉に `Vastcore/RegionPlants` を使う。草の根元と礫は地形の三角形に合わせ、高さの違う草を岸・根返りの脇・法面に置く。歩行帯と流水・排水部は空ける。
+
+足元の修正版は [3区画の同一視点比較](<D:/AI-Runs/VastCore/environment-packages/ground-refinement/comparison-round-4.jpg>) で確認できる。各区画の地表・材質・Propsの入切と歩行記録は [川の礫州と岸](<D:/AI-Runs/VastCore/environment-packages/ground-refinement/round-4/RiverGravelBar/index.html>)、[林床の倒木と根返り](<D:/AI-Runs/VastCore/environment-packages/ground-refinement/round-4/WoodlandDeadwood/index.html>)、[道路沿いの排水と路肩](<D:/AI-Runs/VastCore/environment-packages/ground-refinement/round-4/RoadDrainage/index.html>)。
