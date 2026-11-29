@@ -74,6 +74,11 @@ Shader "Vastcore/RegionGrasslandCover"
                 return GrasslandColonyAmount(eyeDistance) * (1.0 - smoothstep(317.0, 458.0, eyeDistance));
             }
 
+            float MeadowRibbonWeight(float eyeDistance)
+            {
+                return smoothstep(19.0, 25.0, eyeDistance) * (1.0 - smoothstep(36.0, 44.0, eyeDistance));
+            }
+
             static const float CanopyLiftScale = 0.49;
             static const half SideRidgeWeightScale = 0.40h;
 
@@ -137,6 +142,17 @@ Shader "Vastcore/RegionGrasslandCover"
                 reach = lerp(0.9, 1.0, input.plant.g);
                 fade = 1.0h - smoothstep(band.x * reach, band.y * reach, eyeDistance);
                 if (layer < 0.5) fade *= smoothstep(8.0, 24.0, eyeDistance);
+                bool meadowRibbon = input.tussock.z == 0.25;
+                if (meadowRibbon)
+                    fade = MeadowRibbonWeight(eyeDistance);
+                else if (input.tussock.z == 2.0625)
+                    fade *= 1.0 - 0.58 * MeadowRibbonWeight(eyeDistance);
+                else if (input.tussock.z == 1.4375)
+                {
+                    // Reuse the two side projections beyond the ribbon band.
+                    float profileWeight = smoothstep(28.0, 44.0, eyeDistance) * (1.0 - smoothstep(90.0, 122.0, eyeDistance));
+                    offset.y += max(0.0, offset.y) * 0.92 * profileWeight * lerp(0.60, 1.32, input.plant.g);
+                }
                 if (layer > 2.5) fade *= understory ? smoothstep(47.0, 110.0, eyeDistance)
                     : distantTips ? smoothstep(38.0, 108.0, eyeDistance) : smoothstep(54.0, 119.0, eyeDistance);
                 half amount = colonyTips ? smoothstep(28.0, 61.0, eyeDistance) : 0.0h;
@@ -258,6 +274,10 @@ Shader "Vastcore/RegionGrasslandCover"
                     if (basal) leaf *= half3(0.91h, 0.85h, 0.78h);
                     leaf = lerp(leaf, crown * (0.91h + 0.14h * input.plant.g), smoothstep(54.0, 205.0, eyeDistance));
                 }
+                #if defined(GRASSLAND_TUSSOCKS)
+                if (meadowRibbon)
+                    leaf *= lerp(0.88h, 1.30h, smoothstep(0.12, 0.64, offset.y * fade));
+                #endif
                 o.leaf = half4(RegionDisplayToLinear(leaf), input.plant.b);
                 return o;
             }
@@ -355,7 +375,7 @@ Shader "Vastcore/RegionGrasslandCover"
                     bounce = lerp(bounce, 0.16h, blend);
                     occlusion = lerp(occlusion, GrasslandColonyOcclusion(growth), blend);
                 }
-                if (i.crown.w > 1.0h && i.crown.w < 1.5h)
+                if (i.crown.w > 1.0h && i.crown.w < 1.40625h)
                 {
                     half seedHead = saturate((i.crown.w - 1.0h) / SideRidgeWeightScale) * smoothstep(0.48h, 0.72h, frameUv.y);
                     albedo *= lerp(1.0h, half3(1.33h, 1.19h, 0.95h), seedHead);

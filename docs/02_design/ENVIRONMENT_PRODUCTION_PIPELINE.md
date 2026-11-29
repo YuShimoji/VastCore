@@ -155,7 +155,7 @@ flowchart TD
 - **入口**: 必ず通常の Unity メニュー／探索入口から開いて確認する（バッチ専用シーンだけの確認で閉じない）。
 - **比較条件**: 前（HEAD または Round 1）と後（最終版）で、カメラ位置・FOV・seed・太陽高度・天候・波/風の時刻を完全一致させる。
 - **完成想定図と候補の識別**: Canvas から出した画像は元の図に対応する書き出しを使い、Canvas のリンク・版または書き出し情報を残す。実景・別途生成した図も出所を明示する。Unity 側は基準版と候補版の識別子を記録し、想定図と構図に差がある場合は比較できる区間を示す。
-- **比較ページ**: `D:\AI-Runs\VastCore\<作業名>\index.html` の1か所に「参照写真（出典付き）・完成想定図・Unity 前後・通常入口画面・目標 vs 実現マトリクス・部位別拡大比較・スクショ内全モデル一覧・計測（構築時間・三角形数・GPU 時間）」を並べる。`python scripts/build-env-review-page.py "D:\AI-Runs\VastCore\<作業名>"` で `package-review.json` から標準ページを自動生成できる。全 Props のバイオーム・パッケージ別一覧は `python scripts/build-props-inventory.py` で [props-inventory.html](../props-inventory.html) を更新する。
+- **比較ページ**: `D:\AI-Runs\VastCore\<作業名>\index.html` に、出典付きの実景・想定図・Unity 前後・通常入口・目標と実装の対応・部位の拡大・全モデル・構築時間／三角形数／GPUを載せる。`python scripts/build-env-review-page.py <作業フォルダ>` で `package-review.json` から生成。Props のバイオーム・パッケージ別一覧 [props-inventory.html](../props-inventory.html) は `python scripts/build-props-inventory.py` で更新。
 
 ### 4.4 検証済みの判断（着手前に読む・同じ試行を繰り返さない）
 
@@ -167,6 +167,7 @@ flowchart TD
 | 切り抜きアトラスの `mipMapsPreserveCoverage`（閾値 0.37、2026-11-28） | 中景 60〜150 m の被覆 90% → 95%、費用なし | 採用。アルファで切り抜くアトラスはすべてこの設定にする | ― |
 | 両面URP/Litで草や葉を描く | 葉の裏が黒い | 不採用。`RegionPlants` を使用 | ― |
 | 草の距離延長、Mip −1、透過緩和、丈制限0.82 m（seed 8） | 歩行稜線7,345→7,345／7,345／7,351 px。丈制限は3 px突出0列 | 棄却 | 稜線が範囲外、素材変更 |
+| 草の16本リボン、低い面 −18 cm、側面ベイク（seed 8） | 立体葉113 px／平たい抜け／α>0.34で2.13〜2.28% | 棄却 | 葉幅・被覆・素材が変わるとき |
 | 散布の採用確率を手で決め、係数を掛け合わせる（〜2026-11-27） | 林の下草が通路を除く地面の 2〜20% しか隠さない | 不採用。被覆率の予算（§3.3）に替えた | ― |
 | 地表の割れ岩の再照明インポスター（14.4 px 未満・影の距離より遠い、`RegionFracturedRocks`） | GPU 中央値 晴れ 11.49 → 10.77 ms、夕方 13.78 → 12.97 ms（`D:\AI-Runs\VastCore\impostor-ground-route\`） | 採用（砂岩の地上歩行） | ― |
 | 遠景の樹木のインポスター（粗い型を横8方向で焼き、52 m 区画の LODGroup で替える、2026-11-29） | 見た目は保てたが、温帯林・密林・公園の各視点で描画時間の中央値 3〜6 ms がメッシュと差なし（樹冠 60万〜148万三角形）。画像に約 42 MB | 不採用。試作は `D:\AI-Runs\VastCore\woodland-tree-impostor\` | 三角形数が律速になる端末・視界で、§3.4 の計測で差が出るとき |

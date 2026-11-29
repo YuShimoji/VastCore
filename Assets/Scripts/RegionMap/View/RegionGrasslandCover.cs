@@ -20,11 +20,15 @@ namespace Vastcore.RegionMap
         private const int DetailLayer = 1;
         private const int ShortGrassLayer = 2;
         private const int DistantLayer = 3;
+        private const int MeadowRibbonLayer = 4;
         private const float DistantRadius = 306f;
         private const float TussockDistantRadius = 468f;
         private const int ColonySpacing = 4;
         private const float UnderstoryProjection = 2.25f;
         private const float InclinedCrownProjection = 2.4f;
+        private const float MeadowRibbon = 0.25f;
+        private const float CrownWithRibbons = 2.0625f;
+        private const float MeadowSideProjection = 1.4375f;
         private const float ColonyMaxHeight = 2f;
         // Streamed ground: main-thread time for turning finished tiles into meshes, and worker builds at once.
         private const float UploadBudgetMs = 1.5f;
@@ -181,7 +185,7 @@ namespace Vastcore.RegionMap
             RegionGrasslandStyle style = Style;
             bool canopy = HasCanopy(style);
             bool tussocks = UsesTussocks(style);
-            int lastLayer = canopy ? DistantLayer : ShortGrassLayer;
+            int lastLayer = style == RegionGrasslandStyle.Colonies ? MeadowRibbonLayer : canopy ? DistantLayer : ShortGrassLayer;
             LastBuildMs = 0f;
             MissingTiles = 0;
             if (above >= Radius(canopy ? DistantLayer : 0)) return;
@@ -333,7 +337,8 @@ namespace Vastcore.RegionMap
                 return layer switch
                 {
                     ShortGrassLayer => 24f,
-                    1 => 30f,
+                    DetailLayer => 30f,
+                    MeadowRibbonLayer => 44f,
                     DistantLayer => TussockDistantRadius,
                     _ => Style == RegionGrasslandStyle.Colonies ? 146f : 177f
                 };
@@ -401,9 +406,9 @@ namespace Vastcore.RegionMap
             }
             if (colonyMiddle)
             {
-                // Enclose the crowns stretched along contours by the vertex shader.
+                // Enclose the stretched crowns and the taller standing profiles.
                 Bounds bounds = mesh.bounds;
-                bounds.Expand(new Vector3(2.4f, 0f, 2.4f));
+                bounds.Expand(new Vector3(2.4f, 1.5f, 2.4f));
                 mesh.bounds = bounds;
             }
             mesh.UploadMeshData(true);
@@ -493,6 +498,15 @@ namespace Vastcore.RegionMap
                 var props = _props;
                 float trailEast = (float)(originEast + (props?.CratesCenterX ?? 0f));
                 float trailSouth = (float)(originSouth + (props?.CratesCenterZ ?? 0f));
+                if (layer == MeadowRibbonLayer)
+                {
+                    // Nearby meadow ribbons share the roots of layer zero, without extending the dense detail ring.
+                    Plant(17, unchecked(salt - MeadowRibbonLayer * 1124u), false, true);
+                    ColonySurface = false;
+                    ColonyMiddle = false;
+                    return _indices.Count != 0;
+                }
+
                 if (colonySurface) BuildColonySurface(part, localX, localZ, cell, tileSize, props);
                 if (colonyMiddle) Plant(14, salt + 37u, true);
                 Plant(count, salt, false);
@@ -501,10 +515,10 @@ namespace Vastcore.RegionMap
                 ColonyMiddle = colonyMiddle;
                 return _indices.Count != 0;
 
-                void Plant(int cells, uint plantSalt, bool understory)
+                void Plant(int cells, uint plantSalt, bool understory, bool volume = false)
                 {
                     float spacing = (float)tileSize / cells;
-                    bool grouped = colonyMiddle && !understory;
+                    bool grouped = (colonyMiddle || volume) && !understory;
                     // High crowns can cross their source cell. Draw each root only in the tile it lands in.
                     int border = grouped ? 1 : 0;
                     float jitter = grouped ? 2.15f : understory ? 0.5f : 1f;
@@ -527,7 +541,7 @@ namespace Vastcore.RegionMap
                         float moisture = Mathf.Clamp01((data.Moisture[v] - 0.14f) / 0.46f);
                         float growth = Growth(east + x, south + z, moisture, style);
                         float trail = props != null ? Trail(east + x - trailEast, south + z - trailSouth) : 0f;
-                        float tuft = colonyMiddle ? Noise((east + x) / 2.65f + 31f, (south + z) / 2.1f - 16f) : 0f;
+                        float tuft = (colonyMiddle || volume) ? Noise((east + x) / 2.65f + 31f, (south + z) / 2.1f - 16f) : 0f;
                         float coverage = shortGrass && overlap ? Mathf.Lerp(0.90f, 0.995f, growth)
                             : Mathf.Lerp(shortGrass ? 0.76f : 0.47f, 0.98f, growth);
                         if (tussocks && !shortGrass) coverage = colonySurface ? 0.99f : Mathf.Lerp(0.69f, 0.995f, growth);
@@ -552,6 +566,13 @@ namespace Vastcore.RegionMap
                                     Mathf.Lerp(3.50f, 4.05f, size), Mathf.Lerp(0.36f, 0.58f, 0.5f * growth + 0.5f * tuft), UnderstoryProjection);
                                 continue;
                             }
+                            bool bundleAtRoot = grouped && tuft > 0.37f && RegionNoise.Hash01(ix, iz, plantSalt + 13) > 0.18f;
+                            if (volume)
+                            {
+                                if (bundleAtRoot)
+                                    AddMeadowRibbons(foot, slope, growth, part.Sun[v], size, tuft, trail, tuftAngle, ix, iz, plantSalt);
+                                continue;
+                            }
                             if (!colonyMiddle) tuft = Noise((east + x) / 2.65f + 31f, (south + z) / 2.1f - 16f);
                             bool meshLeaves = layer == 1 || (style == RegionGrasslandStyle.TussockGeometry && shortGrass);
                             bool denseCrown = layer == 1 && style != RegionGrasslandStyle.TussockGeometry && tuft > 0.38f;
@@ -562,7 +583,7 @@ namespace Vastcore.RegionMap
                             }
                             AddTussock(foot, slope, layer, growth, part.Sun[v], trail, size, tuft, tuftAngle,
                                 RegionNoise.Hash01(ix, iz, plantSalt + 8), meshLeaves, denseCrown, ix, iz, plantSalt,
-                                colonies && (layer == 0 || distant) ? moisture : 0f, colonySurface);
+                                colonies && (layer == 0 || distant) ? moisture : 0f, colonySurface, bundleAtRoot);
                             if (colonySurface)
                             {
                                 Vector3 normal = new Vector3(part.Normals[3 * v], normalY, -part.Normals[3 * v + 2]);
@@ -653,7 +674,7 @@ namespace Vastcore.RegionMap
 
             private void AddTussock(Vector3 foot, Vector2 slope, int layer, float growth, float sun, float trail,
                 float size, float colony, float yaw, float variantPick, bool meshLeaves, bool denseCrown, int ix, int iz, uint salt,
-                float moisture, bool colonySurface)
+                float moisture, bool colonySurface, bool bundleAtRoot)
             {
                 bool low = layer == ShortGrassLayer;
                 float crown = Mathf.Lerp(0.73f, 1.28f, size);
@@ -693,7 +714,8 @@ namespace Vastcore.RegionMap
                     AddInclinedCrown(foot, root, light, slope, variant, yaw + Mathf.Lerp(1.04f, 1.61f, variantPick),
                         1.06f * width, 1.63f * height);
                 }
-                else AddTussockTop(foot, root, light, layer, slope, variant, yaw, width, height);
+                else AddTussockTop(foot, root, light, layer, slope, variant, yaw, width, height,
+                    bundleAtRoot ? CrownWithRibbons : 2f);
 
                 if (low) return;
 
@@ -704,15 +726,16 @@ namespace Vastcore.RegionMap
                     float cos = Mathf.Cos(angle), sin = Mathf.Sin(angle);
                     var across = new Vector3(cos, slope.x * cos + slope.y * sin, sin) * (width * 0.5f);
                     var lean = new Vector3(-sin * 0.32f, 1f, cos * 0.32f) * height;
+                    float sideProjection = bundleAtRoot && variant == 1 ? MeadowSideProjection : 1f;
                     Vector3 basePoint = foot - Vector3.up * (height * 0.115f);
                     Vector4 f = _tussockFrames[variant * 3 + face];
                     Vector3 left = basePoint + across * (2f * f.x - 1f);
                     Vector3 right = basePoint + across * (2f * f.z - 1f);
                     int first = _vertices.Count;
-                    AddTussockVertex(left + lean * f.y, root, light, AtlasUv(face, variant, f.x, f.y, 1f));
-                    AddTussockVertex(right + lean * f.y, root, light, AtlasUv(face, variant, f.z, f.y, 1f));
-                    AddTussockVertex(left + lean * f.w, root, light, AtlasUv(face, variant, f.x, f.w, 1f));
-                    AddTussockVertex(right + lean * f.w, root, light, AtlasUv(face, variant, f.z, f.w, 1f));
+                    AddTussockVertex(left + lean * f.y, root, light, AtlasUv(face, variant, f.x, f.y, sideProjection));
+                    AddTussockVertex(right + lean * f.y, root, light, AtlasUv(face, variant, f.z, f.y, sideProjection));
+                    AddTussockVertex(left + lean * f.w, root, light, AtlasUv(face, variant, f.x, f.w, sideProjection));
+                    AddTussockVertex(right + lean * f.w, root, light, AtlasUv(face, variant, f.z, f.w, sideProjection));
                     AddQuad(first);
                 }
             }
@@ -767,10 +790,22 @@ namespace Vastcore.RegionMap
             private static Vector3 AtlasUv(int face, int variant, float u, float v, float projection) =>
                 new Vector3((face + u) * 0.25f, (3f - variant + v) * 0.25f, projection);
 
+            private void AddMeadowRibbons(Vector3 foot, Vector2 slope, float growth, float sun, float size, float tuft,
+                float trail, float yaw, int ix, int iz, uint salt)
+            {
+                float width = 1.83f * Mathf.Lerp(0.87f, 1.15f, size) * (1f - trail * 0.72f);
+                float height = Mathf.Lerp(0.46f, 1.08f, 0.55f * growth + 0.45f * tuft)
+                    * Mathf.Lerp(0.73f, 1.28f, size) * (1f - trail * 0.72f);
+                var root = new Vector4(foot.x, foot.y, foot.z, DetailLayer);
+                var light = new Color32((byte)(255 * growth), (byte)(255 * size), (byte)(255 * sun), 0);
+                AddFineLeaves(foot, root, light, slope, false, width, height, 36, yaw, ix, iz, salt, true);
+            }
+
             private void AddFineLeaves(Vector3 foot, Vector4 root, Color32 light, Vector2 slope, bool low,
-                float width, float height, int leaves, float yaw, int ix, int iz, uint salt)
+                float width, float height, int leaves, float yaw, int ix, int iz, uint salt, bool meadow = false)
             {
                 var rake = new Vector3(Mathf.Cos(yaw), 0f, Mathf.Sin(yaw)) * (width * 0.16f);
+                Vector3 projection = meadow ? new Vector3(0, 0, MeadowRibbon) : Vector3.zero;
                 for (int blade = 0; blade < leaves; blade++)
                 {
                     float len = RegionNoise.Hash01(ix, iz, salt + (uint)(21 + 8 * blade));
@@ -783,23 +818,37 @@ namespace Vastcore.RegionMap
                     float spread = width * Mathf.Lerp(0.21f, 0.47f, 1f - len);
                     Vector3 start = foot + outward * (width * (0.020f + 0.073f * jitter));
                     Vector3 curve = outward * spread + rake * len;
+                    if (meadow)
+                    {
+                        // Layers in the same clump share their root area, with open curves below tall sparse stems.
+                        int tier = blade % 8;
+                        bool stem = tier == 7;
+                        rise *= tier < 4 ? 0.74f : stem ? 1.62f : 1.28f;
+                        curve *= tier < 4 ? 1.21f : stem ? 0.34f : 0.83f;
+                        start += outward * (0.04f + 0.09f * jitter);
+                        // In the middle distance a ribbon represents a few closely overlapping fine leaves.
+                        side *= stem ? 1.26f : Mathf.Lerp(1.82f, 2.22f, len);
+                        light.a = stem ? (byte)182 : (byte)0;
+                    }
                     light.g = (byte)Mathf.Lerp(68f, 236f, jitter);
                     int first = _vertices.Count;
-                    for (int row = 0; row < 3; row++)
+                    int rows = meadow ? 2 : 3;
+                    for (int row = 0; row < rows; row++)
                     {
-                        float t = row * 0.34f;
+                        float t = row * (meadow ? 0.48f : 0.34f);
                         Vector3 center = start + curve * (t * t) + Vector3.up * (rise * t * (1.93f - 0.94f * t));
                         Vector3 edge = side * (1f - 0.68f * t);
-                        AddTussockVertex(center - edge, root, light, Vector3.zero);
-                        AddTussockVertex(center + edge, root, light, Vector3.zero);
+                        AddTussockVertex(center - edge, root, light, projection);
+                        AddTussockVertex(center + edge, root, light, projection);
                     }
                     Vector3 tip = start + curve + Vector3.up * (rise * (low ? 0.76f : 0.89f));
-                    AddTussockVertex(tip, root, light, Vector3.zero);
+                    AddTussockVertex(tip, root, light, projection);
                     AddQuad(first);
-                    AddQuad(first + 2);
-                    _indices.Add(first + 4);
-                    _indices.Add(first + 6);
-                    _indices.Add(first + 5);
+                    if (!meadow) AddQuad(first + 2);
+                    int lastPair = first + 2 * (rows - 1);
+                    _indices.Add(lastPair);
+                    _indices.Add(lastPair + 2);
+                    _indices.Add(lastPair + 1);
                 }
             }
 

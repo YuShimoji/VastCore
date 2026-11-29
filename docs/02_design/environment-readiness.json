@@ -176,16 +176,16 @@
         }
       },
       "latestReview": {
-        "path": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/ridge-silhouette/index.html",
-        "image": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/ridge-silhouette/proof-final/revised/site-1/grassland-trail.png",
+        "path": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-volume/index.html",
+        "image": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-volume/proof/revised/site-1/grassland-trail.png",
         "date": "2026-11-29",
-        "note": "稜線の穂と日向の投影端を改修。足元77.83%・RGB一致、通常2地点と同経路のGPUを確認。"
+        "note": "柵の先で立体葉を増やし、足元・被覆・前回の稜線を保持。2地点でGPUと通常操作を確認。"
       },
       "nextMove": {
         "actor": "user",
         "lane": "Acceptance",
         "actionType": "user_acceptance",
-        "summary": "4系統のカタログ美術採否、見下ろしの描画距離外に残る稜線の確認"
+        "summary": "4系統の草株のカタログ美術採否と、完成想定図まで残る奥の葉束の確認"
       }
     },
     {
