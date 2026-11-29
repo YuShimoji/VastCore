@@ -172,6 +172,25 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, props3d_dir: Path,
         else "<p class='muted'>partsReadiness 未記録（旧形式レビュー。新規提出では DS-015 §2.0 に従い記録）</p>"
     )
 
+    spatial_tech = m.get("spatialTech", [])
+    tech_badges = " ".join(f"<span class='badge good'>{esc(t)}</span>" for t in spatial_tech) if spatial_tech else ""
+    prop_rows = "".join(
+        f"<tr><td><code>{esc(p.get('techId', '—'))}</code></td>"
+        f"<td><strong>{esc(p.get('target', ''))}</strong></td>"
+        f"<td>{esc(p.get('benefit', ''))}</td>"
+        f"<td class='muted'>{esc(p.get('cost', ''))}</td></tr>"
+        for p in m.get("proactiveTechProposals", [])
+    )
+    spatial_tech_section = ""
+    if tech_badges or prop_rows:
+        tech_head = f"<p><strong>自律適用済み 3D 表現技術（DS-016）:</strong> {tech_badges or '—'}</p>"
+        prop_tbl = (
+            f"<h3>次段への能動 3D 技術提案（語彙外からの先回り提案）</h3>"
+            f"<table><thead><tr><th>技術ID</th><th>適用対象</th><th>視覚・効率面の利得</th><th>コスト / 前提条件</th></tr></thead><tbody>{prop_rows}</tbody></table>"
+            if prop_rows else ""
+        )
+        spatial_tech_section = f"<div style='margin-top:14px;'>{tech_head}{prop_tbl}</div>"
+
     res_rows = ""
     for rt in m.get("residualTasks", []):
         res_rows += (
@@ -345,8 +364,9 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, props3d_dir: Path,
     <tbody>{iter_rows}</tbody>
   </table>
 
-  <h2>8. 部品先行チェック（オブジェクト / テクスチャ / シェーダー）</h2>
+  <h2>8. 部品先行チェック・3D空間表現技術（DS-015 / DS-016）</h2>
   {parts_section}
+  {spatial_tech_section}
 
   <h2>9. 残作業・今後の課題と次の導線（6項目記録）</h2>
   {residual_section}

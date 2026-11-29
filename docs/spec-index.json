@@ -385,5 +385,23 @@
     "cat": "core",
     "file": "docs/02_design/VOYAGE_SPEC.md",
     "summary": "タイトル→飛空艇の船内（一人称）→艦橋の端末→2D地図→ダイブ→地上→戻る、の流れと、設定・一時停止・保存・ロボットとの会話・場面ごとの音。2026-11-28 の本人依頼。流れ・船内・会話・音の配置は実装済み、曲の採否と画像は未完。"
+  },
+  {
+    "id": "DS-015",
+    "title": "Environment Production & Convergence Pipeline",
+    "status": "done",
+    "pct": 100,
+    "cat": "system",
+    "file": "docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md",
+    "summary": "全3D環境パッケージ共通の部品先行チェック・距離帯別実現手段マップ・自律2巡＋構造ピボット収束・機械検証ゲート(check-env-package-review.ps1)"
+  },
+  {
+    "id": "DS-016",
+    "title": "3D Spatial Rendering Tech & Proactive Proposal Spec",
+    "status": "done",
+    "pct": 100,
+    "cat": "system",
+    "file": "docs/02_design/SPATIAL_RENDERING_TECH_SPEC.md",
+    "summary": "5層16技術(PBRフル配線/POM+PDO/Biplanar+HeightBlend/DBuffer Decal/Directional Weathering/間接光+SpecularOcclusion/InteriorMapping/TrimSheet/Streaming等)の標準レシピと自律適用・能動提案規則"
   }
 ]

@@ -108,10 +108,15 @@ direction checkpoint に戻る。方向に依存しない実装は進める。
 
 ## Creative Exploration Pulse
 
-主要な成果単位を閉じる前に、現在の主レーンとは異なる視点から最大2件だけ提案する。
-UIならレイアウト/情報階層、i18n、色/フォント、motion/accessibility、隣接コンテンツを
-候補レンズにする。各提案には仮説、利得、コスト、今決める意味を添え、未承認の提案を
-成果物へ黙って混ぜない。
+主要な成果単位を閉じる前に、ユーザーの依頼語彙の外側から最大2件だけ提案する。
+- **3D環境・空間・建築の場合（[DS-016](02_design/SPATIAL_RENDERING_TECH_SPEC.md) の5層レンズ）**:
+  (1) 表面PBR・Detail法線・SpecularAA、(2) 深度POM+PDO・実変位LOD+GPU Resident Drawer、
+  (3) 継ぎ目Biplanar・HeightBlend・URP DBuffer Decal・Directional Weathering/多孔質濡れ・接地スカート、
+  (4) 指向性バウンス+Specular Occlusion・逆光SSS・開口部シャフト霧・窓Interior Mapping、
+  (5) Blender Cyclesプロシージャルベイク・2K Trim Sheet・Mipmap Streaming。
+  ※なお `T1-PBR`（テクスチャ張替え・法線/粗さ/AO配線）や HeightBlend・Biplanar は提案待ちにせず標準工程として最初から自律実装する。
+- **UIの場合**: レイアウト/情報階層、i18n、色/フォント、motion/accessibility、隣接コンテンツを候補レンズにする。
+各提案には仮説、利得、コスト（GPU ms / VRAM / `ProjectSettings` 変更有無）、今決める意味を添え、境界変更を伴う未承認提案を成果物へ黙って混ぜない。
 
 ## Actor Boundaries
 

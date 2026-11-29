@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1",
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
   "ownerSpec": "docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md",
   "stageSpec": "docs/02_design/REGION_MAP_EXPLORATION_SPEC.md",
   "workflowGates": [
@@ -28,6 +28,7 @@
       "purpose": "景観の組み立て前に不足するオブジェクト・テクスチャ・シェーダーを揃え、重い部品制作は別セッションへ委任する",
       "actions": [
         "Objects / Textures / Shaders の 3 カテゴリを reused / extracted_shared / built_first / delegated に仕分ける",
+        "テクスチャ張替えとフルPBR配線（Albedo+NormalGL+Roughness+AO、DS-016 T1-PBR）および HeightBlend・Biplanar はユーザー指示を待たず自律で揃える",
         "サンプル専用コード（sample_only）に埋もれた部品は先に共通化（extracted_shared）してから本編へ組み込む",
         "建物キット・複数 FBX/LOD・新規 PBR セットなど制作負荷が高い部品が不足している場合は、DS-015 §6.2 の Mission Packet で別セッションへ委任しユーザーへ報告する"
       ],
@@ -257,7 +258,7 @@
           }
         },
         "textures": {
-          "status": "ready",
+          "status": "partial",
           "existing": [
             "Assets/Art/ModernCity/Textures/Portable/Bricks102_Color.jpg",
             "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
@@ -265,27 +266,30 @@
             "Assets/Resources/RegionMap3D/WoodlandFoliage.png"
           ],
           "missing": [
-            "歩行視点での建物壁面法線・粗さマップ適用"
+            "建物壁面・舗装の NormalGL / Roughness / AO フルPBR配線（DS-016 T1-PBR）",
+            "中層棟・店舗・設備共有の 2K 建築 Trim Sheet（DS-016 T15-TRIMPROC）"
           ],
           "delegateRecommended": false,
           "quality": {
-            "status": "unassessed",
-            "targetGap": null,
+            "status": "below_target",
+            "targetGap": "RegionTownSolid 用の壁面が Albedo 画像のみで法線・粗さ・AO が未配線。建築モジュールの 2K Trim Sheet も未整備",
             "evidence": null
           }
         },
         "shaders": {
-          "status": "ready",
+          "status": "partial",
           "existing": [
             "Assets/Resources/RegionMap3D/RegionTownSolid.shader",
             "Assets/Resources/RegionMap3D/RegionRoadMargin.shader",
             "Assets/Resources/RegionMap3D/RegionTreeContactShadow.shader"
           ],
-          "missing": [],
+          "missing": [
+            "RegionTownSolid.shader のフルPBR化（法線・粗さ・GGX鏡面）と基礎接地スカート・窓 Interior Mapping（DS-016 T1/T10/T14）"
+          ],
           "delegateRecommended": false,
           "quality": {
-            "status": "unassessed",
-            "targetGap": null,
+            "status": "below_target",
+            "targetGap": "RegionTownSolid.shader が Albedo＋Lambert 拡散光のみで鏡面反射・法線凹凸が無く、窓も単色暗部＋空反射に留まる",
             "evidence": null
           }
         }
@@ -413,32 +417,36 @@
           }
         },
         "textures": {
-          "status": "ready",
+          "status": "partial",
           "existing": [
             "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
             "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
             "Assets/Resources/RegionMap3D/Woodland/forest_floor_diff_1k.jpg"
           ],
-          "missing": [],
+          "missing": [
+            "bark_brown_02 / forest_floor の Height/AO を含むフルPBR確認と近景樹皮 Detail Normal（DS-016 T1/T2）"
+          ],
           "delegateRecommended": false,
           "quality": {
-            "status": "unassessed",
-            "targetGap": null,
+            "status": "below_target",
+            "targetGap": "一部テクスチャが diff 参照中心で、林床 Height Blend 用の高さ情報と近景樹皮の微細粗さ/Detail Normal が不足",
             "evidence": null
           }
         },
         "shaders": {
-          "status": "ready",
+          "status": "partial",
           "existing": [
             "Assets/Resources/RegionMap3D/RegionWoodland.shader",
             "Assets/Resources/RegionMap3D/RegionParkFoliage.shader",
             "Assets/Resources/RegionMap3D/RegionDryCreekGround.shader"
           ],
-          "missing": [],
+          "missing": [
+            "EnvironmentPackageGround / RegionDryCreekGround への Height Blend・Roughness/AO・沢沿い多孔質濡れの統合（DS-016 T7/T9/T11）"
+          ],
           "delegateRecommended": false,
           "quality": {
-            "status": "unassessed",
-            "targetGap": null,
+            "status": "below_target",
+            "targetGap": "EnvironmentPackageGround.shader が頂点カラー線形補間のみで、土・落葉・礫の高さ混合（Height Blend）が無い",
             "evidence": null
           }
         }
@@ -508,17 +516,19 @@
           }
         },
         "shaders": {
-          "status": "ready",
+          "status": "partial",
           "existing": [
             "Assets/Resources/RegionMap3D/RegionCoastWater.shader",
             "Assets/Resources/RegionMap3D/RegionDuneSwash.hlsl",
             "Assets/Resources/RegionMap3D/RegionTerrain.shader"
           ],
-          "missing": [],
+          "missing": [
+            "波食棚・丸礫州の近景 POM・潮位連動の多孔質濡れ物理式・濡れ岩 Specular AA（DS-016 T3/T4/T9）"
+          ],
           "delegateRecommended": false,
           "quality": {
-            "status": "unassessed",
-            "targetGap": null,
+            "status": "below_target",
+            "targetGap": "潮位汚れ帯のコントラストが弱く、丸礫・岩棚の近景視差（POM）と濡れ面の鏡面チラつき抑制（Specular AA）が未統合",
             "evidence": null
           }
         }
@@ -577,12 +587,12 @@
             "Assets/Resources/RegionMap3D/Surfaces/Deposit"
           ],
           "missing": [
-            "洞窟内の湿潤岩盤・鉱脈/苔の P0 PBR セット"
+            "洞窟内の湿潤岩盤・石畳・鉱脈/苔の Height 付きフルPBRセットとひび割れ/水染みデカール素材（DS-016 T1/T4/T8）"
           ],
           "delegateRecommended": false,
           "quality": {
-            "status": "unassessed",
-            "targetGap": null,
+            "status": "below_target",
+            "targetGap": "湿潤岩盤・石畳の Height/Roughness/AO フルセットと環境デカールが未配線",
             "evidence": null
           }
         },
@@ -592,12 +602,13 @@
             "Assets/Resources/RegionMap3D/RegionTerrain.shader"
           ],
           "missing": [
-            "layered-cave 側の RegionTerrain.shader / RegionTerrainViewMenu.cs / RegionPlantView.cs 衝突解消と統合"
+            "layered-cave 側の RegionTerrain.shader / RegionTerrainViewMenu.cs / RegionPlantView.cs 衝突解消と統合",
+            "CaveStone.shader の刷新（通路のテクスチャ既定OFF解消、フルPBR＋Biplanar＋近景POM＋多孔質濡れ＋指向性バウンス/Specular Occlusion、DS-016 §3）"
           ],
           "delegateRecommended": false,
           "quality": {
-            "status": "unassessed",
-            "targetGap": null,
+            "status": "below_target",
+            "targetGap": "layered-cave の CaveStone.shader は _BedrockDetail 既定0で通路テクスチャが切れ、Roughness/AO/GGX/POM/Specular Occlusion が未実装で暗所の凹凸が平たく見える",
             "evidence": null
           }
         }
@@ -926,7 +937,7 @@
         "status": "below_target",
         "targetGap": "（2026-11-29）近景の戸建ては Blender 自作の基準部品（scripts/blender/build_house.py の34変種、LOD0 188〜1,388 / LOD1 40〜106 三角形、ambientCG CC0 の化粧煉瓦・瓦・波板・塗り壁）を RegionHouses が地図の箱に合わせて立てる。窓の抱き・枠・軒・雨樋まである。中景の家と店・倉庫・中層棟・物置・車は箱のまま。実写の参照との比較は未",
         "evidence": "D:/AI-Runs/VastCore/stage9-base-parts/landing/town-house-1/drone-look-1.png",
-        "lod": "LOD0-1",
+        "lod": "lod",
         "lod0Triangles": 1388,
         "licenseRecorded": true
       }
@@ -1085,8 +1096,8 @@
       "license": "プロジェクト内実装 (URP)",
       "notes": "RegionAtmosphere.hlsl / RegionShadows.hlsl / RegionTerrain.shader / RegionProp.shader / RegionTownSolid.shader / RegionWoodland.shader 等",
       "quality": {
-        "status": "unassessed",
-        "targetGap": null,
+        "status": "below_target",
+        "targetGap": "RegionTerrain/RegionProp はフルPBR済だが、RegionTownSolid（Albedo+Lambertのみ）・EnvironmentPackageGround（線形補間のみ）・CaveStone（通路テクスチャOFF）に表現格差がある。共通HLSL化とPOM/HeightBlend/Wetness展開が必要（DS-016 Phase S1）",
         "evidence": null,
         "lod": "unknown",
         "lod0Triangles": null,
@@ -1135,13 +1146,15 @@
       "1回の依頼を 1 パッケージ（1対象）に絞る",
       "実装前に完成想定図と参照写真（出典付き）を確定する",
       "既存共有資産・CC0素材・Blenderベイクを優先再利用し、手続き箱・頂点カラー単色で代用しない",
+      "DS-016 §3 に従いテクスチャ張替え・フルPBR配線・HeightBlend・Biplanar を依頼待ちせず自律適用し、語彙外の有効な3D表現技術（POM・Decal・指向性間接光・Interior Mapping・Trim Sheet等）を能動提案する",
       "数値基準（フレーム時間・被覆率）と比較画像で合否を決め、最低 2 巡（必要時構造ピボット）まで回す"
     ],
     "antiPatterns": [
       "複数パッケージ一括依頼（2026-11-28 Codex 一括: 1.5時間で全出ししたが Box/Tube 品質で全面作り直し）",
       "部品の棚卸しをせず街・環境ごとに専用の単純メッシュ（AddTree等）を新規実装すること",
       "合格基準や想定図のないまま Refine コミットを繰り返す力押し",
-      "ファイルの有無で部品を ready と数え、品質（想定図との差・三角形の予算・LOD・許可）を測らずに接続の巡を重ねること（2026-11-29 街3巡目。3巡とも見え方の上限は部品そのものにあった）"
+      "ファイルの有無で部品を ready と数え、品質（想定図との差・三角形の予算・LOD・許可）を測らずに接続の巡を重ねること（2026-11-29 街3巡目。3巡とも見え方の上限は部品そのものにあった）",
+      "単色・Albedo単枚・線形補間シェーダーのまま放置し、ユーザーが『テクスチャを張り替えて』『バンプを入れて』と指示するまでフルPBR配線や DS-016 の3D空間表現技術を適用・提案しないこと"
     ]
   },
   "residualBacklog": [

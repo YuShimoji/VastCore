@@ -22,7 +22,8 @@ Normal restart / continue reads only:
 3. `docs/runtime-state.md`
 
 For environment or package visuals and LOD comparisons, also read
-`docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md` (DS-015), run
+`docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md` (DS-015) and
+`docs/02_design/SPATIAL_RENDERING_TECH_SPEC.md` (DS-016), run
 `python scripts/build-work-hub.py --summary` (or read `docs/02_design/environment-readiness.json`)
 to verify overall progress and part quality (a part that only exists on disk is
 品質未評価 and is not progress; stage 9 order lives only in SP-021 §4.2), and read the relevant
@@ -74,10 +75,13 @@ the same version, entry point, and conditions. Limit other reads to the relevant
   Environment / Look Requests"): get the painted target image accepted first,
   then build; a standalone sample returns as `standalone_unaccepted`.
 - For environment/visual packages, follow `docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md`
-  (DS-015): run `python scripts/build-work-hub.py --summary` and check DS-015 §2.0/§4.4 first;
-  procure missing objects, textures, or shaders before building (or delegate heavy
-  part creation via DS-015 §6.2 rather than falling back to primitive boxes);
-  map ideal-concept elements to real PBR/FBX/shader realization; run at least two
+  (DS-015) and `docs/02_design/SPATIAL_RENDERING_TECH_SPEC.md` (DS-016): run
+  `python scripts/build-work-hub.py --summary` and check DS-015 §2.0/§4.4 and DS-016 §3 first;
+  procure missing objects, full-PBR textures (Albedo+NormalGL+Roughness+AO), or shaders before
+  building without waiting for the user to ask for texture swaps; proactively apply in-budget 3D
+  techniques beyond the user's phrasing (e.g. Height Blend, Biplanar, POM+PDO, Directional
+  Weathering/Wetness, Trim Sheets, Interior Mapping, Bounce+Specular Occlusion) and propose
+  boundary-changing ones (URP Decals, Mipmap Streaming, GPU Resident Drawer); run at least two
   autonomous diagnosis-and-fix rounds (plus one structural pivot if needed); generate
   the review page (`scripts/build-env-review-page.py`), update `environment-readiness.json`
   (including each part's `quality`) and `scripts/build-work-hub.py`, record 6-field residual tasks, and pass

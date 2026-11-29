@@ -7,7 +7,9 @@ param(
 
     [switch]$RequireGroundEvidence,
 
-    [switch]$RequirePartsGate
+    [switch]$RequirePartsGate,
+
+    [switch]$RequireSpatialTechGate
 )
 
 $ErrorActionPreference = 'Stop'
@@ -122,6 +124,10 @@ else {
         if ($strictGround -and $range -in @('mid', 'near')) {
             if ($entry.primitiveFallback -isnot [bool] -or $entry.primitiveFallback) {
                 Add-Err "realizationMap[$i] must set primitiveFallback to false for final $range visuals (DS-015 §3.2)."
+            }
+            $mText = ([string]$entry.method).ToLowerInvariant()
+            if ($mText -match '\b(albedo[- ]only|lambert[- ]only|vertex[- ]colou?r[- ]only|unlit)\b' -or $mText -match '単色メッシュ|アルベドのみ|法線なし') {
+                Add-Err "realizationMap[$i] ($range) uses non-PBR/single-channel method '$($entry.method)'. Wire full PBR (Albedo+NormalGL+Roughness+AO) without waiting for user instruction (DS-016 §4.1)."
             }
         }
         elseif ($entry.primitiveFallback -eq $true -and [string]::IsNullOrWhiteSpace([string]$entry.fallbackReason)) {
@@ -307,6 +313,58 @@ else {
     foreach ($reqCat in $allowedPartCats) {
         if (-not $catsSeen.ContainsKey($reqCat)) {
             Add-Err "partsReadiness is missing category: $reqCat"
+        }
+    }
+}
+
+# DS-016 Spatial Rendering Tech & Proactive Proposal Gate
+$allowedSpatialTech = @(
+    'T1-PBR', 'T2-DETAIL', 'T3-SPECAA',
+    'T4-POM', 'T5-SILHOUETTE',
+    'T6-TRIPLANAR', 'T7-HEIGHTBLEND', 'T8-DECAL', 'T9-WEATHERING', 'T10-RVTSKIRT',
+    'T11-BOUNCE', 'T12-SSS', 'T13-VOLUMETRIC', 'T14-INTERIOR',
+    'T15-TRIMPROC', 'T16-STREAMING'
+)
+function Add-TechGateIssue([string]$msg) {
+    if ($RequireSpatialTechGate) { Add-Err $msg }
+    elseif ($RequirePartsGate) { Add-Warn $msg }
+}
+
+$hasSpatialProp = $m.PSObject.Properties['spatialTech'] -and $null -ne $m.spatialTech
+$spatialTechList = if ($hasSpatialProp) { @($m.spatialTech | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ }) } else { @() }
+if ($spatialTechList.Count -eq 0) {
+    Add-TechGateIssue 'spatialTech is missing or empty; record applied DS-016 3D techniques starting with T1-PBR (docs/02_design/SPATIAL_RENDERING_TECH_SPEC.md).'
+}
+else {
+    foreach ($tid in $spatialTechList) {
+        if ($allowedSpatialTech -notcontains $tid) {
+            Add-Err "spatialTech contains unknown DS-016 ID '$tid'. Allowed: $($allowedSpatialTech -join ', ')"
+        }
+    }
+    if ($spatialTechList -notcontains 'T1-PBR') {
+        Add-Err "spatialTech must include 'T1-PBR' (full Albedo+NormalGL+Roughness+AO PBR baseline without waiting for user instruction, DS-016 §4.1)."
+    }
+    if ($spatialTechList.Count -lt 2) {
+        Add-TechGateIssue "spatialTech has only 1 entry ($($spatialTechList -join ', ')); combine T1-PBR with at least one spatial depth/blending/lighting technique from DS-016 (e.g. T4-POM, T6-TRIPLANAR, T7-HEIGHTBLEND, T9-WEATHERING, T11-BOUNCE)."
+    }
+}
+
+$hasProposalsProp = $m.PSObject.Properties['proactiveTechProposals'] -and $null -ne $m.proactiveTechProposals
+$techProposals = if ($hasProposalsProp) { @($m.proactiveTechProposals) } else { @() }
+if ($techProposals.Count -eq 0) {
+    Add-TechGateIssue 'proactiveTechProposals is missing or empty; propose 1-2 high-leverage 3D techniques beyond the user phrasing (DS-016 §4.3).'
+}
+else {
+    for ($i = 0; $i -lt $techProposals.Count; $i++) {
+        $tp = $techProposals[$i]
+        foreach ($tf in @('techId', 'target', 'benefit', 'cost')) {
+            if ([string]::IsNullOrWhiteSpace([string]$tp.$tf)) {
+                Add-Err "proactiveTechProposals[$i] is missing required field: $tf"
+            }
+        }
+        $tpid = ([string]$tp.techId).Trim()
+        if ($tpid -and ($allowedSpatialTech -notcontains $tpid)) {
+            Add-Err "proactiveTechProposals[$i].techId '$tpid' is not a valid DS-016 ID."
         }
     }
 }

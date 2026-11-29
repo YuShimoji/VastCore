@@ -3,7 +3,7 @@
 - **作成日**: 2026-11-28
 - **ステータス**: active（全環境パッケージ共通の制作・検証・自律収束手順）
 - **対象**: 砂岩・草原・海岸・洞窟・森林/密林/自然公園・現代/中世/未来都市・道路・水・天候など、見た目を含むすべての環境パッケージ制作
-- **関連仕様**: [OPERATOR_WORKFLOW.md](../OPERATOR_WORKFLOW.md) / [REPO_LOCAL_RULES.md](../REPO_LOCAL_RULES.md) / [DS-011 Props カタログ](ENVIRONMENT_PROPS_CATALOG_SPEC.md) / [DS-012 テクスチャパイプライン](TEXTURE_PIPELINE_SPEC.md) / [DS-013 水環境](COASTAL_WATER_SPEC.md) / [DS-014 自然地形](NATURAL_ENVIRONMENT_PACKAGES_SPEC.md)
+- **関連仕様**: [OPERATOR_WORKFLOW.md](../OPERATOR_WORKFLOW.md) / [REPO_LOCAL_RULES.md](../REPO_LOCAL_RULES.md) / [DS-011 Props カタログ](ENVIRONMENT_PROPS_CATALOG_SPEC.md) / [DS-012 テクスチャパイプライン](TEXTURE_PIPELINE_SPEC.md) / [DS-013 水環境](COASTAL_WATER_SPEC.md) / [DS-014 自然地形](NATURAL_ENVIRONMENT_PACKAGES_SPEC.md) / [DS-016 3D空間表現技術](SPATIAL_RENDERING_TECH_SPEC.md)
 
 ---
 
@@ -72,7 +72,7 @@
 | 中 | 例：樹冠の群落と切れ間、崖の節理 | Tier 2: CC0 樹冠カード/FBX 群落 | Poly Haven / Blender ベイク | 単調な球体・反復配置 |
 | 近 | 例：落葉・小礫・濡れ岩の接地 | Tier 1+2: 既存 PBR + DS-011 FBX | `Surfaces/` + `NAT`/`RUB` FBX | 浮き・継ぎ目・テカリ過多 |
 
-- **プリミティブ／単色禁止ゲート**: `realizationMap` の近景・中景に「C# 頂点カラー単色メッシュ」や「UV・PBR なしの Box/Tube 合成」が残っている場合、実装に進んではならない。先に Tier 1（既存資産）または Tier 2（CC0＋Blender ベイク）の調達・差し替えを設計に含める。
+- **プリミティブ／単色・Albedo単枚禁止ゲート（[DS-016](SPATIAL_RENDERING_TECH_SPEC.md) §4）**: `realizationMap` の近景・中景に「C# 頂点カラー単色メッシュ」「UV・PBR なしの Box/Tube 合成」「法線・粗さ・AO を欠いた Albedo 単枚／Lambert 塗り」を残してはならない。テクスチャ張替えとフルPBR配線（`T1-PBR`）、Height Blend（`T7-HEIGHTBLEND`）、Biplanar（`T6-TRIPLANAR`）、接地・ウェザリング（`T9`/`T10`）はユーザーの指示を待たず自律必須とする。さらにユーザーの語彙外の有効技術（近景 `T4-POM`、デカール `T8-DECAL`、指向性バウンス `T11-BOUNCE`、窓 `T14-INTERIOR`、Trim Sheet `T15-TRIMPROC` 等）を DS-016 §3 から選定・提案し、`package-review.json` の `spatialTech`（採用技術ID配列）と `proactiveTechProposals`（次段提案1〜2件）に記録する。
 - **地表の区分**: 地面が主役の場面では、完成想定図の「通路や裸岩など意図して空ける面」「地形に沿って連続する地被や底質」「岩・草株・倒木がまとまる箇所」を同じ代表区間に示す。斜面、段差、低所、土や礫がたまる側を決め、地形・材質・Props が同じ境界を読めるようにする。近景で使う資産は、出所と実寸が分かる接地画で照合し、足りない役だけ素材を追加する。
 
 ### 3.3 被覆率の予算（地表を埋める散布）
@@ -163,14 +163,7 @@ flowchart TD
 
 ### 4.4 検証済みの判断（着手前に読む・同じ試行を繰り返さない）
 
-同条件では繰り返さない。採否・条件・数値は各1行。`kept: false` は返却前に該当行を更新する。2026-11-28 以前の検証済み判断とインポスター試作・着地前倒し等の12行は [履歴](../archive/REGION_MAP_EXPLORATION_HISTORY.md) の「2026-11-29 文書の容量のために DS-015 §4.4 から移した行」へ原文のまま移した。
-
-| 手法 | 結果 | 判断 | 再検討の条件 |
-|---|---|---|---|
-| 街を地面の地図へ描き、アルファを自然の地面の割合にする（全リングで街区の中身まで展開、2026-11-29、seed 9） | 近景チャンクの作成 34〜68 ms（ワーカー）、舗装の画素 24〜36%。同じ割合を `StructureCoverage` へ写し、草の質感・草の葉・植物・割れ岩が1つの値で止まる | 採用（地面と草の被覆の一本化） | ― |
-| 建物の箱は近景（3×3 チャンク）だけ（2026-11-29） | 高い所から見て中景の住宅地が地図の色だけになり、想定図の緑の塊と離れた | 不採用（2巡目）。中景にも 512 m の区画ごとに建物と 6 頂点の菱形の木を立て、近景のチャンクが来た区画を隠す（中景 1 チャンク 頂点 9万以下、作成 103 ms 以下） | 中景の木の菱形が近くで読めるとき |
-| 街の建物と樹冠を頂点色だけで塗る（2026-11-29） | 窓も階も無い箱は縮尺の手掛かりが無く、住宅地の 36 m の板が浮いた（§3.2 の門） | 不採用（2巡目）。面の m を UV に持たせ、ModernCity の CC0 の煉瓦・コンクリート・石灰岩と窓（4 m×3 m、戸建て 3.2 m×2.8 m）・階の帯・屋根の葺き目、樹冠は WoodlandFoliage の葉を 3 方向から貼る（`RegionTownSolid.shader`）。中層棟は 3 m の階で 3〜8 階 | 法線の画像が要るほど近くで見るとき |
-| 草原の水平下敷き板と疎な丸株・剣型 FBX（2026-11-29） | 地表の被覆率指標を上げても近景の草の厚みと連続感が不足し、中景に斑点が残った | 不採用（5巡目）。Blender 5.2 Cycles で 2048px ワイド草カーテン（`MeadowClumps.png`）・1024px シームレス遠景毛並み（`MeadowFarCanopy.png`）・`nat_grass_tussock` FBX 3変種 LOD0/1 を再制作し、水平下敷きを撤去して交差ワイドカーテン＋地形法線ライティングへ置換（視錐台 847k→295k 三角形、1600×900 GPU差 +0.60〜2.30 ms、着地後最大 8.8 ms・EditMode 28/28） | 近景の葉先の解像が不足するとき |
+同条件では繰り返さない。採否・条件・数値は各1行。`kept: false` は返却前に該当行を更新する。2026-11-28 以前の12行と 2026-11-29 の街・草原の4行は [履歴](../archive/REGION_MAP_EXPLORATION_HISTORY.md) の「DS-015 §4.4 から移した行」（2026-11-29・11-30）へ原文のまま移した。
 
 旧経路の `AdvancedPrimitiveLODSystem` は凍結中で、地域の場面では使わない。
 
@@ -274,7 +267,10 @@ flowchart TD
 - `stopReason` が `escalated_after_pivot` なのに `iterations` に `structuralPivot: true` の記録がない（数値微調整だけで諦めた）
 - `kept: false` が 2 巡以上あるのに `structuralPivot: true` が無い場合、および `-RequireGroundEvidence -RequirePartsGate` かつ `converged` で `groundEvidence.volumeCheck`（歩行目線の基準物に対する高さ・厚み・アセット実体所見）が欠ける場合は FAIL
 
-`-RequirePartsGate` 指定時（または該当欄が存在する場合）は、(1) `partsReadiness` に `objects` / `textures` / `shaders` の 3 分類（`status`: `reused` | `extracted_shared` | `built_first` | `delegated` | `not_needed`、`delegated` 時は `delegateTarget` または `packetPath`）があること、(2) `sceneModels` が空なら `sceneModelsNote` があること、(3) `remainingGaps` が 1 件以上なら `residualTasks` に 6 項目（`purpose`, `effect`, `requirements`, `currentState`, `owner`, `nextMove`）があること、(4) `index.html` が存在することを要求する（未指定時は WARN）。`nextEntrypoint`（`actor`, `summary`）で次担当も引き継ぐ。
+`-RequirePartsGate` 指定時（または該当欄が存在する場合）は、以下の 5 条件を要求する（未指定時は WARN）：
+(1) `partsReadiness` に `objects` / `textures` / `shaders` の 3 分類（`status`: `reused` | `extracted_shared` | `built_first` | `delegated` | `not_needed`、`delegated` 時は `delegateTarget` または `packetPath`）があること。
+(2) `spatialTech`（[DS-016](SPATIAL_RENDERING_TECH_SPEC.md) の技術 ID 配列。基本 `T1-PBR` を含み、Albedo 単枚・Lambert のみの放置を禁止）と `proactiveTechProposals`（語彙外の次段 3D 技術提案 1〜2 件：`techId`, `target`, `benefit`, `cost`）があること。
+(3) `sceneModels` が空なら `sceneModelsNote` があること、(4) `remainingGaps` が 1 件以上なら `residualTasks` に 6 項目（`purpose`, `effect`, `requirements`, `currentState`, `owner`, `nextMove`）があること、(5) `index.html` が存在すること。`nextEntrypoint`（`actor`, `summary`）で次担当も引き継ぐ。
 
 `-RequireGroundEvidence` または `groundEvidence` がある場合は、地形・材質・Props の比較画像と所見、距離帯ごとの被覆率（`groundEvidence.coverage`：`method` と `bands[]` に `band`（`near`・`mid` 必須）・`target`・`measured`。下回る帯は `belowTargetReason` が要る。値は §3.3 の配置か画面の計測から取る）、想定図の出所、撮影条件、候補版、通常入口での操作の証跡を要求する。完成想定図と Unity 前後の画像の重複、巡の画像の使い回し（`unityBeforeImage` との重複含む）、3軸比較画像同士の使い回し、近・中景の最終画に残った `primitiveFallback: true`、1巡の返却も拒否する。既存の検証記録は従来のコマンドで開ける。通過後に比較ページを開き、地表の三つの差が縮んだか、残る差は何かを監修が判定する。
 
@@ -313,6 +309,7 @@ Why now: <解消する現在の見た目・構造上のボトルネック>
 Scope: <対象パッケージ・メニュー・出力先 D:\AI-Runs\VastCore\<作業名>\> / 含まない: 未承認の有料アセット導入・Packages変更
 Acceptance:
   - 参照写真（出典付き）・完成想定図（Canvas書き出し等）・実現手段マップ（DS-015 §3、近中景 primitiveFallback=false）
+  - DS-016 §3 に基づくフルPBR配線（T1-PBR）と空間表現技術（HeightBlend/Biplanar/POM/Weathering/TrimSheet等）の自律適用、および次段3D技術提案（proactiveTechProposals 1〜2件）
   - 通常入口からの同条件前後撮影（2地点・太陽60/38/20/10°）と操作証跡
   - 距離帯ごとの被覆率の目標と計測値（DS-015 §3.3。地被・群れ・見本の3層、間隔は目標被覆率から逆算）
   - 着手前に DS-015 §4.4 の該当行を読み、同じ条件の不採用手法を繰り返さない

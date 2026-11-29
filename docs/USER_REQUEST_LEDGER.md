@@ -205,6 +205,12 @@
 
   反映：[DS-015](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md) §3.3・§4.1・§5.2、[REPO_LOCAL_RULES.md](REPO_LOCAL_RULES.md)、[INTERACTION_NOTES.md](INTERACTION_NOTES.md)、および `scripts/check-env-package-review.ps1` を強化。2D 地表被覆率を 3D 立体ボリュームの代替にしない規則、`kept: false` が2回続いた場合の `structuralPivot: true` 強制、部分的肯定を旧アセット・旧 UV 枠の凍結と解釈しない規範、`groundEvidence.volumeCheck` 検証を追加した。
 
+- 2026-11-30（3D空間表現技術の体系化とエージェントの能動提案・自律PBR適用）。本人原文：
+  > このプロジェクトで、より高精細で効率的かつアイデアを活かせる空間表現について研究したいのですが、制作過程上でエージェント側は、こちらの語彙や提案の周辺までしか見当の範囲を広げようとしてくれません。本来であれば、より3D技術を積極的に提案して欲しいです。これについて現状もテクスチャの張替えすら依頼しないと行なってくれないような状況が続いていたので、体系化してプロジェクトを向上させて欲しいです。以下は事前の簡単な調査です。
+  > （1. 基本PBR＋法線、2. POM＋テッセレーション/仮想化ジオメトリ、3. Triplanar・Vertex Paint＆Height Blend・Decals・Directional Weathering、4. プロシージャルテクスチャ生成・Trim Sheets・テクスチャストリーミング＆BC7/ASTC）
+
+  反映：5層16技術の恒久仕様 [DS-016 3D空間表現技術体系](02_design/SPATIAL_RENDERING_TECH_SPEC.md) を新設し、[DS-015](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md)・[REPO_LOCAL_RULES.md](REPO_LOCAL_RULES.md)・[OPERATOR_WORKFLOW.md](OPERATOR_WORKFLOW.md)・[environment-readiness.json](02_design/environment-readiness.json)・`scripts/check-env-package-review.ps1`・`scripts/build-env-review-page.py` へ統合。テクスチャ張替えとフルPBR配線（法線・粗さ・AO）・HeightBlend・Biplanar を依頼待ち禁止の自律必須とし、POM+PDO・DBuffer Decal・多孔質濡れ・指向性間接光+Specular Occlusion・Interior Mapping・Trim Sheet 等の適用と語彙外の能動提案を標準ゲート化した。
+
 ## Standing Reporting Preferences
 
 - Use Japanese for normal project reports.

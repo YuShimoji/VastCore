@@ -1,6 +1,6 @@
 # VastCore Runtime State
 
-Last Updated: 2026-11-29
+Last Updated: 2026-11-30
 
 ## Current Position
 
@@ -66,6 +66,7 @@ Last Updated: 2026-11-29
    - 探索メニューからseed 8・9を開き、既存の砂・礫を比較用に適用したPC品質の動画とフレーム間隔を確認。[動画と計測](02_design/REGION_TERRAIN_LOOK_SPEC.md#scene-workflow)。表面の [T0〜T5](02_design/REGION_SURFACE_MATERIALS_SPEC.md) は済み（各段の結果は同4節）。中景より先の崖は本人が選んだ方式 A（板ごとの平面と崖・棚・崖の段）で直した（2026-11-28、前後は `D:\AI-Runs\VastCore\mesa-cliff-form\result\`）。残りは錐・扇状地の面の形。GPU予算は本人の選択で1.2 ms（seed 9の1視点が約1.1 ms）。アーチ・峡谷は後続。
    - Props の差し替え・比較撮影とモデル71個をcommit（本人選択はFBX、[DS-011 7節](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md)）。岩色は本人選択で赤い砂岩に寄せた（画面 r/g 1.16〜1.24→1.40〜1.46、地形1.64〜1.68。瓦礫の小片は淡色。8.1節）。P0のFBXは15/17。海岸・洞窟は [DS-014](02_design/NATURAL_ENVIRONMENT_PACKAGES_SPEC.md)。
 - 草原（2026-11-29）：Blender 5.2 Cycles で 2048px ワイド草カーテン・1024px シームレス遠景毛並み・`nat_grass_tussock` FBX 3変種を再制作し、水平下敷きを廃して交差ワイドカーテン＋地形法線ライティングへ刷新（5巡目）。視錐台 847k→257k〜320k 三角形、1600×900 MSAA4 GPU 差 +0.60〜2.30 ms（`look-mid` +1.81 ms）、sRGB 中央値 [99,96,60]（想定図 [97,97,49]）、着地後最大 8.8 ms・草 0.23 秒、EditMode 28/28 通過。[完成図と実画面（5巡目）](<D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/index.html>)・[前回](<D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-clumps/index.html>)。残るは本人による実機目視・美術採否。
+- 3D空間表現体系（2026-11-30）：5層16技術の [DS-016](02_design/SPATIAL_RENDERING_TECH_SPEC.md) を策定し、[DS-015](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md)・[台帳](02_design/environment-readiness.json)・`check-env-package-review.ps1` へ統合。テクスチャ張替えとフルPBR配線（法線・粗さ・AO）・HeightBlend・Biplanar を指示待ち禁止の自律必須とし、POM+PDO・DBuffer Decal・多孔質濡れ・指向性間接光+Specular Occlusion・Interior Mapping・2K Trim Sheet の適用と能動提案を標準化した。
 
 - 地表の被覆（2026-11-28）：散布の間隔を被覆率から決める規則と、画面での露出の計測（`-GroundExposure`）を [DS-015 3.3節](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md) に置いた。林は近景・中景で約70〜95%、遠景は床色、岩の海岸の礫は72→83%。遠景の樹木のインポスターは試作したが、描画時間に差が出ず不採用（2026-11-29、DS-015 3.3節）。
 - [水環境 DS-013](02_design/COASTAL_WATER_SPEC.md) の Unity サンプル。
