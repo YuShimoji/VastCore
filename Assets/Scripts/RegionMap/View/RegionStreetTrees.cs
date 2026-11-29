@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Diagnostics;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -71,7 +71,8 @@ namespace Vastcore.RegionMap
             return 0;
         }
 
-        private static bool WithinBudget()
+        /// <summary>このフレームの時間の上限の内か（街路樹と家で共有）。</summary>
+        internal static bool WithinBudget()
         {
             if (s_budgetFrame != Time.frameCount)
             {

@@ -25,6 +25,21 @@ namespace Vastcore.RegionMap
     }
 
     /// <summary>
+    /// 近景の戸建て 1 棟（東・南の m）。家の部品（View の RegionHouses）が立つ時は、建物の箱のメッシュから外してここへ出す。
+    /// U が長い辺で棟は U に沿う。Floor は角と中心の地面の最も高い所（床の高さ）、Low は最も低い所。R・G・B は地図の屋根の色。
+    /// </summary>
+    public struct RegionTownHouse
+    {
+        public float X, Y;
+        public float HalfU, HalfV;
+        public float Cos, Sin;
+        public float Height;
+        public bool Gable;
+        public float Floor, Low;
+        public byte R, G, B;
+    }
+
+    /// <summary>
     /// 街のメッシュの面の種類（頂点の Surface.x）。シェーダー（RegionTownSolid）が質感と窓をこれで選ぶ。
     /// 壁と屋根の質感は ModernCity の CC0 の画像（煉瓦・コンクリート・石灰岩）。
     /// </summary>
@@ -52,6 +67,8 @@ namespace Vastcore.RegionMap
         public float[] Surface;
         public int[] Indices;
         public RegionTownTree[] Trees;
+        /// <summary>近景だけ：箱から外した戸建て（<see cref="RegionTownSolids.SeparateHouses"/> の時）。</summary>
+        public RegionTownHouse[] Houses;
         public int BuildingCount;
         /// <summary>中景だけ：この区画（近景のチャンクと同じ 512 m）の範囲。近景が来たら隠す。</summary>
         public double MinEastM, MinSouthM;
@@ -76,6 +93,12 @@ namespace Vastcore.RegionMap
         /// <summary>中景の区画の大きさ（近景のチャンクと同じ）。中景のチャンク 1536 m を 3×3 に分ける。</summary>
         internal const float CellMeters = 512f;
 
+        /// <summary>
+        /// 近景の戸建て（寄棟・切妻で高さ 10 m 未満）を箱のメッシュに入れず <see cref="RegionTownMesh.Houses"/> へ出す。
+        /// View が家の部品を読めた時に、チャンクを作り始める前にメインスレッドで立てる（中景は箱のまま）。
+        /// </summary>
+        internal static volatile bool SeparateHouses;
+
         internal static RegionTownMesh Build(RegionChunkData chunk)
         {
             RegionData data = chunk.TerrainData;
@@ -87,8 +110,15 @@ namespace Vastcore.RegionMap
             if (solids.Count == 0 && trees.Count == 0) return null;
 
             var mesh = new Builder(chunk);
-            foreach (RegionTownSolid solid in solids) mesh.Add(solid);
+            var houses = new List<RegionTownHouse>();
+            bool separate = SeparateHouses;
+            foreach (RegionTownSolid solid in solids)
+            {
+                if (separate && IsHouse(solid)) houses.Add(House(chunk, solid));
+                else mesh.Add(solid);
+            }
             RegionTownMesh town = mesh.ToMesh(Grounded(chunk, trees), solids.Count);
+            town.Houses = houses.ToArray();
             town.MinEastM = chunk.MinEastM;
             town.MinSouthM = chunk.MinSouthM;
             town.SizeMeters = chunk.SizeMeters;
@@ -144,6 +174,28 @@ namespace Vastcore.RegionMap
                 cells.Add(town);
             }
             return cells.ToArray();
+        }
+
+        private static bool IsHouse(RegionTownSolid s) =>
+            (s.Roof == RegionTownRoof.Hip || s.Roof == RegionTownRoof.Gable) && s.Height < 10f;
+
+        /// <summary>箱と同じ床の決め方（角と中心の地面の最も高い所）で戸建てを出す。</summary>
+        private static RegionTownHouse House(RegionChunkData chunk, RegionTownSolid s)
+        {
+            float low = chunk.HeightAt(s.X, s.Y), high = low;
+            for (int k = 0; k < 4; k++)
+            {
+                float su = (k == 1 || k == 2) ? 1f : -1f;
+                float sv = k >= 2 ? 1f : -1f;
+                float g = chunk.HeightAt(s.X + su * s.HalfU * s.Cos - sv * s.HalfV * s.Sin, s.Y + su * s.HalfU * s.Sin + sv * s.HalfV * s.Cos);
+                low = Math.Min(low, g);
+                high = Math.Max(high, g);
+            }
+            return new RegionTownHouse
+            {
+                X = s.X, Y = s.Y, HalfU = s.HalfU, HalfV = s.HalfV, Cos = s.Cos, Sin = s.Sin, Height = s.Height,
+                Gable = s.Roof == RegionTownRoof.Gable, Floor = high, Low = low, R = s.R, G = s.G, B = s.B,
+            };
         }
 
         /// <summary>湖の上の木を除き、残りに根元の地面の高さを付ける。木の形は View の共通部品（RegionTownTrees）が作る。</summary>

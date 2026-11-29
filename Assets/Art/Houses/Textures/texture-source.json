@@ -1,0 +1,66 @@
+{
+  "sets": [
+    {
+      "files": [
+        "Bricks105_1K-JPG_*.jpg"
+      ],
+      "source": "https://ambientcg.com/a/Bricks105",
+      "origin": "downloaded",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "retrieved": "2026-11-29",
+      "tileMetres": 2.4,
+      "notes": "Face brick, running bond, 2.4 x 1.2 m. 1K JPG colour and OpenGL normal. House walls; Unity tints it natural, red and brown (RegionHouses)."
+    },
+    {
+      "files": [
+        "Plaster001_1K-JPG_*.jpg"
+      ],
+      "source": "https://ambientcg.com/a/Plaster001",
+      "origin": "downloaded",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "retrieved": "2026-11-29",
+      "tileMetres": 2.0,
+      "notes": "Clean painted render. House render walls (tinted white, cream, grey-beige) and the slab edge and step (grey)."
+    },
+    {
+      "files": [
+        "RoofingTiles013A_1K-JPG_*.jpg"
+      ],
+      "source": "https://ambientcg.com/a/RoofingTiles013A",
+      "origin": "downloaded",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "retrieved": "2026-11-29",
+      "tileMetres": 3.6,
+      "notes": "Flat charcoal roof tiles (2.9 m in the source, laid at 3.6 m for about 0.3 m tiles). Charcoal tile roofs; its normal map also serves the clay tile roofs."
+    },
+    {
+      "files": [
+        "CorrugatedSteel005_1K-JPG_NormalGL.jpg"
+      ],
+      "source": "https://ambientcg.com/a/CorrugatedSteel005",
+      "origin": "downloaded",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "retrieved": "2026-11-29",
+      "tileMetres": 0.9,
+      "notes": "Corrugated roof sheet normal map, 11 corrugations per tile."
+    },
+    {
+      "files": [
+        "RoofingTiles013A_Terracotta_Color.jpg",
+        "CorrugatedSteel005_Paint_Color.jpg"
+      ],
+      "source": "https://ambientcg.com/a/RoofingTiles013A",
+      "origin": "generated",
+      "license": "CC0-1.0",
+      "author": "ambientCG (source); derived with derive-house-textures.py",
+      "retrieved": "2026-11-29",
+      "tileMetres": 0,
+      "notes": "Terracotta: the charcoal tile's luminance relative to its mean on a fired-clay colour. Paint: CorrugatedSteel005 (https://ambientcg.com/a/CorrugatedSteel005) colour desaturated to a light neutral grey so the material colour paints it. Rebuild: python -I scripts/derive-house-textures.py <folder with the four unpacked ambientCG 1K-JPG zips>",
+      "generator": "scripts/derive-house-textures.py"
+    }
+  ]
+}

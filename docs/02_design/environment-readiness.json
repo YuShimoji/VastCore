@@ -251,8 +251,8 @@
           "delegateRecommended": true,
           "quality": {
             "status": "below_target",
-            "targetGap": "（2026-11-29）近景の街の木は jacaranda_tree（Poly Haven CC0）の LOD0〜2（30,943 / 1,680 / 165 三角形、Assets/Art/StreetTrees/Jacaranda/）。元のモデルとの比較は歩道・近景でほぼ同じ（D:/AI-Runs/VastCore/stage9-base-parts/jacaranda/sheet-round5.png）だが、Unity の地上では LOD0 の葉が疎で日向が白っぽい。中景の木は共通部品の樹冠のまま。建物は箱（本人評価「テクスポリゴンでチープ」）",
-            "evidence": "D:/AI-Runs/VastCore/stage9-base-parts/landing/town-jacaranda-4/grassland-ground.png"
+            "targetGap": "（2026-11-29）近景の街の木は jacaranda_tree（Poly Haven CC0）の LOD0〜2（43,025 / 1,680 / 165 三角形）。地上の葉は房を外周寄りに 30% 残し、日向の白飛びを材質で解消（D:/AI-Runs/VastCore/stage9-base-parts/landing/town-jacaranda-r6/grassland-ground.png）。近景の家は方向2の戸建ての基準部品。中景の木は共通部品の樹冠、中景の家・店・物置・車は箱。実写の参照・想定図との比較は未",
+            "evidence": "D:/AI-Runs/VastCore/stage9-base-parts/landing/town-house-2/grassland-ground.png"
           }
         },
         "textures": {
@@ -923,10 +923,10 @@
       "notes": "2D開発地図と連動して近景・中景建物を生成。木の部分は既存部品へ統一中",
       "quality": {
         "status": "below_target",
-        "targetGap": "建物は箱に CC0 の壁と窓の画像。屋根・軒・窓の奥行きが無い。本人評価「粗いポリゴンでチープ」",
-        "evidence": "D:/AI-Runs/VastCore/stage9-town-round3/index.html",
-        "lod": "none",
-        "lod0Triangles": null,
+        "targetGap": "（2026-11-29）近景の戸建ては Blender 自作の基準部品（scripts/blender/build_house.py の34変種、LOD0 188〜1,388 / LOD1 40〜106 三角形、ambientCG CC0 の化粧煉瓦・瓦・波板・塗り壁）を RegionHouses が地図の箱に合わせて立てる。窓の抱き・枠・軒・雨樋まである。中景の家と店・倉庫・中層棟・物置・車は箱のまま。実写の参照との比較は未",
+        "evidence": "D:/AI-Runs/VastCore/stage9-base-parts/landing/town-house-1/drone-look-1.png",
+        "lod": "LOD0-1",
+        "lod0Triangles": 1388,
         "licenseRecorded": true
       }
     },
@@ -1152,9 +1152,9 @@
       "purpose": "想定図に届く品質の部品（木2〜3種・戸建てと中層棟・路肩）を、着地の負荷の範囲で出す仕組みを作る",
       "effect": "ダイブ先の木と建物が粗いポリゴンから写実寄りへ上がり、林・水際・海岸へ同じ部品と手順で展開できる",
       "requirements": "方式は採用済み（D:/AI-Runs/VastCore/asset-pipeline/method-comparison.md）。部品ごとの実写の参照写真。CC0 の出所と許可の記録。着地後2秒の最長33 ms 以下・草2秒以内（街 seed 9・草原 seed 8）。3地点の想定図との比較ページ",
-      "currentState": "方式は本人が採用（2026-11-29）。jacaranda_tree（CC0、本人許可で取得）を scripts/blender/build_card_tree.py で高さ 11 m の LOD0〜2（43,025 / 1,680 / 165 三角形。LOD0 は葉の房を外周寄りに 30% 残して1房1枚の四角形、LOD1・2 は外から焼いた板）にし、Resources のプレハブ（Editor の RegionStreetTreeAssets で再生成）を近景の街の木に置いた（RegionStreetTrees、近い木から1フレーム 1.2 ms まで）。葉は色を約 0.75 倍にし鏡面と映り込みを切って日向の白飛びを解消。複製で街（seed 9）着地後2秒の最長 11.1 / 13.7 ms・草 0.30 / 0.53 秒（初回だけ新しいシェーダーの組合せのコンパイルで 62.6 ms）、草原（seed 8）13.0 ms。合格。家は手元に化粧煉瓦・瓦・波板の写実テクスチャが無い（Bricks102 は乱積みの石）",
+      "currentState": "方式は本人が採用（2026-11-29）。街路樹は jacaranda_tree（CC0）を build_card_tree.py で LOD0〜2（43,025 / 1,680 / 165 三角形）にし近景の街に置いた（葉は房を外周寄りに 30%、鏡面なし）。戸建ては build_house.py（Blender 自作、平屋・2階×寄棟・切妻の34変種、LOD0 188〜1,388 三角形）と ambientCG CC0 の Bricks105・Plaster001・RoofingTiles013A・CorrugatedSteel005（本人許可で取得、瓦の赤と鋼板の下地は派生）を Editor の RegionHouseAssets でプレハブにし、Core（RegionTownSolids.SeparateHouses）が近景の家を箱から外して RegionHouses が近い家から立てる。複製で街（seed 9）着地後2秒の最長 17.4 / 68.0 / 24.9 / 15.7 ms・草 1.05〜1.10 秒。68.0 ms の回は着地時にチャンクが14残っていた（木だけの回にも1度、62.6 ms）。中景の家・店・物置・車は箱",
       "owner": "assistant",
-      "nextMove": "開発担当：(1) 方向2の家の基準部品（Blender で寸法の変種を作り、近景の街の家の箱と置き換える。CC0 の化粧煉瓦・瓦・波板・塗り壁の取得は本人の許可が要る）。(2) 3地点の想定図比較と PC Player の GPU 計測。測り方：D:/vcv/VastCore/scripts/region-map.ps1 -Mode explore -ModernDevelopment -GrasslandGround -Seed 9 -LookCenter '59.30,68.41'（街は -ModernDevelopment が無いと出ない）",
+      "nextMove": "開発担当：(1) 着地時にチャンクの読み込みが残ると 60 ms 台のフレームが出る（4回に1回）。着地を近景の読み込み後にするか、チャンクの作成を分けるかを決めて直す。(2) 3地点の想定図比較と実写の参照との比較。(3) PC Player の GPU 計測（街の着地を Player で測る経路がまだ無い。既存の RegionFootpathBenchmark は小道だけ）。(4) 中層棟・物置・車。測り方：D:/vcv/VastCore/scripts/region-map.ps1 -Mode explore -ModernDevelopment -GrasslandGround -Seed 9 -LookCenter '59.30,68.41'",
       "packetPath": "D:/AI-Runs/VastCore/asset-pipeline/next-session-prompt.md"
     },
     {

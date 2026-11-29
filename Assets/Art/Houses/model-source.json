@@ -1,0 +1,15 @@
+{
+  "sets": [
+    {
+      "files": [
+        "house_kit.fbx"
+      ],
+      "source": "scripts/blender/build_house.py",
+      "origin": "generated",
+      "license": "project",
+      "author": "VastCore (Blender 5.2 script)",
+      "retrieved": "2026-11-29",
+      "notes": "Original stage 9 direction-2 house kit (Australian brick-veneer and rendered detached houses): 34 variants, storeys 1-2, hip or gable, footprints 6.5-14.5 m deep and 6.5-21.8 m wide. LOD0 188-1,388 triangles (openings with reveals, aluminium frames, glass or blinds, brick sills, soffit, fascia, gutters, downpipes, ridge and hip caps), LOD1 40-106. Rebuild: blender -b --factory-startup -P scripts/blender/build_house.py -- <texture folder> <out folder>; Unity prefabs: Vastcore/Region Map/Stage 9 Base Parts/Rebuild Houses (Direction 2)."
+    }
+  ]
+}
