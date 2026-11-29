@@ -272,7 +272,8 @@ flowchart TD
 - `reusedAssets` が空（既存資産の調査・再利用を行っていない）
 - `realizationMap` に `far` / `mid` / `near` のいずれかが欠けている、または `primitiveFallback: true` が正当な理由（`fallbackReason`）なしに残っている
 - `iterations` が 2 巡未満（ただし `stopReason` が `"converged_round1"` かつ `remainingGaps` が空の場合のみ 1 巡を許容）
-- `stopReason` が許可値（`converged`, `converged_round1`, `escalated_boundary`, `escalated_direction`, `escalated_after_pivot`）以外
+- `stopReason` が許可値（`converged`, `converged_round1`, `standalone_unaccepted`, `escalated_boundary`, `escalated_direction`, `escalated_after_pivot`）以外
+- 中身の判定（2026-11-29、3件が自分の初回撮影を想定図にして通った）: `targetConceptImage` が自分の Unity 撮影（`round-`・`unity-`・`ground-` 等）か前後画像と同じ。`converged` なのに `targetAccepted`（想定図を受け入れた人と日付）が空、`metrics.gpuMs` が null、被覆が目標未満（`belowTargetReason` があっても）。満たすまでは `standalone_unaccepted` で返す
 - 地表が主役の返却で、`iterations` の各巡に `kept`（真偽値）が無い、または `kept: false` に `rejectReason` が無い（戻した理由は §4.4 にも1行残す）
 - `stopReason` が `escalated_after_pivot` なのに `iterations` に `structuralPivot: true` の記録がない（数値微調整だけで諦めた）
 

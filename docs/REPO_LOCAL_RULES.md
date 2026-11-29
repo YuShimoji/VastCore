@@ -66,6 +66,10 @@ the same version, entry point, and conditions. Limit other reads to the relevant
   two or three genuinely different routes before broad implementation. Once a
   route and proof slice are selected, execute that slice without asking again
   for routine details inside the agreed intent.
+- Before any environment/visual work, reframe a request that names several
+  packages into one package at a time (docs/INTERACTION_NOTES.md "Framing
+  Environment / Look Requests"): get the painted target image accepted first,
+  then build; a standalone sample returns as `standalone_unaccepted`.
 - For environment/visual packages, follow `docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md`
   (DS-015): run `python scripts/build-work-hub.py --summary` and check DS-015 §2.0/§4.4 first;
   procure missing objects, textures, or shaders before building (or delegate heavy

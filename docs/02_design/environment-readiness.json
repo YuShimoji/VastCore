@@ -595,7 +595,7 @@
       "runtimeCallable": true,
       "scope": "sample_only",
       "license": "プロジェクト内制作 + CC0 素材",
-      "notes": "区間C向け。浅瀬・礫の筋・高岸・根付き流木。Unityの環境パッケージメニューで地上と俯瞰を比較し、歩行確認済み。"
+      "notes": "未受入（2026-11-29）: 想定図の受け入れ・本編経路のGPU計測・被覆の目標が未達。段9で使う時に想定図から作り直す。区間C向け。浅瀬・礫の筋・高岸・根付き流木。Unityの環境パッケージメニューで地上と俯瞰を比較し、歩行確認済み。"
     },
     {
       "id": "woodland_deadwood_prefab",
@@ -605,7 +605,7 @@
       "runtimeCallable": true,
       "scope": "sample_only",
       "license": "Poly Haven CC0 とプロジェクト内制作",
-      "notes": "区間D向け。腐植、根返り、朽木、折れ株、落葉と下草。Unityの独立サンプルで歩行確認済み。"
+      "notes": "未受入（2026-11-29）: 想定図の受け入れ・本編経路のGPU計測・被覆の目標が未達。段9で使う時に想定図から作り直す。区間D向け。腐植、根返り、朽木、折れ株、落葉と下草。Unityの独立サンプルで歩行確認済み。"
     },
     {
       "id": "road_drainage_prefab",
@@ -615,7 +615,7 @@
       "runtimeCallable": true,
       "scope": "sample_only",
       "license": "プロジェクト内制作 + CC0 素材",
-      "notes": "区間B向け。舗装端・法面・側溝・吐口2形状と護床。Unityの独立サンプルで歩行確認済み。"
+      "notes": "未受入（2026-11-29）: 想定図の受け入れ・本編経路のGPU計測・被覆の目標が未達。段9で使う時に想定図から作り直す。区間B向け。舗装端・法面・側溝・吐口2形状と護床。Unityの独立サンプルで歩行確認済み。"
     },
     {
       "id": "region_woodland_geometry",

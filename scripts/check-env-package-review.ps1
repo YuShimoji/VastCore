@@ -135,7 +135,7 @@ else {
     }
 }
 
-$allowedStops = @('converged', 'converged_round1', 'escalated_boundary', 'escalated_direction', 'escalated_after_pivot')
+$allowedStops = @('converged', 'converged_round1', 'standalone_unaccepted', 'escalated_boundary', 'escalated_direction', 'escalated_after_pivot')
 $stopReason = [string]$m.stopReason
 if ($stopReason -and ($allowedStops -notcontains $stopReason)) {
     Add-Err "Invalid stopReason '$stopReason'. Allowed: $($allowedStops -join ', ')"
@@ -320,6 +320,31 @@ for ($i = 0; $i -lt $resTasks.Count; $i++) {
     foreach ($rf in @('purpose', 'effect', 'requirements', 'currentState', 'owner', 'nextMove')) {
         if ([string]::IsNullOrWhiteSpace([string]$rt.$rf)) {
             Add-Err "residualTasks[$i] is missing required field: $rf"
+        }
+    }
+}
+
+# Judge the content, not only the fields (2026-11-29: three packages passed with an own round-0
+# capture as the target, self-set cover targets far below DS-015 3.3, and no GPU cost).
+$targetName = [System.IO.Path]::GetFileName([string]$m.targetConceptImage)
+if ($targetName -match '^(round|unity|ground|overview|draft|final|play|before|after)[-_0-9]' -or
+    [string]$m.targetConceptImage -eq [string]$m.unityBeforeImage -or
+    [string]$m.targetConceptImage -eq [string]$m.unityAfterImage) {
+    Add-Err "targetConceptImage '$targetName' looks like an own Unity capture. The target is a painted or generated view made before building (DS-015 §3)."
+}
+if ($stopReason -eq 'converged') {
+    $why = 'Return with stopReason=standalone_unaccepted until it holds.'
+    if ([string]::IsNullOrWhiteSpace([string]$m.targetAccepted)) {
+        Add-Err "stopReason='converged' needs targetAccepted (who accepted the target image and when). $why"
+    }
+    if (-not $m.metrics -or $null -eq $m.metrics.gpuMs) {
+        Add-Err "stopReason='converged' needs metrics.gpuMs measured on the normal route. $why"
+    }
+    if ($m.groundEvidence -and $m.groundEvidence.coverage) {
+        foreach ($b in @($m.groundEvidence.coverage.bands)) {
+            if ([double]$b.measured -lt [double]$b.target) {
+                Add-Err "stopReason='converged' with coverage band '$($b.band)' at $($b.measured) below its target $($b.target); belowTargetReason does not make it converged. $why"
+            }
         }
     }
 }
