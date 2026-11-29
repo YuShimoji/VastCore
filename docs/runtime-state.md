@@ -40,7 +40,7 @@ Last Updated: 2026-11-30
 
 ## Current Trust Assessment
 
-- 再開確認（thank、2026-11-30、`0b93a9e9`）：状態検査と RegionMapPreview Release ビルドは通過。Unity 6000.3.6f1 は Package Manager の `path` undefined でコンパイル前に終了（exit 1）。この端末の Unity テストと PC Player 計測は未確認。[既知の症状](restart/VC_RESTART_20261101_HISTORY.md#2026-11-21-thank版sp-017再開準備--状態本文原文)
+- 再開確認（thank、2026-11-30、`0b93a9e9` を取り込み）：状態・LFS 検査と RegionMapPreview Release ビルドは通過。素材検査の残りは Voyage の既存 UI 画像25枚の出所記録（TX002）。Unity 6000.3.6f1 は Package Manager の `path` undefined でコンパイル前に終了（exit 1）。この端末の Unity テストと PC Player 計測は未確認。[既知の症状](restart/VC_RESTART_20261101_HISTORY.md#2026-11-21-thank版sp-017再開準備--状態本文原文)
 
 - [Rural Coastal](02_design/ENVIRONMENT_PACKAGE_CATALOG.md#湿地崖錐畑と畦港の岸壁) はA案の4区画を個別Prefab化。Unity 6000.3.6f1の通常メニューで全区画を完走。日照4条件の撮影とEditorのGPU計測（地上1.63〜10.15ms）は [比較ページ](<D:/AI-Runs/VastCore/environment-packages/RuralCoastal/index.html>)。台帳に想定図との差を記録。Windows Playerと本編配置時の負荷は未計測。
 - 段9の [独立環境パッケージ3件](02_design/ENVIRONMENT_PACKAGE_CATALOG.md) は、足元の起伏、地表材、草の群れと礫の接地を改修。Unity 6000.3.6f1 で地上・俯瞰を日照4条件で確認し、通常メニューのPlayを全3件完走。[修正前後の地上画像](<D:/AI-Runs/VastCore/environment-packages/ground-refinement/comparison-round-4.jpg>) と [比較ページ](<D:/AI-Runs/VastCore/work-hub/index.html>) を用意。想定図の受入と本編B・C・Dの配置、PC PlayerのGPUは各区間で確認する。

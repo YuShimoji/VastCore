@@ -10,6 +10,7 @@
       "author": "ambientCG",
       "retrieved": "2026-11-30",
       "tileMetres": 0,
+      "generator": "scripts/blender/build_plane_tree.py",
       "notes": "LeafSet010 1K-JPG (Color + Opacity, md5 of the zip df8a70ec6a9b890bd5fc4a2d6a22935e) laid along thin stems as four twig sprays and rendered unlit from above into a 2x2 atlas by scripts/blender/build_plane_tree.py. Colour darkened to a summer leaf (x0.50/0.56/0.80, mean sRGB 59/87/29) and bled into the transparent pixels."
     },
     {
