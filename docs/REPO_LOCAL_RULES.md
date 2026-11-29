@@ -84,7 +84,10 @@ the same version, entry point, and conditions. Limit other reads to the relevant
   `scripts/check-env-package-review.ps1` (with `-RequireGroundEvidence -RequirePartsGate`
   for new ground/parts work). Do not stop after Round 1 with only a "remaining gaps"
   note. Record each round's effect and cost; revert changes with no measured gain
-  and add them to DS-015 4.4.
+  and add them to DS-015 4.4. If the same visual or volume gap persists across
+  two rounds or two user rejections, stop patching the existing structure and
+  switch to rebuilding the underlying assets or rendering method (DS-015 §4.1).
+  Never claim 3D eye-level volume from 2D top-down ground-coverage percentages alone.
 
 ## State Sync Is Part Of Completion
 

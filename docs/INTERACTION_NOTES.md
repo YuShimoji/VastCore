@@ -68,6 +68,11 @@ When the user asks for look/environment work, reframe before building using the 
   correction). For look work, research references and write the expected look
   (what must read at far, middle and near range, with reference images) before
   building; then compare the screen against that target.
+- Treating partial user praise ("the foreground improved, keep it") as a freeze
+  on old assets, old UV crops, or old mesh layers; preserve the visual outcome,
+  not the legacy structure.
+- Answering an eye-level volume or concept-art gap by citing improvements in
+  secondary metrics such as 2D ground coverage.
 
 Durable user preferences belong in `docs/USER_REQUEST_LEDGER.md`; this file owns
 only interaction behavior.

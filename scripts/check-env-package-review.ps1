@@ -157,6 +157,7 @@ if ($strictGround -and $stopReason -eq 'converged_round1') {
 }
 
 $hasPivot = $false
+$rejectedRounds = 0
 $roundHashes = @{}
 for ($i = 0; $i -lt $iters.Count; $i++) {
     $it = $iters[$i]
@@ -176,8 +177,11 @@ for ($i = 0; $i -lt $iters.Count; $i++) {
         if ($it.kept -isnot [bool]) {
             Add-Err "iterations[$i].kept must be true or false (DS-015 3.4)."
         }
-        elseif (-not $it.kept -and [string]::IsNullOrWhiteSpace([string]$it.rejectReason)) {
-            Add-Err "iterations[$i] was not kept but has no rejectReason. Record it and add a row to DS-015 4.4."
+        elseif (-not $it.kept) {
+            $rejectedRounds++
+            if ([string]::IsNullOrWhiteSpace([string]$it.rejectReason)) {
+                Add-Err "iterations[$i] was not kept but has no rejectReason. Record it and add a row to DS-015 4.4."
+            }
         }
 
         $hash = Get-EvidenceImageHash "iterations[$i].evidenceImage" $it.evidenceImage
@@ -198,6 +202,9 @@ for ($i = 0; $i -lt $iters.Count; $i++) {
 if ($stopReason -eq 'escalated_after_pivot' -and -not $hasPivot) {
     Add-Err "stopReason='escalated_after_pivot' requires at least one iteration with structuralPivot=true."
 }
+if ($strictGround -and $rejectedRounds -ge 2 -and -not $hasPivot) {
+    Add-Err "Found $rejectedRounds rejected round(s) (kept=false) without any structuralPivot=true. After two failed adjustments, rebuild the underlying assets or switch rendering method (DS-015 §4.1)."
+}
 
 if ($strictGround) {
     $ground = $m.groundEvidence
@@ -216,8 +223,8 @@ if ($strictGround) {
             Add-Err 'groundEvidence.playEvidence must point to a nonempty recording, screenshot, or log of the intended action.'
         }
 
-        # Ground cover is measured, not judged by eye (DS-015 3.3): the share of walkable ground that
-        # plants and props hide from above, per distance band, against the band's target.
+        # Ground cover is a 2D lower bound against bare ground (DS-015 3.3), not a substitute for
+        # eye-level 3D volume, silhouette height, or asset density.
         $cover = $ground.coverage
         if ($null -eq $cover -or [string]::IsNullOrWhiteSpace([string]$cover.method)) {
             Add-Err 'groundEvidence.coverage.method is required (for example RegionMapPreview --ground-cover).'
@@ -345,6 +352,16 @@ if ($stopReason -eq 'converged') {
             if ([double]$b.measured -lt [double]$b.target) {
                 Add-Err "stopReason='converged' with coverage band '$($b.band)' at $($b.measured) below its target $($b.target); belowTargetReason does not make it converged. $why"
             }
+        }
+    }
+    if ($RequireGroundEvidence -and $RequirePartsGate) {
+        $vol = if ($m.groundEvidence -and $m.groundEvidence.PSObject.Properties['volumeCheck']) { $m.groundEvidence.volumeCheck } else { $null }
+        if ($null -eq $vol -or [string]::IsNullOrWhiteSpace([string]$vol.finding) -or
+            ([string]::IsNullOrWhiteSpace([string]$vol.referenceObject) -and [string]::IsNullOrWhiteSpace([string]$vol.comparisonImage))) {
+            Add-Err "stopReason='converged' with -RequireGroundEvidence -RequirePartsGate requires groundEvidence.volumeCheck (finding plus referenceObject or comparisonImage verifying eye-level 3D volume/height and asset quality, DS-015 §3.3). $why"
+        }
+        elseif (-not [string]::IsNullOrWhiteSpace([string]$vol.comparisonImage)) {
+            $null = Get-EvidenceImageHash 'groundEvidence.volumeCheck.comparisonImage' $vol.comparisonImage
         }
     }
 }
