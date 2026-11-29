@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: SlabConcreteC-5d8ce27d25
+  m_Name: DS011_Baked_shipping_container-18bbf74580
   m_Shader: {fileID: 4800000, guid: a4dd2e9721c48b34381e614a7cd15e91, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -24,11 +24,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: dbf0257c765f3a84eabb369fe75dc677, type: 3}
+        m_Texture: {fileID: 2800000, guid: 5b72e5ac55f6731468a5e8e5cd99fe59, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _NormalMap:
-        m_Texture: {fileID: 2800000, guid: db341817fb6ec3b488e3e2857ec0568d, type: 3}
+        m_Texture: {fileID: 2800000, guid: 6c86285bb488ead428e1da5c27349e05, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _RoughnessMap:
@@ -38,13 +38,13 @@ Material:
     m_Ints: []
     m_Floats:
     - _Metallic: 0
-    - _NormalStrength: 0.55
+    - _NormalStrength: 1
     - _PackedSurface: 0
-    - _Roughness: 0.8
+    - _Roughness: 0.85
     - _UseRoughnessMap: 0
-    - _UvScale: 0.42
+    - _UvScale: 1
     m_Colors:
-    - _BaseColor: {r: 0.7058824, g: 0.6862745, b: 0.6431373, a: 1}
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _PropGround: {r: 0, g: 0, b: 0, a: 0}
     - _PropGroundColor: {r: 0.72, g: 0.56, b: 0.4, a: 1}
     - _PropMossColor: {r: 0.22, g: 0.34, b: 0.14, a: 1}

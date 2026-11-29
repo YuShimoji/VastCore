@@ -627,6 +627,14 @@ def paint_at(x, z, y):
     grass = max(0.0, 1.0 - gravel - soil)
     total = grass + gravel + soil
     shade = 0.9 + 0.1 * noise_at(x, z, 0.21, 3.3)
+    # Round 8 (structural pivot after two colour-only rounds read as sand): the paddocks get 30-60 m patches of darker,
+    # denser dry grass through the shader's brightness channel, as the mottled pasture in the concept.
+    # Round 9: Round 8's patches moved the image by at most 13 levels against the concept's 60-127 spread, so the patch
+    # edges are sharpened and a 5-10 m tuft scale added (exposure then spans about 0.6-0.95).
+    paddock = smooth(12.0, 22.0, a) * (1.0 - pad_weight(x, z, 10.0))
+    patches = smooth(0.3, 0.75, 0.5 + 1.5 * noise_at(x, z, 0.021, 9.1) + 0.35 * noise_at(x, z, 0.07, 2.4))
+    tufts = min(1.0, max(0.0, 0.5 + noise_at(x, z, 0.19, 5.5)))
+    shade *= 1.0 - paddock * (0.62 * patches + 0.25 * tufts)
     return soil / total, grass / total, gravel / total, shade
 
 
@@ -794,6 +802,26 @@ def dry_regrade(source, folder, name, dark, light, keep=0.18, gamma=1.0):
     write_array(folder / name, out)
 
 
+CONTAINER = "Assets/Art/Textures/CNT/shipping_container/shipping_container"
+CONTAINER_PAINTS = {"ContainerOxide": (0.60, 0.27, 0.17), "ContainerRed": (0.55, 0.19, 0.14),
+                    "ContainerGreen": (0.27, 0.37, 0.25)}
+
+
+def container_paints(folder):
+    """Round 6: repaint the shared container atlas's blue panels in the oxide, red and green of the concept's box stack.
+
+    Only blue-dominant texels change; rust, decals and the dark frame keep their own colour. Half resolution (1024)."""
+    rgb = load_photo(CONTAINER + "_diff_2k.jpg")[::2, ::2]
+    lum = rgb @ np.array((0.2126, 0.7152, 0.0722), dtype=np.float32)
+    mask = np.clip((rgb[..., 2] - rgb[..., :2].mean(axis=2) - 0.03) / 0.07, 0, 1)
+    ref = float(np.median(lum[mask > 0.5])) if (mask > 0.5).any() else 0.4
+    for name, paint in CONTAINER_PAINTS.items():
+        recolour = np.clip(np.array(paint, np.float32) * (lum / ref)[..., None], 0, 1)
+        out = np.ones(rgb.shape[:2] + (4,), np.float32)
+        out[..., :3] = rgb * (1 - mask[..., None]) + recolour * mask[..., None]
+        write_array(folder / f"{name}_Color.png", out)
+
+
 def trimdek_profile(u):
     """Height 0..1 of a trapezoidal roof/wall sheet across u in metres: ribs at 190 mm, 25 mm crests, two pan stiffeners."""
     x = np.mod(u, 0.19) - 0.095
@@ -858,9 +886,10 @@ def materials():
         "Concrete": concrete("Concrete", "#B8B3A8"),
         "WheelStopConcrete": concrete("WheelStopConcrete", "#C6C1B6", 0.9),
         "DriveConcrete": concrete("DriveConcrete", "#C9C4B8", 0.4),
-        "SlabConcreteA": concrete("SlabConcreteA", "#C7C3B9", 0.42),
-        "SlabConcreteB": concrete("SlabConcreteB", "#BEB9AE", 0.42),
-        "SlabConcreteC": concrete("SlabConcreteC", "#B4AFA4", 0.42),
+        # Round 6: a narrower spread so the hardstand reads as one weathered slab field, not a checkerboard.
+        "SlabConcreteA": concrete("SlabConcreteA", "#C6C2B8", 0.42),
+        "SlabConcreteB": concrete("SlabConcreteB", "#C1BDB2", 0.42),
+        "SlabConcreteC": concrete("SlabConcreteC", "#BBB7AC", 0.42),
         "SlabConcreteStained": concrete("SlabConcreteStained", "#A39E94", 0.42, 0.26),
         "SlabJoint": concrete("SlabJoint", "#3E3C38"),
         "Cladding": sheet("Cladding", "#E6E3D8", 0.42, 0.25),
@@ -919,7 +948,10 @@ def build(folder):
     chainlink_texture(folder)
     safety_yellow_texture(folder)
     cladding_textures(folder)
-    dry_regrade(GRASS + "_Color.jpg", folder, "DryGrass_Color.png", (0.27, 0.25, 0.14), (0.78, 0.70, 0.46), 0.22)
+    # Round 6 warmed the olive that read green in Unity (G/R 0.95); Round 7 pulled the overshoot back from desert orange
+    # towards the concept's muted straw (rendered verge G/R 0.79, B/R 0.54).
+    dry_regrade(GRASS + "_Color.jpg", folder, "DryGrass_Color.png", (0.33, 0.27, 0.18), (0.83, 0.68, 0.52), 0.10)
+    container_paints(folder)
     dry_regrade(BLADE + "_diff_1k.jpg", folder, "DryBlade_Color.png", (0.30, 0.27, 0.15), (0.82, 0.74, 0.50), 0.25)
 
     ground_mesh(False).export(folder, "YardGround_lod0")
@@ -1013,10 +1045,11 @@ def build(folder):
             prop("GuidePost", f"Guide post {len(parts)}", (x, height_at(x, z), z + side * 6.0), yaw, "context")
         z += 24.0
 
-    def shared(name, family, slug, position, yaw=0.0, role="landmark", scale=1.0, lod=True):
+    def shared(name, family, slug, position, yaw=0.0, role="landmark", scale=1.0, lod=True, materials=()):
         base = f"{MODELS}/{family}/{slug}"
         parts.append(part(name, role, base + ("_lod0.fbx" if lod else ".fbx"), lod1=base + "_lod1.fbx" if lod else "",
-                          position=position, yaw=yaw, scale=scale, source=f"DS-011 shared model {family}"))
+                          position=position, yaw=yaw, scale=scale, materials=materials,
+                          source=f"DS-011 shared model {family}"))
 
     # Pallets and stock along the dock and in the storage bay
     stacks = [(8.4, -1.8, 3), (10.0, -1.6, 1), (19.3, -2.4, 5), (29.6, -1.9, 2), (24.0, -9.0, 4), (25.4, -9.2, 2),
@@ -1034,9 +1067,13 @@ def build(folder):
     for i, (x, z) in enumerate(((58.2, 6.8), (58.9, 6.9), (58.5, 6.2), (59.2, 6.3), (57.8, 7.5))):
         shared(f"Steel drum {i + 1}", "CNT/cnt_steel_drum", "ribbed_200L_upright", (x, top - 0.05, z), rng.uniform(0, 360))
     shared("Tipped steel drum", "CNT/cnt_steel_drum", "tipped_drum", (60.6, top - 0.05, 5.6), 63)
+    # Round 6: the shared atlas is blue; the concept's stack is oxide, red and green, so each box gets a repainted map.
+    paints = ("ContainerOxide", "ContainerGreen", "ContainerRed", "ContainerRed")
     for i, (x, z, y) in enumerate(((25.0, -31.0, 0.0), (32.5, -31.0, 0.0), (40.0, -30.6, 0.0), (25.2, -31.0, 2.59))):
+        paint = [surface("DS011_Baked_shipping_container", "#FFFFFF", f"{paints[i]}_Color.png", CONTAINER + "_nor_gl_2k.jpg",
+                         "", 1.0, 0.15, 1.0)]
         shared(f"20 ft container {i + 1}", "CNT/cnt_metal_cargo_container", "iso_20ft_closed",
-               (x, PAD + 0.01 + y, z), rng.uniform(-1.5, 1.5) + (180 if i % 2 else 0))
+               (x, PAD + 0.01 + y, z), rng.uniform(-1.5, 1.5) + (180 if i % 2 else 0), materials=paint)
     for i, x in enumerate((21.0, 23.2, 45.0, 47.2)):
         shared(f"Concrete barrier {i + 1}", "STR/str_metal_barricade", "damaged_chipped_barrier", (x, top - 0.05, -23.4), rng.uniform(-3, 3))
     shared("Fire main isolation valve", "MAC/mac_pipe_module", "valve_wheel_unit", (-1.2, top - 0.05, 13.6), 90)
@@ -1052,7 +1089,7 @@ def build(folder):
             continue
         if abs(x - XR) < 14:
             continue
-        trees.append((x, z, rng.uniform(0.95, 1.6)))
+        trees.append((x, z, rng.uniform(1.35, 2.1)))  # Round 6: concept eucalypts are 12-16 m, not 8-10 m
     for z in span(-120, 150, 19.0):
         x = XR - 12.5 + rng.uniform(-1.5, 1.5)
         trees.append((x, z + rng.uniform(-4, 4), rng.uniform(1.0, 1.45)))
@@ -1125,6 +1162,10 @@ def build(folder):
         dict(files=["ProfiledSheet_Color.png", "ProfiledSheet_NormalGL.png"], origin="generated",
              generator="scripts/build-urban-industrial-yard.py", license="project", author="VastCore", tileMetres=0.76,
              notes="Trapezoidal steel sheet, 190 mm rib pitch and 29 mm ribs: neutral colour with baked rib cavities, GL normal map."),
+        dict(files=[f"{name}_Color.png" for name in CONTAINER_PAINTS], origin="generated",
+             generator="scripts/build-urban-industrial-yard.py", license="CC0-1.0", author="VastCore; base atlas Grab3D (CC0)",
+             source="https://grab3d.com/models/city/shipping-container-proz/", tileMetres=6.06,
+             notes="The shared container atlas at half resolution with its blue panels repainted oxide, red and green (luminance kept); UV atlas of one 6.06 m box."),
         dict(files=["DryGrass_Color.png"], origin="generated", generator="scripts/build-urban-industrial-yard.py",
              license="project", author="VastCore; base photo ambientCG Grass005 (CC0)", source="https://ambientcg.com/view?id=Grass005",
              tileMetres=round(1 / 0.72, 3), notes="Grass005 re-graded from lawn green to the dry straw-olive of a regional road verge."),

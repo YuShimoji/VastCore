@@ -252,7 +252,7 @@
         },
         {
           "slot": "SlabConcreteA",
-          "tint": "#C7C3B9",
+          "tint": "#C6C2B8",
           "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
           "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
           "roughness": "",
@@ -264,7 +264,7 @@
         },
         {
           "slot": "SlabConcreteB",
-          "tint": "#BEB9AE",
+          "tint": "#C1BDB2",
           "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
           "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
           "roughness": "",
@@ -276,7 +276,7 @@
         },
         {
           "slot": "SlabConcreteC",
-          "tint": "#B4AFA4",
+          "tint": "#BBB7AC",
           "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
           "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
           "roughness": "",
@@ -5090,7 +5090,20 @@
       "z": -31.0,
       "yaw": -0.57,
       "scale": 1.0,
-      "materials": [],
+      "materials": [
+        {
+          "slot": "DS011_Baked_shipping_container",
+          "tint": "#FFFFFF",
+          "color": "ContainerOxide_Color.png",
+          "normal": "Assets/Art/Textures/CNT/shipping_container/shipping_container_nor_gl_2k.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.15,
+          "normalStrength": 1.0,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
       "source": "DS-011 shared model CNT/cnt_metal_cargo_container"
     },
     {
@@ -5103,7 +5116,20 @@
       "z": -31.0,
       "yaw": 180.61,
       "scale": 1.0,
-      "materials": [],
+      "materials": [
+        {
+          "slot": "DS011_Baked_shipping_container",
+          "tint": "#FFFFFF",
+          "color": "ContainerGreen_Color.png",
+          "normal": "Assets/Art/Textures/CNT/shipping_container/shipping_container_nor_gl_2k.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.15,
+          "normalStrength": 1.0,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
       "source": "DS-011 shared model CNT/cnt_metal_cargo_container"
     },
     {
@@ -5116,7 +5142,20 @@
       "z": -30.6,
       "yaw": -0.29,
       "scale": 1.0,
-      "materials": [],
+      "materials": [
+        {
+          "slot": "DS011_Baked_shipping_container",
+          "tint": "#FFFFFF",
+          "color": "ContainerRed_Color.png",
+          "normal": "Assets/Art/Textures/CNT/shipping_container/shipping_container_nor_gl_2k.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.15,
+          "normalStrength": 1.0,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
       "source": "DS-011 shared model CNT/cnt_metal_cargo_container"
     },
     {
@@ -5129,7 +5168,20 @@
       "z": -31.0,
       "yaw": 179.75,
       "scale": 1.0,
-      "materials": [],
+      "materials": [
+        {
+          "slot": "DS011_Baked_shipping_container",
+          "tint": "#FFFFFF",
+          "color": "ContainerRed_Color.png",
+          "normal": "Assets/Art/Textures/CNT/shipping_container/shipping_container_nor_gl_2k.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.15,
+          "normalStrength": 1.0,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
       "source": "DS-011 shared model CNT/cnt_metal_cargo_container"
     },
     {
@@ -5310,7 +5362,7 @@
       "y": 0.0801,
       "z": -57.9427,
       "yaw": 176.12,
-      "scale": 1.1171,
+      "scale": 1.5428,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -5354,7 +5406,7 @@
       "y": 5.0923,
       "z": -58.1565,
       "yaw": 232.75,
-      "scale": 1.5052,
+      "scale": 1.9906,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -5398,7 +5450,7 @@
       "y": 0.0505,
       "z": -98.3838,
       "yaw": 191.54,
-      "scale": 1.2034,
+      "scale": 1.6424,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -5442,7 +5494,7 @@
       "y": 11.1537,
       "z": -140.8448,
       "yaw": 265.26,
-      "scale": 0.9826,
+      "scale": 1.3876,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -5486,7 +5538,7 @@
       "y": 6.1001,
       "z": 110.3417,
       "yaw": 210.47,
-      "scale": 1.1723,
+      "scale": 1.6065,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -5530,7 +5582,7 @@
       "y": -0.015,
       "z": 70.8443,
       "yaw": 285.02,
-      "scale": 1.5535,
+      "scale": 2.0464,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -5574,7 +5626,7 @@
       "y": 3.4605,
       "z": -16.4283,
       "yaw": 287.73,
-      "scale": 1.1257,
+      "scale": 1.5528,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -5618,7 +5670,7 @@
       "y": 14.4051,
       "z": -122.6985,
       "yaw": 349.06,
-      "scale": 1.4988,
+      "scale": 1.9833,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -5662,7 +5714,7 @@
       "y": 21.0767,
       "z": 123.6876,
       "yaw": 60.04,
-      "scale": 1.124,
+      "scale": 1.5507,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -5706,7 +5758,7 @@
       "y": 5.1125,
       "z": 55.4572,
       "yaw": 92.7,
-      "scale": 0.9811,
+      "scale": 1.3859,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -5750,7 +5802,7 @@
       "y": 0.3603,
       "z": -101.772,
       "yaw": 109.08,
-      "scale": 0.9828,
+      "scale": 1.3879,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -5794,7 +5846,7 @@
       "y": 11.6742,
       "z": 29.9904,
       "yaw": 270.43,
-      "scale": 1.548,
+      "scale": 2.04,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -5838,7 +5890,7 @@
       "y": 0.0815,
       "z": 126.878,
       "yaw": 184.42,
-      "scale": 1.2966,
+      "scale": 1.75,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -5882,7 +5934,7 @@
       "y": 8.8622,
       "z": 172.2206,
       "yaw": 238.25,
-      "scale": 1.4382,
+      "scale": 1.9133,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -5926,7 +5978,7 @@
       "y": 6.6719,
       "z": 105.9465,
       "yaw": 210.02,
-      "scale": 1.1212,
+      "scale": 1.5475,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -5970,7 +6022,7 @@
       "y": 0.1294,
       "z": 98.6274,
       "yaw": 254.45,
-      "scale": 1.4825,
+      "scale": 1.9644,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6014,7 +6066,7 @@
       "y": 20.1197,
       "z": 126.0112,
       "yaw": 170.84,
-      "scale": 1.4826,
+      "scale": 1.9645,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6058,7 +6110,7 @@
       "y": -0.1125,
       "z": -3.5738,
       "yaw": 121.01,
-      "scale": 1.3106,
+      "scale": 1.7661,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6102,7 +6154,7 @@
       "y": 11.1925,
       "z": 125.8384,
       "yaw": 253.75,
-      "scale": 1.5485,
+      "scale": 2.0405,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6146,7 +6198,7 @@
       "y": 6.7406,
       "z": 139.509,
       "yaw": 126.15,
-      "scale": 1.1855,
+      "scale": 1.6218,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6190,7 +6242,7 @@
       "y": 7.1155,
       "z": 162.3932,
       "yaw": 47.15,
-      "scale": 1.0343,
+      "scale": 1.4473,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6234,7 +6286,7 @@
       "y": -0.0489,
       "z": -21.5561,
       "yaw": 73.98,
-      "scale": 0.998,
+      "scale": 1.4054,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6278,7 +6330,7 @@
       "y": 0.0361,
       "z": 40.1298,
       "yaw": 47.78,
-      "scale": 1.3882,
+      "scale": 1.8556,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6322,7 +6374,7 @@
       "y": -0.0048,
       "z": -93.1455,
       "yaw": 158.7,
-      "scale": 1.4076,
+      "scale": 1.878,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6366,7 +6418,7 @@
       "y": 0.1492,
       "z": 30.3841,
       "yaw": 86.45,
-      "scale": 1.0334,
+      "scale": 1.4462,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6410,7 +6462,7 @@
       "y": 3.914,
       "z": 156.9761,
       "yaw": 54.14,
-      "scale": 1.4843,
+      "scale": 1.9665,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6454,7 +6506,7 @@
       "y": 2.3105,
       "z": 111.6793,
       "yaw": 269.83,
-      "scale": 1.5348,
+      "scale": 2.0248,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6498,7 +6550,7 @@
       "y": 8.8205,
       "z": 78.7908,
       "yaw": 312.06,
-      "scale": 1.08,
+      "scale": 1.5,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6542,7 +6594,7 @@
       "y": 6.9556,
       "z": -105.6564,
       "yaw": 270.74,
-      "scale": 1.3384,
+      "scale": 1.7981,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6586,7 +6638,7 @@
       "y": 10.1335,
       "z": 88.2917,
       "yaw": 308.02,
-      "scale": 1.0245,
+      "scale": 1.436,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6630,7 +6682,7 @@
       "y": 0.0953,
       "z": 25.2428,
       "yaw": 82.3,
-      "scale": 1.3969,
+      "scale": 1.8656,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6674,7 +6726,7 @@
       "y": 0.5902,
       "z": -37.8219,
       "yaw": 153.26,
-      "scale": 1.3109,
+      "scale": 1.7664,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6718,7 +6770,7 @@
       "y": -0.0029,
       "z": -56.3493,
       "yaw": 180.0,
-      "scale": 1.2686,
+      "scale": 1.7176,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6762,7 +6814,7 @@
       "y": -0.0441,
       "z": -18.8754,
       "yaw": 314.05,
-      "scale": 1.5411,
+      "scale": 2.0321,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6806,7 +6858,7 @@
       "y": 14.6856,
       "z": -127.0513,
       "yaw": 320.68,
-      "scale": 1.0717,
+      "scale": 1.4904,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6850,7 +6902,7 @@
       "y": 7.8409,
       "z": 166.2888,
       "yaw": 102.87,
-      "scale": 1.1506,
+      "scale": 1.5815,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6894,7 +6946,7 @@
       "y": -0.0849,
       "z": -3.2569,
       "yaw": 234.08,
-      "scale": 1.5996,
+      "scale": 2.0996,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6938,7 +6990,7 @@
       "y": 1.5078,
       "z": 143.0636,
       "yaw": 350.35,
-      "scale": 1.5438,
+      "scale": 2.0351,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -6982,7 +7034,7 @@
       "y": 20.0985,
       "z": 174.3665,
       "yaw": 255.37,
-      "scale": 1.252,
+      "scale": 1.6984,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -7026,7 +7078,7 @@
       "y": 21.4578,
       "z": 138.5878,
       "yaw": 58.53,
-      "scale": 1.2983,
+      "scale": 1.7519,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -7070,7 +7122,7 @@
       "y": 1.509,
       "z": -103.9773,
       "yaw": 150.8,
-      "scale": 1.0894,
+      "scale": 1.5109,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -7114,7 +7166,7 @@
       "y": -0.0736,
       "z": -8.5461,
       "yaw": 118.35,
-      "scale": 1.3773,
+      "scale": 1.843,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -7158,7 +7210,7 @@
       "y": 5.7739,
       "z": 66.544,
       "yaw": 189.05,
-      "scale": 1.1188,
+      "scale": 1.5448,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -7202,7 +7254,7 @@
       "y": 13.8113,
       "z": -74.5362,
       "yaw": 5.4,
-      "scale": 1.571,
+      "scale": 2.0665,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -7246,7 +7298,7 @@
       "y": 0.0047,
       "z": 81.0904,
       "yaw": 231.23,
-      "scale": 1.5972,
+      "scale": 2.0967,
       "materials": [
         {
           "slot": "BankTreeBark",
@@ -7290,7 +7342,7 @@
       "y": 16.9106,
       "z": 154.364,
       "yaw": 347.75,
-      "scale": 1.3192,
+      "scale": 1.776,
       "materials": [
         {
           "slot": "BankTreeBark",

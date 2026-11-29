@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: SlabConcreteA-00cf3c1ff9
+  m_Name: SlabConcreteC-45b20ece37
   m_Shader: {fileID: 4800000, guid: a4dd2e9721c48b34381e614a7cd15e91, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -44,7 +44,7 @@ Material:
     - _UseRoughnessMap: 0
     - _UvScale: 0.42
     m_Colors:
-    - _BaseColor: {r: 0.78039217, g: 0.7647059, b: 0.7254902, a: 1}
+    - _BaseColor: {r: 0.73333335, g: 0.7176471, b: 0.6745098, a: 1}
     - _PropGround: {r: 0, g: 0, b: 0, a: 0}
     - _PropGroundColor: {r: 0.72, g: 0.56, b: 0.4, a: 1}
     - _PropMossColor: {r: 0.22, g: 0.34, b: 0.14, a: 1}
