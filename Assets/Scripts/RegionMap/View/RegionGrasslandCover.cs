@@ -393,9 +393,10 @@ namespace Vastcore.RegionMap
             if (colonySurface)
             {
                 mesh.SetNormals(g._surfaceNormals);
-                // The shader raises the canopy from these grounded vertices.
+                // Leave upper headroom for the standing seed heads raised by the shader.
                 Bounds bounds = mesh.bounds;
-                bounds.Expand(new Vector3(0f, 2f * ColonyMaxHeight, 0f));
+                float upperMargin = ColonyMaxHeight + 2.30f;
+                bounds.SetMinMax(bounds.min - Vector3.up * ColonyMaxHeight, bounds.max + Vector3.up * upperMargin);
                 mesh.bounds = bounds;
             }
             if (colonyMiddle)

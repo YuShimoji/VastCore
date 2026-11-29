@@ -176,16 +176,16 @@
         }
       },
       "latestReview": {
-        "path": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/index.html",
-        "image": "D:/AI-Runs/VastCore/grassland-landing/after-coverage/grassland-ground.png",
+        "path": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/ridge-silhouette/index.html",
+        "image": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/ridge-silhouette/proof-final/revised/site-1/grassland-trail.png",
         "date": "2026-11-29",
-        "note": "着地後2秒33ms超 5->0、草0.1〜0.2秒、チャンク境界継ぎ目修正済み"
+        "note": "稜線の穂と日向の投影端を改修。足元77.83%・RGB一致、通常2地点と同経路のGPUを確認。"
       },
       "nextMove": {
         "actor": "user",
         "lane": "Acceptance",
         "actionType": "user_acceptance",
-        "summary": "4系統のカタログ美術採否と、投影輪郭・稜線穂の実機確認"
+        "summary": "4系統のカタログ美術採否、見下ろしの描画距離外に残る稜線の確認"
       }
     },
     {

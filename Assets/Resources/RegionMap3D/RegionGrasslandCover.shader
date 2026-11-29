@@ -75,6 +75,7 @@ Shader "Vastcore/RegionGrasslandCover"
             }
 
             static const float CanopyLiftScale = 0.49;
+            static const half SideRidgeWeightScale = 0.40h;
 
             float GrasslandCanopyLiftFraction(float eyeDistance)
             {
@@ -148,6 +149,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 half shadeGrowth = input.plant.r;
                 float3 groupNormal = float3(0, 1, 0);
                 float crownLift = 0.0;
+                half ridgeProfile = 0.0h;
                 [branch]
                 if (amount > 0.0h || overlook > 0.0h)
                 {
@@ -179,6 +181,11 @@ Shader "Vastcore/RegionGrasslandCover"
                         float support = CanopyLiftScale * GrasslandCanopyReach(eyeDistance)
                             * smoothstep(0.78, 0.97, groundNormal.y);
                         float canopyHeight = support * GrasslandColonyHeight(growth);
+                        if (eyeDistance > 125.0)
+                        {
+                            float viewSlope = abs(dot(_WorldSpaceCameraPos - rootWS, groundNormal)) / eyeDistance;
+                            ridgeProfile = smoothstep(125.0, 194.0, eyeDistance) * (1.0 - smoothstep(0.055, 0.185, viewSlope));
+                        }
                         if (understory)
                         {
                             float liftFraction = inclined ? GrasslandCanopyLiftFraction(eyeDistance) : 1.0;
@@ -190,6 +197,7 @@ Shader "Vastcore/RegionGrasslandCover"
                             {
                                 float exposedRise = canopyHeight * (1.0 - liftFraction) * smoothstep(0.06, 0.78, rise);
                                 height = rise * lerp(0.82, 1.36, growth) + exposedRise;
+                                height *= 1.0 - 0.30 * ridgeProfile * smoothstep(0.30, 0.92, rise);
                             }
                             offset.y = rootPlane + height + crownSlope;
                         }
@@ -198,13 +206,22 @@ Shader "Vastcore/RegionGrasslandCover"
                             // Keep the side projection rooted and expose the tips above the lower crown.
                             float stem = smoothstep(0.0, 0.44, offset.y - rootPlane);
                             offset.y += stem * (canopyHeight + lerp(0.28, 0.76, growth) * amount);
+                            // The standing projections carry the seed heads when seen along the slope.
+                            // Grow them in the same patches as the lower cover, with their bases fixed.
+                            float tallPatch = smoothstep(0.31, 0.76, growth);
+                            float extraRise = max(0.0, offset.y - rootPlane) * tallPatch * lerp(0.62, 1.02, input.plant.g);
+                            offset.y += ridgeProfile * min(2.30, extraRise);
                         }
                     }
                 }
                 o.atlasAndFade = float4(input.tussock.xy, fade, eyeDistance);
                 float2 radial = offset.xz / max(0.10, length(offset.xz) + max(0.0, offset.y) * 0.38);
                 half3 cardNormal = half3(radial.x, 0.86h, radial.y);
-                o.crown = half4(lerp(cardNormal, groupNormal, amount * (distantTips ? 0.88h : 0.44h)), input.tussock.z);
+                // Side records use 1.0; keep their grazing-view weight below the next projection kind.
+                half projection = input.tussock.z;
+                if (distantTips && !understory)
+                    projection += SideRidgeWeightScale * ridgeProfile;
+                o.crown = half4(lerp(cardNormal, groupNormal, amount * (distantTips ? 0.88h : 0.44h)), projection);
                 if (input.tussock.z > 0.5)
                 {
                     // Leave the card's height intact as its silhouette thins at the LOD boundary.
@@ -305,9 +322,6 @@ Shader "Vastcore/RegionGrasslandCover"
                 half3 normal = normalize(i.crown.xyz);
                 if (inclined)
                 {
-                    float3 face = cross(ddx(i.positionWS), ddy(i.positionWS));
-                    face *= (face.y < 0.0 ? -1.0 : 1.0) * rsqrt(max(1e-10, dot(face, face)));
-                    normal = normalize(lerp(normal, face, 0.39h));
                     height = lerp(height, saturate((frameUv.y - 0.10) * 1.20), 0.55h);
                 }
                 half sunlit = min(sun.shadowAttenuation, i.leaf.a);
@@ -322,6 +336,12 @@ Shader "Vastcore/RegionGrasslandCover"
                     // Keep a little contrast on projected leaves as their lighting approaches the lower canopy.
                     half blend = 0.82h * i.leaf.b * smoothstep(56.0, 136.0, i.atlasAndFade.w);
                     if (understory) blend = max(blend, 0.46h * i.leaf.b);
+                    if (inclined)
+                    {
+                        // Use the lower canopy's light at transparent edges without changing coverage.
+                        half edgeShade = 1.0h - smoothstep(0.02h, 0.30h, photo.a - cutoff);
+                        blend = max(blend, (0.46h + 0.41h * edgeShade) * i.leaf.b);
+                    }
                     half detail = lerp(lerp(0.72h, 1.15h, height), 0.90h * lerp(0.92h, 1.16h, height), blend);
                     half3 colony = RegionDisplayToLinear(GrasslandColonyColor(growth)) * detail;
                     albedo = lerp(albedo, colony, lerp(0.84h * i.leaf.b, 1.0h, blend));
@@ -334,6 +354,12 @@ Shader "Vastcore/RegionGrasslandCover"
                     ambientNormal = normalize(lerp(ambientNormal, normal, blend));
                     bounce = lerp(bounce, 0.16h, blend);
                     occlusion = lerp(occlusion, GrasslandColonyOcclusion(growth), blend);
+                }
+                if (i.crown.w > 1.0h && i.crown.w < 1.5h)
+                {
+                    half seedHead = saturate((i.crown.w - 1.0h) / SideRidgeWeightScale) * smoothstep(0.48h, 0.72h, frameUv.y);
+                    albedo *= lerp(1.0h, half3(1.33h, 1.19h, 0.95h), seedHead);
+                    occlusion = lerp(occlusion, 1.0h, 0.42h * seedHead);
                 }
                 half3 ambient = SampleSH(ambientNormal) + _RegionBounceColor.rgb * bounce;
                 half3 color = albedo * (sun.color * sunlit * direct + ambient * occlusion);
