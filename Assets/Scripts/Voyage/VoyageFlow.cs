@@ -76,7 +76,14 @@ namespace Vastcore.Voyage
         private ShipRobot _talkTo;
         private string _talkLine;
         private float _typed;
+        private int _lastShownChars = -1;
+        private string _lastTalkShown = "";
         private bool _choicesShown;
+        private float _choicesOpenedAt;
+        private float _nextBeepAt;
+        private bool _talkFlagsChanged;
+        private ShipInteractable _promptFocus;
+        private string _promptLabel;
 
         // 船内の小さな演出
         private bool _showerOn;
@@ -103,10 +110,16 @@ namespace Vastcore.Voyage
             _dialogue = new DialogueRunner(HasFlag, SetFlag, RunAction, Substitute);
 
             _explorer.RegionReady += HandleRegionReady;
+            RegionHost.OnMapSound += HandleMapSound;
+            RegionHost.OnWorldSoundEvent += HandleWorldSoundEvent;
+            RegionHost.OnWorldDiscoveryToast += HandleWorldDiscoveryToast;
             _audio.ListenerTarget = ListenerTransform;
             WireShip();
             _ui.AttachMapOverlay(_explorer.MapViewRect, _ui.Hud);
             _shipMap = new Vector2(_save.ShipMapX, _save.ShipMapY);
+            RegionHost.HasShipMapPosition = true;
+            RegionHost.ShipMapX = _shipMap.x;
+            RegionHost.ShipMapY = _shipMap.y;
             EnterTitle(true);
         }
 
@@ -423,14 +436,23 @@ namespace Vastcore.Voyage
             if (focus != null)
             {
                 bool pad = VoyageInput.UsingGamepad;
-                _ui.SetPrompt(pad ? "X" : "E", focus.Icon, focus.Verb + "　" + focus.Title, pad);
+                if (!ReferenceEquals(_promptFocus, focus))
+                {
+                    _promptFocus = focus;
+                    _promptLabel = focus.Verb + "　" + focus.Title;
+                }
+                _ui.SetPrompt(pad ? "X" : "E", focus.Icon, _promptLabel, pad);
                 if (VoyageInput.Interact && focus.Interact != null)
                 {
                     focus.Interact();
                     return;
                 }
             }
-            else _ui.SetPrompt(null);
+            else
+            {
+                _promptFocus = null;
+                _ui.SetPrompt(null);
+            }
 
             ShipRoom room = _ship.RoomAt(_player.transform.position + Vector3.up * 0.9f);
             if (room != _room)
@@ -438,6 +460,7 @@ namespace Vastcore.Voyage
                 _room = room;
                 _ui.ShowRoom(RoomName(room), RoomIcon(room));
             }
+            _env.UpdateShipRoomLighting(_room, dt);
             _autosaveTimer -= dt;
             if (_autosaveTimer <= 0f)
             {
@@ -534,7 +557,7 @@ namespace Vastcore.Voyage
         private void TickTerminal()
         {
             if (World != null && World.Mode != RegionWorldMode.Overview2D) return;
-            bool leave = _ui.TickLeaveButton(true) || VoyageInput.LeaveTerminal;
+            bool leave = _ui.TickLeaveButton(true, _audio.Ui) || VoyageInput.LeaveTerminal;
             if (VoyageInput.Pause && !_explorer.HasOpenCard)
             {
                 OpenPause();
@@ -630,6 +653,9 @@ namespace Vastcore.Voyage
                 _shipMap = Vector2.MoveTowards(_shipMap, _diveTarget, dt * 6f);
                 _save.ShipMapX = _shipMap.x;
                 _save.ShipMapY = _shipMap.y;
+                RegionHost.HasShipMapPosition = true;
+                RegionHost.ShipMapX = _shipMap.x;
+                RegionHost.ShipMapY = _shipMap.y;
             }
             bool overview = World == null || World.Mode == RegionWorldMode.Overview2D || World.Mode == RegionWorldMode.Diving || World.Mode == RegionWorldMode.Ascending;
             if (mapVisible && overview) _ui.SetShipMarker(true, _explorer.MapToViewLocal(_shipMap), _pulse);
@@ -657,7 +683,7 @@ namespace Vastcore.Voyage
             if (_restorePending && _explorer.IsReady)
             {
                 _restorePending = false;
-                _explorer.RestoreDiscoveries(_save.Discovered);
+                _explorer.RestoreDiscoveries(_save.Discovered, _save.DiscoveredDungeons, _save.ExpeditionDaysLeft);
             }
         }
 
@@ -706,11 +732,20 @@ namespace Vastcore.Voyage
                     LeaveTerminal();
                 }));
             if (_stage == Stage.World)
+            {
                 items.Add(new KeyValuePair<string, Action>("地図へ戻る", () =>
                 {
                     CloseOverlay();
                     if (World != null) World.AscendToOverview2D();
                 }));
+                items.Add(new KeyValuePair<string, Action>("飛空艇へ戻る", () =>
+                {
+                    CloseOverlay();
+                    if (World != null) World.ReturnToOverviewImmediate();
+                    _stage = Stage.Terminal;
+                    LeaveTerminal();
+                }));
+            }
             if (_stage == Stage.Ship || _stage == Stage.Terminal)
                 items.Add(new KeyValuePair<string, Action>("タイトルへ戻る", AskTitle));
             items.Add(new KeyValuePair<string, Action>("ゲームを終了", AskQuit));
@@ -867,11 +902,17 @@ namespace Vastcore.Voyage
             }
             _talkTo = robot;
             robot.Talking = true;
+            _player.ZeroVelocity();
+            _player.SetLookTarget(robot.transform);
             _talkLine = _dialogue.Line;
             _typed = 0f;
+            _lastShownChars = -1;
+            _lastTalkShown = "";
             _choicesShown = false;
+            _talkFlagsChanged = false;
+            _promptFocus = null;
             _ui.SetPrompt(null);
-            _audio.Play(_audio.FirstAvailable("voice_" + robot.DialogueId + "_hello", "ui_open"), AudioBus.Voice, 0.7f);
+            _audio.Play(_audio.FirstAvailable("voice_" + robot.DialogueId, "voice_robot", "ui_open"), AudioBus.Voice, 0.7f);
             OpenOverlay(Overlay.Talk);
         }
 
@@ -879,9 +920,15 @@ namespace Vastcore.Voyage
         {
             if (_talkTo != null) _talkTo.Talking = false;
             _talkTo = null;
+            _player.ClearLookTarget();
             _ui.HideChoices();
             _dialogue.End();
             if (_overlays.Count > 0 && _overlays.Peek() == Overlay.Talk) _overlays.Pop();
+            if (_talkFlagsChanged)
+            {
+                _talkFlagsChanged = false;
+                Autosave();
+            }
             ShowOverlays();
         }
 
@@ -896,6 +943,8 @@ namespace Vastcore.Voyage
             {
                 _talkLine = _dialogue.Line;
                 _typed = 0f;
+                _lastShownChars = -1;
+                _lastTalkShown = "";
                 _choicesShown = false;
                 _ui.HideChoices();
             }
@@ -904,15 +953,21 @@ namespace Vastcore.Voyage
             _typed += _settings.CharactersPerSecond * dt;
             int shown = Mathf.Min(line.Length, (int)_typed);
             if (shown > before) Beep(line, before, shown);
+            if (shown != _lastShownChars)
+            {
+                _lastShownChars = shown;
+                _lastTalkShown = shown == line.Length ? line : line.Substring(0, shown);
+            }
             bool complete = shown >= line.Length;
             bool choicesNow = complete && (_dialogue.ChoicesFollowLine || _dialogue.AtChoices);
-            _ui.SetTalk(_dialogue.Speaker, line.Substring(0, shown), complete && !choicesNow, _talkTo != null ? _talkTo.DialogueId : null);
+            _ui.SetTalk(_dialogue.Speaker, _lastTalkShown, complete && !choicesNow, _talkTo != null ? _talkTo.DialogueId : null);
 
             if (choicesNow)
             {
                 if (!_choicesShown)
                 {
                     _choicesShown = true;
+                    _choicesOpenedAt = Time.unscaledTime;
                     var labels = new List<string>();
                     for (int i = 0; i < _dialogue.Choices.Count; i++) labels.Add(_dialogue.ChoiceText(i));
                     UiMenu menu = _ui.SetChoices(labels, index =>
@@ -921,16 +976,31 @@ namespace Vastcore.Voyage
                         _dialogue.Choose(index);
                         _talkLine = null;
                     });
-                    if (menu != null) menu.Sound += _audio.Ui;
+                    if (menu != null)
+                    {
+                        menu.Sound -= _audio.Ui;
+                        menu.Sound += _audio.Ui;
+                    }
                 }
                 if (VoyageInput.Cancel)
                 {
+                    _audio.Ui(UiSound.Back);
                     EndTalk();
                     return;
                 }
                 if (_ui.Choices != null)
                 {
                     _ui.Choices.Tick(_ui.Talk);
+                    if (_ui.Choices != null && VoyageInput.Interact && Time.unscaledTime - _choicesOpenedAt > 0.15f)
+                    {
+                        UiMenuItem item = _ui.Choices.FocusedItem;
+                        if (item != null && item.Submit != null)
+                        {
+                            _audio.Ui(UiSound.Confirm);
+                            item.Submit();
+                            return;
+                        }
+                    }
                     if (_ui.Choices != null) _ui.Choices.Refresh();
                 }
                 return;
@@ -939,6 +1009,12 @@ namespace Vastcore.Voyage
             bool next = VoyageInput.Submit || VoyageInput.Interact || VoyageUi.Clicked;
             if (VoyageInput.Cancel)
             {
+                if (!complete)
+                {
+                    _typed = line.Length;
+                    return;
+                }
+                _audio.Ui(UiSound.Back);
                 EndTalk();
                 return;
             }
@@ -954,6 +1030,7 @@ namespace Vastcore.Voyage
 
         private void Beep(string line, int from, int to)
         {
+            if (Time.unscaledTime < _nextBeepAt) return;
             for (int i = from; i < to; i++)
             {
                 char c = line[i];
@@ -962,7 +1039,8 @@ namespace Vastcore.Voyage
                 string id = _talkTo != null ? _talkTo.DialogueId : "robot";
                 string cue = _audio.FirstAvailable("voice_" + id, "voice_robot");
                 float pitch = id == "inventory" ? 0.09f : id == "cook" ? 0.06f : 0.05f;
-                _audio.Play(cue, AudioBus.Voice, 0.45f, pitch);
+                _nextBeepAt = Time.unscaledTime + 0.065f;
+                _audio.Play(cue, AudioBus.Voice, 0.45f, pitch, 0.06f);
                 return;
             }
         }
@@ -975,6 +1053,7 @@ namespace Vastcore.Voyage
         private void SetFlag(string flag)
         {
             _save.SetFlag(flag);
+            if (_talkTo != null) _talkFlagsChanged = true;
         }
 
         private string Substitute(string text)
@@ -1023,13 +1102,30 @@ namespace Vastcore.Voyage
                         break;
                     case "flag":
                         _save.SetFlag(arg);
+                        if (_talkTo != null) _talkFlagsChanged = true;
                         break;
                     case "music":
                         _scape.RadioOverride = arg == "auto" ? null : arg;
                         break;
                     case "cook":
                         _cookUntil = Time.time + 9f;
-                        _audio.PlayAt(_audio.FirstAvailable("sfx_kitchen_chop"), AudioBus.Effects, _ship.StoveSteam.transform.position, 0.7f);
+                        if (arg == "soup")
+                        {
+                            _audio.PlayAt(_audio.FirstAvailable("sfx_metal_pot", "sfx_plates"), AudioBus.Effects, _ship.StoveSteam.transform.position, 0.72f);
+                            _save.SetFlag("cooked_soup");
+                            _ui.Toast("あたたかいスープを温め始めた。", 2.8f);
+                        }
+                        else if (arg == "stirfry")
+                        {
+                            _audio.PlayAt(_audio.FirstAvailable("sfx_kitchen_chop"), AudioBus.Effects, _ship.StoveSteam.transform.position, 0.78f);
+                            _save.SetFlag("cooked_stirfry");
+                            _ui.Toast("香ばしい炒め物を作り始めた。", 2.8f);
+                        }
+                        else
+                        {
+                            _audio.PlayAt(_audio.FirstAvailable("sfx_kitchen_chop"), AudioBus.Effects, _ship.StoveSteam.transform.position, 0.7f);
+                        }
+                        if (_talkTo != null) _talkFlagsChanged = true;
                         break;
                     case "kettle":
                         if (_kettleAt < 0f)
@@ -1290,7 +1386,15 @@ namespace Vastcore.Voyage
 
         private void Autosave()
         {
-            if (_explorer.IsReady && _explorer.Session != null) _save.Discovered = _explorer.Session.SaveDiscoveredIds();
+            if (_explorer.IsReady && _explorer.Session != null)
+            {
+                _save.Discovered = _explorer.Session.SaveDiscoveredIds();
+                _save.DiscoveredDungeons = _explorer.Session.SaveDiscoveredDungeonIds();
+            }
+            if (_explorer.IsReady && _explorer.Expedition != null)
+            {
+                _save.ExpeditionDaysLeft = _explorer.Expedition.DaysLeft;
+            }
             _save.ShipMapX = _shipMap.x;
             _save.ShipMapY = _shipMap.y;
             if (_player.gameObject.activeInHierarchy && _stage == Stage.Ship)
@@ -1313,12 +1417,127 @@ namespace Vastcore.Voyage
             RegionHost.InputBlocked = false;
         }
 
+        private void HandleMapSound(RegionSoundCue cue, float pan)
+        {
+            string chosen;
+            float vol = 0.65f;
+            float pitch = 0.03f;
+            float cooldown = 0f;
+            switch (cue)
+            {
+                case RegionSoundCue.CursorMove:
+                    chosen = _audio.FirstAvailable("ui_move", "ui_adjust");
+                    vol = 0.42f;
+                    cooldown = 0.045f;
+                    break;
+                case RegionSoundCue.SearchStart:
+                    chosen = _audio.FirstAvailable("sfx_terminal_boot", "ui_open");
+                    vol = 0.68f;
+                    cooldown = 0.12f;
+                    break;
+                case RegionSoundCue.SignalNone:
+                    chosen = _audio.FirstAvailable("ui_back", "ui_close");
+                    vol = 0.5f;
+                    break;
+                case RegionSoundCue.SignalFaint:
+                    chosen = _audio.FirstAvailable("ui_adjust", "ui_move");
+                    vol = 0.58f;
+                    break;
+                case RegionSoundCue.SignalStrong:
+                    chosen = _audio.FirstAvailable("ui_confirm", "ui_open");
+                    vol = 0.72f;
+                    break;
+                case RegionSoundCue.Found:
+                case RegionSoundCue.CampMade:
+                case RegionSoundCue.ExpeditionComplete:
+                    chosen = _audio.FirstAvailable("ui_open", "ui_confirm");
+                    vol = 0.85f;
+                    break;
+                case RegionSoundCue.CardOpen:
+                case RegionSoundCue.ClueRead:
+                    chosen = _audio.FirstAvailable("ui_open", "ui_confirm");
+                    vol = 0.65f;
+                    break;
+                case RegionSoundCue.CardClose:
+                    chosen = _audio.FirstAvailable("ui_close", "ui_back");
+                    vol = 0.6f;
+                    break;
+                case RegionSoundCue.Refused:
+                case RegionSoundCue.ExpeditionEnd:
+                    chosen = _audio.FirstAvailable("ui_back", "ui_close");
+                    vol = 0.68f;
+                    break;
+                case RegionSoundCue.Toggle:
+                case RegionSoundCue.NextRegion:
+                    chosen = _audio.FirstAvailable("sfx_radio_tune", "ui_adjust");
+                    vol = 0.62f;
+                    break;
+                case RegionSoundCue.RegionReady:
+                case RegionSoundCue.DetailReady:
+                    chosen = _audio.FirstAvailable("sfx_terminal_boot", "ui_confirm");
+                    vol = 0.52f;
+                    cooldown = 0.25f;
+                    break;
+                default:
+                    chosen = _audio.FirstAvailable("ui_move");
+                    break;
+            }
+            AudioSource src = _audio.Play(chosen, AudioBus.Interface, vol, pitch, cooldown);
+            if (src != null && Mathf.Abs(pan) > 0.01f)
+                src.panStereo = Mathf.Clamp(pan, -0.7f, 0.7f);
+        }
+
+        private void HandleWorldSoundEvent(string eventKey, Vector3 position, float intensity)
+        {
+            if (string.IsNullOrEmpty(eventKey)) return;
+            float scale = Mathf.Clamp(intensity, 0.25f, 1.25f);
+            switch (eventKey)
+            {
+                case "foot_jump":
+                    _audio.PlayAt(_audio.FirstAvailable("sfx_cloth", "foot_grass"), AudioBus.Effects, position, 0.55f * scale, 0.07f, 22f, 0.12f);
+                    break;
+                case "foot_land":
+                    _audio.PlayAt(_audio.FirstAvailable("foot_gravel", "foot_stone", "foot_grass"), AudioBus.Effects, position, 0.78f * scale, 0.06f, 26f, 0.1f);
+                    break;
+                case "buggy_mount":
+                case "buggy_dismount":
+                    _audio.PlayAt(_audio.FirstAvailable("sfx_metal_click", "sfx_hatch_slide"), AudioBus.Effects, position, 0.72f * scale, 0.04f, 28f, 0.15f);
+                    break;
+                case "buggy_impact":
+                    _audio.PlayAt(_audio.FirstAvailable("sfx_metal_creak", "sfx_metal_click"), AudioBus.Effects, position, 0.8f * scale, 0.08f, 36f, 0.18f);
+                    break;
+                case "dive_land":
+                    _audio.PlayAt(_audio.FirstAvailable("sfx_cloth", "foot_gravel"), AudioBus.Effects, position, 0.75f * scale, 0.05f, 32f, 0.3f);
+                    break;
+                case "drone_scan":
+                    _audio.PlayAt(_audio.FirstAvailable("sfx_terminal_boot", "ui_open"), AudioBus.Effects, position, 0.78f * scale, 0.02f, 40f, 0.35f);
+                    break;
+                case "cave_enter":
+                case "cave_exit":
+                    _audio.PlayAt(_audio.FirstAvailable("sfx_hatch_slide", "foot_stone"), AudioBus.Effects, position, 0.75f * scale, 0.04f, 30f, 0.25f);
+                    break;
+            }
+        }
+
+        private void HandleWorldDiscoveryToast(string message)
+        {
+            if (string.IsNullOrEmpty(message)) return;
+            _ui.Toast(message, 3.2f);
+            _audio.Play(_audio.FirstAvailable("ui_open", "ui_confirm"), AudioBus.Interface, 0.72f, 0.02f, 0.2f);
+        }
+
         private void OnDestroy()
         {
+            if (_explorer != null) _explorer.RegionReady -= HandleRegionReady;
+            RegionHost.OnMapSound -= HandleMapSound;
+            RegionHost.OnWorldSoundEvent -= HandleWorldSoundEvent;
+            RegionHost.OnWorldDiscoveryToast -= HandleWorldDiscoveryToast;
             Time.timeScale = 1f;
             RegionHost.InputBlocked = false;
             RegionHost.EscapeReturnsToMap = true;
             RegionHost.MouseLook = false;
+            RegionHost.InsideCave = false;
+            RegionHost.CurrentDungeonName = null;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }

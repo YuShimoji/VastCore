@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Vastcore.RegionMap
 {
@@ -11,6 +12,7 @@ namespace Vastcore.RegionMap
         public DroneAutopilot Autopilot { get; private set; }
         public DroneCameraRig CameraRig { get; private set; }
         public bool IsActive { get; private set; }
+        public Transform SoundAnchor => _bodyVisual != null ? _bodyVisual : transform;
 
         private RegionChunkStreamer _streamer;
         private Transform _bodyVisual;
@@ -70,11 +72,18 @@ namespace Vastcore.RegionMap
         /// <summary>組み込みアイドリング挙動（周回旋回 ⇄ 8の字巡回）を切り替える。</summary>
         public string CycleIdleBehavior()
         {
+            if (Autopilot.Telemetry.State == DroneFlightState.ManualHover)
+            {
+                CameraRig.ManualGimbal = false;
+                Autopilot.ResumeAutopilot();
+                return Autopilot.IdleBehavior.DisplayName;
+            }
             _idlePresetIndex = (_idlePresetIndex + 1) % 2;
             IDroneIdleBehavior next = _idlePresetIndex == 0
                 ? (IDroneIdleBehavior)new OrbitLoiterBehavior()
                 : new FigureEightLoiterBehavior();
             Autopilot.SetIdleBehavior(next);
+            CameraRig.ManualGimbal = false;
             return next.DisplayName;
         }
 
@@ -95,8 +104,69 @@ namespace Vastcore.RegionMap
         private void Update()
         {
             if (!IsActive || FlightPaused || _streamer == null || _streamer.Coordinates == null) return;
-            Autopilot.Step(Time.deltaTime, _streamer.SampleGroundHeight, _streamer.Coordinates.WorldSizeMeters);
-            SyncTransform(Time.deltaTime);
+            float dt = Time.deltaTime;
+            if (CameraRig.DisplayMode == DroneDisplayMode.FullScreen && !RegionHost.InputBlocked)
+                HandleManualControl(dt);
+            Autopilot.Step(dt, _streamer.SampleGroundHeight, _streamer.Coordinates.WorldSizeMeters);
+            SyncTransform(dt);
+        }
+
+        private void HandleManualControl(float dt)
+        {
+            Keyboard kb = Keyboard.current;
+            Gamepad gp = Gamepad.current;
+            Vector2 keys = RegionGamepad.KeyboardMove(kb);
+            Vector2 stick = gp != null ? gp.leftStick.ReadValue() : Vector2.zero;
+            Vector2 move = keys.sqrMagnitude > 0.01f ? keys : stick;
+
+            float up = 0f;
+            if (kb?.spaceKey.isPressed == true || kb?.eKey.isPressed == true || Input.GetKey(KeyCode.Space)) up += 1f;
+            if (kb?.cKey.isPressed == true || kb?.qKey.isPressed == true || kb?.leftCtrlKey.isPressed == true || Input.GetKey(KeyCode.C)) up -= 1f;
+            if (gp != null)
+            {
+                float trig = RegionGamepad.TriggerAxis(gp);
+                if (Mathf.Abs(trig) > 0.05f) up = trig;
+            }
+
+            float yawDelta = 0f;
+            float pitchDelta = 0f;
+            float zoomDelta = Input.mouseScrollDelta.y;
+            float sens = Mathf.Max(0.2f, RegionHost.LookSensitivity);
+            float inv = RegionHost.InvertLookY ? -1f : 1f;
+            if (RegionHost.MouseLook || Input.GetMouseButton(1))
+            {
+                yawDelta += Input.GetAxis("Mouse X") * 2.4f * sens;
+                pitchDelta -= Input.GetAxis("Mouse Y") * 2.0f * sens * inv;
+            }
+            if (gp != null)
+            {
+                Vector2 look = gp.rightStick.ReadValue();
+                yawDelta += look.x * 95f * sens * dt;
+                pitchDelta -= look.y * 75f * sens * inv * dt;
+                if (gp.dpad.up.isPressed) zoomDelta += dt * 3f;
+                if (gp.dpad.down.isPressed) zoomDelta -= dt * 3f;
+            }
+
+            bool boost = kb?.leftShiftKey.isPressed == true || Input.GetKey(KeyCode.LeftShift) || gp?.leftStickButton.isPressed == true;
+            if (Mathf.Abs(move.x) > 0.02f || Mathf.Abs(move.y) > 0.02f || Mathf.Abs(up) > 0.02f)
+            {
+                if (!CameraRig.ManualGimbal)
+                {
+                    CameraRig.ManualGimbal = true;
+                    CameraRig.AdjustGimbal(Autopilot.Telemetry.HeadingDeg, 0f, 0f);
+                }
+                Autopilot.ManualControl(move.y, move.x, up, yawDelta, boost);
+                CameraRig.AdjustGimbal(yawDelta, pitchDelta, zoomDelta);
+            }
+            else if (Autopilot.Telemetry.State == DroneFlightState.ManualHover)
+            {
+                Autopilot.ManualControl(0f, 0f, 0f, yawDelta, boost);
+                CameraRig.AdjustGimbal(yawDelta, pitchDelta, zoomDelta);
+            }
+            else if (Mathf.Abs(zoomDelta) > 0.01f)
+            {
+                CameraRig.AdjustGimbal(0f, 0f, zoomDelta);
+            }
         }
 
         private void SyncTransform(float dt)
@@ -133,38 +203,86 @@ namespace Vastcore.RegionMap
 
             Material bodyMat = CreateSimpleMaterial(new Color(0.18f, 0.21f, 0.25f));
             Material accentMat = CreateSimpleMaterial(new Color(0.92f, 0.56f, 0.16f));
+            Material lensMat = CreateSimpleMaterial(new Color(0.12f, 0.72f, 0.88f));
 
             var hull = GameObject.CreatePrimitive(PrimitiveType.Cube);
             hull.name = "Hull";
             Destroy(hull.GetComponent<Collider>());
             hull.transform.SetParent(_bodyVisual, false);
-            hull.transform.localScale = new Vector3(0.9f, 0.28f, 1.35f);
+            hull.transform.localScale = new Vector3(0.56f, 0.24f, 1.38f);
             hull.GetComponent<MeshRenderer>().sharedMaterial = bodyMat;
+
+            var canopy = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            canopy.name = "Canopy";
+            Destroy(canopy.GetComponent<Collider>());
+            canopy.transform.SetParent(_bodyVisual, false);
+            canopy.transform.localPosition = new Vector3(0f, 0.14f, 0.08f);
+            canopy.transform.localScale = new Vector3(0.42f, 0.14f, 0.85f);
+            canopy.GetComponent<MeshRenderer>().sharedMaterial = accentMat;
 
             var nose = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             nose.name = "Gimbal";
             Destroy(nose.GetComponent<Collider>());
             nose.transform.SetParent(_bodyVisual, false);
             nose.transform.localPosition = new Vector3(0f, -0.22f, 0.45f);
-            nose.transform.localScale = new Vector3(0.32f, 0.32f, 0.32f);
-            nose.GetComponent<MeshRenderer>().sharedMaterial = accentMat;
+            nose.transform.localScale = new Vector3(0.32f, 0.30f, 0.32f);
+            nose.GetComponent<MeshRenderer>().sharedMaterial = bodyMat;
+
+            var lens = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            lens.name = "Gimbal Lens";
+            Destroy(lens.GetComponent<Collider>());
+            lens.transform.SetParent(nose.transform, false);
+            lens.transform.localPosition = new Vector3(0f, -0.1f, 0.48f);
+            lens.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            lens.transform.localScale = new Vector3(0.52f, 0.24f, 0.52f);
+            lens.GetComponent<MeshRenderer>().sharedMaterial = lensMat;
+
+            // 着陸スキッド
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var skid = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                skid.name = "Skid";
+                Destroy(skid.GetComponent<Collider>());
+                skid.transform.SetParent(_bodyVisual, false);
+                skid.transform.localPosition = new Vector3(side * 0.38f, -0.32f, 0f);
+                skid.transform.localScale = new Vector3(0.06f, 0.06f, 1.15f);
+                skid.GetComponent<MeshRenderer>().sharedMaterial = bodyMat;
+            }
 
             Vector3[] armPos =
             {
-                new Vector3(0.9f, 0.08f, 0.85f),
-                new Vector3(-0.9f, 0.08f, 0.85f),
-                new Vector3(0.9f, 0.08f, -0.85f),
-                new Vector3(-0.9f, 0.08f, -0.85f),
+                new Vector3(0.92f, 0.08f, 0.85f),
+                new Vector3(-0.92f, 0.08f, 0.85f),
+                new Vector3(0.92f, 0.08f, -0.85f),
+                new Vector3(-0.92f, 0.08f, -0.85f),
             };
             _rotors = new Transform[4];
             for (int i = 0; i < 4; i++)
             {
+                var arm = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                arm.name = "Arm " + i;
+                Destroy(arm.GetComponent<Collider>());
+                arm.transform.SetParent(_bodyVisual, false);
+                Vector3 end = new Vector3(armPos[i].x, 0.02f, armPos[i].z);
+                arm.transform.localPosition = end * 0.5f;
+                arm.transform.localRotation = Quaternion.LookRotation(end.normalized, Vector3.up);
+                arm.transform.localScale = new Vector3(0.08f, 0.06f, end.magnitude);
+                arm.GetComponent<MeshRenderer>().sharedMaterial = bodyMat;
+
+                var hub = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                hub.name = "Motor " + i;
+                Destroy(hub.GetComponent<Collider>());
+                hub.transform.SetParent(_bodyVisual, false);
+                hub.transform.localPosition = armPos[i] - Vector3.up * 0.05f;
+                hub.transform.localScale = new Vector3(0.16f, 0.08f, 0.16f);
+                hub.GetComponent<MeshRenderer>().sharedMaterial = bodyMat;
+
                 var rotor = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 rotor.name = "Rotor " + i;
                 Destroy(rotor.GetComponent<Collider>());
                 rotor.transform.SetParent(_bodyVisual, false);
                 rotor.transform.localPosition = armPos[i];
-                rotor.transform.localScale = new Vector3(0.75f, 0.03f, 0.75f);
+                rotor.transform.localScale = new Vector3(0.82f, 0.022f, 0.82f);
                 rotor.GetComponent<MeshRenderer>().sharedMaterial = accentMat;
                 _rotors[i] = rotor.transform;
             }

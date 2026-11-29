@@ -11,7 +11,7 @@ namespace Vastcore.Voyage.Editor
     {
         public override uint GetVersion()
         {
-            return 1;
+            return 2;
         }
 
         private void OnPreprocessAudio()
@@ -28,14 +28,16 @@ namespace Vastcore.Voyage.Editor
                 s.quality = 0.45f;
                 s.preloadAudioData = false;
                 importer.loadInBackground = true;
+                importer.forceToMono = false;
             }
             else if (name.StartsWith("amb_") || name.EndsWith("_loop"))
             {
                 s.loadType = AudioClipLoadType.CompressedInMemory;
                 s.quality = 0.5f;
-                // 途中の位置から鳴らし始めるので、読み込みを済ませておく
+                // 途中の位置から鳴らし始めるので、読み込みを済ませておく。3D の _loop はモノラル化する
                 s.preloadAudioData = true;
                 importer.loadInBackground = false;
+                importer.forceToMono = name.EndsWith("_loop");
             }
             else
             {

@@ -35,6 +35,8 @@ namespace Vastcore.RegionMap
         private readonly RegionData _data;
         private readonly HashSet<int> _discoveredIds = new HashSet<int>();
         private readonly List<RegionSite> _discovered = new List<RegionSite>();
+        private readonly HashSet<int> _discoveredDungeonIds = new HashSet<int>();
+        private readonly List<RegionDungeon> _discoveredDungeons = new List<RegionDungeon>();
 
         /// <summary>この距離（地図座標）以内でサーチすると発見になる。</summary>
         public float FoundRadius = 2.5f;
@@ -61,14 +63,46 @@ namespace Vastcore.RegionMap
             get { return _discovered; }
         }
 
+        public IReadOnlyList<RegionDungeon> DiscoveredDungeons
+        {
+            get { return _discoveredDungeons; }
+        }
+
         public int TotalSites
         {
             get { return _data.Sites.Count; }
         }
 
+        public int TotalDungeons
+        {
+            get { return _data.Dungeons.Count; }
+        }
+
         public bool IsDiscovered(RegionSite site)
         {
-            return _discoveredIds.Contains(site.Id);
+            return site != null && _discoveredIds.Contains(site.Id);
+        }
+
+        public bool IsDungeonDiscovered(int dungeonId)
+        {
+            return _discoveredDungeonIds.Contains(dungeonId);
+        }
+
+        /// <summary>3D到達やドローン走査で地点を直接発見済みに登録する。新規発見なら true。</summary>
+        public bool DiscoverSiteDirectly(RegionSite site)
+        {
+            if (site == null || !_discoveredIds.Add(site.Id)) return false;
+            _discovered.Add(site);
+            return true;
+        }
+
+        /// <summary>洞窟・ダンジョンを発見済みに登録する。新規発見なら true。</summary>
+        public bool DiscoverDungeon(int dungeonId)
+        {
+            RegionDungeon dungeon = _data.DungeonById(dungeonId);
+            if (dungeon == null || !_discoveredDungeonIds.Add(dungeonId)) return false;
+            _discoveredDungeons.Add(dungeon);
+            return true;
         }
 
         /// <summary>サーチを 1 回行う。近くの未発見地点があれば発見として記録する。</summary>
@@ -130,6 +164,8 @@ namespace Vastcore.RegionMap
         {
             _discoveredIds.Clear();
             _discovered.Clear();
+            _discoveredDungeonIds.Clear();
+            _discoveredDungeons.Clear();
             SearchCount = 0;
         }
 
@@ -138,6 +174,7 @@ namespace Vastcore.RegionMap
         {
             _discoveredIds.Clear();
             _discovered.Clear();
+            if (discoveredIds == null) return;
             foreach (int id in discoveredIds)
             {
                 for (int s = 0; s < _data.Sites.Count; s++)
@@ -149,10 +186,30 @@ namespace Vastcore.RegionMap
             }
         }
 
+        /// <summary>保存してあった発見済みダンジョンの番号を戻す。</summary>
+        public void RestoreDungeons(IEnumerable<int> dungeonIds)
+        {
+            _discoveredDungeonIds.Clear();
+            _discoveredDungeons.Clear();
+            if (dungeonIds == null) return;
+            foreach (int id in dungeonIds)
+            {
+                RegionDungeon dungeon = _data.DungeonById(id);
+                if (dungeon != null && _discoveredDungeonIds.Add(id)) _discoveredDungeons.Add(dungeon);
+            }
+        }
+
         public List<int> SaveDiscoveredIds()
         {
             var ids = new List<int>(_discovered.Count);
             for (int s = 0; s < _discovered.Count; s++) ids.Add(_discovered[s].Id);
+            return ids;
+        }
+
+        public List<int> SaveDiscoveredDungeonIds()
+        {
+            var ids = new List<int>(_discoveredDungeons.Count);
+            for (int d = 0; d < _discoveredDungeons.Count; d++) ids.Add(_discoveredDungeons[d].Id);
             return ids;
         }
     }

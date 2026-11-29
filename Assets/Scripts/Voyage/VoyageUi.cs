@@ -310,6 +310,7 @@ namespace Vastcore.Voyage
         private readonly RectTransform _root;
         private readonly float _width;
         private readonly List<UiMenuItem> _items = new List<UiMenuItem>();
+        private readonly List<UiMenuItem> _pool = new List<UiMenuItem>();
         private int _focus;
         private UiMenuItem _dragging;
 
@@ -326,6 +327,41 @@ namespace Vastcore.Voyage
         public int Count { get { return _items.Count; } }
         public int Focus { get { return _focus; } set { SetFocus(value, false); } }
         public UiMenuItem FocusedItem { get { return _items.Count > 0 ? _items[_focus] : null; } }
+
+        /// <summary>既存の行オブジェクトを再利用してボタン一覧を組み立て直す。</summary>
+        public void SetPooledButtons(IList<string> labels, Action<int> onChoose)
+        {
+            _items.Clear();
+            _dragging = null;
+            _focus = 0;
+            int count = labels != null ? labels.Count : 0;
+            for (int i = 0; i < count; i++)
+            {
+                UiMenuItem item;
+                if (i < _pool.Count)
+                {
+                    item = _pool[i];
+                    item.Rect.gameObject.SetActive(true);
+                    VoyageUi.Place(item.Rect, new Vector2(0f, 1f), new Vector2(0f, -i * RowHeight), new Vector2(_width, RowHeight - 4f));
+                    item.Label.text = labels[i];
+                }
+                else
+                {
+                    item = CreateRow(labels[i]);
+                    _pool.Add(item);
+                    continue;
+                }
+                _items.Add(item);
+            }
+            for (int i = 0; i < count; i++)
+            {
+                int index = i;
+                _items[i].Submit = () => onChoose(index);
+                _items[i].Hint = null;
+            }
+            for (int i = count; i < _pool.Count; i++)
+                _pool[i].Rect.gameObject.SetActive(false);
+        }
 
         public UiMenuItem AddButton(string label, Action submit, string hint = null)
         {

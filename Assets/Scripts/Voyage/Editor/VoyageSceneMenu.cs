@@ -49,6 +49,12 @@ namespace Vastcore.Voyage.Editor
             boot.Skybox = sky;
             boot.PlankAlbedo = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg");
             boot.PlankNormal = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg");
+            boot.ContainerAlbedo = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/CNT/shipping_container/shipping_container_diff_2k.jpg");
+            boot.ContainerNormal = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/CNT/shipping_container/shipping_container_nor_gl_2k.jpg");
+            boot.CanvasAlbedo = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/CNT/field_canvas_burlap/field_canvas_burlap_diff_1k.jpg");
+            boot.CanvasNormal = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/CNT/field_canvas_burlap/field_canvas_burlap_nor_gl_1k.jpg");
+            boot.IronAlbedo = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg");
+            boot.IronNormal = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg");
             boot.Props = CollectProps();
             EditorUtility.SetDirty(boot);
             RenderSettings.skybox = sky;

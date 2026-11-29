@@ -37,17 +37,30 @@ namespace Vastcore.Voyage
     {
         private readonly VoyageAudio _audio;
         private readonly Dictionary<string, float> _weights = new Dictionary<string, float>();
+        private readonly List<string> _keyScratch = new List<string>();
         private RegionBiome _biome = RegionBiome.Grassland;
         private float _biomeTimer;
         private float _cityNear;
         private string _groupShown;
         private float _groupHold;
         private float _stepPhase;
-        private Vector3 _lastFoot;
         private bool _hadFoot;
+        private bool _wasDiving;
         private GameObject _vehicleHost;
         private VoyageLoop _vehicleLoop;
+        private float _vehicleFadeOut;
         private VoyageLoop _droneLoop;
+        private Vector3 _lastDronePos;
+        private bool _hadDronePos;
+
+        private static readonly (float Dx, float Dy, float Weight)[] SampleKernel =
+        {
+            (0f, 0f, 0.34f),
+            (1.4f, 0f, 0.165f),
+            (-1.4f, 0f, 0.165f),
+            (0f, 1.4f, 0.165f),
+            (0f, -1.4f, 0.165f),
+        };
 
         /// <summary>船内のラジオで選んだ曲（null は場面の曲）。"off" は無音。</summary>
         public string RadioOverride;
@@ -57,6 +70,11 @@ namespace Vastcore.Voyage
             _audio = audio;
         }
 
+        private static bool IsEnclosedRoom(ShipRoom room)
+        {
+            return room == ShipRoom.Bridge || room == ShipRoom.Galley || room == ShipRoom.Quarters || room == ShipRoom.Shower || room == ShipRoom.Storage;
+        }
+
         public void Tick(SoundPlace place, ShipRoom room, RegionExplorer explorer)
         {
             _weights.Clear();
@@ -64,12 +82,14 @@ namespace Vastcore.Voyage
             {
                 case SoundPlace.Title:
                     _audio.SetMusic("music_title", "music_ship");
+                    _audio.SetReverb(VoyageReverbKind.OpenAir);
                     _weights["amb_wind_high"] = 0.7f;
-                    _weights["amb_ship_engine"] = 0.25f;
+                    _weights["amb_ship_engine"] = 0.14f;
                     break;
                 case SoundPlace.Ship:
                     ShipMusic();
                     ShipAmbience(room);
+                    _audio.SetReverb(IsEnclosedRoom(room) ? VoyageReverbKind.ShipInterior : VoyageReverbKind.OpenAir);
                     break;
                 case SoundPlace.Map:
                     // 地図は艦橋の端末で見ている。船の中の音のまま、音楽だけを地図の曲にする
@@ -77,6 +97,7 @@ namespace Vastcore.Voyage
                     else ShipMusic();
                     ShipAmbience(ShipRoom.Bridge);
                     _weights["amb_terminal_hum"] = 0.35f;
+                    _audio.SetReverb(VoyageReverbKind.ShipInterior);
                     break;
                 case SoundPlace.Ground:
                 case SoundPlace.Drone:
@@ -84,12 +105,17 @@ namespace Vastcore.Voyage
                     break;
                 default:
                     _audio.SetMusic();
+                    _audio.SetReverb(VoyageReverbKind.OpenAir);
                     break;
             }
             _audio.SetAmbience(_weights);
-            if (place != SoundPlace.Ground) StopVehicle();
+            if (place != SoundPlace.Ground) StopVehicle(true);
             if (place != SoundPlace.Ground && place != SoundPlace.Drone) StopDrone();
-            if (place != SoundPlace.Ground) _hadFoot = false;
+            if (place != SoundPlace.Ground)
+            {
+                _hadFoot = false;
+                _wasDiving = false;
+            }
         }
 
         private void ShipMusic()
@@ -101,19 +127,20 @@ namespace Vastcore.Voyage
 
         private void ShipAmbience(ShipRoom room)
         {
-            _weights["amb_ship_roomtone"] = 0.8f;
-            _weights["amb_ship_engine"] = room == ShipRoom.Hangar ? 0.75f : 0.4f;
-            _weights["amb_energy_hum"] = room == ShipRoom.Bridge || room == ShipRoom.Storage ? 0.35f : 0.12f;
+            bool enclosed = IsEnclosedRoom(room);
+            _weights["amb_ship_roomtone"] = enclosed ? 0.78f : room == ShipRoom.Hangar ? 0.45f : 0.16f;
+            // 3D プロペラ音源（左右ナセル各 1 本）との 3 重鳴りを避け、2D 機関音は室内ハミングのみ控えめに残す
+            _weights["amb_ship_engine"] = enclosed ? 0.16f : 0.04f;
+            _weights["amb_energy_hum"] = room == ShipRoom.Bridge || room == ShipRoom.Storage ? 0.35f : 0.1f;
             float wind;
             switch (room)
             {
                 case ShipRoom.Deck: wind = 0.95f; break;
                 case ShipRoom.Hangar: wind = 0.45f; break;
-                case ShipRoom.Corridor: wind = 0.3f; break;
-                default: wind = 0.14f; break;
+                case ShipRoom.Corridor: wind = 0.28f; break;
+                default: wind = 0.12f; break;
             }
             _weights["amb_wind_high"] = wind;
-            if (room == ShipRoom.Deck) _weights["amb_ship_engine"] = 0.6f;
         }
 
         // ---- 地上 ----
@@ -125,6 +152,8 @@ namespace Vastcore.Voyage
             if (session == null || region == null || session.Streamer == null || session.Streamer.Coordinates == null)
             {
                 _audio.SetMusic("music_ground", "music_map");
+                _audio.SetReverb(RegionHost.InsideCave ? VoyageReverbKind.Cave : VoyageReverbKind.OpenAir);
+                _weights["amb_wind_plains"] = 0.35f;
                 return;
             }
 
@@ -163,35 +192,95 @@ namespace Vastcore.Voyage
             }
             _audio.SetMusic("music_" + _groupShown, "music_ground", "music_map");
 
-            BiomeAmbience(_biome, _weights);
-            if (_cityNear > 0.01f) _weights["amb_city_distant"] = _cityNear * 0.7f;
+            float sunElev = RenderSettings.sun != null ? -RenderSettings.sun.transform.forward.y : 0.55f;
+            float dayWeight = Mathf.InverseLerp(-0.04f, 0.24f, sunElev);
+            float nightWeight = Mathf.InverseLerp(0.20f, -0.06f, sunElev);
+
+            for (int i = 0; i < SampleKernel.Length; i++)
+            {
+                float sx = Mathf.Clamp(mapX + SampleKernel[i].Dx, 0f, RegionData.MapUnits);
+                float sy = Mathf.Clamp(mapY + SampleKernel[i].Dy, 0f, RegionData.MapUnits);
+                BiomeAmbience(region.BiomeAtMap(sx, sy), SampleKernel[i].Weight, dayWeight, nightWeight, _weights);
+            }
+            if (_cityNear > 0.01f) AddWeight(_weights, "amb_city_distant", _cityNear * 0.7f);
+
+            float groundHeight = session.Streamer.SampleGroundHeight(east, south);
+            float agl = Mathf.Max(0f, height - groundHeight);
+            float highFactor = Mathf.InverseLerp(25f, 220f, agl);
+            if (highFactor > 0.01f)
+            {
+                ScaleAllBeds(1f - highFactor * 0.65f, "amb_wind_high");
+                AddWeight(_weights, "amb_wind_high", highFactor * 0.75f);
+            }
+
+            bool divingNow = session.DiveController != null && session.DiveController.IsTransitioning;
+            if (divingNow && !session.DiveController.IsAscending)
+            {
+                if (!_wasDiving)
+                {
+                    string rushCue = _audio.FirstAvailable("sfx_dive_wind_rush", "amb_wind_high");
+                    _audio.Play(rushCue, AudioBus.Effects, 0.75f, 0.04f, 1.0f);
+                }
+                AddWeight(_weights, "amb_wind_high", 0.85f);
+            }
+            _wasDiving = divingNow;
+
+            if (RegionHost.InsideCave)
+            {
+                _audio.SetReverb(VoyageReverbKind.Cave);
+                ScaleAllBeds(0.10f, null);
+                _weights["amb_ship_roomtone"] = 0.48f;
+                _weights["amb_wind_high"] = 0.14f;
+                UpdateDrone(session, false);
+                StopVehicle(false);
+                RegionLocomotionManager caveLoco = session.Locomotion;
+                if (caveLoco != null && caveLoco.IsEnabled)
+                    UpdateFootsteps(caveLoco.Foot, east, south);
+                return;
+            }
+            _audio.SetReverb(VoyageReverbKind.OpenAir);
 
             if (place == SoundPlace.Drone)
             {
-                _weights["amb_wind_high"] = 0.75f;
-                ScaleBiomeBeds(0.45f);
+                AddWeight(_weights, "amb_wind_high", 0.75f);
+                ScaleAllBeds(0.45f, "amb_wind_high");
                 UpdateDrone(session, true);
                 return;
             }
 
             UpdateDrone(session, session.Drone != null && session.Drone.IsActive);
             RegionLocomotionManager loco = session.Locomotion;
-            if (loco == null || !loco.IsEnabled) return;
+            if (loco == null || !loco.IsEnabled)
+            {
+                StopVehicle(false);
+                return;
+            }
             if (loco.Mode == LocomotionMode.Vehicle)
             {
                 _hadFoot = false;
                 UpdateVehicle(loco);
                 return;
             }
-            StopVehicle();
-            UpdateFootsteps(session, loco.Foot.Root, loco.Foot.Velocity, east, south);
+            StopVehicle(false);
+            UpdateFootsteps(loco.Foot, east, south);
         }
 
-        private void ScaleBiomeBeds(float scale)
+        private void ScaleAllBeds(float scale, string preserveCue)
         {
-            var keys = new List<string>(_weights.Keys);
-            for (int i = 0; i < keys.Count; i++)
-                if (keys[i] != "amb_wind_high") _weights[keys[i]] *= scale;
+            _keyScratch.Clear();
+            foreach (string key in _weights.Keys) _keyScratch.Add(key);
+            for (int i = 0; i < _keyScratch.Count; i++)
+            {
+                string key = _keyScratch[i];
+                if (key != preserveCue) _weights[key] *= scale;
+            }
+        }
+
+        private static void AddWeight(Dictionary<string, float> w, string cue, float amount)
+        {
+            if (amount <= 0.001f) return;
+            w.TryGetValue(cue, out float cur);
+            w[cue] = Mathf.Clamp01(cur + amount);
         }
 
         private static float CityNearness(RegionData region, float mapX, float mapY)
@@ -229,47 +318,55 @@ namespace Vastcore.Voyage
             }
         }
 
-        private static void BiomeAmbience(RegionBiome biome, Dictionary<string, float> w)
+        private static void BiomeAmbience(RegionBiome biome, float share, float dayWeight, float nightWeight, Dictionary<string, float> w)
         {
             switch (biome)
             {
                 case RegionBiome.Forest:
                 case RegionBiome.Taiga:
-                    w["amb_forest"] = 0.9f;
-                    w["amb_birds_day"] = 0.35f;
-                    w["amb_wind_plains"] = 0.2f;
+                    AddWeight(w, "amb_forest", 0.9f * share);
+                    AddWeight(w, "amb_birds_day", 0.4f * share * dayWeight);
+                    AddWeight(w, "amb_crickets", 0.35f * share * nightWeight);
+                    AddWeight(w, "amb_wind_plains", 0.2f * share);
                     break;
                 case RegionBiome.Rainforest:
-                    w["amb_rainforest"] = 0.9f;
-                    w["amb_forest"] = 0.45f;
+                    AddWeight(w, "amb_rainforest", 0.9f * share);
+                    AddWeight(w, "amb_forest", 0.45f * share);
                     break;
                 case RegionBiome.Desert:
-                    w["amb_wind_desert"] = 0.9f;
+                    AddWeight(w, "amb_wind_desert", 0.9f * share);
                     break;
                 case RegionBiome.Ocean:
                 case RegionBiome.Coast:
-                    w["amb_shore_waves"] = 0.95f;
-                    w["amb_wind_plains"] = 0.35f;
+                    AddWeight(w, "amb_shore_waves", 0.95f * share);
+                    AddWeight(w, "amb_wind_plains", 0.35f * share);
                     break;
                 case RegionBiome.River:
                 case RegionBiome.Lake:
-                    w["amb_stream"] = 0.8f;
-                    w["amb_birds_day"] = 0.4f;
-                    w["amb_wind_plains"] = 0.3f;
+                    AddWeight(w, "amb_stream", 0.85f * share);
+                    AddWeight(w, "amb_birds_day", 0.4f * share * dayWeight);
+                    AddWeight(w, "amb_crickets", 0.35f * share * nightWeight);
+                    AddWeight(w, "amb_wind_plains", 0.25f * share);
                     break;
                 case RegionBiome.Snow:
                 case RegionBiome.Tundra:
-                    w["amb_snow_wind"] = 0.9f;
-                    w["amb_wind_high"] = 0.3f;
+                    AddWeight(w, "amb_snow_wind", 0.9f * share);
+                    AddWeight(w, "amb_wind_high", 0.3f * share);
                     break;
                 case RegionBiome.Rock:
-                    w["amb_wind_high"] = 0.6f;
-                    w["amb_wind_plains"] = 0.35f;
+                    AddWeight(w, "amb_wind_high", 0.6f * share);
+                    AddWeight(w, "amb_wind_plains", 0.35f * share);
+                    break;
+                case RegionBiome.Savanna:
+                    AddWeight(w, "amb_wind_plains", 0.8f * share);
+                    AddWeight(w, "amb_wind_desert", 0.25f * share);
+                    AddWeight(w, "amb_crickets", (0.35f + 0.45f * nightWeight) * share);
+                    AddWeight(w, "amb_birds_day", 0.25f * share * dayWeight);
                     break;
                 default:
-                    w["amb_wind_plains"] = 0.75f;
-                    w["amb_birds_day"] = 0.45f;
-                    w["amb_crickets"] = 0.25f;
+                    AddWeight(w, "amb_wind_plains", 0.75f * share);
+                    AddWeight(w, "amb_birds_day", 0.5f * share * dayWeight);
+                    AddWeight(w, "amb_crickets", (0.15f + 0.65f * nightWeight) * share);
                     break;
             }
         }
@@ -299,34 +396,35 @@ namespace Vastcore.Voyage
             }
         }
 
-        private void UpdateFootsteps(RegionWorldSession session, Transform foot, Vector3 velocity, double east, double south)
+        private void UpdateFootsteps(RegionFootController foot, double east, double south)
         {
-            Vector3 position = foot.position;
+            if (foot == null) return;
+            Vector3 position = foot.Root.position;
             if (!_hadFoot)
             {
                 _hadFoot = true;
-                _lastFoot = position;
                 _stepPhase = 0.5f;
                 return;
             }
-            _lastFoot = position;
-            var flat = new Vector3(velocity.x, 0f, velocity.z);
-            float speed = flat.magnitude;
-            if (speed < 0.6f || Mathf.Abs(velocity.y) > 4f)
+            float speed = foot.HorizontalSpeed;
+            if (!foot.IsGrounded || speed < 0.5f)
             {
-                // 止まった後の最初の一歩はすぐ鳴らす
-                _stepPhase = Mathf.Max(_stepPhase, 0.7f);
+                // 止まった・飛んだ直後の着地次歩はすぐ鳴らす
+                _stepPhase = Mathf.Max(_stepPhase, 0.72f);
                 return;
             }
-            // 歩幅の数え方: 速いほど回数は増えるが、速さに比例はしない（走っても足の回転は 1.5 倍程度）
             float rate = 1.7f + Mathf.Sqrt(speed) * 0.32f;
             _stepPhase += rate * Time.deltaTime;
             if (_stepPhase < 1f) return;
             _stepPhase -= 1f;
-            RegionGround ground = session.Streamer.SampleGroundType(east, south);
-            string cue = GroundFootCue(_biome, ground);
+
+            string cue = RegionHost.InsideCave
+                ? "foot_stone"
+                : (foot.IsWading
+                    ? "foot_water"
+                    : (_cityNear > 0.75f && foot.CurrentGround == RegionGround.Walk ? "foot_concrete" : GroundFootCue(_biome, foot.CurrentGround)));
             string chosen = _audio.FirstAvailable(cue, cue == "foot_leaves" ? "foot_grass" : "foot_stone", "foot_grass");
-            float loud = Mathf.Lerp(0.45f, 0.8f, Mathf.InverseLerp(2f, 14f, speed));
+            float loud = Mathf.Lerp(0.42f, 0.82f, Mathf.InverseLerp(2f, 14f, speed));
             _audio.PlayAt(chosen, AudioBus.Effects, position, loud, 0.08f, 25f);
         }
 
@@ -339,18 +437,29 @@ namespace Vastcore.Voyage
                 _vehicleHost = new GameObject("Buggy Engine Sound");
                 _vehicleLoop = VoyageLoop.Attach(_vehicleHost, "sfx_buggy_engine_loop", AudioBus.Effects, 0.75f, 60f);
             }
+            _vehicleFadeOut = 0.45f;
             Transform buggy = loco.Buggy.Root;
             _vehicleHost.transform.position = buggy.position;
-            float speed = loco.Buggy.Velocity.magnitude;
-            _vehicleLoop.Level = 1f;
-            _vehicleLoop.Pitch = Mathf.Lerp(0.75f, 1.45f, Mathf.InverseLerp(0f, 26f, speed));
+            float speed = loco.Buggy.SpeedMps;
+            float maxSpeed = Mathf.Max(10f, loco.Buggy.MaxSpeedMps);
+            float throttle = loco.Buggy.NormalizedThrottle;
+            _vehicleLoop.Level = Mathf.Clamp(0.55f + speed / maxSpeed * 0.35f + throttle * 0.15f, 0.5f, 1f);
+            _vehicleLoop.Pitch = Mathf.Lerp(0.72f, 1.55f, Mathf.InverseLerp(0f, maxSpeed, speed)) + throttle * 0.12f;
         }
 
-        private void StopVehicle()
+        private void StopVehicle(bool immediate)
         {
-            if (_vehicleHost != null) Object.Destroy(_vehicleHost);
-            _vehicleHost = null;
-            _vehicleLoop = null;
+            if (_vehicleHost == null) return;
+            if (immediate || _vehicleLoop == null || _vehicleFadeOut <= 0f)
+            {
+                Object.Destroy(_vehicleHost);
+                _vehicleHost = null;
+                _vehicleLoop = null;
+                _vehicleFadeOut = 0f;
+                return;
+            }
+            _vehicleLoop.Level = 0f;
+            _vehicleFadeOut -= Time.unscaledDeltaTime;
         }
 
         private void UpdateDrone(RegionWorldSession session, bool active)
@@ -360,17 +469,32 @@ namespace Vastcore.Voyage
                 StopDrone();
                 return;
             }
+            Transform anchor = session.Drone.SoundAnchor != null ? session.Drone.SoundAnchor : session.Drone.transform;
             if (_droneLoop == null)
             {
-                _droneLoop = VoyageLoop.Attach(session.Drone.gameObject, "sfx_drone_prop_loop", AudioBus.Effects, 0.6f, 45f);
+                _droneLoop = VoyageLoop.Attach(anchor.gameObject, "sfx_drone_prop_loop", AudioBus.Effects, 0.58f, 45f);
+                _lastDronePos = anchor.position;
+                _hadDronePos = true;
             }
             _droneLoop.Level = 1f;
+            float dt = Time.deltaTime;
+            if (_hadDronePos && dt > 0.001f)
+            {
+                Vector3 v = (anchor.position - _lastDronePos) / dt;
+                float hSpeed = new Vector2(v.x, v.z).magnitude;
+                float climb = Mathf.Clamp(v.y, -15f, 15f) / 15f;
+                float targetPitch = Mathf.Lerp(0.88f, 1.24f, Mathf.Clamp01(hSpeed / 36f)) + climb * 0.08f;
+                _droneLoop.Pitch = Mathf.Lerp(_droneLoop.Pitch, Mathf.Clamp(targetPitch, 0.8f, 1.35f), 1f - Mathf.Exp(-dt * 5f));
+            }
+            _lastDronePos = anchor.position;
+            _hadDronePos = true;
         }
 
         private void StopDrone()
         {
             if (_droneLoop != null) Object.Destroy(_droneLoop);
             _droneLoop = null;
+            _hadDronePos = false;
         }
     }
 }

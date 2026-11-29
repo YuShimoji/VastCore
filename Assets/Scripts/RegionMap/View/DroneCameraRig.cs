@@ -29,10 +29,29 @@ namespace Vastcore.RegionMap
 
         private Quaternion _gimbalRotation = Quaternion.identity;
         private bool _gimbalInitialized;
+        private float _manualYawOffset;
+        private float _manualPitchOffset = 18f;
+        private float _targetFov = 55f;
+        public bool ManualGimbal { get; set; }
 
         internal void ResetGimbal()
         {
             _gimbalInitialized = false;
+            _manualYawOffset = 0f;
+            _manualPitchOffset = 18f;
+            _targetFov = FieldOfView;
+            ManualGimbal = false;
+            if (DroneCamera != null) DroneCamera.fieldOfView = FieldOfView;
+        }
+
+        public void AdjustGimbal(float yawDelta, float pitchDelta, float zoomDelta)
+        {
+            _manualYawOffset = Mathf.Repeat(_manualYawOffset + yawDelta + 180f, 360f) - 180f;
+            _manualPitchOffset = Mathf.Clamp(_manualPitchOffset + pitchDelta, -15f, 82f);
+            if (Mathf.Abs(zoomDelta) > 0.001f)
+            {
+                _targetFov = Mathf.Clamp(_targetFov - zoomDelta * 5f, 20f, 70f);
+            }
         }
 
         public void EnsureInitialized()
@@ -90,9 +109,17 @@ namespace Vastcore.RegionMap
             Vector3 mountPos = droneLocalPos + new Vector3(0f, -0.6f, 0f);
             DroneCamera.transform.position = mountPos;
 
-            Vector3 dir = lookAtLocalPos - mountPos;
-            if (dir.sqrMagnitude < 1f) dir = Vector3.forward + Vector3.down * 0.35f;
-            Quaternion targetRot = Quaternion.LookRotation(dir.normalized, Vector3.up);
+            Quaternion targetRot;
+            if (ManualGimbal)
+            {
+                targetRot = Quaternion.Euler(_manualPitchOffset, _manualYawOffset, 0f);
+            }
+            else
+            {
+                Vector3 dir = lookAtLocalPos - mountPos;
+                if (dir.sqrMagnitude < 1f) dir = Vector3.forward + Vector3.down * 0.35f;
+                targetRot = Quaternion.LookRotation(dir.normalized, Vector3.up);
+            }
             if (!_gimbalInitialized)
             {
                 _gimbalRotation = targetRot;
@@ -104,6 +131,7 @@ namespace Vastcore.RegionMap
                 _gimbalRotation = Quaternion.Slerp(_gimbalRotation, targetRot, t);
             }
             DroneCamera.transform.rotation = _gimbalRotation;
+            DroneCamera.fieldOfView = Mathf.Lerp(DroneCamera.fieldOfView, _targetFov, Mathf.Min(1f, deltaTime * 8f));
         }
 
         public void ApplyOriginShift(Vector3 localDelta)

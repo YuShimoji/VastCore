@@ -25,6 +25,9 @@ namespace Vastcore.RegionMap
         [Tooltip("1 フレームあたりのチャンク実体化・破棄に使う最大時間（ms）。")]
         public float FrameBudgetMs = 3.5f;
 
+        /// <summary>ダイブ降下中の準備など、Prop の実体化上限を一時的に引き上げる。</summary>
+        public bool HighSpeedPropUpload;
+
         [Tooltip("同時にバックグラウンド生成する最大タスク数。")]
         public int MaxConcurrentBuilds = 3;
 
@@ -265,6 +268,7 @@ namespace Vastcore.RegionMap
                 using (AttachMarker.Auto()) view = RegionChunkView.Create(_chunkRoot, result.Data, Coordinates);
                 _loaded[result.Id] = view;
                 if (_fracturedRocks) _fracturedRocks.Attach(view, Coordinates);
+                RegionDungeonEntrance.AttachForChunk(view, Region, Coordinates);
                 if (result.Data.GroundProps?.Count > 0)
                     _propUploads.Enqueue(new PropUpload { View = view, Placements = result.Data.GroundProps });
                 if (result.Id.Ring != RegionChunkRing.Near) ScheduleCoverage(view);
@@ -338,8 +342,8 @@ namespace Vastcore.RegionMap
 
         private void UploadGroundProps()
         {
-            // A dense worksite never instantiates all of its prefabs on a landing frame.
-            for (int remaining = 2; remaining > 0 && _propUploads.Count != 0 &&
+            int maxProps = HighSpeedPropUpload ? 8 : 2;
+            for (int remaining = maxProps; remaining > 0 && _propUploads.Count != 0 &&
                  _frameWatch.Elapsed.TotalMilliseconds < FrameBudgetMs; remaining--)
             {
                 PropUpload upload = _propUploads.Peek();
@@ -465,6 +469,12 @@ namespace Vastcore.RegionMap
                 }
             }
             return true;
+        }
+
+        public void SetChunksVisible(bool visible)
+        {
+            if (_chunkRoot != null && _chunkRoot.gameObject.activeSelf != visible)
+                _chunkRoot.gameObject.SetActive(visible);
         }
 
         public void ClearAll()

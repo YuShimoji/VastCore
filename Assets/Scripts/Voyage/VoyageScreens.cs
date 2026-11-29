@@ -77,12 +77,16 @@ namespace Vastcore.Voyage
         private VoyageUi.KeyCap _promptKey;
         private Image _promptIcon;
         private Text _prompt;
+        private string _promptIconId;
+        private bool _promptPadButton;
         private bool _hudOn;
         private Text _room;
         private Image _roomIcon;
         private float _roomAlpha;
+        private float _lastRoomAlpha = -1f;
         private Text _toast;
         private float _toastUntil;
+        private float _lastToastAlpha = -1f;
         private RectTransform _hints;
         private string _hintsSignature;
 
@@ -94,6 +98,7 @@ namespace Vastcore.Voyage
         private Text _talkText;
         private Text _talkMore;
         private RectTransform _choiceRoot;
+        private UiMenu _choicePoolMenu;
         public UiMenu Choices { get; private set; }
 
         // タイトル
@@ -123,6 +128,7 @@ namespace Vastcore.Voyage
         private RectTransform _leaveButton;
         private Text _leaveLabel;
         private Image _leaveBack;
+        private bool _leaveHovered;
 
         public VoyageScreens(Transform root)
         {
@@ -209,7 +215,9 @@ namespace Vastcore.Voyage
                 _promptRow.gameObject.SetActive(false);
                 return;
             }
-            if (_prompt.text == text && _promptKey.Label.text == (key ?? "") && _promptRow.gameObject.activeSelf == _hudOn) return;
+            if (_prompt.text == text && _promptKey.Label.text == (key ?? "") && _promptIconId == (icon ?? "") && _promptPadButton == padButton && _promptRow.gameObject.activeSelf == _hudOn) return;
+            _promptIconId = icon ?? "";
+            _promptPadButton = padButton;
             _promptRow.gameObject.SetActive(_hudOn);
             bool hasKey = !string.IsNullOrEmpty(key);
             _promptKey.Rect.gameObject.SetActive(hasKey);
@@ -281,11 +289,19 @@ namespace Vastcore.Voyage
             Fader.Tick(dt);
             _roomAlpha = Mathf.Max(0f, _roomAlpha - dt);
             float roomAlpha = Mathf.Clamp01(_roomAlpha);
-            _room.color = new Color(1f, 1f, 1f, roomAlpha * 0.9f);
-            Color accent = VoyageUi.AccentColor;
-            _roomIcon.color = new Color(accent.r, accent.g, accent.b, roomAlpha);
+            if (Mathf.Abs(roomAlpha - _lastRoomAlpha) > 0.002f)
+            {
+                _lastRoomAlpha = roomAlpha;
+                _room.color = new Color(1f, 1f, 1f, roomAlpha * 0.9f);
+                Color accent = VoyageUi.AccentColor;
+                _roomIcon.color = new Color(accent.r, accent.g, accent.b, roomAlpha);
+            }
             float toast = Mathf.Clamp01((_toastUntil - Time.unscaledTime) / 0.5f);
-            _toast.color = new Color(VoyageUi.AccentColor.r, VoyageUi.AccentColor.g, VoyageUi.AccentColor.b, toast);
+            if (Mathf.Abs(toast - _lastToastAlpha) > 0.002f)
+            {
+                _lastToastAlpha = toast;
+                _toast.color = new Color(VoyageUi.AccentColor.r, VoyageUi.AccentColor.g, VoyageUi.AccentColor.b, toast);
+            }
         }
 
         // ---- 会話 ----
@@ -340,14 +356,9 @@ namespace Vastcore.Voyage
             _talkMore.enabled = showMore && Mathf.Repeat(Time.unscaledTime, 0.9f) < 0.6f;
         }
 
-        /// <summary>選択肢を並べ直す（会話の箱の右上に出す）。</summary>
+        /// <summary>選択肢を並べ直す（会話の箱の右上に出す）。行オブジェクトを再利用する。</summary>
         public UiMenu SetChoices(IList<string> labels, Action<int> choose)
         {
-            for (int i = _choiceRoot.childCount - 1; i >= 0; i--)
-            {
-                Transform c = _choiceRoot.GetChild(i);
-                if (c.name.StartsWith("Item ")) UnityEngine.Object.Destroy(c.gameObject);
-            }
             if (labels == null || labels.Count == 0)
             {
                 _choiceRoot.gameObject.SetActive(false);
@@ -358,15 +369,11 @@ namespace Vastcore.Voyage
             float height = labels.Count * UiMenu.RowHeight;
             VoyageUi.Place(_choiceRoot, new Vector2(0.5f, 0f), new Vector2(620f - width * 0.5f - 20f, 56f + 230f + 24f), new Vector2(width, height));
             _choiceRoot.pivot = new Vector2(0.5f, 0f);
-            var menu = new UiMenu(_choiceRoot, width);
-            for (int i = 0; i < labels.Count; i++)
-            {
-                int index = i;
-                menu.AddButton(labels[i], () => choose(index));
-            }
+            if (_choicePoolMenu == null) _choicePoolMenu = new UiMenu(_choiceRoot, width);
+            _choicePoolMenu.SetPooledButtons(labels, choose);
             _choiceRoot.gameObject.SetActive(true);
-            Choices = menu;
-            return menu;
+            Choices = _choicePoolMenu;
+            return _choicePoolMenu;
         }
 
         public void HideChoices()
@@ -628,16 +635,27 @@ namespace Vastcore.Voyage
         }
 
         /// <summary>「船内へ戻る」の札。クリックされたら true。</summary>
-        public bool TickLeaveButton(bool visible)
+        public bool TickLeaveButton(bool visible, Action<UiSound> onSound = null)
         {
             if (_leaveButton == null) return false;
             _leaveButton.gameObject.SetActive(visible);
-            if (!visible) return false;
+            if (!visible)
+            {
+                _leaveHovered = false;
+                return false;
+            }
             _leaveLabel.text = (VoyageInput.UsingGamepad ? "[Select]" : "[Tab]") + "  船内へ戻る";
             bool hover = RectTransformUtility.RectangleContainsScreenPoint(_leaveButton, VoyageUi.PointerScreen, null);
+            if (hover && !_leaveHovered && onSound != null) onSound(UiSound.Move);
+            _leaveHovered = hover;
             _leaveBack.color = hover ? new Color(0.25f, 0.2f, 0.12f, 0.9f) : VoyageUi.PanelColor;
             _leaveLabel.color = hover ? VoyageUi.AccentColor : VoyageUi.TextColor;
-            return hover && VoyageUi.Clicked;
+            if (hover && VoyageUi.Clicked)
+            {
+                if (onSound != null) onSound(UiSound.Confirm);
+                return true;
+            }
+            return false;
         }
     }
 }

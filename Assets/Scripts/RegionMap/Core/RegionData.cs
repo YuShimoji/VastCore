@@ -118,6 +118,9 @@ namespace Vastcore.RegionMap
 
         public readonly List<RegionSite> Sites = new List<RegionSite>();
 
+        /// <summary>進入可能な洞窟・ダンジョンの登録一覧。</summary>
+        public readonly List<RegionDungeon> Dungeons = new List<RegionDungeon>();
+
         /// <summary>名前を持てる地物（地域そのもの・川・峰・湾）。規則から名前を付けた時（RegionNaming）に作る。</summary>
         public readonly List<RegionFeature> Features = new List<RegionFeature>();
 
@@ -198,6 +201,14 @@ namespace Vastcore.RegionMap
         public RegionArea AreaById(int id)
         {
             return id >= 1 && id <= Areas.Count ? Areas[id - 1] : null;
+        }
+
+        /// <summary>番号からダンジョンを引く。無ければ null。</summary>
+        public RegionDungeon DungeonById(int id)
+        {
+            for (int i = 0; i < Dungeons.Count; i++)
+                if (Dungeons[i].Id == id) return Dungeons[i];
+            return null;
         }
 
         /// <summary>その位置のエリア。外洋は null。海の上では、最寄りの陸のエリア（その沖）を返す。</summary>

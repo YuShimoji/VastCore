@@ -68,6 +68,7 @@ namespace Vastcore.Voyage
             RegionHost.LookSensitivity = LookSensitivity;
             RegionHost.InvertLookY = InvertY;
             RegionHost.MouseLook = GroundMouseLook;
+            RegionHost.FieldOfView = FieldOfView;
             QualitySettings.vSyncCount = VSync ? 1 : 0;
             if (QualityLevel >= 0 && QualityLevel < QualitySettings.names.Length && QualitySettings.GetQualityLevel() != QualityLevel)
                 QualitySettings.SetQualityLevel(QualityLevel, true);
@@ -100,6 +101,8 @@ namespace Vastcore.Voyage
         public int Version = 1;
         public int Seed = 7;
         public List<int> Discovered = new List<int>();
+        public List<int> DiscoveredDungeons = new List<int>();
+        public int ExpeditionDaysLeft = -1;
         public float ShipMapX = 50f;
         public float ShipMapY = 50f;
         public bool HasShipPose;

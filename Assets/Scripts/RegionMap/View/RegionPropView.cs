@@ -459,8 +459,10 @@ namespace Vastcore.RegionMap
                 });
                 group.RecalculateBounds();
             }
-            if (streamed && (inst.PropId == "cnt_metal_cargo_container" || inst.PropId == "str_metal_barricade" ||
-                             inst.PropId == "exp_stone_altar_pedestal"))
+            bool isLargeProp = inst.PropId.StartsWith("cnt_") || inst.PropId.StartsWith("str_")
+                || inst.PropId.StartsWith("mac_") || inst.PropId.StartsWith("exp_")
+                || (inst.PropId.StartsWith("nat_") && (bounds.size.y >= 1.2f || bounds.size.x >= 1.8f));
+            if (streamed && isLargeProp)
             {
                 BoxCollider collider = body.AddComponent<BoxCollider>();
                 collider.center = bounds.center;

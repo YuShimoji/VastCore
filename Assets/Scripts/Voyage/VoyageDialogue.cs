@@ -73,13 +73,20 @@ namespace Vastcore.Voyage
             return Substitute(_visible[index].text);
         }
 
+        private static readonly Dictionary<string, DialogueFile> s_cache = new Dictionary<string, DialogueFile>();
+
         public static DialogueFile Load(string id)
         {
+            if (string.IsNullOrEmpty(id)) return null;
+            DialogueFile cached;
+            if (s_cache.TryGetValue(id, out cached)) return cached;
             TextAsset asset = Resources.Load<TextAsset>("Voyage/Dialogue/" + id);
             if (asset == null) return null;
             try
             {
-                return JsonUtility.FromJson<DialogueFile>(asset.text);
+                cached = JsonUtility.FromJson<DialogueFile>(asset.text);
+                if (cached != null) s_cache[id] = cached;
+                return cached;
             }
             catch (Exception e)
             {

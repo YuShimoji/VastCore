@@ -29,6 +29,11 @@ namespace Vastcore.RegionMap
             return counts;
         }
 
+        internal static int[] AddTo(Transform root, List<RegionPlant> plants)
+        {
+            return AddPlants(root, plants, "Vegetation", Color.white, "Desert plants");
+        }
+
         internal static int[] AddPlants(Transform root, List<RegionPlant> plants, string name)
         {
             return AddPlants(root, plants, name, Color.white, "Desert plants");

@@ -20,6 +20,12 @@ namespace Vastcore.Voyage
         public Material Skybox;
         public Texture2D PlankAlbedo;
         public Texture2D PlankNormal;
+        public Texture2D ContainerAlbedo;
+        public Texture2D ContainerNormal;
+        public Texture2D CanvasAlbedo;
+        public Texture2D CanvasNormal;
+        public Texture2D IronAlbedo;
+        public Texture2D IronNormal;
         public List<VoyageProp> Props = new List<VoyageProp>();
 
         private void Awake()
@@ -27,6 +33,8 @@ namespace Vastcore.Voyage
             VoyageSettings settings = VoyageSettings.Load();
             settings.Apply();
             VoyageSave save = VoyageSave.Load() ?? new VoyageSave();
+            RegionHost.HostedByVoyage = true;
+            RegionHost.ExternalAudioActive = true;
             RegionHost.EscapeReturnsToMap = false;
             RegionHost.InputBlocked = true;
 
@@ -42,7 +50,17 @@ namespace Vastcore.Voyage
             VoyageEnvironment env = VoyageEnvironment.Create(transform, Skybox);
             env.CaptureBoot();
 
-            Airship ship = AirshipBuilder.Build(transform, LitTemplate, PlankAlbedo, PlankNormal, Props);
+            var materials = new ShipMaterials(
+                LitTemplate,
+                PlankAlbedo,
+                PlankNormal,
+                ContainerAlbedo,
+                ContainerNormal,
+                CanvasAlbedo,
+                CanvasNormal,
+                IronAlbedo,
+                IronNormal);
+            Airship ship = AirshipBuilder.Build(transform, materials, Props);
             ShipPlayer player = ShipPlayer.Create(transform, settings);
             player.Teleport(ship.transform.TransformPoint(ship.SpawnPoint), ship.SpawnYaw);
 
@@ -61,7 +79,6 @@ namespace Vastcore.Voyage
             var flow = gameObject.AddComponent<VoyageFlow>();
             flow.Init(settings, save, audio, env, screens, explorer, ship, player, cinema);
 
-            var materials = new ShipMaterials(LitTemplate, PlankAlbedo, PlankNormal);
             Transform who = player.transform;
             flow.AddRobot(ShipRobot.Create(ship, materials, RobotKind.Guide, "guide", "案内ドローン", "guide", who));
             flow.AddRobot(ShipRobot.Create(ship, materials, RobotKind.Mechanic, "mechanic", "整備ロボ", "mechanic", who));

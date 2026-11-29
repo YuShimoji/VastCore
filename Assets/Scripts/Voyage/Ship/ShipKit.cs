@@ -31,12 +31,48 @@ namespace Vastcore.Voyage
         private readonly Dictionary<string, Material> _cache = new Dictionary<string, Material>();
         private readonly Texture2D _plankAlbedo;
         private readonly Texture2D _plankNormal;
+        private readonly Texture2D _containerAlbedo;
+        private readonly Texture2D _containerNormal;
+        private readonly Texture2D _canvasAlbedo;
+        private readonly Texture2D _canvasNormal;
+        private readonly Texture2D _ironAlbedo;
+        private readonly Texture2D _ironNormal;
 
         public ShipMaterials(Material litTemplate, Texture2D plankAlbedo, Texture2D plankNormal)
+            : this(litTemplate, plankAlbedo, plankNormal, null, null, null, null, null, null)
+        {
+        }
+
+        public ShipMaterials(
+            Material litTemplate,
+            Texture2D plankAlbedo,
+            Texture2D plankNormal,
+            Texture2D containerAlbedo,
+            Texture2D containerNormal,
+            Texture2D canvasAlbedo,
+            Texture2D canvasNormal,
+            Texture2D ironAlbedo,
+            Texture2D ironNormal)
         {
             _template = litTemplate;
             _plankAlbedo = plankAlbedo;
             _plankNormal = plankNormal;
+            _containerAlbedo = containerAlbedo;
+            _containerNormal = containerNormal;
+            _canvasAlbedo = canvasAlbedo;
+            _canvasNormal = canvasNormal;
+            _ironAlbedo = ironAlbedo;
+            _ironNormal = ironNormal;
+#if UNITY_EDITOR
+            if (_plankAlbedo == null) _plankAlbedo = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg");
+            if (_plankNormal == null) _plankNormal = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg");
+            if (_containerAlbedo == null) _containerAlbedo = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/CNT/shipping_container/shipping_container_diff_2k.jpg");
+            if (_containerNormal == null) _containerNormal = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/CNT/shipping_container/shipping_container_nor_gl_2k.jpg");
+            if (_canvasAlbedo == null) _canvasAlbedo = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/CNT/field_canvas_burlap/field_canvas_burlap_diff_1k.jpg");
+            if (_canvasNormal == null) _canvasNormal = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/CNT/field_canvas_burlap/field_canvas_burlap_nor_gl_1k.jpg");
+            if (_ironAlbedo == null) _ironAlbedo = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg");
+            if (_ironNormal == null) _ironNormal = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg");
+#endif
         }
 
         public Material Get(string key)
@@ -79,11 +115,20 @@ namespace Vastcore.Voyage
             m.mainTextureScale = scale;
         }
 
+        private void SetNormal(Material m, Texture2D normal, float bumpScale = 1.0f)
+        {
+            if (normal == null) return;
+            m.SetTexture("_BumpMap", normal);
+            m.SetTextureScale("_BumpMap", m.GetTextureScale("_BaseMap"));
+            m.SetFloat("_BumpScale", bumpScale);
+            m.EnableKeyword("_NORMALMAP");
+        }
+
         private Material Create(string key)
         {
             switch (key)
             {
-                // コンテナの外板（波板の模様＋錆の筋）。色は同じ模様に掛ける
+                // コンテナの外板（実物 PBR または波板模様）。色は同じ模様に掛ける
                 case "container_rust": return Corrugated(new Color32(158, 74, 46, 255));
                 case "container_blue": return Corrugated(new Color32(62, 96, 128, 255));
                 case "container_green": return Corrugated(new Color32(74, 104, 78, 255));
@@ -91,43 +136,46 @@ namespace Vastcore.Voyage
                 case "container_ochre": return Corrugated(new Color32(186, 138, 58, 255));
                 case "frame":
                 {
-                    Material m = NewLit(new Color32(52, 54, 56, 255), 0.35f, 0.75f);
-                    SetMap(m, ShipTextures.Grime, 1.6f);
+                    Material m = NewLit(new Color32(62, 65, 68, 255), 0.38f, 0.78f);
+                    SetMap(m, _ironAlbedo != null ? _ironAlbedo : ShipTextures.Grime, _ironAlbedo != null ? 1.4f : 1.6f);
+                    SetNormal(m, _ironNormal != null ? _ironNormal : ShipTextures.DiamondNormal, _ironNormal != null ? 0.85f : 0.35f);
                     return m;
                 }
                 case "grating":
                 {
-                    Material m = NewLit(new Color32(112, 112, 106, 255), 0.45f, 0.8f);
+                    Material m = NewLit(new Color32(118, 118, 112, 255), 0.45f, 0.8f);
                     SetMap(m, ShipTextures.Grating, 0.6f);
+                    SetNormal(m, ShipTextures.DiamondNormal, 0.45f);
                     return m;
                 }
                 case "steel_floor":
                 {
-                    Material m = NewLit(new Color32(120, 122, 118, 255), 0.4f, 0.7f);
+                    Material m = NewLit(new Color32(124, 126, 122, 255), 0.42f, 0.72f);
                     SetMap(m, ShipTextures.Diamond, 0.5f);
+                    SetNormal(m, ShipTextures.DiamondNormal, 1.05f);
                     return m;
                 }
                 case "plank":
                 case "plank_floor":
                 {
-                    Material m = NewLit(key == "plank" ? new Color32(214, 196, 170, 255) : new Color32(168, 140, 110, 255), 0.22f, 0f);
+                    Material m = NewLit(key == "plank" ? new Color32(214, 196, 170, 255) : new Color32(168, 140, 110, 255), 0.24f, 0f);
                     if (_plankAlbedo != null)
                     {
                         SetMap(m, _plankAlbedo, key == "plank" ? 2.2f : 1.6f);
-                        if (_plankNormal != null)
-                        {
-                            m.SetTexture("_BumpMap", _plankNormal);
-                            m.SetTextureScale("_BumpMap", m.GetTextureScale("_BaseMap"));
-                            m.EnableKeyword("_NORMALMAP");
-                        }
+                        SetNormal(m, _plankNormal, 1.0f);
                     }
-                    else SetMap(m, ShipTextures.Grime, 1.6f);
+                    else
+                    {
+                        SetMap(m, ShipTextures.Grime, 1.6f);
+                        SetNormal(m, ShipTextures.PlywoodNormal, 0.5f);
+                    }
                     return m;
                 }
                 case "plywood":
                 {
                     Material m = NewLit(new Color32(214, 194, 160, 255), 0.24f, 0f);
                     SetMap(m, ShipTextures.Plywood, 1.22f);
+                    SetNormal(m, ShipTextures.PlywoodNormal, 0.48f);
                     return m;
                 }
                 case "paint_cream":
@@ -150,23 +198,26 @@ namespace Vastcore.Voyage
                 }
                 case "tile":
                 {
-                    Material m = NewLit(new Color32(222, 226, 222, 255), 0.6f, 0f);
+                    Material m = NewLit(new Color32(222, 226, 222, 255), 0.62f, 0f);
                     SetMap(m, ShipTextures.Tile, 0.6f);
+                    SetNormal(m, ShipTextures.TileNormal, 0.85f);
                     return m;
                 }
                 case "rug_red": return Fabric(new Color32(150, 58, 44, 255), new Color32(214, 160, 82, 255));
                 case "rug_blue": return Fabric(new Color32(40, 64, 96, 255), new Color32(196, 178, 140, 255));
                 case "canvas":
                 {
-                    Material m = NewLit(new Color32(176, 164, 136, 255), 0.1f, 0f);
-                    SetMap(m, ShipTextures.Canvas, 1.5f);
+                    Material m = NewLit(new Color32(182, 170, 142, 255), 0.12f, 0f);
+                    SetMap(m, _canvasAlbedo != null ? _canvasAlbedo : ShipTextures.Canvas, 1.5f);
+                    SetNormal(m, _canvasNormal != null ? _canvasNormal : ShipTextures.CanvasNormal, 0.7f);
                     m.SetFloat("_Cull", 0f);
                     return m;
                 }
                 case "envelope":
                 {
-                    Material m = NewLit(new Color32(196, 186, 160, 255), 0.25f, 0f);
-                    SetMap(m, ShipTextures.Canvas, 3f);
+                    Material m = NewLit(new Color32(204, 194, 168, 255), 0.28f, 0.04f);
+                    SetMap(m, _canvasAlbedo != null ? _canvasAlbedo : ShipTextures.Canvas, 3f);
+                    SetNormal(m, _canvasNormal != null ? _canvasNormal : ShipTextures.CanvasNormal, 0.55f);
                     return m;
                 }
                 case "rubber": return NewLit(new Color32(30, 30, 32, 255), 0.25f, 0f);
@@ -215,12 +266,17 @@ namespace Vastcore.Voyage
 
         private Material Corrugated(Color tint)
         {
-            Material m = NewLit(tint, 0.3f, 0.35f);
-            SetMap(m, ShipTextures.Corrugated, 1.2f);
-            m.SetTexture("_BumpMap", ShipTextures.CorrugatedNormal);
-            m.SetTextureScale("_BumpMap", m.GetTextureScale("_BaseMap"));
-            m.SetFloat("_BumpScale", 1.4f);
-            m.EnableKeyword("_NORMALMAP");
+            Material m = NewLit(tint, 0.34f, 0.38f);
+            if (_containerAlbedo != null)
+            {
+                SetMap(m, _containerAlbedo, 1.5f);
+                SetNormal(m, _containerNormal != null ? _containerNormal : ShipTextures.CorrugatedNormal, 1.25f);
+            }
+            else
+            {
+                SetMap(m, ShipTextures.Corrugated, 1.2f);
+                SetNormal(m, ShipTextures.CorrugatedNormal, 1.4f);
+            }
             return m;
         }
 
@@ -256,8 +312,55 @@ namespace Vastcore.Voyage
     /// <summary>コードで作る模様（波板・格子・合板・タイル・布）。一度だけ作って使い回す。</summary>
     public static class ShipTextures
     {
-        private static Texture2D _corrugated, _corrugatedNormal, _grating, _diamond, _plywood, _tile, _canvas, _grime;
+        private static Texture2D _corrugated, _corrugatedNormal, _grating, _diamond, _diamondNormal, _plywood, _plywoodNormal, _tile, _tileNormal, _canvas, _canvasNormal, _grime;
         private static readonly Dictionary<int, Texture2D> _stripes = new Dictionary<int, Texture2D>();
+
+        private static Texture2D BuildNormalFromHeight(Texture2D src, float strength)
+        {
+            int w = src.width, h = src.height;
+            Color32[] sp = src.GetPixels32();
+            var px = new Color[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                int ym = (y - 1 + h) % h;
+                int yp = (y + 1) % h;
+                for (int x = 0; x < w; x++)
+                {
+                    int xm = (x - 1 + w) % w;
+                    int xp = (x + 1) % w;
+                    float hl = sp[y * w + xm].r / 255f;
+                    float hr = sp[y * w + xp].r / 255f;
+                    float hd = sp[ym * w + x].r / 255f;
+                    float hu = sp[yp * w + x].r / 255f;
+                    Vector3 n = new Vector3((hl - hr) * strength, (hd - hu) * strength, 1f).normalized;
+                    px[y * w + x] = new Color(n.x * 0.5f + 0.5f, n.y * 0.5f + 0.5f, n.z * 0.5f + 0.5f, 1f);
+                }
+            }
+            var dst = New(w, h, true);
+            dst.SetPixels(px);
+            dst.Apply(true);
+            return dst;
+        }
+
+        public static Texture2D DiamondNormal
+        {
+            get { return _diamondNormal != null ? _diamondNormal : (_diamondNormal = BuildNormalFromHeight(Diamond, 2.4f)); }
+        }
+
+        public static Texture2D PlywoodNormal
+        {
+            get { return _plywoodNormal != null ? _plywoodNormal : (_plywoodNormal = BuildNormalFromHeight(Plywood, 1.4f)); }
+        }
+
+        public static Texture2D TileNormal
+        {
+            get { return _tileNormal != null ? _tileNormal : (_tileNormal = BuildNormalFromHeight(Tile, 2.8f)); }
+        }
+
+        public static Texture2D CanvasNormal
+        {
+            get { return _canvasNormal != null ? _canvasNormal : (_canvasNormal = BuildNormalFromHeight(Canvas, 1.8f)); }
+        }
 
         private static Texture2D New(int w, int h, bool linear = false)
         {
@@ -655,7 +758,8 @@ namespace Vastcore.Voyage
             int start = b.Positions.Count;
             Vector3 c = Vector3.Scale(n, h);
             Vector3 hu = Vector3.Scale(u, h), hv = Vector3.Scale(v, h);
-            Vector3 wn = m.MultiplyVector(n).normalized;
+            Matrix4x4 invT = m.inverse.transpose;
+            Vector3 wn = invT.MultiplyVector(n).normalized;
             Vector3 wu = m.MultiplyVector(u).normalized;
             float du = Mathf.Abs(Vector3.Dot(Vector3.Scale(u, size), Vector3.one));
             float dv = Mathf.Abs(Vector3.Dot(Vector3.Scale(v, size), Vector3.one));
@@ -706,6 +810,248 @@ namespace Vastcore.Voyage
                 renderer.shadowCastingMode = transparent ? ShadowCastingMode.Off : ShadowCastingMode.On;
             }
             _batches.Clear();
+        }
+
+        private Batch GetBatch(string material)
+        {
+            Batch b;
+            if (!_batches.TryGetValue(material, out b))
+            {
+                b = new Batch();
+                _batches[material] = b;
+            }
+            return b;
+        }
+
+        /// <summary>流線形気嚢の高さ・幅係数（t = -1 艦尾 .. +1 艦首）。</summary>
+        public static float EnvelopeProfile(float t)
+        {
+            float s = Mathf.Clamp01((t + 1f) * 0.5f);
+            if (s <= 0f || s >= 1f) return 0f;
+            return Mathf.Clamp01(Mathf.Pow(s, 0.78f) * Mathf.Pow(1f - s, 0.45f) * 2.248f);
+        }
+
+        private static void AddOrientedQuad(Batch b, int i0, int i1, int i2, int i3, Vector3 outwardHint)
+        {
+            Vector3 p0 = b.Positions[i0], p1 = b.Positions[i1], p2 = b.Positions[i2];
+            if (Vector3.Dot(Vector3.Cross(p1 - p0, p2 - p0), outwardHint) >= 0f)
+            {
+                b.Indices.Add(i0); b.Indices.Add(i1); b.Indices.Add(i2);
+                b.Indices.Add(i0); b.Indices.Add(i2); b.Indices.Add(i3);
+            }
+            else
+            {
+                b.Indices.Add(i0); b.Indices.Add(i2); b.Indices.Add(i1);
+                b.Indices.Add(i0); b.Indices.Add(i3); b.Indices.Add(i2);
+            }
+        }
+
+        private static void AddOrientedTri(Batch b, int i0, int i1, int i2, Vector3 outwardHint)
+        {
+            Vector3 p0 = b.Positions[i0], p1 = b.Positions[i1], p2 = b.Positions[i2];
+            if (Vector3.Dot(Vector3.Cross(p1 - p0, p2 - p0), outwardHint) >= 0f)
+            {
+                b.Indices.Add(i0); b.Indices.Add(i1); b.Indices.Add(i2);
+            }
+            else
+            {
+                b.Indices.Add(i0); b.Indices.Add(i2); b.Indices.Add(i1);
+            }
+        }
+
+        /// <summary>流線形の飛行船気嚢（後端を絞り、先端を丸めた断面ロフト）。</summary>
+        public void AddZeppelinEnvelope(string material, Vector3 center, float rx, float ry, float halfLen, int segsU = 32, int segsV = 24)
+        {
+            Batch b = GetBatch(material);
+            int baseIdx = b.Positions.Count;
+            int stride = segsU + 1;
+            float avgCirc = Mathf.PI * (rx + ry);
+
+            for (int iv = 0; iv <= segsV; iv++)
+            {
+                float vFrac = iv / (float)segsV;
+                float t = Mathf.Lerp(-1f, 1f, vFrac);
+                float rf = EnvelopeProfile(t);
+                float rfPrev = EnvelopeProfile(Mathf.Max(-1f, t - 0.02f));
+                float rfNext = EnvelopeProfile(Mathf.Min(1f, t + 0.02f));
+                float dRdz = (rfNext - rfPrev) / Mathf.Max(0.001f, 0.04f * halfLen);
+                float z = center.z + t * halfLen;
+
+                for (int iu = 0; iu <= segsU; iu++)
+                {
+                    float uFrac = iu / (float)segsU;
+                    float theta = uFrac * Mathf.PI * 2f;
+                    float ct = Mathf.Cos(theta), st = Mathf.Sin(theta);
+                    Vector3 pos = new Vector3(center.x + ct * rx * rf, center.y + st * ry * rf, z);
+                    Vector3 n;
+                    if (iv == 0) n = Vector3.back;
+                    else if (iv == segsV) n = Vector3.forward;
+                    else n = new Vector3(ct / Mathf.Max(0.05f, rx), st / Mathf.Max(0.05f, ry), -dRdz * 0.5f * (rx + ry)).normalized;
+
+                    Vector3 tang = new Vector3(-st * rx, ct * ry, 0f).normalized;
+                    if (tang.sqrMagnitude < 0.01f) tang = Vector3.right;
+                    b.Positions.Add(pos);
+                    b.Normals.Add(n);
+                    b.Tangents.Add(new Vector4(tang.x, tang.y, tang.z, 1f));
+                    b.Uvs.Add(new Vector2(uFrac * avgCirc, vFrac * halfLen * 2f));
+                }
+            }
+
+            for (int iv = 0; iv < segsV; iv++)
+            {
+                for (int iu = 0; iu < segsU; iu++)
+                {
+                    int i0 = baseIdx + iv * stride + iu;
+                    int i1 = i0 + 1;
+                    int i2 = i0 + stride + 1;
+                    int i3 = i0 + stride;
+                    Vector3 midN = (b.Normals[i0] + b.Normals[i1] + b.Normals[i2] + b.Normals[i3]);
+                    if (midN.sqrMagnitude < 0.0001f) midN = ((b.Positions[i0] + b.Positions[i2]) * 0.5f - center);
+                    if (iv == 0)
+                        AddOrientedTri(b, i0, i2, i3, midN);
+                    else if (iv == segsV - 1)
+                        AddOrientedTri(b, i0, i1, i3, midN);
+                    else
+                        AddOrientedQuad(b, i0, i1, i2, i3, midN);
+                }
+            }
+        }
+
+        /// <summary>翼型断面の安定翼（NACA 対称翼型、前縁・後縁テーパー付き）。</summary>
+        public void AddAirfoilFin(string material, Vector3 rootCenter, float span, float rootChord, float tipChord, float thickness, float sweepZ, Vector3 spanAxis, Vector3 chordAxis)
+        {
+            Batch b = GetBatch(material);
+            spanAxis = spanAxis.normalized;
+            chordAxis = chordAxis.normalized;
+            Vector3 thickAxis = Vector3.Cross(spanAxis, chordAxis).normalized;
+
+            const int profPts = 12; // 0(LE) -> 5(TE top) -> 6(TE bot) -> 11(near LE bot)
+            int spanSteps = 3;
+            int baseIdx = b.Positions.Count;
+            int ringLen = profPts;
+            float[] uStations = { 0f, 0.08f, 0.25f, 0.5f, 0.78f, 1.0f };
+
+            for (int ispan = 0; ispan <= spanSteps; ispan++)
+            {
+                float s = ispan / (float)spanSteps;
+                float chord = Mathf.Lerp(rootChord, tipChord, s);
+                float halfT = thickness * 0.5f * Mathf.Lerp(1f, 0.55f, s);
+                Vector3 stationOrigin = rootCenter + spanAxis * (s * span) + chordAxis * (s * sweepZ);
+
+                for (int side = 0; side < 2; side++)
+                {
+                    float sign = side == 0 ? 1f : -1f;
+                    for (int ip = 0; ip < 6; ip++)
+                    {
+                        float u = side == 0 ? uStations[ip] : uStations[5 - ip];
+                        float w = 5f * (0.2969f * Mathf.Sqrt(u) - 0.1260f * u - 0.3516f * u * u + 0.2843f * u * u * u - 0.1015f * u * u * u * u);
+                        float cOff = (0.5f - u) * chord;
+                        Vector3 p = stationOrigin + chordAxis * cOff + thickAxis * (sign * w * halfT);
+                        Vector3 n = (thickAxis * sign + chordAxis * (u < 0.15f ? 0.5f : -0.15f)).normalized;
+                        b.Positions.Add(p);
+                        b.Normals.Add(n);
+                        b.Tangents.Add(new Vector4(chordAxis.x, chordAxis.y, chordAxis.z, 1f));
+                        b.Uvs.Add(new Vector2(u * chord, s * span));
+                    }
+                }
+            }
+
+            for (int ispan = 0; ispan < spanSteps; ispan++)
+            {
+                int r0 = baseIdx + ispan * ringLen;
+                int r1 = baseIdx + (ispan + 1) * ringLen;
+                for (int ip = 0; ip < ringLen; ip++)
+                {
+                    int ipNext = (ip + 1) % ringLen;
+                    int a = r0 + ip, bb = r0 + ipNext, c = r1 + ipNext, d = r1 + ip;
+                    Vector3 avgPos = (b.Positions[a] + b.Positions[bb] + b.Positions[c] + b.Positions[d]) * 0.25f;
+                    Vector3 spanCenter = rootCenter + spanAxis * (((ispan + 0.5f) / spanSteps) * span) + chordAxis * (((ispan + 0.5f) / spanSteps) * sweepZ);
+                    AddOrientedQuad(b, a, bb, c, d, avgPos - spanCenter);
+                }
+            }
+
+            // 翼端・翼根の蓋
+            Vector3 tipNorm = spanAxis;
+            int tipRing = baseIdx + spanSteps * ringLen;
+            int tipCenterIdx = b.Positions.Count;
+            Vector3 tipCenter = rootCenter + spanAxis * span + chordAxis * sweepZ;
+            b.Positions.Add(tipCenter); b.Normals.Add(tipNorm); b.Tangents.Add(new Vector4(chordAxis.x, chordAxis.y, chordAxis.z, 1f)); b.Uvs.Add(Vector2.zero);
+            for (int ip = 0; ip < ringLen; ip++)
+                AddOrientedTri(b, tipCenterIdx, tipRing + ip, tipRing + (ip + 1) % ringLen, tipNorm);
+        }
+
+        /// <summary>テーパー付き円柱（エンジンナセル・排気管・係留コーン用）。</summary>
+        public void AddTaperedCylinder(string material, Vector3 start, Vector3 end, float r0, float r1, int sides = 16, bool capStart = true, bool capEnd = true)
+        {
+            Vector3 axis = end - start;
+            float len = axis.magnitude;
+            if (len < 0.001f) return;
+            Vector3 fwd = axis / len;
+            Vector3 up = Mathf.Abs(Vector3.Dot(fwd, Vector3.up)) > 0.9f ? Vector3.forward : Vector3.up;
+            Vector3 right = Vector3.Cross(up, fwd).normalized;
+            up = Vector3.Cross(fwd, right).normalized;
+
+            Batch b = GetBatch(material);
+            int baseIdx = b.Positions.Count;
+            float slope = (r0 - r1) / len;
+            float avgR = Mathf.Max(0.05f, (r0 + r1) * 0.5f);
+
+            for (int ring = 0; ring <= 1; ring++)
+            {
+                Vector3 c = ring == 0 ? start : end;
+                float r = ring == 0 ? r0 : r1;
+                float vCoord = ring == 0 ? 0f : len;
+                for (int i = 0; i <= sides; i++)
+                {
+                    float frac = i / (float)sides;
+                    float ang = frac * Mathf.PI * 2f;
+                    Vector3 radial = right * Mathf.Cos(ang) + up * Mathf.Sin(ang);
+                    Vector3 pos = c + radial * r;
+                    Vector3 norm = (radial + fwd * slope).normalized;
+                    Vector3 tang = (-right * Mathf.Sin(ang) + up * Mathf.Cos(ang)).normalized;
+                    b.Positions.Add(pos);
+                    b.Normals.Add(norm);
+                    b.Tangents.Add(new Vector4(tang.x, tang.y, tang.z, 1f));
+                    b.Uvs.Add(new Vector2(frac * 2f * Mathf.PI * avgR, vCoord));
+                }
+            }
+
+            int stride = sides + 1;
+            for (int i = 0; i < sides; i++)
+            {
+                int i0 = baseIdx + i, i1 = i0 + 1, i2 = i0 + stride + 1, i3 = i0 + stride;
+                Vector3 mid = (b.Positions[i0] + b.Positions[i2]) * 0.5f;
+                Vector3 cMid = (start + end) * 0.5f;
+                AddOrientedQuad(b, i0, i1, i2, i3, mid - cMid);
+            }
+
+            if (capStart && r0 > 0.002f)
+            {
+                int capIdx = b.Positions.Count;
+                b.Positions.Add(start); b.Normals.Add(-fwd); b.Tangents.Add(new Vector4(right.x, right.y, right.z, 1f)); b.Uvs.Add(Vector2.zero);
+                for (int i = 0; i < sides; i++)
+                    AddOrientedTri(b, capIdx, baseIdx + i + 1, baseIdx + i, -fwd);
+            }
+            if (capEnd && r1 > 0.002f)
+            {
+                int capIdx = b.Positions.Count;
+                b.Positions.Add(end); b.Normals.Add(fwd); b.Tangents.Add(new Vector4(right.x, right.y, right.z, 1f)); b.Uvs.Add(Vector2.zero);
+                for (int i = 0; i < sides; i++)
+                    AddOrientedTri(b, capIdx, baseIdx + stride + i, baseIdx + stride + i + 1, fwd);
+            }
+        }
+
+        /// <summary>カテナリー曲線でたわむ吊り索。</summary>
+        public void AddCatenaryCable(string material, Vector3 a, Vector3 b, float radius, float sag, int segs = 6)
+        {
+            Vector3 prev = a;
+            for (int i = 1; i <= segs; i++)
+            {
+                float u = i / (float)segs;
+                Vector3 next = Vector3.Lerp(a, b, u) - Vector3.up * (4f * sag * u * (1f - u));
+                AddTaperedCylinder(material, prev, next, radius, radius, 6, i == 1, i == segs);
+                prev = next;
+            }
         }
     }
 }

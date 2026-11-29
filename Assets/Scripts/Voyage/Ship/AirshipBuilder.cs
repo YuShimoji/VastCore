@@ -102,9 +102,13 @@ namespace Vastcore.Voyage
 
         public static Airship Build(Transform parent, Material litTemplate, Texture2D plankAlbedo, Texture2D plankNormal, IEnumerable<VoyageProp> props)
         {
+            return Build(parent, new ShipMaterials(litTemplate, plankAlbedo, plankNormal), props);
+        }
+
+        public static Airship Build(Transform parent, ShipMaterials materials, IEnumerable<VoyageProp> props)
+        {
             var go = new GameObject("Airship");
             go.transform.SetParent(parent, false);
-            var materials = new ShipMaterials(litTemplate, plankAlbedo, plankNormal);
             var builder = new AirshipBuilder(go.transform, materials, props, go.AddComponent<Airship>());
             builder.BuildAll();
             return builder._ship;
@@ -122,16 +126,29 @@ namespace Vastcore.Voyage
         private void BuildAll()
         {
             BuildPlatform();
+            _mb.Flush("Platform");
             BuildQuarters();
+            BuildCabinTrim(Quarters, "frame");
+            _mb.Flush("Quarters");
             BuildGalley();
+            BuildCabinTrim(Galley, "frame");
+            _mb.Flush("Galley");
             BuildStorage();
+            BuildCabinTrim(Storage, "frame");
+            _mb.Flush("Storage");
             BuildBridge();
+            BuildCabinTrim(Bridge, "frame");
+            _mb.Flush("Bridge");
             BuildContainerDetails();
+            _mb.Flush("ContainerDetails");
             BuildHangar();
+            _mb.Flush("Hangar");
             BuildDeck();
+            _mb.Flush("Deck");
             BuildEnvelopeAndEngines();
+            _mb.Flush("Exterior");
             BuildLights();
-            _mb.Flush("Ship");
+            BuildReflectionProbes();
             DefineRooms();
             DefinePaths();
 
@@ -195,23 +212,53 @@ namespace Vastcore.Voyage
                 Solid(c, new Vector3(Skin + Lining + 0.02f, h, len), yaw, ShipSurfaceKind.Metal);
             }
 
-            // 窓ガラスと枠
+            // 窓ガラス・枠・扉枠
             foreach (Opening o in cuts)
             {
-                if (o.Glass == null) continue;
                 float mid = (o.From + o.To) * 0.5f;
                 float len = o.To - o.From;
                 float h = o.Top - o.Bottom;
                 Vector3 c = a + dir * mid + Vector3.up * (o.Bottom + h * 0.5f);
+                if (o.Glass == null)
+                {
+                    if (o.Bottom < 0.05f && len >= 0.6f)
+                    {
+                        _mb.Box("frame", c + Vector3.up * (h * 0.5f + 0.025f), new Vector3(0.11f, 0.05f, len + 0.08f), yaw, false);
+                        _mb.Box("frame", c + dir * (len * 0.5f), new Vector3(0.11f, h, 0.045f), yaw, false);
+                        _mb.Box("frame", c - dir * (len * 0.5f), new Vector3(0.11f, h, 0.045f), yaw, false);
+                        _mb.Box("brass", a + dir * mid + Vector3.up * 0.006f, new Vector3(0.12f, 0.012f, len), yaw, false);
+                    }
+                    continue;
+                }
                 _mb.Box(o.Glass, c, new Vector3(0.012f, h, len), yaw, false);
                 Solid(c, new Vector3(0.04f, h, len), yaw);
                 const float f = 0.05f;
                 _mb.Box("frame", c + Vector3.up * (h * 0.5f), new Vector3(0.09f, f, len + f * 2f), yaw, false);
-                _mb.Box("frame", c - Vector3.up * (h * 0.5f), new Vector3(0.12f, f, len + f * 2f), yaw, false);
+                _mb.Box("frame", c - Vector3.up * (h * 0.5f), new Vector3(0.15f, f, len + f * 2f), yaw, false);
                 _mb.Box("frame", c + dir * (len * 0.5f), new Vector3(0.09f, h, f), yaw, false);
                 _mb.Box("frame", c - dir * (len * 0.5f), new Vector3(0.09f, h, f), yaw, false);
                 if (len > 1.4f) _mb.Box("frame", c, new Vector3(0.07f, h, 0.035f), yaw, false);
             }
+        }
+
+        private void BuildCabinTrim(Rect4 r, string ribMat)
+        {
+            float w = r.X1 - r.X0 - 0.14f;
+            float zSpan = r.Z1 - r.Z0 - 0.2f;
+            int ribs = Mathf.Max(2, Mathf.RoundToInt(zSpan / 2.2f));
+            for (int i = 0; i <= ribs; i++)
+            {
+                float z = Mathf.Lerp(r.Z0 + 0.4f, r.Z1 - 0.4f, i / (float)ribs);
+                _mb.Box(ribMat, new Vector3(r.Cx, Ceil - 0.025f, z), new Vector3(w, 0.05f, 0.07f), false);
+            }
+            _mb.Box(ribMat, new Vector3(r.X0 + 0.045f, 0.04f, r.Cz), new Vector3(0.02f, 0.08f, r.Z1 - r.Z0 - 0.12f), false);
+            _mb.Box(ribMat, new Vector3(r.X1 - 0.045f, 0.04f, r.Cz), new Vector3(0.02f, 0.08f, r.Z1 - r.Z0 - 0.12f), false);
+        }
+
+        private void Rug(string material, Vector3 center, Vector3 size)
+        {
+            _mb.Box(material, center, size, false);
+            Solid(new Vector3(center.x, 0.007f, center.z), new Vector3(size.x, 0.014f, size.z), 0f, ShipSurfaceKind.Rug);
         }
 
         private void Floor(Rect4 r, string material, ShipSurfaceKind kind, float y = 0f)
@@ -395,7 +442,7 @@ namespace Vastcore.Voyage
             // ロッカーと時計・敷物
             _props.Place("Utility cabinet", new Vector3(r.X1 - 0.32f, 0f, 2.9f), 270f, new Vector3(0.55f, 1.95f, 0.5f));
             _props.Place("Wall clock", new Vector3(r.X1 - 0.05f, 1.75f, 1.0f), 270f, new Vector3(0f, 0.32f, 0f), false);
-            _mb.Box("rug_red", new Vector3(r.Cx + 0.25f, 0.006f, 0.4f), new Vector3(1.3f, 0.012f, 2.2f), false);
+            Rug("rug_red", new Vector3(r.Cx + 0.25f, 0.006f, 0.4f), new Vector3(1.3f, 0.012f, 2.2f));
             _props.Place("Floor lamp", new Vector3(r.X1 - 0.3f, 0f, -1.5f), 0f, new Vector3(0f, 1.6f, 0f));
             _props.Place("Round planter", new Vector3(r.X0 + 0.32f, 0f, -0.75f), 0f, new Vector3(0f, 0.7f, 0.45f));
             // 洗濯紐と干した布
@@ -526,7 +573,7 @@ namespace Vastcore.Voyage
                 _props.Place("Bistro stool", new Vector3(r.X1 - 1.05f, 0f, -4.2f + i * 1.0f), 0f, new Vector3(0f, 0.68f, 0f), false);
             _props.Place("Cup stack", new Vector3(tx, 0.775f, -1.4f), 0f, new Vector3(0f, 0.16f, 0f), false);
             _mb.Box("food_a", new Vector3(tx + 0.05f, 0.8f, -3.0f), new Vector3(0.24f, 0.05f, 0.24f), false);
-            _mb.Box("rug_blue", new Vector3(r.Cx, 0.006f, -2.7f), new Vector3(1.6f, 0.012f, 3.6f), false);
+            Rug("rug_blue", new Vector3(r.Cx, 0.006f, -2.7f), new Vector3(1.6f, 0.012f, 3.6f));
             _props.Place("Water cooler", new Vector3(r.X0 + 0.25f, 0f, -0.9f), 90f, new Vector3(0f, 1.25f, 0.38f));
             _props.Place("Desk plant", new Vector3(tx, 0.775f, -4.3f), 0f, new Vector3(0f, 0.3f, 0f), false);
             _props.Place("Whiteboard", new Vector3(r.X0 + 0.04f, 0.9f, 0.6f), 90f, new Vector3(0f, 0.9f, 1.3f), false);
@@ -641,7 +688,7 @@ namespace Vastcore.Voyage
             // 海図の板と真鍮の羅針盤
             _mb.Box("paper", new Vector3(-0.75f, 1.55f, r.Z0 + 0.05f), new Vector3(0.6f, 0.45f, 0.01f), false);
             _mb.Box("brass", new Vector3(0.55f, 0.95f, r.Z1 - 0.62f), new Vector3(0.12f, 0.05f, 0.12f), false);
-            _mb.Box("rug_blue", new Vector3(0f, 0.006f, 9.3f), new Vector3(1.1f, 0.012f, 2.2f), false);
+            Rug("rug_blue", new Vector3(0f, 0.006f, 9.3f), new Vector3(1.1f, 0.012f, 2.2f));
         }
 
         /// <summary>コンテナらしさ（四隅の柱・上下の桁・扉の閉め金・識別の札）。</summary>
@@ -811,6 +858,14 @@ namespace Vastcore.Voyage
                 }
             Piece(t, "Spare", "rubber", new Vector3(0f, 0.95f, -1.2f), new Vector3(0.6f, 0.6f, 0.16f));
             Piece(t, "Jerrycan", "screen_red", new Vector3(0.5f, 0.8f, -1.15f), new Vector3(0.2f, 0.3f, 0.12f));
+            // 前照灯・バンパー・サスアーム・排気管
+            Piece(t, "Bullbar", "frame", new Vector3(0f, 0.56f, 1.38f), new Vector3(1.36f, 0.16f, 0.06f));
+            Piece(t, "Headlight L", "lamp_warm", new Vector3(-0.46f, 0.72f, 1.31f), new Vector3(0.16f, 0.1f, 0.05f));
+            Piece(t, "Headlight R", "lamp_warm", new Vector3(0.46f, 0.72f, 1.31f), new Vector3(0.16f, 0.1f, 0.05f));
+            foreach (float x in new[] { -0.52f, 0.52f })
+                foreach (float z in new[] { -0.9f, 0.95f })
+                    Piece(t, "Wishbone", "frame", new Vector3(x, 0.44f, z), new Vector3(0.52f, 0.05f, 0.06f), Quaternion.Euler(0f, 0f, x > 0f ? -12f : 12f));
+            Primitive(t, PrimitiveType.Cylinder, "Exhaust", "chrome", new Vector3(-0.48f, 0.52f, -1.32f), new Vector3(0.08f, 0.24f, 0.08f), Quaternion.Euler(78f, 0f, 0f));
             var box = buggy.AddComponent<BoxCollider>();
             box.center = new Vector3(0f, 0.8f, 0f);
             box.size = new Vector3(1.7f, 1.6f, 2.9f);
@@ -821,13 +876,23 @@ namespace Vastcore.Voyage
         {
             GameObject drone = Group("Parked Drone", at, 30f);
             Transform t = drone.transform;
-            Piece(t, "Body", "robot_white", new Vector3(0f, 0.08f, 0f), new Vector3(0.3f, 0.09f, 0.3f));
-            Piece(t, "Camera", "robot_dark", new Vector3(0f, 0.04f, 0.16f), new Vector3(0.08f, 0.08f, 0.06f));
+            Piece(t, "Body", "robot_white", new Vector3(0f, 0.1f, 0f), new Vector3(0.3f, 0.09f, 0.3f));
+            Piece(t, "Canopy", "paint_teal", new Vector3(0f, 0.155f, 0f), new Vector3(0.22f, 0.03f, 0.24f));
+            Piece(t, "Camera", "robot_dark", new Vector3(0f, 0.045f, 0.16f), new Vector3(0.08f, 0.08f, 0.06f));
+            Primitive(t, PrimitiveType.Sphere, "Lens", "glass", new Vector3(0f, 0.045f, 0.195f), new Vector3(0.045f, 0.045f, 0.02f));
+            Piece(t, "StatusLED", "screen_teal", new Vector3(0f, 0.165f, -0.09f), new Vector3(0.06f, 0.015f, 0.02f));
+            foreach (float x in new[] { -0.14f, 0.14f })
+            {
+                Piece(t, "Skid", "frame", new Vector3(x, 0.01f, 0f), new Vector3(0.02f, 0.02f, 0.34f));
+                Piece(t, "StrutF", "frame", new Vector3(x, 0.055f, 0.09f), new Vector3(0.02f, 0.08f, 0.02f));
+                Piece(t, "StrutB", "frame", new Vector3(x, 0.055f, -0.09f), new Vector3(0.02f, 0.08f, 0.02f));
+            }
             for (int i = 0; i < 4; i++)
             {
                 Quaternion q = Quaternion.Euler(0f, 45f + i * 90f, 0f);
-                Piece(t, "Arm", "robot_dark", q * new Vector3(0f, 0.09f, 0.24f), new Vector3(0.03f, 0.02f, 0.3f), q);
-                Primitive(t, PrimitiveType.Cylinder, "Rotor", "frame", q * new Vector3(0f, 0.12f, 0.38f), new Vector3(0.22f, 0.005f, 0.22f));
+                Piece(t, "Arm", "robot_dark", q * new Vector3(0f, 0.11f, 0.24f), new Vector3(0.03f, 0.02f, 0.3f), q);
+                Primitive(t, PrimitiveType.Cylinder, "Motor", "brass", q * new Vector3(0f, 0.125f, 0.38f), new Vector3(0.05f, 0.02f, 0.05f));
+                Piece(t, "Rotor", "frame", q * new Vector3(0f, 0.14f, 0.38f), new Vector3(0.24f, 0.005f, 0.025f), q * Quaternion.Euler(0f, i * 35f, 0f));
             }
         }
 
@@ -910,23 +975,29 @@ namespace Vastcore.Voyage
 
         private void BuildEnvelopeAndEngines()
         {
-            var envelope = Primitive(_root, PrimitiveType.Sphere, "Envelope", "envelope", new Vector3(0f, 13.2f, -1.5f), new Vector3(15f, 11f, 42f));
-            envelope.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.On;
-            // 気嚢を締める帯
+            Vector3 envCenter = new Vector3(0f, 13.2f, -1.5f);
+            const float rx = 7.6f, ry = 5.6f, halfLen = 21f;
+            _mb.AddZeppelinEnvelope("envelope", envCenter, rx, ry, halfLen, 32, 24);
+
+            // 気嚢の構造リング・腹面竜骨・艦首係留コーン
             for (int i = -2; i <= 2; i++)
             {
-                float z = -1.5f + i * 7f;
-                float k = Mathf.Sqrt(Mathf.Max(0.05f, 1f - Mathf.Pow((z + 1.5f) / 21f, 2f)));
-                Primitive(_root, PrimitiveType.Cylinder, "Band", "canvas", new Vector3(0f, 13.2f, z), new Vector3(15.1f * k, 0.06f, 11.1f * k), Quaternion.Euler(90f, 0f, 0f));
+                float z = -1.5f + i * 6.5f;
+                float t = (z - envCenter.z) / halfLen;
+                float k = ShipMeshBuilder.EnvelopeProfile(t);
+                _mb.AddTaperedCylinder("canvas", new Vector3(0f, envCenter.y, z - 0.12f), new Vector3(0f, envCenter.y, z + 0.12f), rx * k + 0.06f, rx * k + 0.06f, 28, false, false);
             }
-            // 尾翼
-            // 根元から先へ向かって後ろへ流れる形（前縁・後縁が斜めになる）
-            _mb.ShearedBox("envelope", new Vector3(0f, 18.4f, -19.6f), new Vector3(0.18f, 4.6f, 5.0f), Quaternion.identity, new Vector2(0f, -0.85f));
-            _mb.ShearedBox("envelope", new Vector3(-4.6f, 13.2f, -19.8f), new Vector3(5.2f, 0.18f, 4.6f), Quaternion.identity, new Vector2(0.75f, 0f));
-            _mb.ShearedBox("envelope", new Vector3(4.6f, 13.2f, -19.8f), new Vector3(5.2f, 0.18f, 4.6f), Quaternion.identity, new Vector2(-0.75f, 0f));
-            _mb.ShearedBox("frame", new Vector3(0f, 18.4f, -22.05f), new Vector3(0.22f, 4.4f, 0.2f), Quaternion.identity, new Vector2(0f, -0.85f));
+            _mb.Box("frame", new Vector3(0f, envCenter.y - ry * 0.88f, -1.0f), new Vector3(0.45f, 0.32f, 28f), false);
+            _mb.AddTaperedCylinder("brass", envCenter + new Vector3(0f, 0f, halfLen - 0.8f), envCenter + new Vector3(0f, 0f, halfLen + 0.45f), 0.75f, 0.08f, 16, false, true);
 
-            // 吊り索（気嚢の下から床の四隅と途中へ）
+            // 対称翼型の安定翼（上下・左右）
+            _mb.AddAirfoilFin("envelope", new Vector3(0f, envCenter.y + 1.85f, -17.6f), 4.6f, 5.2f, 3.0f, 0.26f, -1.6f, Vector3.up, Vector3.forward);
+            _mb.AddAirfoilFin("envelope", new Vector3(0f, envCenter.y - 1.85f, -17.6f), 2.8f, 4.4f, 2.6f, 0.22f, -1.2f, Vector3.down, Vector3.forward);
+            _mb.AddAirfoilFin("envelope", new Vector3(-2.6f, envCenter.y, -17.8f), 4.8f, 4.8f, 2.7f, 0.24f, -1.5f, Vector3.left, Vector3.forward);
+            _mb.AddAirfoilFin("envelope", new Vector3(2.6f, envCenter.y, -17.8f), 4.8f, 4.8f, 2.7f, 0.24f, -1.5f, Vector3.right, Vector3.forward);
+            _mb.Box("frame", new Vector3(0f, envCenter.y + 4.0f, -20.8f), new Vector3(0.18f, 4.2f, 0.22f), -0f, false);
+
+            // カテナリー曲線の吊り索（気嚢プロファイルへ接地＋ターンバックル）
             var anchors = new[]
             {
                 new Vector3(-3.6f, H, -5.8f), new Vector3(3.6f, H, -5.8f), new Vector3(-3.6f, H, 5.8f), new Vector3(3.6f, H, 5.8f),
@@ -935,40 +1006,49 @@ namespace Vastcore.Voyage
             };
             foreach (Vector3 a in anchors)
             {
-                float tx = a.x * 0.6f, tz = a.z * 0.85f - 1.0f;
-                // 気嚢（中心 y 13.2、半径 7.5 × 5.5 × 21）の下面に少し食い込ませる
-                float inside = 1f - (tx / 7.5f) * (tx / 7.5f) - ((tz + 1.5f) / 21f) * ((tz + 1.5f) / 21f);
-                Vector3 top = new Vector3(tx, 13.2f - 5.5f * Mathf.Sqrt(Mathf.Max(0.02f, inside)) + 0.3f, tz);
-                Vector3 d = top - a;
-                _mb.BoxRotated("frame", (a + top) * 0.5f, new Vector3(0.025f, 0.025f, d.magnitude), Quaternion.LookRotation(d));
+                float tx = a.x * 0.58f;
+                float tz = Mathf.Clamp(a.z * 0.85f - 1.0f, envCenter.z - halfLen * 0.82f, envCenter.z + halfLen * 0.82f);
+                float pf = ShipMeshBuilder.EnvelopeProfile((tz - envCenter.z) / halfLen);
+                float rxLocal = Mathf.Max(0.4f, rx * pf);
+                float under = Mathf.Sqrt(Mathf.Max(0.04f, 1f - (tx / rxLocal) * (tx / rxLocal)));
+                Vector3 top = new Vector3(tx, envCenter.y - ry * pf * under + 0.25f, tz);
+                _mb.AddCatenaryCable("frame", a, top, 0.02f, 0.2f, 6);
+                Vector3 dir = (top - a).normalized;
+                _mb.AddTaperedCylinder("brass", a, a + dir * 0.35f, 0.045f, 0.045f, 8, true, true);
             }
 
-            // エンジン（両舷、格納庫の屋根の骨から張り出す）
+            // エンジンナセル（両舷、流線型カウル＋排気管＋木製ペラ）
             for (int s = -1; s <= 1; s += 2)
             {
                 Vector3 nacelle = new Vector3(s * 6.4f, 3.6f, -11.33f);
                 _mb.Box("frame", new Vector3(s * 5.0f, 3.6f, -11.33f), new Vector3(2.8f, 0.18f, 0.3f), false);
                 _mb.BoxRotated("frame", new Vector3(s * 5.0f, 2.8f, -11.33f), new Vector3(0.12f, 0.12f, 3.2f), Quaternion.Euler(0f, 90f, s * 30f));
-                Primitive(_root, PrimitiveType.Cylinder, "Nacelle", "paint_grey", nacelle, new Vector3(1.0f, 1.3f, 1.0f), Quaternion.Euler(90f, 0f, 0f));
-                Primitive(_root, PrimitiveType.Sphere, "Nacelle Nose", "paint_grey", nacelle + new Vector3(0f, 0f, 1.3f), new Vector3(1.0f, 1.0f, 0.9f));
-                Primitive(_root, PrimitiveType.Cylinder, "Exhaust", "frame", nacelle + new Vector3(0f, 0.55f, -0.6f), new Vector3(0.18f, 0.3f, 0.18f));
-                GameObject hub = Group("Propeller", nacelle + new Vector3(0f, 0f, -1.45f));
-                Primitive(hub.transform, PrimitiveType.Sphere, "Spinner", "brass", Vector3.zero, new Vector3(0.36f, 0.36f, 0.5f));
+                _mb.AddTaperedCylinder("paint_grey", nacelle + new Vector3(0f, 0f, -1.25f), nacelle + new Vector3(0f, 0f, 0.9f), 0.42f, 0.54f, 18, true, false);
+                _mb.AddTaperedCylinder("frame", nacelle + new Vector3(0f, 0f, 0.9f), nacelle + new Vector3(0f, 0f, 1.45f), 0.54f, 0.32f, 18, false, true);
+                _mb.AddTaperedCylinder("brass", nacelle + new Vector3(0f, 0f, 0.84f), nacelle + new Vector3(0f, 0f, 0.94f), 0.56f, 0.56f, 18, true, true);
+                _mb.AddTaperedCylinder("frame", nacelle + new Vector3(0f, 0.42f, -0.55f), nacelle + new Vector3(0f, 0.92f, -0.82f), 0.11f, 0.09f, 12, true, true);
+                GameObject hub = Group("Propeller", nacelle + new Vector3(0f, 0f, -1.35f));
+                Primitive(hub.transform, PrimitiveType.Sphere, "Spinner", "brass", Vector3.zero, new Vector3(0.38f, 0.38f, 0.52f));
                 for (int b = 0; b < 3; b++)
                 {
                     Quaternion q = Quaternion.Euler(0f, 0f, b * 120f);
-                    Piece(hub.transform, "Blade", "plank", q * new Vector3(0f, 0.95f, 0f), new Vector3(0.22f, 1.8f, 0.04f), q * Quaternion.Euler(0f, 18f, 0f));
+                    Piece(hub.transform, "Root", "frame", q * new Vector3(0f, 0.35f, 0f), new Vector3(0.11f, 0.4f, 0.05f), q);
+                    Piece(hub.transform, "Blade", "plank", q * new Vector3(0f, 1.05f, 0f), new Vector3(0.2f, 1.4f, 0.03f), q * Quaternion.Euler(0f, 20f, 0f));
+                    Piece(hub.transform, "Tip", "brass", q * new Vector3(0f, 1.72f, 0f), new Vector3(0.15f, 0.14f, 0.025f), q * Quaternion.Euler(0f, 24f, 0f));
                 }
                 var spin = hub.AddComponent<ShipSpinner>();
                 spin.Axis = Vector3.forward;
                 spin.DegreesPerSecond = 540f * s;
                 _ship.Propellers.Add(hub.transform);
-                VoyageLoop.Attach(hub, "amb_ship_engine", AudioBus.Ambience, 0.45f, 30f);
+                VoyageLoop.Attach(hub, "amb_ship_engine", AudioBus.Ambience, 0.38f, 24f);
             }
-            // 艦首の灯
+            // 艦首灯と航海灯（物理点光源付き）
             _mb.Box("lamp_warm", new Vector3(0f, 2.45f, 12.08f), new Vector3(0.2f, 0.12f, 0.06f), false);
             _mb.Box("screen_red", new Vector3(-3.7f, 2.6f, 5.9f), new Vector3(0.06f, 0.1f, 0.1f), false);
             _mb.Box("screen_teal", new Vector3(3.7f, 2.6f, 5.9f), new Vector3(0.06f, 0.1f, 0.1f), false);
+            AddLight("Nav Bow", new Vector3(0f, 2.45f, 12.2f), new Color(1f, 0.84f, 0.6f), 0.7f, 4.5f);
+            AddLight("Nav Port", new Vector3(-3.8f, 2.6f, 5.9f), new Color(1f, 0.28f, 0.22f), 0.55f, 3.2f);
+            AddLight("Nav Starboard", new Vector3(3.8f, 2.6f, 5.9f), new Color(0.28f, 0.95f, 0.85f), 0.55f, 3.2f);
         }
 
         // ---- 明かり ----
@@ -977,15 +1057,15 @@ namespace Vastcore.Voyage
         {
             var warm = new Color(1f, 0.82f, 0.62f);
             var cool = new Color(0.82f, 0.9f, 1f);
-            AddLight("Quarters A", new Vector3(-2.44f, 2.4f, 1.8f), warm, 1.7f, 5.5f);
+            AddLight("Quarters A", new Vector3(-2.44f, 2.4f, 1.8f), warm, 1.7f, 5.8f, true);
             AddLight("Quarters B", new Vector3(-2.44f, 2.4f, -3.2f), warm, 1.4f, 5.5f);
             AddLight("Desk Lamp", new Vector3(-3.4f, 1.15f, 0.5f), new Color(1f, 0.75f, 0.5f), 0.9f, 2.4f);
             AddLight("Shower", new Vector3(-2.44f, 2.45f, 5.2f), cool, 1.0f, 3.2f);
-            AddLight("Galley Kitchen", new Vector3(0f, 2.45f, 3.8f), new Color(1f, 0.9f, 0.76f), 1.9f, 5.5f);
-            AddLight("Galley Mess", new Vector3(0.1f, 2.3f, -2.6f), warm, 1.6f, 5.5f);
+            AddLight("Galley Kitchen", new Vector3(0f, 2.45f, 3.8f), new Color(1f, 0.9f, 0.76f), 1.9f, 5.8f, true);
+            AddLight("Galley Mess", new Vector3(0.1f, 2.3f, -2.6f), warm, 1.6f, 5.8f, true);
             AddLight("Stove", new Vector3(0.9f, 1.1f, 3.5f), new Color(1f, 0.5f, 0.2f), 0.6f, 1.8f);
-            AddLight("Storage", new Vector3(2.44f, 2.45f, 0f), cool, 1.3f, 7f);
-            AddLight("Bridge", new Vector3(0f, 2.4f, 8.6f), new Color(1f, 0.78f, 0.55f), 1.1f, 5f);
+            AddLight("Storage", new Vector3(2.44f, 2.45f, 0f), cool, 1.4f, 7.2f, true);
+            AddLight("Bridge", new Vector3(0f, 2.4f, 8.6f), new Color(1f, 0.78f, 0.55f), 1.2f, 5.4f, true);
             AddLight("Terminal Glow", new Vector3(0f, 1.4f, 11.0f), new Color(1f, 0.7f, 0.35f), 0.8f, 2.6f);
             AddLight("Hangar A", new Vector3(-1.2f, 3.7f, -9f), warm, 2.6f, 8f);
             AddLight("Hangar B", new Vector3(1.2f, 3.7f, -11.5f), warm, 2.2f, 8f);
@@ -998,7 +1078,7 @@ namespace Vastcore.Voyage
             _props.Place("Pendant light", new Vector3(0.75f, 1.55f, -1.8f), 0f, new Vector3(0f, 1.1f, 0f), false);
         }
 
-        private void AddLight(string name, Vector3 position, Color color, float intensity, float range)
+        private void AddLight(string name, Vector3 position, Color color, float intensity, float range, bool castShadows = false)
         {
             var go = new GameObject("Light " + name);
             go.transform.SetParent(_root, false);
@@ -1008,9 +1088,38 @@ namespace Vastcore.Voyage
             light.color = color;
             light.intensity = intensity;
             light.range = range;
-            light.shadows = LightShadows.None;
+            light.shadows = castShadows ? LightShadows.Soft : LightShadows.None;
+            if (castShadows)
+            {
+                light.shadowStrength = 0.72f;
+                light.shadowBias = 0.04f;
+                light.shadowNormalBias = 0.25f;
+            }
             light.renderMode = LightRenderMode.ForcePixel;
             _ship.CabinLights.Add(light);
+        }
+
+        private void BuildReflectionProbes()
+        {
+            AddProbe("Probe Quarters", new Vector3(Quarters.Cx, 1.45f, Quarters.Cz), new Vector3(2.8f, 3.2f, 12.6f));
+            AddProbe("Probe Galley", new Vector3(Galley.Cx, 1.45f, Galley.Cz), new Vector3(2.8f, 3.2f, 12.6f));
+            AddProbe("Probe Storage", new Vector3(Storage.Cx, 1.45f, Storage.Cz), new Vector3(2.8f, 3.2f, 12.6f));
+            AddProbe("Probe Bridge", new Vector3(Bridge.Cx, 1.45f, Bridge.Cz), new Vector3(2.8f, 3.2f, 6.4f));
+        }
+
+        private void AddProbe(string name, Vector3 center, Vector3 size)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(_root, false);
+            go.transform.localPosition = center;
+            var probe = go.AddComponent<ReflectionProbe>();
+            probe.mode = ReflectionProbeMode.Realtime;
+            probe.refreshMode = ReflectionProbeRefreshMode.OnAwake;
+            probe.boxProjection = true;
+            probe.size = size;
+            probe.blendDistance = 0.6f;
+            probe.resolution = 128;
+            probe.RenderProbe();
         }
 
         // ---- 粒子（湯気・シャワー） ----
@@ -1120,24 +1229,23 @@ namespace Vastcore.Voyage
 
         private void DefinePaths()
         {
-            // 案内ドローン（宙に浮く）: 艦橋 → 厨房 → 居住区を往復
+            // 案内ドローン（宙に浮く）: 艦橋 → 扉中心(0,6.0) → 厨房 → 扉中心(-1.22,-2.7) → 居住区を往復
             _ship.Paths["guide"] = new[]
             {
-                new Vector3(0f, 1.75f, 9.6f), new Vector3(0f, 1.7f, 6.6f), new Vector3(0f, 1.8f, 4.2f), new Vector3(-0.5f, 1.8f, 0.4f),
-                new Vector3(-0.6f, 1.75f, -2.7f), new Vector3(-1.22f, 1.65f, -2.7f), new Vector3(-2.1f, 1.8f, -2.4f), new Vector3(-2.1f, 1.85f, 1.4f),
+                new Vector3(0f, 1.72f, 9.5f), new Vector3(0f, 1.55f, 6.0f), new Vector3(-0.3f, 1.75f, 3.2f), new Vector3(-0.45f, 1.75f, -0.4f),
+                new Vector3(-0.5f, 1.55f, -2.7f), new Vector3(-1.22f, 1.55f, -2.7f), new Vector3(-2.1f, 1.75f, -2.5f), new Vector3(-2.1f, 1.82f, 1.2f),
             };
-            // 整備ロボ（車輪）: 格納庫 → 倉庫を巡る
+            // 整備ロボ（車輪）: 格納庫 → 倉庫後部を巡る（在庫ロボと重ならない領域）
             _ship.Paths["mechanic"] = new[]
             {
                 new Vector3(-0.2f, 0f, -8.0f), new Vector3(0.9f, 0f, -9.8f), new Vector3(0.2f, 0f, -12.4f), new Vector3(-2.2f, 0f, -12.6f),
-                new Vector3(-2.6f, 0f, -9.0f), new Vector3(-1.6f, 0f, -7.2f), new Vector3(1.9f, 0f, -7.0f), new Vector3(1.9f, 0f, -5.3f),
-                new Vector3(2.15f, 0f, -2.5f), new Vector3(2.15f, 0f, 0.8f), new Vector3(2.15f, 0f, -3.6f), new Vector3(1.9f, 0f, -6.6f),
+                new Vector3(-2.6f, 0f, -9.0f), new Vector3(-1.6f, 0f, -7.2f), new Vector3(1.9f, 0f, -7.0f), new Vector3(1.9f, 0f, -5.2f),
+                new Vector3(2.0f, 0f, -2.0f), new Vector3(1.9f, 0f, -5.2f), new Vector3(1.9f, 0f, -6.8f),
             };
-            // 在庫ロボ（小さな台車）: 倉庫の中を往復
+            // 在庫ロボ（小さな台車）: 倉庫の中〜前部を往復
             _ship.Paths["inventory"] = new[]
             {
-                new Vector3(2.2f, 0f, -4.6f), new Vector3(2.3f, 0f, -1.7f), new Vector3(2.2f, 0f, 1.6f), new Vector3(2.3f, 0f, 4.4f),
-                new Vector3(2.2f, 0f, 1.0f), new Vector3(2.25f, 0f, -2.2f),
+                new Vector3(2.2f, 0f, -0.8f), new Vector3(2.3f, 0f, 1.4f), new Vector3(2.2f, 0f, 4.2f), new Vector3(2.25f, 0f, 1.6f),
             };
             // 調理ロボ（天井の軌道）: 右舷の調理台の上
             _ship.Paths["cook"] = new[]

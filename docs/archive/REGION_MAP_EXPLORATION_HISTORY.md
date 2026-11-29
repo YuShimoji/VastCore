@@ -1496,3 +1496,7 @@ SP-021 7節の動きの撮影の行（止めている軸 E。原文のまま）:
 - 拡大表示・遠征の規則・動き・名前の出し方（2026-11-22〜23）で足し・変えたファイルの4行は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) の「2026-11-29 全体工程表の書き直しで正本から移した行」へ原文のまま移した。
 - 確認ページの一覧と音（軸 F）のファイルの行（2026-11-22〜25）は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) の「2026-11-27 文書の上限のために正本から移した行」へ原文のまま移した（2026-11-27）。
 - 再開確認（PLANNER007、2026-11-27、`0eea2e1`）：Unity 6000.3.6f1 の EditMode 702/702・PlayMode 9/9。状態・素材検査と RegionMapPreview Release ビルドも通過。2026-11-25 統合版も同じ検査を通過（EditMode 666/666・PlayMode 9/9）。
+- 本人の回答（サーチのゲーム性、2026-11-23、`01M82CXPP4H2DKENWRZT0V0MGH`）：近い案は「組み合わせ」、記述「CとBがより近い。ゲームシステムとして。ナラティブについては要検討。」。足りないものは総当たり・見返り・目的と終わり・方角で、記述「モニュメント発見に寄っており、資材獲得や何らかの基地発見など、より広範で実利的な目的を持たせたい。」。「など」は地点の中身・探す目的と依頼・別の地域をまたぐ収集・拡大表示との連動で、ストアの記述は [USER_REQUEST_LEDGER](USER_REQUEST_LEDGER.md)。最初に作る大きさは「選んだ案の最小の実装まで」。
+- 本人の回答（動きの案、2026-11-23、`01M828W77SDBJKNBXA22T8XJ8B`）：「B 地図で広がる」、記述「BとCを取り入れた動き方が良いです。」。4つの場面とも B。動きの長さは「長く（×1.6）」。進める範囲は「選んだ案の最小の実装まで」。削る動きは未回答。
+- DS-011 Props（PLANNER007、2026-11-27）：プレースホルダは seed 9 で撮影・目視（EditMode 700/700）。実アセットは GLB を Blender で FBX にした物（`Assets/Art/Models/`）で seed 9・8 を撮り、実モデル 14・8 個、LOD0 三角形 64,572・31,628（[DS-011 8.1節](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md)）。EditMode 717/717、texture audit 106 枚 error 0・warning 0。通常探索は [PropsのPlayer比較](<D:/AI-Runs/VastCore/props-in-exploration/index.html>)。Weather Maker の空での比較は未確認。
+- シームレス移動（2026-11-28）：Windows x64でゲームパッドの地図・徒歩・バギー・ドローン・地図復帰を確認。seed 7で雪の境界修正。バギー3.105km・境界6回。未確認：物理パッド、雲の輪郭。

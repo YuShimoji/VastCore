@@ -1,0 +1,17 @@
+{
+  "sets": [
+    {
+      "files": [
+        "BoulderColor.jpg",
+        "CliffColor.jpg",
+        "Cliff_Normal.jpg"
+      ],
+      "origin": "original",
+      "license": "project",
+      "author": "",
+      "retrieved": "",
+      "tileMetres": 2,
+      "notes": "layered-cave ブランチ由来の洞窟入り口・岩肌用テクスチャ（BoulderColor / CliffColor / Cliff_Normal）。"
+    }
+  ]
+}

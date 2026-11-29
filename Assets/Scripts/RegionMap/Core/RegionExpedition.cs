@@ -347,6 +347,70 @@ namespace Vastcore.RegionMap
             return true;
         }
 
+        /// <summary>セーブ復元時や 3D 側での直接発見後に、拠点・手掛かり状態をセッションと同期する。</summary>
+        public void SyncWithSession()
+        {
+            bool changed = false;
+            for (int i = 0; i < _session.Discovered.Count; i++)
+            {
+                RegionSite site = _session.Discovered[i];
+                bool hasCamp = false;
+                for (int c = 0; c < _camps.Count; c++)
+                {
+                    if (_camps[c].Site == site)
+                    {
+                        hasCamp = true;
+                        break;
+                    }
+                }
+                if (!hasCamp)
+                {
+                    _camps.Add(new ExpeditionCamp { MapX = site.MapX, MapY = site.MapY, Name = site.Name, Site = site });
+                    changed = true;
+                }
+                RegionClue own = ClueFor(site);
+                if (own != null && own.State != ClueState.Solved)
+                {
+                    own.State = ClueState.Solved;
+                    changed = true;
+                }
+            }
+            if (changed)
+            {
+                CheckEnd();
+                Version++;
+            }
+        }
+
+        /// <summary>セーブされていた残り日数を復元する。</summary>
+        public void RestoreState(int daysLeft)
+        {
+            if (daysLeft >= 0) DaysLeft = daysLeft;
+            IsOver = false;
+            CheckEnd();
+            Version++;
+        }
+
+        /// <summary>3D到達による発見時、拠点・手掛かり・日数報酬を付与する。</summary>
+        public ExpeditionReward GrantWorldDiscoveryReward(RegionSite site)
+        {
+            if (site == null) return null;
+            for (int c = 0; c < _camps.Count; c++)
+            {
+                if (_camps[c].Site == site)
+                {
+                    RegionClue clue = ClueFor(site);
+                    if (clue != null) clue.State = ClueState.Solved;
+                    Version++;
+                    return null;
+                }
+            }
+            ExpeditionReward reward = Reward(site);
+            CheckEnd();
+            Version++;
+            return reward;
+        }
+
         /// <summary>拠点のどこでサーチしても日数が足りないか、全部を見つけたら、遠征を終える。</summary>
         private bool CheckEnd()
         {

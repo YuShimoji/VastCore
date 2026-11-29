@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Vastcore.Voyage
@@ -49,6 +50,18 @@ namespace Vastcore.Voyage
 
         /// <summary>話している間 true（外から設定する）。</summary>
         public bool Talking;
+
+        private static readonly List<ShipRobot> s_all = new List<ShipRobot>();
+
+        private void OnEnable()
+        {
+            if (!s_all.Contains(this)) s_all.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            s_all.Remove(this);
+        }
 
         public static ShipRobot Create(Airship ship, ShipMaterials materials, RobotKind kind, string pathKey, string title, string dialogueId, Transform player)
         {
@@ -284,8 +297,32 @@ namespace Vastcore.Voyage
                             _yaw = Mathf.MoveTowardsAngle(_yaw, want, 160f * dt);
                             if (Mathf.Abs(diff) > 50f) step *= 0.15f;
                         }
-                        transform.localPosition = here + dir * step;
-                        speed = step / dt;
+                        Vector3 stepVec = dir * step;
+                        if (Kind != RobotKind.Cook)
+                        {
+                            Vector3 repel = Vector3.zero;
+                            for (int i = 0; i < s_all.Count; i++)
+                            {
+                                ShipRobot other = s_all[i];
+                                if (other == null || other == this || other.Kind == RobotKind.Cook) continue;
+                                Vector3 away = here - other.transform.localPosition;
+                                away.y = 0f;
+                                float d2 = away.sqrMagnitude;
+                                if (d2 > 0.0001f && d2 < 0.81f)
+                                    repel += away.normalized * (0.9f - Mathf.Sqrt(d2));
+                            }
+                            if (_player != null && _player.gameObject.activeInHierarchy && Kind != RobotKind.Guide)
+                            {
+                                Vector3 awayP = -toPlayer;
+                                awayP.y = 0f;
+                                float dp2 = awayP.sqrMagnitude;
+                                if (dp2 > 0.0001f && dp2 < 0.4225f)
+                                    repel += awayP.normalized * (0.65f - Mathf.Sqrt(dp2));
+                            }
+                            stepVec += Vector3.ClampMagnitude(repel * 1.4f * dt, step * 0.8f);
+                        }
+                        transform.localPosition = here + stepVec;
+                        speed = stepVec.magnitude / dt;
                     }
                 }
             }
@@ -303,7 +340,7 @@ namespace Vastcore.Voyage
                 else if (Kind == RobotKind.Cook) _loop.Level = Talking ? 0.4f : 1f;
                 else _loop.Level = Mathf.Clamp01(_moving / Mathf.Max(0.1f, Speed));
             }
-            Servos(dt);
+            if (!Talking) Servos(dt);
         }
 
         private void Animate(float dt, bool attentive, Vector3 toPlayer)

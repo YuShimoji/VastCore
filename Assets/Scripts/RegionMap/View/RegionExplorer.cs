@@ -101,6 +101,18 @@ namespace Vastcore.RegionMap
         private static readonly Color AreaNameColor = new Color(1f, 1f, 1f, 0.95f);
         // 川と湾の名前は、陸の名前と見分けられるよう水色へ寄せる
         private static readonly Color FeatureWaterColor = new Color(0.78f, 0.9f, 1f, 0.95f);
+        private static readonly Color DungeonColor = new Color32(74, 222, 210, 255);
+        private static readonly Color DungeonMutedColor = new Color32(126, 206, 204, 150);
+
+        private enum ListFilterMode
+        {
+            All = 0,
+            FastTravel = 1,
+            Sites = 2,
+            Dungeons = 3,
+        }
+
+        private static readonly string[] ListFilterNames = { "すべて", "移動先", "地点", "洞窟" };
 
         // 雲の濃さの段（ボタンで順に切り替える）
         private static readonly float[] CloudOpacity = { 1f, 0.45f, 0f };
@@ -174,6 +186,19 @@ namespace Vastcore.RegionMap
         private RectTransform _markerRoot;
         private readonly List<RectTransform> _markers = new List<RectTransform>();
         private readonly List<RegionSite> _markerSites = new List<RegionSite>();
+        private RectTransform _dungeonMarkerRoot;
+        private readonly List<RectTransform> _dungeonMarkers = new List<RectTransform>();
+        private readonly List<RegionDungeon> _markerDungeons = new List<RegionDungeon>();
+        private readonly List<Image> _dungeonMarkerImages = new List<Image>();
+        private readonly List<Text> _dungeonMarkerLabels = new List<Text>();
+        private Sprite _dungeonSprite;
+        private RectTransform _shipCampMarker;
+        private RectTransform _mapTooltip;
+        private Text _mapTooltipText;
+        private ListFilterMode _listFilter = ListFilterMode.All;
+        private Text _listFilterLabel;
+        private Button _listFilterButton;
+        private string _lastTooltipText;
 
         private Text _title;
         private Text _subtitle;
@@ -203,13 +228,22 @@ namespace Vastcore.RegionMap
         private Button _styleButton;
         private Button _cloudButton;
         private Button _areaButton;
+        private Button _soundButton;
         private Text _soundLabel;
 
         // 音（RegionSoundPlayer）。時刻は動きの時計で決める
         private RegionSoundPlayer _sounds;
+        private readonly List<ExternalSoundBooking> _externalSounds = new List<ExternalSoundBooking>();
         private RegionDetailPhase _detailPhaseHeard = RegionDetailPhase.Off;
 
-        // 発見した地点のカード（印のそばに出る）
+        private struct ExternalSoundBooking
+        {
+            public float At;
+            public RegionSoundCue Cue;
+            public float Pan;
+        }
+
+        // 発見した地点・洞窟のカード（印のそばに出る）
         private RectTransform _card;
         private RectTransform _cardLine;
         private Text _cardEyebrow;
@@ -219,7 +253,10 @@ namespace Vastcore.RegionMap
         private Text _cardKind;
         private Text _cardPosition;
         private Text _cardHeight;
+        private Button _cardDiveButton;
+        private Text _cardDiveLabel;
         private RegionSite _cardSite;
+        private RegionDungeon _cardDungeon;
 
         private int _cloudLevel;
         private int _areaLevel;
@@ -306,6 +343,9 @@ namespace Vastcore.RegionMap
         private CanvasGroup _cardBody;
         private Vector2 _cardTopLeft;
         private RegionSite _cardPlaced;
+        private RegionDungeon _cardDungeonPlaced;
+        private string _lastFocusMarkerId;
+        private float _lastFocusClickTime = -10f;
         private CanvasGroup _arrowGroup;
         private CanvasGroup _campGroup;
         private ExpeditionCamp _campShown;
@@ -563,7 +603,7 @@ namespace Vastcore.RegionMap
         /// <summary>発見カードが開いているか（Esc をカードを閉じるのに使うかの判断）。</summary>
         public bool HasOpenCard
         {
-            get { return _cardSite != null; }
+            get { return _cardSite != null || _cardDungeon != null; }
         }
 
         /// <summary>始める前の地域の seed を決める。生成済みなら、その seed で作り直す。</summary>
@@ -577,12 +617,76 @@ namespace Vastcore.RegionMap
         /// <summary>保存してあった発見済みの地点を戻し、印と一覧を描き直す。</summary>
         public bool RestoreDiscoveries(IEnumerable<int> ids)
         {
-            if (!IsReady || ids == null) return false;
-            _session.Restore(ids);
+            return RestoreDiscoveries(ids, null, -1);
+        }
+
+        /// <summary>保存してあった発見済みの地点・洞窟・遠征日数を戻し、印と一覧を描き直す。</summary>
+        public bool RestoreDiscoveries(IEnumerable<int> siteIds, IEnumerable<int> dungeonIds, int expeditionDaysLeft = -1)
+        {
+            if (!IsReady) return false;
+            if (siteIds != null) _session.Restore(siteIds);
+            if (dungeonIds != null) _session.RestoreDungeons(dungeonIds);
+            if (_expedition != null)
+            {
+                _expedition.SyncWithSession();
+                if (expeditionDaysLeft >= 0) _expedition.RestoreState(expeditionDaysLeft);
+            }
             ClearDiscovered();
             for (int i = 0; i < _session.Discovered.Count; i++) AddDiscovered(_session.Discovered[i]);
+            RefreshDungeonMarkers();
+            RebuildFastTravelList();
+            RefreshClues();
             RefreshReadout();
             return true;
+        }
+
+        /// <summary>3D 探索やドローン走査から地点・洞窟を発見登録し、2D 一覧と遠征状態を同期する。</summary>
+        public bool DiscoverFromWorld(RegionSite site, RegionDungeon dungeon)
+        {
+            if (!IsReady) return false;
+            bool changed = false;
+            if (site != null && _session.DiscoverSiteDirectly(site))
+            {
+                if (_expedition != null) _expedition.GrantWorldDiscoveryReward(site);
+                AddDiscovered(site);
+                changed = true;
+            }
+            if (dungeon != null && _session.DiscoverDungeon(dungeon.Id))
+            {
+                RefreshDungeonMarkers();
+                changed = true;
+            }
+            if (changed)
+            {
+                RebuildFastTravelList();
+                RefreshClues();
+                RefreshReadout();
+            }
+            return changed;
+        }
+
+        /// <summary>ファストトラベル拠点（野営地・発見済み地点・発見済み洞窟・飛空艇）へ直接 3D ダイブする。</summary>
+        public bool FastTravelTo(FastTravelPoint point)
+        {
+            if (point == null || !CanEnterWorld) return false;
+            float tx = point.LandingMapX;
+            float ty = point.LandingMapY;
+            MoveCursor(tx, ty);
+            ArriveCursor();
+            RefreshOverlay();
+            PlaySound(RegionSoundCue.Toggle);
+            return _worldSession.StartDiveToOpenWorld(tx, ty, point.Title);
+        }
+
+        /// <summary>選択中のカード対象（あれば）またはカーソル位置へダイブする。</summary>
+        public bool DiveToFocusedOrCursor()
+        {
+            if (!CanEnterWorld) return false;
+            if (_cardDungeon != null)
+                return _worldSession.StartDiveToOpenWorld(_cardDungeon.ApproachMapX, _cardDungeon.ApproachMapY, _cardDungeon.Name);
+            if (_cardSite != null)
+                return _worldSession.StartDiveToOpenWorld(_cardSite.MapX, _cardSite.MapY, _cardSite.Name);
+            return DiveToOpenWorldAtCursor();
         }
 
         /// <summary>音を鳴らすか（SP-021 軸 F）。false にすると、どの場面でも鳴らさない。</summary>
@@ -667,9 +771,30 @@ namespace Vastcore.RegionMap
         /// </summary>
         private void PlaySound(RegionSoundCue cue, float delay = 0f, float pan = 0f)
         {
-            if (_sounds == null) return;
             float wait = _motion ? delay * Mathf.Max(0.05f, _motionLength) : 0f;
+            if (RegionHost.ExternalAudioActive)
+            {
+                if (wait <= 0.01f) RegionHost.RaiseMapSound(cue, pan);
+                else _externalSounds.Add(new ExternalSoundBooking { At = _fx.Time + wait, Cue = cue, Pan = pan });
+                return;
+            }
+            if (_sounds == null) return;
             _sounds.Schedule(cue, _fx.Time + wait, pan);
+        }
+
+        private void TickExternalSounds()
+        {
+            if (_externalSounds.Count == 0) return;
+            float now = _fx.Time;
+            for (int i = _externalSounds.Count - 1; i >= 0; i--)
+            {
+                if (now >= _externalSounds[i].At)
+                {
+                    ExternalSoundBooking booking = _externalSounds[i];
+                    _externalSounds.RemoveAt(i);
+                    RegionHost.RaiseMapSound(booking.Cue, booking.Pan);
+                }
+            }
         }
 
         /// <summary>C から加えた要素を個別に入れ切りする（数えて変わる座標、ボタンと棒の光、一覧と手掛かりの光）。</summary>
@@ -696,14 +821,16 @@ namespace Vastcore.RegionMap
             if (_dot == null) _dot = RegionMapTexture.CreateRingSprite(32, 0f, true);
             _crosshair = RegionMapSkin.Load(RegionMapSkin.Crosshair);
             _skinCrosshair = _crosshair != null;
-            // 十字の腕は、発見した地点の輪（半径 27）の外に出す。発見した地点に重ねても、輪と腕が重ならない
+            // 十字の腕は、発見した地点の輪（半径 27）の外に出す。発見した地点に重ねても、輪と腕と重ならない
             if (_crosshair == null) _crosshair = RegionMapTexture.CreateCrosshairSprite(176, 68f, 5f, 2.5f);
             _triangle = CreateTriangleSprite(64);
+            _dungeonSprite = CreateDungeonSprite(64);
             EnsureCamera();
             EnsureEventSystem();
             EnsureAudioListener();
-            // Resources/RegionMapSound/ に音があればそれを使い、無ければコードで作る仮の音にする
-            _sounds = new RegionSoundPlayer(gameObject, RegionSoundBank.Load);
+            // Voyage 配下など外部オーディオが鳴らす場合は、仮音声（17個）を生成しない
+            if (!RegionHost.ExternalAudioActive)
+                _sounds = new RegionSoundPlayer(gameObject, RegionSoundBank.Load);
             BuildScreen();
         }
 
@@ -739,16 +866,22 @@ namespace Vastcore.RegionMap
             _fx.Enabled = _motion;
             _fx.Length = Mathf.Max(0.05f, _motionLength);
             _fx.Advance(MotionClockStep > 0f ? MotionClockStep : Time.unscaledDeltaTime);
-            _sounds.Enabled = _sound;
-            _sounds.Volume = _soundVolume;
-            _sounds.Tick(_fx.Time);
+            if (_sounds != null)
+            {
+                _sounds.Enabled = _sound;
+                _sounds.Volume = _soundVolume;
+                _sounds.Tick(_fx.Time);
+            }
+            TickExternalSounds();
             FadeMessage();
             Gamepad gamepad = Gamepad.current;
             UpdateGamepadHints(gamepad);
-            // クリックしたボタンが選択されたままだと、Space と Enter がそのボタンの「決定」にもなり、
-            // 下の HandleKeys と合わせて 1 回の押下で 2 回動く。選択は毎フレーム外す
+            // クリックしたボタンが選択されたままだと、Space と Enter がそのボタンの「決定」にもなるため、
+            // この画面自身の UI ボタンが選択状態の時だけ解除する
             EventSystem events = EventSystem.current;
-            if (!_suspended && events != null && events.currentSelectedGameObject != null) events.SetSelectedGameObject(null);
+            if (!_suspended && _screenCanvas != null && events != null && events.currentSelectedGameObject != null
+                && events.currentSelectedGameObject.transform.IsChildOf(_screenCanvas.transform))
+                events.SetSelectedGameObject(null);
 
             if (_task != null)
             {
@@ -799,7 +932,7 @@ namespace Vastcore.RegionMap
         /// <summary>Esc：発見カードを閉じる（開いていた時は閉じる音を鳴らす）。</summary>
         public void CloseCard()
         {
-            if (_cardSite != null) PlaySound(RegionSoundCue.CardClose);
+            if (_cardSite != null || _cardDungeon != null) PlaySound(RegionSoundCue.CardClose);
             HideCard();
         }
 
@@ -1230,7 +1363,8 @@ namespace Vastcore.RegionMap
                 // 前の地域の動きは終わりの姿にしてから作り直す。十字は新しい地域の中央へすぐ置く
                 _fx.FinishAll();
                 // 前の地域で予約したままの音は捨て、地図が出た音を鳴らす
-                _sounds.ClearPending();
+                _sounds?.ClearPending();
+                _externalSounds.Clear();
                 PlaySound(RegionSoundCue.RegionReady);
                 _detailPhaseHeard = RegionDetailPhase.Off;
                 _cursorPlaced = false;
@@ -1249,7 +1383,9 @@ namespace Vastcore.RegionMap
                 _cursorMap = new Vector2(50f, 50f);
                 _detail.Reset();
                 ClearDiscovered();
+                BuildDungeonMarkers();
                 BuildAreaLabels();
+                RebuildFastTravelList();
                 ClampView();
                 RegionFeature region = _data.Features.Find(f => f.Kind == RegionFeatureKind.Region);
                 _title.text = (region != null && !string.IsNullOrEmpty(region.Name) ? region.Name : "地域") + "　seed " + _data.Spec.Seed;
@@ -1330,13 +1466,21 @@ namespace Vastcore.RegionMap
                     _panning = false;
                 }
             }
+            UpdateMapTooltip(inside, local);
             RefreshReadout();
         }
 
         private void HandleKeys()
         {
             if (CanEnterWorld && Input.GetKeyDown(KeyCode.P)) _worldSession.ToggleDronePiP();
-            if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)) SearchAtCursor();
+            if (CanEnterWorld && Input.GetKeyDown(KeyCode.F)) DiveToFocusedOrCursor();
+            if (CanEnterWorld && Input.GetKeyDown(KeyCode.R)) DispatchDroneAtCursor(true);
+            if (Input.GetKeyDown(KeyCode.Space)) SearchAtCursor();
+            else if (Input.GetKeyDown(KeyCode.Return))
+            {
+                if (HasOpenCard && CanEnterWorld) DiveToFocusedOrCursor();
+                else SearchAtCursor();
+            }
             if (Input.GetKeyDown(KeyCode.Escape)) CloseCard();
             if (Input.GetKeyDown(KeyCode.Home))
             {
@@ -1600,6 +1744,26 @@ namespace Vastcore.RegionMap
                 RegionSite site = _markerSites[m];
                 _markers[m].anchoredPosition = MapToLocal(new Vector2(site.MapX, site.MapY));
             }
+            for (int d = 0; d < _dungeonMarkers.Count; d++)
+            {
+                RegionDungeon dungeon = _markerDungeons[d];
+                _dungeonMarkers[d].anchoredPosition = MapToLocal(new Vector2(dungeon.MapX, dungeon.MapY));
+                bool discovered = _session != null && _session.IsDungeonDiscovered(dungeon.Id);
+                bool showUndiscovered = _listFilter == ListFilterMode.Dungeons || _zoom >= 2.2f || _listFilter == ListFilterMode.All;
+                bool active = discovered || showUndiscovered;
+                if (_dungeonMarkers[d].gameObject.activeSelf != active) _dungeonMarkers[d].gameObject.SetActive(active);
+                if (active && _dungeonMarkerLabels[d] != null)
+                {
+                    bool showName = discovered || _zoom >= 4f || _listFilter == ListFilterMode.Dungeons;
+                    if (_dungeonMarkerLabels[d].gameObject.activeSelf != showName) _dungeonMarkerLabels[d].gameObject.SetActive(showName);
+                }
+            }
+            if (_shipCampMarker != null)
+            {
+                bool showShip = RegionHost.HasShipMapPosition && !RegionHost.HostedByVoyage;
+                if (_shipCampMarker.gameObject.activeSelf != showShip) _shipCampMarker.gameObject.SetActive(showShip);
+                if (showShip) _shipCampMarker.anchoredPosition = MapToLocal(new Vector2(RegionHost.ShipMapX, RegionHost.ShipMapY));
+            }
             for (int r = 0; r < _ripples.Count; r++)
             {
                 Ripple ripple = _ripples[r];
@@ -1696,10 +1860,13 @@ namespace Vastcore.RegionMap
         private void RefreshLabelCover()
         {
             // 閉じる動きの間も、カードが消えるまでは下の地名を隠す
-            RegionSite cardSite = _cardSite ?? (_card.gameObject.activeSelf ? _cardPlaced : null);
-            bool card = cardSite != null;
+            RegionSite cardSite = _cardSite ?? _cardPlaced;
+            RegionDungeon cardDungeon = _cardDungeon ?? _cardDungeonPlaced;
+            bool card = cardSite != null || cardDungeon != null;
             Vector2 corner = _cardTopLeft;
-            Vector2 ring = card ? MapToLocal(new Vector2(cardSite.MapX, cardSite.MapY)) : Vector2.zero;
+            Vector2 ring = cardSite != null
+                ? MapToLocal(new Vector2(cardSite.MapX, cardSite.MapY))
+                : (cardDungeon != null ? MapToLocal(new Vector2(cardDungeon.MapX, cardDungeon.MapY)) : Vector2.zero);
             Vector2 view = ViewSize();
             float floor = -view.y * 0.5f + Margin + ToolHeight + 18f;
             // 右の列（右上の札と手掛かりの部品）の下に入る地名も隠す。部品は半透明なので、字が透けて手掛かりの文に重なる
@@ -2015,37 +2182,217 @@ namespace Vastcore.RegionMap
             halo.sizeDelta = new Vector2(54f, 54f);
             haloImage.preserveAspect = _skinFoundRing;
             if (!_skinFoundRing) AddDarkEdge(halo.gameObject);
+            // 地図上の印を直接クリックして詳細・ファストトラベルできるようにする
+            Image hit = CreateImage(marker, "Hit", new Color(1f, 1f, 1f, 0f), null);
+            hit.raycastTarget = true;
+            hit.rectTransform.sizeDelta = new Vector2(36f, 36f);
+            Button hitBtn = hit.gameObject.AddComponent<Button>();
+            hitBtn.targetGraphic = hit;
+            hitBtn.transition = Selectable.Transition.None;
+            hitBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            RegionSite capturedSite = site;
+            hitBtn.onClick.AddListener(() => OnMapMarkerClicked("site_" + capturedSite.Id, () => FocusSite(capturedSite), () => _worldSession.StartDiveToOpenWorld(capturedSite.MapX, capturedSite.MapY, capturedSite.Name)));
             _markers.Add(marker);
             _markerSites.Add(site);
 
-            int number = _markers.Count;
-            Button entry = CreateRowButton(_listRoot, "Row " + number);
+            RebuildFastTravelList();
+            RectTransform latestRow = _listRows.Count > 0 ? _listRows[_listRows.Count - 1] : null;
+            PlayFound(site, marker, latestRow);
+        }
+
+        private void OnMapMarkerClicked(string markerId, Action focusAction, Func<bool> travelAction)
+        {
+            float now = Time.unscaledTime;
+            bool doubleClick = _lastFocusMarkerId == markerId && (now - _lastFocusClickTime) <= 0.45f;
+            _lastFocusMarkerId = markerId;
+            _lastFocusClickTime = now;
+            if (doubleClick && CanEnterWorld && travelAction != null)
+            {
+                travelAction();
+                return;
+            }
+            focusAction?.Invoke();
+        }
+
+        private void BuildDungeonMarkers()
+        {
+            for (int d = 0; d < _dungeonMarkers.Count; d++)
+                if (_dungeonMarkers[d] != null) Destroy(_dungeonMarkers[d].gameObject);
+            _dungeonMarkers.Clear();
+            _markerDungeons.Clear();
+            _dungeonMarkerImages.Clear();
+            _dungeonMarkerLabels.Clear();
+            if (_data == null || _dungeonMarkerRoot == null) return;
+
+            for (int i = 0; i < _data.Dungeons.Count; i++)
+            {
+                RegionDungeon dungeon = _data.Dungeons[i];
+                Image icon = CreateImage(_dungeonMarkerRoot, "Dungeon " + dungeon.Id, DungeonMutedColor, _dungeonSprite);
+                RectTransform rect = icon.rectTransform;
+                rect.sizeDelta = new Vector2(24f, 24f);
+                icon.raycastTarget = true;
+                AddDarkEdge(rect.gameObject);
+
+                Text label = CreateText(rect, "Label", dungeon.Name, 13, DungeonColor, TextAnchor.MiddleLeft, _font);
+                Outline edge = label.gameObject.AddComponent<Outline>();
+                edge.effectColor = new Color(0f, 0f, 0f, 0.92f);
+                edge.effectDistance = new Vector2(1.2f, -1.2f);
+                label.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+                label.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+                label.rectTransform.pivot = new Vector2(0f, 0.5f);
+                label.rectTransform.anchoredPosition = new Vector2(16f, 0f);
+                label.rectTransform.sizeDelta = new Vector2(200f, 20f);
+
+                Button btn = rect.gameObject.AddComponent<Button>();
+                btn.targetGraphic = icon;
+                btn.transition = Selectable.Transition.ColorTint;
+                btn.navigation = new Navigation { mode = Navigation.Mode.None };
+                RegionDungeon captured = dungeon;
+                btn.onClick.AddListener(() => OnMapMarkerClicked(
+                    "dungeon_" + captured.Id,
+                    () => FocusDungeon(captured),
+                    () => _worldSession.StartDiveToOpenWorld(captured.ApproachMapX, captured.ApproachMapY, captured.Name)));
+
+                _dungeonMarkers.Add(rect);
+                _markerDungeons.Add(dungeon);
+                _dungeonMarkerImages.Add(icon);
+                _dungeonMarkerLabels.Add(label);
+            }
+            RefreshDungeonMarkers();
+        }
+
+        private void RefreshDungeonMarkers()
+        {
+            for (int i = 0; i < _markerDungeons.Count; i++)
+            {
+                RegionDungeon d = _markerDungeons[i];
+                bool discovered = _session != null && _session.IsDungeonDiscovered(d.Id);
+                if (_dungeonMarkerImages[i] != null)
+                {
+                    _dungeonMarkerImages[i].color = discovered ? DungeonColor : DungeonMutedColor;
+                    _dungeonMarkerImages[i].rectTransform.sizeDelta = discovered ? new Vector2(28f, 28f) : new Vector2(21f, 21f);
+                }
+                if (_dungeonMarkerLabels[i] != null)
+                {
+                    _dungeonMarkerLabels[i].text = discovered ? d.Name : RegionDungeonKinds.Label(d.Kind) + " ?";
+                    _dungeonMarkerLabels[i].color = discovered ? DungeonColor : DungeonMutedColor;
+                }
+            }
+        }
+
+        public void NextListFilter()
+        {
+            _listFilter = (ListFilterMode)(((int)_listFilter + 1) % ListFilterNames.Length);
+            if (_listFilterLabel != null) _listFilterLabel.text = "表示：" + ListFilterNames[(int)_listFilter];
+            PlaySound(RegionSoundCue.Toggle);
+            RebuildFastTravelList();
+        }
+
+        private void RebuildFastTravelList()
+        {
+            if (_listRoot == null || _data == null || _session == null) return;
+            for (int r = 0; r < _listRows.Count; r++) Destroy(_listRows[r].gameObject);
+            _listRows.Clear();
+            _listGloss.Clear();
+
+            List<FastTravelPoint> points = FastTravelRegistry.Build(
+                _data, _session, _expedition,
+                RegionHost.HasShipMapPosition, RegionHost.ShipMapX, RegionHost.ShipMapY);
+
+            int rowNumber = 0;
+            for (int i = 0; i < points.Count; i++)
+            {
+                FastTravelPoint pt = points[i];
+                if (_listFilter == ListFilterMode.Sites && pt.Kind != FastTravelKind.DiscoveredSite) continue;
+                if (_listFilter == ListFilterMode.Dungeons && pt.Kind != FastTravelKind.DiscoveredDungeon) continue;
+                if (_listFilter == ListFilterMode.All && (pt.Kind == FastTravelKind.Airship || pt.Kind == FastTravelKind.Camp)) continue;
+                rowNumber++;
+                AddFastTravelRow(rowNumber, pt, true);
+            }
+
+            // 「洞窟」または「すべて」では未発見の洞窟入口も一覧から位置確認できるように並べる
+            if (_listFilter == ListFilterMode.Dungeons || _listFilter == ListFilterMode.All)
+            {
+                for (int i = 0; i < _data.Dungeons.Count; i++)
+                {
+                    RegionDungeon d = _data.Dungeons[i];
+                    if (_session.IsDungeonDiscovered(d.Id)) continue;
+                    rowNumber++;
+                    var pt = new FastTravelPoint
+                    {
+                        Id = "undiscovered_dungeon_" + d.Id,
+                        Kind = FastTravelKind.DiscoveredDungeon,
+                        Title = d.Name,
+                        Subtitle = "未発見・" + RegionDungeonKinds.Label(d.Kind),
+                        MapX = d.MapX,
+                        MapY = d.MapY,
+                        LandingMapX = d.ApproachMapX,
+                        LandingMapY = d.ApproachMapY,
+                        Dungeon = d,
+                        IsDiscovered = false,
+                    };
+                    AddFastTravelRow(rowNumber, pt, false);
+                }
+            }
+            LayoutList();
+        }
+
+        private void AddFastTravelRow(int number, FastTravelPoint pt, bool discovered)
+        {
+            Button entry = CreateRowButton(_listRoot, "Row " + pt.Id);
             RectTransform row = (RectTransform)entry.transform;
-            Text index = CreateText(row, "Number", number.ToString("00", CultureInfo.InvariantCulture), 18, AccentLightColor, TextAnchor.MiddleLeft, _numberFont);
-            Place(index.rectTransform, 0f, 0f, 30f, ListRow - 1f);
-            Text name = CreateText(row, "Name", site.Name, 18, TextColor, TextAnchor.MiddleLeft, _font);
-            Place(name.rectTransform, 34f, 0f, PartInner - 34f - 112f, ListRow - 1f);
-            // 名前の下に、由来を小さく出す（規則から作った名前の時だけ中身がある）
-            Text gloss = CreateText(row, "Origin", site.Names.Count > 0 ? site.Names[0].Gloss : "", 13, MutedColor, TextAnchor.UpperLeft, _font, false);
-            Place(gloss.rectTransform, 34f, -(ListRow - 3f), PartInner - 34f, 17f);
+            Color badgeColor = pt.Kind == FastTravelKind.DiscoveredDungeon
+                ? (discovered ? DungeonColor : DungeonMutedColor)
+                : (pt.Kind == FastTravelKind.DiscoveredSite ? AccentLightColor : new Color32(150, 210, 255, 255));
+            string tag = pt.Kind == FastTravelKind.DiscoveredDungeon ? "洞"
+                : (pt.Kind == FastTravelKind.Airship ? "船"
+                : (pt.Kind == FastTravelKind.Camp ? "営" : number.ToString("00", CultureInfo.InvariantCulture)));
+            Text index = CreateText(row, "Number", tag, 16, badgeColor, TextAnchor.MiddleLeft, _numberFont);
+            Place(index.rectTransform, 0f, 0f, 28f, ListRow - 1f);
+
+            float travelBtnW = 54f;
+            Text name = CreateText(row, "Name", pt.Title, 17, discovered ? TextColor : MutedColor, TextAnchor.MiddleLeft, _font);
+            Place(name.rectTransform, 30f, 0f, PartInner - 30f - 82f - travelBtnW, ListRow - 1f);
+            name.horizontalOverflow = HorizontalWrapMode.Wrap;
+            name.resizeTextForBestFit = true;
+            name.resizeTextMinSize = 11;
+            name.resizeTextMaxSize = 17;
+
+            string subText = pt.Site != null && pt.Site.Names.Count > 0 && !string.IsNullOrEmpty(pt.Site.Names[0].Gloss)
+                ? pt.Site.Names[0].Gloss
+                : pt.Subtitle;
+            Text gloss = CreateText(row, "Origin", subText, 12, MutedColor, TextAnchor.UpperLeft, _font, false);
+            Place(gloss.rectTransform, 30f, -(ListRow - 3f), PartInner - 30f - travelBtnW, 17f);
             gloss.horizontalOverflow = HorizontalWrapMode.Wrap;
             gloss.verticalOverflow = VerticalWrapMode.Truncate;
             gloss.resizeTextForBestFit = true;
             gloss.resizeTextMinSize = 10;
-            gloss.resizeTextMaxSize = 13;
+            gloss.resizeTextMaxSize = 12;
             _listGloss.Add(gloss);
-            // 「南東の第二平野・川辺」のような長い名前は、座標に重ねず、枠の幅に収まるまで字を小さくする
-            name.horizontalOverflow = HorizontalWrapMode.Wrap;
-            name.resizeTextForBestFit = true;
-            name.resizeTextMinSize = 12;
-            name.resizeTextMaxSize = 18;
-            string where = site.MapX.ToString("0.0", CultureInfo.InvariantCulture) + " , " + site.MapY.ToString("0.0", CultureInfo.InvariantCulture);
-            Text position = CreateText(row, "Position", where, 16, MutedColor, TextAnchor.MiddleRight, _numberFont);
-            Place(position.rectTransform, PartInner - 110f, 0f, 110f, ListRow - 1f);
-            entry.onClick.AddListener(() => FocusSite(site));
+
+            string where = pt.MapX.ToString("0.0", CultureInfo.InvariantCulture) + "," + pt.MapY.ToString("0.0", CultureInfo.InvariantCulture);
+            Text position = CreateText(row, "Position", where, 14, MutedColor, TextAnchor.MiddleRight, _numberFont);
+            Place(position.rectTransform, PartInner - travelBtnW - 80f, 0f, 76f, ListRow - 1f);
+
+            Button go = CreateButton(row, "Travel", new Color(AccentColor.r, AccentColor.g, AccentColor.b, discovered ? 0.85f : 0.38f));
+            RectTransform goRect = (RectTransform)go.transform;
+            goRect.anchorMin = new Vector2(1f, 0.5f);
+            goRect.anchorMax = new Vector2(1f, 0.5f);
+            goRect.pivot = new Vector2(1f, 0.5f);
+            goRect.sizeDelta = new Vector2(travelBtnW - 4f, 22f);
+            goRect.anchoredPosition = new Vector2(0f, 0f);
+            Text goLabel = CreateText(goRect, "Label", discovered ? "移動" : "向かう", 12, discovered ? AccentTextColor : TextColor, TextAnchor.MiddleCenter, _font, false);
+            Stretch(goLabel.rectTransform);
+            FastTravelPoint capturedPt = pt;
+            go.onClick.AddListener(() => FastTravelTo(capturedPt));
+
+            entry.onClick.AddListener(() =>
+            {
+                if (capturedPt.Site != null) FocusSite(capturedPt.Site);
+                else if (capturedPt.Dungeon != null) FocusDungeon(capturedPt.Dungeon);
+                else MoveCursor(capturedPt.MapX, capturedPt.MapY);
+            });
             _listRows.Add(row);
-            LayoutList();
-            PlayFound(site, marker, row);
         }
 
         /// <summary>
@@ -2073,18 +2420,22 @@ namespace Vastcore.RegionMap
                 markerGroup.alpha = Mathf.Clamp01(t * 2f);
             });
 
-            CanvasGroup rowGroup = row.gameObject.AddComponent<CanvasGroup>();
-            if (_motion)
+            if (row != null)
             {
-                rowGroup.alpha = 0f;
-                _listCountHold = true;
+                CanvasGroup rowGroup = row.gameObject.AddComponent<CanvasGroup>();
+                if (_motion)
+                {
+                    rowGroup.alpha = 0f;
+                    _listCountHold = true;
+                }
+                _fx.Play(row, 0.5f, 0.32f, t =>
+                {
+                    float e = RegionMotion.Out(t);
+                    row.anchoredPosition = new Vector2(60f * (1f - e), row.anchoredPosition.y);
+                    rowGroup.alpha = e;
+                });
+                if (_motionRowGlow) Glow(row, 0.5f);
             }
-            _fx.Play(row, 0.5f, 0.32f, t =>
-            {
-                float e = RegionMotion.Out(t);
-                row.anchoredPosition = new Vector2(60f * (1f - e), row.anchoredPosition.y);
-                rowGroup.alpha = e;
-            });
             string count = _session.Discovered.Count + " / " + _session.TotalSites;
             _fx.Play("count", 0.5f, 0.36f, t =>
             {
@@ -2092,8 +2443,6 @@ namespace Vastcore.RegionMap
                 _listCount.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.35f, 1f, RegionMotion.Out(t));
                 _listCount.color = Color.Lerp(AccentLightColor, TextColor, t);
             }, () => _listCountHold = false);
-
-            if (_motionRowGlow) Glow(row, 0.5f);
         }
 
         /// <summary>C の要素：行や手掛かりの後ろに橙の面を敷き、1.8 秒かけて消す。</summary>
@@ -2143,6 +2492,16 @@ namespace Vastcore.RegionMap
             RefreshReadout();
         }
 
+        private void FocusDungeon(RegionDungeon dungeon)
+        {
+            _cursorMap = new Vector2(dungeon.ApproachMapX, dungeon.ApproachMapY);
+            _center = new Vector2(dungeon.MapX / RegionData.MapUnits, 1f - dungeon.MapY / RegionData.MapUnits);
+            ClampView();
+            EnsureVisible(new Vector2(dungeon.MapX, dungeon.MapY));
+            ShowDungeonCard(dungeon, true);
+            RefreshReadout();
+        }
+
         private void ClearDiscovered()
         {
             // 消す物に掛かった動きは、終わりの姿にしてから消す
@@ -2163,6 +2522,8 @@ namespace Vastcore.RegionMap
         private void ShowCard(RegionSite site, bool sound = false)
         {
             _cardSite = site;
+            _cardDungeon = null;
+            _cardDungeonPlaced = null;
             int number = _markerSites.IndexOf(site) + 1;
             RegionArea area = _data.AreaById(site.AreaId);
             string where = area != null ? area.Name : _data.PlaceNameAtMap(site.MapX, site.MapY);
@@ -2176,11 +2537,42 @@ namespace Vastcore.RegionMap
             _cardKind.text = KindName(site.Kind);
             _cardPosition.text = site.MapX.ToString("0.0", CultureInfo.InvariantCulture) + " , " + site.MapY.ToString("0.0", CultureInfo.InvariantCulture);
             _cardHeight.text = Meters(site.HeightMeters) + " m";
+            if (_cardDiveLabel != null) _cardDiveLabel.text = "ここへダイブ";
+            if (_cardDiveButton != null) _cardDiveButton.gameObject.SetActive(CanEnterWorld);
             // 閉じる途中の同じ地点なら、開き直さずに戻す
             bool reopen = ReferenceEquals(_cardPlaced, site) && _card.gameObject.activeSelf && !_fx.IsPlaying("card close");
             _cardPlaced = site;
+            OpenCardPanel(reopen, sound);
+        }
+
+        private void ShowDungeonCard(RegionDungeon dungeon, bool sound = false)
+        {
+            _cardSite = null;
+            _cardPlaced = null;
+            _cardDungeon = dungeon;
+            bool discovered = _session != null && _session.IsDungeonDiscovered(dungeon.Id);
+            RegionArea area = _data.AreaById(dungeon.AreaId);
+            string where = area != null ? area.Name : _data.PlaceNameAtMap(dungeon.MapX, dungeon.MapY);
+            _cardEyebrow.text = (discovered ? "進入可能ダンジョン" : "未踏洞窟の入口") + "　・　" + where;
+            _cardTitle.text = dungeon.Name;
+            _cardAlias.text = "深度 Lv." + dungeon.DepthTier + "　・　着地アプローチ " + dungeon.ApproachMapX.ToString("0.0", CultureInfo.InvariantCulture) + " , " + dungeon.ApproachMapY.ToString("0.0", CultureInfo.InvariantCulture);
+            _cardOrigin.text = dungeon.Summary;
+            _cardKind.text = RegionDungeonKinds.Label(dungeon.Kind);
+            _cardPosition.text = dungeon.MapX.ToString("0.0", CultureInfo.InvariantCulture) + " , " + dungeon.MapY.ToString("0.0", CultureInfo.InvariantCulture);
+            _cardHeight.text = Meters(dungeon.ElevationMeters) + " m";
+            if (_cardDiveLabel != null) _cardDiveLabel.text = "入口前へダイブ";
+            if (_cardDiveButton != null) _cardDiveButton.gameObject.SetActive(CanEnterWorld);
+            bool reopen = ReferenceEquals(_cardDungeonPlaced, dungeon) && _card.gameObject.activeSelf && !_fx.IsPlaying("card close");
+            _cardDungeonPlaced = dungeon;
+            OpenCardPanel(reopen, sound);
+        }
+
+        private void OpenCardPanel(bool reopen, bool sound)
+        {
             _card.gameObject.SetActive(true);
             _cardLine.gameObject.SetActive(true);
+            _cardGroup.blocksRaycasts = true;
+            _cardBody.blocksRaycasts = true;
             PlaceCard();
             RefreshLabelCover();
             _fx.Cancel("card close");
@@ -2203,8 +2595,11 @@ namespace Vastcore.RegionMap
 
         private void HideCard()
         {
-            bool open = _cardSite != null || _card.gameObject.activeSelf;
+            bool open = _cardSite != null || _cardDungeon != null || _card.gameObject.activeSelf;
             _cardSite = null;
+            _cardDungeon = null;
+            _cardGroup.blocksRaycasts = false;
+            _cardBody.blocksRaycasts = false;
             RefreshLabelCover();
             if (!open) return;
             _fx.Cancel("card");
@@ -2228,6 +2623,7 @@ namespace Vastcore.RegionMap
                 {
                     _cardLine.gameObject.SetActive(false);
                     _cardPlaced = null;
+                    _cardDungeonPlaced = null;
                 });
         }
 
@@ -2246,9 +2642,12 @@ namespace Vastcore.RegionMap
         {
             // 閉じる途中も、閉じ終わるまで同じ地点のそばに置く
             RegionSite site = _cardSite ?? _cardPlaced;
-            if (site == null) return;
+            RegionDungeon dungeon = _cardDungeon ?? _cardDungeonPlaced;
+            if (site == null && dungeon == null) return;
+            float mx = site != null ? site.MapX : dungeon.MapX;
+            float my = site != null ? site.MapY : dungeon.MapY;
             Vector2 view = ViewSize();
-            Vector2 at = MapToLocal(new Vector2(site.MapX, site.MapY));
+            Vector2 at = MapToLocal(new Vector2(mx, my));
             // 右の手掛かりの部品に掛かる時は、印の左側へ出す
             float rightEdge = view.x * 0.5f - (ClueShown() ? RightInset - Margin + PartGap : Margin);
             bool right = at.x + 64f + CardWidth <= rightEdge;
@@ -2555,11 +2954,12 @@ namespace Vastcore.RegionMap
         private void SetButtons(bool enabled)
         {
             _searchButton.interactable = enabled;
-            _regionButton.interactable = enabled;
+            if (_regionButton != null) _regionButton.interactable = enabled;
             _styleButton.interactable = enabled;
             _cloudButton.interactable = enabled && _render.Style == RegionMapStyle.Satellite;
             _areaButton.interactable = enabled;
-            _footpathButton.interactable = enabled;
+            if (_footpathButton != null) _footpathButton.interactable = enabled;
+            if (_listFilterButton != null) _listFilterButton.interactable = enabled;
             _diveButton.interactable = enabled;
             _droneButton.interactable = enabled;
         }
@@ -2700,6 +3100,7 @@ namespace Vastcore.RegionMap
             BuildExpeditionMarks(_viewRect);
             // サーチの波紋（動き）。遠征の印より上、発見した地点の印より下
             _rippleRoot = CreateRect(_viewRect, "Ripples");
+            _dungeonMarkerRoot = CreateRect(_viewRect, "Dungeons");
             _markerRoot = CreateRect(_viewRect, "Markers");
             _range = CreateSearchRange(_viewRect);
             _range.gameObject.SetActive(false);
@@ -2712,6 +3113,92 @@ namespace Vastcore.RegionMap
             _cursor.gameObject.SetActive(false);
 
             BuildCard(_viewRect);
+            BuildMapTooltip(_viewRect);
+        }
+
+        private void BuildMapTooltip(RectTransform parent)
+        {
+            Image panel = CreateImage(parent, "Map Tooltip", new Color(10f / 255f, 13f / 255f, 18f / 255f, 0.88f), null);
+            _mapTooltip = panel.rectTransform;
+            _mapTooltip.pivot = new Vector2(0f, 0f);
+            _mapTooltip.sizeDelta = new Vector2(280f, 52f);
+            AddFrame(_mapTooltip, DungeonColor);
+            _mapTooltipText = CreateText(_mapTooltip, "Text", "", 13, TextColor, TextAnchor.MiddleLeft, _font, false);
+            Place(_mapTooltipText.rectTransform, 10f, -4f, 260f, 44f);
+            _mapTooltip.gameObject.SetActive(false);
+        }
+
+        private void UpdateMapTooltip(bool inside, Vector2 local)
+        {
+            if (_mapTooltip == null || _data == null || !inside)
+            {
+                if (_mapTooltip != null && _mapTooltip.gameObject.activeSelf) _mapTooltip.gameObject.SetActive(false);
+                return;
+            }
+            string tip = null;
+            float hitSq = 20f * 20f;
+            for (int i = 0; i < _dungeonMarkers.Count; i++)
+            {
+                if (!_dungeonMarkers[i].gameObject.activeSelf) continue;
+                if ((_dungeonMarkers[i].anchoredPosition - local).sqrMagnitude <= hitSq)
+                {
+                    RegionDungeon d = _markerDungeons[i];
+                    bool disc = _session != null && _session.IsDungeonDiscovered(d.Id);
+                    tip = d.Name + "\n" + (disc ? "クリックで詳細 / ダブルクリックで入口へ移動" : "未踏洞窟・" + RegionDungeonKinds.Label(d.Kind) + "（クリックで選択）");
+                    break;
+                }
+            }
+            if (tip == null)
+            {
+                for (int i = 0; i < _markers.Count; i++)
+                {
+                    if ((_markers[i].anchoredPosition - local).sqrMagnitude <= hitSq)
+                    {
+                        RegionSite s = _markerSites[i];
+                        tip = s.Name + "（" + KindName(s.Kind) + "）\nクリックで詳細 / ダブルクリックでダイブ";
+                        break;
+                    }
+                }
+            }
+            if (tip == null)
+            {
+                if (_mapTooltip.gameObject.activeSelf) _mapTooltip.gameObject.SetActive(false);
+                return;
+            }
+            if (_lastTooltipText != tip)
+            {
+                _lastTooltipText = tip;
+                _mapTooltipText.text = tip;
+                _mapTooltip.sizeDelta = new Vector2(Mathf.Clamp(_mapTooltipText.preferredWidth + 24f, 180f, 360f), 46f);
+            }
+            _mapTooltip.anchoredPosition = local + new Vector2(18f, 16f);
+            if (!_mapTooltip.gameObject.activeSelf) _mapTooltip.gameObject.SetActive(true);
+        }
+
+        private static Sprite CreateDungeonSprite(int size)
+        {
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.filterMode = FilterMode.Bilinear;
+            var pixels = new Color32[size * size];
+            float c = (size - 1) * 0.5f;
+            float r = size * 0.42f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = x - c;
+                    float dy = y - c;
+                    float diamond = Mathf.Abs(dx) + Mathf.Abs(dy);
+                    bool border = diamond <= r && diamond >= r * 0.58f;
+                    bool innerArch = Mathf.Abs(dx) <= r * 0.28f && dy >= -r * 0.35f && dy <= r * 0.22f;
+                    byte a = (border || innerArch) ? (byte)255 : (byte)0;
+                    pixels[x + y * size] = new Color32(255, 255, 255, a);
+                }
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
         }
 
         /// <summary>
@@ -2862,7 +3349,15 @@ namespace Vastcore.RegionMap
             Place(_cardOrigin.rectTransform, PartPad + 44f, -143f, CardWidth - PartPad * 2f - 44f, 42f);
             FitText(_cardOrigin, 11, 15);
             Text close = CreateText(body, "Close", "次のサーチか Esc で閉じる", 15, MutedColor, TextAnchor.UpperLeft, _font);
-            Place(close.rectTransform, PartPad, -190f, CardWidth - PartPad * 2f, 22f);
+            Place(close.rectTransform, PartPad, -190f, CardWidth - PartPad * 2f - 134f, 22f);
+
+            _cardDiveButton = CreateButton(body, "CardDive", new Color(AccentColor.r, AccentColor.g, AccentColor.b, 0.92f));
+            RectTransform diveRect = (RectTransform)_cardDiveButton.transform;
+            Place(diveRect, CardWidth - PartPad - 126f, -184f, 126f, 26f);
+            _cardDiveLabel = CreateText(diveRect, "Label", "ここへダイブ", 14, AccentTextColor, TextAnchor.MiddleCenter, _font, false);
+            _cardDiveLabel.fontStyle = FontStyle.Bold;
+            Stretch(_cardDiveLabel.rectTransform);
+            _cardDiveButton.onClick.AddListener(() => DiveToFocusedOrCursor());
 
             _card.gameObject.SetActive(false);
             _cardLine.gameObject.SetActive(false);
@@ -2971,15 +3466,23 @@ namespace Vastcore.RegionMap
             BuildSearchLabel(searchRect);
             y -= SignalHeight + PartGap;
 
-            // 発見した地点（件数に合わせて下へ伸びる）
+            // 発見した地点・洞窟・拠点（件数に合わせて下へ伸びる）
             _listTop = -y;
             _listPart = CreatePart(canvas, "Discovered", y, ListHeader);
-            Text listLabel = CreateText(_listPart, "Label", "発見した地点", 15, MutedColor, TextAnchor.UpperLeft, _font);
-            Place(listLabel.rectTransform, PartPad, -10f, 160f, 22f);
-            _searchCount = CreateText(_listPart, "Searches", "", 15, MutedColor, TextAnchor.UpperRight, _font);
-            Place(_searchCount.rectTransform, PartPad + PartInner - 110f, -10f, 110f, 22f);
-            _listCount = CreateText(_listPart, "Count", "", 19, TextColor, TextAnchor.UpperRight, _numberFont);
-            Place(_listCount.rectTransform, PartPad + PartInner - 110f - 12f - 90f, -8f, 90f, 28f);
+            Text listLabel = CreateText(_listPart, "Label", "拠点・発見・洞窟", 15, MutedColor, TextAnchor.UpperLeft, _font);
+            Place(listLabel.rectTransform, PartPad, -10f, 130f, 22f);
+            _listFilterButton = CreateButton(_listPart, "Filter", new Color(PartColor.r, PartColor.g, PartColor.b, 0.45f));
+            RectTransform filterRect = (RectTransform)_listFilterButton.transform;
+            Place(filterRect, PartPad + 124f, -8f, 94f, 24f);
+            AddFrame(filterRect, LineColor);
+            _listFilterLabel = CreateText(filterRect, "Label", "表示：" + ListFilterNames[(int)_listFilter], 12, TextColor, TextAnchor.MiddleCenter, _font, false);
+            Stretch(_listFilterLabel.rectTransform);
+            _listFilterButton.onClick.AddListener(NextListFilter);
+
+            _searchCount = CreateText(_listPart, "Searches", "", 14, MutedColor, TextAnchor.UpperRight, _font);
+            Place(_searchCount.rectTransform, PartPad + PartInner - 76f, -10f, 76f, 22f);
+            _listCount = CreateText(_listPart, "Count", "", 17, TextColor, TextAnchor.UpperRight, _numberFont);
+            Place(_listCount.rectTransform, PartPad + PartInner - 76f - 6f - 62f, -9f, 62f, 26f);
             _listRoot = CreateRect(_listPart, "List");
             _listRoot.anchorMin = new Vector2(0f, 1f);
             _listRoot.anchorMax = new Vector2(0f, 1f);
@@ -3074,7 +3577,7 @@ namespace Vastcore.RegionMap
 
         private void BuildTools(Transform canvas)
         {
-            // 左下：描き方、雲、別の地域
+            // 左下：描き方、雲、地名（スタンドアロン時のみ別の地域・音・通い道を表示）
             float x = Margin;
             _styleButton = CreateToolButton(canvas, "描き方：" + StyleName(_render.Style), ref x, 208f, out _styleLabel);
             _styleButton.onClick.AddListener(NextStyle);
@@ -3082,22 +3585,29 @@ namespace Vastcore.RegionMap
             _cloudButton.onClick.AddListener(NextCloudOpacity);
             _areaButton = CreateToolButton(canvas, "地名：" + AreaDisplayName[_areaLevel], ref x, 196f, out _areaLabel);
             _areaButton.onClick.AddListener(NextAreaDisplay);
-            Text regionLabel;
-            _regionButton = CreateToolButton(canvas, "別の地域", ref x, 124f, out regionLabel);
-            _regionButton.onClick.AddListener(NextRegion);
-            // 音の段（中 → 小 → なし → 大）。今の音はすべて仮（SP-021 軸 F）
-            Button soundButton = CreateToolButton(canvas, "音：" + SoundLevelLabel(), ref x, 124f, out _soundLabel);
-            soundButton.onClick.AddListener(NextSoundLevel);
-            float footpathX = Margin;
-            _footpathButton = CreateToolButton(canvas, "砂岩の通い道", ref footpathX, 232f, out _footpathLabel);
-            ((RectTransform)_footpathButton.transform).anchoredPosition += Vector2.up * (ToolHeight + 8f);
-            _footpathButton.onClick.AddListener(() => OpenFootpath());
+            if (!RegionHost.HostedByVoyage)
+            {
+                Text regionLabel;
+                _regionButton = CreateToolButton(canvas, "別の地域", ref x, 124f, out regionLabel);
+                _regionButton.onClick.AddListener(NextRegion);
+                // 音の段（中 → 小 → なし → 大）。今の音はすべて仮（SP-021 軸 F）
+                _soundButton = CreateToolButton(canvas, "音：" + SoundLevelLabel(), ref x, 124f, out _soundLabel);
+                _soundButton.onClick.AddListener(NextSoundLevel);
+            }
 
-            _diveButton = CreateToolButton(canvas, "3Dへダイブ", ref footpathX, 168f, out _);
+            float actionX = Margin;
+            if (!RegionHost.HostedByVoyage)
+            {
+                _footpathButton = CreateToolButton(canvas, "砂岩の通い道", ref actionX, 232f, out _footpathLabel);
+                ((RectTransform)_footpathButton.transform).anchoredPosition += Vector2.up * (ToolHeight + 8f);
+                _footpathButton.onClick.AddListener(() => OpenFootpath());
+            }
+
+            _diveButton = CreateToolButton(canvas, "3Dへダイブ [F]", ref actionX, 188f, out _);
             ((RectTransform)_diveButton.transform).anchoredPosition += Vector2.up * (ToolHeight + 8f);
-            _diveButton.onClick.AddListener(() => DiveToOpenWorldAtCursor());
+            _diveButton.onClick.AddListener(() => DiveToFocusedOrCursor());
 
-            _droneButton = CreateToolButton(canvas, "ドローン派遣", ref footpathX, 176f, out _);
+            _droneButton = CreateToolButton(canvas, "ドローン派遣 [R]", ref actionX, 196f, out _);
             ((RectTransform)_droneButton.transform).anchoredPosition += Vector2.up * (ToolHeight + 8f);
             _droneButton.onClick.AddListener(() => DispatchDroneAtCursor(true));
         }
@@ -3121,8 +3631,8 @@ namespace Vastcore.RegionMap
         private void BuildHints(Transform canvas)
         {
             // 右下：操作の案内。キーの名前は枠で囲む
-            string[] keys = { "クリック", "矢印", "ホイール", "右ドラッグ", "Home" };
-            string[] actions = { "位置", "微調整", "拡大・縮小", "移動", "全体" };
+            string[] keys = { "Space", "F", "R", "P", "右ドラッグ", "ホイール", "Home" };
+            string[] actions = { "サーチ", "ダイブ", "ドローン", "PiP", "移動", "拡大縮小", "全体" };
             Image strip = CreateImage(canvas, "Hints", PartColor, null);
             RectTransform rect = strip.rectTransform;
             rect.anchorMin = new Vector2(1f, 0f);

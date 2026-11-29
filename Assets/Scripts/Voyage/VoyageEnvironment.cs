@@ -136,6 +136,9 @@ namespace Vastcore.Voyage
             _captured = true;
         }
 
+        private float _shipAmbientBlend = 1f;
+        public ShipRoom CurrentRoom { get; private set; } = ShipRoom.Deck;
+
         /// <summary>船と景色を見せる（タイトル・船内）。</summary>
         public void EnterShip()
         {
@@ -153,6 +156,35 @@ namespace Vastcore.Voyage
             RenderSettings.ambientEquatorColor = new Color(0.3f, 0.3f, 0.32f);
             RenderSettings.ambientGroundColor = new Color(0.16f, 0.15f, 0.14f);
             RenderSettings.ambientIntensity = 1f;
+            _shipAmbientBlend = 1f;
+            CurrentRoom = ShipRoom.Deck;
+        }
+
+        /// <summary>屋内・格納庫・甲板に応じて外気・空の回り込みを抑え、実測の室内光へ滑らかに寄せる。</summary>
+        public void UpdateShipRoomLighting(ShipRoom room, float dt)
+        {
+            CurrentRoom = room;
+            float target = 0.42f;
+            switch (room)
+            {
+                case ShipRoom.Deck:
+                    target = 1.0f;
+                    break;
+                case ShipRoom.Hangar:
+                    target = 0.78f;
+                    break;
+                case ShipRoom.Corridor:
+                    target = 0.55f;
+                    break;
+            }
+            float rate = dt > 0f ? 1f - Mathf.Exp(-dt * 4.5f) : 1f;
+            _shipAmbientBlend = Mathf.Lerp(_shipAmbientBlend, target, rate);
+            float indoor = 1f - Mathf.Clamp01((_shipAmbientBlend - 0.42f) / 0.58f);
+            RenderSettings.ambientIntensity = _shipAmbientBlend;
+            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.36f, 0.42f, 0.52f), new Color(0.28f, 0.25f, 0.22f), indoor * 0.85f);
+            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.3f, 0.3f, 0.32f), new Color(0.24f, 0.21f, 0.18f), indoor * 0.75f);
+            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.16f, 0.15f, 0.14f), new Color(0.11f, 0.09f, 0.08f), indoor * 0.8f);
+            RenderSettings.fogStartDistance = Mathf.Lerp(900f, 1800f, indoor);
         }
 
         /// <summary>地図と地上へ移る（起動時の設定へ戻す）。</summary>

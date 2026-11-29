@@ -47,6 +47,7 @@ namespace Vastcore.RegionMap
             RegionAreaBuilder.Build(data, router, land);
             RegionSiteGenerator.Populate(data);
             if (spec.NameStyle != RegionNameStyle.Descriptive) RegionNames.Apply(data, spec.NameStyle);
+            RegionDungeonGenerator.Populate(data);
             if (spec.ModernDevelopment)
             {
                 phase?.Invoke("都市・交通網・施設");

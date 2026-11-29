@@ -148,6 +148,9 @@ namespace Vastcore.RegionMap
                 }
                 renderer.sharedMaterials = mats;
             }
+            BoxCollider col = house.AddComponent<BoxCollider>();
+            col.center = new Vector3(0f, p.TwoStorey ? 3.1f : 1.75f, 0f);
+            col.size = new Vector3(v.Width * 0.92f, p.TwoStorey ? 6.2f : 3.5f, v.Depth * 0.92f);
         }
 
         // 外壁：煉瓦（素地・赤・茶）が 6 割、塗り壁（白・クリーム・灰褐色）が 4 割

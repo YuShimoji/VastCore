@@ -10,6 +10,7 @@ namespace Vastcore.RegionMap
         EnRoute = 2,
         ArrivedLoitering = 3,
         Returning = 4,
+        ManualHover = 5,
     }
 
     /// <summary>ドローンの現在テレメトリ（絶対メートル座標・速度・姿勢）。UnityEngine 非依存。</summary>
@@ -248,6 +249,10 @@ namespace Vastcore.RegionMap
         public float GimbalLookHeightM { get; private set; }
 
         private float _launchTimer;
+        private float _manualFwd;
+        private float _manualRight;
+        private float _manualUp;
+        private bool _manualBoost;
 
         public DroneAutopilot(IDroneIdleBehavior initialIdleBehavior = null)
         {
@@ -310,6 +315,39 @@ namespace Vastcore.RegionMap
                 t.State = DroneFlightState.EnRoute;
             }
             Telemetry = t;
+        }
+
+        /// <summary>手動操縦入力を与え、ManualHover モードへ切り替える。</summary>
+        public void ManualControl(float forward, float right, float up, float yawDeltaDeg, bool boost)
+        {
+            var t = Telemetry;
+            if (t.State == DroneFlightState.Idle) return;
+            bool hasInput = Math.Abs(forward) > 0.02f || Math.Abs(right) > 0.02f || Math.Abs(up) > 0.02f || Math.Abs(yawDeltaDeg) > 0.05f;
+            if (hasInput && t.State != DroneFlightState.ManualHover)
+            {
+                t.State = DroneFlightState.ManualHover;
+            }
+            if (t.State == DroneFlightState.ManualHover)
+            {
+                t.HeadingDeg = (t.HeadingDeg + yawDeltaDeg + 360f) % 360f;
+                Telemetry = t;
+            }
+            _manualFwd = ClampFloat(forward, -1f, 1f);
+            _manualRight = ClampFloat(right, -1f, 1f);
+            _manualUp = ClampFloat(up, -1f, 1f);
+            _manualBoost = boost;
+        }
+
+        /// <summary>現在位置を中心に自動旋回オートパイロットへ戻す。</summary>
+        public void ResumeAutopilot()
+        {
+            var t = Telemetry;
+            if (t.State == DroneFlightState.Idle) return;
+            TargetEastM = t.EastM;
+            TargetSouthM = t.SouthM;
+            t.State = DroneFlightState.ArrivedLoitering;
+            Telemetry = t;
+            IdleBehavior.Enter(t, TargetEastM, TargetSouthM, IdleSettings);
         }
 
         /// <summary>出発地（または指定位置）へ帰還させる。</summary>
@@ -407,6 +445,25 @@ namespace Vastcore.RegionMap
                 case DroneFlightState.ArrivedLoitering:
                     cmd = IdleBehavior.Evaluate(t, deltaTime, sampleGroundHeight);
                     break;
+
+                case DroneFlightState.ManualHover:
+                {
+                    float rad = t.HeadingDeg * (float)(Math.PI / 180.0);
+                    float fwdE = (float)Math.Sin(rad);
+                    float fwdS = -(float)Math.Cos(rad);
+                    float rightE = (float)Math.Cos(rad);
+                    float rightS = (float)Math.Sin(rad);
+                    float speed = _manualBoost ? CruiseSpeedMps * 1.45f : CruiseSpeedMps * 0.65f;
+                    cmd.DesiredVelEast = (fwdE * _manualFwd + rightE * _manualRight) * speed;
+                    cmd.DesiredVelSouth = (fwdS * _manualFwd + rightS * _manualRight) * speed;
+                    float desiredAlt = t.AltitudeM + _manualUp * MaxClimbSpeedMps * 0.85f * deltaTime * 6f;
+                    cmd.DesiredAltitudeM = Math.Max(groundHere + 10f, desiredAlt);
+                    cmd.LookAtEastM = t.EastM + fwdE * 180.0;
+                    cmd.LookAtSouthM = t.SouthM + fwdS * 180.0;
+                    cmd.LookAtHeightM = sampleGroundHeight(cmd.LookAtEastM, cmd.LookAtSouthM);
+                    cmd.HasLookTarget = true;
+                    break;
+                }
             }
 
             // 水平速度を滑らかに追従
@@ -459,7 +516,21 @@ namespace Vastcore.RegionMap
 
             // 機体姿勢（方位・ピッチ・旋回バンク角）
             float hSpeed = t.HorizontalSpeed;
-            if (hSpeed > 1f)
+            if (t.State == DroneFlightState.ManualHover)
+            {
+                float rad = t.HeadingDeg * (float)(Math.PI / 180.0);
+                float fwdE = (float)Math.Sin(rad);
+                float fwdS = -(float)Math.Cos(rad);
+                float rightE = (float)Math.Cos(rad);
+                float rightS = (float)Math.Sin(rad);
+                float fwdSpd = t.VelocityEast * fwdE + t.VelocitySouth * fwdS;
+                float sideSpd = t.VelocityEast * rightE + t.VelocitySouth * rightS;
+                float targetPitch = ClampFloat(fwdSpd / Math.Max(1f, CruiseSpeedMps) * 18f, -22f, 22f);
+                float targetRoll = ClampFloat(-sideSpd / Math.Max(1f, CruiseSpeedMps) * 20f, -24f, 24f);
+                t.PitchDeg += (targetPitch - t.PitchDeg) * Math.Min(1f, deltaTime * 6f);
+                t.RollDeg += (targetRoll - t.RollDeg) * Math.Min(1f, deltaTime * 6f);
+            }
+            else if (hSpeed > 1f)
             {
                 // Unity 座標 (X=東, Z=北=-South) での Yaw（北=0, 東=90）
                 t.HeadingDeg = (float)(Math.Atan2(t.VelocityEast, -t.VelocitySouth) * 180.0 / Math.PI);

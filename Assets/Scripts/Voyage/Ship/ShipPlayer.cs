@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Vastcore.Voyage
@@ -24,6 +25,11 @@ namespace Vastcore.Voyage
         private float _bobAmount;
         private float _stepPhase;
         private VoyageSettings _settings;
+        private readonly RaycastHit[] _focusHits = new RaycastHit[16];
+        private Transform _lookTarget;
+        private ShipInteractable _highlighted;
+        private readonly List<Renderer> _highlightRenderers = new List<Renderer>();
+        private MaterialPropertyBlock _highlightBlock;
 
         /// <summary>false の間は動かない（端末・会話・メニュー）。</summary>
         public bool ControlEnabled = true;
@@ -34,6 +40,21 @@ namespace Vastcore.Voyage
         public Camera View { get { return _camera; } }
         public float Yaw { get { return _yaw; } }
         public float Pitch { get { return _pitch; } }
+
+        public void ZeroVelocity()
+        {
+            _velocity = Vector3.zero;
+        }
+
+        public void SetLookTarget(Transform target)
+        {
+            _lookTarget = target;
+        }
+
+        public void ClearLookTarget()
+        {
+            _lookTarget = null;
+        }
 
         public static ShipPlayer Create(Transform parent, VoyageSettings settings)
         {
@@ -120,6 +141,19 @@ namespace Vastcore.Voyage
                 move = VoyageInput.Move;
                 run = VoyageInput.Sprint;
             }
+            else if (_lookTarget != null)
+            {
+                Vector3 to = (_lookTarget.position + Vector3.up * 1.2f) - (_head != null ? _head.position : transform.position + Vector3.up * EyeHeight);
+                if (to.sqrMagnitude > 0.04f)
+                {
+                    float wantYaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+                    float horiz = Mathf.Sqrt(to.x * to.x + to.z * to.z);
+                    float wantPitch = Mathf.Clamp(-Mathf.Atan2(to.y, Mathf.Max(0.2f, horiz)) * Mathf.Rad2Deg, -40f, 40f);
+                    float step = 1f - Mathf.Exp(-Time.unscaledDeltaTime * 7f);
+                    _yaw = Mathf.LerpAngle(_yaw, wantYaw, step);
+                    _pitch = Mathf.Lerp(_pitch, wantPitch, step);
+                }
+            }
 
             Quaternion yawRot = Quaternion.Euler(0f, _yaw, 0f);
             Vector3 wish = yawRot * new Vector3(move.x, 0f, move.y);
@@ -203,28 +237,29 @@ namespace Vastcore.Voyage
         private void FindFocus()
         {
             Focused = null;
-            if (!ControlEnabled) return;
-            Ray ray = new Ray(_camera.transform.position, _camera.transform.forward);
-            RaycastHit[] hits = Physics.SphereCastAll(ray, 0.08f, 3.2f, ~0, QueryTriggerInteraction.Collide);
-            float best = float.MaxValue;
-            for (int i = 0; i < hits.Length; i++)
+            if (!ControlEnabled)
             {
-                RaycastHit hit = hits[i];
-                if (hit.collider.transform.IsChildOf(transform)) continue;
-                ShipInteractable it = hit.collider.GetComponentInParent<ShipInteractable>();
-                float d = hit.distance;
-                if (it == null)
-                {
-                    // 壁など調べられない物が手前にあれば、その奥は見ない
-                    if (!hit.collider.isTrigger && d < best) best = d;
-                    continue;
-                }
+                UpdateFocusHighlight(null);
+                return;
             }
-            for (int i = 0; i < hits.Length; i++)
+            Ray ray = new Ray(_camera.transform.position, _camera.transform.forward);
+            int count = Physics.SphereCastNonAlloc(ray, 0.08f, _focusHits, 3.2f, ~0, QueryTriggerInteraction.Collide);
+            float bestWall = float.MaxValue;
+            for (int i = 0; i < count; i++)
             {
-                RaycastHit hit = hits[i];
+                RaycastHit hit = _focusHits[i];
+                if (hit.collider == null || hit.collider.transform.IsChildOf(transform)) continue;
                 ShipInteractable it = hit.collider.GetComponentInParent<ShipInteractable>();
-                if (it == null || hit.distance > it.Reach || hit.distance > best + 0.05f) continue;
+                if (it == null && !hit.collider.isTrigger && hit.distance < bestWall)
+                    bestWall = hit.distance;
+            }
+            float best = bestWall;
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit hit = _focusHits[i];
+                if (hit.collider == null || hit.collider.transform.IsChildOf(transform)) continue;
+                ShipInteractable it = hit.collider.GetComponentInParent<ShipInteractable>();
+                if (it == null || hit.distance > it.Reach || hit.distance > bestWall + 0.05f) continue;
                 if (it.Available != null && !it.Available()) continue;
                 if (Focused == null || hit.distance < best)
                 {
@@ -232,6 +267,46 @@ namespace Vastcore.Voyage
                     best = hit.distance;
                 }
             }
+            UpdateFocusHighlight(Focused);
+        }
+
+        private void UpdateFocusHighlight(ShipInteractable target)
+        {
+            if (ReferenceEquals(_highlighted, target)) return;
+            for (int i = 0; i < _highlightRenderers.Count; i++)
+            {
+                Renderer r = _highlightRenderers[i];
+                if (r != null) r.SetPropertyBlock(null);
+            }
+            _highlightRenderers.Clear();
+            _highlighted = target;
+            if (target == null) return;
+            if (_highlightBlock == null) _highlightBlock = new MaterialPropertyBlock();
+            target.GetComponentsInChildren(true, _highlightRenderers);
+            for (int i = _highlightRenderers.Count - 1; i >= 0; i--)
+            {
+                Renderer r = _highlightRenderers[i];
+                Material m = r != null ? r.sharedMaterial : null;
+                if (r == null || m == null || m.IsKeywordEnabled("_EMISSION") || !m.HasProperty("_BaseColor"))
+                {
+                    _highlightRenderers.RemoveAt(i);
+                    continue;
+                }
+                Color c = m.GetColor("_BaseColor");
+                Color warm = new Color(
+                    Mathf.Min(1f, c.r * 1.18f + 0.08f),
+                    Mathf.Min(1f, c.g * 1.15f + 0.06f),
+                    Mathf.Min(1f, c.b * 1.08f + 0.02f),
+                    c.a);
+                _highlightBlock.Clear();
+                _highlightBlock.SetColor("_BaseColor", warm);
+                r.SetPropertyBlock(_highlightBlock);
+            }
+        }
+
+        private void OnDisable()
+        {
+            UpdateFocusHighlight(null);
         }
     }
 }

@@ -47,6 +47,20 @@ namespace Vastcore.RegionMap
         private float _cloudTime;
         private float _cloudCrossSeconds = RegionCloudFlow.DefaultCrossSeconds;
 
+        // 進入中の洞窟ポケット状態
+        private GameObject _liveCaveRoot;
+        private RegionCaveInterior _liveCave;
+        private RegionDungeonEntrance _nearDungeon;
+        private RegionDungeon _activeDungeon;
+        private Vector3 _caveReturnPos;
+        private float _caveReturnYaw;
+        private Color _savedAmbientSky;
+        private Color _savedAmbientEq;
+        private Color _savedAmbientGnd;
+        private AmbientMode _savedAmbientMode;
+        private bool _savedFog;
+        private static readonly Vector3 CavePocketOrigin = new Vector3(0f, -650f, 0f);
+
         // 3D HUD & ドローン PiP 小窓 UI
         private Canvas _hudCanvas;
         private GameObject _hudBar;
@@ -118,14 +132,20 @@ namespace Vastcore.RegionMap
         /// <summary>2D 探索画面の指定地点へシームレスにダイブし、オープンワールド移動モードへ移行する。</summary>
         public bool StartDiveToOpenWorld(float mapX, float mapY)
         {
-            return StartDiveInternal(mapX, mapY, RegionWorldMode.OpenWorld3D);
+            return StartDiveInternal(mapX, mapY, RegionWorldMode.OpenWorld3D, null);
+        }
+
+        /// <summary>指定の名称付き拠点・地点・洞窟入口へファストトラベルダイブする。</summary>
+        public bool StartDiveToOpenWorld(float mapX, float mapY, string destinationLabel)
+        {
+            return StartDiveInternal(mapX, mapY, RegionWorldMode.OpenWorld3D, destinationLabel);
         }
 
         /// <summary>2D 探索画面の指定地点へドローンを派遣し、上空旋回モード（または PiP）を開始する。</summary>
         public bool StartDiveToDrone(float mapX, float mapY, bool fullScreen = true)
         {
             if (fullScreen)
-                return StartDiveInternal(mapX, mapY, RegionWorldMode.DroneRecon3D);
+                return StartDiveInternal(mapX, mapY, RegionWorldMode.DroneRecon3D, null);
 
             // 2D 画面を維持したまま PiP 小窓でドローン派遣
             if (!PrepareWorldAt(mapX, mapY, out double targetE, out double targetS)) return false;
@@ -151,6 +171,7 @@ namespace Vastcore.RegionMap
             }
 
             CancelPreparation();
+            if (RegionHost.InsideCave) ExitLiveCave(true);
             bool fromDrone = Mode == RegionWorldMode.DroneRecon3D;
             Pose departure = CameraPose(fromDrone ? Drone.CameraRig.DroneCamera : WorldCamera);
             double curE, curS;
@@ -202,9 +223,13 @@ namespace Vastcore.RegionMap
             }
             else if (Mode == RegionWorldMode.DroneRecon3D)
             {
-                double dropE = Drone.Autopilot.TargetEastM;
-                double dropS = Drone.Autopilot.TargetSouthM;
-                if (DefinitelyCannotLand(dropE, dropS))
+                DroneTelemetry tel = Drone.Autopilot.Telemetry;
+                double dropE = tel.EastM;
+                double dropS = tel.SouthM;
+                if (DefinitelyCannotLand(dropE, dropS) ||
+                    !RegionLocomotionMath.FindNearestStandable(dropE, dropS, 0f, 45f, 5f,
+                        (e, s) => Streamer.IsTargetNearReady(e, s) ? Streamer.SampleGroundType(e, s) : RegionGround.Cliff,
+                        out dropE, out dropS))
                 {
                     ReportStatus(CannotLand);
                     return;
@@ -235,13 +260,41 @@ namespace Vastcore.RegionMap
             UpdatePipVisibility();
         }
 
-        private bool StartDiveInternal(float mapX, float mapY, RegionWorldMode destination)
+        /// <summary>3D 空間や昇降中から即時 2D 画面へ戻す（船内への直接帰還用）。</summary>
+        public void ReturnToOverviewImmediate()
+        {
+            if (RegionHost.InsideCave) ExitLiveCave(false);
+            CancelPreparation();
+            DiveController?.Cancel();
+            Locomotion?.ResetWorld();
+            Drone?.Deactivate();
+            RegionHost.InsideCave = false;
+            RegionHost.CurrentDungeonName = null;
+            FinishOverview();
+            ClearOverviewWorld();
+        }
+
+        private bool StartDiveInternal(float mapX, float mapY, RegionWorldMode destination, string destinationLabel)
         {
             if (!PrepareWorldAt(mapX, mapY, out double targetE, out double targetS)) return false;
-            if (destination == RegionWorldMode.OpenWorld3D && DefinitelyCannotLand(targetE, targetS))
+            if (destination == RegionWorldMode.OpenWorld3D)
             {
-                ReportStatus(CannotLand);
-                return false;
+                if (DefinitelyCannotLand(targetE, targetS))
+                {
+                    ReportStatus(CannotLand);
+                    return false;
+                }
+                // 事前標高・湖・勾配チェックで明らかに不可なら19チャンク構築前に拒否（地点名がある時は近傍80mを検索）
+                if (_explorer != null && _explorer.Region != null)
+                {
+                    float h = _explorer.Region.HeightAtMap(mapX, mapY);
+                    int cell = _explorer.Region.CellFromMap(mapX, mapY);
+                    if (h <= 0.2f || _explorer.Region.LakeDepth[cell] > 0f)
+                    {
+                        ReportStatus(CannotLand);
+                        return false;
+                    }
+                }
             }
 
             Mode = RegionWorldMode.Diving;
@@ -251,7 +304,8 @@ namespace Vastcore.RegionMap
             UpdatePipVisibility();
             Gamepad gamepad = Gamepad.current;
             string cancel = gamepad == null ? ReturnKeyLabel : RegionGamepad.Label(gamepad.buttonEast);
-            ReportStatus($"3D地形を準備しています…  [{cancel}] キャンセル");
+            string label = string.IsNullOrEmpty(destinationLabel) ? "3D地形" : "「" + destinationLabel + "」";
+            ReportStatus($"{label}を準備しています…  [{cancel}] キャンセル");
             _terrainPreparation = StartCoroutine(PrepareDive(destination, targetE, targetS, fromDrone: false));
             return true;
         }
@@ -282,7 +336,10 @@ namespace Vastcore.RegionMap
             // The backdrop is ready. Start the walking plan during the descent, so its chunks and the grass
             // cover do not all start at touchdown.
             if (destination == RegionWorldMode.OpenWorld3D && !fromDrone)
+            {
+                Streamer.HighSpeedPropUpload = true;
                 Streamer.PrefetchLanding(east, south);
+            }
 
             float ground = Streamer.SampleGroundHeight(east, south);
             if (!fromDrone)
@@ -313,10 +370,12 @@ namespace Vastcore.RegionMap
                 Locomotion.Foot.CameraDistance, yaw, 18f);
             Action enterGround = () =>
             {
+                Streamer.HighSpeedPropUpload = false;
                 Locomotion.EnterOpenWorld(landing, yaw);
                 Mode = RegionWorldMode.OpenWorld3D;
                 SetHudVisible(true);
                 UpdatePipVisibility();
+                RegionHost.RaiseWorldSound("dive_land", landing, 1f);
             };
             if (fromDrone)
             {
@@ -410,6 +469,15 @@ namespace Vastcore.RegionMap
 
         internal void ClearOverviewWorld()
         {
+            if (RegionHost.InsideCave) ExitLiveCave(false);
+            if (_liveCaveRoot != null)
+            {
+                Destroy(_liveCaveRoot);
+                _liveCaveRoot = null;
+                _liveCave = null;
+            }
+            _nearDungeon = null;
+            _activeDungeon = null;
             _cloudBuild = null;
             Drone.Deactivate();
             Locomotion.ResetWorld();
@@ -608,17 +676,32 @@ namespace Vastcore.RegionMap
             }
             else if (Mode == RegionWorldMode.OpenWorld3D)
             {
-                Vector3 pos = Locomotion.ActiveAgent.Root.position;
-                Streamer.CheckAndRecenter(pos);
-                pos = Locomotion.ActiveAgent.Root.position;
-                Streamer.Coordinates.LocalToWorld(pos.x, pos.y, pos.z,
-                    out double we, out _, out double ws);
-                DroneTelemetry? pip = Drone.IsActive
-                    ? Drone.Autopilot.Telemetry : (DroneTelemetry?)null;
-                Streamer.SetFocusWorld(we, ws, pip);
+                if (RegionHost.InsideCave)
+                {
+                    TickLiveCave();
+                    Handle3DHotkeys();
+                    if (_activeDungeon != null)
+                    {
+                        Streamer.Coordinates.MapToWorldMeters(_activeDungeon.MapX, _activeDungeon.MapY, out double de, out double ds);
+                        UpdateHudText(de, ds);
+                    }
+                }
+                else
+                {
+                    Vector3 pos = Locomotion.ActiveAgent.Root.position;
+                    Streamer.CheckAndRecenter(pos);
+                    pos = Locomotion.ActiveAgent.Root.position;
+                    Streamer.Coordinates.LocalToWorld(pos.x, pos.y, pos.z,
+                        out double we, out _, out double ws);
+                    DroneTelemetry? pip = Drone.IsActive
+                        ? Drone.Autopilot.Telemetry : (DroneTelemetry?)null;
+                    Streamer.SetFocusWorld(we, ws, pip);
 
-                Handle3DHotkeys();
-                UpdateHudText(we, ws);
+                    TickCaveEntranceProximity(pos);
+                    Handle3DHotkeys();
+                    CheckWorldDiscovery(we, ws, false);
+                    UpdateHudText(we, ws);
+                }
             }
             else if (Mode == RegionWorldMode.DroneRecon3D)
             {
@@ -632,6 +715,7 @@ namespace Vastcore.RegionMap
                 }
 
                 Handle3DHotkeys();
+                CheckWorldDiscovery(t.EastM, t.SouthM, true);
                 UpdateHudText(t.EastM, t.SouthM);
             }
             else if (Mode == RegionWorldMode.Overview2D && Drone.IsActive && Drone.CameraRig.DisplayMode == DroneDisplayMode.PictureInPicture)
@@ -648,8 +732,21 @@ namespace Vastcore.RegionMap
                 DroneTelemetry dt = Drone.Autopilot.Telemetry;
                 Gamepad gamepad = Gamepad.current;
                 string close = gamepad == null ? "P" : RegionGamepad.Label(gamepad.rightShoulder);
-                _pipCaption.text = "DRONE [" + dt.State + "]  AGL " + Mathf.RoundToInt(dt.AltitudeAgl)
+                _pipCaption.text = "ドローン [" + DroneStateLabel(dt.State) + "]  対地 " + Mathf.RoundToInt(dt.AltitudeAgl)
                     + "m  |  " + Drone.Autopilot.IdleBehavior.DisplayName + $"  [{close}] 閉じる";
+            }
+        }
+
+        private static string DroneStateLabel(DroneFlightState state)
+        {
+            switch (state)
+            {
+                case DroneFlightState.Launching: return "発進中";
+                case DroneFlightState.EnRoute: return "移動中";
+                case DroneFlightState.ArrivedLoitering: return "旋回中";
+                case DroneFlightState.Returning: return "帰還中";
+                case DroneFlightState.ManualHover: return "手動操縦";
+                default: return "待機";
             }
         }
 
@@ -677,6 +774,66 @@ namespace Vastcore.RegionMap
             {
                 Drone.CycleIdleBehavior();
             }
+            if (Mode == RegionWorldMode.DroneRecon3D && Drone != null && Drone.IsActive)
+            {
+                if (Input.GetKeyDown(KeyCode.H) || gamepad?.dpad.up.wasPressedThisFrame == true)
+                {
+                    Drone.ReturnHome(Drone.Autopilot.HomeEastM, Drone.Autopilot.HomeSouthM);
+                    ReportStatus("ドローンが帰還を開始した");
+                }
+                if (Input.GetKeyDown(KeyCode.F) || gamepad?.buttonWest.wasPressedThisFrame == true)
+                {
+                    PerformDroneScan();
+                }
+            }
+        }
+
+        private void PerformDroneScan()
+        {
+            if (_explorer == null || !_explorer.IsReady || Streamer == null || Streamer.Region == null || Streamer.Coordinates == null) return;
+            DroneTelemetry dt = Drone.Autopilot.Telemetry;
+            RegionData region = Streamer.Region;
+            ExplorationSession session = _explorer.Session;
+            if (session == null) return;
+
+            RegionHost.RaiseWorldSound("drone_scan", Drone.SoundAnchor.position, 1f);
+            const float scanRadiusSq = 240f * 240f;
+            int foundCount = 0;
+
+            for (int i = 0; i < region.Sites.Count; i++)
+            {
+                RegionSite s = region.Sites[i];
+                if (session.IsDiscovered(s)) continue;
+                Streamer.Coordinates.MapToWorldMeters(s.MapX, s.MapY, out double se, out double ss);
+                double dx = se - dt.EastM;
+                double dz = ss - dt.SouthM;
+                if (dx * dx + dz * dz <= scanRadiusSq && _explorer.DiscoverFromWorld(s, null))
+                {
+                    foundCount++;
+                    string msg = "スキャン発見：「" + s.Name + "」";
+                    ReportStatus(msg);
+                    RegionHost.OnWorldDiscoveryToast?.Invoke(msg);
+                }
+            }
+            for (int i = 0; i < region.Dungeons.Count; i++)
+            {
+                RegionDungeon d = region.Dungeons[i];
+                if (session.IsDungeonDiscovered(d.Id)) continue;
+                Streamer.Coordinates.MapToWorldMeters(d.MapX, d.MapY, out double de, out double ds);
+                double dx = de - dt.EastM;
+                double dz = ds - dt.SouthM;
+                if (dx * dx + dz * dz <= scanRadiusSq && _explorer.DiscoverFromWorld(null, d))
+                {
+                    foundCount++;
+                    string msg = "スキャン発見：洞窟「" + d.Name + "」";
+                    ReportStatus(msg);
+                    RegionHost.OnWorldDiscoveryToast?.Invoke(msg);
+                }
+            }
+            if (foundCount > 0)
+                RegionHost.RaiseMapSound(RegionSoundCue.Found, 0f);
+            else
+                ReportStatus("周囲 240m に未発見反応なし");
         }
 
         private static string ReturnKeyLabel
@@ -701,24 +858,44 @@ namespace Vastcore.RegionMap
             if (Mode == RegionWorldMode.DroneRecon3D)
             {
                 DroneTelemetry t = Drone.Autopilot.Telemetry;
-                _hudModeText.text = "ドローン上空モード  (" + t.State + " / " + Drone.Autopilot.IdleBehavior.DisplayName + ")";
+                string stateJa = DroneStateLabel(t.State);
+                _hudModeText.text = "ドローン偵察モード  (" + stateJa + " / " + Drone.Autopilot.IdleBehavior.DisplayName + ")";
                 _hudStatusText.text = "X " + mx.ToString("0.00") + "  Y " + my.ToString("0.00")
-                    + "  |  AGL " + Mathf.RoundToInt(t.AltitudeAgl) + " m  |  "
+                    + "  |  対地 " + Mathf.RoundToInt(t.AltitudeAgl) + " m  |  速度 " + Mathf.RoundToInt(t.HorizontalSpeed) + " m/s  |  "
                     + (gamepad == null
-                        ? "[V] 地上へ降下  [Tab] 旋回切替  [" + ReturnKeyLabel + "] 2D地図へ戻る"
-                        : $"[{RegionGamepad.Label(gamepad.buttonNorth)}] 地上へ降下  " +
-                          $"[{RegionGamepad.Label(gamepad.leftShoulder)}] 旋回切替  [{RegionGamepad.Label(gamepad.buttonEast)}] 地図へ戻る");
+                        ? "[WASD] 手動飛行  [Space/C] 昇降  [F] 広域スキャン  [V] 地上へ降下  [Tab] 自動旋回  [H] 帰還  [" + ReturnKeyLabel + "] 地図へ戻る"
+                        : $"[左スティック] 飛行  [LT/RT] 昇降  [{RegionGamepad.Label(gamepad.buttonWest)}] スキャン  [{RegionGamepad.Label(gamepad.buttonNorth)}] 降下  " +
+                          $"[{RegionGamepad.Label(gamepad.leftShoulder)}] 自動旋回  [{RegionGamepad.Label(gamepad.buttonEast)}] 地図へ戻る");
             }
             else
             {
                 bool driving = Locomotion.Mode == LocomotionMode.Vehicle;
-                string loco = driving ? "バギー乗車中" : "徒歩";
+                string loco = RegionHost.InsideCave
+                    ? ("洞窟探索：" + (RegionHost.CurrentDungeonName ?? "洞窟"))
+                    : (driving ? "バギー乗車中" : "徒歩");
                 _hudModeText.text = "オープンワールド 3D  (" + loco + ")";
-                string controls = gamepad == null
-                    ? "[WASD] 移動  " + (RegionHost.MouseLook ? "[マウス] 視点  " : "[右ドラッグ] 視点  ")
-                      + (driving ? "[F] 降車  [Space] ブレーキ  [R] 復帰  " : "[F] 乗車  [B] バギー呼出  ")
-                      + "[V] ドローン  [P] PiP  [" + ReturnKeyLabel + "] 地図へ戻る"
-                    : DescribeGroundGamepad(gamepad, driving);
+                string controls;
+                if (RegionHost.InsideCave)
+                {
+                    bool atExit = _liveCave != null && Locomotion.Foot != null
+                        && Vector3.Distance(Locomotion.Foot.Root.position, CavePocketOrigin + _liveCave.Threshold) <= 4.5f;
+                    controls = atExit
+                        ? "[E] 地上へ戻る  [WASD] 移動  [" + ReturnKeyLabel + "] 2D地図へ戻る"
+                        : "[WASD] 洞窟探索  [Shift] ダッシュ  [C] しゃがみ  [入口で E] 地上へ戻る";
+                }
+                else if (!driving && _nearDungeon != null)
+                {
+                    controls = "[E] 「" + _nearDungeon.Dungeon.Name + "」に入る  "
+                        + "[WASD] 移動  [" + ReturnKeyLabel + "] 2D地図へ戻る";
+                }
+                else
+                {
+                    controls = gamepad == null
+                        ? "[WASD] 移動  " + (RegionHost.MouseLook ? "[マウス] 視点  " : "[右ドラッグ] 視点  ")
+                          + (driving ? "[F] 降車  [Space] ブレーキ  [R] 復帰  " : "[F] 乗車  [C] しゃがみ  [B] バギー呼出  ")
+                          + "[V] ドローン  [P] PiP  [" + ReturnKeyLabel + "] 地図へ戻る"
+                        : DescribeGroundGamepad(gamepad, driving);
+                }
                 _hudStatusText.text = "X " + mx.ToString("0.00") + "  Y " + my.ToString("0.00") + "  |  " + controls;
             }
             if (_statusUntil > Time.unscaledTime) _hudStatusText.text = _statusMessage;
@@ -779,15 +956,15 @@ namespace Vastcore.RegionMap
             _hudStatusText = CreateHudText(barRect, "Status", 18f, -34f, 1880f, 24f, 15, new Color(0.92f, 0.92f, 0.90f), font);
             _hudBar.SetActive(false);
 
-            // 右下 ドローン PiP 小窓
+            // 右下 ドローン PiP 小窓（操作ヒント帯と重ならない位置に収める）
             _pipPanel = new GameObject("DronePiP", typeof(RectTransform), typeof(Image));
             _pipPanel.transform.SetParent(canvasGo.transform, false);
             var pipRect = (RectTransform)_pipPanel.transform;
             pipRect.anchorMin = new Vector2(1f, 0f);
             pipRect.anchorMax = new Vector2(1f, 0f);
             pipRect.pivot = new Vector2(1f, 0f);
-            pipRect.sizeDelta = new Vector2(400f, 254f);
-            pipRect.anchoredPosition = new Vector2(-24f, 82f);
+            pipRect.sizeDelta = new Vector2(360f, 228f);
+            pipRect.anchoredPosition = new Vector2(-24f, 88f);
             _pipPanel.GetComponent<Image>().color = new Color(0.05f, 0.07f, 0.10f, 0.85f);
 
             var imgGo = new GameObject("Feed", typeof(RectTransform), typeof(RawImage));
@@ -799,8 +976,168 @@ namespace Vastcore.RegionMap
             imgRect.offsetMax = new Vector2(-4f, -4f);
             _pipImage = imgGo.GetComponent<RawImage>();
 
-            _pipCaption = CreateHudText(pipRect, "Caption", 8f, -228f, 384f, 22f, 13, Color.white, font);
+            _pipCaption = CreateHudText(pipRect, "Caption", 8f, -202f, 344f, 22f, 13, Color.white, font);
             _pipPanel.SetActive(false);
+        }
+
+        private void CheckWorldDiscovery(double eastM, double southM, bool isDrone)
+        {
+            if (_explorer == null || !_explorer.IsReady || Streamer == null || Streamer.Region == null || Streamer.Coordinates == null) return;
+            if (RegionHost.InsideCave) return;
+
+            RegionData region = Streamer.Region;
+            ExplorationSession session = _explorer.Session;
+            if (session == null) return;
+
+            float siteRadiusM = isDrone ? 170f : 120f;
+            float dungeonRadiusM = isDrone ? 140f : 85f;
+            double mPerUnit = Streamer.Coordinates.MetersPerMapUnit;
+
+            for (int i = 0; i < region.Sites.Count; i++)
+            {
+                RegionSite site = region.Sites[i];
+                if (session.IsDiscovered(site)) continue;
+                Streamer.Coordinates.MapToWorldMeters(site.MapX, site.MapY, out double se, out double ss);
+                double dx = se - eastM;
+                double dz = ss - southM;
+                if (dx * dx + dz * dz <= (double)siteRadiusM * siteRadiusM)
+                {
+                    if (_explorer.DiscoverFromWorld(site, null))
+                    {
+                        string msg = "地点を発見：「" + site.Name + "」（マップに登録）";
+                        ReportStatus(msg);
+                        RegionHost.OnWorldDiscoveryToast?.Invoke(msg);
+                        RegionHost.RaiseMapSound(RegionSoundCue.Found, 0f);
+                    }
+                }
+            }
+
+            for (int i = 0; i < region.Dungeons.Count; i++)
+            {
+                RegionDungeon dungeon = region.Dungeons[i];
+                if (session.IsDungeonDiscovered(dungeon.Id)) continue;
+                double checkM = mPerUnit;
+                if (checkM <= 0.0) continue;
+                Streamer.Coordinates.MapToWorldMeters(dungeon.MapX, dungeon.MapY, out double de, out double ds);
+                double dx = de - eastM;
+                double dz = ds - southM;
+                if (dx * dx + dz * dz <= (double)dungeonRadiusM * dungeonRadiusM)
+                {
+                    if (_explorer.DiscoverFromWorld(null, dungeon))
+                    {
+                        string msg = "洞窟入口を発見：「" + dungeon.Name + "」（ファストトラベル可能）";
+                        ReportStatus(msg);
+                        RegionHost.OnWorldDiscoveryToast?.Invoke(msg);
+                        RegionHost.RaiseMapSound(RegionSoundCue.Found, 0f);
+                    }
+                }
+            }
+        }
+
+        private void TickCaveEntranceProximity(Vector3 playerPos)
+        {
+            _nearDungeon = null;
+            if (Locomotion == null || Locomotion.Mode != LocomotionMode.OnFoot || RegionHost.InputBlocked) return;
+            float bestSq = RegionDungeonEntrance.EnterRadius * RegionDungeonEntrance.EnterRadius;
+            for (int i = 0; i < RegionDungeonEntrance.Active.Count; i++)
+            {
+                RegionDungeonEntrance e = RegionDungeonEntrance.Active[i];
+                if (e == null || e.Dungeon == null) continue;
+                float dSq = (e.MouthPosition - playerPos).sqrMagnitude;
+                if (dSq <= bestSq)
+                {
+                    bestSq = dSq;
+                    _nearDungeon = e;
+                }
+            }
+            if (_nearDungeon != null && InteractCavePressed())
+                EnterLiveCave(_nearDungeon);
+        }
+
+        private void TickLiveCave()
+        {
+            if (_liveCave == null || Locomotion == null || Locomotion.Foot == null) return;
+            Vector3 feet = Locomotion.Foot.Root.position;
+            Vector3 threshold = CavePocketOrigin + _liveCave.Threshold;
+            if (feet.y < CavePocketOrigin.y - 8f)
+            {
+                Locomotion.EnterOpenWorld(threshold + Vector3.up * 0.3f, 0f);
+                return;
+            }
+            float distSq = (feet - threshold).sqrMagnitude;
+            if (distSq <= 4.5f * 4.5f && InteractCavePressed())
+                ExitLiveCave(true);
+        }
+
+        private static bool InteractCavePressed()
+        {
+            Keyboard kb = Keyboard.current;
+            return Input.GetKeyDown(KeyCode.E) || kb?.eKey.wasPressedThisFrame == true;
+        }
+
+        private void EnterLiveCave(RegionDungeonEntrance entrance)
+        {
+            if (entrance == null || entrance.Dungeon == null || RegionHost.InsideCave) return;
+            _activeDungeon = entrance.Dungeon;
+            _caveReturnPos = entrance.ExitStandPosition;
+            _caveReturnYaw = entrance.ExitYaw;
+
+            if (_liveCaveRoot != null) Destroy(_liveCaveRoot);
+            _liveCave = RegionCaveInterior.BuildPocket(transform, _activeDungeon.LayoutSeed, CavePocketOrigin);
+            _liveCaveRoot = _liveCave.gameObject;
+
+            _savedAmbientMode = RenderSettings.ambientMode;
+            _savedAmbientSky = RenderSettings.ambientSkyColor;
+            _savedAmbientEq = RenderSettings.ambientEquatorColor;
+            _savedAmbientGnd = RenderSettings.ambientGroundColor;
+            _savedFog = RenderSettings.fog;
+
+            RenderSettings.fog = false;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.11f, 0.14f, 0.18f);
+            RenderSettings.ambientEquatorColor = new Color(0.08f, 0.08f, 0.09f);
+            RenderSettings.ambientGroundColor = new Color(0.04f, 0.04f, 0.05f);
+            if (_sun != null) _sun.enabled = false;
+            Streamer.SetChunksVisible(false);
+
+            RegionHost.InsideCave = true;
+            RegionHost.CurrentDungeonName = _activeDungeon.Name;
+            _explorer?.DiscoverFromWorld(null, _activeDungeon);
+
+            Vector3 spawn = CavePocketOrigin + _liveCave.Threshold + Vector3.up * 0.25f;
+            Locomotion.EnterOpenWorld(spawn, 0f);
+            RegionHost.RaiseWorldSound("cave_enter", spawn, 1f);
+            ReportStatus("「" + _activeDungeon.Name + "」に入った（[E] で地上へ戻る）");
+        }
+
+        private void ExitLiveCave(bool restorePlayerPose)
+        {
+            if (!RegionHost.InsideCave) return;
+            RegionHost.InsideCave = false;
+            RegionHost.CurrentDungeonName = null;
+
+            if (_liveCaveRoot != null)
+            {
+                Destroy(_liveCaveRoot);
+                _liveCaveRoot = null;
+                _liveCave = null;
+            }
+
+            Streamer.SetChunksVisible(true);
+            if (_sun != null) _sun.enabled = true;
+            RenderSettings.fog = _savedFog;
+            RenderSettings.ambientMode = _savedAmbientMode;
+            RenderSettings.ambientSkyColor = _savedAmbientSky;
+            RenderSettings.ambientEquatorColor = _savedAmbientEq;
+            RenderSettings.ambientGroundColor = _savedAmbientGnd;
+
+            if (restorePlayerPose && Locomotion != null && Mode == RegionWorldMode.OpenWorld3D)
+            {
+                Locomotion.EnterOpenWorld(_caveReturnPos, _caveReturnYaw);
+                RegionHost.RaiseWorldSound("cave_exit", _caveReturnPos, 1f);
+                ReportStatus("地上へ戻った");
+            }
+            _activeDungeon = null;
         }
 
         private static Text CreateHudText(RectTransform parent, string name, float x, float y, float w, float h,

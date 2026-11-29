@@ -31,7 +31,7 @@ Last Updated: 2026-11-30
 - 砂岩の通い道は地域探索の左下から seed 8 の地上を開く。W/Sで歩き、Tabで従来の岩棚と新PBR候補を比較し、Escで地図へ戻る。[本編Playerの撮影・描画計測](<D:/AI-Runs/GameProjects/operations/wilderness-variations-20261126/structure/vastcore/urp/index.html#native>)。岩棚の初期表示は従来版。
 - 命名・拡大表示・音・2026-11-27再開確認の旧ポインタは [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) へ移した（2026-11-30）。
 - 未commitのまま保持するもの（前から同じ）：`.serena/project.yml`、`docs/04_reports/LEGACY_UI_MIGRATION_REPORT.md` の差分、untrackedの `Assets/Resources/Stamps/`（旧失敗候補）とそのmeta。どれも上書き・削除しない。PLANNER007 ではほかに Unity・IDE が自動で書いた3件（2026-11-29 確認）：`QualitySettings.asset`（Editor の品質 Mobile→PC と Unity 6000.3 の形式の更新）、`VastCore.slnx`（asmdef の一覧の再生成）、probuilder の `Settings.json`（改行だけ）。
-- PLANNER007 の worktree（2026-11-29）：`layered-cave`（洞窟の8 commit が未統合。`RegionTerrain.shader`・`RegionTerrainViewMenu.cs`・`RegionPlantView.cs` が衝突）は洞窟をダイブ先へ入れる時に統合し、衝突を解いて洞窟の視点で確かめる。`D:\VastCore\jovial-driscoll-5ebe98` は統合済み・変更なしで、セッション「T1 土砂の場」の作業先。`D:\VastCore-sky-trial` と `modern-city-block` は統合済みだが未commitの変更あり。どれも削除していない。
+- PLANNER007 の worktree（2026-11-30）：`layered-cave`（洞窟 8 commit）の本体（`CaveMouth/`、`CaveStone.shader`、`RegionCaveInterior`/`Mouth`/`Walk`、`RegionVolume`/`TerrainView`/`PlantView`）をワークツリーへ統合・DS-016 PBR 化・実ダイブ接続済み（worktree 自体は削除せず保持）。`D:\VastCore\jovial-driscoll-5ebe98` は統合済み・変更なし。`D:\VastCore-sky-trial` と `modern-city-block` は統合済みだが未commitの変更あり。どれも削除していない。
 - 生成物は ignored の `artifacts/region-map/`（鳥瞰図PNG、探索画面の画像 `explorer-*.png`、下の確認ページ、ラフの元 `rough-20261122-screen/`）と `artifacts/logs/region-map-*.log`。thank端末にだけある。
 - UnityバッチはHub必須（`No valid Unity Editor license found`、exit 198）。同じプロジェクトは起動中のEditorが占有する（`another Unity instance is running`）。写し `D:\vcv\VastCore` はAssets・Packages・ProjectSettings・scriptsとLibrary、git管理外。不要時は削除可。割れ岩計測の一時入力は写しのUnity終了後に復元。
 - 残しているローカル限定の履歴（`master`、`feature/mcp-verification`、stash 2件）とworktree `.codex-tmp/cloud-codex-20261011/VastCore` は再開準備時のまま。
@@ -41,10 +41,7 @@ Last Updated: 2026-11-30
 - [Rural Coastal](02_design/ENVIRONMENT_PACKAGE_CATALOG.md#湿地崖錐畑と畦港の岸壁) はA案の4区画を個別Prefab化。Unity 6000.3.6f1の通常メニューで全区画を完走。日照4条件の撮影とEditorのGPU計測（地上1.63〜10.15ms）は [比較ページ](<D:/AI-Runs/VastCore/environment-packages/RuralCoastal/index.html>)。台帳に想定図との差を記録。Windows Playerと本編配置時の負荷は未計測。
 - 段9の [独立環境パッケージ3件](02_design/ENVIRONMENT_PACKAGE_CATALOG.md) は、足元の起伏、地表材、草の群れと礫の接地を改修。Unity 6000.3.6f1 で地上・俯瞰を日照4条件で確認し、通常メニューのPlayを全3件完走。[修正前後の地上画像](<D:/AI-Runs/VastCore/environment-packages/ground-refinement/comparison-round-4.jpg>) と [比較ページ](<D:/AI-Runs/VastCore/work-hub/index.html>) を用意。想定図の受入と本編B・C・Dの配置、PC PlayerのGPUは各区間で確認する。
 - 2026-11-21〜26 の探索画面・拡大表示・軸E/F/H・命名・3D砂岩初期確認と過去の本人回答ポインタは [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) へ原文のまま移した。今も効く選択は SP-021 9節。
-- 本人の回答（サーチのゲーム性、2026-11-23、`01M82CXPP4H2DKENWRZT0V0MGH`）：近い案は「組み合わせ」、記述「CとBがより近い。ゲームシステムとして。ナラティブについては要検討。」。足りないものは総当たり・見返り・目的と終わり・方角で、記述「モニュメント発見に寄っており、資材獲得や何らかの基地発見など、より広範で実利的な目的を持たせたい。」。「など」は地点の中身・探す目的と依頼・別の地域をまたぐ収集・拡大表示との連動で、ストアの記述は [USER_REQUEST_LEDGER](USER_REQUEST_LEDGER.md)。最初に作る大きさは「選んだ案の最小の実装まで」。
-- 本人の回答（動きの案、2026-11-23、`01M828W77SDBJKNBXA22T8XJ8B`）：「B 地図で広がる」、記述「BとCを取り入れた動き方が良いです。」。4つの場面とも B。動きの長さは「長く（×1.6）」。進める範囲は「選んだ案の最小の実装まで」。削る動きは未回答。
-- DS-011 Props（PLANNER007、2026-11-27）：プレースホルダは seed 9 で撮影・目視（EditMode 700/700）。実アセットは GLB を Blender で FBX にした物（`Assets/Art/Models/`）で seed 9・8 を撮り、実モデル 14・8 個、LOD0 三角形 64,572・31,628（[DS-011 8.1節](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md)）。EditMode 717/717、texture audit 106 枚 error 0・warning 0。通常探索は [PropsのPlayer比較](<D:/AI-Runs/VastCore/props-in-exploration/index.html>)。Weather Maker の空での比較は未確認。
-- シームレス移動（2026-11-28）：Windows x64でゲームパッドの地図・徒歩・バギー・ドローン・地図復帰を確認。seed 7で雪の境界修正。バギー3.105km・境界6回。未確認：物理パッド、雲の輪郭。
+- 2026-11-23〜28 の本人回答（サーチ・動き）・DS-011 Props・シームレス移動の検査記録は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) へ原文のまま移した（2026-11-30）。
 - 着地の負荷（2026-11-29、seed 8 の草原、Editor）：草のタイルと遠景の継ぎ目をワーカーで作り、着地後の計画を降下中に前倒し。着地後2秒の 33 ms 超 5→0、草が出そろうまで 1.36→0.1〜0.2 秒、着地画面は画素一致。降下の最初の1秒に 33 ms 超が 11〜16 残る（GC と Editor 側）。本人選択の合格線「着地後2秒の最長33 ms以下・草2秒以内」を満たす。計測法は [DS-015 §3.4](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md)。2026-11-29：草原の地表をチャンク中心1点の判定で付けていたため、湖岸のチャンクとの間に直線の境界が出た（本人報告、seed 9 X59.30 Y68.41）。草原を含むチャンクは草原の地表にし、被覆は頂点の草地度合いで混ぜた。撮影は `-DroneLook 'x,y'`（[前後](<D:/AI-Runs/VastCore/drone-chunk-seam/>)）。3Dのチャンクは2Dの街・道路を描かない。描き方は段9 の組込で決める（2026-11-29 本人）。
 
 ## Next Action
@@ -69,7 +66,9 @@ Last Updated: 2026-11-30
 - 地表の被覆（2026-11-28）：散布の間隔を被覆率から決める規則と、画面での露出の計測（`-GroundExposure`）を [DS-015 3.3節](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md) に置いた。林は近景・中景で約70〜95%、遠景は床色、岩の海岸の礫は72→83%。遠景の樹木のインポスターは試作したが、描画時間に差が出ず不採用（2026-11-29、DS-015 3.3節）。
 - [水環境 DS-013](02_design/COASTAL_WATER_SPEC.md) の Unity サンプル。
 - 積乱雲・体積雲（2026-11-30）：`Packages/com.vastcore.weather/` に `WeatherCloudNoise.compute`（128³ Perlin-Worley＋32³ Curl/Worley）と `Volume.shader` 6段多重散乱・Beer-Powder・暗い雲底・対流沸き立ち／かなとこシア・`CumulusField` を実装（[DS-016 §10](02_design/CLIMATE_VISUAL_INTEGRATION_SPEC.md#10-積乱雲と体積雲の立体化動的表現)）。1600×900 D3D11 RTX 4060 Ti で定常 3.39〜3.85 ms（初回常駐 8.13 ms）、72秒で26.06%画素変化、PlayMode 非回帰通過。[前後比較・動きGIF・太陽スイープ](<D:/AI-Runs/VastCore/cumulonimbus-realism/index.html>)。
-- [Voyage SP-022](02_design/VOYAGE_SPEC.md)（2026-11-28）：タイトル→船内（一人称）→端末→地図→ダイブ→地上→戻る、の流れ・船内7部屋・ロボット4体と会話・場面ごとの音。撮影 21 枚で一巡を確認し、曲は全場面合成、ロゴ（案 A）と印・キーの形を組み込んだ。次は本人が手で遊んで操作感と音の釣り合いを確かめる。
+- [Voyage SP-022](02_design/VOYAGE_SPEC.md) とゲームプレイ総点検（2026-11-30）：
+  - 音・機体・屋内・会話：①環境音（機関音3重鳴り解消・5点バイオーム/昼夜/AGL風/洞窟残響/移動音連動）、②SE（実`.ogg`橋渡し、`Pick()`偏り・クールダウン・カスタム減衰・`forceToMono`）、③飛空艇（ロフト気嚢・NACA尾翼・カテナリー索・ナセル＋CNT PBR）、④屋内（部屋別Flush・陰影5灯・ReflectionProbe 4基・動的室内光・ラグコライダ・建具トリム）、⑤会話・UI（NonAlloc視線・対話カメラ・ロボ回避・JSONキャッシュ・UIプーリング・`cook`分岐）。
+  - 探索・洞窟・移動：⑥移動・探索（3レイ壁滑り/コヨーテ/しゃがみ/バギー安定・衝突音/手動ドローン・240mスキャン/建物コライダ）、⑦洞窟（`layered-cave`統合＋物体空間PBR＋Near崖口・実ダイブ進入）、⑧2D地図（`RegionDungeons`表示）、⑨ファストトラベル統一（`FastTravelRegistry`・発見カード・永続化）。`RegionMapPreview` 0エラー、`D:\vcv-gp\VastCore` コンパイル通、EditMode 751/759（新規4/4・関連27/27全通、失敗8件は既存/非グラフィック固有。`CaveMouth` TXエラー0）。未確認：`Voyage.unity`再保存、実機目視/試聴。
 
 ## External Pulse And Remote Resume
 
