@@ -11,8 +11,8 @@ Last Updated: 2026-11-29
 | Integrated baseline | 湖と平野の筋 `9e825c5` と3D砂岩 `a7907cb` を統合。探索画面の拡大 `63e0fc9`、写真の縮尺の細部 `b8795a6`、現代試作 `439a92b`。以前の版は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) |
 | Active outcome | SP-021 現代試作。2都市・都市間幹線・空港・郊外を同じ座標で広域と拡大に描く。×4 で地形、×128〜512（1画素3 m未満）で敷地・屋根・屋上設備・樹木・車・車線・影を描く。[道路パッケージ](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md#61-平野田園の高速道路と一般幹線)は3プリセットと幹線から敷地への入口を持つ。路肩の短草・礫と舗装際を2 seedで確認（通常生成・接地・負荷）。 |
 | Active artifact | `docs/02_design/REGION_MAP_EXPLORATION_SPEC.md` |
-| Next mission | [環境部品台帳](02_design/environment-readiness.json)・[ハブ](<D:/AI-Runs/VastCore/work-hub/index.html>)・[SP-021 工程表](02_design/REGION_MAP_EXPLORATION_SPEC.md)。街の想定図は Next Action に沿って作り直す。[街3巡目](<D:/AI-Runs/VastCore/stage9-town-round3/index.html>)は道路の樹冠・林の材質・丸い影を共有し、着地の合格線を達成。DS-011 は全38原型を制作し、[通常探索の配置とPlayer計測](<D:/AI-Runs/VastCore/props-in-exploration/index.html>)を確認。以降は C 水際→ D 林→ E 海岸・洞窟（`layered-cave` 統合後）・気象。本人確認待ちは街3巡目、写真の縮尺の細部（[依頼](USER_REQUEST_LEDGER.md)）、Voyage の手動操作・物理パッド。 |
-| Current bottleneck | 地表の環境パッケージは、ダイブ先に入っているのが草原と割れ岩で、完成想定図との差が大きく巡ごとの改善が小さい（SP-021 4節の段9、2026-11-29 の評価）。2Dの写真の縮尺の細部は寄ってから絵が出るまで 10〜36 秒、街区・空港・郊外の粗さと他時代・施設への展開が残る（SP-021 8節）。地域の規模と採用解像度、平野の筋を減らすしきい値は未決（SP-021 9節）。巨大構造物は形の画像の道具待ち（`01M821KYJMRRFKP1VY1F6Q1HS2`）。 |
+| Next mission | 段9 は素材の工程が先（2026-11-29 本人「素材の工程を先にして、写実寄りで進めたいです。」）。工程と現在地の正本は [SP-021 4.2節](02_design/REGION_MAP_EXPLORATION_SPEC.md#42-段9-の工程素材が先)、部品の品質は[台帳](02_design/environment-readiness.json)の `quality`（`python scripts/build-work-hub.py --summary` の [2]）。方式は本人が推奨を採用（2026-11-29、[比較](<D:/AI-Runs/VastCore/asset-pipeline/method-comparison.md>)。木は CC0 モデルの Blender 加工が主、建物は自作、質は実写の参照で判定、遠景の板は再評価）。次は開発担当が段9-2 の最初の基準部品（公園木）を作り、複製で街・草原の着地を測る。本人確認待ちは他に、写真の縮尺の細部（[依頼](USER_REQUEST_LEDGER.md)）、Voyage の手動操作・物理パッド。旧版のこの行は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) の「2026-11-29 段9 を素材の工程へ組み替えたとき…」。 |
+| Current bottleneck | 段9 は、想定図に届く品質の部品（木・建物・路肩）を着地の負荷の範囲で出す仕組みが無い。街3巡とも見え方の上限は部品そのもので、台帳はファイルの有無で ready と数えていた（2026-11-29、SP-021 4.2節）。2Dの写真の縮尺の細部は寄ってから絵が出るまで 10〜36 秒、街区・空港・郊外の粗さと他時代・施設への展開が残る（SP-021 8節）。地域の規模と採用解像度、平野の筋を減らすしきい値は未決（SP-021 9節）。巨大構造物は形の画像の道具待ち（`01M821KYJMRRFKP1VY1F6Q1HS2`）。 |
 | Change relation | 訂正（2026-11-24、本人「今現在のこのプロジェクトで間違った方向に進みつつあるので訂正してほしいです。」。本人が選んだ訂正は作業対象と進め方の2つ）。同日の差し戻し3件・動きの回答・段6の「保留」と所見「色々ゲーム部分を勝手に決めすぎ」も同じ向き。2026-11-22 の依頼「複数のタスクの軸が考えられるため整理して、そのまま可能なら開発を継続」で開発担当が作った軸 A〜H の順（SP-021 4.1節）は、次の作業の順として使わない |
 
 目的は [SSOT_WORLD](SSOT_WORLD.md) 1節と1.1節。目標アンカー：
@@ -52,7 +52,7 @@ Last Updated: 2026-11-29
 
 ## Next Action
 
-次の作業は SP-021 4節の工程表の不足から選ぶ（2026-11-24 の訂正では段1・2・5。2026-11-25 以後の本人の依頼で段7〜10 が加わった）。本人の回答の「次に足したいもの」と表面の軸の受入を、工程表と照合せずに次の作業にしない。SP-017のArch往復検証も自動で次の作業にしない。
+次の作業は SP-021 4節の工程表の不足から選ぶ。段9 は4.2節の順（素材→LOD・遠景→実行時の経路→接続→展開）で、部品の品質の天井を確かめる前に接続の巡を重ねない（2026-11-24 の訂正では段1・2・5。2026-11-25 以後の本人の依頼で段7〜10 が加わった）。本人の回答の「次に足したいもの」と表面の軸の受入を、工程表と照合せずに次の作業にしない。SP-017のArch往復検証も自動で次の作業にしない。
 
 - 段9 の街の完成想定図は、本人が方向2（豪州・北米の地方都市）を選び（2026-11-29）、2D 街区を作り直して3視点で出し直した。街区は 201×101 m（NSW の町割り）で、用途（目抜き通り・店・大型店・工場・公園・学校・川沿いの林・住宅）を持つ。中景の建物は 3×3 チャンクで約3倍（三角形 9.5万→30万）。本人が受け入れた（2026-11-29）。街の4巡目は SP-021 4.2節の 9-2（方向2の家・街路樹）と 9-3（中景の簡略化）で、9-1 の方式の採否の後に開発担当が進める。[比較](<D:/AI-Runs/VastCore/stage9-town-round4/index.html>)・[参照](<D:/AI-Runs/VastCore/stage9-town-reference/index.html>)
 1. 写真の縮尺の細部は `dotnet run --project tools/RegionMapPreview -c Release -- --seed 9 --development-details --development-size 8,1,0.5 --development-at "110.8:202.5" --out <出力>` で出す（`--development-size` は窓の一辺 km の並び、`--development-at` は追加で切り出す位置 km を `x:y;x:y`）。探索画面で見るには `./scripts/region-map.ps1 -Mode play -ModernDevelopment -Seed 9` で開き、街の上でホイールを回して ×128 以上へ寄る（`-Mode explore` に付けると4か所を撮る）。
