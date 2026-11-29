@@ -8,6 +8,7 @@ Shader "Vastcore/RegionGrasslandCover"
         [HideInInspector] _GrasslandTrail ("Trail origin and presence", Vector) = (0, 0, 0, 0)
         [HideInInspector] _GrasslandAlphaToMask ("Alpha to coverage", Float) = 0
         [NoScaleOffset] _MeadowTussocks ("Meadow tussocks", 2D) = "white" {}
+        [NoScaleOffset] _MeadowClumps ("Meadow clumps", 2D) = "white" {}
     }
     SubShader
     {
@@ -39,6 +40,8 @@ Shader "Vastcore/RegionGrasslandCover"
             #if defined(GRASSLAND_TUSSOCKS)
             TEXTURE2D(_MeadowTussocks);
             SAMPLER(sampler_MeadowTussocks);
+            TEXTURE2D(_MeadowClumps);
+            SAMPLER(sampler_MeadowClumps);
             #endif
 
             struct Attributes
@@ -143,7 +146,10 @@ Shader "Vastcore/RegionGrasslandCover"
                 fade = 1.0h - smoothstep(band.x * reach, band.y * reach, eyeDistance);
                 if (layer < 0.5) fade *= smoothstep(8.0, 24.0, eyeDistance);
                 bool meadowRibbon = input.tussock.z == 0.25;
-                if (meadowRibbon)
+                bool body = input.tussock.z == 1.46875;
+                if (body)
+                    fade = smoothstep(5.5, 9.5, eyeDistance) * (1.0 - smoothstep(35.0, 44.0, eyeDistance));
+                else if (meadowRibbon)
                     fade = MeadowRibbonWeight(eyeDistance);
                 else if (input.tussock.z == 2.0625)
                     fade *= 1.0 - 0.58 * MeadowRibbonWeight(eyeDistance);
@@ -152,6 +158,10 @@ Shader "Vastcore/RegionGrasslandCover"
                     // Reuse the two side projections beyond the ribbon band.
                     float profileWeight = smoothstep(28.0, 44.0, eyeDistance) * (1.0 - smoothstep(90.0, 122.0, eyeDistance));
                     offset.y += max(0.0, offset.y) * 0.92 * profileWeight * lerp(0.60, 1.32, input.plant.g);
+                    float stretch = smoothstep(35.0, 55.0, eyeDistance) * (1.0 - smoothstep(92.0, 124.0, eyeDistance));
+                    float tip = smoothstep(0.17, 0.72, frac(input.tussock.y * 4.0));
+                    offset.y += 0.39 * stretch * tip * lerp(0.66, 1.16, input.plant.g);
+                    offset.xz *= 1.0 + 0.14 * stretch;
                 }
                 if (layer > 2.5) fade *= understory ? smoothstep(47.0, 110.0, eyeDistance)
                     : distantTips ? smoothstep(38.0, 108.0, eyeDistance) : smoothstep(54.0, 119.0, eyeDistance);
@@ -278,7 +288,10 @@ Shader "Vastcore/RegionGrasslandCover"
                 if (meadowRibbon)
                     leaf *= lerp(0.88h, 1.30h, smoothstep(0.12, 0.64, offset.y * fade));
                 #endif
-                o.leaf = half4(RegionDisplayToLinear(leaf), input.plant.b);
+                half3 leafLinear = RegionDisplayToLinear(leaf);
+                if (_GrasslandColonies > 0.5)
+                    leafLinear *= MeadowLeafTone(eyeDistance, smoothstep(0.13, 0.64, offset.y * fade));
+                o.leaf = half4(leafLinear, input.plant.b);
                 return o;
             }
 
@@ -297,6 +310,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 float2 metres = i.atlasAndFade.xy;
                 half growth = i.leaf.r;
                 half3 albedo = RegionDisplayToLinear(GrasslandColonyColor(growth)) * GrasslandColonyGrain(metres, growth) * 0.90h;
+                albedo *= MeadowLeafTone(i.atlasAndFade.w, 0.21h);
                 half coverage = i.atlasAndFade.z;
                 if (_GrasslandTrail.z > 0.5)
                     coverage *= 1.0h - GrasslandTrailWear(metres - _GrasslandTrail.xy);
@@ -323,7 +337,32 @@ Shader "Vastcore/RegionGrasslandCover"
                 bool inclined = i.crown.w > 2.375h;
                 if (understory && _GrasslandTrail.z > 0.5)
                     clip(0.5h - GrasslandTrailWear(GrasslandMetres(i.positionWS) - _GrasslandTrail.xy));
-                half4 photo = SAMPLE_TEXTURE2D(_MeadowTussocks, sampler_MeadowTussocks, i.atlasAndFade.xy);
+                bool body = i.crown.w == 1.46875h;
+                half profileShare = 0.0h;
+                half4 photo;
+                if (body)
+                    photo = SAMPLE_TEXTURE2D(_MeadowClumps, sampler_MeadowClumps, i.atlasAndFade.xy);
+                else if (i.crown.w == 1.4375h)
+                {
+                    profileShare = smoothstep(30.0, 51.0, i.atlasAndFade.w) * (1.0 - smoothstep(104.0, 127.0, i.atlasAndFade.w));
+                    float2 uv4 = 4.0 * i.atlasAndFade.xy;
+                    float2 uv = 0.5 * (float2(floor(uv4.x), step(0.62h, i.leaf.g)) + frac(uv4));
+                    if (profileShare >= 1.0h)
+                        photo = SAMPLE_TEXTURE2D(_MeadowClumps, sampler_MeadowClumps, uv);
+                    else
+                    {
+                        photo = SAMPLE_TEXTURE2D(_MeadowTussocks, sampler_MeadowTussocks, i.atlasAndFade.xy);
+                        if (profileShare > 0.0h)
+                            photo = lerp(photo, SAMPLE_TEXTURE2D(_MeadowClumps, sampler_MeadowClumps, uv), profileShare);
+                    }
+                }
+                else
+                    photo = SAMPLE_TEXTURE2D(_MeadowTussocks, sampler_MeadowTussocks, i.atlasAndFade.xy);
+                if (_GrasslandTrail.z > 0.5 && (body || profileShare > 0.0h))
+                {
+                    half wear = GrasslandTrailWear(GrasslandMetres(i.positionWS) - _GrasslandTrail.xy);
+                    photo.a *= 1.0h - wear;
+                }
                 half cutoff = lerp(1.0h, understory ? 0.22h : 0.34h, i.atlasAndFade.z);
                 half edge = max(fwidth(photo.a), 0.13h);
                 clip(photo.a - cutoff);
@@ -336,7 +375,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 half luma = dot(albedo, half3(0.2126h, 0.7152h, 0.0722h));
                 half3 tint = lerp(half3(1.12h, 0.97h, 0.63h), half3(0.84h, 1.07h, 0.64h), i.leaf.r);
                 albedo = lerp(albedo, luma * tint, 0.40h) * lerp(1.03h, 1.32h, i.leaf.g);
-                float2 frameUv = frac(i.atlasAndFade.xy * 4.0);
+                float2 frameUv = frac(i.atlasAndFade.xy * (body ? 2.0 : 4.0));
                 half height = i.crown.w > 1.5 ? saturate(1.31 - 2.1 * length(frameUv - 0.5))
                     : saturate((frameUv.y - 0.11) * 2.1);
                 half3 normal = normalize(i.crown.xyz);
@@ -381,6 +420,14 @@ Shader "Vastcore/RegionGrasslandCover"
                     albedo *= lerp(1.0h, half3(1.33h, 1.19h, 0.95h), seedHead);
                     occlusion = lerp(occlusion, 1.0h, 0.42h * seedHead);
                 }
+                if (_GrasslandColonies > 0.5)
+                {
+                    // Photographic base cover and exposed leaf tips share the same meadow palette.
+                    half toneHeight = body ? lerp(0.48h, 1.0h, height) : height * (understory ? 0.31h : 0.74h);
+                    albedo *= MeadowLeafTone(i.atlasAndFade.w, toneHeight);
+                }
+                // The bake already contains the darker leaf mass inside the tuft. Limit the broad face's diffuse response.
+                direct *= lerp(1.0h, lerp(0.60h, 0.75h, height), body ? 1.0h : 0.70h * profileShare);
                 half3 ambient = SampleSH(ambientNormal) + _RegionBounceColor.rgb * bounce;
                 half3 color = albedo * (sun.color * sunlit * direct + ambient * occlusion);
                 return GrasslandOutput(color, i.positionWS, alpha);

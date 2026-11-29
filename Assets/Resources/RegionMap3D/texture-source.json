@@ -24,6 +24,16 @@
       "notes": "Grass Medium 01 (low and mixed clumps) and https://polyhaven.com/a/grass_medium_02 (tall fine clumps). Four arrangements, each with two side projections and one top projection. MeadowTussocksLayout records the padded cutout bounds. Diffuse and cutout from the originals with neutral ambient occlusion and a green tint in the compact crown."
     },
     {
+      "files": ["MeadowClumps.png"],
+      "origin": "generated",
+      "generator": "scripts/bake-meadow-clump.py",
+      "license": "project",
+      "author": "",
+      "retrieved": "",
+      "tileMetres": 0,
+      "notes": "Original curved meadow leaves and seed heads. Two arrangements in two view directions. Coverage-preserving mipmaps use the shader cutoff of 0.34. Bake with python scripts/bake-meadow-clump.py Assets/Resources/RegionMap3D/MeadowClumps.png"
+    },
+    {
       "files": ["WoodlandFoliage.png"],
       "origin": "generated",
       "source": "https://polyhaven.com/a/tree_small_02",

@@ -287,6 +287,9 @@ half3 EvaluateBiomeSurface(
         resultAlbedo = lerp(procGround, cliffTint, rockMask);
     }
 
+    if (_GrasslandSurface.w > 2.5)
+        resultAlbedo *= lerp(1.0h, MeadowLeafTone(viewDistance, 0.18h),
+            meadowMask * (1.0h - trailWear) * (1.0h - rockMask));
     return resultAlbedo;
 }
 

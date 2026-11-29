@@ -118,6 +118,14 @@ float3 GrasslandColonyNormal(float3 terrainNormal, float3 colony, float amount)
     return normalize(terrainNormal + float3(-rise.x, 0.0, rise.y) * terrainNormal.y);
 }
 
+half3 MeadowLeafTone(float range, half tip)
+{
+    half3 base = half3(0.53h, 0.54h, 0.43h);
+    half3 top = half3(0.75h, 0.75h, 0.63h);
+    half strength = 1.0h - smoothstep(115.0, 208.0, range);
+    return lerp(1.0h, lerp(base, top, tip), strength);
+}
+
 half3 GrasslandColonyColor(half growth)
 {
     return lerp(half3(0.459h, 0.425h, 0.304h), half3(0.315h, 0.366h, 0.232h), growth);

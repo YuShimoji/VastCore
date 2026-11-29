@@ -29,6 +29,7 @@ namespace Vastcore.RegionMap
         private const float MeadowRibbon = 0.25f;
         private const float CrownWithRibbons = 2.0625f;
         private const float MeadowSideProjection = 1.4375f;
+        private const float MeadowBodyProjection = 1.46875f;
         private const float ColonyMaxHeight = 2f;
         // Streamed ground: main-thread time for turning finished tiles into meshes, and worker builds at once.
         private const float UploadBudgetMs = 1.5f;
@@ -383,6 +384,12 @@ namespace Vastcore.RegionMap
                     Texture2D atlas = Resources.Load<Texture2D>(TussockAtlas);
                     if (atlas == null) throw new InvalidOperationException("草株のアトラス MeadowTussocks が見つかりません。");
                     _material.SetTexture("_MeadowTussocks", atlas);
+                    if (style == RegionGrasslandStyle.Colonies)
+                    {
+                        Texture2D clumps = Resources.Load<Texture2D>("RegionMap3D/MeadowClumps");
+                        if (clumps == null) throw new InvalidOperationException("The meadow clump atlas is missing.");
+                        _material.SetTexture("_MeadowClumps", clumps);
+                    }
                     _material.SetFloat("_GrasslandAlphaToMask", 1f);
                     _material.EnableKeyword("GRASSLAND_TUSSOCKS");
                     _material.renderQueue = (int)RenderQueue.AlphaTest;
@@ -798,7 +805,41 @@ namespace Vastcore.RegionMap
                     * Mathf.Lerp(0.73f, 1.28f, size) * (1f - trail * 0.72f);
                 var root = new Vector4(foot.x, foot.y, foot.z, DetailLayer);
                 var light = new Color32((byte)(255 * growth), (byte)(255 * size), (byte)(255 * sun), 0);
-                AddFineLeaves(foot, root, light, slope, false, width, height, 36, yaw, ix, iz, salt, true);
+                AddFineLeaves(foot, root, light, slope, false, width, height, 22, yaw, ix, iz, salt, true);
+                float flow = 0.61f + 1.28f * Noise(ix / 21f + 17f, iz / 17f - 26f) + 0.52f * (size - 0.5f);
+                AddMeadowBody(foot, root, light, slope, width, height, flow, size);
+            }
+
+            // Three bent sections start in the same tuft and carry the dense leaves below the narrow tips.
+            private void AddMeadowBody(Vector3 foot, Vector4 root, Color32 light, Vector2 slope,
+                float width, float height, float yaw, float size)
+            {
+                for (int section = 0; section < 3; section++)
+                {
+                    float angle = yaw + section * (Mathf.PI * 0.64f);
+                    float sin = Mathf.Sin(angle), cos = Mathf.Cos(angle);
+                    var across = new Vector3(cos, slope.x * cos + slope.y * sin, sin);
+                    var outwards = new Vector3(-sin, slope.y * cos - slope.x * sin, cos);
+                    float sectionHeight = height * (1.16f + 0.23f * size) * (section == 1 ? 1.13f : 0.90f);
+                    float sectionWidth = width * (section == 2 ? 1.06f : 1.24f);
+                    int first = _vertices.Count;
+                    for (int row = 0; row < 3; row++)
+                    {
+                        float t = row * 0.5f;
+                        float u = Mathf.Lerp(0.11f, 0.20f, t * t);
+                        float v = Mathf.Lerp(0.118f, 0.746f, t);
+                        float reach = width * (0.032f + 0.37f * t * t);
+                        Vector3 middle = foot + outwards * reach + Vector3.up * (sectionHeight * t - 0.032f);
+                        Vector3 edge = across * (sectionWidth * (0.49f - 0.14f * t * t));
+                        float u0 = (section % 2 + u) * 0.5f;
+                        float u1 = (section % 2 + 1f - u) * 0.5f;
+                        float atlasV = ((size > 0.62f ? 0f : 1f) + v) * 0.5f;
+                        AddTussockVertex(middle - edge, root, light, new Vector3(u0, atlasV, MeadowBodyProjection));
+                        AddTussockVertex(middle + edge, root, light, new Vector3(u1, atlasV, MeadowBodyProjection));
+                    }
+                    AddQuad(first);
+                    AddQuad(first + 2);
+                }
             }
 
             private void AddFineLeaves(Vector3 foot, Vector4 root, Color32 light, Vector2 slope, bool low,

@@ -179,15 +179,16 @@
           "status": "ready",
           "existing": [
             "Assets/Resources/RegionMap3D/MeadowTussocks.png",
+            "Assets/Resources/RegionMap3D/MeadowClumps.png",
             "Assets/Resources/RegionMap3D/MeadowTussocksLayout.json",
             "Assets/Resources/RegionMap3D/Surfaces/*"
           ],
           "missing": [],
           "delegateRecommended": false,
           "quality": {
-            "status": "unassessed",
-            "targetGap": null,
-            "evidence": null
+            "status": "below_target",
+            "targetGap": "株の密集葉と配色は更新済み。遠方の斜面では、理想図ほど葉先の流れが揃って見えない。",
+            "evidence": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-clumps/asset/atlas-proof.jpg"
           }
         },
         "shaders": {
@@ -207,16 +208,16 @@
         }
       },
       "latestReview": {
-        "path": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-volume/index.html",
-        "image": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-volume/proof/revised/site-1/grassland-trail.png",
+        "path": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-clumps/index.html",
+        "image": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-clumps/proof/revised/site-1/grassland-trail.png",
         "date": "2026-11-29",
-        "note": "柵の先で立体葉を増やし、足元・被覆・前回の稜線を保持。2地点でGPUと通常操作を確認。"
+        "note": "草株の低い葉と中腹の厚み、根元・葉先の色を改修。固定2視点・通常2地点・同経路GPUで比較。"
       },
       "nextMove": {
         "actor": "user",
         "lane": "Acceptance",
         "actionType": "user_acceptance",
-        "summary": "4系統の草株のカタログ美術採否と、完成想定図まで残る奥の葉束の確認"
+        "summary": "完成想定図に対する奥の群落の厚みと既存草株のカタログ美術採否"
       }
     },
     {
