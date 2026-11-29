@@ -406,8 +406,8 @@
           "delegateRecommended": false,
           "quality": {
             "status": "below_target",
-            "targetGap": "林の公園の木は細い幹に高く疎な樹冠（3回試行）。詳細形3,030三角形/本は近景140〜313万三角形で街の着地が時間切れ。tree_small_02 は1本2〜5万三角形で LOD も遠景の板も無い",
-            "evidence": "D:/AI-Runs/VastCore/stage9-town-round3/index.html"
+            "targetGap": "林の公園の木は細い幹に高く疎な樹冠（3回試行）。詳細形3,030三角形/本は近景140〜313万三角形で街の着地が時間切れ。tree_small_02 は1本2〜5万三角形で LOD も遠景の板も無い。（2026-11-29 試作）tree_small_02 は元のモデル（52,669三角形、高さ4.55 m）から幹が細く樹冠が疎で、LOD をどう作っても丸い樹冠にならない。葉の透過マップがリポジトリに無く葉が白く見える",
+            "evidence": "D:/AI-Runs/VastCore/stage9-base-parts/park-tree-a/sheet-round1.png"
           }
         },
         "textures": {
@@ -451,7 +451,7 @@
         "actor": "assistant",
         "lane": "Advance",
         "actionType": "base_parts",
-        "summary": "段9-2 の最初の基準部品（広葉の公園木、tree_small_02 由来の LOD0〜2＋遠景の板）を作り、段9-5 で街・草原の着地を測る。区間D の接続はその後（SP-021 4.2）",
+        "summary": "段9-2 の最初の基準部品は樹冠の詰んだ CC0 の木（候補 jacaranda_tree、Poly Haven、1k FBX 約165 MB の取得は本人の許可待ち）。区間D の接続は段9-5 の後（SP-021 4.2）",
         "packetPath": "D:/AI-Runs/VastCore/mission-packets/RES-003-section-d-woodland-dive.md"
       }
     },
@@ -1147,13 +1147,13 @@
       "id": "RES-009",
       "area": "段9・素材の工程（写実寄り）",
       "priority": "high",
-      "status": "in_progress",
+      "status": "waiting_user",
       "purpose": "想定図に届く品質の部品（木2〜3種・戸建てと中層棟・路肩）を、着地の負荷の範囲で出す仕組みを作る",
       "effect": "ダイブ先の木と建物が粗いポリゴンから写実寄りへ上がり、林・水際・海岸へ同じ部品と手順で展開できる",
       "requirements": "方式は採用済み（D:/AI-Runs/VastCore/asset-pipeline/method-comparison.md）。部品ごとの実写の参照写真。CC0 の出所と許可の記録。着地後2秒の最長33 ms 以下・草2秒以内（街 seed 9・草原 seed 8）。3地点の想定図との比較ページ",
-      "currentState": "本人が推奨を採用（2026-11-29）：木は CC0 モデルの Blender 加工が主（形が合わない種だけ自作）、建物は Blender 制作、部品の質は実写の参照で判定、遠景の板は再評価。実行時の経路は DS-011 の Registry＋実行時 LODGroup を流用",
-      "owner": "assistant",
-      "nextMove": "開発担当が段9-2 の最初の基準部品（広葉の公園木、tree_small_02 由来の LOD0〜2＋遠景の板）を Blender CLI で作り、複製 D:/vcv/VastCore で街・草原の着地と3地点を測る",
+      "currentState": "方式は本人が採用（2026-11-29）。最初の試作で tree_small_02 から LOD0〜2（12,588 / 3,233 / 826 三角形、元 52,969）を Blender CLI で作ったが、元のモデルが疎な小木で基準部品に不適（D:/AI-Runs/VastCore/stage9-base-parts/park-tree-a/sheet-round1.png）。生成スクリプトは D:/AI-Runs/VastCore/asset-pipeline/blender/build_tree_lods.py",
+      "owner": "user",
+      "nextMove": "本人が jacaranda_tree（Poly Haven CC0、幅24 m・高さ20 m、LOD 同梱、1k FBX 約165 MB）の取得を許可 → 開発担当が D:/AI-Runs/VastCore/asset-pipeline/ へ取得し、build_tree_lods.py で LOD0〜2＋遠景の板を作り、Assets/Art/ へ出所の記録付きで入れ、DS-011 の Registry で通常探索に立て、複製 D:/vcv/VastCore で街・草原の着地と3地点を測る",
       "packetPath": "D:/AI-Runs/VastCore/asset-pipeline/next-session-prompt.md"
     },
     {
