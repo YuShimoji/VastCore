@@ -12,7 +12,7 @@ namespace Vastcore.RegionMap
     /// Measures how much bare ground a camera actually sees (DS-015 3.3). The ground surfaces are
     /// drawn twice with an unlit marker that encodes distance: once with every plant and prop in
     /// front of them, once alone. A pixel that matches in both renders is exposed ground. Steep faces
-    /// (cliffs, rock walls) are left out. Works for any package whose ground uses a known shader.
+    /// (cliffs, rock walls) are left out. Packages can identify their own ground renderers.
     /// </summary>
     public static class RegionGroundExposure
     {
@@ -47,7 +47,11 @@ namespace Vastcore.RegionMap
             return material != null && material.shader != null && GroundShaders.Contains(material.shader.name);
         }
 
-        public static Band[] Measure(Camera camera, float[] edges = null, int width = 800, int height = 450)
+        public static Band[] Measure(Camera camera, float[] edges = null, int width = 800, int height = 450) =>
+            Measure(camera, IsGround, edges, width, height);
+
+        public static Band[] Measure(Camera camera, Func<Renderer, bool> selectGround, float[] edges,
+            int width = 800, int height = 450)
         {
             edges ??= DefaultEdges;
             Shader shader = Resources.Load<Shader>(MarkerResource);
@@ -67,7 +71,7 @@ namespace Vastcore.RegionMap
             foreach (Renderer r in Resources.FindObjectsOfTypeAll<Renderer>())
             {
                 if (!r.gameObject.scene.IsValid() || !r.enabled || !r.gameObject.activeInHierarchy || r.forceRenderingOff) continue;
-                if (IsGround(r)) ground.Add((r, r.sharedMaterials));
+                if (selectGround(r)) ground.Add((r, r.sharedMaterials));
                 else others.Add(r);
             }
             try

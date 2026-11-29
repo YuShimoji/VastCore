@@ -20,6 +20,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from environment_package_parts import ENVIRONMENT_PACKAGES, environment_package_parts
 from vc3d_viewer_embed import VC3D_CSS, VC3D_HTML, VC3D_JS
 
 
@@ -238,11 +239,38 @@ def collect_items(repo: Path, props3d_dir: Path) -> list[dict]:
                 "thumb": "", "mesh3d": "", "previewImage": "",
             })
 
+    for package_id, (label, biome, domain) in ENVIRONMENT_PACKAGES.items():
+        folder = f"Assets/Art/EnvironmentPackages/{package_id}"
+        prefab = f"{folder}/{package_id}.prefab"
+        if (repo / prefab).is_file():
+            items.append({
+                "id": package_id, "nameJa": label, "domain": domain, "priority": "段9", "tier": "XL",
+                "status": "prefab", "statusLabel": "Unity 環境Prefab", "biomes": [biome],
+                "biomeTags": [biome], "packages": [package_id], "assetPaths": [prefab, f"{folder}/layout.json"],
+                "fbxCount": 0, "triangles": "構成部品ごと", "dimensions": "実寸の代表区画",
+                "source": "環境パッケージと Props の制作一覧", "thumb": "", "mesh3d": "", "previewImage": "",
+            })
+        for part in environment_package_parts(repo, package_id):
+            if part["role"] in ("terrain", "water"):
+                continue
+            model_id = part["id"]
+            is_fbx = part["path"].lower().endswith(".fbx")
+            asset_paths = [part["path"]] + ([part["lod1Path"]] if part["lod1Path"] else [])
+            items.append({
+                "id": model_id, "nameJa": part["name"], "domain": domain, "priority": "段9", "tier": "—",
+                "status": "fbx" if is_fbx else "prefab", "statusLabel": "環境の構成部品",
+                "biomes": [biome], "biomeTags": [biome, part["role"]], "packages": [package_id],
+                "assetPaths": asset_paths, "fbxCount": len(asset_paths) if is_fbx else 0,
+                "triangles": "LOD0 / LOD1" if part["lod1Path"] else "—", "dimensions": "実寸",
+                "source": part["source"], "thumb": thumb_url(model_id), "mesh3d": mesh_url(model_id), "previewImage": "",
+            })
+
     return items
 
 
 def render_html(items: list[dict]) -> str:
     pkg_labels = {
+        **{package_id: details[0] for package_id, details in ENVIRONMENT_PACKAGES.items()},
         "ds011_props": "DS-011 共通Props",
         "sp021_mesa_grassland": "SP-021 砂岩・草原",
         "ds014_woodland": "DS-014 森林・密林・公園・枯れ沢",
@@ -516,7 +544,8 @@ def main() -> None:
     items = collect_items(REPO_ROOT, args.props3d)
     out = args.output if args.output.is_absolute() else REPO_ROOT / args.output
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(render_html(items), encoding="utf-8")
+    rendered = render_html(items)
+    out.write_text("\n".join(line.rstrip(" \t") for line in rendered.splitlines()) + "\n", encoding="utf-8")
     print(f"Wrote {out} ({len(items)} items, {sum(1 for i in items if i['mesh3d'])} with realtime 3D viewer, {out.stat().st_size} bytes)")
 
 

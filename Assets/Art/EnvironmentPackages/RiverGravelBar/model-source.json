@@ -1,0 +1,29 @@
+{
+  "models": [
+    {
+      "files": [
+        "RiverSection.fbx",
+        "RiverSurface.fbx",
+        "point_bar_lod*.fbx",
+        "riffle_lod*.fbx",
+        "dry_splays_lod*.fbx",
+        "opposite_shore_lod*.fbx",
+        "StrandedWillowRoot_lod*.fbx"
+      ],
+      "origin": "original",
+      "license": "project",
+      "author": "VastCore",
+      "notes": "Artist-shaped bank profile, sediment strips, shallow section and root snag authored in Blender. References are visual only."
+    },
+    {
+      "files": [
+        "BankTree_lod*.fbx"
+      ],
+      "origin": "adapted",
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "license": "CC0-1.0",
+      "author": "Rico Cilliers",
+      "notes": "Existing Assets/Art/WoodlandDryCreek/tree_small_02.fbx Far meshes combined into a separate bank prop. Lower LOD decimated. Original textures reused in place."
+    }
+  ]
+}

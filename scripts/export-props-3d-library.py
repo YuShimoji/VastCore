@@ -18,6 +18,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from environment_package_parts import ENVIRONMENT_PACKAGES, environment_package_parts, package_asset
+
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 THUMB_SIZE = 384
@@ -52,6 +55,10 @@ def discover_representative_fbx(repo: Path) -> dict[str, str]:
         reps["creek_fern_02"] = str((creek_root / "fern_02_1k.fbx").resolve())
     if (creek_root / "tree_small_02.fbx").exists():
         reps["creek_tree_small_02"] = str((creek_root / "tree_small_02.fbx").resolve())
+    for package_id in ENVIRONMENT_PACKAGES:
+        for part in environment_package_parts(repo, package_id):
+            if part["path"].lower().endswith(".fbx"):
+                reps[part["id"]] = str((repo / part["path"]).resolve())
     return reps
 
 
@@ -159,6 +166,18 @@ def run_blender_worker(repo: Path, manifest_path: Path, out_dir: Path) -> None:
     from mathutils import Vector
 
     jobs: dict[str, str] = json.loads(manifest_path.read_text(encoding="utf-8"))
+    package_slots = {}
+    for package_id in ENVIRONMENT_PACKAGES:
+        for part in environment_package_parts(repo, package_id):
+            if part["id"] not in jobs:
+                continue
+            slots = {}
+            for slot in part.get("materials", []):
+                path = package_asset(repo, package_id, slot["color"]) if slot.get("color") else None
+                tint = slot.get("tint", "#FFFFFF").lstrip("#")
+                color = tuple((int(tint[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4))
+                slots[slot["slot"].casefold()] = {"path": str(path) if path and path.is_file() else "", "color": color}
+            package_slots[part["id"]] = slots
     thumbs_dir = out_dir / "thumbs"
     raw_dir = out_dir / "_raw"
     thumbs_dir.mkdir(parents=True, exist_ok=True)
@@ -219,6 +238,7 @@ def run_blender_worker(repo: Path, manifest_path: Path, out_dir: Path) -> None:
         # Keep source material assignments on each part, including handles and seams.
         fallback = bpy.data.materials.new(f"Studio_{pid}")
         surfaces = {}
+        material_overrides = package_slots.get(pid, {})
         for obj in meshes:
             if not obj.material_slots:
                 obj.data.materials.append(fallback)
@@ -227,7 +247,9 @@ def run_blender_worker(repo: Path, manifest_path: Path, out_dir: Path) -> None:
                     slot.material = fallback
                 material = slot.material
                 if material.name not in surfaces:
-                    preview = preview_surface(repo, pid, material.name)
+                    preview = material_overrides.get(material.name.casefold().split(".", 1)[0], material_overrides.get("*"))
+                    if preview is None:
+                        preview = preview_surface(repo, pid, material.name)
                     surfaces[material.name] = preview
                     studio_material(bpy, material, preview)
 

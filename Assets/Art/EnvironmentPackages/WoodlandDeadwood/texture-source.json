@@ -1,0 +1,32 @@
+{
+  "sets": [
+    {
+      "files": [
+        "dead_tree_trunk_02_diff_1k.jpg",
+        "dead_tree_trunk_02_nor_gl_1k.jpg",
+        "dead_tree_trunk_02_rough_1k.jpg"
+      ],
+      "origin": "downloaded",
+      "source": "https://polyhaven.com/a/dead_tree_trunk_02",
+      "author": "Jenelle van Heerden (photography), Rico Cilliers (processing)",
+      "retrieved": "2026-11-29",
+      "tileMetres": 0,
+      "license": "CC0-1.0",
+      "notes": "CC0 scan; laid into the root plate as a textured trunk section. Original 1K UV-mapped diffuse, GL normal and roughness."
+    },
+    {
+      "files": [
+        "tree_stump_01_diff_1k.jpg",
+        "tree_stump_01_nor_gl_1k.jpg",
+        "tree_stump_01_rough_1k.jpg"
+      ],
+      "origin": "downloaded",
+      "source": "https://polyhaven.com/a/tree_stump_01",
+      "author": "Rob Tuytel",
+      "retrieved": "2026-11-29",
+      "tileMetres": 0,
+      "license": "CC0-1.0",
+      "notes": "CC0 scan; retained stump and splayed roots, brought to two mesh LODs. Original 1K UV-mapped diffuse, GL normal and roughness."
+    }
+  ]
+}

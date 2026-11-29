@@ -1,0 +1,402 @@
+{
+  "label": "道路の路肩・側溝・横断管の出口",
+  "reference": "https://highways.fhwa.dot.gov/safety/local-rural/maintenance-drainage-features-safety/iv-correcting-unsafe-drainage-features",
+  "views": [
+    {
+      "id": "ground",
+      "eye": [
+        5.15,
+        1.27,
+        -3.05
+      ],
+      "look": [
+        0.88,
+        -0.03,
+        0.72
+      ],
+      "fov": 55
+    },
+    {
+      "id": "overview",
+      "eye": [
+        7.25,
+        5.3,
+        -7.8
+      ],
+      "look": [
+        0.49,
+        -0.16,
+        2.65
+      ],
+      "fov": 55
+    }
+  ],
+  "walk": [
+    {
+      "values": [
+        -2.2,
+        0,
+        -4.15
+      ]
+    },
+    {
+      "values": [
+        -2.17,
+        0,
+        -1.6
+      ]
+    },
+    {
+      "values": [
+        -2.1,
+        0,
+        0.9
+      ]
+    },
+    {
+      "values": [
+        -2.15,
+        0,
+        3.36
+      ]
+    },
+    {
+      "values": [
+        -2.18,
+        0,
+        5.76
+      ]
+    },
+    {
+      "values": [
+        -2.12,
+        0,
+        8.21
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "Road deck, compacted shoulder, ditch and field bank",
+      "role": "terrain",
+      "asset": "shoulder_ditch_segment_lod0.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "TurfVerge",
+          "tint": "#CED3A8",
+          "smoothness": 0.13,
+          "metallic": 0,
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "normalStrength": 0.46
+        },
+        {
+          "slot": "CompactedGranularShoulder",
+          "tint": "#C9C0AB",
+          "smoothness": 0.16,
+          "metallic": 0,
+          "color": "Assets/Resources/MapGenerator/Textures/Ground007_1K-JPG/Ground007_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/weathered_lichen_rock/lichen_rock_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Surfaces/Wash/Ground007_1K-JPG_Roughness.jpg",
+          "normalStrength": 0.23
+        },
+        {
+          "slot": "WeatheredAsphalt",
+          "tint": "#D0C6B9",
+          "smoothness": 0.26,
+          "metallic": 0,
+          "color": "Assets/Resources/MapGenerator/Textures/Asphalt010_1K-JPG/Asphalt010_1K-JPG_Color.jpg"
+        },
+        {
+          "slot": "DryGrassLine",
+          "tint": "#D9D1AC",
+          "smoothness": 0.08,
+          "metallic": 0,
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "normalStrength": 0.42
+        },
+        {
+          "slot": "SparseTurfAndSoil",
+          "tint": "#ABA27B",
+          "smoothness": 0.15,
+          "metallic": 0,
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "normalStrength": 0.52
+        },
+        {
+          "slot": "SiltAtDitchBottom",
+          "tint": "#B1A487",
+          "smoothness": 0.23,
+          "metallic": 0,
+          "color": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Roughness.jpg",
+          "normalStrength": 0.42
+        },
+        {
+          "slot": "DenseBankLoam",
+          "tint": "#B4A88D",
+          "smoothness": 0.16,
+          "metallic": 0,
+          "color": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Roughness.jpg",
+          "normalStrength": 0.58
+        }
+      ],
+      "source": "Original VastCore geometry; ambientCG Asphalt010, Ground007, Grass005 and Ground009 (CC0); Poly Haven Lichen Rock (CC0) shoulder normal at reduced strength",
+      "lod1": "shoulder_ditch_segment_lod1.fbx"
+    },
+    {
+      "name": "Rural edge and center road paint",
+      "role": "context",
+      "asset": "worn_road_marking.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "WornTrafficPaint",
+          "tint": "#D1D0B6",
+          "smoothness": 0.28,
+          "metallic": 0
+        }
+      ],
+      "source": "Original VastCore geometry; authored UV and base paint tint"
+    },
+    {
+      "name": "Precast wingwall and concrete outlet",
+      "role": "landmark",
+      "asset": "concrete_culvert_end_lod0.fbx",
+      "x": 0.71,
+      "y": -0.566,
+      "z": 0.95,
+      "yaw": 90,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CuredConcrete",
+          "tint": "#D6D2C4",
+          "smoothness": 0.25,
+          "metallic": 0,
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "normalStrength": 0.55
+        },
+        {
+          "slot": "CastConcreteEdge",
+          "tint": "#AFACA1",
+          "smoothness": 0.27,
+          "metallic": 0,
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "normalStrength": 0.5
+        },
+        {
+          "slot": "LowerSiltStain",
+          "tint": "#928774",
+          "smoothness": 0.34,
+          "metallic": 0,
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "normalStrength": 0.48
+        },
+        {
+          "slot": "DeepConcretePipe",
+          "tint": "#655D53",
+          "smoothness": 0.31,
+          "metallic": 0,
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "normalStrength": 0.42
+        },
+        {
+          "slot": "ExposedConcreteJoint",
+          "tint": "#756D5D",
+          "smoothness": 0.17,
+          "metallic": 0,
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "normalStrength": 0.65
+        }
+      ],
+      "source": "Original VastCore geometry; FHWA visual reference https://www.fhwa.dot.gov/engineering/hydraulics/pubs/08090/HDS4_608.pdf; ambientCG Concrete034 (CC0)",
+      "lod1": "concrete_culvert_end_lod1.fbx"
+    },
+    {
+      "name": "Low-set riprap fan",
+      "role": "cluster",
+      "asset": "outlet_riprap_fan_lod0.fbx",
+      "x": 1.63,
+      "y": -0.565,
+      "z": 0.95,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "RiprapWarmGrey",
+          "tint": "#9F947C",
+          "smoothness": 0.22,
+          "metallic": 0,
+          "color": "Assets/Art/Textures/NAT/weathered_lichen_rock/lichen_rock_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/NAT/weathered_lichen_rock/lichen_rock_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/weathered_lichen_rock/lichen_rock_rough_1k.jpg",
+          "normalStrength": 0.73
+        },
+        {
+          "slot": "RiprapPaleGrey",
+          "tint": "#B9B19D",
+          "smoothness": 0.24,
+          "metallic": 0,
+          "color": "Assets/Art/Textures/NAT/weathered_lichen_rock/lichen_rock_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/NAT/weathered_lichen_rock/lichen_rock_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/weathered_lichen_rock/lichen_rock_rough_1k.jpg",
+          "normalStrength": 0.76
+        },
+        {
+          "slot": "RiprapBedStained",
+          "tint": "#827765",
+          "smoothness": 0.31,
+          "metallic": 0,
+          "color": "Assets/Art/Textures/NAT/weathered_lichen_rock/lichen_rock_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/NAT/weathered_lichen_rock/lichen_rock_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/weathered_lichen_rock/lichen_rock_rough_1k.jpg",
+          "normalStrength": 0.54
+        }
+      ],
+      "source": "Original VastCore geometry; FHWA visual reference https://www.fhwa.dot.gov/engineering/hydraulics/pubs/06086/hec14.pdf; Poly Haven Lichen Rock (CC0)",
+      "lod1": "outlet_riprap_fan_lod1.fbx"
+    },
+    {
+      "name": "Beveled corrugated pipe at field drain",
+      "role": "landmark",
+      "asset": "corrugated_pipe_end_lod0.fbx",
+      "x": 4.7,
+      "y": -0.542,
+      "z": 7.1,
+      "yaw": -90,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "PipeHem",
+          "tint": "#77756B",
+          "smoothness": 0.38,
+          "metallic": 0.57,
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "normalStrength": 0.25
+        },
+        {
+          "slot": "DryGalvanizedSteel",
+          "tint": "#BEB9A7",
+          "smoothness": 0.38,
+          "metallic": 0.53,
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "normalStrength": 0.23
+        },
+        {
+          "slot": "WetGalvanizedSteel",
+          "tint": "#756F59",
+          "smoothness": 0.35,
+          "metallic": 0.54,
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "normalStrength": 0.22
+        }
+      ],
+      "source": "Original VastCore geometry; FHWA visual reference https://highways.fhwa.dot.gov/safety/local-rural/maintenance-drainage-features-safety/iv-correcting-unsafe-drainage-features; ambientCG Concrete034 (CC0) micrograin on metal",
+      "lod1": "corrugated_pipe_end_lod1.fbx"
+    },
+    {
+      "name": "Settled fines at shoulder and in ditch",
+      "role": "cluster",
+      "asset": "settled_shoulder_gravel_lod0.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ShoulderChips",
+          "tint": "#C5BA9F",
+          "smoothness": 0.16,
+          "metallic": 0,
+          "color": "Assets/Resources/MapGenerator/Textures/Ground007_1K-JPG/Ground007_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/weathered_lichen_rock/lichen_rock_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Surfaces/Wash/Ground007_1K-JPG_Roughness.jpg",
+          "normalStrength": 0.23
+        },
+        {
+          "slot": "RiprapWarmGrey",
+          "tint": "#9F947C",
+          "smoothness": 0.22,
+          "metallic": 0,
+          "color": "Assets/Art/Textures/NAT/weathered_lichen_rock/lichen_rock_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/NAT/weathered_lichen_rock/lichen_rock_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/weathered_lichen_rock/lichen_rock_rough_1k.jpg",
+          "normalStrength": 0.73
+        }
+      ],
+      "source": "Original VastCore geometry; ambientCG Ground007 and Poly Haven Lichen Rock (CC0)",
+      "lod1": "settled_shoulder_gravel_lod1.fbx"
+    },
+    {
+      "name": "Low grass clumps at verge and ditch toes",
+      "role": "cover",
+      "asset": "graded_verge_grass_lod0.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "RoadsideGrassLeaf",
+          "tint": "#B6BD82",
+          "smoothness": 0.22,
+          "metallic": 0,
+          "color": "Assets/Art/Textures/NAT/meadow_foliage_blade/meadow_foliage_blade_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/NAT/meadow_foliage_blade/meadow_foliage_blade_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/meadow_foliage_blade/meadow_foliage_blade_rough_1k.jpg",
+          "normalStrength": 0.34
+        },
+        {
+          "slot": "RoadsideGrassTip",
+          "tint": "#C3BF86",
+          "smoothness": 0.2,
+          "metallic": 0,
+          "color": "Assets/Art/Textures/NAT/meadow_foliage_blade/meadow_foliage_blade_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/NAT/meadow_foliage_blade/meadow_foliage_blade_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/meadow_foliage_blade/meadow_foliage_blade_rough_1k.jpg",
+          "normalStrength": 0.32
+        },
+        {
+          "slot": "RoadsideDryLeaf",
+          "tint": "#C6AA75",
+          "smoothness": 0.21,
+          "metallic": 0,
+          "color": "Assets/Art/Textures/NAT/meadow_foliage_blade/meadow_foliage_blade_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/NAT/meadow_foliage_blade/meadow_foliage_blade_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/meadow_foliage_blade/meadow_foliage_blade_rough_1k.jpg",
+          "normalStrength": 0.3
+        }
+      ],
+      "source": "Original VastCore geometry; GameProjects Meadow Foliage Blade (CC0)",
+      "lod1": "graded_verge_grass_lod1.fbx"
+    }
+  ]
+}

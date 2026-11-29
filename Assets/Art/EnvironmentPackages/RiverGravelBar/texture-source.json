@@ -1,0 +1,18 @@
+{
+  "sets": [
+    {
+      "files": [
+        "RiverBank_Color.jpg",
+        "RiverBank_NormalGL.jpg",
+        "RiverBank_Roughness.jpg"
+      ],
+      "origin": "original",
+      "source": "https://ambientcg.com/view?id=Ground007",
+      "license": "CC0-1.0",
+      "author": "VastCore composite; constituent photography by ambientCG",
+      "retrieved": "2026-11-29",
+      "tileMetres": 16.0,
+      "notes": "Artist-baked river section transition, reusing the repository's ambientCG Ground007, Ground054 and Ground009 CC0 sets. Source references: https://ambientcg.com/view?id=Ground054 and https://ambientcg.com/view?id=Ground009. The 2048 px, 16 m tape maps continuous distance from the shoreline across the bed, wet and dry gravel, silt and upper-bank loam."
+    }
+  ]
+}

@@ -131,7 +131,9 @@ def scan_review_dirs(runs_dir: Path) -> list[dict]:
     results: list[dict] = []
     if not runs_dir.exists():
         return results
-    for manifest in sorted(runs_dir.glob("*/package-review.json")):
+    manifests = [*runs_dir.glob("*/package-review.json"),
+                 *(runs_dir / "environment-packages").glob("*/package-review.json")]
+    for manifest in sorted(manifests):
         rdir = manifest.parent
         try:
             m = json.loads(manifest.read_text(encoding="utf-8-sig"))

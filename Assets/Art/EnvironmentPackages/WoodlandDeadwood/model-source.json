@@ -1,0 +1,141 @@
+{
+  "converted": "2026-11-29",
+  "converter": "Blender 5.2 LTS, -Z forward / Y up, space transform baked, 1 m.",
+  "designReferences": [
+    "https://www.nps.gov/places/old-mine-tour-nurse-logs.htm",
+    "https://commons.wikimedia.org/wiki/File:Root_of_a_fallen_tree.jpg",
+    "https://research.fs.usda.gov/treesearch/54797"
+  ],
+  "files": [
+    {
+      "fbx": "decayed_stump_lod0.fbx",
+      "sha256": "ddc7c08ae1afd9a32a9b98015918ddfeef42ddccd88eae766fa55d4ce26331d0",
+      "triangles": 4400,
+      "source": "https://polyhaven.com/a/tree_stump_01",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "input": "tree_stump_01.bin",
+      "inputSha256": "b4d9ca70b3c908c4a638fbd6a23ed96c84055bbbf14cf44b89e31ad59fa21e0a"
+    },
+    {
+      "fbx": "decayed_stump_lod1.fbx",
+      "sha256": "b33800566ae69180531b15d42fe581a403339dbbc031a114ffe06f9b08992db1",
+      "triangles": 2049,
+      "source": "https://polyhaven.com/a/tree_stump_01",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "input": "tree_stump_01.bin",
+      "inputSha256": "b4d9ca70b3c908c4a638fbd6a23ed96c84055bbbf14cf44b89e31ad59fa21e0a"
+    },
+    {
+      "fbx": "forest_fern_lod0.fbx",
+      "sha256": "c1012cb6a78eba9e83e07606515b07e6817985572cb66bf95c8bf36525e24703",
+      "triangles": 2384,
+      "source": "https://polyhaven.com/a/fern_02",
+      "author": "Rico Cilliers and Rob Tuytel",
+      "license": "CC0-1.0",
+      "input": "fern_02_1k.fbx",
+      "inputSha256": "6d8238b9cc1bbb5f5766396c2db26f2219c0d0e5ca226fb81dcc44bdb35045e8"
+    },
+    {
+      "fbx": "forest_fern_lod1.fbx",
+      "sha256": "77ea77a8cc7d5554ae1764f36c4ea97d69ecbfbb16681436366919370b4199b0",
+      "triangles": 793,
+      "source": "https://polyhaven.com/a/fern_02",
+      "author": "Rico Cilliers and Rob Tuytel",
+      "license": "CC0-1.0",
+      "input": "fern_02_1k.fbx",
+      "inputSha256": "6d8238b9cc1bbb5f5766396c2db26f2219c0d0e5ca226fb81dcc44bdb35045e8"
+    },
+    {
+      "fbx": "raised_litter.fbx",
+      "sha256": "1d54528498cc265569b116acb9d79e8098e3a5c84bd25bcf9f6bf79d0a5fd86f",
+      "triangles": 1080,
+      "source": "https://polyhaven.com/a/forest_floor",
+      "author": "VastCore",
+      "license": "project"
+    },
+    {
+      "fbx": "uprooted_nurse_log_lod0.fbx",
+      "sha256": "54b24a0584230ccca1fe48f5f79881c6a37b5888049386d39c70adfd4f762bc7",
+      "triangles": 19436,
+      "source": "https://polyhaven.com/a/dead_tree_trunk_02",
+      "author": "Jenelle van Heerden (photography), Rico Cilliers (processing)",
+      "license": "CC0-1.0",
+      "input": "dead_tree_trunk_02.bin",
+      "inputSha256": "2b1b7ca07d98396ddc1987e367dcff9734df16b62e997c14837512d134687ded",
+      "notes": "Trunk scan is CC0. Root plate, roots and moss geometry authored for VastCore."
+    },
+    {
+      "fbx": "uprooted_nurse_log_lod1.fbx",
+      "sha256": "a42a73baa10efb19b5abff0b68448d775824fe48245cf4efce017c9df0114946",
+      "triangles": 6117,
+      "source": "https://polyhaven.com/a/dead_tree_trunk_02",
+      "author": "Jenelle van Heerden (photography), Rico Cilliers (processing)",
+      "license": "CC0-1.0",
+      "input": "dead_tree_trunk_02.bin",
+      "inputSha256": "2b1b7ca07d98396ddc1987e367dcff9734df16b62e997c14837512d134687ded",
+      "notes": "Trunk scan is CC0. Root plate, roots and moss geometry authored for VastCore."
+    },
+    {
+      "fbx": "wood_fragments_lod0.fbx",
+      "sha256": "37db17cb468d9f8d3d55fe32794238561791ae17bac12d9c7d70c968a3177832",
+      "triangles": 2120,
+      "source": "https://research.fs.usda.gov/treesearch/54797",
+      "author": "VastCore",
+      "license": "project"
+    },
+    {
+      "fbx": "wood_fragments_lod1.fbx",
+      "sha256": "6effa673040063b868cb40c4345337af5805dbb7d679f5025e68af97f576233d",
+      "triangles": 840,
+      "source": "https://research.fs.usda.gov/treesearch/54797",
+      "author": "VastCore",
+      "license": "project"
+    },
+    {
+      "fbx": "woodland_floor.fbx",
+      "sha256": "06b22a981030890ceb11dd7794bf184f257a78772b111a4812f0a464b0ada13b",
+      "triangles": 15488,
+      "source": "https://polyhaven.com/a/forest_floor",
+      "author": "Forest Floor as a shared material",
+      "license": "project"
+    },
+    {
+      "fbx": "woodland_tree_lod0.fbx",
+      "sha256": "ad38d1341cc950f928bf17d76d7eb3537661e188912b38d970d74301a682f2d7",
+      "triangles": 47454,
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "author": "Rico Cilliers",
+      "license": "CC0-1.0",
+      "input": "tree_small_02.fbx",
+      "inputSha256": "cdc5bef66a88f500857e85dbb0134e2fd0a67e05a8a45588a532af842aaa901c"
+    },
+    {
+      "fbx": "woodland_tree_lod1.fbx",
+      "sha256": "d0c0fee230537ca15db7b53b85a0f39f7f05b1abf6c66972d4aeeb19d9679118",
+      "triangles": 16060,
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "author": "Rico Cilliers",
+      "license": "CC0-1.0",
+      "input": "tree_small_02.fbx",
+      "inputSha256": "cdc5bef66a88f500857e85dbb0134e2fd0a67e05a8a45588a532af842aaa901c"
+    },
+    {
+      "fbx": "woodland_undergrowth_lod0.fbx",
+      "sha256": "a0760523b0e038c72060e617577d99aa7a56092659d74a6c62e16ced59f431fa",
+      "triangles": 64,
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "author": "VastCore, shared atlas by Rico Cilliers and Rob Tuytel",
+      "license": "project"
+    },
+    {
+      "fbx": "woodland_undergrowth_lod1.fbx",
+      "sha256": "6964dbd1b0c197044bbf9b2aeb0e668f6d1269add96f2d532abd68adf0ee99da",
+      "triangles": 28,
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "author": "VastCore, shared atlas by Rico Cilliers and Rob Tuytel",
+      "license": "project"
+    }
+  ]
+}
