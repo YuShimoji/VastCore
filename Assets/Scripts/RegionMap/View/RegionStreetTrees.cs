@@ -6,19 +6,28 @@ using Object = UnityEngine.Object;
 namespace Vastcore.RegionMap
 {
     /// <summary>
-    /// 段9-2 の基準部品の写実の街路樹（Poly Haven CC0 の jacaranda_tree を Blender で LOD0〜2 にしたもの、
-    /// Assets/Art/StreetTrees/Jacaranda/）を近景の街の木として立てる。プレハブは Editor の
-    /// RegionStreetTreeAssets が Resources へ作る。無ければ呼び出し側（RegionTownTrees）が共通部品の樹冠を使う。
+    /// 段9-2 の基準部品の写実の街路樹を近景の街の木として立てる。2種を混ぜる：樹冠の疎なジャカランダ
+    /// （Poly Haven CC0 の jacaranda_tree を Blender で LOD0〜2 にしたもの、Assets/Art/StreetTrees/Jacaranda/）と、
+    /// 樹冠の密なプラタナス（ambientCG CC0 の LeafSet010 の葉で Blender で育てたもの、Assets/Art/StreetTrees/Plane/）。
+    /// プレハブは Editor の RegionStreetTreeAssets が Resources へ作る。無ければ呼び出し側（RegionTownTrees）が
+    /// 共通部品の樹冠を使う。
     /// </summary>
     public static class RegionStreetTrees
     {
         public const string ResourcePath = "RegionMap3D/StreetTrees/StreetTreeJacaranda";
+        public const string PlaneResourcePath = "RegionMap3D/StreetTrees/StreetTreePlane";
+
+        /// <summary>
+        /// プラタナスの割合。想定図（方向2）の街の木は丸く密な樹冠が多く、ジャカランダだけでは樹冠の面積が
+        /// 想定図の約半分だった（2026-11-30、3地点の比較）。
+        /// </summary>
+        private const float PlaneShare = 0.65f;
 
         /// <summary>プレハブの木の高さと樹冠の横の半径（m、Blender で 11 m に揃えた値）。</summary>
-        private const float ModelHeight = 11f;
-        private const float ModelCrownRadius = 6.9f;
+        private static readonly float[] ModelHeight = { 11f, 11f };
+        private static readonly float[] ModelCrownRadius = { 6.9f, 5.3f };
 
-        private static GameObject s_prefab;
+        private static GameObject s_prefab, s_plane;
         private static bool s_loaded;
 
         public readonly struct Placement
@@ -44,6 +53,7 @@ namespace Vastcore.RegionMap
                 {
                     s_loaded = true;
                     s_prefab = Resources.Load<GameObject>(ResourcePath);
+                    s_plane = Resources.Load<GameObject>(PlaneResourcePath);
                 }
                 return s_prefab;
             }
@@ -84,9 +94,14 @@ namespace Vastcore.RegionMap
 
         private static void Spawn(Transform parent, Placement p)
         {
-            float vertical = p.Height / ModelHeight;
-            float horizontal = Mathf.Clamp(p.Radius * 1.25f / ModelCrownRadius, vertical * 0.55f, vertical);
-            GameObject tree = Object.Instantiate(Prefab, parent, false);
+            // 置き場所から決まる値で種を選ぶ（同じ街は何度読み込んでも同じ並び）
+            uint h = unchecked((uint)Mathf.RoundToInt(p.Root.x * 7f) * 73856093u ^ (uint)Mathf.RoundToInt(p.Root.z * 7f) * 19349663u);
+            h = unchecked((h ^ (h >> 13)) * 0x5bd1e995u);
+            h ^= h >> 15;
+            int kind = s_plane != null && (h % 1000u) < PlaneShare * 1000f ? 1 : 0;
+            float vertical = p.Height / ModelHeight[kind];
+            float horizontal = Mathf.Clamp(p.Radius * 1.25f / ModelCrownRadius[kind], vertical * 0.55f, vertical);
+            GameObject tree = Object.Instantiate(kind == 1 ? s_plane : Prefab, parent, false);
             tree.hideFlags = HideFlags.DontSave;
             tree.transform.localPosition = p.Root;
             tree.transform.localRotation = Quaternion.Euler(0f, p.Yaw, 0f);

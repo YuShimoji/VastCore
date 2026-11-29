@@ -1,0 +1,15 @@
+{
+  "sets": [
+    {
+      "files": [
+        "street_tree_plane.fbx"
+      ],
+      "source": "https://ambientcg.com/a/LeafSet010",
+      "origin": "generated",
+      "license": "CC0-1.0",
+      "author": "ambientCG (leaf scans); tree grown with scripts/blender/build_plane_tree.py",
+      "retrieved": "2026-11-30",
+      "notes": "Self-made dense, round-crowned plane tree (Blender 5.2, seed 5): space colonization in a lumpy ellipsoid crown above a 2.9 m clear trunk, pipe-model radii, 762 branch tubes, 2,838 twig cards textured with sprays of the four LeafSet010 leaves. Scaled to 11 m and reduced with scripts/blender/build_card_tree.py (species plane). LOD0 12,476 triangles (every twig card, custom outward normals), LOD1 1,592 and LOD2 208 (leaf groups baked into 4x4 card atlases, upper groups also seen from above). Bark uses the Poly Haven jacaranda_tree trunk photo (CC0, ../Jacaranda). Rebuild: blender -b --factory-startup -P scripts/blender/build_plane_tree.py -- <LeafSet010_1K-JPG folder> <jacaranda_tree_trunk_diff_1k.png> <gen folder>, then build_card_tree.py -- <gen>/plane_tree.fbx <gen> <out> 11 plane."
+    }
+  ]
+}

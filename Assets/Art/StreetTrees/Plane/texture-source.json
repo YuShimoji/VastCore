@@ -1,0 +1,29 @@
+{
+  "sets": [
+    {
+      "files": [
+        "plane_tree_leaves_rgba_1k.png"
+      ],
+      "source": "https://ambientcg.com/a/LeafSet010",
+      "origin": "generated",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "retrieved": "2026-11-30",
+      "tileMetres": 0,
+      "notes": "LeafSet010 1K-JPG (Color + Opacity, md5 of the zip df8a70ec6a9b890bd5fc4a2d6a22935e) laid along thin stems as four twig sprays and rendered unlit from above into a 2x2 atlas by scripts/blender/build_plane_tree.py. Colour darkened to a summer leaf (x0.50/0.56/0.80, mean sRGB 59/87/29) and bled into the transparent pixels."
+    },
+    {
+      "files": [
+        "street_tree_plane_LOD*_leafcards.png"
+      ],
+      "source": "https://ambientcg.com/a/LeafSet010",
+      "origin": "generated",
+      "license": "CC0-1.0",
+      "author": "ambientCG (leaf scans); baked with build_card_tree.py",
+      "retrieved": "2026-11-30",
+      "tileMetres": 0,
+      "notes": "Unlit renders of the densest leaf groups of the generated plane tree seen from outside (tiles 0-7) and the densest upper groups seen from above (tiles 8-15), 4x4 tiles (LOD1 256 px, LOD2 128 px per tile).",
+      "generator": "scripts/blender/build_card_tree.py"
+    }
+  ]
+}

@@ -1,6 +1,9 @@
 """Build LOD0-2 of a dense CC0 tree as baked leaf-group cards plus reduced wood.
 
-blender -b --factory-startup -P build_card_tree.py -- <src.fbx> <tex_dir> <out_dir> [target_height_m]
+blender -b --factory-startup -P build_card_tree.py -- <src.fbx> <tex_dir> <out_dir> [target_height_m] [species]
+
+species: "jacaranda" (Poly Haven jacaranda_tree, default) or "plane" (build_plane_tree.py output, whose
+leaves are already one twig card each, so LOD0 keeps all of them at their own size).
 
 Steps
 1. Split the source mesh by material (trunk / branches / leaves), ground it, scale to the target height.
@@ -25,12 +28,25 @@ from mathutils import Vector, Matrix
 args = sys.argv[sys.argv.index("--") + 1:]
 SRC, TEX, OUT = args[0], args[1], args[2]
 TARGET_H = float(args[3]) if len(args) > 3 else 12.0
-NAME = "street_tree_jacaranda"
+SPECIES = {
+    "jacaranda": {"name": "street_tree_jacaranda", "lod0_keep": 0.3,
+                  "leaf_diff": "textures/jacaranda_tree_leaves_diff_1k.png",
+                  "leaf_alpha": "textures/jacaranda_tree_leaves_alpha_1k.png",
+                  "trunk_diff": "textures/jacaranda_tree_trunk_diff_1k.png",
+                  "branch_diff": "textures/jacaranda_tree_branches_diff_1k.png"},
+    "plane": {"name": "street_tree_plane", "lod0_keep": 1.0,
+              "leaf_diff": "textures/plane_tree_leaves_diff_1k.png",
+              "leaf_alpha": "textures/plane_tree_leaves_alpha_1k.png",
+              "trunk_diff": "textures/plane_tree_bark_diff_1k.png",
+              "branch_diff": "textures/plane_tree_bark_diff_1k.png"},
+}
+SP = SPECIES[args[4] if len(args) > 4 else "jacaranda"]
+NAME = SP["name"]
 os.makedirs(OUT, exist_ok=True)
 
 # lod, voxel cell (m, at target scale), cards per group, trunk tris, branch parts kept, branch tris, tile px
 LODS = [
-    ("LOD0", "fronds", 0.3, 1800, 260, 5000, 0),  # keep 30% of the fronds, shell-weighted
+    ("LOD0", "fronds", SP["lod0_keep"], 1800, 260, 5000, 0),  # jacaranda: keep 30% of the fronds, shell-weighted
     ("LOD1", 2.6, 2, 500, 50, 900, 256),  # two tilted outward cards per group
     ("LOD2", 5.0, 1, 120, 0, 0, 128),
 ]
@@ -94,9 +110,9 @@ def leaf_unlit_material():
     trans = nt.nodes.new("ShaderNodeBsdfTransparent")
     mix = nt.nodes.new("ShaderNodeMixShader")
     diff = nt.nodes.new("ShaderNodeTexImage")
-    diff.image = img("textures/jacaranda_tree_leaves_diff_1k.png")
+    diff.image = img(SP["leaf_diff"])
     alpha = nt.nodes.new("ShaderNodeTexImage")
-    alpha.image = img("textures/jacaranda_tree_leaves_alpha_1k.png")
+    alpha.image = img(SP["leaf_alpha"])
     alpha.image.colorspace_settings.name = "Non-Color"
     nt.links.new(diff.outputs["Color"], emit.inputs["Color"])
     nt.links.new(alpha.outputs["Color"], mix.inputs["Fac"])
@@ -129,10 +145,9 @@ def lit_material(name, diff_name, alpha_name=None, transmission=0.0):
     return m
 
 
-mat_trunk = lit_material("bark", "textures/jacaranda_tree_trunk_diff_1k.png")
-mat_branch = lit_material("branch", "textures/jacaranda_tree_branches_diff_1k.png")
-mat_leaf_src = lit_material("leaf_src", "textures/jacaranda_tree_leaves_diff_1k.png",
-                            "textures/jacaranda_tree_leaves_alpha_1k.png", transmission=0.1)
+mat_trunk = lit_material("bark", SP["trunk_diff"])
+mat_branch = lit_material("branch", SP["branch_diff"])
+mat_leaf_src = lit_material("leaf_src", SP["leaf_diff"], SP["leaf_alpha"], transmission=0.1)
 for k, m in (("trunk", mat_trunk), ("branches", mat_branch), ("leaves", mat_leaf_src)):
     parts[k].data.materials.clear()
     parts[k].data.materials.append(m)
@@ -365,7 +380,7 @@ def frond_mesh(keep, grow, name):
     weight = [0.4 + 1.2 * (v.length / rmax) for v in shell]
     wmean = sum(weight) / len(weight)
     for (c, idx, r), w in zip(clusters, weight):
-        if frng.random() >= keep * w / wmean:
+        if keep < 1.0 and frng.random() >= keep * w / wmean:
             continue
         P, U = [], []
         for fi in idx:
@@ -458,7 +473,7 @@ for lod, cell, cpg, wood_ratio, branch_keep, branch_tris, px in LODS:
     if cell == "fronds":
         cards, kept = frond_mesh(cpg, 1.0 / math.sqrt(cpg) ** 0.6, f"fronds_{lod}")
         cards.data.materials.append(mat_leaf_src)
-        groups, apath = [None] * kept, "jacaranda_tree_leaves (source RGBA)"
+        groups, apath = [None] * kept, os.path.basename(SP["leaf_diff"]) + " (source RGBA)"
     else:
         groups = group(cell)
         apath, ntiles = render_atlas(groups, lod, px)

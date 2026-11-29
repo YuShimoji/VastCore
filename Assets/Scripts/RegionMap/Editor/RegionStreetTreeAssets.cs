@@ -8,15 +8,14 @@ using Object = UnityEngine.Object;
 namespace Vastcore.RegionMap.Editor
 {
     /// <summary>
-    /// 段9-2 の基準部品（写実の街路樹、Poly Haven CC0 の jacaranda_tree を Blender で LOD0〜2 にしたもの）を、
-    /// URP の材質と LODGroup 付きのプレハブにして Resources へ置く。実行時は <see cref="RegionStreetTrees"/> が読む。
+    /// 段9-2 の基準部品（写実の街路樹2種：Poly Haven CC0 の jacaranda_tree を Blender で LOD0〜2 にしたものと、
+    /// ambientCG CC0 の LeafSet010 の葉で Blender で育てたプラタナス）を、URP の材質と LODGroup 付きのプレハブにして
+    /// Resources へ置く。実行時は <see cref="RegionStreetTrees"/> が読む。
     /// </summary>
     public static class RegionStreetTreeAssets
     {
         private const string Art = "Assets/Art/StreetTrees/Jacaranda/";
-        private const string Fbx = Art + "street_tree_jacaranda.fbx";
-        private const string Materials = Art + "Materials/";
-        private const string PrefabPath = "Assets/Resources/" + RegionStreetTrees.ResourcePath + ".prefab";
+        private const string PlaneArt = "Assets/Art/StreetTrees/Plane/";
 
         // 高さ 11 m の木が画面の高さに占める割合（LOD0 は約 25 m まで、LOD1 は約 150 m まで、LOD2 は約 800 m まで）
         private static readonly float[] ScreenHeights = { 0.35f, 0.06f, 0.012f };
@@ -29,17 +28,33 @@ namespace Vastcore.RegionMap.Editor
         private const float LeafCutoff = 0.45f;
         private const float CardCutoff = 0.35f;
 
-        [MenuItem("Vastcore/Region Map/Stage 9 Base Parts/Rebuild Street Tree (Jacaranda)")]
+        [MenuItem("Vastcore/Region Map/Stage 9 Base Parts/Rebuild Street Trees (Jacaranda, Plane)")]
         public static void Rebuild()
         {
-            ConfigureTextures();
-            Material bark = Lit("street_tree_bark", "jacaranda_tree_trunk_diff_1k.jpg", "jacaranda_tree_trunk_nor_gl_1k.jpg", false);
-            Material branch = Lit("street_tree_branch", "jacaranda_tree_branches_diff_1k.jpg", null, false);
-            Material leaves = Lit("street_tree_leaves", "jacaranda_tree_leaves_rgba_1k.png", null, true, new Color(0.74f, 0.77f, 0.68f));
-            Material cards1 = Lit("street_tree_cards_lod1", "street_tree_jacaranda_LOD1_leafcards.png", null, true, CardTint);
-            Material cards2 = Lit("street_tree_cards_lod2", "street_tree_jacaranda_LOD2_leafcards.png", null, true, CardTint);
+            ConfigureTextures(Art);
+            Material bark = Lit(Art, "street_tree_bark", "jacaranda_tree_trunk_diff_1k.jpg", "jacaranda_tree_trunk_nor_gl_1k.jpg", false);
+            Material branch = Lit(Art, "street_tree_branch", "jacaranda_tree_branches_diff_1k.jpg", null, false);
+            Material leaves = Lit(Art, "street_tree_leaves", "jacaranda_tree_leaves_rgba_1k.png", null, true, new Color(0.74f, 0.77f, 0.68f));
+            Material cards1 = Lit(Art, "street_tree_cards_lod1", "street_tree_jacaranda_LOD1_leafcards.png", null, true, CardTint);
+            Material cards2 = Lit(Art, "street_tree_cards_lod2", "street_tree_jacaranda_LOD2_leafcards.png", null, true, CardTint);
+            Build(Art + "street_tree_jacaranda.fbx", "street_tree_jacaranda", "StreetTreeJacaranda", RegionStreetTrees.ResourcePath,
+                bark, branch, leaves, cards1, cards2);
 
-            var importer = (ModelImporter)AssetImporter.GetAtPath(Fbx) ?? throw new InvalidOperationException(Fbx + " is not imported.");
+            // プラタナス：樹皮は同じ写真（jacaranda の幹）を枝にも使う。葉の色は Blender で夏の葉の濃さに落としてある
+            ConfigureTextures(PlaneArt);
+            Material planeLeaves = Lit(PlaneArt, "street_tree_plane_leaves", "plane_tree_leaves_rgba_1k.png", null, true, Color.white);
+            Material planeCards1 = Lit(PlaneArt, "street_tree_plane_cards_lod1", "street_tree_plane_LOD1_leafcards.png", null, true, CardTint);
+            Material planeCards2 = Lit(PlaneArt, "street_tree_plane_cards_lod2", "street_tree_plane_LOD2_leafcards.png", null, true, CardTint);
+            Build(PlaneArt + "street_tree_plane.fbx", "street_tree_plane", "StreetTreePlane", RegionStreetTrees.PlaneResourcePath,
+                bark, bark, planeLeaves, planeCards1, planeCards2);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void Build(string fbx, string cardPrefix, string rootName, string resourcePath,
+            Material bark, Material branch, Material leaves, Material cards1, Material cards2)
+        {
+            string prefabPath = "Assets/Resources/" + resourcePath + ".prefab";
+            var importer = (ModelImporter)AssetImporter.GetAtPath(fbx) ?? throw new InvalidOperationException(fbx + " is not imported.");
             importer.globalScale = 1f;
             importer.importAnimation = false;
             importer.importCameras = false;
@@ -51,20 +66,20 @@ namespace Vastcore.RegionMap.Editor
             Remap(importer, "bark", bark);
             Remap(importer, "branch", branch);
             Remap(importer, "leaf_src", leaves);
-            Remap(importer, "street_tree_jacaranda_LOD1_leafcards", cards1);
-            Remap(importer, "street_tree_jacaranda_LOD2_leafcards", cards2);
+            Remap(importer, cardPrefix + "_LOD1_leafcards", cards1);
+            Remap(importer, cardPrefix + "_LOD2_leafcards", cards2);
             importer.SaveAndReimport();
 
-            var model = AssetDatabase.LoadAssetAtPath<GameObject>(Fbx) ?? throw new InvalidOperationException(Fbx);
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(fbx) ?? throw new InvalidOperationException(fbx);
             var root = (GameObject)PrefabUtility.InstantiatePrefab(model);
             try
             {
                 PrefabUtility.UnpackPrefabInstance(root, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-                root.name = "StreetTreeJacaranda";
+                root.name = rootName;
                 var lods = new LOD[3];
                 for (int i = 0; i < 3; i++)
                 {
-                    Transform part = Find(root.transform, "_LOD" + i) ?? throw new InvalidOperationException("LOD" + i + " missing in " + Fbx);
+                    Transform part = Find(root.transform, "_LOD" + i) ?? throw new InvalidOperationException("LOD" + i + " missing in " + fbx);
                     var renderer = part.GetComponent<MeshRenderer>();
                     renderer.shadowCastingMode = i == 2 ? ShadowCastingMode.Off : ShadowCastingMode.On;
                     renderer.receiveShadows = true;
@@ -75,15 +90,14 @@ namespace Vastcore.RegionMap.Editor
                 group.animateCrossFading = true;
                 group.SetLODs(lods);
                 group.RecalculateBounds();
-                Directory.CreateDirectory(Path.GetDirectoryName(PrefabPath));
-                PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+                Directory.CreateDirectory(Path.GetDirectoryName(prefabPath));
+                PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             }
             finally
             {
                 Object.DestroyImmediate(root);
             }
-            AssetDatabase.SaveAssets();
-            Debug.Log("[RegionStreetTreeAssets] Rebuilt " + PrefabPath);
+            Debug.Log("[RegionStreetTreeAssets] Rebuilt " + prefabPath);
         }
 
         /// <summary>バッチ: Unity.exe -batchmode -executeMethod Vastcore.RegionMap.Editor.RegionStreetTreeAssets.RebuildFromCommandLine</summary>
@@ -101,9 +115,9 @@ namespace Vastcore.RegionMap.Editor
             }
         }
 
-        private static void ConfigureTextures()
+        private static void ConfigureTextures(string art)
         {
-            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { Art.TrimEnd('/') }))
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { art.TrimEnd('/') }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var ti = (TextureImporter)AssetImporter.GetAtPath(path);
@@ -123,10 +137,11 @@ namespace Vastcore.RegionMap.Editor
             }
         }
 
-        private static Material Lit(string name, string colour, string normal, bool cutout, Color? tint = null)
+        private static Material Lit(string art, string name, string colour, string normal, bool cutout, Color? tint = null)
         {
-            Directory.CreateDirectory(Materials);
-            string path = Materials + name + ".mat";
+            string materials = art + "Materials/";
+            Directory.CreateDirectory(materials);
+            string path = materials + name + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             Shader lit = Shader.Find("Universal Render Pipeline/Lit") ?? throw new InvalidOperationException("URP Lit");
             if (material == null)
@@ -136,7 +151,7 @@ namespace Vastcore.RegionMap.Editor
             }
             material.shader = lit;
             material.enableInstancing = true;
-            material.SetTexture("_BaseMap", Load(Art + colour));
+            material.SetTexture("_BaseMap", Load(art + colour));
             // 葉は日向で白く飛ばないように、色を少し落とし、鏡面と環境の映り込みを切る（板が斜めのとき Fresnel で白く光った）
             material.SetColor("_BaseColor", tint ?? Color.white);
             material.SetFloat("_Smoothness", cutout ? 0.04f : 0.12f);
@@ -146,7 +161,7 @@ namespace Vastcore.RegionMap.Editor
             SetKeyword(material, "_ENVIRONMENTREFLECTIONS_OFF", cutout);
             if (normal != null)
             {
-                material.SetTexture("_BumpMap", Load(Art + normal));
+                material.SetTexture("_BumpMap", Load(art + normal));
                 material.EnableKeyword("_NORMALMAP");
             }
             if (cutout)
