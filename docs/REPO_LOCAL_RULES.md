@@ -24,7 +24,8 @@ Normal restart / continue reads only:
 For environment or package visuals and LOD comparisons, also read
 `docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md` (DS-015), run
 `python scripts/build-work-hub.py --summary` (or read `docs/02_design/environment-readiness.json`)
-to verify overall progress and existing parts, and read the relevant
+to verify overall progress and part quality (a part that only exists on disk is
+品質未評価 and is not progress; stage 9 order lives only in SP-021 §4.2), and read the relevant
 [Mission Packet](OPERATOR_WORKFLOW.md#supervisor-to-developer-mission-packet)
 guidance at entry. On resume, use the current procedure and evidence tied to
 the same version, entry point, and conditions. Limit other reads to the relevant owner doc.
@@ -41,7 +42,9 @@ the same version, entry point, and conditions. Limit other reads to the relevant
 - Use Japanese for user-facing project reports unless the user requests another
   language.
 - Do not read `docs/archive/` unless explicitly asked.
-- Do not choose next work by pendulum logic. Choose the current bottleneck.
+- Do not choose next work by pendulum logic or as the continuation of the last
+  return. 次の作業は、完成想定図との差を生む最大の原因から選ぶ。部品の品質の天井を
+  確かめる前に、つなぐ作業を重ねない（2026-11-29、段9 の街3巡）。
 - During user-declared REFRESH / REANCHOR / SCAN / AUDIT phases, default to
   read-only behavior unless the same user block explicitly asks for mutation.
 - Do not present documentation cleanup as product progress unless it makes the
@@ -77,7 +80,7 @@ the same version, entry point, and conditions. Limit other reads to the relevant
   map ideal-concept elements to real PBR/FBX/shader realization; run at least two
   autonomous diagnosis-and-fix rounds (plus one structural pivot if needed); generate
   the review page (`scripts/build-env-review-page.py`), update `environment-readiness.json`
-  and `scripts/build-work-hub.py`, record 6-field residual tasks, and pass
+  (including each part's `quality`) and `scripts/build-work-hub.py`, record 6-field residual tasks, and pass
   `scripts/check-env-package-review.ps1` (with `-RequireGroundEvidence -RequirePartsGate`
   for new ground/parts work). Do not stop after Round 1 with only a "remaining gaps"
   note. Record each round's effect and cost; revert changes with no measured gain

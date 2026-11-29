@@ -17,7 +17,7 @@
 
 ### 2.0 着手前の部品先行・委任プリフライト（Objects / Textures / Shaders）
 
-景観の構築へ入る前に、必ず `python scripts/build-work-hub.py --summary`（正本 [environment-readiness.json](environment-readiness.json)）と [props-inventory.html](../props-inventory.html) を確認し、**オブジェクト（Props・建物・樹木）・テクスチャ（[DS-012](TEXTURE_PIPELINE_SPEC.md)）・シェーダー**の 3 種類を仕分ける。
+景観の構築前に `python scripts/build-work-hub.py --summary`（正本 [environment-readiness.json](environment-readiness.json)）と [props-inventory.html](../props-inventory.html) で、**オブジェクト・テクスチャ（[DS-012](TEXTURE_PIPELINE_SPEC.md)）・シェーダー**を仕分ける。部品は有無でなく `quality`（想定図との差・三角形・LOD・許可）で判定し、品質未評価の部品を進捗や再利用の根拠にしない。
 
 1. `reused`（既存共有資産・CC0 のそのまま利用）
 2. `extracted_shared`（単独サンプル専用コードを本編から呼べる共通部品へ抽出）
@@ -46,7 +46,7 @@
 
 ### 2.2 有料アセットの扱い（標準では導入しない）
 
-`C:\Users\PLANNER007\Unity_Rendering_Assets_2026-11-26.csv` にある所有済み有料アセットは、**標準の制作経路では導入しない**。環境表現（植生・岩・水面・道路・街路）は、ウェブ上の公開資料・CC0 素材（Poly Haven / ambientCG 等）と Blender ベイク・既存シェーダーの組み合わせで git 完結に再現する。有料アセットの調査は手法・構成の参照に留め、導入を検討するのは `Weather Maker` のように基盤システム全体の自作コストが極端に高く、かつ本人が明示的に採用を指示した場合に限る。
+`C:\Users\PLANNER007\Unity_Rendering_Assets_2026-11-26.csv` にある所有済み有料アセットは、**標準の制作経路では導入しない**。環境表現（植生・岩・水面・道路・街路）は、公開資料・CC0 素材（Poly Haven / ambientCG 等）と Blender ベイク・既存シェーダーで git 完結に再現する。有料アセットの調査は手法・構成の参照に留め、導入は `Weather Maker` のように基盤の自作コストが極端に高く、本人が明示的に採用を指示した場合に限る。
 
 ---
 
@@ -170,7 +170,7 @@ flowchart TD
 | 草の16本リボン、低い面 −18 cm、側面ベイク（seed 8） | 立体葉113 px／平たい抜け／α>0.34で2.13〜2.28% | 棄却 | 葉幅・被覆・素材が変わるとき |
 | 散布の採用確率を手で決め、係数を掛け合わせる（〜2026-11-27） | 林の下草が通路を除く地面の 2〜20% しか隠さない | 不採用。被覆率の予算（§3.3）に替えた | ― |
 | 地表の割れ岩の再照明インポスター（14.4 px 未満・影の距離より遠い、`RegionFracturedRocks`） | GPU 中央値 晴れ 11.49 → 10.77 ms、夕方 13.78 → 12.97 ms（`D:\AI-Runs\VastCore\impostor-ground-route\`） | 採用（砂岩の地上歩行） | ― |
-| 遠景の樹木のインポスター（粗い型を横8方向で焼き、52 m 区画の LODGroup で替える、2026-11-29） | 見た目は保てたが、温帯林・密林・公園の各視点で描画時間の中央値 3〜6 ms がメッシュと差なし（樹冠 60万〜148万三角形）。画像に約 42 MB | 不採用。試作は `D:\AI-Runs\VastCore\woodland-tree-impostor\` | 三角形数が律速になる端末・視界で、§3.4 の計測で差が出るとき |
+| 遠景の樹木のインポスター（粗い型を横8方向で焼き、52 m 区画の LODGroup で替える、2026-11-29） | 見た目は保てたが、温帯林・密林・公園の各視点で描画時間の中央値 3〜6 ms がメッシュと差なし（樹冠 60万〜148万三角形）。画像に約 42 MB | 不採用。試作は `D:\AI-Runs\VastCore\woodland-tree-impostor\` | 写実の木（数千三角形）を遠景まで並べるとき（SP-021 4.2 段9-3）。§3.4 で測る |
 | 林床の株をインポスターにする | 株がすでに2枚の面のカードで、遠景は床色で足りる | 対象外 | ― |
 | 草のタイルを描画の直前に同期で作る（1フレーム2枚、〜2026-11-28） | seed 8 の草原で、着地直前の 0.7 秒に毎フレーム 11〜17 ms | 不採用。ワーカーで作り、転送はフレームあたり 1.5 ms まで（2026-11-29） | ― |
 | 着地後の計画を降下中に前倒し：なし／近景だけ／全リング（2026-11-29、seed 8、Editor。`D:\AI-Runs\VastCore\grassland-landing\`） | 着地後2秒の 33 ms 超は 8／4／0、降下中は 5／10／11〜16、草が出そろうまで 1.07／0.6／0.1〜0.2 秒 | 全リングを採用（操作を始める着地後を優先） | 降下中の重さが目立つときは近景だけにする |

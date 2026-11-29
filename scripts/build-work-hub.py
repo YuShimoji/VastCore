@@ -23,6 +23,21 @@ PROPS_INVENTORY_URL = "file:///" + (REPO_ROOT / "docs/props-inventory.html").res
 REQUIRED_PART_CATS = ("objects", "textures", "shaders")
 REQUIRED_RESIDUAL_FIELDS = ("purpose", "effect", "requirements", "currentState", "owner", "nextMove")
 
+# A part that only exists on disk is not progress: without an assessed quality it reads as "unassessed".
+QUALITY_LABELS = {"unassessed": "品質未評価", "below_target": "基準未達", "meets_target": "基準到達"}
+LOD_VALUES = ("none", "lod", "lod+billboard", "impostor", "unknown")
+
+
+def quality_status(obj: dict) -> str:
+    return (obj.get("quality") or {}).get("status") or "unassessed"
+
+
+def availability_label(status: str, quality: str) -> str:
+    """'ready' counts only when the quality meets the target; otherwise say what is missing."""
+    if status == "ready" and quality != "meets_target":
+        return f"揃う({QUALITY_LABELS[quality]})"
+    return status
+
 
 def esc(val: object) -> str:
     return html.escape(str(val if val is not None else ""))
@@ -61,6 +76,9 @@ def validate_readiness(data: dict) -> list[str]:
                 st = parts[cat].get("status")
                 if st not in ("ready", "partial", "missing"):
                     errors.append(f"biome '{bid}' parts.{cat}.status invalid: {st}")
+                qs = quality_status(parts[cat])
+                if qs not in QUALITY_LABELS:
+                    errors.append(f"biome '{bid}' parts.{cat}.quality.status invalid: {qs}")
         nm = b.get("nextMove", {})
         if not nm.get("actor") or not nm.get("summary"):
             errors.append(f"biome '{bid}' nextMove requires actor and summary.")
@@ -73,6 +91,13 @@ def validate_readiness(data: dict) -> list[str]:
         p = sc.get("path", "")
         if not p or not (REPO_ROOT / p).exists():
             errors.append(f"sharedComponent '{sid}' path does not exist in repo: {p}")
+        quality = sc.get("quality") or {}
+        if quality_status(sc) not in QUALITY_LABELS:
+            errors.append(f"sharedComponent '{sid}' quality.status invalid: {quality.get('status')}")
+        if quality.get("lod") is not None and quality["lod"] not in LOD_VALUES:
+            errors.append(f"sharedComponent '{sid}' quality.lod invalid: {quality['lod']}")
+        if quality_status(sc) == "meets_target" and not quality.get("evidence"):
+            errors.append(f"sharedComponent '{sid}' meets_target requires quality.evidence")
 
     for item in data.get("residualBacklog", []):
         rid = item.get("id", "<unknown>")
@@ -87,11 +112,17 @@ def validate_readiness(data: dict) -> list[str]:
 
 def print_summary(data: dict) -> None:
     print(f"=== VastCore 環境制作・部品導線サマリー (updated: {data.get('updated', '?')}) ===")
-    print("\n[1] バイオーム別 進捗・部品充足 (単独 | ダイブ本編 | 理想図 | Obj / Tex / Shd)")
+    rule = data.get("qualityRule", {})
+    if rule.get("stagePlan"):
+        print(f"段9 の工程の正本: {rule['stagePlan']}")
+    print("\n[1] バイオーム別 進捗・部品充足 (単独 | ダイブ本編 | 理想図 | Obj / Tex / Shd。品質が基準到達でない部品は ready と数えない)")
     delegate_items: list[str] = []
     for b in data.get("biomes", []):
         parts = b.get("parts", {})
-        p_str = "/".join(parts.get(c, {}).get("status", "?") for c in REQUIRED_PART_CATS)
+        p_str = " / ".join(
+            availability_label(parts.get(c, {}).get("status", "?"), quality_status(parts.get(c, {})))
+            for c in REQUIRED_PART_CATS
+        )
         ideal = b.get("idealTarget", {}).get("status", "?")
         nm = b.get("nextMove", {})
         print(
@@ -108,23 +139,53 @@ def print_summary(data: dict) -> None:
                 missing = ", ".join(cobj.get("missing", []))
                 delegate_items.append(f"  - {b.get('id')}.{cat}: {missing}")
 
+    print_quality_summary(data)
+
     if delegate_items:
-        print("\n[2] 部品不足・別セッション委任推奨 (DS-015 §6.2)")
+        print("\n[3] 部品不足・別セッション委任推奨 (DS-015 §6.2)")
         for line in delegate_items:
             print(line)
 
     sample_only = [sc for sc in data.get("sharedComponents", []) if sc.get("scope") == "sample_only"]
     if sample_only:
-        print("\n[3] 本編未接続のサンプル専用部品 (重複実装に注意・要抽出/接続)")
+        print("\n[4] 本編未接続のサンプル専用部品 (重複実装に注意・要抽出/接続)")
         for sc in sample_only:
             print(f"  - {sc.get('id')} [{sc.get('category')}]: {sc.get('path')} — {sc.get('notes')}")
 
     backlog = data.get("residualBacklog", [])
     open_items = [r for r in backlog if r.get("status") != "done"]
-    print(f"\n[4] 残作業バックログ ({len(open_items)}件)")
+    print(f"\n[5] 残作業バックログ ({len(open_items)}件)")
     for r in open_items:
         pkt = f" | Packet: {r.get('packetPath')}" if r.get("packetPath") else ""
         print(f"  - {r.get('id')} [{r.get('priority')}/{r.get('status')}/担当:{r.get('owner')}] {r.get('area')}: {r.get('nextMove')}{pkt}")
+
+
+def print_quality_summary(data: dict) -> None:
+    """List every part whose quality is not yet at the target, worst first."""
+    rows: list[tuple[int, str]] = []
+    order = {"below_target": 0, "unassessed": 1}
+    for b in data.get("biomes", []):
+        for cat in REQUIRED_PART_CATS:
+            cobj = b.get("parts", {}).get(cat, {})
+            qs = quality_status(cobj)
+            if qs != "meets_target":
+                gap = (cobj.get("quality") or {}).get("targetGap") or ""
+                rows.append((order.get(qs, 2), f"  - [{QUALITY_LABELS.get(qs, qs)}] {b.get('id')}.{cat}" + (f": {gap}" if gap else "")))
+    for sc in data.get("sharedComponents", []):
+        quality = sc.get("quality") or {}
+        qs = quality_status(sc)
+        if qs == "meets_target":
+            continue
+        facts = [f"LOD={quality.get('lod') or 'unknown'}"]
+        if quality.get("lod0Triangles"):
+            facts.append(f"LOD0={quality['lod0Triangles']:,}三角形")
+        if quality.get("licenseRecorded") is False:
+            facts.append("許可の記録なし")
+        gap = quality.get("targetGap") or ""
+        rows.append((order.get(qs, 2), f"  - [{QUALITY_LABELS.get(qs, qs)}] {sc.get('id')} ({', '.join(facts)})" + (f": {gap}" if gap else "")))
+    print(f"\n[2] 品質未評価・基準未達の部品 ({len(rows)}件。基準到達＝想定図との差・三角形の予算・LOD・許可を確かめて evidence を付けたもの)")
+    for _, line in sorted(rows, key=lambda r: r[0]):
+        print(line)
 
 
 def scan_review_dirs(runs_dir: Path, current_dirs: list[Path]) -> list[dict]:
@@ -180,6 +241,9 @@ def status_badge(val: str) -> str:
         "waiting_user": "good",
         "hold": "mid",
         "pending": "mid",
+        "unassessed": "warn",
+        "below_target": "warn",
+        "meets_target": "ok",
     }
     cls = cls_map.get(val, "mid")
     return f'<span class="badge {cls}">{esc(val)}</span>'
@@ -206,10 +270,13 @@ def build_html(data: dict, reviews: list[dict]) -> str:
             missing_list = "".join(f"<li>不足: {esc(x)}</li>" for x in cobj.get("missing", []))
             missing_ul = f'<ul class="mini-list">{missing_list}</ul>' if missing_list else ""
             existing_count = len(cobj.get("existing", []))
+            qs = quality_status(cobj)
+            gap = (cobj.get("quality") or {}).get("targetGap") or ""
+            gap_div = f"<div class='muted'>{esc(gap)}</div>" if gap else ""
             parts_cells += (
-                f"<td>{status_badge(st)}{del_tag}"
-                f"<div class='muted'>既存 {existing_count}件</div>"
-                f"{missing_ul}</td>"
+                f"<td>{status_badge(st)}{del_tag} {status_badge(qs)}"
+                f"<div class='muted'>既存 {existing_count}件・{esc(QUALITY_LABELS.get(qs, qs))}</div>"
+                f"{gap_div}{missing_ul}</td>"
             )
 
         ideal = b.get("idealTarget", {})
@@ -372,7 +439,7 @@ def build_html(data: dict, reviews: list[dict]) -> str:
   </div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>ID / 名称</th><th>種別</th><th>スコープ</th><th>実行時呼出</th><th>パス</th><th>出所・ライセンス</th><th>備考</th></tr></thead>
+      <thead><tr><th>ID / 名称</th><th>種別</th><th>スコープ</th><th>実行時呼出</th><th>品質（想定図との差・LOD・LOD0）</th><th>パス</th><th>出所・ライセンス</th><th>備考</th></tr></thead>
       <tbody id="sharedBody"></tbody>
     </table>
   </div>
@@ -425,8 +492,18 @@ const SHARED = {shared_json};
 const BACKLOG = {backlog_json};
 function esc(s) {{ return String(s ?? '').replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c])); }}
 function badge(v) {{
-  const m = {{main_dive:'ok',both:'good',sample_only:'mid',high:'warn',medium:'mid',low:'ok',in_progress:'good',waiting_user:'good',pending:'mid',hold:'mid'}};
+  const m = {{main_dive:'ok',both:'good',sample_only:'mid',high:'warn',medium:'mid',low:'ok',in_progress:'good',waiting_user:'good',pending:'mid',hold:'mid',unassessed:'warn',below_target:'warn',meets_target:'ok'}};
   return `<span class="badge ${{m[v]||'mid'}}">${{esc(v)}}</span>`;
+}}
+const QUALITY_LABEL = {{unassessed:'品質未評価', below_target:'基準未達', meets_target:'基準到達'}};
+function qualityCell(x) {{
+  const q = x.quality || {{}};
+  const st = q.status || 'unassessed';
+  const facts = [`LOD: ${{esc(q.lod || 'unknown')}}`];
+  if (q.lod0Triangles) facts.push(`LOD0 ${{Number(q.lod0Triangles).toLocaleString()}} 三角形`);
+  if (q.licenseRecorded === false) facts.push('許可の記録なし');
+  return `${{badge(st)}} ${{esc(QUALITY_LABEL[st] || st)}}<div class="muted">${{facts.join('・')}}</div>` +
+    (q.targetGap ? `<div class="muted">${{esc(q.targetGap)}}</div>` : '');
 }}
 
 function renderShared() {{
@@ -442,11 +519,12 @@ function renderShared() {{
     <td><span class="tag">${{esc(x.category)}}</span></td>
     <td>${{badge(x.scope)}}</td>
     <td>${{x.runtimeCallable ? badge('main_dive').replace('main_dive','Yes') : badge('sample_only').replace('sample_only','Editorのみ')}}</td>
+    <td style="min-width:190px">${{qualityCell(x)}}</td>
     <td><code>${{esc(x.path)}}</code></td>
     <td class="muted">${{esc(x.license)}}</td>
     <td class="muted">${{esc(x.notes)}}</td>
   </tr>`).join('');
-  document.getElementById('sharedBody').innerHTML = rows || '<tr><td colspan="7" class="muted">該当なし</td></tr>';
+  document.getElementById('sharedBody').innerHTML = rows || '<tr><td colspan="8" class="muted">該当なし</td></tr>';
 }}
 
 function renderBacklog() {{
@@ -496,6 +574,11 @@ def main() -> int:
     parser.add_argument("--summary", action="store_true", help="Print CLI summary for session start")
     parser.add_argument("--check", action="store_true", help="Validate environment-readiness.json")
     args = parser.parse_args()
+
+    # Redirected output on a cp932 Windows console cannot encode '—' and similar; always write UTF-8.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
 
     data = load_readiness(args.readiness)
     if args.check:

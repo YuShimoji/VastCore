@@ -1446,3 +1446,18 @@ SP-021 4.1節の軸 D の行（原文のまま）。
 - [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) へ原文のまま移したもの：SP-021 の地形の修正前・修正後の計測（PLANNER007、seed 1〜12、2行）と PLANNER007 での取り込み版 `9f7a732` の確認（1行）は「2026-11-24 写真の縮尺の細部」、2026-11-24 の確認2行は「2026-11-25 探索画面の拡大」、現代試作（PLANNER007）の確認1行と未確認（動き・音）の2行（今も効く）は「2026-11-25 湖と平野の筋」、命名の第2版・名前の出し方の本人の回答と未確認（4行。未確認は今も効く）は「2026-11-25 命名の第3版」。2026-11-25 湖と平野の筋の計測2行（thank）は「2026-11-28 文書の上限のために runtime-state から移した行」。
 - 拡大表示（2026-11-22〜23。EditMode 627/627）、遠征の規則（2026-11-23。639/639、遠征の7場面）、動き（2026-11-23。639/639、3組の撮影）、命名の第2版（2026-11-23。631/631）、名前の出し方（2026-11-23。641/641）の Unity での確認、.NET での拡大した地形・エリアと雲の測定（2026-11-22）、通常Editorでの実マウス・キーボードの確認と十字カーソルの直し（2026-11-21〜22）は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) へ原文のまま移した。音の既定を「なし」にした確認（2026-11-25、654/654）は同じ履歴の「2026-11-25 3D化の試作・段階 B（正本から移した行）」へ移した。3D砂岩の植生版とアルコーブの確認（1行）も同じ節へ移した（2026-11-26）。
 - 本人の回答（2026-11-22 のエリア・雲・地点の根拠・拡大した地形・進め方、2026-11-23 の拡大表示、2026-11-24 の動き・段6・遠征の規則）の3行は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) の「2026-11-29 文書の容量のために正本から移した行（区間A）」へ原文のまま移した。今も効く選択は SP-021 9節の「現在も効く決定」。
+
+
+## 2026-11-29 段9 を素材の工程へ組み替えたときに正本から移した行
+
+SP-021 4節の表の段9 の行（4.2節を作る前の版。原文のまま）:
+
+| 9 バイオームの環境パッケージ | 草原・林・海岸・洞窟・水・道路・街・気象の部品と配置 | 街の完成想定図は作り直す（9節）。街：ダイブ先の地面の地図に2Dの街区・道路・建物を全リングで描き、舗装の割合で草を止める（`RegionChunkBuilder`）。地図の屋根と同じ所に建物を立て、近景は建物と木、中景は512m の区画ごとに建物と木（近景が来た区画は隠す）。壁と屋根は CC0 の煉瓦・コンクリート・石灰岩と窓（`RegionTownSolids`）。木は道路サンプルと同じ塊2つの樹冠（近景は幹付き、本人選択）で材質は林と共有、木の下に丸い影（`RegionTownTrees`、[3巡目の比較](<D:/AI-Runs/VastCore/stage9-town-round3/index.html>)） | 遠景の建物は地図の色だけ。道路の路肩の草塊は街へ未導入。林・海岸・洞窟（[DS-014](NATURAL_ENVIRONMENT_PACKAGES_SPEC.md)）、水際（[DS-013](COASTAL_WATER_SPEC.md)）、[気象](CLIMATE_VISUAL_INTEGRATION_SPEC.md)はまだ独立サンプル | 開発担当（次は水際と林。9節の段9 の決定に沿う。順は runtime-state） |
+
+runtime-state の Next mission（原文のまま）:
+
+| Next mission | [環境部品台帳](02_design/environment-readiness.json)・[ハブ](<D:/AI-Runs/VastCore/work-hub/index.html>)・[SP-021 工程表](02_design/REGION_MAP_EXPLORATION_SPEC.md)。街の想定図は Next Action に沿って作り直す。[街3巡目](<D:/AI-Runs/VastCore/stage9-town-round3/index.html>)は道路の樹冠・林の材質・丸い影を共有し、着地の合格線を達成。DS-011 は全38原型を制作し、[通常探索の配置とPlayer計測](<D:/AI-Runs/VastCore/props-in-exploration/index.html>)を確認。以降は C 水際→ D 林→ E 海岸・洞窟（`layered-cave` 統合後）・気象。本人確認待ちは街3巡目、写真の縮尺の細部（[依頼](USER_REQUEST_LEDGER.md)）、Voyage の手動操作・物理パッド。 |
+
+SP-021 7節の動きの撮影の行（止めている軸 E。原文のまま）:
+
+動きの撮影は、通常の Editor を `-executeMethod Vastcore.RegionMap.Editor.RegionExplorerMotionCapture.RunFromCommandLine -regionOut <出力> -regionMotionSet full|bonly|off` で起動する。決まった台本（場面1〜6）を 1/30 秒ごとに `<出力>/<組>/f-0000.png` から画像に残し、`<組>-capture.txt` を書いて終わる。
