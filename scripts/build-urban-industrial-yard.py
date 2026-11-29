@@ -1057,6 +1057,9 @@ def build(folder):
         x = XR - 12.5 + rng.uniform(-1.5, 1.5)
         trees.append((x, z + rng.uniform(-4, 4), rng.uniform(1.0, 1.45)))
     rc.bank_trees(parts, height_at, trees, rng)
+    for p in parts:  # Round 4: paddock trees drop to LOD1 sooner (about 35 m for an 8 m crown) to pay for the extra cover
+        if p["name"].startswith("Woodland edge"):
+            p["lod0ScreenHeight"] = 0.22
 
     # Dry grass on the verge, the swale banks, along the fence and the pad batters.
     slugs = ("nat_grass_tussock__trailside_short_tuft", "nat_grass_tussock__seeded_tall_grass",
@@ -1079,6 +1082,12 @@ def build(folder):
         else:
             x, z = rng.uniform(-24, 66), SITE[2] + rng.uniform(-3.2, 1.2)
         tufts.append((x, z))
+    # Round 4: denser tussocks where the walk starts on the frontage verge. (140 more on the batters outside the
+    # boundary raised the overview cover by only 0.003, within noise, and were taken out in round 5.)
+    while len(tufts) < 230 + 60:
+        x, z = rng.uniform(XR + 5.8, FENCE_X - 0.4), rng.uniform(-44, -19)
+        if not GATE[0] - 1.6 < z < GATE[1] + 1.6:
+            tufts.append((x, z))
     for i, (x, z) in enumerate(tufts):
         slug = slugs[0] if i % 5 < 3 else slugs[1 if i % 5 == 3 else 2]
         rc.shared_rocks.__globals__  # keep the shared helper reachable for readers
