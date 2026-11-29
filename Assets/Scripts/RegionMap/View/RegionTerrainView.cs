@@ -314,7 +314,8 @@ namespace Vastcore.RegionMap
                 {
                     scene.PropsSlice.GrasslandEyeViewpoint, scene.PropsSlice.GrasslandPanoramaViewpoint,
                     scene.PropsSlice.GrasslandFootViewpoint, scene.PropsSlice.GrasslandFenceViewpoint,
-                    scene.PropsSlice.CratesViewpoint, scene.PropsSlice.RubbleViewpoint
+                    scene.PropsSlice.CratesViewpoint, scene.PropsSlice.RubbleViewpoint,
+                    scene.PropsSlice.CampViewpoint, scene.PropsSlice.SurveyViewpoint
                 })
                 {
                     if (vp == null) continue;

@@ -60,6 +60,33 @@ namespace Vastcore.Tests.EditMode
         }
 
         [Test]
+        public void PickVariant_ShowcaseKeepsLidOpenEvenWithBrokenSlatDamage()
+        {
+            var inst = new RegionPropInstance
+            {
+                PropId = "cnt_wood_crate",
+                Role = "ShowcaseRow",
+                MeshVariant = "lid_open_1m",
+                DamageState = "broken_slat_open",
+            };
+            Assert.AreEqual(1, RegionPropAssets.PickVariant(inst, new[] { "broken_slat_open", "lid_open_1m" }));
+        }
+
+        [Test]
+        public void SurfaceFor_RegistersCanvasAndPackedMapsForRuntime()
+        {
+            RegionPropSurface cloth = RegionPropAssets.SurfaceFor("Mat_Fabric_BleachedCanvas (Instance)");
+            RegionPropSurface drum = RegionPropAssets.SurfaceFor("DS011_Baked_barrel_03");
+            Assert.That(cloth.ColorPath, Does.StartWith(RegionPropAssets.ClothSet));
+            Assert.That(cloth.PackedSurface, Is.False);
+            Assert.That(drum.PackedSurface, Is.True);
+            Assert.That(drum.RoughnessPath, Does.EndWith("barrel_03_arm_1k.jpg"));
+            IReadOnlyList<string> textures = RegionPropAssets.AllSharedTexturePaths();
+            CollectionAssert.IsSubsetOf(new[] { cloth.ColorPath, cloth.NormalPath, cloth.RoughnessPath,
+                drum.ColorPath, drum.NormalPath, drum.RoughnessPath }, textures);
+        }
+
+        [Test]
         public void PickVariant_NeighbouringClusterMembersGetDifferentVariants()
         {
             string[] rubble = { "rubble_cone_a", "rubble_cone_b", "rubble_low_radial", "rubble_split_mound" };
@@ -102,7 +129,8 @@ namespace Vastcore.Tests.EditMode
             Assert.AreEqual(RegionPropAssets.SandColor, RegionPropAssets.SurfaceFor("P0_Fine_Sand").ColorPath);
             Assert.AreEqual(RegionPropAssets.StoneSet + "worn_rock_natural_01_diff_2k.jpg", RegionPropAssets.SurfaceFor("sandstone-dark").ColorPath);
             RegionPropSurface iron = RegionPropAssets.SurfaceFor("iron");
-            Assert.AreEqual("", iron.ColorPath);
+            Assert.AreEqual(RegionPropAssets.IronSet + "forged_weathered_iron_diff_1k.jpg", iron.ColorPath);
+            Assert.AreEqual(RegionPropAssets.IronSet + "forged_weathered_iron_nor_gl_1k.jpg", iron.NormalPath);
             Assert.Greater(iron.Metallic, 0.5f);
         }
 

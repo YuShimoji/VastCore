@@ -3,7 +3,7 @@ for all real FBX props using Blender.
 
 Each prop gets:
     - <out>/thumbs/<prop_id>.jpg  (384x384 grounded 3/4 studio thumbnail, guaranteed full framing with margin)
-    - <out>/meshes/<prop_id>.js   (window.__VC3D_LOAD("<prop_id>", {...}) with grounded Y-up mesh + embedded 512px texture)
+    - <out>/meshes/<prop_id>.js   (window.__VC3D_LOAD("<prop_id>", {...}) with grounded Y-up mesh + embedded color atlas)
 
 Usage:
     python scripts/export-props-3d-library.py <blender_exe> [--out D:/AI-Runs/VastCore/props-3d] [--only id1,id2]
@@ -22,6 +22,14 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 THUMB_SIZE = 384
 MAX_TRIS = 12000
+REPRESENTATIVES = {
+    "cnt_fabric_sack": "tied_upright_sack",
+    "cnt_supply_pallet": "pallet_standard_intact",
+    "cnt_wood_barrel": "upright_closed",
+    "cnt_wood_crate": "framed_xbrace_1m",
+    "set_expedition_tent": "canvas_aframe_open",
+    "set_trail_signpost": "marker-intact",
+}
 
 
 def discover_representative_fbx(repo: Path) -> dict[str, str]:
@@ -35,7 +43,8 @@ def discover_representative_fbx(repo: Path) -> dict[str, str]:
                 by_prop.setdefault(parts[1], []).append(p)
         for pid, files in sorted(by_prop.items()):
             lod0 = [f for f in files if "lod1" not in f.name.lower() and "lod2" not in f.name.lower()]
-            chosen = lod0[0] if lod0 else files[0]
+            preferred = REPRESENTATIVES.get(pid)
+            chosen = next((f for f in lod0 if f.stem.removesuffix("_lod0") == preferred), (lod0 or files)[0])
             reps[pid] = str(chosen.resolve())
 
     creek_root = repo / "Assets/Art/WoodlandDryCreek"
@@ -75,6 +84,74 @@ def pick_texture_path(repo: Path, prop_id: str) -> Path | None:
         if key in low and path.exists():
             return path
     return None
+
+
+def preview_surface(repo, id, material_name):
+    name = material_name.lower().split(".", 1)[0]
+    textures = repo / "Assets/Art/Textures"
+    pack = "ds011_baked_"
+    if name.startswith(pack):
+        stem = name.removeprefix(pack)
+        path = next(iter(textures.glob(f"*/{stem}/{stem}_diff_1k.jpg")), None)
+    elif name == "survey_concrete":
+        path = repo / "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg"
+    elif name == "ds011_lantern_glass":
+        return {"path": "", "color": (0.79, 0.73, 0.62), "glass": True}
+    elif name in ("survey_bronze", "survey_bronze_stamp", "mat_metal_agedcopper"):
+        solid = {
+            "survey_bronze": (0.39, 0.232, 0.092),
+            "survey_bronze_stamp": (0.079, 0.043, 0.022),
+            "mat_metal_agedcopper": (0.39, 0.232, 0.092),
+        }
+        return {"path": "", "color": solid[name]}
+    elif any(word in name for word in ("fabric", "canvas", "burlap", "rope", "lashing")):
+        path = textures / "CNT/field_canvas_burlap/field_canvas_burlap_diff_1k.jpg"
+    elif "iron" in name or "metal" in name:
+        path = textures / "CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg"
+    elif any(word in name for word in ("wood", "plank", "timber", "bark")):
+        path = pick_texture_path(repo, "log" if "bark" in name else "wood")
+    elif any(word in name for word in ("stone", "granite", "rock")):
+        path = pick_texture_path(repo, "outcrop" if "granite" in name else "rubble")
+    else:
+        path = pick_texture_path(repo, id)
+    return {"path": str(path) if path and path.is_file() else "", "color": (0.52, 0.49, 0.44)}
+
+
+def studio_material(bpy, material, surface):
+    material.use_nodes = True
+    nodes = material.node_tree.nodes
+    nodes.clear()
+    links = material.node_tree.links
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Roughness"].default_value = 0.78
+    bsdf.inputs["Base Color"].default_value = (*surface["color"], 1)
+    if surface.get("glass"):
+        bsdf.inputs["Alpha"].default_value = 0.24
+        bsdf.inputs["Roughness"].default_value = 0.12
+    links.new(bsdf.outputs["BSDF"], nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
+    if not surface["path"]:
+        return
+    path = Path(surface["path"])
+    photo = nodes.new("ShaderNodeTexImage")
+    photo.image = bpy.data.images.load(str(path), check_existing=True)
+    links.new(photo.outputs["Color"], bsdf.inputs["Base Color"])
+    normal_path = path.with_name(path.name.replace("_diff_", "_nor_gl_").replace("_Color.", "_NormalGL."))
+    if normal_path != path and normal_path.exists():
+        normal = nodes.new("ShaderNodeTexImage")
+        normal.image = bpy.data.images.load(str(normal_path), check_existing=True)
+        normal.image.colorspace_settings.name = "Non-Color"
+        normal_map = nodes.new("ShaderNodeNormalMap")
+        links.new(normal.outputs["Color"], normal_map.inputs["Color"])
+        links.new(normal_map.outputs["Normal"], bsdf.inputs["Normal"])
+    arm_path = path.with_name(path.name.replace("_diff_", "_arm_"))
+    if arm_path != path and arm_path.exists():
+        packed = nodes.new("ShaderNodeTexImage")
+        packed.image = bpy.data.images.load(str(arm_path), check_existing=True)
+        packed.image.colorspace_settings.name = "Non-Color"
+        channels = nodes.new("ShaderNodeSeparateColor")
+        links.new(packed.outputs["Color"], channels.inputs["Color"])
+        links.new(channels.outputs["Green"], bsdf.inputs["Roughness"])
+        links.new(channels.outputs["Blue"], bsdf.inputs["Metallic"])
 
 
 def run_blender_worker(repo: Path, manifest_path: Path, out_dir: Path) -> None:
@@ -129,7 +206,7 @@ def run_blender_worker(repo: Path, manifest_path: Path, out_dir: Path) -> None:
         cy = (mins.y + maxs.y) * 0.5
         min_z = mins.z
         shift = Vector((-cx, -cy, -min_z))
-        for obj in meshes:
+        for obj in scene.objects:
             if obj.parent is None:
                 obj.location += shift
         bpy.context.view_layer.update()
@@ -139,42 +216,27 @@ def run_blender_worker(repo: Path, manifest_path: Path, out_dir: Path) -> None:
         center_grounded = Vector((0.0, 0.0, sz * 0.5))
         radius = max(0.1, math.sqrt((sx * 0.5) ** 2 + (sy * 0.5) ** 2 + (sz * 0.5) ** 2))
 
-        # Assign fallback studio material if no embedded image texture
-        tex_path = pick_texture_path(repo, pid)
-        mat = bpy.data.materials.new(f"Studio_{pid}")
-        mat.use_nodes = True
-        nt = mat.node_tree
-        nt.nodes.clear()
-        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-        bsdf.inputs["Roughness"].default_value = 0.78
-        out_node = nt.nodes.new("ShaderNodeOutputMaterial")
-        nt.links.new(bsdf.outputs["BSDF"], out_node.inputs["Surface"])
-        if tex_path:
-            tex = nt.nodes.new("ShaderNodeTexImage")
-            tex.image = bpy.data.images.load(str(tex_path), check_existing=True)
-            nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
-        else:
-            bsdf.inputs["Base Color"].default_value = (0.52, 0.49, 0.44, 1.0)
-
+        # Keep source material assignments on each part, including handles and seams.
+        fallback = bpy.data.materials.new(f"Studio_{pid}")
+        surfaces = {}
         for obj in meshes:
-            has_img = False
+            if not obj.material_slots:
+                obj.data.materials.append(fallback)
             for slot in obj.material_slots:
-                m = slot.material
-                if m and m.use_nodes:
-                    for n in m.node_tree.nodes:
-                        if n.type == "TEX_IMAGE" and n.image is not None:
-                            has_img = True
-                            break
-            if not has_img:
-                obj.data.materials.clear()
-                obj.data.materials.append(mat)
+                if not slot.material:
+                    slot.material = fallback
+                material = slot.material
+                if material.name not in surfaces:
+                    preview = preview_surface(repo, pid, material.name)
+                    surfaces[material.name] = preview
+                    studio_material(bpy, material, preview)
 
         # Export grounded Y-up mesh data for WebGL viewer (decimate if > MAX_TRIS)
         positions: list[float] = []
         normals: list[float] = []
         uvs: list[float] = []
-        indices: list[int] = []
-        total_tris = sum(len(o.data.polygons) for o in meshes)
+        triangle_materials = []
+        total_tris = sum(sum(len(face.vertices) - 2 for face in o.data.polygons) for o in meshes)
         decimate_ratio = min(1.0, MAX_TRIS / max(1, total_tris)) if total_tris > MAX_TRIS else 1.0
 
         for obj in meshes:
@@ -193,14 +255,17 @@ def run_blender_worker(repo: Path, manifest_path: Path, out_dir: Path) -> None:
             nmat = wmat.to_3x3().inverted().transposed()
             uv_layer = me.uv_layers.active.data if me.uv_layers.active else None
 
-            base_v = len(positions) // 3
             for tri in me.loop_triangles:
+                name = me.materials[tri.material_index].name
+                if surfaces[name].get("glass"):
+                    continue
+                triangle_materials.append(name)
                 for li in tri.loops:
                     loop = me.loops[li]
                     v = wmat @ me.vertices[loop.vertex_index].co
                     # Blender Z-up (X, Y, Z) -> WebGL Y-up (X, Z, -Y)
                     positions.extend([round(v.x, 4), round(v.z, 4), round(-v.y, 4)])
-                    n = (nmat @ me.vertices[loop.vertex_index].normal).normalized()
+                    n = (nmat @ me.corner_normals[li].vector).normalized()
                     normals.extend([round(n.x, 4), round(n.z, 4), round(-n.y, 4)])
                     if uv_layer:
                         uv = uv_layer[li].uv
@@ -208,8 +273,6 @@ def run_blender_worker(repo: Path, manifest_path: Path, out_dir: Path) -> None:
                     else:
                         # Box-projected fallback UV
                         uvs.extend([round((v.x + v.y) * 0.5, 4), round(v.z * 0.5, 4)])
-                    indices.append(base_v)
-                    base_v += 1
             ev.to_mesh_clear()
             bpy.data.objects.remove(work_obj, do_unlink=True)
 
@@ -217,8 +280,9 @@ def run_blender_worker(repo: Path, manifest_path: Path, out_dir: Path) -> None:
             "id": pid,
             "size": [round(sx, 3), round(sz, 3), round(sy, 3)],  # W, H, D in Y-up
             "radius": round(radius, 4),
-            "tris": len(indices) // 3,
-            "texturePath": str(tex_path) if tex_path else "",
+            "tris": len(triangle_materials),
+            "surfaces": surfaces,
+            "triangleMaterials": triangle_materials,
             "pos": positions,
             "nor": normals,
             "uv": uvs,
@@ -258,7 +322,7 @@ def run_blender_worker(repo: Path, manifest_path: Path, out_dir: Path) -> None:
         scene.collection.objects.link(cam)
         cam.location = (
             center_grounded.x + dist * math.cos(el) * math.sin(az),
-            center_grounded.y - dist * math.cos(el) * math.cos(az),
+            center_grounded.y + (1 if pid == "set_expedition_tent" else -1) * dist * math.cos(el) * math.cos(az),
             center_grounded.z + dist * math.sin(el),
         )
         direction = center_grounded - cam.location
@@ -268,30 +332,59 @@ def run_blender_worker(repo: Path, manifest_path: Path, out_dir: Path) -> None:
         bpy.ops.render.render(write_still=True)
 
 
-def finalize_js_bundles(out_dir: Path, prop_ids: list[str]) -> None:
+def pack_color_atlas(data):
     from PIL import Image
 
+    materials = data.pop("triangleMaterials")
+    surfaces = data.pop("surfaces")
+    uvs = data["uv"]
+    groups = {}
+    for index, name in enumerate(materials):
+        groups.setdefault(name, []).extend((index * 6, index * 6 + 2, index * 6 + 4))
+    cells = 1
+    while cells * cells < len(groups):
+        cells *= 2
+    size, padding = 256, 2
+    atlas = Image.new("RGB", (size * cells, size * cells))
+    for index, (name, points) in enumerate(groups.items()):
+        surface = surfaces[name]
+        col, row = index % cells, index // cells
+        left = math.floor(min(uvs[p] for p in points))
+        bottom = math.floor(min(uvs[p + 1] for p in points))
+        width = max(1, math.ceil(max(uvs[p] for p in points)) - left)
+        height = max(1, math.ceil(max(uvs[p + 1] for p in points)) - bottom)
+        if surface["path"]:
+            with Image.open(surface["path"]) as photo:
+                block = photo.convert("RGB").resize((max(1, size // width), max(1, size // height)), Image.Resampling.LANCZOS)
+            tile = Image.new("RGB", (block.width * width, block.height * height))
+            for x in range(width):
+                for y in range(height):
+                    tile.paste(block, (x * block.width, y * block.height))
+            tile = tile.resize((size, size), Image.Resampling.LANCZOS)
+        else:
+            color = tuple(round(255 * pow(channel, 1 / 2.2)) for channel in surface["color"])
+            tile = Image.new("RGB", (size, size), color)
+        atlas.paste(tile, (col * size, (cells - 1 - row) * size))
+        interior = size - 2 * padding
+        for p in points:
+            uvs[p] = round((col * size + padding + interior * (uvs[p] - left) / width) / atlas.width, 6)
+            uvs[p + 1] = round((row * size + padding + interior * (uvs[p + 1] - bottom) / height) / atlas.height, 6)
+    buffer = io.BytesIO()
+    atlas.save(buffer, format="JPEG", quality=84)
+    return "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
+
+
+def finalize_js_bundles(out_dir: Path, prop_ids: list[str]) -> None:
     raw_dir = out_dir / "_raw"
     meshes_dir = out_dir / "meshes"
     meshes_dir.mkdir(parents=True, exist_ok=True)
-    tex_cache: dict[str, str] = {}
 
     for pid in prop_ids:
         rp = raw_dir / f"{pid}.json"
         if not rp.exists():
             continue
         data = json.loads(rp.read_text(encoding="utf-8"))
-        tpath = data.pop("texturePath", "")
-        tex_b64 = ""
-        if tpath and Path(tpath).exists():
-            if tpath not in tex_cache:
-                im = Image.open(tpath).convert("RGB")
-                im.thumbnail((512, 512), Image.Resampling.LANCZOS)
-                buf = io.BytesIO()
-                im.save(buf, format="JPEG", quality=82)
-                tex_cache[tpath] = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
-            tex_b64 = tex_cache[tpath]
-        data["tex"] = tex_b64
+        data["tex"] = pack_color_atlas(data)
         js_text = f"window.__VC3D_LOAD({json.dumps(pid)}, {json.dumps(data, separators=(',', ':'))});\n"
         dest = meshes_dir / f"{pid}.js"
         dest.write_text(js_text, encoding="utf-8")

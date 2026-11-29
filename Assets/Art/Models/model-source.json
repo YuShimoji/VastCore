@@ -924,6 +924,306 @@
       "triangles": 240,
       "source": "GameProjects studio-slice/model-library/grassland-env-modpack (handoff grassland-handoff-staging-20261127)",
       "converter": "scripts/glb-to-fbx.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "CNT/cnt_fabric_sack/roped_sack_pair_lod0.fbx",
+      "glb": "CNT/cnt_fabric_sack/cnt_fabric_sack__bundled_pair_roped_lod0.glb",
+      "glbSha256": "a4a6ac78b92d9b21fa9989ee78cfbca3e417034e538c3ee4031d7cd283614c86",
+      "fbxSha256": "cbf5b3ff1761036514bc61e03fc73dd54a9baf89536c879e516f839bd9a7e636",
+      "triangles": 2320,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_fabric_sack/roped_sack_pair_lod1.fbx",
+      "glb": "CNT/cnt_fabric_sack/cnt_fabric_sack__bundled_pair_roped_lod1.glb",
+      "glbSha256": "ca99a92a102c29539e62bc2ef68fccda8370dba1c9d930ff876f64105adfcae9",
+      "fbxSha256": "ab85e6377d86fad71be754cb5d2c7bd9fbfc6fcabc774dac5d5ffdce63e46df2",
+      "triangles": 1111,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_fabric_sack/open_rolled_top_sack_lod0.fbx",
+      "glb": "CNT/cnt_fabric_sack/cnt_fabric_sack__open_rolled_rim_lod0.glb",
+      "glbSha256": "4a95dc43e0be399e0ef11df643054708ab8940a3034760e89cec003a27a17614",
+      "fbxSha256": "ec574e3bb42609e3fd08e52e2f68269455830fb7a2f24b301773d60b26f86c91",
+      "triangles": 1312,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_fabric_sack/open_rolled_top_sack_lod1.fbx",
+      "glb": "CNT/cnt_fabric_sack/cnt_fabric_sack__open_rolled_rim_lod1.glb",
+      "glbSha256": "3ffa232cad3f51c597c113b4f86d5ed8356f34221a68229787b3c061e43887d3",
+      "fbxSha256": "2135ae944a7b69c32e327299c44359104633c860e9854974f99ff326abdba1fa",
+      "triangles": 628,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_fabric_sack/slumped_lying_flat_lod0.fbx",
+      "glb": "CNT/cnt_fabric_sack/cnt_fabric_sack__slumped_lying_flat_lod0.glb",
+      "glbSha256": "604a85223943579a335157d1dc8b8453b486b71e51ec3ccac58b821932bbbd58",
+      "fbxSha256": "fc3912ba23afd36fe315f22df7327be82a4f54d54255964fa225cb4317f71c27",
+      "triangles": 1064,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_fabric_sack/slumped_lying_flat_lod1.fbx",
+      "glb": "CNT/cnt_fabric_sack/cnt_fabric_sack__slumped_lying_flat_lod1.glb",
+      "glbSha256": "92abafd0ca8fd8eb3667ba94f4f3f896bb58295b2823e69ad329c82f5a2a9d4b",
+      "fbxSha256": "dce98e459c0ca3287d7fc642d2520d7e27829e0205c9038d35c8313fc732cb60",
+      "triangles": 510,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_fabric_sack/tied_upright_sack_lod0.fbx",
+      "glb": "CNT/cnt_fabric_sack/cnt_fabric_sack__tied_upright_single_lod0.glb",
+      "glbSha256": "665b85c68791fd61312dff2223d09551fbf9ff4d3a9056c52c820f318c239292",
+      "fbxSha256": "5cf71cc038e987934636077f41da102d864ef3588f188b78b65eb3e70f870cf0",
+      "triangles": 1256,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_fabric_sack/tied_upright_sack_lod1.fbx",
+      "glb": "CNT/cnt_fabric_sack/cnt_fabric_sack__tied_upright_single_lod1.glb",
+      "glbSha256": "8b41515e4fe77f8c799c71d38b7a1196c1c2b0109b33ef8870822e71804ffa96",
+      "fbxSha256": "77432346254f37af6bdef98862ebcddf6fb04e6b06f787fd34d3934700b66369",
+      "triangles": 602,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_relic_chest/ironbound_ajar_loot_lod0.fbx",
+      "glb": "CNT/cnt_relic_chest/cnt_relic_chest__ironbound_ajar_loot_lod0.glb",
+      "glbSha256": "e3a720eb9f22175bb40c5f184cfcc319a90e9fe42ae866f44929d5fdaee6e6cc",
+      "fbxSha256": "00d0ac4865d9fb863175ea28908ff2efb04b9e9e3cfc2bd909e4597d54f3df48",
+      "triangles": 4648,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_relic_chest/ironbound_ajar_loot_lod1.fbx",
+      "glb": "CNT/cnt_relic_chest/cnt_relic_chest__ironbound_ajar_loot_lod1.glb",
+      "glbSha256": "b3f49882aa289abe7a6f4c7b8f44f43acda9fb035920fc355583ade7e181cb1e",
+      "fbxSha256": "5506bf3c4065c861769503d9c7c765ec341b8582290852264be3895e8ad26801",
+      "triangles": 2534,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_relic_chest/banded_oak_chest_lod0.fbx",
+      "glb": "CNT/cnt_relic_chest/cnt_relic_chest__ironbound_closed_lod0.glb",
+      "glbSha256": "e2fa3ef95b66eb51a4d22e315654fffd379322a8a682b2e502c0a28dd0d4076c",
+      "fbxSha256": "9dce0ddefb06c298c6818c1acea52a1dd2c8c94cb0ce8f02e43731d7f03c519b",
+      "triangles": 3348,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_relic_chest/banded_oak_chest_lod1.fbx",
+      "glb": "CNT/cnt_relic_chest/cnt_relic_chest__ironbound_closed_lod1.glb",
+      "glbSha256": "4644cb53522ed94e115b2e7184432949e746e1bec5024caa17bdbba0d4daaf57",
+      "fbxSha256": "2f275580438951e5644ef208d565149d8836357d8e801240d69acdb2071c3640",
+      "triangles": 1912,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_supply_pallet/pallet_standard_intact_lod0.fbx",
+      "glb": "CNT/cnt_supply_pallet/cnt_supply_pallet__pallet_standard_intact_lod0.glb",
+      "glbSha256": "fdcb19f8d2452b4f911a6e045fef455328dedfaabec88f615572f90f864280ed",
+      "fbxSha256": "3948145e7cc8ac18c7f43aa93c157fae8060940ba5eec17e724a944c3647524b",
+      "triangles": 648,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_supply_pallet/pallet_standard_intact_lod1.fbx",
+      "glb": "CNT/cnt_supply_pallet/cnt_supply_pallet__pallet_standard_intact_lod1.glb",
+      "glbSha256": "0ff9576033521a0b49e96f5bf68b6eb111e5453125a039d5bb06adeb5eef15e6",
+      "fbxSha256": "6947db3de518ba3ec8b527f7370260ba4de6e2185161e5ad97b6846f854e6436",
+      "triangles": 457,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_supply_pallet/pallet_worn_chipped_lod0.fbx",
+      "glb": "CNT/cnt_supply_pallet/cnt_supply_pallet__pallet_worn_chipped_lod0.glb",
+      "glbSha256": "a2f22b696253ab1f1752b966f850c30d1d95aa3192a6f51d4061b962d592160a",
+      "fbxSha256": "b0e6376a8b025f815d9a4b0ba0fdc9258ad6422a32802a13b06a4d480a97a04b",
+      "triangles": 582,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_supply_pallet/pallet_worn_chipped_lod1.fbx",
+      "glb": "CNT/cnt_supply_pallet/cnt_supply_pallet__pallet_worn_chipped_lod1.glb",
+      "glbSha256": "34d5afc4e8362f7f9f198dde59567d698e7d9bd64ad0b0b1f860040c750ef97a",
+      "fbxSha256": "6de92f0baeeccac4aec2ee46eaad3e7d538bb3d2eb5f6c8fce08dff7f114e26e",
+      "triangles": 423,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_wood_barrel/stave_broken_lod0.fbx",
+      "glb": "CNT/cnt_wood_barrel/cnt_wood_barrel__stave_broken_dry_lod0.glb",
+      "glbSha256": "6b5f30e0be5c87de0734a4e3a0f036f91f8104fd41ecdf9975167819d1e7a2d9",
+      "fbxSha256": "951bc05f32ded83164b0c1b4d77df22e12ff38358ea114a2500bba72fc67c9bb",
+      "triangles": 3472,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_wood_barrel/stave_broken_lod1.fbx",
+      "glb": "CNT/cnt_wood_barrel/cnt_wood_barrel__stave_broken_dry_lod1.glb",
+      "glbSha256": "6ad9426f581bd90b31cd65f1c38d4faccdf15d857533126cc4e1dbac1ecf40fe",
+      "fbxSha256": "3c50d5124908047a4bae7ae378cc0b7e72d7f8b852eddd431605ef494f14af23",
+      "triangles": 1559,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_wood_barrel/tipped_on_side_chocked_lod0.fbx",
+      "glb": "CNT/cnt_wood_barrel/cnt_wood_barrel__tipped_chocked_side_lod0.glb",
+      "glbSha256": "676cff93500dfd51965ae00f8711c212e465fae4578e83145eff4d8169ae75ce",
+      "fbxSha256": "c52ee5c4500143b11ce48e0021b144a75f5f1eb2a45ae512f3a5450be2d8c50b",
+      "triangles": 3832,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "CNT/cnt_wood_barrel/tipped_on_side_chocked_lod1.fbx",
+      "glb": "CNT/cnt_wood_barrel/cnt_wood_barrel__tipped_chocked_side_lod1.glb",
+      "glbSha256": "496cf76c302f6ae3db910fadd1ee7358d6c440cb1f5b123601aca811a7f398fb",
+      "fbxSha256": "0f4639b62794642daf19be71130cc2ba3efb7a09f17a495d2ad9a74c7d1fb9fa",
+      "triangles": 1727,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "RUB/rub_wood_splinters/shattered_crate_corner_lod0.fbx",
+      "glb": "RUB/rub_wood_splinters/rub_wood_splinters__collapsed_debris_lod0.glb",
+      "glbSha256": "98dcc319faba02892c7d1df60233114f4412208439d014081fc047eb344a717f",
+      "fbxSha256": "c51f1044a304af7364ffad6553c634dc6f27c5596d56225d10d27c3f50ac6899",
+      "triangles": 752,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "RUB/rub_wood_splinters/shattered_crate_corner_lod1.fbx",
+      "glb": "RUB/rub_wood_splinters/rub_wood_splinters__collapsed_debris_lod1.glb",
+      "glbSha256": "35b03493d48d4f267ad1fd969d1d97255ea6d01e29c16e73a5761f9e01f8088f",
+      "fbxSha256": "f8e23e5e9f1f3e2324e708f80f848c9b4d1899f168c60df78dc610e60e15161d",
+      "triangles": 502,
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27"
+    },
+    {
+      "fbx": "EXP/exp_survey_marker/ground_benchmark_plate_lod0.fbx",
+      "fbxSha256": "6a053059782db0c0b662ef86be0ba5bf71945af8566ea0a49845b2f9d515f7b3",
+      "triangles": 452,
+      "source": "VastCore original, reference: https://www.co-ops.nos.noaa.gov/publications/Users_Guide_to_Vertical_Control_and_Geodetic_Leveling_for_CO-OPS_Observing_Systems-May_2018.pdf",
+      "converter": "scripts/build-ds011-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "EXP/exp_survey_marker/ground_benchmark_plate_lod1.fbx",
+      "fbxSha256": "ebff051de883f53d9d7e93147d7cc0219de5e99280d8cd0ccd1231eeab12f566",
+      "triangles": 248,
+      "source": "VastCore original, reference: https://www.co-ops.nos.noaa.gov/publications/Users_Guide_to_Vertical_Control_and_Geodetic_Leveling_for_CO-OPS_Observing_Systems-May_2018.pdf",
+      "converter": "scripts/build-ds011-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "SET/set_expedition_tent/canvas_aframe_open_lod0.fbx",
+      "fbxSha256": "d1e05146938197e0f6ac040c1481ed5ddaf8760feca4f507b7e3da535f8f6399",
+      "triangles": 4752,
+      "source": "VastCore original",
+      "converter": "scripts/build-ds011-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "SET/set_expedition_tent/canvas_aframe_open_lod1.fbx",
+      "fbxSha256": "a4fc9da8ab62cec62f168644a03185bd39dd93e523843fdf29b96263d0e8a5b2",
+      "triangles": 1854,
+      "source": "VastCore original",
+      "converter": "scripts/build-ds011-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "CNT/cnt_steel_drum/ribbed_200L_upright_lod0.fbx",
+      "fbxSha256": "61d1aa671c530ca3fa14a662f3a5351001701405e8189537c6ea5f8535a5b589",
+      "triangles": 1473,
+      "source": "https://polyhaven.com/a/barrel_03",
+      "converter": "scripts/build-ds011-props.py (Blender 5.2.0 LTS)",
+      "license": "CC0-1.0"
+    },
+    {
+      "fbx": "CNT/cnt_steel_drum/tipped_drum_lod0.fbx",
+      "fbxSha256": "917908d1dcce9a5612f848bcde3e1cebec82bb861f80da9c66d6caa9bed53b32",
+      "triangles": 1473,
+      "source": "https://polyhaven.com/a/barrel_03",
+      "converter": "scripts/build-ds011-props.py (Blender 5.2.0 LTS)",
+      "license": "CC0-1.0"
+    },
+    {
+      "fbx": "CNT/cnt_steel_drum/ribbed_200L_upright_lod1.fbx",
+      "fbxSha256": "cc620bbe989967a6796329528e4e0cdb14a0efea2b90d833a0e306a18192cc9e",
+      "triangles": 760,
+      "source": "https://polyhaven.com/a/barrel_03",
+      "converter": "scripts/build-ds011-props.py (Blender 5.2.0 LTS)",
+      "license": "CC0-1.0"
+    },
+    {
+      "fbx": "CNT/cnt_steel_drum/tipped_drum_lod1.fbx",
+      "fbxSha256": "be30fd13775081cc6ef4a1ecdaf9644246971ab0df8a015ab8ecd6dad478b9e8",
+      "triangles": 760,
+      "source": "https://polyhaven.com/a/barrel_03",
+      "converter": "scripts/build-ds011-props.py (Blender 5.2.0 LTS)",
+      "license": "CC0-1.0"
+    },
+    {
+      "fbx": "SET/set_work_table_bench/rough_plank_table_lod0.fbx",
+      "fbxSha256": "a56007fb1ee56314f88fa2222df5b11c133a1d2d8aa5f04f90e6af7b86ed35a0",
+      "triangles": 600,
+      "source": "https://polyhaven.com/a/painted_wooden_table",
+      "converter": "scripts/build-ds011-props.py (Blender 5.2.0 LTS)",
+      "license": "CC0-1.0"
+    },
+    {
+      "fbx": "SET/set_work_table_bench/rough_plank_table_lod1.fbx",
+      "fbxSha256": "90e5094671876afc73b26b6d29e9b331a7173da29b1b4e2e94408b4063302fa4",
+      "triangles": 360,
+      "source": "https://polyhaven.com/a/painted_wooden_table",
+      "converter": "scripts/build-ds011-props.py (Blender 5.2.0 LTS)",
+      "license": "CC0-1.0"
+    },
+    {
+      "fbx": "SET/set_lantern_beacon/iron_oil_lantern_lod0.fbx",
+      "fbxSha256": "99fa69b4cffdd66f3b7e72531ef3e87834a8228d6c49f417db8332beaceda658",
+      "triangles": 1797,
+      "source": "https://polyhaven.com/a/Lantern_01",
+      "converter": "scripts/build-ds011-props.py (Blender 5.2.0 LTS)",
+      "license": "CC0-1.0"
+    },
+    {
+      "fbx": "SET/set_lantern_beacon/iron_oil_lantern_lod1.fbx",
+      "fbxSha256": "474344f32b95fe051b9c19885d61ecc01db237c39894ac36276133df5a19066c",
+      "triangles": 899,
+      "source": "https://polyhaven.com/a/Lantern_01",
+      "converter": "scripts/build-ds011-props.py (Blender 5.2.0 LTS)",
+      "license": "CC0-1.0"
+    },
+    {
+      "fbx": "MAC/mac_field_generator/open_cage_diesel_gen_lod0.fbx",
+      "fbxSha256": "648ef54a230eee3eae341d8968da8f93b33ce94b244a324a2cd73e13ee794c44",
+      "triangles": 4000,
+      "source": "https://polyhaven.com/a/portable_generator",
+      "converter": "scripts/build-ds011-props.py (Blender 5.2.0 LTS)",
+      "license": "CC0-1.0"
+    },
+    {
+      "fbx": "MAC/mac_field_generator/open_cage_diesel_gen_lod1.fbx",
+      "fbxSha256": "9daad97aaed2addc7dd75e5d6a25cc870abe8acbfceb2d4295c50a38d6100b76",
+      "triangles": 1900,
+      "source": "https://polyhaven.com/a/portable_generator",
+      "converter": "scripts/build-ds011-props.py (Blender 5.2.0 LTS)",
+      "license": "CC0-1.0"
+    },
+    {
+      "fbx": "STR/str_metal_barricade/damaged_chipped_barrier_lod0.fbx",
+      "fbxSha256": "f1bf8d3747ba547fa5e2c58dd264ba9dd360e3785f60255f097bef9a5d933cc4",
+      "triangles": 4000,
+      "source": "https://polyhaven.com/a/concrete_road_barrier_02",
+      "converter": "scripts/build-ds011-props.py (Blender 5.2.0 LTS)",
+      "license": "CC0-1.0"
+    },
+    {
+      "fbx": "STR/str_metal_barricade/damaged_chipped_barrier_lod1.fbx",
+      "fbxSha256": "5111b8fff28ddfb695d72bce5d962a5b6db5a38f4354633d99838e82f4224b36",
+      "triangles": 1850,
+      "source": "https://polyhaven.com/a/concrete_road_barrier_02",
+      "converter": "scripts/build-ds011-props.py (Blender 5.2.0 LTS)",
+      "license": "CC0-1.0"
     }
   ]
 }

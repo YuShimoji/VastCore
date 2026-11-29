@@ -213,17 +213,17 @@ VastCore の現行3D景観（砂岩・乾燥地）と今後の展開予定（古
 
 ## 8. 実アセットの差し替え口（2026-11-27）
 
-Proof Slice（`RegionLookSpec.Props`）に、実モデルで置いた組を足す入口。既定は切（`RegionLookSpec.PropsRealAssets = false`）で、今までの比較と既定の場面は変わらない。入れると同じ配置でプレースホルダの組（`DS011_Props_Proof`）と実アセットの組（`DS011_Props_Real`）を作り、実アセットの組を出す。
+Props Proof は同じ配置に `DS011_Props_Proof`（仮形状）と `DS011_Props_Real`（FBX）を作る。`RegionLookSpec.PropsRealAssets` の既定は切。メニューから開くと実モデルを表示する。
 
 | 部分 | 中身 |
 |---|---|
-| 置き場所 | `Assets/Art/Models/<ドメイン>/<カタログ ID>/<変種>_lod0.*`・`_lod1.*`（lod の無い名前は LOD0 だけ）。Unity が GameObject として取り込めた物だけを数え、対応する実モデルが無い状態はプレースホルダで置く。取り込みの既定は `RegionPropModelImport`（カメラ・光・動き・当たり判定なし、接線を計算、材質は名前だけ） |
-| 読み出し | `IRegionPropAssetSource`（Editor は `RegionPropAssetDatabase` が AssetDatabase で読む）。選び方は `RegionPropAssets`（EditMode で試験） |
-| 変種 | 損傷・組み方・形の値（`fallen_drum`・`broken_mid`・`intact` など）を変種の名前に探し、無ければ全部から。同じ群れの隣どうしは別の変種（瓦礫を2つ以上並べても同じ物に見えない） |
-| 大きさ | 横の大きい方をカタログの寸法×個体の倍率に合わせる。瓦礫（`rub_stone_rubble_pile`・`rub_masonry_blocks`）の GLB は1つで群れ全体（大・中・細の3層）なので、作った大きさのまま CorePile にだけ置き、中と細の個体は置かない。傾きは地面の法線に合わせる |
-| 材質（V4） | 元の材質の名前から共有の材質へ: 木は Poly Haven `raw_plank_wall`、砂岩は `worn_rock_natural_01`（粗さの画像が無いので一定 0.88）、砂・灰は既存の ambientCG Ground054 の色。砂岩と砂は地形の岩と土の色へ寄せる（8.1節）。Pale・Warm・Deep・Dark・Charred などは明るさと暖かさで変える。個体ごとの明るさ（`TintShift`）と暖かさは MaterialPropertyBlock |
-| 環境順応（V7） | シェーダー `Vastcore/RegionProp`: 上を向いた面に砂塵（`TopDust`）、足元の地面（傾いた平面）から帯の高さ（`GroundSkirtBlendM`、大きい物ほど広い）までを地面の色へ。光と空気は地形と同じ |
-| 入口 | `-propsCompare true -propsReal true` で `props-*-real.png` を足して撮る（`region-map.ps1` には未接続。Unity の `-executeMethod Vastcore.RegionMap.Editor.RegionTerrainViewMenu.CaptureFromCommandLine` に直接渡す） |
+| 置き場所 | `Assets/Art/Models/<Domain>/<CatalogId>/<変種>_lod0.fbx`・`_lod1.fbx`。LOD 無表記は LOD0。Unity が読めない組は仮形状で置く。`RegionPropModelImport` は接線を計算し、カメラ・光・動き・Collider を除く |
+| 読み出し | `IRegionPropAssetSource`。Editor は AssetDatabase、Player は Resources の `RegionPropAssetRegistry`。Editor の再生成メニューとビルド前処理で焼く |
+| 変種 | `RegionPropAssets` は損傷・組み方・形を名前に照合し、同じ群れの隣に違う型を選ぶ。木箱見本と野営具見本は指定の形を優先する |
+| 大きさ | 横幅をカタログの寸法×倍率に合わせる。瓦礫2種は大・中・細を1 FBX で持つため、CorePile に原寸で置き、法線に合わせる |
+| 材質（V4） | FBX の材質名から木・砂岩・砂・布・鍛鉄の共有 PBR を割り当てる。砂岩の粗さは 0.88。色合わせは8.1節。焼き込み材質は固有 UV の色・法線・ARM（AO／粗さ／金属度）を使う。個体の色差は MaterialPropertyBlock で渡す |
+| 環境順応（V7） | `Vastcore/RegionProp` が上面の砂塵（`TopDust`）と接地帯（`GroundSkirtBlendM`）を地形の光・空気に合わせる |
+| 撮影 | Unity の `-executeMethod Vastcore.RegionMap.Editor.RegionTerrainViewMenu.CaptureFromCommandLine -propsCompare true -propsReal true` で比較 PNG を撮る |
 
 配置の傾きの符号を直した（`RegionPropPlacementSolver.ResolveTilt`）。前と右の向きを Core の座標で取り違えていて、斜面の向きによって下り側が浮いていた（プレースホルダも同じ）。
 
@@ -253,13 +253,13 @@ GLB 71 個を Blender 5.2 で FBX に変換し（`scripts/glb-to-fbx.py`）、`A
 
 未確認: Props を足した時の GPU 時間（三角形の数だけ測った）、LOD1 へ切り替わる距離の見え方、通常 Editor のメニュー（`Open 3D Mesa Look + DS-011 Props Proof`）からの実アセットの表示。
 
-### 8.2 木箱・木樽・瓦礫の通常配置（2026-11-27）
+### 8.2 木箱・木樽・瓦礫・野営具の通常配置
 
 `Vastcore > Region Map > Open 3D Mesa Look + DS-011 Props Proof` で、通常の AssetDatabase 読み出しから `DS011_Props_Real` を表示する。撮影は既存の `CaptureFromCommandLine` に `-regionSeed 9 -propsCompare true -propsReal true -lookSky ours` を渡す。実モデルの二段積みは `props-stack-real.png`、斜面は `props-rubble-real.png`、接地の値は `props-proof-report.txt`。
 
-GameProjects の木箱6型・木樽2型・扇状の瓦礫1型を、元GLBのSHA-256を既存71点と照合して通常の `Assets/Art/Models/` に追加。元GLBと変換後FBXは `model-source.json` で照合できる。既存の瓦礫4型（各LOD0/LOD1）は維持する。カタログの `clusterModelVariant` に指定された群れ全体モデルがあれば、同じ群れに1点だけ置く。未取得時は従来のモデル選択に戻る。
+人工物の品質基準は筋交い入り木箱の実寸の継ぎ目・金具・木目・接地。DS-011 は 38 原型中26（P0 は17中17）に FBX がある。`props-camp` と `props-survey` で新しい野営具と測量標を見られる。[比較](<D:/AI-Runs/VastCore/props-quality/index.html>)。[素材と変換元](../../Assets/Art/Models/model-source.json)。
 
-積み上げは閉じた木箱を支持に選び、上段の敷木を下段の蓋の高さに合わせる。箱を別に置く荷台は土台として使い、積荷付きパレットをそこへ重ねない。開口と蓋付きの樽は実モデルを使い、横倒し樽に対応するFBXが無い場合は仮モデルで姿勢を保つ。瓦礫は下り方向へ向け、描画地形の三角形から各石の沈み込みを求める。
+木箱の敷木は下段の蓋または空荷台の板に合わせる。立てた木樽と横倒し樽は姿勢に合う FBX を選ぶ。瓦礫は `clusterModelVariant` の指定があれば群れに1点を置き、描画地形の三角形に合わせて下り方向へ接地する。
 
 [seed 9の通常配置での撮影結果](<D:/AI-Runs/VastCore/ds011-glb-fbx-20261127/seed9-placement/props-proof-report.txt>)では、筋交い入り木箱の敷木2本と蓋の高さの差は最大0.043 cm。斜度30.6°の瓦礫は地面に触れる28片の最低点を地表から0.3〜1.2 cm下へ収め、上の2片は支持する石に追従させた。
 

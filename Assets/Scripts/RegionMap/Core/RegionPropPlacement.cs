@@ -63,6 +63,8 @@ namespace Vastcore.RegionMap
         public RegionBiome Biome = RegionBiome.Desert;
         public RegionLookViewpoint CratesViewpoint;
         public RegionLookViewpoint RubbleViewpoint;
+        public RegionLookViewpoint CampViewpoint;
+        public RegionLookViewpoint SurveyViewpoint;
         public float CratesCenterX, CratesCenterZ;
         public float RubbleCenterX, RubbleCenterZ;
         public float RubbleFlowDirX, RubbleFlowDirZ;
@@ -524,6 +526,8 @@ namespace Vastcore.RegionMap
                 {
                     RegionPropInstance pallet = ResolveSingle(palletProp, seed, 500 + i, px, py, pz,
                         Math.Min(sDeg, 6f), sDx, sDz, null, "PalletBase", 1f, inst.YawDeg);
+                    pallet.ClusterIndex = inst.ClusterIndex;
+                    pallet.MemberIndex = inst.MemberIndex;
                     slice.Instances.Add(pallet);
                     inst.Y += 0.15f;
                 }
@@ -612,7 +616,86 @@ namespace Vastcore.RegionMap
                 rubRelE + rubDx * 1.4f, rubRelS + rubDz * 1.4f, 0.5f,
                 52f);
 
+            AddCampShowcase(catalog, scene, slice, seed, crateX, crateZ);
             return slice;
+        }
+
+        private static void AddCampShowcase(RegionPropCatalog catalog, RegionLookScene scene,
+            RegionPropProofSlice slice, uint seed, float crateX, float crateZ)
+        {
+            FindCampSpot(scene, crateX, crateZ, out float campX, out float campZ);
+            var equipment = new (string Id, string Mesh, float X, float Z, float Yaw)[]
+            {
+                ("set_expedition_tent", "canvas_aframe_open", 0f, -1.8f, 0f),
+                ("cnt_fabric_sack", "tied_upright_sack", -1.85f, 0.10f, 22f),
+                ("cnt_fabric_sack", "open_rolled_top_sack", -1.47f, 0.52f, 305f),
+                ("cnt_relic_chest", "banded_oak_chest", -0.50f, 0.45f, 17f),
+                ("set_work_table_bench", "rough_plank_table", 1.8f, -0.20f, 344f),
+                ("set_lantern_beacon", "iron_oil_lantern", 0.90f, 0.80f, 20f),
+                ("rub_wood_splinters", "shattered_crate_corner", -1.2f, 1.30f, 358f),
+                ("exp_survey_marker", "ground_benchmark_plate", 2.6f, 2.65f, 18f),
+                ("cnt_wood_barrel", "tipped_on_side_chocked", -2.95f, -0.1f, 52f)
+            };
+            for (int i = 0; i < equipment.Length; i++)
+            {
+                var item = equipment[i];
+                if (!catalog.TryGetProp(item.Id, out RegionPropDefinition prop)) continue;
+                // 日が当たる北西から入口と足元を見られるよう、展示全体を反転する。
+                float x = campX - item.X, z = campZ - item.Z;
+                SampleSlope(scene, x, z, out float slope, out float dx, out float dz);
+                RegionPropInstance instance = ResolveSingle(prop, seed, 900 + i, x,
+                    scene.RenderedHeightAt(x, z), z, slope, dx, dz,
+                    role: "CampShowcase", scaleOverride: 1f, yawOverride: item.Yaw + 180f,
+                    constructionOverride: item.Mesh == "tipped_on_side_chocked" ? "tipped_sideways" : null);
+                instance.MeshVariant = item.Mesh;
+                slice.Instances.Add(instance);
+            }
+
+            float east = campX - scene.CenterX, south = campZ - scene.CenterZ;
+            slice.CampViewpoint = new RegionLookViewpoint("props-camp",
+                east - 1.9f, south - 5.1f, 1.85f, east, south + 0.5f, 0.85f, 47f);
+            slice.SurveyViewpoint = new RegionLookViewpoint("props-survey",
+                east - 3.05f, south - 3.52f, 0.98f, east - 2.6f, south - 2.65f, 0.14f, 36f);
+        }
+
+        private static void FindCampSpot(RegionLookScene scene, float crateX, float crateZ, out float bestX, out float bestZ)
+        {
+            float startX = crateX + 13f, startZ = crateZ + 12f;
+            bestX = startX;
+            bestZ = startZ;
+            float bestScore = float.PositiveInfinity;
+            var obstacles = new List<RegionRock>();
+            foreach (RegionRock rock in scene.InnerRocks?.Rocks ?? Array.Empty<RegionRock>())
+            {
+                if (rock.Top > 0.1f && Math.Abs(rock.X - startX) < 32f && Math.Abs(rock.Z - startZ) < 32f)
+                    obstacles.Add(rock);
+            }
+            for (int j = -6; j <= 6; j++)
+            for (int i = -6; i <= 6; i++)
+            {
+                float x = startX + i * 4f, z = startZ + j * 4f;
+                float dx = x - crateX, dz = z - crateZ;
+                if (dx * dx + dz * dz < 100f) continue;
+                float low = float.PositiveInfinity, high = float.NegativeInfinity;
+                for (int sampleZ = -3; sampleZ <= 3; sampleZ++)
+                for (int sampleX = -3; sampleX <= 3; sampleX++)
+                {
+                    float height = scene.RenderedHeightAt(x + sampleX, z + sampleZ);
+                    low = Math.Min(low, height);
+                    high = Math.Max(high, height);
+                }
+                float score = high - low + 0.035f * (Math.Abs(i) + Math.Abs(j));
+                foreach (RegionRock rock in obstacles)
+                {
+                    float reach = 3.3f + rock.Size * 0.5f;
+                    if (Math.Abs(rock.X - x) < reach && Math.Abs(rock.Z - z) < reach)
+                        score += rock.Top;
+                }
+                if (score >= bestScore) continue;
+                bestScore = score;
+                bestX = x;
+                bestZ = z;
+            }
         }
 
         private static void FindGentleSpot(RegionLookScene scene, float startX, float startZ, float radius,

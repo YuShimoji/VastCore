@@ -113,6 +113,7 @@ namespace Vastcore.RegionMap
             float rootY = realRoot.transform.position.y;
             var completeClusters = new HashSet<(string, int)>();
             var crateSupports = new Dictionary<(int, int), Transform>();
+            var pallets = new Dictionary<(int, int), Transform>();
             for (int i = 0; i < slice.Instances.Count; i++)
             {
                 RegionPropInstance inst = slice.Instances[i];
@@ -143,12 +144,17 @@ namespace Vastcore.RegionMap
                     result.RealModelCount++;
                 }
                 PlaceInstance(go.transform, realRoot.transform, inst);
+                if (model != null && inst.PropId == "cnt_supply_pallet" && inst.Role == "PalletBase")
+                    pallets[(inst.ClusterIndex, inst.MemberIndex)] = go.transform;
                 if (model != null && !covered && inst.PropId == "cnt_wood_crate")
                 {
+                    if (inst.Role == "ShowcaseRow" && inst.NeedsPalletBase &&
+                        pallets.TryGetValue((inst.ClusterIndex, inst.MemberIndex), out Transform pallet))
+                        SeatCrate(go.transform, pallet, "PalletDeck", "crate pallet", result);
                     if (inst.Role == "BaseLayer") crateSupports[(inst.ClusterIndex, inst.MemberIndex)] = go.transform;
                     if (inst.StackSupportMemberIndex >= 0 &&
                         crateSupports.TryGetValue((inst.ClusterIndex, inst.StackSupportMemberIndex), out Transform support))
-                        SeatCrate(go.transform, support, result);
+                        SeatCrate(go.transform, support, "Lid board", "crate stack", result);
                 }
                 if (heightAt != null && model != null && !covered && RegionPropAssets.IsClusterModel(inst.PropId))
                 {
@@ -181,33 +187,35 @@ namespace Vastcore.RegionMap
             // 別の荷を載せる土台に、箱が焼き込まれた cargo 付きパレットを重ねない。
             if (inst.Role == "PalletBase" && inst.PropId == "cnt_supply_pallet")
                 models = models.Where(model => !model.Variant.StartsWith("cargo-", StringComparison.Ordinal)).ToArray();
+            if (inst.PropId == "cnt_wood_barrel")
+            {
+                bool tipped = inst.ConstructionVariant == "tipped_sideways";
+                models = models.Where(model => model.Variant.Contains("tipped") == tipped).ToArray();
+            }
             if (models.Count == 0) return null;
             RegionPropModel chosen = models[RegionPropAssets.PickVariant(inst, models.Select(model => model.Variant).ToArray())];
-            if (inst.PropId == "cnt_wood_barrel" && inst.ConstructionVariant == "tipped_sideways" &&
-                !chosen.Variant.Contains("tipped"))
-                return null;
             if (inst.PropId == "cnt_wood_crate" && inst.DamageState == "collapsed_wreck" &&
                 !chosen.Variant.Contains("collapsed"))
                 return null;
             return chosen;
         }
 
-        private static void SeatCrate(Transform upper, Transform lower, Result result)
+        private static void SeatCrate(Transform upper, Transform lower, string supportPart, string measurement, Result result)
         {
-            var lid = lower.Find("Model/LOD0").GetComponentsInChildren<MeshFilter>(true)
-                .Where(part => PartNamed(part, "Lid board")).ToArray();
+            var deckParts = lower.Find("Model/LOD0").GetComponentsInChildren<MeshFilter>(true)
+                .Where(part => PartNamed(part, supportPart)).ToArray();
             var skids = upper.Find("Model/LOD0").GetComponentsInChildren<MeshFilter>(true)
                 .Where(part => PartNamed(part, "Skid")).ToArray();
-            if (lid.Length == 0 || skids.Length == 0) return;
+            if (deckParts.Length == 0 || skids.Length == 0) return;
 
             upper.rotation = Quaternion.FromToRotation(upper.up, lower.up) * upper.rotation;
             upper.position = lower.position;
-            float deck = lid.Max(part => PartHeight(part, lower).y);
+            float deck = deckParts.Max(part => PartHeight(part, lower).y);
             float bottom = skids.Min(part => PartHeight(part, lower).x);
             upper.position += lower.up * (deck - bottom);
             float maxGap = skids.Max(part => Math.Abs(PartHeight(part, lower).x - deck));
             result.ContactMeasurements.Add(FormattableString.Invariant(
-                $"crate stack: lower={lower.name} upper={upper.name} skids={skids.Length} maxGapCm={maxGap * 100f:F3}"));
+                $"{measurement}: lower={lower.name} upper={upper.name} skids={skids.Length} maxGapCm={maxGap * 100f:F3}"));
         }
 
         private static bool PartNamed(MeshFilter part, string name) =>
@@ -442,6 +450,26 @@ namespace Vastcore.RegionMap
 
         private static Material RealMaterial(RealContext ctx, string sourceName)
         {
+            const string glass = "DS011_Lantern_Glass";
+            if (sourceName == glass)
+            {
+                if (ctx.Materials.TryGetValue(glass, out Material lens)) return lens;
+                lens = new Material(FindPropShader()) { name = glass, hideFlags = HideFlags.DontSave };
+                lens.SetColor("_BaseColor", new Color(0.79f, 0.73f, 0.62f, 0.24f));
+                lens.SetFloat("_Smoothness", 0.88f);
+                lens.SetFloat("_Surface", 1f);
+                lens.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+                lens.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+                lens.SetInt("_SrcBlendAlpha", (int)BlendMode.One);
+                lens.SetInt("_DstBlendAlpha", (int)BlendMode.OneMinusSrcAlpha);
+                lens.SetInt("_ZWrite", 0);
+                lens.SetOverrideTag("RenderType", "Transparent");
+                lens.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                lens.SetShaderPassEnabled("ShadowCaster", false);
+                lens.renderQueue = (int)RenderQueue.Transparent;
+                ctx.Materials.Add(glass, lens);
+                return lens;
+            }
             RegionPropSurface surface = RegionPropAssets.SurfaceFor(sourceName, ctx.WeatherGrassland);
             if (ctx.Materials.TryGetValue(surface.Key, out Material cached)) return cached;
             var mat = new Material(ctx.Shader) { name = "DS011_Real_" + surface.Key, hideFlags = HideFlags.DontSave };
@@ -462,6 +490,8 @@ namespace Vastcore.RegionMap
             {
                 mat.SetTexture("_RoughnessMap", rough);
                 mat.SetFloat("_UseRoughnessMap", 1f);
+                if (surface.PackedSurface && mat.HasProperty("_PackedSurface"))
+                    mat.SetFloat("_PackedSurface", 1f);
             }
             // tint は線形の値。Linear の色空間では Unity がマテリアルの色を sRGB とみなして線形へ直して渡すので、先に gamma へ戻す
             Color baseColor = QualitySettings.activeColorSpace == ColorSpace.Linear ? tint.gamma : tint;

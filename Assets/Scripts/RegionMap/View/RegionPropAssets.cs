@@ -50,6 +50,8 @@ namespace Vastcore.RegionMap
         public float Warmth;
         public float Roughness = 0.85f;
         public float Metallic;
+        /// <summary>RoughnessPath の RGB が AO・粗さ・金属度の順に格納された材質。</summary>
+        public bool PackedSurface;
         public float StoneTileMetres;
         public float TimberMapping;
     }
@@ -74,7 +76,7 @@ namespace Vastcore.RegionMap
         /// <summary>SurfaceFor が参照する全共有テクスチャの Assets 相対パス一覧（単一正本）。</summary>
         public static IReadOnlyList<string> AllSharedTexturePaths()
         {
-            return new[]
+            var paths = new List<string>
             {
                 WoodSet + "raw_plank_wall_diff_2k.jpg",
                 WoodSet + "raw_plank_wall_nor_gl_2k.jpg",
@@ -96,8 +98,24 @@ namespace Vastcore.RegionMap
                 MeadowFoliageSet + "meadow_foliage_blade_diff_1k.jpg",
                 MeadowFoliageSet + "meadow_foliage_blade_nor_gl_1k.jpg",
                 MeadowFoliageSet + "meadow_foliage_blade_rough_1k.jpg",
-                SandColor
+                SandColor,
+                ClothSet + "field_canvas_burlap_diff_1k.jpg",
+                ClothSet + "field_canvas_burlap_nor_gl_1k.jpg",
+                ClothSet + "field_canvas_burlap_rough_1k.jpg",
+                IronSet + "forged_weathered_iron_diff_1k.jpg",
+                IronSet + "forged_weathered_iron_nor_gl_1k.jpg",
+                IronSet + "forged_weathered_iron_rough_1k.jpg",
+                ConcreteSet + "Concrete034_1K-JPG_Color.jpg",
+                ConcreteSet + "Concrete034_1K-JPG_NormalGL.jpg"
             };
+            foreach (KeyValuePair<string, string> item in BakedDomains)
+            {
+                RegionPropSurface surface = BakedSurface(item.Key, item.Value);
+                paths.Add(surface.ColorPath);
+                paths.Add(surface.NormalPath);
+                paths.Add(surface.RoughnessPath);
+            }
+            return paths;
         }
 
         public const string ModelsRoot = "Assets/Art/Models";
@@ -108,6 +126,18 @@ namespace Vastcore.RegionMap
         public const string MeadowTurfSet = "Assets/Art/Textures/NAT/grassland_meadow_turf/";
         public const string MeadowLoamSet = "Assets/Art/Textures/NAT/grassland_loam_soil/";
         public const string MeadowFoliageSet = "Assets/Art/Textures/NAT/meadow_foliage_blade/";
+        public const string ClothSet = "Assets/Art/Textures/CNT/field_canvas_burlap/";
+        public const string IronSet = "Assets/Art/Textures/CNT/forged_weathered_iron/";
+        private const string ConcreteSet = "Assets/Art/ModernCity/Textures/Storefront/";
+        private const string BakedPrefix = "ds011_baked_";
+        private static readonly Dictionary<string, string> BakedDomains = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "barrel_03", "CNT" },
+            { "concrete_road_barrier_02", "STR" },
+            { "lantern_01", "SET" },
+            { "painted_wooden_table", "SET" },
+            { "portable_generator", "MAC" }
+        };
         // 砂は既にある ambientCG Ground054 の色だけを使う（MapGenerator の法線は取り込みの設定が legacy のままなので使わない）
         public const string SandColor = "Assets/Resources/MapGenerator/Textures/Ground054_1K-JPG/Ground054_1K-JPG_Color.jpg";
 
@@ -274,9 +304,13 @@ namespace Vastcore.RegionMap
 
         private static IEnumerable<string> MatchTokens(RegionPropInstance inst)
         {
-            // 直接の値を先に、言い換え（pristine→intact、broken→damaged など）を後に試す
-            // 木箱は正確な形の指定を組み方の部分一致より先に見る（slat_open は破損型の名前にも入る）。
-            string[] direct = inst.PropId == "cnt_wood_crate"
+            // 木箱の見本列と横倒しの樽は、損傷の部分一致より指定の形を優先する。
+            bool meshFirst = inst.Role == "CampShowcase"
+                || inst.PropId == "cnt_wood_crate" && inst.Role == "ShowcaseRow"
+                || inst.PropId == "cnt_wood_barrel" && inst.ConstructionVariant == "tipped_sideways";
+            string[] direct = meshFirst
+                ? new[] { inst.MeshVariant, inst.DamageState, inst.ConstructionVariant }
+                : inst.PropId == "cnt_wood_crate"
                 ? new[] { inst.DamageState, inst.MeshVariant, inst.ConstructionVariant }
                 : new[] { inst.DamageState, inst.ConstructionVariant, inst.MeshVariant };
             foreach (string value in direct)
@@ -312,10 +346,47 @@ namespace Vastcore.RegionMap
             if (instanceSuffix >= 0) raw = raw.Substring(0, instanceSuffix);
             string n = raw.ToLowerInvariant();
             var s = new RegionPropSurface { Key = n };
+            if (n.StartsWith(BakedPrefix, StringComparison.Ordinal))
+            {
+                string asset = n.Substring(BakedPrefix.Length);
+                if (BakedDomains.TryGetValue(asset, out string domain))
+                    return BakedSurface(asset, domain);
+            }
+            if (n == "survey_concrete")
+            {
+                s.ColorPath = ConcreteSet + "Concrete034_1K-JPG_Color.jpg";
+                s.NormalPath = ConcreteSet + "Concrete034_1K-JPG_NormalGL.jpg";
+                s.Roughness = 0.89f;
+                return s;
+            }
+            if (n == "survey_bronze" || n == "survey_bronze_stamp" || n == "mat_metal_agedcopper")
+            {
+                s.Linear = n == "survey_bronze_stamp"
+                    ? new Color(0.079f, 0.043f, 0.022f, 1f)
+                    : new Color(0.39f, 0.232f, 0.092f, 1f);
+                s.Metallic = 0.62f;
+                s.Roughness = 0.48f;
+                return s;
+            }
+            if (n.Contains("fabric") || n.Contains("canvas") || n.Contains("burlap") ||
+                n.Contains("rope") || n.Contains("lashing"))
+            {
+                s.ColorPath = ClothSet + "field_canvas_burlap_diff_1k.jpg";
+                s.NormalPath = ClothSet + "field_canvas_burlap_nor_gl_1k.jpg";
+                s.RoughnessPath = ClothSet + "field_canvas_burlap_rough_1k.jpg";
+                s.Linear = new Color(0.41f, 0.30f, 0.17f, 1f);
+                s.Value = n.Contains("bleached") ? 1.34f : n.Contains("rope") ? 0.85f : 1.0f;
+                s.Warmth = n.Contains("bleached") ? -0.5f : 0.3f;
+                s.Roughness = 0.94f;
+                return s;
+            }
             if (n.Contains("iron") || n.Contains("metal"))
             {
                 s.Key = "iron";
                 s.Linear = new Color(0.103f, 0.086f, 0.071f, 1f);
+                s.ColorPath = IronSet + "forged_weathered_iron_diff_1k.jpg";
+                s.NormalPath = IronSet + "forged_weathered_iron_nor_gl_1k.jpg";
+                s.RoughnessPath = IronSet + "forged_weathered_iron_rough_1k.jpg";
                 s.Metallic = 0.72f;
                 s.Roughness = 0.58f;
                 return s;
@@ -345,16 +416,6 @@ namespace Vastcore.RegionMap
                     s.Warmth = -0.35f;
                     s.Roughness = 0.86f;
                 }
-                return s;
-            }
-            if (n.Contains("rope") || n.Contains("lashing"))
-            {
-                s.ColorPath = WoodSet + "raw_plank_wall_diff_2k.jpg";
-                s.NormalPath = WoodSet + "raw_plank_wall_nor_gl_2k.jpg";
-                s.RoughnessPath = WoodSet + "raw_plank_wall_rough_2k.jpg";
-                s.Value = 1.18f;
-                s.Warmth = 0.35f;
-                s.Roughness = 0.94f;
                 return s;
             }
             if (n.Contains("granite"))
@@ -425,6 +486,19 @@ namespace Vastcore.RegionMap
             else if (n.Contains("dark")) s.Value = 0.74f;
             else if (n.Contains("monolith")) { s.Value = 0.9f; s.Warmth = -0.5f; }
             return s;
+        }
+
+        private static RegionPropSurface BakedSurface(string asset, string domain)
+        {
+            string map = $"Assets/Art/Textures/{domain}/{asset}/{asset}";
+            return new RegionPropSurface
+            {
+                Key = BakedPrefix + asset,
+                ColorPath = map + "_diff_1k.jpg",
+                NormalPath = map + "_nor_gl_1k.jpg",
+                RoughnessPath = map + "_arm_1k.jpg",
+                PackedSurface = true
+            };
         }
 
         /// <summary>

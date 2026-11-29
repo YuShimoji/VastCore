@@ -84,7 +84,7 @@ namespace Vastcore.RegionMap.Editor
                 if (view != null) view.AlignViewToObject(camera.transform);
                 Selection.activeGameObject = withPropsProof && look.Props != null ? look.Props.RealRoot ?? look.Props.Root : look.Root;
                 Debug.Log("[RegionMap] 3D: " + DescribeLook(look) + "。視点は「Region Terrain Look/Viewpoints」の far・mid・near と、適地がある場合は alcove-mid・alcove-near・alcove-shelf" +
-                    (withPropsProof ? "、Props Proof は props-crates・props-rubble" : ""));
+                    (withPropsProof ? "、Props Proof は props-crates・props-rubble・props-camp・props-survey" : ""));
             }
             finally
             {
@@ -865,6 +865,13 @@ namespace Vastcore.RegionMap.Editor
                 RegionTerrainView.PlaceLook(camera.transform, look.Scene, slice.RubbleViewpoint);
                 camera.fieldOfView = slice.RubbleViewpoint.FovDegrees;
                 Capture(camera, output, "props-rubble" + suffix + ".png");
+            }
+            foreach (RegionLookViewpoint viewpoint in new[] { slice.CampViewpoint, slice.SurveyViewpoint })
+            {
+                if (viewpoint == null) continue;
+                RegionTerrainView.PlaceLook(camera.transform, look.Scene, viewpoint);
+                camera.fieldOfView = viewpoint.FovDegrees;
+                Capture(camera, output, viewpoint.Name + suffix + ".png");
             }
         }
 

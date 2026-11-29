@@ -14,6 +14,7 @@ Shader "Vastcore/RegionProp"
         _NormalStrength ("Normal strength", Range(0, 2)) = 1
         _Roughness ("Roughness (no map)", Range(0.05, 1)) = 0.85
         [Toggle] _UseRoughnessMap ("Use roughness map", Float) = 0
+        [HideInInspector] _PackedSurface ("Roughness map is AO/roughness/metallic", Float) = 0
         _Metallic ("Metallic", Range(0, 1)) = 0
         _UvScale ("UV scale", Float) = 1
         [HideInInspector] _PropGround ("Ground plane and skirt (per instance)", Vector) = (0, 0, 0, 0)
@@ -55,6 +56,7 @@ Shader "Vastcore/RegionProp"
                 half _NormalStrength;
                 half _Roughness;
                 half _UseRoughnessMap;
+                half _PackedSurface;
                 half _Metallic;
                 float _UvScale;
                 float4 _PropGround;
@@ -115,6 +117,8 @@ Shader "Vastcore/RegionProp"
                 half3 albedo;
                 half3 shade;
                 half roughness;
+                half metallic = _Metallic;
+                half textureOcclusion = 1.0h;
                 [branch]
                 if (_PropPhoto.x > 0.0)
                 {
@@ -158,7 +162,18 @@ Shader "Vastcore/RegionProp"
                     albedo = RegionToLinear(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb) * _BaseColor.rgb;
                     half3 tangentNormal = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, uv), _NormalStrength);
                     shade = normalize(mul(tangentNormal, half3x3(tangent, bitangent, geometricNormal)));
-                    roughness = _UseRoughnessMap > 0.5 ? SAMPLE_TEXTURE2D(_RoughnessMap, sampler_RoughnessMap, uv).r : _Roughness;
+                    roughness = _Roughness;
+                    if (_UseRoughnessMap > 0.5)
+                    {
+                        half3 surfaceMap = SAMPLE_TEXTURE2D(_RoughnessMap, sampler_RoughnessMap, uv).rgb;
+                        roughness = surfaceMap.r;
+                        if (_PackedSurface > 0.5)
+                        {
+                            textureOcclusion = surfaceMap.r;
+                            roughness = surfaceMap.g;
+                            metallic = surfaceMap.b;
+                        }
+                    }
                     if (_PropPhoto.y > 0.5)
                     {
                         half luma = dot(albedo, half3(0.2126h, 0.7152h, 0.0722h));
@@ -213,6 +228,8 @@ Shader "Vastcore/RegionProp"
                 half3 mossColor = RegionDisplayToLinear(_PropMossColor.rgb) * (0.78 + 0.40 * n1);
                 albedo = lerp(albedo, mossColor, moss);
                 roughness = lerp(roughness, 0.92, moss);
+                if (_PackedSurface > 0.5)
+                    metallic *= (1.0h - skirt) * (1.0h - dust) * (1.0h - moss);
 
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 Light light = GetMainLight(shadowCoord);
@@ -225,8 +242,9 @@ Shader "Vastcore/RegionProp"
                 half3 bounce = _RegionBounceColor.rgb * saturate(0.55 - 0.45 * shade.y) * (0.45 + 0.55 * (1.0 - sunlit));
                 // 地面に接する所は空の光が届きにくい（帯の下ほど暗く）
                 half contact = 1.0 - 0.35 * skirt * skirt;
-                half3 diffuseColor = albedo * (1.0 - _Metallic);
-                half3 color = diffuseColor * (light.color * direct + (ambient + bounce) * occlusion.indirectAmbientOcclusion * contact);
+                half indirectOcclusion = occlusion.indirectAmbientOcclusion * contact * textureOcclusion;
+                half3 diffuseColor = albedo * (1.0 - metallic);
+                half3 color = diffuseColor * (light.color * direct + (ambient + bounce) * indirectOcclusion);
 
                 // URP の Lit と同じ近似の GGX。乾いた素材なので反射率 0.04（金属は色）
                 float3 viewDirection = normalize(_WorldSpaceCameraPos - input.positionWS);
@@ -237,8 +255,14 @@ Shader "Vastcore/RegionProp"
                 float lh = saturate(dot(float3(light.direction), halfDirection));
                 float d = nh * nh * (r2 - 1.0) + 1.00001;
                 float specularTerm = r2 / ((d * d) * max(0.1, lh * lh) * (r * 4.0 + 2.0));
-                half3 f0 = lerp(half3(0.04, 0.04, 0.04), albedo, _Metallic);
+                half3 f0 = lerp(half3(0.04, 0.04, 0.04), albedo, metallic);
                 color += light.color * direct * f0 * specularTerm;
+                if (_PackedSurface > 0.5)
+                {
+                    half3 reflected = GlossyEnvironmentReflection(reflect(-viewDirection, shade),
+                        input.positionWS, roughness, indirectOcclusion, GetNormalizedScreenSpaceUV(input.positionCS));
+                    color += reflected * f0;
+                }
 
                 color = RegionApplyAir(color, input.positionWS);
                 return RegionOutput(color, 1);

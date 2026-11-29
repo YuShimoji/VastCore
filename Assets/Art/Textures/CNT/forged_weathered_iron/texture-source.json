@@ -1,0 +1,19 @@
+{
+  "sets": [
+    {
+      "files": [
+        "forged_weathered_iron_diff_1k.jpg",
+        "forged_weathered_iron_nor_gl_1k.jpg",
+        "forged_weathered_iron_rough_1k.jpg"
+      ],
+      "origin": "original",
+      "source": "GameProjects DS-011 replacement handoff, 2026-11-27",
+      "generator": "GameProjects modpack-specimen-ledger-20261127",
+      "license": "CC0-1.0",
+      "author": "",
+      "retrieved": "2026-11-27",
+      "tileMetres": 2.0,
+      "notes": "Staged from GameProjects realistic-pbr preflight pipeline."
+    }
+  ]
+}

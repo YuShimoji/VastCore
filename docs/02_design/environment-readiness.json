@@ -213,7 +213,7 @@
           ],
           "missing": [
             "街の木・路肩植栽を既存パッケージ部品へ統一（3巡目が作業ツリーで進行中）",
-            "DS-011 建物・街路Props FBX の実行時ロード経路（現状 Editor AssetDatabase 依存のみ）",
+            "DS-011 の新しい道路防護壁・設備 Props を街路の通常生成へ接続",
             "近景歩行水準の建物モジュール・屋根設備バリエーション"
           ],
           "delegateRecommended": true
@@ -569,13 +569,13 @@
   "sharedComponents": [
     {
       "id": "ds011_fbx_library",
-      "nameJa": "DS-011 環境 Props FBX 群 (118ファイル / 7ドメイン)",
+      "nameJa": "DS-011 環境 Props FBX 群（156ファイル / 38原型中26）",
       "category": "object",
       "path": "Assets/Art/Models/",
-      "runtimeCallable": false,
-      "scope": "sample_only",
+      "runtimeCallable": true,
+      "scope": "both",
       "license": "自作 + CC0 PBR",
-      "notes": "RegionPropAssetRegistry による実行時読込コードを実装済み。Unity 上で Rebuild DS-011 Runtime Prop Registry を実行して .asset を生成すれば本編から直接呼出可能になる"
+      "notes": "P0 17原型に FBX があり、Resources の RegionPropAssetRegistry で解決できる。野営具・測量標は DS-011 Props Proof に展示。道路・設備の追加モデルは資産ライブラリで確認可能"
     },
     {
       "id": "region_prop_asset_registry",
@@ -807,14 +807,14 @@
       "id": "RES-005",
       "area": "部品基盤（DS-011 実行時読み込み）",
       "priority": "medium",
-      "status": "in_progress",
-      "purpose": "Assets/Art/Models/ 配下の DS-011 FBX 群（118ファイル）を Editor 専用ではなく本編ランタイムからも配置可能にする",
+      "status": "done",
+      "purpose": "Assets/Art/Models/ 配下の DS-011 FBX を本編ランタイムから配置可能にする",
       "effect": "街・海岸・洞窟・森林で高精細 FBX Props を直接再利用でき、手続き箱への逃避を根絶できる",
       "requirements": "RegionPropAssetRegistry による Resources レジストリとビルドフック、RebuildRuntimeRegistry 実行（.asset 生成）、RegionPropAssetsTests EditMode 通過",
-      "currentState": "RegionPropAssetRegistry / RegionPropAssets.ResolveSource / RebuildRuntimeRegistry / BuildHook / EditMode テストを実装済み。Unity ロック競合のため .asset ベイクと Unity テスト実行のみ未了",
+      "currentState": "Unity 6000.3.6f1 でレジストリを焼き、Resources から30 ID・44テクスチャを解決。通常メニューとseed 9・8の撮影、Props EditMode 20/20・PlayMode 14/14を確認",
       "owner": "assistant",
       "packetPath": "D:/AI-Runs/VastCore/mission-packets/RES-005-ds011-runtime-props-bake.md",
-      "nextMove": "Unity ロック解除後に RES-005-ds011-runtime-props-bake.md の RebuildRuntimeRegistryFromCommandLine と RegionPropAssetsTests を実行し .asset を確定する"
+      "nextMove": "各区間のダイブ統合で既存の RegionPropAssets.ResolveSource を使う。PC Player の負荷は RES-006 で確認"
     },
     {
       "id": "RES-006",
