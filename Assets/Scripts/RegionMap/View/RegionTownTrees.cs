@@ -33,6 +33,8 @@ namespace Vastcore.RegionMap
             public Vector2Int Key;
             public RegionWoodlandGeometry Trees;
             public RegionWoodlandGeometry Shadows;
+            /// <summary>近景の写実の街路樹（段9-2、<see cref="RegionStreetTrees"/>）の置き場所。プレハブがあれば Trees の代わりに使う。</summary>
+            public List<RegionStreetTrees.Placement> Placements;
         }
 
         /// <summary>チャンク（または中景の区画）の左上を原点にした Unity の座標（南を -Z）で、木の型を並べる。</summary>
@@ -54,7 +56,11 @@ namespace Vastcore.RegionMap
                 float height = Mathf.Max(t.Height, t.Radius * HeightPerRadius);
                 tile.Trees.Append(geometry, root, height, Mathf.Max(height, t.Radius / radius), yaw);
                 if (near)
+                {
                     (tile.Shadows ??= new RegionWoodlandGeometry()).AddShadowDisc(root, t.Radius * 1.2f, height * 0.62f);
+                    (tile.Placements ??= new List<RegionStreetTrees.Placement>()).Add(
+                        new RegionStreetTrees.Placement(root, height, t.Radius, yaw));
+                }
             }
             return new List<Tile>(tiles.Values);
         }
@@ -119,11 +125,15 @@ namespace Vastcore.RegionMap
             if (tiles == null || tiles.Count == 0) return 0;
             var group = new GameObject(near ? "Town trees" : "Town trees (mid)");
             group.transform.SetParent(parent, false);
+            bool realistic = near && RegionStreetTrees.Prefab != null;
             foreach (Tile tile in tiles)
             {
                 string name = $"{tile.Key.x},{tile.Key.y}";
-                triangles += Add(group.transform, name, tile.Trees, PlantMaterial(),
-                    near ? ShadowCastingMode.On : ShadowCastingMode.Off, meshes);
+                if (realistic && tile.Placements != null)
+                    triangles += RegionStreetTrees.Attach(group.transform, tile.Placements);
+                else
+                    triangles += Add(group.transform, name, tile.Trees, PlantMaterial(),
+                        near ? ShadowCastingMode.On : ShadowCastingMode.Off, meshes);
                 Material shadows = near ? ShadowMaterial() : null;
                 if (shadows != null && tile.Shadows != null)
                     triangles += Add(group.transform, name + " shadows", tile.Shadows, shadows, ShadowCastingMode.Off, meshes);

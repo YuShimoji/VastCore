@@ -1,0 +1,31 @@
+{
+  "sets": [
+    {
+      "files": [
+        "jacaranda_tree_trunk_*_1k.jpg",
+        "jacaranda_tree_branches_diff_1k.jpg",
+        "jacaranda_tree_leaves_rgba_1k.png"
+      ],
+      "source": "https://polyhaven.com/a/jacaranda_tree",
+      "origin": "downloaded",
+      "license": "CC0-1.0",
+      "author": "Rico Cilliers",
+      "retrieved": "2026-11-29",
+      "tileMetres": 0,
+      "notes": "Original 1K UV-mapped maps. The leaf colour and the original leaf alpha are combined into one RGBA image."
+    },
+    {
+      "files": [
+        "street_tree_jacaranda_LOD*_leafcards.png"
+      ],
+      "source": "https://polyhaven.com/a/jacaranda_tree",
+      "origin": "generated",
+      "license": "CC0-1.0",
+      "author": "Rico Cilliers (source); baked with build_card_tree.py",
+      "retrieved": "2026-11-29",
+      "tileMetres": 0,
+      "notes": "Unlit renders of the densest leaf groups of the CC0 source model (https://polyhaven.com/a/jacaranda_tree) seen from outside, 4x4 tiles (LOD1 256 px, LOD2 128 px per tile). Rebuild: blender -b --factory-startup -P scripts/blender/build_card_tree.py -- <jacaranda_tree_1k.fbx> <source folder> <out folder> 11",
+      "generator": "scripts/blender/build_card_tree.py"
+    }
+  ]
+}

@@ -251,8 +251,8 @@
           "delegateRecommended": true,
           "quality": {
             "status": "below_target",
-            "targetGap": "木は道路サンプルと同じ塊2つの多面体（近景72三角形）、建物は箱に CC0 の画像。本人評価「粗いポリゴンでチープ」（2026-11-29）。調整で上がる上限が低い",
-            "evidence": "D:/AI-Runs/VastCore/stage9-town-round3/index.html"
+            "targetGap": "（2026-11-29）近景の街の木は jacaranda_tree（Poly Haven CC0）の LOD0〜2（30,943 / 1,680 / 165 三角形、Assets/Art/StreetTrees/Jacaranda/）。元のモデルとの比較は歩道・近景でほぼ同じ（D:/AI-Runs/VastCore/stage9-base-parts/jacaranda/sheet-round5.png）だが、Unity の地上では LOD0 の葉が疎で日向が白っぽい。中景の木は共通部品の樹冠のまま。建物は箱（本人評価「テクスポリゴンでチープ」）",
+            "evidence": "D:/AI-Runs/VastCore/stage9-base-parts/landing/town-jacaranda-4/grassland-ground.png"
           }
         },
         "textures": {
@@ -299,7 +299,7 @@
         "actor": "assistant",
         "lane": "Advance",
         "actionType": "base_parts",
-        "summary": "段9-2 の家と街路樹（町の型は方向2 豪州・北米の地方都市、dfd777a）。最初の基準部品（公園木）で手順を通した後に着手（SP-021 4.2）"
+        "summary": "段9-2 の続き：街路樹の葉の質を参照写真（D:/AI-Runs/VastCore/stage9-town-reference/）で詰め、次に方向2の家（SP-021 4.2）"
       }
     },
     {
@@ -1148,13 +1148,13 @@
       "id": "RES-009",
       "area": "段9・素材の工程（写実寄り）",
       "priority": "high",
-      "status": "waiting_user",
+      "status": "in_progress",
       "purpose": "想定図に届く品質の部品（木2〜3種・戸建てと中層棟・路肩）を、着地の負荷の範囲で出す仕組みを作る",
       "effect": "ダイブ先の木と建物が粗いポリゴンから写実寄りへ上がり、林・水際・海岸へ同じ部品と手順で展開できる",
       "requirements": "方式は採用済み（D:/AI-Runs/VastCore/asset-pipeline/method-comparison.md）。部品ごとの実写の参照写真。CC0 の出所と許可の記録。着地後2秒の最長33 ms 以下・草2秒以内（街 seed 9・草原 seed 8）。3地点の想定図との比較ページ",
-      "currentState": "方式は本人が採用（2026-11-29）。最初の試作で tree_small_02 から LOD0〜2（12,588 / 3,233 / 826 三角形、元 52,969）を Blender CLI で作ったが、元のモデルが疎な小木で基準部品に不適（D:/AI-Runs/VastCore/stage9-base-parts/park-tree-a/sheet-round1.png）。生成スクリプトは D:/AI-Runs/VastCore/asset-pipeline/blender/build_tree_lods.py",
-      "owner": "user",
-      "nextMove": "本人が jacaranda_tree（Poly Haven CC0、幅24 m・高さ20 m、LOD 同梱、1k FBX 約165 MB）の取得を許可 → 開発担当が D:/AI-Runs/VastCore/asset-pipeline/ へ取得し、build_tree_lods.py で LOD0〜2＋遠景の板を作り、Assets/Art/ へ出所の記録付きで入れ、DS-011 の Registry で通常探索に立て、複製 D:/vcv/VastCore で街・草原の着地と3地点を測る",
+      "currentState": "方式は本人が採用（2026-11-29）。tree_small_02 は元から疎で不適。jacaranda_tree（本人許可で取得）を scripts/blender/build_card_tree.py で高さ 11 m の LOD0〜2（30,943 / 1,680 / 165 三角形。LOD0 は葉の房を1枚の四角形、LOD1・2 は外から焼いた板）にし、Assets/Art/StreetTrees/Jacaranda/ と Resources のプレハブ（Editor の RegionStreetTreeAssets で再生成）として近景の街の木に置いた（RegionStreetTrees、近い木から1フレーム 1.2 ms まで）。複製 D:/vcv/VastCore で着地を測定：街（seed 9・-ModernDevelopment・59.30,68.41）着地後2秒の最長 16.4 / 15.4 ms・草 0.45 / 0.49 秒、木なしの基準 9.4 / 17.0 ms、一度に立てた版は 79.2 ms で未達。草原（seed 8）13.0 ms・草 0.10 秒。合格",
+      "owner": "assistant",
+      "nextMove": "開発担当：(1) 地上で LOD0 の葉が疎・白っぽい差を参照写真（D:/AI-Runs/VastCore/stage9-town-reference/）と並べて詰める（残す房の割合・葉の材質）。(2) 方向2の家の基準部品（Blender 自作）。(3) 3地点の想定図比較と PC Player の GPU 計測。測り方：D:/vcv/VastCore/scripts/region-map.ps1 -Mode explore -ModernDevelopment -GrasslandGround -Seed 9 -LookCenter '59.30,68.41'（街は -ModernDevelopment が無いと出ない）",
       "packetPath": "D:/AI-Runs/VastCore/asset-pipeline/next-session-prompt.md"
     },
     {
