@@ -20,6 +20,13 @@ namespace Vastcore.RegionMap
 
     public enum RegionDevelopmentFeatureKind { Block, Roof, AirportGround, Runway, Apron, RuralLot, RuralRoof }
 
+    /// <summary>
+    /// 街区の用途（段9 の4巡目、豪州・北米の地方都市の型）。
+    /// MainStreet は目抜き通りに面した店の列、Shops は中心の周りの店と事務所、BigBox は大型店と駐車場。
+    /// Park・School は 2 街区を合わせた敷地、Woodland は水辺の林の帯。
+    /// </summary>
+    public enum RegionBlockUse : byte { None, Houses, MainStreet, Shops, BigBox, Industrial, Park, School, Woodland }
+
     public readonly struct RegionDevelopmentFeature
     {
         public readonly RegionDevelopmentFeatureKind Kind;
@@ -27,14 +34,17 @@ namespace Vastcore.RegionMap
         public readonly float LengthMeters;
         public readonly float WidthMeters;
         public readonly float Angle;
+        public readonly RegionBlockUse Use;
 
-        internal RegionDevelopmentFeature(RegionDevelopmentFeatureKind kind, RegionPosition center, float length, float width, float angle)
+        internal RegionDevelopmentFeature(RegionDevelopmentFeatureKind kind, RegionPosition center, float length, float width, float angle,
+            RegionBlockUse use = RegionBlockUse.None)
         {
             Kind = kind;
             Center = center;
             LengthMeters = length;
             WidthMeters = width;
             Angle = angle;
+            Use = use;
         }
 
         internal RegionPosition Offset(float length, float width)
@@ -213,67 +223,169 @@ namespace Vastcore.RegionMap
             return false;
         }
 
+        // 街区の寸法は豪州の地方都市の町割り（NSW の測量規則：街路の間隔 10 chains × 5 chains、街路の幅 1 chain = 20.1 m）。
+        // 3巡目までの 570 m 格子（1 街区 506×480 m）は、実在の街区の数倍の大きさだった。
+        internal const float BlockPitchU = 201.2f;
+        internal const float BlockPitchV = 100.6f;
+        internal const float StreetReserve = 20.1f;
+        // 街路の車道の幅（m）。区画道路・集散路（約 800 m ごと）・目抜き通り
+        private const float LocalStreet = 10f;
+        private const float CollectorStreet = 14f;
+        private const float MainStreetWidth = 20f;
+
+        /// <summary>
+        /// 1 つの町を置く。街区は 201×101 m の格子で、4×4 街区のまとまりごとに町に入るかを決める（町の縁が街路に沿う）。
+        /// 中心を通る目抜き通りの両側は店、中心の周りは店と事務所、幹線の沿道は大型店と工場、水際は林の帯。
+        /// 約 800 m 四方の近隣ごとに公園（楕円の運動場）を、1 つおきに学校を、どちらも 2 街区を合わせて置く。
+        /// </summary>
         private bool AddCity(List<RegionDevelopmentFeature> features, List<(RegionPosition Start, RegionPosition End, float Width)> streets,
             RegionPosition center, float radius, int city,
             List<RegionPosition> highway, List<RegionPosition> access)
         {
-            const float pitch = 570f;
-            int extent = (int)Math.Ceiling(radius / pitch);
+            const float pu = BlockPitchU, pv = BlockPitchV;
+            int ex = (int)Math.Ceiling(radius / pu) + 1;
+            int ey = (int)Math.Ceiling(radius / pv) + 1;
             float angle = (RegionNoise.Hash01(city, 0, _seed) - 0.5f) * 1.15f;
             var grid = new RegionDevelopmentFeature(RegionDevelopmentFeatureKind.Block, center, 0f, 0f, angle);
-            var edges = new HashSet<(int X, int Y, bool Vertical)>();
+            uint citySeed = _seed + (uint)city * 7919u;
+            int mainHalf = city == 0 ? 5 : 3;
+            int columns = 2 * ex + 1;
+            var use = new RegionBlockUse[columns * (2 * ey + 1)];
+            // 2 街区を合わせた敷地：下の街区が 1、上の街区が 2
+            var pair = new byte[use.Length];
             int firstStreet = streets.Count;
             int firstFeature = features.Count;
-            for (int y = -extent; y <= extent; y++)
-            for (int x = -extent; x <= extent; x++)
+
+            // 1. 町に入る街区。4×4 街区のまとまり（集散路で囲まれる）ごとに外形を決める
+            for (int y = -ey; y <= ey; y++)
+            for (int x = -ex; x <= ex; x++)
             {
-                float radial = (x * x + y * y) * pitch * pitch / (radius * radius);
-                float edge = 0.73f + 0.45f * RegionNoise.Hash01(x, y, _seed + (uint)city);
-                if (radial > edge) continue;
-                RegionPosition p = grid.Offset(x * pitch, y * pitch);
-                var block = new RegionDevelopmentFeature(RegionDevelopmentFeatureKind.Block, p, 506f, 480f, angle);
-                if (!DryFootprint(block, 58f, 2, out _)) continue;
-                features.Add(block);
-                Street(x, y, false);
-                Street(x, y + 1, false);
-                Street(x, y, true);
-                Street(x + 1, y, true);
-                for (int lot = 0; lot < 9; lot++)
+                int gx = FloorDiv(x + 2, 4), gy = FloorDiv(y, 4);
+                float cu = (gx * 4 - 0.5f) * pu, cv = (gy * 4 + 2f) * pv;
+                float r = (float)Math.Sqrt(cu * cu + cv * cv) / radius;
+                if (r > 0.82f + 0.24f * RegionNoise.Hash01(gx, gy, citySeed + 11u)) continue;
+                RegionPosition p = CellCenter(x, y);
+                var block = new RegionDevelopmentFeature(RegionDevelopmentFeatureKind.Block, p, pu - StreetReserve, pv - StreetReserve, angle);
+                if (NearRoad(highway, p, HighwayReserve + 105f) || NearRoad(access, p, AccessReserve + 100f)) continue;
+                if (!DryFootprint(block, 24f, 2, out _))
                 {
-                    float random = RegionNoise.Hash01(x * 11 + lot, y, _seed + (uint)city + 53u);
-                    if (random < 0.10f + 0.48f * radial) continue;
-                    float offset = (RegionNoise.Hash01(lot, x - y, _seed + 9263u) - 0.5f) * 37f;
-                    RegionPosition roof = block.Offset((lot % 3 - 1) * 154f + offset, (lot / 3 - 1) * 144f - offset);
-                    if (NearRoad(highway, roof, HighwayReserve + 105f) || NearRoad(access, roof, AccessReserve + 105f)) continue;
-                    float length = 48f + 87f * random;
-                    float width = 38f + 77f * RegionNoise.Hash01(x, y * 11 + lot, _seed + 291u);
-                    features.Add(new RegionDevelopmentFeature(RegionDevelopmentFeatureKind.Roof, roof, length, width, angle));
+                    // 川の氾濫原（川の流れの所だけが湿る）は、街路の無い川沿いの林の帯にする
+                    if (DryFootprint(block, 24f, 2, out _, true)) use[Cell(x, y)] = RegionBlockUse.Woodland;
+                    continue;
                 }
+                float radial = p.DistanceTo(center) / radius;
+                RegionBlockUse kind = RegionBlockUse.Houses;
+                if (WetNear(p, 160f)) kind = RegionBlockUse.Woodland;
+                else if (y >= -2 && y <= 1 && Math.Abs(x) <= mainHalf + 2)
+                    kind = (y == -1 || y == 0) && Math.Abs(x) <= mainHalf ? RegionBlockUse.MainStreet : RegionBlockUse.Shops;
+                else if (radial > 0.18f && NearRoad(highway, p, 430f) &&
+                         RegionNoise.Hash01(x, y, citySeed + 17u) < 0.7f)
+                    kind = radial < 0.55f ? RegionBlockUse.BigBox : RegionBlockUse.Industrial;
+                use[Cell(x, y)] = kind;
             }
 
-            // 接続可能な最寄りの街路を選び、幹線の端から中心部へつなぐ。
+            // 2. 近隣（4×8 街区、約 800 m 四方）ごとに公園を 1 つ、1 つおきに学校を置く
+            for (int gn = FloorDiv(-ey, 8); gn <= FloorDiv(ey, 8); gn++)
+            for (int gx = FloorDiv(-ex + 2, 4); gx <= FloorDiv(ex + 2, 4); gx++)
+            {
+                uint h = RegionNoise.Hash(gx, gn, citySeed + 29u);
+                int px = gx * 4 - 2 + (int)(h % 4u), py = gn * 8 + 2 * (int)((h >> 2) % 4u);
+                Pair(px, py, RegionBlockUse.Park);
+                if (((gx + gn) & 1) != 0) continue;
+                int sx = gx * 4 - 2 + (int)((h >> 4) % 4u), sy = gn * 8 + 2 * (int)((h >> 6) % 4u);
+                if (sx == px && sy == py) sy = gn * 8 + (sy + 4) % 8;
+                Pair(sx, sy, RegionBlockUse.School);
+            }
+
+            // 3. 街区（2 街区の敷地は 1 つ）
+            for (int y = -ey; y <= ey; y++)
+            for (int x = -ex; x <= ex; x++)
+            {
+                int i = Cell(x, y);
+                if (use[i] == RegionBlockUse.None || pair[i] == 2) continue;
+                bool merged = pair[i] == 1;
+                RegionPosition p = merged ? grid.Offset(x * pu, (y + 1f) * pv) : CellCenter(x, y);
+                features.Add(new RegionDevelopmentFeature(RegionDevelopmentFeatureKind.Block, p,
+                    pu - StreetReserve, (merged ? 2f : 1f) * pv - StreetReserve, angle, use[i]));
+            }
+            if (features.Count == firstFeature) return false;
+
+            // 4. 街路。同じ線の上で続く辺を 1 本にまとめる（東西の線 v = j·pv、南北の線 u = (i − 0.5)·pu）
+            for (int j = -ey; j <= ey + 1; j++)
+            {
+                float w = FloorMod(j, 8) == 0 ? CollectorStreet : LocalStreet;
+                Line(-ex, ex, x =>
+                    {
+                        if (!Used(x, j - 1) && !Used(x, j)) return 0f;
+                        if (Used(x, j - 1) && pair[Cell(x, j - 1)] == 1) return 0f;
+                        return j == 0 && Math.Abs(x) <= mainHalf + 2 ? MainStreetWidth : w;
+                    },
+                    x => grid.Offset((x - 0.5f) * pu, j * pv));
+            }
+            for (int i = -ex; i <= ex + 1; i++)
+            {
+                float w = FloorMod(i, 4) == 2 ? CollectorStreet : LocalStreet;
+                Line(-ey, ey, y => Used(i - 1, y) || Used(i, y) ? w : 0f, y => grid.Offset((i - 0.5f) * pu, y * pv));
+            }
+
+            // 5. 幹線の起点（町の中心）は目抜き通りの上にある。目抜き通りを中心で 2 本に分け、後ろの 1 本を中心から始める
+            for (int k = firstStreet; k < streets.Count; k++)
+            {
+                var s = streets[k];
+                if (s.Width != MainStreetWidth || DistanceToSegment(center, s.Start, s.End) > 1f ||
+                    s.Start.DistanceTo(center) < 1f || s.End.DistanceTo(center) < 1f) continue;
+                streets[k] = (s.Start, center, s.Width);
+                streets.Add((center, s.End, s.Width));
+                return true;
+            }
+            // 中心の街区が置けない地形では、従来どおり最寄りの街路の端から中心へつなぐ
             float bestDistance = 3100f;
             RegionPosition endpoint = default;
-            for (int i = firstStreet; i < streets.Count; i++)
+            for (int k = firstStreet; k < streets.Count; k++)
             {
-                Consider(streets[i].Start);
-                Consider(streets[i].End);
+                Consider(streets[k].Start);
+                Consider(streets[k].End);
             }
             if (bestDistance >= 3100f) return false;
-            streets.Add((center, endpoint, 28f));
-            var collector = new List<RegionPosition> { center, endpoint };
-            for (int i = features.Count - 1; i >= firstFeature; i--)
-                if (features[i].Kind == RegionDevelopmentFeatureKind.Roof && NearRoad(collector, features[i].Center, 106f))
-                    features.RemoveAt(i);
+            streets.Add((center, endpoint, MainStreetWidth));
             return true;
 
-            void Street(int x, int y, bool vertical)
+            int Cell(int x, int y) => x + ex + (y + ey) * columns;
+            bool Inside(int x, int y) => x >= -ex && x <= ex && y >= -ey && y <= ey;
+            // 街路は林の帯の中を通さない（林の帯に接する辺は、反対側の街区が使う時だけ通す）
+            bool Used(int x, int y) => Inside(x, y) && use[Cell(x, y)] != RegionBlockUse.None && use[Cell(x, y)] != RegionBlockUse.Woodland;
+            RegionPosition CellCenter(int x, int y) => grid.Offset(x * pu, (y + 0.5f) * pv);
+
+            void Pair(int x, int y, RegionBlockUse kind)
             {
-                if (!edges.Add((x, y, vertical))) return;
-                RegionPosition a = grid.Offset((x - 0.5f) * pitch, (y - 0.5f) * pitch);
-                RegionPosition b = grid.Offset((x - 0.5f + (vertical ? 0 : 1)) * pitch,
-                    (y - 0.5f + (vertical ? 1 : 0)) * pitch);
-                if (RoadSegment(a, b, null, out _)) streets.Add((a, b, 16f));
+                if (!Inside(x, y) || !Inside(x, y + 1)) return;
+                int a = Cell(x, y), b = Cell(x, y + 1);
+                if (use[a] != RegionBlockUse.Houses || use[b] != RegionBlockUse.Houses) return;
+                use[a] = use[b] = kind;
+                pair[a] = 1;
+                pair[b] = 2;
+            }
+
+            // 線の上の辺 [k, k+1) を順に見て、幅が同じで地形を通れる辺を続けて 1 本にする
+            void Line(int from, int to, Func<int, float> width, Func<int, RegionPosition> point)
+            {
+                int start = int.MinValue;
+                float runWidth = 0f;
+                for (int k = from; k <= to + 1; k++)
+                {
+                    float w = k <= to ? width(k) : 0f;
+                    if (w > 0f && !RoadSegment(point(k), point(k + 1), null, out _)) w = 0f;
+                    if (start != int.MinValue && w != runWidth)
+                    {
+                        streets.Add((point(start), point(k), runWidth));
+                        start = int.MinValue;
+                    }
+                    if (start == int.MinValue && w > 0f)
+                    {
+                        start = k;
+                        runWidth = w;
+                    }
+                }
             }
 
             void Consider(RegionPosition point)
@@ -283,6 +395,28 @@ namespace Vastcore.RegionMap
                 bestDistance = distance;
                 endpoint = point;
             }
+        }
+
+        /// <summary>点から distance m 以内に湖・川・海があるか（水辺の林の帯を置く街区）。</summary>
+        private bool WetNear(RegionPosition p, float distance)
+        {
+            for (int k = 0; k < 8; k++)
+            {
+                double a = k * Math.PI / 4;
+                var q = new RegionPosition(p.X + distance * (float)Math.Cos(a), p.Y + distance * (float)Math.Sin(a));
+                if (!Dry(q, false, out _)) return true;
+            }
+            return false;
+        }
+
+        private static int FloorDiv(int a, int b) => a >= 0 ? a / b : -((-a + b - 1) / b);
+        private static int FloorMod(int a, int b) => a - FloorDiv(a, b) * b;
+
+        private static float DistanceToSegment(RegionPosition p, RegionPosition a, RegionPosition b)
+        {
+            float dx = b.X - a.X, dy = b.Y - a.Y;
+            float t = RegionNoise.Clamp01(((p.X - a.X) * dx + (p.Y - a.Y) * dy) / Math.Max(1f, dx * dx + dy * dy));
+            return p.DistanceTo(new RegionPosition(a.X + dx * t, a.Y + dy * t));
         }
 
         private static void AddAirport(List<RegionDevelopmentFeature> features, RegionDevelopmentFeature ground)
@@ -328,7 +462,7 @@ namespace Vastcore.RegionMap
             return placed > 0;
         }
 
-        private bool DryFootprint(RegionDevelopmentFeature feature, float maximumRelief, int steps, out float relief)
+        private bool DryFootprint(RegionDevelopmentFeature feature, float maximumRelief, int steps, out float relief, bool allowRiver = false)
         {
             float low = float.MaxValue;
             float high = float.MinValue;
@@ -336,7 +470,7 @@ namespace Vastcore.RegionMap
             for (int x = 0; x <= steps; x++)
             {
                 RegionPosition p = feature.Offset((x / (float)steps - 0.5f) * feature.LengthMeters, (y * 0.5f - 0.5f) * feature.WidthMeters);
-                if (!Dry(p, false, out float height)) { relief = 0f; return false; }
+                if (!Dry(p, allowRiver, out float height)) { relief = 0f; return false; }
                 low = Math.Min(low, height);
                 high = Math.Max(high, height);
             }

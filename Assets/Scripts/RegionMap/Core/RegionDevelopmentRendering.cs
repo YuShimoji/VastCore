@@ -84,9 +84,25 @@ namespace Vastcore.RegionMap
             switch (feature.Kind)
             {
                 case RegionDevelopmentFeatureKind.Block:
-                    Rect(feature.Center, feature.LengthMeters, feature.WidthMeters, feature.Angle,
-                        119f + variation * 46f, 119f + variation * 39f, 112f + variation * 40f, 0.86f);
+                {
+                    // 遠くから見た街区の平均の色：住宅地は屋根と樹冠の混ざった緑、中心は明るい灰、公園は芝、水辺は林
+                    float r, g, b;
+                    switch (feature.Use)
+                    {
+                        case RegionBlockUse.MainStreet:
+                        case RegionBlockUse.Shops: r = 168f; g = 160f; b = 150f; break;
+                        case RegionBlockUse.BigBox: r = 176f; g = 176f; b = 172f; break;
+                        case RegionBlockUse.Industrial: r = 156f; g = 154f; b = 146f; break;
+                        case RegionBlockUse.Park: r = 112f; g = 138f; b = 78f; break;
+                        case RegionBlockUse.School: r = 134f; g = 140f; b = 108f; break;
+                        case RegionBlockUse.Woodland: r = 64f; g = 86f; b = 52f; break;
+                        case RegionBlockUse.Houses: r = 104f; g = 112f; b = 84f; break;
+                        default: r = 119f; g = 119f; b = 112f; break;
+                    }
+                    float tint = 0.9f + 0.2f * variation;
+                    Rect(feature.Center, feature.LengthMeters, feature.WidthMeters, feature.Angle, r * tint, g * tint, b * tint, 0.86f);
                     break;
+                }
                 case RegionDevelopmentFeatureKind.AirportGround:
                     Rect(feature.Center, feature.LengthMeters, feature.WidthMeters, feature.Angle, 109f, 128f, 94f, 0.89f);
                     break;

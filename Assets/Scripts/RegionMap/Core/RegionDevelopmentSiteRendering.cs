@@ -19,11 +19,8 @@ namespace Vastcore.RegionMap
         private const float SunY = -0.777f;
         private const float SunTan = 0.78f;
 
-        // RegionDevelopmentBuilder.AddCity が 1 街区に 3×3 で置く建物の枠の間隔
-        private const float SlotU = 154f;
-        private const float SlotV = 144f;
-        private const float LaneHalf = 3.5f;
-        private const float Walk = 2f;
+        // 街区の縁から街路の歩道の外の縁までの隙間（街路の用地 20.1 m と、車道＋歩道の幅の差）
+        private const float Verge = 1.6f;
 
         private enum Surface { Plain, Asphalt, Paving, Grass, Dirt, FlatRoof, GableRoof, HipRoof, RibbedRoof }
 
@@ -44,9 +41,16 @@ namespace Vastcore.RegionMap
             176, 176, 172,   142, 144, 148,   204, 202, 196,   116, 113, 110,   152, 138, 124,   188, 190, 196,
         };
 
+        // 豪州の住宅の屋根：素焼き瓦（赤・濃い赤・サーモン）と、塗装鋼板（濃灰・灰・白に近い灰・茶灰）
         private static readonly float[] HouseRoofColors =
         {
-            146, 98, 82,   92, 92, 96,   124, 104, 88,   104, 112, 122,   172, 166, 156,   128, 82, 70,   78, 84, 80,
+            152, 84, 62,   120, 68, 52,   164, 108, 80,   78, 82, 86,   132, 136, 138,   188, 186, 178,   104, 100, 92,   150, 84, 62,
+        };
+
+        // 店の屋根（上から見える平らな鋼板・防水の面）と、正面の煉瓦・塗り壁の色に寄せた明るい面
+        private static readonly float[] ShopRoofColors =
+        {
+            168, 168, 164,   196, 194, 188,   140, 140, 138,   120, 116, 110,   176, 150, 128,   150, 96, 78,   210, 206, 196,
         };
 
         private static readonly float[] ShedRoofColors =
@@ -74,6 +78,8 @@ namespace Vastcore.RegionMap
         // 舗装・屋根など、草が生えない面の割合（色と同じく不透明度を掛けた値）
         private readonly float[] _k;
         private readonly List<Road> _roads;
+        // 拡大した地形の水面の割合（川・湖）。木を水の上に立てないために見る。無ければ null
+        private readonly float[] _water;
         // この写しが描く行の範囲（両端を含む）。全体を持つ写しは 0 〜 _m - 1
         private readonly int _rowMin;
         private readonly int _rowMax;
@@ -106,6 +112,7 @@ namespace Vastcore.RegionMap
             _h = whole._h;
             _k = whole._k;
             _roads = whole._roads;
+            _water = whole._water;
             _rowMin = rowMin;
             _rowMax = rowMax;
         }
@@ -113,6 +120,7 @@ namespace Vastcore.RegionMap
         private RegionDevelopmentSiteRendering(RegionData data, bool allocate = true)
         {
             _roads = new List<Road>();
+            _water = data.WaterCoverage;
             _n = data.Resolution;
             _cell = data.CellMeters;
             // 窓の外の建物が窓の中へ落とす影のために、外側へ余白を取る
@@ -199,158 +207,331 @@ namespace Vastcore.RegionMap
 
         private void DrawBlocks(RegionDevelopment plan)
         {
-            RegionDevelopmentFeature? block = null;
-            var roofs = new RegionDevelopmentFeature?[9];
             foreach (RegionDevelopmentFeature feature in plan.Features)
-            {
-                if (feature.Kind == RegionDevelopmentFeatureKind.Block)
-                {
-                    if (block.HasValue) DrawBlock(plan, block.Value, roofs);
-                    block = feature;
-                    Array.Clear(roofs, 0, roofs.Length);
-                }
-                else if (feature.Kind == RegionDevelopmentFeatureKind.Roof && block.HasValue)
-                {
-                    Frame f = MakeFrame(block.Value.Center, block.Value.Angle);
-                    ToLocal(f, feature.Center.X, feature.Center.Y, out float u, out float v);
-                    int ix = Math.Max(0, Math.Min(2, (int)Math.Round(u / SlotU) + 1));
-                    int iy = Math.Max(0, Math.Min(2, (int)Math.Round(v / SlotV) + 1));
-                    roofs[ix + iy * 3] = feature;
-                }
-                else
-                {
-                    if (block.HasValue) DrawBlock(plan, block.Value, roofs);
-                    block = null;
-                }
-            }
-            if (block.HasValue) DrawBlock(plan, block.Value, roofs);
+                if (feature.Kind == RegionDevelopmentFeatureKind.Block) DrawBlock(plan, feature);
         }
 
-        private void DrawBlock(RegionDevelopment plan, RegionDevelopmentFeature block, RegionDevelopmentFeature?[] roofs)
+        /// <summary>街区を用途ごとに展開する（段9 の4巡目：豪州・北米の地方都市の型）。</summary>
+        private void DrawBlock(RegionDevelopment plan, RegionDevelopmentFeature block)
         {
-            if (!Near(block.Center, 440f)) return;
-            Frame f = MakeFrame(block.Center, block.Angle);
             float hl = block.LengthMeters * 0.5f;
             float hw = block.WidthMeters * 0.5f;
-
-            // 中心からの近さで、塔・中層・戸建ての割合を変える
-            float toPrimary = block.Center.DistanceTo(plan.PrimaryCity) / RegionDevelopmentBuilder.PrimaryRadius;
-            float toSecondary = block.Center.DistanceTo(plan.SecondaryCity) / RegionDevelopmentBuilder.SecondaryRadius;
-            float radial = Math.Min(toPrimary, toSecondary);
-
-            // 街区の外の帯（街路との間）、街区の舗装、街区の中の細い道
-            Rect(f, -hl - 30f, -hw - 43f, hl + 30f, hw + 43f, Surface.Grass, 102f, 112f, 70f, 0f);
-            Rect(f, -hl, -hw, hl, hw, Surface.Paving, 158f, 156f, 149f, 0f);
-            for (int k = -1; k <= 1; k += 2)
+            // 受け持ちの行に掛からない街区は展開しない（樹冠のはみ出しは 10 m 以内）
+            if (!Near(block.Center, hl + hw + 12f)) return;
+            Frame f = MakeFrame(block.Center, block.Angle);
+            uint key = RegionNoise.Hash((int)Math.Round(block.Center.X), (int)Math.Round(block.Center.Y), _seed);
+            switch (block.Use)
             {
-                Rect(f, k * SlotU * 0.5f - LaneHalf, -hw + 2f, k * SlotU * 0.5f + LaneHalf, hw - 2f, Surface.Asphalt, 76f, 78f, 81f, 0f);
-                Rect(f, -hl + 2f, k * SlotV * 0.5f - LaneHalf, hl - 2f, k * SlotV * 0.5f + LaneHalf, Surface.Asphalt, 76f, 78f, 81f, 0f);
+                case RegionBlockUse.MainStreet: MainStreetBlock(plan, block, f, hl, hw, key); break;
+                case RegionBlockUse.Shops: ShopsBlock(f, hl, hw, key); break;
+                case RegionBlockUse.BigBox: BigBoxBlock(f, hl, hw, key); break;
+                case RegionBlockUse.Industrial: IndustrialBlock(f, hl, hw, key); break;
+                case RegionBlockUse.Park: ParkBlock(f, hl, hw, key); break;
+                case RegionBlockUse.School: SchoolBlock(f, hl, hw, key); break;
+                case RegionBlockUse.Woodland: WoodlandBlock(f, hl, hw, key); break;
+                default: HousesBlock(f, hl, hw, key, Era(plan, block.Center)); break;
             }
+        }
 
-            float inner = LaneHalf + Walk;
-            for (int iy = 0; iy < 3; iy++)
-            for (int ix = 0; ix < 3; ix++)
+        /// <summary>
+        /// 住宅地の年代（0 = 中心に近い古い住宅地、1 = 外縁の新しい住宅地）。中心からの距離に、約 800 m の近隣ごとの揺らぎを足す。
+        /// 古い住宅地は瓦屋根と大きな庭木、新しい住宅地は鋼板屋根の大きめの家で木が少ない。遠景で町に濃淡が出る。
+        /// </summary>
+        private float Era(RegionDevelopment plan, RegionPosition center)
+        {
+            float toPrimary = center.DistanceTo(plan.PrimaryCity) / RegionDevelopmentBuilder.PrimaryRadius;
+            float toSecondary = center.DistanceTo(plan.SecondaryCity) / RegionDevelopmentBuilder.SecondaryRadius;
+            float wobble = RegionNoise.Hash01((int)Math.Floor(center.X / 805f), (int)Math.Floor(center.Y / 805f), _seed + 61u) - 0.5f;
+            return RegionNoise.Clamp01(Math.Min(toPrimary, toSecondary) * 1.15f - 0.1f + wobble * 0.55f);
+        }
+
+        /// <summary>
+        /// 住宅の街区：宅地を 2 列、背中合わせに並べる。宅地の間口は 15〜21 m、奥行きは街区の半分（約 40 m）。
+        /// 家は平屋が多い（寄棟 7 割）。裏庭に庭木・物置・プールを置く。
+        /// </summary>
+        private void HousesBlock(Frame f, float hl, float hw, uint key, float era)
+        {
+            Rect(f, -hl - Verge, -hw - Verge, hl + Verge, hw + Verge, Surface.Grass, 112f, 116f, 74f, 0f);
+            Fence(f, -hl, 0f, hl, 0f);
+            for (int half = 0; half < 2; half++)
             {
-                float u0 = ix == 0 ? -hl + 3.5f : (ix - 1.5f) * SlotU + inner;
-                float u1 = ix == 2 ? hl - 3.5f : (ix - 0.5f) * SlotU - inner;
-                float v0 = iy == 0 ? -hw + 3.5f : (iy - 1.5f) * SlotV + inner;
-                float v1 = iy == 2 ? hw - 3.5f : (iy - 0.5f) * SlotV - inner;
-                ToWorld(f, (u0 + u1) * 0.5f, (v0 + v1) * 0.5f, out float wx, out float wy);
-                // 区画の中身は区画の外へ出ない（樹冠のはみ出しは 12 m 以内）。受け持ちの行に掛からない区画は並べない
-                if (!InBuffer(wx, wy, 12f + 0.5f * (float)Math.Sqrt((u1 - u0) * (u1 - u0) + (v1 - v0) * (v1 - v0)))) continue;
-                uint key = RegionNoise.Hash((int)Math.Round(wx), (int)Math.Round(wy), _seed);
-                float mix = radial + (Unit(key, 1) - 0.5f) * 0.24f;
-
-                RegionDevelopmentFeature? roof = roofs[ix + iy * 3];
-                if (roof.HasValue)
+                float q0 = half == 0 ? -hw : 0f, q1 = half == 0 ? 0f : hw;
+                float u = -hl;
+                for (int k = 0; u < hl - 8f; k++)
                 {
-                    ToLocal(f, roof.Value.Center.X, roof.Value.Center.Y, out float uc, out float vc);
-                    float c0 = Math.Max(u0 + 1.5f, uc - roof.Value.LengthMeters * 0.5f);
-                    float c1 = Math.Min(u1 - 1.5f, uc + roof.Value.LengthMeters * 0.5f);
-                    float d0 = Math.Max(v0 + 1.5f, vc - roof.Value.WidthMeters * 0.5f);
-                    float d1 = Math.Min(v1 - 1.5f, vc + roof.Value.WidthMeters * 0.5f);
-                    if (c1 - c0 >= 14f && d1 - d0 >= 14f)
-                    {
-                        Built(f, u0, v0, u1, v1, c0, d0, c1, d1, mix, key);
-                        continue;
-                    }
+                    uint lot = key + (uint)(half * 977 + k) * 2654435761u;
+                    float w = 15f + 6f * Unit(lot, 1);
+                    if (hl - (u + w) < 12f) w = hl - u;
+                    if (k > 0) Fence(f, u, q0, u, q1);
+                    HouseLot(f, u, q0, u + w, q1, half == 0, lot, era);
+                    u += w;
                 }
-                Open(f, u0, v0, u1, v1, mix, key);
             }
         }
 
-        /// <summary>建物の枠が無い区画：駐車場・緑地・空き地。</summary>
-        private void Open(Frame f, float u0, float v0, float u1, float v1, float mix, uint key)
+        private void HouseLot(Frame f, float p0, float q0, float p1, float q1, bool faceLow, uint lot, float era)
         {
-            float kind = Unit(key, 2);
-            // 中心部の空きは駐車場が多い。外側の空きは草地と林にして、駐車場はほとんど置かない
-            bool central = mix < 0.45f;
-            if (kind < (central ? 0.45f : 0.04f))
+            float frontage = p1 - p0, depth = q1 - q0;
+            // 芝の色は宅地ごとに少し変える（乾いた庭・水をやった庭）
+            float dry = Unit(lot, 20);
+            Rect(f, p0 + 0.4f, q0 + 0.4f, p1 - 0.4f, q1 - 0.4f, Surface.Grass, 104f + 26f * dry, 118f + 6f * dry, 66f + 12f * dry, 0f);
+            if (Unit(lot, 2) < 0.04f)
             {
-                Parking(f, u0, v0, u1, v1, key);
+                Trees(f, p0, q0, p1, q1, 3, lot + 3u, 3.5f, 2.5f, 4f);
+                return;
             }
-            else if (!central && kind < 0.5f)
+
+            float w = Math.Min(frontage - 4.6f, 10.5f + 5.5f * Unit(lot, 3) + 2.5f * era);
+            float d = Math.Min(depth - 17f, 11f + 6f * Unit(lot, 4) + 3f * era);
+            if (w < 6f || d < 6f) return;
+            float setback = 6f + 3f * Unit(lot, 5);
+            bool left = Unit(lot, 6) < 0.5f;
+            float hu = left ? p0 + 1.2f : p1 - 1.2f - w;
+            float hv = faceLow ? q0 + setback : q1 - setback - d;
+
+            // 家の脇の車寄せと車
+            float du = left ? p1 - 3.9f : p0 + 0.9f;
+            Rect(f, du, faceLow ? q0 : hv + d - 7f, du + 3f, faceLow ? hv + 7f : q1, Surface.Paving, 152f, 150f, 144f, 0f);
+            if (Unit(lot, 12) < 0.6f)
             {
-                Rect(f, u0, v0, u1, v1, Surface.Grass, 112f, 118f, 74f, 0f);
-                Trees(f, u0, v0, u1, v1, 6 + (int)(Unit(key, 21) * 10f), key + 29u, 3f, 3f);
+                ToWorld(f, du + 1.5f, faceLow ? q0 + 4f : q1 - 4f, out float cx, out float cy);
+                Car(cx, cy, f.Cos, f.Sin, true, lot + 13u);
             }
-            else if (kind < (central ? 0.9f : 0.94f))
+
+            // 古い住宅地は瓦（前の 3 色と最後の 1 色）、新しい住宅地は鋼板（間の 4 色）が多い
+            bool metal = Unit(lot, 28) < 0.2f + 0.65f * era;
+            int tone = (int)(Unit(lot, 7) * 3.99f);
+            int index = metal ? 3 + tone : (tone == 3 ? 7 : tone);
+            float r = HouseRoofColors[index * 3], g = HouseRoofColors[index * 3 + 1], b = HouseRoofColors[index * 3 + 2];
+            Surface roof = Unit(lot, 8) < 0.7f ? Surface.HipRoof : Surface.GableRoof;
+            float height = Unit(lot, 9) < 0.12f ? 7.6f + 1.2f * Unit(lot, 10) : 4.8f + 1.1f * Unit(lot, 10);
+            Rect(f, hu, hv, hu + w, hv + d, roof, r, g, b, height);
+            // 裏へ伸びる棟（L 字の家）
+            if (Unit(lot, 11) < 0.5f)
             {
-                Rect(f, u0, v0, u1, v1, Surface.Grass, 84f, 112f, 60f, 0f);
-                // 斜めの小道と、ばらついた樹木
-                ToWorld(f, u0 + 4f, v0 + 4f, out float ax, out float ay);
-                ToWorld(f, u1 - 4f, v1 - 4f, out float bx, out float by);
-                Capsule(ax, ay, bx, by, 2.6f, 178f, 166f, 138f, 0.85f, 0f);
-                ToWorld(f, u0 + 4f, v1 - 4f, out ax, out ay);
-                ToWorld(f, (u0 + u1) * 0.5f, (v0 + v1) * 0.5f, out bx, out by);
-                Capsule(ax, ay, bx, by, 2.2f, 178f, 166f, 138f, 0.85f, 0f);
-                Trees(f, u0, v0, u1, v1, (int)((u1 - u0) * (v1 - v0) / 105f), key + 31u, 3.2f, 3.2f);
+                float ww = w * (0.45f + 0.15f * Unit(lot, 14));
+                float wu = Unit(lot, 15) < 0.5f ? hu : hu + w - ww;
+                float wd = 4f + 3f * Unit(lot, 16);
+                float wv0 = faceLow ? hv + d : hv - wd;
+                Rect(f, wu, wv0, wu + ww, wv0 + wd, roof, r, g, b, height - 0.6f);
             }
-            else
+
+            // 裏庭：プール・物置・大きな木
+            float y0 = faceLow ? hv + d + 7f : q0 + 0.8f;
+            float y1 = faceLow ? q1 - 0.8f : hv - 7f;
+            if (y1 - y0 > 8f && Unit(lot, 17) < 0.14f)
             {
-                Rect(f, u0, v0, u1, v1, Surface.Dirt, 146f, 128f, 98f, 0f);
-                Trees(f, u0, v0, u1, v1, 4, key + 37u, 1.8f, 1.6f);
+                float pu = p0 + 2f + (frontage - 10f) * Unit(lot, 18);
+                float pv = y0 + (y1 - y0 - 5f) * 0.5f;
+                Rect(f, pu - 0.8f, pv - 0.8f, pu + 8.8f, pv + 5.8f, Surface.Paving, 176f, 172f, 162f, 0f);
+                Rect(f, pu, pv, pu + 8f, pv + 4f, Surface.Plain, 66f, 152f, 182f, 0f);
+            }
+            if (y1 - y0 > 5f && Unit(lot, 21) < 0.45f)
+            {
+                float gu = Unit(lot, 22) < 0.5f ? p0 + 1f : p1 - 4.2f;
+                float gv = faceLow ? y1 - 3.6f : y0;
+                Rect(f, gu, gv, gu + 3.2f, gv + 3.6f, Surface.FlatRoof, 150f, 154f, 150f, 2.4f);
+            }
+            if (y1 - y0 > 4f)
+                Trees(f, p0, y0 - 3f, p1, y1, (int)(Unit(lot, 23) * (2.9f - 1.9f * era)), lot + 15u, 3f + 1.6f * (1f - era), 2.2f, 2f * (1f - era));
+            if (Unit(lot, 24) < 0.45f - 0.25f * era)
+            {
+                // 前庭の木：道の側の角
+                ToWorld(f, left ? p1 - 6.5f : p0 + 6.5f, faceLow ? q0 + 2.5f : q1 - 2.5f, out float fx, out float fy);
+                Tree(fx, fy, 2.8f + 1.8f * Unit(lot, 25), 6f + 4f * Unit(lot, 26), lot + 27u);
             }
         }
 
-        /// <summary>建物の枠がある区画。枠（c0..c1, d0..d1）の中に建物を、残りに庭・広場・駐車場を置く。</summary>
-        private void Built(Frame f, float u0, float v0, float u1, float v1, float c0, float d0, float c1, float d1, float mix, uint key)
+        /// <summary>
+        /// 目抜き通りの街区：通りの側に、間口 7〜20 m の店を切れ目なく並べる（1〜3 階、平らな屋根）。
+        /// 裏は荷さばきの路地と駐車場、ときどきスーパーの大きな棟。
+        /// </summary>
+        private void MainStreetBlock(RegionDevelopment plan, RegionDevelopmentFeature block, Frame f, float hl, float hw, uint key)
         {
-            // 長い辺が u になるように、枠を 90 度回した座標へ移す
-            if (d1 - d0 > c1 - c0)
+            // 目抜き通りは町の中心を通る。通りの側を v の負の側にそろえる（180 度回す）
+            RegionPosition town = block.Center.DistanceTo(plan.PrimaryCity) < block.Center.DistanceTo(plan.SecondaryCity)
+                ? plan.PrimaryCity : plan.SecondaryCity;
+            ToLocal(f, town.X, town.Y, out _, out float toward);
+            if (toward > 0f) f = Turned(Turned(f));
+
+            Rect(f, -hl - Verge, -hw - Verge, hl + Verge, hw + Verge, Surface.Paving, 158f, 156f, 149f, 0f);
+            // 目抜き通りの歩道（車道 20 m ＋ 歩道）は街区の縁から 3 m 入るので、店はその奥から建てる
+            float front = -hw + 3.2f;
+            float back = front;
+            float u = -hl;
+            for (int k = 0; u < hl - 5f; k++)
             {
-                f = Turned(f);
-                float t;
-                t = c0; c0 = d0; d0 = -c1; c1 = d1; d1 = -t;
-                t = u0; u0 = v0; v0 = -u1; u1 = v1; v1 = -t;
+                uint shop = key + (uint)k * 7919u;
+                float w = 7f + 13f * Unit(shop, 1);
+                if (hl - (u + w) < 7f) w = hl - u;
+                if (Unit(shop, 2) < 0.08f)
+                {
+                    // 裏へ抜ける細い通路
+                    u += 4f;
+                    continue;
+                }
+                float depth = 20f + 18f * Unit(shop, 3);
+                float roll = Unit(shop, 4);
+                float height = roll < 0.6f ? 5f + 1.2f * Unit(shop, 5) : (roll < 0.9f ? 8.2f + 1f * Unit(shop, 5) : 11.4f + 1f * Unit(shop, 5));
+                Pick(ShopRoofColors, shop, 6, out float r, out float g, out float b);
+                Rect(f, u, front, u + w, front + depth, Surface.FlatRoof, r, g, b, height);
+                RoofUnits(f, u, front, u + w, front + depth, height, shop + 7u);
+                back = Math.Max(back, front + depth);
+                u += w;
             }
 
-            float area = (c1 - c0) * (d1 - d0);
-            if (Unit(key, 3) < 0.11f && area > 4200f)
+            // 裏：路地（6 m）・駐車場・スーパー
+            float lane = back + 1f;
+            Rect(f, -hl, lane, hl, lane + 6f, Surface.Asphalt, 84f, 85f, 86f, 0f);
+            float rear = lane + 6f;
+            if (hw - rear < 14f) return;
+            if (Unit(key, 30) < 0.35f && 2f * hl > 90f)
             {
-                Parking(f, u0, v0, u1, v1, key + 5u);
-                Shed(f, c0, d0, c1, d1, key);
-            }
-            else if (mix < 0.34f)
-            {
-                Trees(f, u0, v0, u1, v1, 9, key + 11u, 2.8f, 1.8f);
-                // 枠の外の 4 つの帯に、低い建物を並べる
-                Row(f, u0, v0, c0 - 5f, v1, mix, key + 41u);
-                Row(f, c1 + 5f, v0, u1, v1, mix, key + 43u);
-                Row(f, c0, v0, c1, d0 - 5f, mix, key + 47u);
-                Row(f, c0, d1 + 5f, c1, v1, mix, key + 53u);
-                Tower(f, c0, d0, c1, d1, mix, key);
-            }
-            else if (mix < 0.68f)
-            {
-                Rect(f, u0, v0, u1, v1, Surface.Grass, 90f, 112f, 64f, 0f);
-                Trees(f, u0, v0, u1, v1, 20, key + 13u, 3f, 2.6f);
-                Midrise(f, c0, d0, c1, d1, mix, key);
+                float sw = 50f + 30f * Unit(key, 31);
+                float su = -hl + 4f + (2f * hl - sw - 8f) * Unit(key, 32);
+                Parking(f, -hl + 2f, rear + 1f, hl - 2f, hw - 1f, key + 33u);
+                Shed(f, su, rear + 2f, su + sw, hw - 3f, key + 34u);
             }
             else
             {
-                Rect(f, u0, v0, u1, v1, Surface.Grass, 100f, 116f, 68f, 0f);
-                Houses(f, u0 + 1f, v0 + 1f, u1 - 1f, v1 - 1f, key);
+                Parking(f, -hl + 2f, rear + 1f, hl - 2f, hw - 1f, key + 35u);
+                Trees(f, -hl + 2f, hw - 6f, hl - 2f, hw - 0.5f, 7, key + 36u, 3f, 2f, 3f);
+            }
+        }
+
+        /// <summary>中心の周りの街区：両側の通りに沿って店と事務所、真ん中に駐車場。ときどき中層の集合住宅。</summary>
+        private void ShopsBlock(Frame f, float hl, float hw, uint key)
+        {
+            if (Unit(key, 1) < 0.25f)
+            {
+                Rect(f, -hl - Verge, -hw - Verge, hl + Verge, hw + Verge, Surface.Grass, 96f, 116f, 66f, 0f);
+                Trees(f, -hl, -hw, hl, hw, 16, key + 13u, 3.2f, 2.6f, 3f);
+                Midrise(f, -hl + 8f, -hw + 6f, hl - 8f, hw - 6f, 0.5f, key);
+                return;
+            }
+            Rect(f, -hl - Verge, -hw - Verge, hl + Verge, hw + Verge, Surface.Paving, 156f, 154f, 147f, 0f);
+            Row(f, -hl + 2f, -hw + 1.5f, hl - 2f, -hw + 21f, 0.62f, key + 41u);
+            Row(f, -hl + 2f, hw - 21f, hl - 2f, hw - 1.5f, 0.62f, key + 43u);
+            Parking(f, -hl + 2f, -hw + 23f, hl - 2f, hw - 23f, key + 45u);
+        }
+
+        /// <summary>大型店：街区の奥に大きな棟、手前を駐車場。縁に木を並べる。</summary>
+        private void BigBoxBlock(Frame f, float hl, float hw, uint key)
+        {
+            Parking(f, -hl - Verge, -hw - Verge, hl + Verge, hw + Verge, key + 3u);
+            float sw = Math.Min(2f * hl - 10f, 80f + 60f * Unit(key, 1));
+            float sd = Math.Min(2f * hw - 16f, 48f + 22f * Unit(key, 2));
+            float su = -hl + 5f + (2f * hl - 10f - sw) * Unit(key, 4);
+            bool far = Unit(key, 5) < 0.5f;
+            float sv = far ? hw - 4f - sd : -hw + 4f;
+            Shed(f, su, sv, su + sw, sv + sd, key);
+            Trees(f, -hl, far ? -hw : hw - 4f, hl, far ? -hw + 4f : hw, 10, key + 7u, 3f, 2f, 3f);
+        }
+
+        /// <summary>工場・倉庫：敷地を 2〜4 に割り、それぞれに棟と作業場。</summary>
+        private void IndustrialBlock(Frame f, float hl, float hw, uint key)
+        {
+            Rect(f, -hl - Verge, -hw - Verge, hl + Verge, hw + Verge, Surface.Dirt, 150f, 140f, 118f, 0f);
+            int parts = 2 + (int)(Unit(key, 1) * 2.99f);
+            float pw = 2f * hl / parts;
+            for (int k = 0; k < parts; k++)
+            {
+                uint yard = key + (uint)k * 3301u;
+                float u0 = -hl + k * pw, u1 = u0 + pw;
+                Rect(f, u0 + 1f, -hw + 1f, u1 - 1f, hw - 1f, Surface.Paving, 146f, 144f, 138f, 0f);
+                if (k > 0) Fence(f, u0, -hw, u0, hw);
+                float sd = (2f * hw - 8f) * (0.5f + 0.35f * Unit(yard, 2));
+                float sv = Unit(yard, 3) < 0.5f ? -hw + 3f : hw - 3f - sd;
+                Shed(f, u0 + 4f, sv, u1 - 4f, sv + sd, yard);
+                float lot = sv < 0f ? sv + sd + 3f : -hw + 3f;
+                float lotEnd = sv < 0f ? hw - 2f : sv - 3f;
+                if (lotEnd - lot > 17f) Parking(f, u0 + 3f, lot, u1 - 3f, lotEnd, yard + 5u);
+            }
+        }
+
+        /// <summary>公園：楕円の運動場（豪州の oval）と周りの並木、更衣棟と小さな駐車場。</summary>
+        private void ParkBlock(Frame f, float hl, float hw, uint key)
+        {
+            Rect(f, -hl - Verge, -hw - Verge, hl + Verge, hw + Verge, Surface.Grass, 96f, 126f, 68f, 0f);
+            if (hw > 60f)
+            {
+                float ovalW = Math.Min(2f * hw - 44f, 128f);
+                float ovalL = Math.Min(2f * hl - 26f, 158f);
+                float reach = Math.Max(0f, (ovalL - ovalW) * 0.5f);
+                ToWorld(f, -reach, 0f, out float ax, out float ay);
+                ToWorld(f, reach, 0f, out float bx, out float by);
+                Capsule(ax, ay, bx, by, ovalW + 2f, 226f, 228f, 222f, 0.9f, 0f, false, 0f);
+                Capsule(ax, ay, bx, by, ovalW, 112f, 148f, 70f, 1f, 0f, true, 0f);
+                // 中央の打席（土の帯）
+                Rect(f, -10f, -1.6f, 10f, 1.6f, Surface.Dirt, 176f, 160f, 120f, 0f);
+                // 更衣棟と駐車場
+                Rect(f, -14f, hw - 15f, 14f, hw - 5f, Surface.HipRoof, 140f, 142f, 138f, 4.6f);
+                Parking(f, 20f, hw - 22f, Math.Min(hl - 4f, 70f), hw - 3f, key + 5u);
+                PerimeterTrees(f, hl, hw, key + 9u, 0.7f);
+            }
+            else
+            {
+                // 小さな公園：小道と木立
+                ToWorld(f, -hl + 4f, -hw + 4f, out float ax, out float ay);
+                ToWorld(f, hl - 4f, hw - 4f, out float bx, out float by);
+                Capsule(ax, ay, bx, by, 2.4f, 178f, 166f, 138f, 0.85f, 0f);
+                Trees(f, -hl, -hw, hl, hw, (int)(hl * hw / 60f), key + 31u, 4f, 3f, 5f);
+            }
+        }
+
+        /// <summary>学校：平屋の校舎を片側に、反対側に運動場とコート。</summary>
+        private void SchoolBlock(Frame f, float hl, float hw, uint key)
+        {
+            Rect(f, -hl - Verge, -hw - Verge, hl + Verge, hw + Verge, Surface.Grass, 104f, 124f, 72f, 0f);
+            bool merged = hw > 60f;
+            float split = merged ? 0f : hw - 2f;
+            // 校舎：3〜5 棟の長い平屋を、駐車場の奥に 2 列ずつ並べる
+            int wings = 3 + (int)(Unit(key, 1) * 2.99f);
+            for (int k = 0; k < wings; k++)
+            {
+                uint wing = key + (uint)k * 1597u;
+                float len = 30f + 30f * Unit(wing, 1);
+                float u0 = k % 2 == 0 ? -hl + 6f : hl - 6f - len;
+                float v0 = -hw + 19f + (k / 2) * 17f;
+                if (v0 + 11f > split - 2f) break;
+                Pick(HouseRoofColors, wing, 2, out float r, out float g, out float b);
+                Rect(f, u0, v0, u0 + len, v0 + 11f, Unit(wing, 3) < 0.5f ? Surface.HipRoof : Surface.GableRoof, r, g, b, 4.8f);
+            }
+            Parking(f, -hl + 3f, -hw + 2f, -hl + 3f + Math.Min(60f, hl), -hw + 16f, key + 3u);
+            // 運動場・コート
+            if (merged)
+            {
+                Rect(f, -hl + 10f, split + 6f, hl - 46f, hw - 8f, Surface.Grass, 116f, 146f, 72f, 0f);
+                for (int c = 0; c < 2; c++)
+                    Rect(f, hl - 40f, split + 8f + c * 22f, hl - 10f, split + 26f + c * 22f, Surface.Plain, 72f, 118f, 96f, 0f);
+            }
+            PerimeterTrees(f, hl, hw, key + 11u, 0.45f);
+        }
+
+        /// <summary>水辺の林の帯：乾いた草の上に大きな木（川沿いのユーカリの林に寄せる）。</summary>
+        private void WoodlandBlock(Frame f, float hl, float hw, uint key)
+        {
+            Rect(f, -hl - Verge, -hw - Verge, hl + Verge, hw + Verge, Surface.Grass, 128f, 124f, 82f, 0f);
+            Trees(f, -hl - 6f, -hw - 6f, hl + 6f, hw + 6f, (int)(hl * hw / 42f), key + 3u, 4.5f, 4f, 7f);
+        }
+
+        /// <summary>敷地の縁に沿って、間を少し空けながら大きな木を並べる。</summary>
+        private void PerimeterTrees(Frame f, float hl, float hw, uint key, float chance)
+        {
+            int index = 0;
+            for (int side = 0; side < 4; side++)
+            {
+                bool alongU = side < 2;
+                float length = alongU ? 2f * hl - 8f : 2f * hw - 8f;
+                for (float s = 0f; s <= length; s += 11f, index++)
+                {
+                    uint tree = key + (uint)index * 613u;
+                    if (Unit(tree, 1) > chance) continue;
+                    float a = (alongU ? -hl : -hw) + 4f + s;
+                    float b = (side % 2 == 0 ? -1f : 1f) * ((alongU ? hw : hl) - 4.5f);
+                    ToWorld(f, alongU ? a : b, alongU ? b : a, out float x, out float y);
+                    Tree(x, y, 4f + 2.6f * Unit(tree, 2), 10f + 7f * Unit(tree, 3), tree);
+                }
             }
         }
 
@@ -381,34 +562,6 @@ namespace Vastcore.RegionMap
                 }
                 u += w + 3f + 4f * Unit(building, 8);
             }
-        }
-
-        private void Tower(Frame f, float u0, float v0, float u1, float v1, float mix, uint key)
-        {
-            float w = u1 - u0;
-            float d = v1 - v0;
-            Pick(FlatRoofColors, key, 4, out float r, out float g, out float b);
-            float podium = 9f + 12f * Unit(key, 5);
-            if (w < 44f || d < 40f)
-            {
-                float single = 24f + 70f * Unit(key, 6) * (1f - mix);
-                Rect(f, u0, v0, u1, v1, Surface.FlatRoof, r, g, b, single);
-                RoofUnits(f, u0, v0, u1, v1, single, key + 7u);
-                return;
-            }
-
-            Rect(f, u0, v0, u1, v1, Surface.FlatRoof, r, g, b, podium);
-            RoofUnits(f, u0, v0, u1, v1, podium, key + 7u);
-
-            float tw = Math.Max(24f, w * (0.42f + 0.3f * Unit(key, 8)));
-            float td = Math.Max(22f, d * (0.44f + 0.3f * Unit(key, 9)));
-            float tu = u0 + 3f + (w - tw - 6f) * Unit(key, 10);
-            float tv = v0 + 3f + (d - td - 6f) * Unit(key, 11);
-            float closeness = 1f - RegionNoise.Clamp01(mix / 0.34f);
-            float height = 42f + 30f * Unit(key, 12) + 110f * closeness * Unit(key, 13);
-            Pick(FlatRoofColors, key, 14, out r, out g, out b);
-            Rect(f, tu, tv, tu + tw, tv + td, Surface.FlatRoof, r, g, b, height);
-            RoofUnits(f, tu, tv, tu + tw, tv + td, height, key + 15u);
         }
 
         /// <summary>
@@ -442,76 +595,6 @@ namespace Vastcore.RegionMap
                 {
                     Rect(f, u0, b0, u1, b0 + depth, Surface.FlatRoof, r, g, b, height);
                     RoofUnits(f, u0, b0, u1, b0 + depth, height, barKey + 8u);
-                }
-            }
-        }
-
-        /// <summary>区画いっぱいに宅地を割る。2 行を背中合わせにした帯を、路地を挟んで並べる。</summary>
-        private void Houses(Frame f, float u0, float v0, float u1, float v1, uint key)
-        {
-            const float alley = 6f;
-            float depth = v1 - v0;
-            int bands = Math.Max(1, (int)((depth + alley) / 52f));
-            float bandDepth = (depth - alley * (bands - 1)) / bands;
-            float rowDepth = bandDepth * 0.5f;
-            int cols = Math.Max(1, (int)((u1 - u0) / 15.5f));
-            float colWidth = (u1 - u0) / cols;
-            for (int band = 0; band < bands; band++)
-            {
-                float top = v0 + band * (bandDepth + alley);
-                if (band > 0) Rect(f, u0, top - alley, u1, top, Surface.Asphalt, 84f, 85f, 86f, 0f);
-                Fence(f, u0, top + rowDepth, u1, top + rowDepth);
-                for (int half = 0; half < 2; half++)
-                for (int col = 0; col < cols; col++)
-                {
-                    uint lot = key + (uint)((band * 2 + half) * 53 + col) * 2654435761u;
-                    float p0 = u0 + col * colWidth;
-                    float q0 = top + half * rowDepth;
-                    if (col > 0) Fence(f, p0, q0, p0, q0 + rowDepth);
-                    if (Unit(lot, 1) < 0.06f)
-                    {
-                        Trees(f, p0, q0, p0 + colWidth, q0 + rowDepth, 3, lot + 3u, 2f, 2f);
-                        continue;
-                    }
-
-                    float w = Math.Min(colWidth - 3.5f, 8.5f + 4.5f * Unit(lot, 2));
-                    float d = Math.Min(rowDepth - 9f, 7.5f + 4f * Unit(lot, 3));
-                    if (w < 5f || d < 5f) continue;
-                    float hu = p0 + (colWidth - w) * (0.3f + 0.4f * Unit(lot, 4));
-                    float setback = 4f + 2.5f * Unit(lot, 5);
-                    // 上の行は上の道、下の行は下の道（路地か区画の外の道）を向く
-                    bool faceTop = half == 0;
-                    float hv = faceTop ? q0 + setback : q0 + rowDepth - setback - d;
-
-                    // 道から家までの車寄せと、停めてある車
-                    float du = hu + w * (Unit(lot, 11) < 0.5f ? 0.12f : 0.58f);
-                    Rect(f, du, faceTop ? q0 : hv + d, du + 2.6f, faceTop ? hv : q0 + rowDepth, Surface.Paving, 150f, 148f, 142f, 0f);
-                    if (Unit(lot, 12) < 0.55f)
-                    {
-                        ToWorld(f, du + 1.3f, faceTop ? q0 + 2.6f : q0 + rowDepth - 2.6f, out float cx, out float cy);
-                        Car(cx, cy, f.Cos, f.Sin, true, lot + 13u);
-                    }
-
-                    Pick(HouseRoofColors, lot, 6, out float r, out float g, out float b);
-                    Surface roof = Unit(lot, 7) < 0.68f ? Surface.GableRoof : Surface.HipRoof;
-                    Rect(f, hu, hv, hu + w, hv + d, roof, r, g, b, 6f + 2.4f * Unit(lot, 8));
-
-                    // 裏庭：物置と庭木
-                    float y0 = faceTop ? hv + d + 1f : q0 + 0.8f;
-                    float y1 = faceTop ? q0 + rowDepth - 0.8f : hv - 1f;
-                    if (Unit(lot, 9) < 0.42f && y1 - y0 > 6f)
-                    {
-                        float gu = Unit(lot, 10) < 0.5f ? p0 + 1.2f : p0 + colWidth - 4.4f;
-                        float gv = faceTop ? y1 - 4.4f : y0;
-                        Rect(f, gu, gv, gu + 3.2f, gv + 4.4f, Surface.FlatRoof, 150f, 150f, 146f, 2.6f);
-                    }
-                    Trees(f, p0, y0, p0 + colWidth, y1, 1 + (int)(Unit(lot, 14) * 2.6f), lot + 15u, 2.8f, 2.4f);
-                    if (Unit(lot, 16) < 0.55f)
-                    {
-                        // 前庭の木：道の側の角。樹冠は歩道へ少し掛かる
-                        ToWorld(f, p0 + colWidth * (Unit(lot, 17) < 0.5f ? 0.18f : 0.82f), faceTop ? q0 + 1.6f : q0 + rowDepth - 1.6f, out float fx, out float fy);
-                        Tree(fx, fy, 3f + 1.8f * Unit(lot, 18), 6.5f + 4f * Unit(lot, 19), lot + 21u);
-                    }
                 }
             }
         }
@@ -693,12 +776,15 @@ namespace Vastcore.RegionMap
             uint key = RegionNoise.Hash((int)road.A.X, (int)road.A.Y, _seed + 83u) ^ RegionNoise.Hash((int)road.B.X, (int)road.B.Y, _seed + 89u);
             for (int side = -1; side <= 1; side += 2)
             {
-                float offset = side * (road.Width * 0.5f + 7.5f);
+                // 区画道路は歩道の外の芝の帯に 18 m おき、集散路・目抜き通りは 12 m おき
+                bool local = road.Width < 12f;
+                float offset = side * (road.Width * 0.5f + (local ? 4.5f : 7.5f));
+                float spacing = local ? 18f : 12f;
                 int index = 0;
-                for (float s = 9f; s < length - 9f; s += 12f, index++)
+                for (float s = 9f; s < length - 9f; s += spacing, index++)
                 {
                     uint tree = key + (uint)(index * 2 + side + 1) * 613u;
-                    if (Unit(tree, 1) < 0.22f) continue;
+                    if (Unit(tree, 1) < (local ? 0.4f : 0.22f)) continue;
                     float cx = road.A.X + ux * (s + 3f * Unit(tree, 2)) - uy * offset;
                     float cy = road.A.Y + uy * (s + 3f * Unit(tree, 2)) + ux * offset;
                     if (!InBuffer(cx, cy, 8f) || OnRoad(cx, cy, 4.5f)) continue;
@@ -722,19 +808,22 @@ namespace Vastcore.RegionMap
 
         // ---- 小さな物 ----
 
-        private void Trees(Frame f, float u0, float v0, float u1, float v1, int count, uint key, float radius, float spread)
+        /// <param name="tall">木の高さに足す m（裏庭の大木・水辺の林は高い）。</param>
+        private void Trees(Frame f, float u0, float v0, float u1, float v1, int count, uint key, float radius, float spread, float tall = 0f)
         {
             if (u1 - u0 < 6f || v1 - v0 < 6f) return;
             for (int k = 0; k < count; k++)
             {
                 uint tree = key + (uint)k * 3571u;
                 ToWorld(f, u0 + 2.5f + (u1 - u0 - 5f) * Unit(tree, 1), v0 + 2.5f + (v1 - v0 - 5f) * Unit(tree, 2), out float x, out float y);
-                Tree(x, y, radius + spread * Unit(tree, 3), 4.5f + 7f * Unit(tree, 4), tree);
+                Tree(x, y, radius + spread * Unit(tree, 3), 4.5f + 7f * Unit(tree, 4) + tall, tree);
             }
         }
 
         private void Tree(float wx, float wy, float radius, float height, uint key)
         {
+            // 川沿いの林でも、川の水面の上には木を立てない
+            if (_water != null && Wet(wx, wy, radius * 0.6f)) return;
             if (_trees != null)
             {
                 if (Owns(wx, wy)) _trees.Add(new RegionTownTree { X = wx, Y = wy, Radius = radius, Height = height, Key = key });
@@ -1097,6 +1186,20 @@ namespace Vastcore.RegionMap
             float dx = x - f.Ox, dy = y - f.Oy;
             u = dx * f.Cos + dy * f.Sin;
             v = dy * f.Cos - dx * f.Sin;
+        }
+
+        private bool Wet(float x, float y, float reach)
+        {
+            for (int s = 0; s < 5; s++)
+            {
+                float px = x + (s == 1 ? reach : s == 2 ? -reach : 0f);
+                float py = y + (s == 3 ? reach : s == 4 ? -reach : 0f);
+                int cx = (int)Math.Floor((px - _ox) / _cell) - _pad;
+                int cy = (int)Math.Floor((py - _oy) / _cell) - _pad;
+                if (cx < 0 || cy < 0 || cx >= _n || cy >= _n) continue;
+                if (_water[cx + cy * _n] > 0.3f) return true;
+            }
+            return false;
         }
 
         private bool Near(RegionPosition point, float margin)
