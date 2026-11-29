@@ -236,6 +236,7 @@ namespace Vastcore.RegionMap.Editor
             "RiverGravelBar" => "River Gravel Bar",
             "WoodlandDeadwood" => "Woodland Deadwood",
             "RoadDrainage" => "Road Drainage",
+            "UrbanIndustrialYard" => "Urban Industrial Yard",
             RuralCoastal + "Wetland" => RuralCoastalMenu + "Wetland",
             RuralCoastal + "CliffTalus" => RuralCoastalMenu + "Cliff Talus",
             RuralCoastal + "FieldsAndBanks" => RuralCoastalMenu + "Fields and Banks",

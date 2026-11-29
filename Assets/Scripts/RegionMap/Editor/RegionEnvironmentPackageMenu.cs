@@ -91,6 +91,9 @@ namespace Vastcore.RegionMap.Editor
         [MenuItem(Menu + "Road Drainage")]
         public static void OpenRoadDrainage() => Open("RoadDrainage");
 
+        [MenuItem(Menu + "Urban Industrial Yard")]
+        public static void OpenUrbanIndustrialYard() => Open("UrbanIndustrialYard");
+
         [MenuItem(Menu + RuralCoastalMenu + "Wetland")]
         public static void OpenWetland() => Open(RuralCoastal + "Wetland");
 
