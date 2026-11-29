@@ -1152,9 +1152,9 @@
       "purpose": "想定図に届く品質の部品（木2〜3種・戸建てと中層棟・路肩）を、着地の負荷の範囲で出す仕組みを作る",
       "effect": "ダイブ先の木と建物が粗いポリゴンから写実寄りへ上がり、林・水際・海岸へ同じ部品と手順で展開できる",
       "requirements": "方式は採用済み（D:/AI-Runs/VastCore/asset-pipeline/method-comparison.md）。部品ごとの実写の参照写真。CC0 の出所と許可の記録。着地後2秒の最長33 ms 以下・草2秒以内（街 seed 9・草原 seed 8）。3地点の想定図との比較ページ",
-      "currentState": "方式は本人が採用（2026-11-29）。tree_small_02 は元から疎で不適。jacaranda_tree（本人許可で取得）を scripts/blender/build_card_tree.py で高さ 11 m の LOD0〜2（30,943 / 1,680 / 165 三角形。LOD0 は葉の房を1枚の四角形、LOD1・2 は外から焼いた板）にし、Assets/Art/StreetTrees/Jacaranda/ と Resources のプレハブ（Editor の RegionStreetTreeAssets で再生成）として近景の街の木に置いた（RegionStreetTrees、近い木から1フレーム 1.2 ms まで）。複製 D:/vcv/VastCore で着地を測定：街（seed 9・-ModernDevelopment・59.30,68.41）着地後2秒の最長 16.4 / 15.4 ms・草 0.45 / 0.49 秒、木なしの基準 9.4 / 17.0 ms、一度に立てた版は 79.2 ms で未達。草原（seed 8）13.0 ms・草 0.10 秒。合格",
+      "currentState": "方式は本人が採用（2026-11-29）。jacaranda_tree（CC0、本人許可で取得）を scripts/blender/build_card_tree.py で高さ 11 m の LOD0〜2（43,025 / 1,680 / 165 三角形。LOD0 は葉の房を外周寄りに 30% 残して1房1枚の四角形、LOD1・2 は外から焼いた板）にし、Resources のプレハブ（Editor の RegionStreetTreeAssets で再生成）を近景の街の木に置いた（RegionStreetTrees、近い木から1フレーム 1.2 ms まで）。葉は色を約 0.75 倍にし鏡面と映り込みを切って日向の白飛びを解消。複製で街（seed 9）着地後2秒の最長 11.1 / 13.7 ms・草 0.30 / 0.53 秒（初回だけ新しいシェーダーの組合せのコンパイルで 62.6 ms）、草原（seed 8）13.0 ms。合格。家は手元に化粧煉瓦・瓦・波板の写実テクスチャが無い（Bricks102 は乱積みの石）",
       "owner": "assistant",
-      "nextMove": "開発担当：(1) 地上で LOD0 の葉が疎・白っぽい差を参照写真（D:/AI-Runs/VastCore/stage9-town-reference/）と並べて詰める（残す房の割合・葉の材質）。(2) 方向2の家の基準部品（Blender 自作）。(3) 3地点の想定図比較と PC Player の GPU 計測。測り方：D:/vcv/VastCore/scripts/region-map.ps1 -Mode explore -ModernDevelopment -GrasslandGround -Seed 9 -LookCenter '59.30,68.41'（街は -ModernDevelopment が無いと出ない）",
+      "nextMove": "開発担当：(1) 方向2の家の基準部品（Blender で寸法の変種を作り、近景の街の家の箱と置き換える。CC0 の化粧煉瓦・瓦・波板・塗り壁の取得は本人の許可が要る）。(2) 3地点の想定図比較と PC Player の GPU 計測。測り方：D:/vcv/VastCore/scripts/region-map.ps1 -Mode explore -ModernDevelopment -GrasslandGround -Seed 9 -LookCenter '59.30,68.41'（街は -ModernDevelopment が無いと出ない）",
       "packetPath": "D:/AI-Runs/VastCore/asset-pipeline/next-session-prompt.md"
     },
     {

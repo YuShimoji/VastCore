@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -21,15 +21,18 @@ namespace Vastcore.RegionMap.Editor
         // 高さ 11 m の木が画面の高さに占める割合（LOD0 は約 25 m まで、LOD1 は約 150 m まで、LOD2 は約 800 m まで）
         private static readonly float[] ScreenHeights = { 0.35f, 0.06f, 0.012f };
 
+        // 板の絵（Blender で無照明に焼いたもの）は元の葉の色の約 0.7 倍なので、近景の葉の色落としと揃える
+        private static readonly Color CardTint = new Color(0.95f, 0.97f, 0.9f);
+
         [MenuItem("Vastcore/Region Map/Stage 9 Base Parts/Rebuild Street Tree (Jacaranda)")]
         public static void Rebuild()
         {
             ConfigureTextures();
             Material bark = Lit("street_tree_bark", "jacaranda_tree_trunk_diff_1k.jpg", "jacaranda_tree_trunk_nor_gl_1k.jpg", false);
             Material branch = Lit("street_tree_branch", "jacaranda_tree_branches_diff_1k.jpg", null, false);
-            Material leaves = Lit("street_tree_leaves", "jacaranda_tree_leaves_rgba_1k.png", null, true);
-            Material cards1 = Lit("street_tree_cards_lod1", "street_tree_jacaranda_LOD1_leafcards.png", null, true);
-            Material cards2 = Lit("street_tree_cards_lod2", "street_tree_jacaranda_LOD2_leafcards.png", null, true);
+            Material leaves = Lit("street_tree_leaves", "jacaranda_tree_leaves_rgba_1k.png", null, true, new Color(0.74f, 0.77f, 0.68f));
+            Material cards1 = Lit("street_tree_cards_lod1", "street_tree_jacaranda_LOD1_leafcards.png", null, true, CardTint);
+            Material cards2 = Lit("street_tree_cards_lod2", "street_tree_jacaranda_LOD2_leafcards.png", null, true, CardTint);
 
             var importer = (ModelImporter)AssetImporter.GetAtPath(Fbx) ?? throw new InvalidOperationException(Fbx + " is not imported.");
             importer.globalScale = 1f;
@@ -115,7 +118,7 @@ namespace Vastcore.RegionMap.Editor
             }
         }
 
-        private static Material Lit(string name, string colour, string normal, bool cutout)
+        private static Material Lit(string name, string colour, string normal, bool cutout, Color? tint = null)
         {
             Directory.CreateDirectory(Materials);
             string path = Materials + name + ".mat";
@@ -129,8 +132,13 @@ namespace Vastcore.RegionMap.Editor
             material.shader = lit;
             material.enableInstancing = true;
             material.SetTexture("_BaseMap", Load(Art + colour));
-            material.SetColor("_BaseColor", Color.white);
-            material.SetFloat("_Smoothness", cutout ? 0.22f : 0.12f);
+            // 葉は日向で白く飛ばないように、色を少し落とし、鏡面と環境の映り込みを切る（板が斜めのとき Fresnel で白く光った）
+            material.SetColor("_BaseColor", tint ?? Color.white);
+            material.SetFloat("_Smoothness", cutout ? 0.04f : 0.12f);
+            material.SetFloat("_SpecularHighlights", cutout ? 0f : 1f);
+            material.SetFloat("_EnvironmentReflections", cutout ? 0f : 1f);
+            SetKeyword(material, "_SPECULARHIGHLIGHTS_OFF", cutout);
+            SetKeyword(material, "_ENVIRONMENTREFLECTIONS_OFF", cutout);
             if (normal != null)
             {
                 material.SetTexture("_BumpMap", Load(Art + normal));
@@ -148,6 +156,12 @@ namespace Vastcore.RegionMap.Editor
             }
             EditorUtility.SetDirty(material);
             return material;
+        }
+
+        private static void SetKeyword(Material material, string keyword, bool on)
+        {
+            if (on) material.EnableKeyword(keyword);
+            else material.DisableKeyword(keyword);
         }
 
         private static void Remap(ModelImporter importer, string sourceName, Material material) =>

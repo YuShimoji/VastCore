@@ -29,7 +29,7 @@ os.makedirs(OUT, exist_ok=True)
 
 # lod, voxel cell (m, at target scale), cards per group, trunk tris, branch parts kept, branch tris, tile px
 LODS = [
-    ("LOD0", "fronds", 0.2, 1800, 260, 5000, 0),
+    ("LOD0", "fronds", 0.3, 1800, 260, 5000, 0),  # keep 30% of the fronds, shell-weighted
     ("LOD1", 2.6, 2, 500, 50, 900, 256),  # two tilted outward cards per group
     ("LOD2", 5.0, 1, 120, 0, 0, 128),
 ]
@@ -342,8 +342,13 @@ def frond_mesh(keep, grow, name):
     nrm = []
     frng = random.Random(23)
     kept = 0
-    for c, idx, r in clusters:
-        if frng.random() >= keep:
+    # Street level sees the crown's shell: keep outer fronds more often than inner ones (mean stays keep).
+    shell = [(c - canopy_c) * Vector((1.0, 1.0, 1.6)) for c, _, _ in clusters]
+    rmax = max(v.length for v in shell)
+    weight = [0.4 + 1.2 * (v.length / rmax) for v in shell]
+    wmean = sum(weight) / len(weight)
+    for (c, idx, r), w in zip(clusters, weight):
+        if frng.random() >= keep * w / wmean:
             continue
         P, U = [], []
         for fi in idx:
@@ -386,8 +391,6 @@ def wood(lod, wood_ratio, branch_keep, branch_tris):
     mod.ratio = min(1.0, wood_ratio / max(1, src_tris["trunk"]))
     bpy.context.view_layer.objects.active = t
     bpy.ops.object.modifier_apply(modifier=mod.name)
-    t.data.calc_loop_triangles()
-    print("WOOD", lod, "trunk tris after", len(t.data.loop_triangles), "ratio", mod.ratio if False else "")
     objs.append(t)
     if branch_keep > 0:
         b = parts["branches"].copy()
@@ -425,13 +428,9 @@ def wood(lod, wood_ratio, branch_keep, branch_tris):
         bbm.free()
         mod = b.modifiers.new("d", "DECIMATE")
         b.data.calc_loop_triangles()
-        print("WOOD", lod, "parts", len(bparts), "kept", keep, "tris before", len(b.data.loop_triangles),
-              "verts", len(b.data.vertices), "largest part faces", [len(p) for p in bparts[:5]])
         mod.ratio = min(1.0, branch_tris / max(1, len(b.data.loop_triangles)))
         bpy.context.view_layer.objects.active = b
         bpy.ops.object.modifier_apply(modifier=mod.name)
-        b.data.calc_loop_triangles()
-        print("WOOD", lod, "branch tris after", len(b.data.loop_triangles))
         objs.append(b)
     return objs
 
