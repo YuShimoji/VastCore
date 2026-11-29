@@ -449,7 +449,7 @@ namespace Vastcore.RegionMap
             {
                 ClearOverviewWorld();
                 var coords = RegionWorldCoordinates.ForRegion(region, mapX, mapY, 512.0);
-                Streamer.Initialize(region, coords);
+                Streamer.Initialize(region, coords, startCamp: _explorer.Expedition?.StartCamp);
             }
             Streamer.Coordinates.MapToWorldMeters(mapX, mapY, out targetEastM, out targetSouthM);
             Streamer.Coordinates.WorldToLocal(targetEastM, 0f, targetSouthM, out float x, out _, out float z);

@@ -1,0 +1,17 @@
+{
+  "sets": [
+    {
+      "files": [
+        "wooden_power_pole_diff_1k.jpg",
+        "wooden_power_pole_nor_gl_1k.jpg",
+        "wooden_power_pole_arm_1k.jpg"
+      ],
+      "origin": "downloaded",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "source": "https://polyhaven.com/a/modular_electricity_poles",
+      "retrieved": "2026-11-29",
+      "notes": "UV material for preset 02, with packed AO, roughness and metallic."
+    }
+  ]
+}

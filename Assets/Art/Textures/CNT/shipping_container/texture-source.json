@@ -1,0 +1,17 @@
+{
+  "sets": [
+    {
+      "files": [
+        "shipping_container_diff_2k.jpg",
+        "shipping_container_nor_gl_2k.jpg",
+        "shipping_container_arm_2k.jpg"
+      ],
+      "origin": "downloaded",
+      "license": "CC0-1.0",
+      "author": "Grab3D",
+      "source": "https://grab3d.com/models/city/shipping-container-proz/",
+      "retrieved": "2026-11-29",
+      "notes": "Converted from the GLB UV maps. ARM channels are AO, roughness and metallic. A neutral normal is used when absent at source."
+    }
+  ]
+}

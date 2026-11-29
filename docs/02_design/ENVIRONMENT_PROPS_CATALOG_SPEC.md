@@ -251,13 +251,15 @@ GLB 71 個を Blender 5.2 で FBX に変換し（`scripts/glb-to-fbx.py`）、`A
 
 平たい岩（Warm）は地形の岩に近い赤みのある橙になった（seed 9 の手前の範囲で r/g 1.57）。瓦礫の山の小さな欠片は淡いまま（r/g 1.42）で、裾の砂を寄せても変わらなかった。残る黄みは V7 の砂塵・足元のなじみの色（`_PropGroundColor` は個体ごとに渡さず既定の (0.72,0.56,0.40)）と考えるが未検証。画像は `artifacts/region-map/ds011-color-20261127/`（`pair-s9-rubble-color.png`・`pair-s8-rubble-color.png`、途中の段は `-step1`・`-step2`）。
 
-未確認: Props を足した時の GPU 時間（三角形の数だけ測った）、LOD1 へ切り替わる距離の見え方、通常 Editor のメニュー（`Open 3D Mesa Look + DS-011 Props Proof`）からの実アセットの表示。
+通常メニューでの再撮影と、地上探索の Player 計測は §8.2。
 
 ### 8.2 木箱・木樽・瓦礫・野営具の通常配置
 
 `Vastcore > Region Map > Open 3D Mesa Look + DS-011 Props Proof` で、通常の AssetDatabase 読み出しから `DS011_Props_Real` を表示する。撮影は既存の `CaptureFromCommandLine` に `-regionSeed 9 -propsCompare true -propsReal true -lookSky ours` を渡す。実モデルの二段積みは `props-stack-real.png`、斜面は `props-rubble-real.png`、接地の値は `props-proof-report.txt`。
 
-人工物の品質基準は筋交い入り木箱の実寸の継ぎ目・金具・木目・接地。DS-011 は 38 原型中26（P0 は17中17）に FBX がある。`props-camp` と `props-survey` で新しい野営具と測量標を見られる。[比較](<D:/AI-Runs/VastCore/props-quality/index.html>)。[素材と変換元](../../Assets/Art/Models/model-source.json)。
+人工物の品質基準は筋交い入り木箱の実寸の継ぎ目・金具・材質・接地。全38原型にFBXがあり、最後の12原型は各2段LOD。`props-camp` と `props-survey` は[前回の比較](<D:/AI-Runs/VastCore/props-quality/index.html>)。[素材と変換元](../../Assets/Art/Models/model-source.json)。
+
+通常のダイブ先では、野営地・遺構・段丘の旧レール・整備ヤードに実モデルを出す。ヤードは遠征開始地点付近、現代開発時は空港脇。近景チャンクで水域と斜度を調べ、描画地形に接地させ、1フレーム最大2点ずつ生成する。[Playerの比較とGPU計測](<D:/AI-Runs/VastCore/props-in-exploration/index.html>)。
 
 木箱の敷木は下段の蓋または空荷台の板に合わせる。立てた木樽と横倒し樽は姿勢に合う FBX を選ぶ。瓦礫は `clusterModelVariant` の指定があれば群れに1点を置き、描画地形の三角形に合わせて下り方向へ接地する。
 

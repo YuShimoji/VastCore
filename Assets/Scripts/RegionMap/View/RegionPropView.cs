@@ -88,6 +88,57 @@ namespace Vastcore.RegionMap
             public MaterialPropertyBlock Block;
         }
 
+        internal sealed class GroundModels : IDisposable
+        {
+            private readonly IRegionPropAssetSource source;
+            private readonly Dictionary<RegionBiome, RealContext> contexts = new Dictionary<RegionBiome, RealContext>();
+
+            internal GroundModels(IRegionPropAssetSource source)
+            {
+                this.source = source;
+            }
+
+            internal void Add(Transform root, RegionChunkData chunk, RegionPropInstance instance, Func<float, float, float> height)
+            {
+                if (!contexts.TryGetValue(chunk.PrimaryBiome, out RealContext context))
+                {
+                    var shader = Shader.Find(PropShaderName);
+                    context = new RealContext
+                    {
+                        Source = source,
+                        Shader = shader != null ? shader : FindPropShader(),
+                        Biome = chunk.PrimaryBiome,
+                        HasGroundColor = true,
+                        GroundColor = RegionPropAssets.GroundColorFor(chunk.PrimaryBiome),
+                        MossColor = RegionPropAssets.MossColorFor(chunk.PrimaryBiome),
+                        Block = new MaterialPropertyBlock()
+                    };
+                    contexts.Add(chunk.PrimaryBiome, context);
+                }
+                if (!context.Models.TryGetValue(instance.PropId, out IReadOnlyList<RegionPropModel> candidates))
+                {
+                    candidates = source.Models(RegionPropAssets.DomainOf(instance.PropId), instance.PropId);
+                    context.Models.Add(instance.PropId, candidates);
+                }
+                RegionPropModel model = candidates.FirstOrDefault(x => x.Variant == instance.MeshVariant);
+                if (model == null) return;
+                GameObject prop = BuildRealInstance(instance, model, context, instance.MemberIndex,
+                    height, root.position.y, null, true);
+                PlaceInstance(prop.transform, root, instance);
+            }
+
+            public void Dispose()
+            {
+                foreach (RealContext context in contexts.Values)
+                foreach (Material material in context.Materials.Values)
+                {
+                    if (Application.isPlaying) UnityEngine.Object.Destroy(material);
+                    else UnityEngine.Object.DestroyImmediate(material);
+                }
+                contexts.Clear();
+            }
+        }
+
         private static void AddRealAssets(Transform parent, RegionPropProofSlice slice, Palette palette, IRegionPropAssetSource source,
             Func<float, float, float> heightAt, Func<float, float, float> renderedHeightAt, Result result, bool weatherGrassland)
         {
@@ -336,10 +387,11 @@ namespace Vastcore.RegionMap
         }
 
         private static GameObject BuildRealInstance(RegionPropInstance inst, RegionPropModel model, RealContext ctx, int index,
-            Func<float, float, float> heightAt, float rootY, Result result)
+            Func<float, float, float> heightAt, float rootY, Result result, bool streamed = false)
         {
             string key = inst.PropId + "/" + model.Variant;
-            ctx.Used[key] = ctx.Used.TryGetValue(key, out int used) ? used + 1 : 1;
+            if (result != null)
+                ctx.Used[key] = ctx.Used.TryGetValue(key, out int used) ? used + 1 : 1;
 
             var go = new GameObject(string.Format("{0:D2}_{1}_{2}", index, inst.PropId, model.Variant));
             var body = new GameObject("Model");
@@ -392,19 +444,27 @@ namespace Vastcore.RegionMap
                     renderer.SetPropertyBlock(ctx.Block);
                     renderer.shadowCastingMode = ShadowCastingMode.On;
                     renderer.receiveShadows = true;
-                    if (part == lod0) result.RealTriangles += Triangles(renderer);
+                    if (part == lod0 && result != null) result.RealTriangles += Triangles(renderer);
                 }
             }
 
-            if (lod1 != null)
+            if (lod1 != null || streamed)
             {
                 var group = go.AddComponent<LODGroup>();
-                group.SetLODs(new[]
+                Renderer[] close = lod0.GetComponentsInChildren<Renderer>(true);
+                group.SetLODs(lod1 == null ? new[] { new LOD(.018f, close) } : new[]
                 {
-                    new LOD(0.10f, lod0.GetComponentsInChildren<Renderer>(true)),
+                    new LOD(0.10f, close),
                     new LOD(0.012f, lod1.GetComponentsInChildren<Renderer>(true))
                 });
                 group.RecalculateBounds();
+            }
+            if (streamed && (inst.PropId == "cnt_metal_cargo_container" || inst.PropId == "str_metal_barricade" ||
+                             inst.PropId == "exp_stone_altar_pedestal"))
+            {
+                BoxCollider collider = body.AddComponent<BoxCollider>();
+                collider.center = bounds.center;
+                collider.size = bounds.size;
             }
             return go;
         }
@@ -415,7 +475,11 @@ namespace Vastcore.RegionMap
             copy.name = name;
             copy.hideFlags = HideFlags.DontSave;
             foreach (Collider collider in copy.GetComponentsInChildren<Collider>(true))
-                UnityEngine.Object.DestroyImmediate(collider);
+            {
+                collider.enabled = false;
+                if (Application.isPlaying) UnityEngine.Object.Destroy(collider);
+                else UnityEngine.Object.DestroyImmediate(collider);
+            }
             return copy;
         }
 

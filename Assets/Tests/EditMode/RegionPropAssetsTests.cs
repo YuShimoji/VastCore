@@ -170,6 +170,35 @@ namespace Vastcore.Tests.EditMode
         }
 
         [Test]
+        public void FitScale_PreservesTheUtilityPoleCrossarmAtCatalogHeight()
+        {
+            var inst = new RegionPropInstance
+            {
+                PropId = "str_utility_pole",
+                DimensionsX = .5f,
+                DimensionsY = 8f,
+                DimensionsZ = .5f,
+                ScaleX = 1f,
+                ScaleY = 1f,
+                ScaleZ = 1f,
+            };
+            Vector3 scale = RegionPropAssets.FitScale(inst, new Vector3(1.55f, 6.2f, .4f));
+            Assert.That(scale.y * 6.2f, Is.EqualTo(8f).Within(1e-4f));
+            Assert.That(scale.x * 1.55f, Is.EqualTo(2f).Within(1e-4f));
+        }
+
+        [Test]
+        public void BakedRegistry_HasModelsForEveryCatalogDefinition()
+        {
+            RegionPropAssetRegistry registry = RegionPropAssetRegistry.LoadFromResources();
+            Assert.NotNull(registry);
+            RegionPropCatalog catalog = RegionPropCatalog.Parse(registry.PlacementCatalogJson);
+            Assert.That(catalog.Props.Count, Is.EqualTo(38));
+            foreach (RegionPropDefinition definition in catalog.Props)
+                Assert.That(registry.Models(definition.Domain, definition.Id), Is.Not.Empty, definition.Id);
+        }
+
+        [Test]
         public void SurfaceFor_MapsGrasslandMaterialsAndSampleSliceIncludes19Variants()
         {
             Assert.AreEqual(RegionPropAssets.GraniteSet + "mossy_granite_outcrop_diff_1k.jpg", RegionPropAssets.SurfaceFor("Mat_Granite_Mossy").ColorPath);

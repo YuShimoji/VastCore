@@ -136,7 +136,15 @@ namespace Vastcore.RegionMap
             { "concrete_road_barrier_02", "STR" },
             { "lantern_01", "SET" },
             { "painted_wooden_table", "SET" },
-            { "portable_generator", "MAC" }
+            { "portable_generator", "MAC" },
+            { "shipping_container", "CNT" },
+            { "scaffold_frame", "STR" },
+            { "wooden_power_pole", "STR" },
+            { "pipe_valve", "MAC" },
+            { "pipe_valve_handle", "MAC" },
+            { "antenna_relay", "MAC" },
+            { "ore_cart_rail", "MAC" },
+            { "solar_array", "MAC" }
         };
         // 砂は既にある ambientCG Ground054 の色だけを使う（MapGenerator の法線は取り込みの設定が legacy のままなので使わない）
         public const string SandColor = "Assets/Resources/MapGenerator/Textures/Ground054_1K-JPG/Ground054_1K-JPG_Color.jpg";
@@ -352,11 +360,19 @@ namespace Vastcore.RegionMap
                 if (BakedDomains.TryGetValue(asset, out string domain))
                     return BakedSurface(asset, domain);
             }
-            if (n == "survey_concrete")
+            if (n == "survey_concrete" || n == "concrete_fracture")
             {
                 s.ColorPath = ConcreteSet + "Concrete034_1K-JPG_Color.jpg";
                 s.NormalPath = ConcreteSet + "Concrete034_1K-JPG_NormalGL.jpg";
                 s.Roughness = 0.89f;
+                if (n == "concrete_fracture") s.Value = .78f;
+                return s;
+            }
+            if (n == "solar_cell")
+            {
+                s.Linear = new Color(.019f, .037f, .075f, 1f);
+                s.Roughness = .24f;
+                s.Metallic = .25f;
                 return s;
             }
             if (n == "survey_bronze" || n == "survey_bronze_stamp" || n == "mat_metal_agedcopper")
@@ -380,15 +396,17 @@ namespace Vastcore.RegionMap
                 s.Roughness = 0.94f;
                 return s;
             }
-            if (n.Contains("iron") || n.Contains("metal"))
+            if (n.Contains("iron") || n.Contains("metal") || n.StartsWith("steel_", StringComparison.Ordinal))
             {
-                s.Key = "iron";
+                s.Key = n.StartsWith("steel_", StringComparison.Ordinal) ? n : "iron";
                 s.Linear = new Color(0.103f, 0.086f, 0.071f, 1f);
                 s.ColorPath = IronSet + "forged_weathered_iron_diff_1k.jpg";
                 s.NormalPath = IronSet + "forged_weathered_iron_nor_gl_1k.jpg";
                 s.RoughnessPath = IronSet + "forged_weathered_iron_rough_1k.jpg";
                 s.Metallic = 0.72f;
                 s.Roughness = 0.58f;
+                if (n == "steel_zinc") { s.Value = 1.7f; s.Warmth = -.65f; }
+                if (n == "steel_rusted") { s.Value = .90f; s.Warmth = .8f; s.Metallic = .42f; }
                 return s;
             }
             if (n.Contains("pigment") || n.Contains("paint"))
@@ -491,12 +509,13 @@ namespace Vastcore.RegionMap
         private static RegionPropSurface BakedSurface(string asset, string domain)
         {
             string map = $"Assets/Art/Textures/{domain}/{asset}/{asset}";
+            string resolution = asset == "shipping_container" ? "2k" : "1k";
             return new RegionPropSurface
             {
                 Key = BakedPrefix + asset,
-                ColorPath = map + "_diff_1k.jpg",
-                NormalPath = map + "_nor_gl_1k.jpg",
-                RoughnessPath = map + "_arm_1k.jpg",
+                ColorPath = $"{map}_diff_{resolution}.jpg",
+                NormalPath = $"{map}_nor_gl_{resolution}.jpg",
+                RoughnessPath = $"{map}_arm_{resolution}.jpg",
                 PackedSurface = true
             };
         }
@@ -522,6 +541,9 @@ namespace Vastcore.RegionMap
         /// </summary>
         public static Vector3 FitScale(RegionPropInstance inst, Vector3 modelSize)
         {
+            // Crossarms may extend beyond the catalogue's ground footprint. Fit the shaft by its height.
+            if (inst.PropId == "str_utility_pole" && modelSize.y > 1e-4f)
+                return Vector3.one * (inst.DimensionsY * inst.ScaleY / modelSize.y);
             // 群れ全体のモデルは作った大きさのまま（個体の倍率の平均だけ掛ける）。CorePile の寸法は塊1つの大きさなので合わせない
             if (IsClusterModel(inst.PropId))
             {

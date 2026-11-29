@@ -1224,6 +1224,206 @@
       "source": "https://polyhaven.com/a/concrete_road_barrier_02",
       "converter": "scripts/build-ds011-props.py (Blender 5.2.0 LTS)",
       "license": "CC0-1.0"
+    },
+    {
+      "fbx": "RUB/rub_concrete_debris/slab_with_rebar_lod0.fbx",
+      "fbxSha256": "e8dc62ddc5ccdb3cb6232716399f24aca81945d43a5c8d776a224fb4abcd4bf8",
+      "triangles": 2160,
+      "source": "VastCore original",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)",
+      "reference": "https://polyhaven.com/a/concrete_road_barrier_02"
+    },
+    {
+      "fbx": "RUB/rub_concrete_debris/slab_with_rebar_lod1.fbx",
+      "fbxSha256": "804fb71d0d793fd527adaae89e6c25812c8a2e06b10c440f3159a6bc33deb69a",
+      "triangles": 948,
+      "source": "VastCore original",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)",
+      "reference": "https://polyhaven.com/a/concrete_road_barrier_02"
+    },
+    {
+      "fbx": "RUB/rub_scrap_metal_pile/corrugated_sheet_bent_lod0.fbx",
+      "fbxSha256": "4c0837cf95c8700bab8a6307a503ad2ee62277eb466a5a8a935068c6412654bb",
+      "triangles": 4974,
+      "source": "VastCore original",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "RUB/rub_scrap_metal_pile/corrugated_sheet_bent_lod1.fbx",
+      "fbxSha256": "6504d47b5214b6742c60e28c97659aa2a5de79383e615a8962b4a3bc76cd0057",
+      "triangles": 1494,
+      "source": "VastCore original",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "STR/str_stone_stair_slab/stair_chipped_settled_lod0.fbx",
+      "fbxSha256": "a7ff759f38ac2264eed06c45756dfec785fe1c8c18379083806e962e6873e9c3",
+      "triangles": 1200,
+      "source": "VastCore original",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "STR/str_stone_stair_slab/stair_chipped_settled_lod1.fbx",
+      "fbxSha256": "b2782834eb3c0e68be81ca37aa9a53bc9827646193aceccf697a8e4e3aa434e5",
+      "triangles": 600,
+      "source": "VastCore original",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "EXP/exp_stone_altar_pedestal/stepped_plinth_altar_lod0.fbx",
+      "fbxSha256": "da30a17155b076d434d482176ddbbeb5503509168af64e96202bbaa087d083eb",
+      "triangles": 1376,
+      "source": "VastCore original",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "EXP/exp_stone_altar_pedestal/stepped_plinth_altar_lod1.fbx",
+      "fbxSha256": "2e86075610c582cd93626a8914ecf41f1d0e076c768158985684af61b7f9e39e",
+      "triangles": 836,
+      "source": "VastCore original",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "EXP/exp_carved_relief_stele/tall_stele_intact_lod0.fbx",
+      "fbxSha256": "cd387282b7d4fe33e00b424d75d8fd40a86a83399458e0a888e6299e5339c25e",
+      "triangles": 1468,
+      "source": "VastCore original",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)",
+      "reference": "https://www.si.edu/es/object/four-sided-miniature-stele%3Afsg_F1914.4"
+    },
+    {
+      "fbx": "EXP/exp_carved_relief_stele/tall_stele_intact_lod1.fbx",
+      "fbxSha256": "92449d243bde8e5245b77ad58241fda6cdb5cb82ebf49a6dbcb3dd19f5d346f8",
+      "triangles": 676,
+      "source": "VastCore original",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)",
+      "reference": "https://www.si.edu/es/object/four-sided-miniature-stele%3Afsg_F1914.4"
+    },
+    {
+      "fbx": "CNT/cnt_metal_cargo_container/iso_20ft_closed_lod0.fbx",
+      "fbxSha256": "ee8a4f0ab6c81f26c8c02d70af455e773e0a44bc29cd11125bc97048bde8aa1c",
+      "triangles": 4208,
+      "source": "https://grab3d.com/models/city/shipping-container-proz/",
+      "license": "CC0-1.0",
+      "sourceSha256": "72a093653337bd5de1ca9c5e85c0646fd644b0ea1ad9023f8149a41ffa6c0c2a",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "CNT/cnt_metal_cargo_container/iso_20ft_closed_lod1.fbx",
+      "fbxSha256": "f587e855578986bbbce2ee671b9603ba68eab4ac3d1678e79ffc53d140d06cfc",
+      "triangles": 1700,
+      "source": "https://grab3d.com/models/city/shipping-container-proz/",
+      "license": "CC0-1.0",
+      "sourceSha256": "72a093653337bd5de1ca9c5e85c0646fd644b0ea1ad9023f8149a41ffa6c0c2a",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "STR/str_scaffold_frame/frame_bay_2m_lod0.fbx",
+      "fbxSha256": "28713b7a9d23a69051625cd490fee1fb49a6ca986843988d4c6896dbba804b5a",
+      "triangles": 4100,
+      "source": "https://grab3d.com/models/buildings/scaffolding/",
+      "license": "CC0-1.0",
+      "sourceSha256": "96f182c541c792b6a3f9e7267f098ea2fd51d1d99797fd75c106570f171ace11",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "STR/str_scaffold_frame/frame_bay_2m_lod1.fbx",
+      "fbxSha256": "1ba1ae4280dc5ed9c2e04a2c9949e7062563de7c0a95718e9ea6331a09e583f3",
+      "triangles": 1850,
+      "source": "https://grab3d.com/models/buildings/scaffolding/",
+      "license": "CC0-1.0",
+      "sourceSha256": "96f182c541c792b6a3f9e7267f098ea2fd51d1d99797fd75c106570f171ace11",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "STR/str_utility_pole/wooden_power_pole_lod0.fbx",
+      "fbxSha256": "e9c4176768b998234ebdb3cef3f9b2ef113156fde8db2273980d05b2930d2d9d",
+      "triangles": 4197,
+      "source": "https://polyhaven.com/a/modular_electricity_poles",
+      "license": "CC0-1.0",
+      "sourceSha256": "2032fb781809021258ceeb22f163bd9ddca2a9186173ed99ee61130dbb808c62",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "STR/str_utility_pole/wooden_power_pole_lod1.fbx",
+      "fbxSha256": "e6aed9016d9e5361cdc4ca4c2dfb9a00bb232a0c6b9213213388b2db12e95863",
+      "triangles": 1741,
+      "source": "https://polyhaven.com/a/modular_electricity_poles",
+      "license": "CC0-1.0",
+      "sourceSha256": "2032fb781809021258ceeb22f163bd9ddca2a9186173ed99ee61130dbb808c62",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "MAC/mac_pipe_module/valve_wheel_unit_lod0.fbx",
+      "fbxSha256": "0af5fa19b41fb43df84bbabff09ae5f918f1f3baf299e9cb8b859cf424d3cb96",
+      "triangles": 3599,
+      "source": "https://grab3d.com/models/props/pipe-valve/",
+      "license": "CC0-1.0",
+      "sourceSha256": "b761125a837e965536b60f861d1f5ce24f881fc911684d8b35d3d5271d864420",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "MAC/mac_pipe_module/valve_wheel_unit_lod1.fbx",
+      "fbxSha256": "1846bceb287b3a31e7f42bcf36e752b36d22906a9eda25be97677ffad11eb841",
+      "triangles": 1349,
+      "source": "https://grab3d.com/models/props/pipe-valve/",
+      "license": "CC0-1.0",
+      "sourceSha256": "b761125a837e965536b60f861d1f5ce24f881fc911684d8b35d3d5271d864420",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "MAC/mac_antenna_relay/lattice_mast_4m_lod0.fbx",
+      "fbxSha256": "8f5fabf1c68b02cc481439421f41f32d0142a2c346522646eb7b3d751579f6e1",
+      "triangles": 4200,
+      "source": "https://grab3d.com/models/sci-fi/antenna-array/",
+      "license": "CC0-1.0",
+      "sourceSha256": "989f43c35c9f700fa4ce8e223e50f3692e710828d9125e9ac6070ef8058aaadf",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "MAC/mac_antenna_relay/lattice_mast_4m_lod1.fbx",
+      "fbxSha256": "a8eaac5fcec57ecb217cc71ab2a7be740996707fa3c3e6c1c1d0601a7ef9c2af",
+      "triangles": 1800,
+      "source": "https://grab3d.com/models/sci-fi/antenna-array/",
+      "license": "CC0-1.0",
+      "sourceSha256": "989f43c35c9f700fa4ce8e223e50f3692e710828d9125e9ac6070ef8058aaadf",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "MAC/mac_ore_cart_rail/ore_cart_filled_lod0.fbx",
+      "fbxSha256": "7918eb296fbdbf1eceb43471ea33c95022dcc4aac4472ffa8347f292d7a40272",
+      "triangles": 4399,
+      "source": "https://grab3d.com/models/vehicles/mine-cart/",
+      "license": "CC0-1.0",
+      "sourceSha256": "53c15888c3b72464060e442aa780b406d016f1ef83d4bc1a09d76c50c2261855",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "MAC/mac_ore_cart_rail/ore_cart_filled_lod1.fbx",
+      "fbxSha256": "f49b1198fce8540d0b766b4c8ac1275e8adf0bfdd58fde29557a85a0245c530c",
+      "triangles": 1899,
+      "source": "https://grab3d.com/models/vehicles/mine-cart/",
+      "license": "CC0-1.0",
+      "sourceSha256": "53c15888c3b72464060e442aa780b406d016f1ef83d4bc1a09d76c50c2261855",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "MAC/mac_solar_array/single_frame_tilt_lod0.fbx",
+      "fbxSha256": "05449c914329fbfa94ebeeed61bec3ba68a5ea9cf88d1b3b7c68a5ce8490baa2",
+      "triangles": 4199,
+      "source": "https://grab3d.com/models/electronics/solar-panel/",
+      "license": "CC0-1.0",
+      "sourceSha256": "f142d45c41cbe898988a1e2de7456773a639805b001f6c17fb3c035b38c88aea",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "MAC/mac_solar_array/single_frame_tilt_lod1.fbx",
+      "fbxSha256": "9909f59bb323d4a86c8036f63d3c8fbd1c3783d19972bf8da6205f51ce14df4b",
+      "triangles": 1699,
+      "source": "https://grab3d.com/models/electronics/solar-panel/",
+      "license": "CC0-1.0",
+      "sourceSha256": "f142d45c41cbe898988a1e2de7456773a639805b001f6c17fb3c035b38c88aea",
+      "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
     }
   ]
 }

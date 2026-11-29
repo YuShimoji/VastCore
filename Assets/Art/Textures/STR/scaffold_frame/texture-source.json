@@ -1,0 +1,17 @@
+{
+  "sets": [
+    {
+      "files": [
+        "scaffold_frame_diff_1k.jpg",
+        "scaffold_frame_nor_gl_1k.jpg",
+        "scaffold_frame_arm_1k.jpg"
+      ],
+      "origin": "downloaded",
+      "license": "CC0-1.0",
+      "author": "Grab3D",
+      "source": "https://grab3d.com/models/buildings/scaffolding/",
+      "retrieved": "2026-11-29",
+      "notes": "Converted from the GLB UV maps. ARM channels are AO, roughness and metallic. A neutral normal is used when absent at source."
+    }
+  ]
+}

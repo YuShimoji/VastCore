@@ -38,17 +38,30 @@ namespace Vastcore.RegionMap
 
         public List<CatalogEntry> Catalogs = new List<CatalogEntry>();
         public List<TextureEntry> Textures = new List<TextureEntry>();
+        [HideInInspector] public string PlacementCatalogJson;
 
         [NonSerialized]
         private Dictionary<string, IReadOnlyList<RegionPropModel>> modelCache;
 
         [NonSerialized]
         private Dictionary<string, Texture2D> textureCache;
+        [NonSerialized] private RegionPropCatalog placementCatalog;
+
+        internal RegionPropCatalog PlacementCatalog
+        {
+            get
+            {
+                if (placementCatalog == null && !string.IsNullOrEmpty(PlacementCatalogJson))
+                    placementCatalog = RegionPropCatalog.Parse(PlacementCatalogJson);
+                return placementCatalog;
+            }
+        }
 
         public void InvalidateCache()
         {
             modelCache = null;
             textureCache = null;
+            placementCatalog = null;
         }
 
         public IReadOnlyList<RegionPropModel> Models(string domain, string catalogId)

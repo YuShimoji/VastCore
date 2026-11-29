@@ -36,7 +36,7 @@ namespace Vastcore.RegionMap
         public RegionTraversalSpec TraversalSpec { get; private set; } = new RegionTraversalSpec();
 
         public int LoadedChunkCount { get { return _loaded.Count; } }
-        public int PendingBuildCount { get { return _inFlight.Count + _buildOrder.Count + _scheduledCoverage.Count; } }
+        public int PendingBuildCount { get { return _inFlight.Count + _buildOrder.Count + _scheduledCoverage.Count + _propUploads.Count; } }
         /// <summary>直近の TickStreaming がメインスレッドで使った時間（ms）。</summary>
         public float LastStreamMs { get; private set; }
         /// <summary>草の覆いのうち、カメラの範囲内でまだ出ていないタイル数。</summary>
@@ -53,6 +53,21 @@ namespace Vastcore.RegionMap
         private readonly Queue<RegionChunkView> _coverageQueue = new Queue<RegionChunkView>();
         private readonly HashSet<RegionChunkView> _scheduledCoverage = new HashSet<RegionChunkView>();
         private readonly Stopwatch _frameWatch = new Stopwatch();
+        private readonly Queue<PropUpload> _propUploads = new Queue<PropUpload>();
+
+        internal const string GroundPropsRootName = "DS-011 Ground Props";
+
+        private sealed class PropUpload
+        {
+            internal RegionChunkView View;
+            internal IReadOnlyList<RegionPropInstance> Placements;
+            internal int Next;
+            internal Transform Root;
+        }
+
+        private IReadOnlyList<RegionPropAnchor> _propAnchors;
+        private RegionPropCatalog _propCatalog;
+        private RegionPropView.GroundModels _groundModels;
 
         private Transform _chunkRoot;
         private CancellationTokenSource _cts;
@@ -78,13 +93,21 @@ namespace Vastcore.RegionMap
                 ? view.Data : null;
         }
 
-        public void Initialize(RegionData region, RegionWorldCoordinates coordinates, RegionChunkPlanner planner = null)
+        public void Initialize(RegionData region, RegionWorldCoordinates coordinates, RegionChunkPlanner planner = null,
+            ExpeditionCamp startCamp = null)
         {
             ClearAll();
             Region = region ?? throw new ArgumentNullException("region");
             Coordinates = coordinates ?? RegionWorldCoordinates.ForRegion(region);
             Planner = planner ?? new RegionChunkPlanner();
             _cts = new CancellationTokenSource();
+            RegionPropAssetRegistry registry = RegionPropAssetRegistry.LoadFromResources();
+            _propCatalog = registry ? registry.PlacementCatalog : null;
+            if (_propCatalog != null)
+            {
+                _propAnchors = RegionGroundPropLayout.Anchors(region, startCamp);
+                _groundModels = new RegionPropView.GroundModels(registry);
+            }
 
             if (_chunkRoot == null)
             {
@@ -242,6 +265,8 @@ namespace Vastcore.RegionMap
                 using (AttachMarker.Auto()) view = RegionChunkView.Create(_chunkRoot, result.Data, Coordinates);
                 _loaded[result.Id] = view;
                 if (_fracturedRocks) _fracturedRocks.Attach(view, Coordinates);
+                if (result.Data.GroundProps?.Count > 0)
+                    _propUploads.Enqueue(new PropUpload { View = view, Placements = result.Data.GroundProps });
                 if (result.Id.Ring != RegionChunkRing.Near) ScheduleCoverage(view);
                 ScheduleCoarserCoverage(view);
             }
@@ -275,6 +300,8 @@ namespace Vastcore.RegionMap
                 }
             }
 
+            UploadGroundProps();
+
             // 3. バックグラウンド生成タスクを空きスロットへ投入
             while (_inFlight.Count < MaxConcurrentBuilds && _buildOrder.Count > 0)
             {
@@ -285,6 +312,8 @@ namespace Vastcore.RegionMap
                 _inFlight.Add(next);
                 RegionData region = Region;
                 RegionChunkPlanner planner = Planner;
+                IReadOnlyList<RegionPropAnchor> anchors = _propAnchors;
+                RegionPropCatalog catalog = _propCatalog;
                 CancellationToken token = _cts.Token;
                 var queue = _readyQueue;
                 Task.Factory.StartNew(() =>
@@ -295,6 +324,8 @@ namespace Vastcore.RegionMap
                         RegionChunkData built = RegionChunkBuilder.Build(region, planner, next, renderAlbedo: true);
                         if (token.IsCancellationRequested) return;
                         RegionChunkView.PreparedChunk prepared = RegionChunkView.Prepare(built);
+                        if (anchors != null)
+                            prepared.GroundProps = RegionGroundPropLayout.Place(built, anchors, catalog, region);
                         if (!token.IsCancellationRequested) queue.Enqueue((next, prepared, null));
                     }
                     catch (Exception error)
@@ -302,6 +333,30 @@ namespace Vastcore.RegionMap
                         if (!token.IsCancellationRequested) queue.Enqueue((next, null, error));
                     }
                 }, token, TaskCreationOptions.DenyChildAttach, BackgroundBuilds);
+            }
+        }
+
+        private void UploadGroundProps()
+        {
+            // A dense worksite never instantiates all of its prefabs on a landing frame.
+            for (int remaining = 2; remaining > 0 && _propUploads.Count != 0 &&
+                 _frameWatch.Elapsed.TotalMilliseconds < FrameBudgetMs; remaining--)
+            {
+                PropUpload upload = _propUploads.Peek();
+                RegionChunkData data = upload.View.Data;
+                if (!_loaded.TryGetValue(data.Id, out RegionChunkView current) || current != upload.View)
+                {
+                    _propUploads.Dequeue();
+                    continue;
+                }
+                if (upload.Root == null)
+                {
+                    upload.Root = new GameObject(GroundPropsRootName).transform;
+                    upload.Root.SetParent(current.Root.transform, false);
+                }
+                _groundModels.Add(upload.Root, data, upload.Placements[upload.Next++],
+                    (x, z) => data.HeightAt(data.MinEastM + x, data.MinSouthM + z));
+                if (upload.Next == upload.Placements.Count) _propUploads.Dequeue();
             }
         }
 
@@ -425,12 +480,17 @@ namespace Vastcore.RegionMap
             _readyQueue = new ConcurrentQueue<(RegionChunkId, RegionChunkView.PreparedChunk, Exception)>();
             _coverageQueue.Clear();
             _scheduledCoverage.Clear();
+            _propUploads.Clear();
             _inFlight.Clear();
             _desired.Clear();
             _buildOrder.Clear();
             foreach (var kv in _loaded)
                 kv.Value.Dispose();
             _loaded.Clear();
+            _groundModels?.Dispose();
+            _groundModels = null;
+            _propAnchors = null;
+            _propCatalog = null;
             _hasFocus = false;
             _hasNormalPlan = false;
             _divePriority = null;

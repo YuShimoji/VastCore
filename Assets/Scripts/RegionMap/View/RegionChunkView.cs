@@ -35,6 +35,7 @@ namespace Vastcore.RegionMap
         internal sealed class PreparedChunk
         {
             public RegionChunkData Data;
+            public IReadOnlyList<RegionPropInstance> GroundProps;
             public Vertex[] Vertices;
             public MeshChannels Channels;
             public byte[] Albedo;

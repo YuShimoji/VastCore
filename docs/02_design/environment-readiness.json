@@ -569,13 +569,13 @@
   "sharedComponents": [
     {
       "id": "ds011_fbx_library",
-      "nameJa": "DS-011 環境 Props FBX 群（156ファイル / 38原型中26）",
+      "nameJa": "DS-011 環境 Props FBX 群（180ファイル / 全38原型）",
       "category": "object",
       "path": "Assets/Art/Models/",
       "runtimeCallable": true,
       "scope": "both",
       "license": "自作 + CC0 PBR",
-      "notes": "P0 17原型に FBX があり、Resources の RegionPropAssetRegistry で解決できる。野営具・測量標は DS-011 Props Proof に展示。道路・設備の追加モデルは資産ライブラリで確認可能"
+      "notes": "全38原型をResourcesから読み込める。最後のP1・P2の12原型は2段LOD。追加のPropsは本編の野営地・遺構・旧レール・整備ヤードへ配置"
     },
     {
       "id": "region_prop_asset_registry",
@@ -841,10 +841,10 @@
       "purpose": "Assets/Art/Models/ 配下の DS-011 FBX を本編ランタイムから配置可能にする",
       "effect": "街・海岸・洞窟・森林で高精細 FBX Props を直接再利用でき、手続き箱への逃避を根絶できる",
       "requirements": "RegionPropAssetRegistry による Resources レジストリとビルドフック、RebuildRuntimeRegistry 実行（.asset 生成）、RegionPropAssetsTests EditMode 通過",
-      "currentState": "Unity 6000.3.6f1 でレジストリを焼き、Resources から30 ID・44テクスチャを解決。通常メニューとseed 9・8の撮影、Props EditMode 20/20・PlayMode 14/14を確認",
+      "currentState": "Unity 6000.3.6f1でレジストリを生成。Resourcesから42 ID（うちカタログ原型38）・68テクスチャを解決。地上探索Playerのseed 7・9で追加Propsの配置を確認",
       "owner": "assistant",
       "packetPath": "D:/AI-Runs/VastCore/mission-packets/RES-005-ds011-runtime-props-bake.md",
-      "nextMove": "各区間のダイブ統合で既存の RegionPropAssets.ResolveSource を使う。PC Player の負荷は RES-006 で確認"
+      "nextMove": "各区間のダイブ統合で既存の RegionPropAssets.ResolveSource を使う。Props のPlayer計測は D:/AI-Runs/VastCore/props-in-exploration/index.html"
     },
     {
       "id": "RES-006",
@@ -854,7 +854,7 @@
       "purpose": "Editor測定に留まっている草原・街・森林の GPU 描画時間を Windows PC Player（1600x900）で実測する",
       "effect": "1.2 ms 等 GPU 予算に対する正確なボトルネック判断が可能になる",
       "requirements": "Windows x64 Player ビルドでのフレーム/GPU計測と package-review.json への反映",
-      "currentState": "Editor上での計測値のみ記録（gpuMs: null）",
+      "currentState": "DS-011 の地上4地点は Windows PC Player の同一視点で Props の有無を計測。区間B〜Dの環境パッケージの統合後計測が残る",
       "owner": "assistant",
       "nextMove": "区間B〜D統合後の Player ビルド確認バッチで一括計測する"
     },

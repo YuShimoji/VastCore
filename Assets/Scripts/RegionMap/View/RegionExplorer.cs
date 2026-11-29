@@ -709,6 +709,17 @@ namespace Vastcore.RegionMap
 
         private void Start()
         {
+            if (!Application.isEditor)
+            {
+                string[] args = System.Environment.GetCommandLineArgs();
+                for (int i = 1; i + 1 < args.Length; i++)
+                {
+                    if (args[i] == "-regionModern" && bool.TryParse(args[i + 1], out bool modern))
+                        _spec.ModernDevelopment = modern;
+                    if (args[i] == "-regionSeed" && int.TryParse(args[i + 1], out int seed))
+                        _spec.Seed = seed;
+                }
+            }
             BeginGenerate("地域を生成しています…");
         }
 

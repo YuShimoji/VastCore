@@ -99,11 +99,13 @@ def preview_surface(repo, id, material_name):
     pack = "ds011_baked_"
     if name.startswith(pack):
         stem = name.removeprefix(pack)
-        path = next(iter(textures.glob(f"*/{stem}/{stem}_diff_1k.jpg")), None)
-    elif name == "survey_concrete":
+        path = next(iter(textures.glob(f"*/{stem}/{stem}_diff_*k.jpg")), None)
+    elif name in ("survey_concrete", "concrete_fracture"):
         path = repo / "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg"
     elif name == "ds011_lantern_glass":
         return {"path": "", "color": (0.79, 0.73, 0.62), "glass": True}
+    elif name == "solar_cell":
+        return {"path": "", "color": (0.019, 0.037, 0.075)}
     elif name in ("survey_bronze", "survey_bronze_stamp", "mat_metal_agedcopper"):
         solid = {
             "survey_bronze": (0.39, 0.232, 0.092),
@@ -113,7 +115,7 @@ def preview_surface(repo, id, material_name):
         return {"path": "", "color": solid[name]}
     elif any(word in name for word in ("fabric", "canvas", "burlap", "rope", "lashing")):
         path = textures / "CNT/field_canvas_burlap/field_canvas_burlap_diff_1k.jpg"
-    elif "iron" in name or "metal" in name:
+    elif "iron" in name or "metal" in name or name.startswith("steel_"):
         path = textures / "CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg"
     elif any(word in name for word in ("wood", "plank", "timber", "bark")):
         path = pick_texture_path(repo, "log" if "bark" in name else "wood")

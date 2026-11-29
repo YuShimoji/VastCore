@@ -137,6 +137,12 @@ namespace Vastcore.RegionMap.Editor
                 AssetDatabase.CreateAsset(registry, RegionPropAssetRegistry.AssetPath);
             }
 
+            string catalogPath = RegionPropCatalog.FindDefaultCatalogPath(Path.GetDirectoryName(Application.dataPath));
+            if (catalogPath == null)
+                throw new FileNotFoundException("The DS-011 placement catalog is missing.", RegionPropCatalog.DefaultRelativePath);
+            string placementJson = File.ReadAllText(catalogPath);
+            RegionPropCatalog.Parse(placementJson);
+            registry.PlacementCatalogJson = placementJson;
             registry.Catalogs = catalogs;
             registry.Textures = textures;
             registry.InvalidateCache();
