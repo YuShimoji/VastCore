@@ -15,6 +15,8 @@ namespace Vastcore.RegionMap.Editor
     {
         private const string Root = "Assets/Art/EnvironmentPackages/";
         private const string Menu = "Vastcore/Region Map/Environment Packages/";
+        private const string RuralCoastal = "RuralCoastal/";
+        private const string RuralCoastalMenu = "Rural Coastal/";
         private const string Terrain = "terrain";
         private const string PreviewRoot = "Environment Package Preview";
         private static readonly string[] Roles = { Terrain, "water", "context", "cover", "cluster", "landmark" };
@@ -53,11 +55,22 @@ namespace Vastcore.RegionMap.Editor
             public string asset = "";
             public string lod1 = "";
             public float x = 0f, y = 0f, z = 0f, yaw = 0f, scale = 1f;
+            public float lod0ScreenHeight = 0.10f;
+            public float rockTextureMetres = 0f;
             public MaterialSlot[] materials = Array.Empty<MaterialSlot>();
             public MaterialSlot[] groundLayers;
             public string[] keepGroundSlots = Array.Empty<string>();
             public string[] foliageSlots = Array.Empty<string>();
+            public CoastWaterSlot coastWater;
             public string source = "";
+        }
+
+        [Serializable]
+        private sealed class CoastWaterSlot
+        {
+            public string shore = "";
+            public float extent = 0f;
+            public bool pool = false;
         }
 
         [Serializable]
@@ -78,6 +91,18 @@ namespace Vastcore.RegionMap.Editor
         [MenuItem(Menu + "Road Drainage")]
         public static void OpenRoadDrainage() => Open("RoadDrainage");
 
+        [MenuItem(Menu + RuralCoastalMenu + "Wetland")]
+        public static void OpenWetland() => Open(RuralCoastal + "Wetland");
+
+        [MenuItem(Menu + RuralCoastalMenu + "Cliff Talus")]
+        public static void OpenCliffTalus() => Open(RuralCoastal + "CliffTalus");
+
+        [MenuItem(Menu + RuralCoastalMenu + "Fields and Banks")]
+        public static void OpenFieldsAndBanks() => Open(RuralCoastal + "FieldsAndBanks");
+
+        [MenuItem(Menu + RuralCoastalMenu + "Harbor Quay")]
+        public static void OpenHarborQuay() => Open(RuralCoastal + "HarborQuay");
+
         [MenuItem(Menu + "Rebuild Selected Package Prefab")]
         public static void RebuildSelected()
         {
@@ -89,7 +114,7 @@ namespace Vastcore.RegionMap.Editor
                 Debug.LogWarning("Select an environment package folder or its layout.json before rebuilding.");
                 return;
             }
-            Selection.activeObject = Rebuild(Path.GetFileName(folder));
+            Selection.activeObject = Rebuild(folder.Substring(Root.Length));
         }
 
         private static Layout ReadLayout(string id)
@@ -154,6 +179,9 @@ namespace Vastcore.RegionMap.Editor
             Material ground = part.groundLayers is { Length: > 0 }
                 ? PackageGroundMaterial(folder, part.groundLayers, materials)
                 : null;
+            Material water = part.role == "water" && part.coastWater != null
+                ? PackageCoastWater(folder, part.coastWater)
+                : null;
             GameObject near = AddModel(part.asset);
             if (!string.IsNullOrEmpty(part.lod1))
             {
@@ -161,7 +189,8 @@ namespace Vastcore.RegionMap.Editor
                 var group = instance.AddComponent<LODGroup>();
                 group.SetLODs(new[]
                 {
-                    new LOD(0.10f, near.GetComponentsInChildren<Renderer>()),
+                    new LOD(part.lod0ScreenHeight > 0f ? part.lod0ScreenHeight : 0.10f,
+                        near.GetComponentsInChildren<Renderer>()),
                     new LOD(0.012f, far.GetComponentsInChildren<Renderer>())
                 });
                 group.RecalculateBounds();
@@ -187,6 +216,11 @@ namespace Vastcore.RegionMap.Editor
                     for (int i = 0; i < slots.Length; i++)
                     {
                         string name = slots[i] ? slots[i].name : "";
+                        if (water)
+                        {
+                            slots[i] = water;
+                            continue;
+                        }
                         if (ground && !(part.keepGroundSlots?.Contains(name, StringComparer.OrdinalIgnoreCase) ?? false))
                         {
                             slots[i] = ground;
@@ -197,7 +231,7 @@ namespace Vastcore.RegionMap.Editor
                         if (slot != null)
                         {
                             bool foliage = part.foliageSlots?.Contains(name, StringComparer.OrdinalIgnoreCase) ?? false;
-                            slots[i] = PackageMaterial(folder, slot, materials, foliage);
+                            slots[i] = PackageMaterial(folder, slot, materials, foliage, part.rockTextureMetres);
                         }
                         else if (path.StartsWith(RegionPropAssets.ModelsRoot + "/", StringComparison.Ordinal))
                             slots[i] = PackageMaterial(folder, SharedSurface(name), materials);
@@ -219,6 +253,28 @@ namespace Vastcore.RegionMap.Editor
                 roughness = surface.RoughnessPath, tint = "#" + ColorUtility.ToHtmlStringRGB(color),
                 smoothness = 1f - surface.Roughness, metallic = surface.Metallic, packed = surface.PackedSurface
             };
+        }
+
+        private static Material PackageCoastWater(string folder, CoastWaterSlot slot)
+        {
+            string shorePath = AssetPath(folder, slot.shore);
+            var shore = AssetDatabase.LoadAssetAtPath<Texture2D>(shorePath);
+            var shader = Resources.Load<Shader>("RegionMap3D/RegionCoastWater");
+            if (!shore || !shader || !(slot.extent > 0f))
+                throw new InvalidDataException("Coastal water requires a shore texture and a positive extent: " + shorePath);
+
+            string key = Hash128.Compute(JsonUtility.ToJson(slot)).ToString().Substring(0, 10);
+            string path = folder + "/Materials/CoastWater-" + key + ".mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material) return material;
+
+            material = new Material(shader) { name = "Coast Water" };
+            material.SetTexture("_Shore", shore);
+            material.SetFloat("_Extent", slot.extent);
+            material.SetFloat("_CoveMode", slot.pool ? 2f : 1f);
+            material.SetFloat("_CoveReflectionStrength", slot.pool ? 0.45f : 0.15f);
+            AssetDatabase.CreateAsset(material, path);
+            return material;
         }
 
         private static Material PackageGroundMaterial(string folder, MaterialSlot[] layers, Dictionary<string, Material> materials)
@@ -256,10 +312,11 @@ namespace Vastcore.RegionMap.Editor
         }
 
         private static Material PackageMaterial(string folder, MaterialSlot slot, Dictionary<string, Material> materials,
-            bool foliage = false)
+            bool foliage = false, float rockTextureMetres = 0f)
         {
             string key = JsonUtility.ToJson(slot);
             if (foliage) key += ":foliage";
+            if (rockTextureMetres > 0f) key += FormattableString.Invariant($":rock:{rockTextureMetres:R}");
             if (materials.TryGetValue(key, out Material existing)) return existing;
             string name = new string(slot.slot.Select(ch => char.IsLetterOrDigit(ch) || ch == '_' ? ch : '_').ToArray()).Trim('_');
             if (name.Length == 0) name = "Surface";
@@ -326,6 +383,8 @@ namespace Vastcore.RegionMap.Editor
                 material.SetFloat("_UvScale", tile);
                 material.SetFloat("_Roughness", 1f - slot.smoothness);
                 material.SetFloat("_NormalStrength", normalStrength);
+                if (rockTextureMetres > 0f)
+                    material.SetVector("_PropPhoto", new Vector4(rockTextureMetres, 0f, 0f, 0f));
                 Bind("_NormalMap", slot.normal);
                 if (!string.IsNullOrEmpty(slot.roughness))
                 {
@@ -418,7 +477,7 @@ namespace Vastcore.RegionMap.Editor
             return new Vector3(value[0], value[1], value[2]);
         }
 
-        private static string PrefabPath(string id) => Root + id + "/" + id + ".prefab";
+        private static string PrefabPath(string id) => Root + id + "/" + Path.GetFileName(id) + ".prefab";
 
         private static string AssetPath(string folder, string path) =>
             path.StartsWith("Assets/", StringComparison.Ordinal) ? path : folder + "/" + path;

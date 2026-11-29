@@ -1,0 +1,2544 @@
+{
+  "label": "湿地・ヨシの水路",
+  "reference": "https://www.fws.gov/apps/carp/sites/default/files/documents/2024-10/marsh-migration-and-thin-layer-placement-on-blackwater-national-wildlife-refuge-1_1.pdf",
+  "views": [
+    {
+      "id": "ground",
+      "eye": [
+        -6.7769,
+        1.87,
+        -11
+      ],
+      "look": [
+        -0.7,
+        0.52,
+        10
+      ],
+      "fov": 48
+    },
+    {
+      "id": "overview",
+      "eye": [
+        -18,
+        26,
+        -27
+      ],
+      "look": [
+        0,
+        0,
+        16
+      ],
+      "fov": 49
+    }
+  ],
+  "walk": [
+    {
+      "values": [
+        -10.353,
+        0,
+        -21
+      ]
+    },
+    {
+      "values": [
+        -9.714,
+        0,
+        -17
+      ]
+    },
+    {
+      "values": [
+        -8.786,
+        0,
+        -13
+      ]
+    },
+    {
+      "values": [
+        -7.94,
+        0,
+        -9
+      ]
+    },
+    {
+      "values": [
+        -7.411,
+        0,
+        -5
+      ]
+    },
+    {
+      "values": [
+        -7.143,
+        0,
+        -1
+      ]
+    },
+    {
+      "values": [
+        -6.933,
+        0,
+        3
+      ]
+    },
+    {
+      "values": [
+        -6.581,
+        0,
+        7
+      ]
+    },
+    {
+      "values": [
+        -6.035,
+        0,
+        11
+      ]
+    },
+    {
+      "values": [
+        -5.459,
+        0,
+        15
+      ]
+    },
+    {
+      "values": [
+        -5.271,
+        0,
+        19
+      ]
+    },
+    {
+      "values": [
+        -5.883,
+        0,
+        23
+      ]
+    },
+    {
+      "values": [
+        -7.37,
+        0,
+        27
+      ]
+    },
+    {
+      "values": [
+        -9.456,
+        0,
+        31
+      ]
+    },
+    {
+      "values": [
+        -11.581,
+        0,
+        35
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "Mud shelves, channel and dry bank",
+      "role": "terrain",
+      "asset": "MarshTerrain.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "Ground",
+          "tint": "#9E9B7C",
+          "color": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Roughness.jpg",
+          "tile": 0.73,
+          "smoothness": 0.25,
+          "normalStrength": 0.68,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "groundLayers": [
+        {
+          "slot": "BankLoam",
+          "tint": "#B8B49C",
+          "color": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Roughness.jpg",
+          "tile": 0.68,
+          "smoothness": 0.25,
+          "normalStrength": 0.68,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "WetMeadow",
+          "tint": "#929277",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 0.63,
+          "smoothness": 0.25,
+          "normalStrength": 0.64,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Silt",
+          "tint": "#88806D",
+          "color": "Assets/Resources/RegionMap3D/Surfaces/Wash/Ground007_1K-JPG_Color.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Surfaces/Wash/Ground007_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Surfaces/Wash/Ground007_1K-JPG_Roughness.jpg",
+          "tile": 1.06,
+          "smoothness": 0.4,
+          "normalStrength": 0.68,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "keepGroundSlots": []
+    },
+    {
+      "name": "Shallow channel",
+      "role": "water",
+      "asset": "WaterSurface.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "Water",
+          "tint": "#416571",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.9,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 0.78
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "coastWater": {
+        "shore": "Shore_Mask.png",
+        "extent": 192,
+        "pool": true
+      }
+    },
+    {
+      "name": "ReedStandWest01",
+      "role": "cover",
+      "asset": "ReedStandWest01_lod0.fbx",
+      "lod1": "ReedStandWest01_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ReedBlade",
+          "tint": "#696F3B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "NewBlade",
+          "tint": "#879054",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryBlade",
+          "tint": "#A69B6B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedStem",
+          "tint": "#777C4B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryStem",
+          "tint": "#A79567",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedPlume",
+          "tint": "#9B8253",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "ReedBlade",
+        "NewBlade",
+        "DryBlade",
+        "ReedStem",
+        "DryStem",
+        "ReedPlume"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "ReedStandWest02",
+      "role": "cover",
+      "asset": "ReedStandWest02_lod0.fbx",
+      "lod1": "ReedStandWest02_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ReedBlade",
+          "tint": "#696F3B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "NewBlade",
+          "tint": "#879054",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryBlade",
+          "tint": "#A69B6B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedStem",
+          "tint": "#777C4B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryStem",
+          "tint": "#A79567",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedPlume",
+          "tint": "#9B8253",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "ReedBlade",
+        "NewBlade",
+        "DryBlade",
+        "ReedStem",
+        "DryStem",
+        "ReedPlume"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "ReedStandWest03",
+      "role": "cover",
+      "asset": "ReedStandWest03_lod0.fbx",
+      "lod1": "ReedStandWest03_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ReedBlade",
+          "tint": "#696F3B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "NewBlade",
+          "tint": "#879054",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryBlade",
+          "tint": "#A69B6B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedStem",
+          "tint": "#777C4B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryStem",
+          "tint": "#A79567",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedPlume",
+          "tint": "#9B8253",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "ReedBlade",
+        "NewBlade",
+        "DryBlade",
+        "ReedStem",
+        "DryStem",
+        "ReedPlume"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "ReedStandWest04",
+      "role": "cover",
+      "asset": "ReedStandWest04_lod0.fbx",
+      "lod1": "ReedStandWest04_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ReedBlade",
+          "tint": "#696F3B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "NewBlade",
+          "tint": "#879054",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryBlade",
+          "tint": "#A69B6B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedStem",
+          "tint": "#777C4B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryStem",
+          "tint": "#A79567",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedPlume",
+          "tint": "#9B8253",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "ReedBlade",
+        "NewBlade",
+        "DryBlade",
+        "ReedStem",
+        "DryStem",
+        "ReedPlume"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "ReedStandWest05",
+      "role": "cover",
+      "asset": "ReedStandWest05_lod0.fbx",
+      "lod1": "ReedStandWest05_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ReedBlade",
+          "tint": "#696F3B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "NewBlade",
+          "tint": "#879054",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryBlade",
+          "tint": "#A69B6B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedStem",
+          "tint": "#777C4B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryStem",
+          "tint": "#A79567",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedPlume",
+          "tint": "#9B8253",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "ReedBlade",
+        "NewBlade",
+        "DryBlade",
+        "ReedStem",
+        "DryStem",
+        "ReedPlume"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "ReedStandWest06",
+      "role": "cover",
+      "asset": "ReedStandWest06_lod0.fbx",
+      "lod1": "ReedStandWest06_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ReedBlade",
+          "tint": "#696F3B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "NewBlade",
+          "tint": "#879054",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryBlade",
+          "tint": "#A69B6B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedStem",
+          "tint": "#777C4B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryStem",
+          "tint": "#A79567",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedPlume",
+          "tint": "#9B8253",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "ReedBlade",
+        "NewBlade",
+        "DryBlade",
+        "ReedStem",
+        "DryStem",
+        "ReedPlume"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "ReedStandWest07",
+      "role": "cover",
+      "asset": "ReedStandWest07_lod0.fbx",
+      "lod1": "ReedStandWest07_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ReedBlade",
+          "tint": "#696F3B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "NewBlade",
+          "tint": "#879054",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryBlade",
+          "tint": "#A69B6B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedStem",
+          "tint": "#777C4B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryStem",
+          "tint": "#A79567",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedPlume",
+          "tint": "#9B8253",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "ReedBlade",
+        "NewBlade",
+        "DryBlade",
+        "ReedStem",
+        "DryStem",
+        "ReedPlume"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "ReedStandEast01",
+      "role": "cover",
+      "asset": "ReedStandEast01_lod0.fbx",
+      "lod1": "ReedStandEast01_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ReedBlade",
+          "tint": "#696F3B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "NewBlade",
+          "tint": "#879054",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryBlade",
+          "tint": "#A69B6B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedStem",
+          "tint": "#777C4B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryStem",
+          "tint": "#A79567",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedPlume",
+          "tint": "#9B8253",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "ReedBlade",
+        "NewBlade",
+        "DryBlade",
+        "ReedStem",
+        "DryStem",
+        "ReedPlume"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "ReedStandEast02",
+      "role": "cover",
+      "asset": "ReedStandEast02_lod0.fbx",
+      "lod1": "ReedStandEast02_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ReedBlade",
+          "tint": "#696F3B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "NewBlade",
+          "tint": "#879054",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryBlade",
+          "tint": "#A69B6B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedStem",
+          "tint": "#777C4B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryStem",
+          "tint": "#A79567",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedPlume",
+          "tint": "#9B8253",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "ReedBlade",
+        "NewBlade",
+        "DryBlade",
+        "ReedStem",
+        "DryStem",
+        "ReedPlume"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "ReedStandEast03",
+      "role": "cover",
+      "asset": "ReedStandEast03_lod0.fbx",
+      "lod1": "ReedStandEast03_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ReedBlade",
+          "tint": "#696F3B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "NewBlade",
+          "tint": "#879054",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryBlade",
+          "tint": "#A69B6B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedStem",
+          "tint": "#777C4B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryStem",
+          "tint": "#A79567",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedPlume",
+          "tint": "#9B8253",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "ReedBlade",
+        "NewBlade",
+        "DryBlade",
+        "ReedStem",
+        "DryStem",
+        "ReedPlume"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "ReedStandEast04",
+      "role": "cover",
+      "asset": "ReedStandEast04_lod0.fbx",
+      "lod1": "ReedStandEast04_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ReedBlade",
+          "tint": "#696F3B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "NewBlade",
+          "tint": "#879054",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryBlade",
+          "tint": "#A69B6B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedStem",
+          "tint": "#777C4B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryStem",
+          "tint": "#A79567",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedPlume",
+          "tint": "#9B8253",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "ReedBlade",
+        "NewBlade",
+        "DryBlade",
+        "ReedStem",
+        "DryStem",
+        "ReedPlume"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "ReedStandEast05",
+      "role": "cover",
+      "asset": "ReedStandEast05_lod0.fbx",
+      "lod1": "ReedStandEast05_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ReedBlade",
+          "tint": "#696F3B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "NewBlade",
+          "tint": "#879054",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryBlade",
+          "tint": "#A69B6B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedStem",
+          "tint": "#777C4B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryStem",
+          "tint": "#A79567",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedPlume",
+          "tint": "#9B8253",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "ReedBlade",
+        "NewBlade",
+        "DryBlade",
+        "ReedStem",
+        "DryStem",
+        "ReedPlume"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "ReedStandEast06",
+      "role": "cover",
+      "asset": "ReedStandEast06_lod0.fbx",
+      "lod1": "ReedStandEast06_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ReedBlade",
+          "tint": "#696F3B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "NewBlade",
+          "tint": "#879054",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryBlade",
+          "tint": "#A69B6B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedStem",
+          "tint": "#777C4B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryStem",
+          "tint": "#A79567",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedPlume",
+          "tint": "#9B8253",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "ReedBlade",
+        "NewBlade",
+        "DryBlade",
+        "ReedStem",
+        "DryStem",
+        "ReedPlume"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "ReedStandEast07",
+      "role": "cover",
+      "asset": "ReedStandEast07_lod0.fbx",
+      "lod1": "ReedStandEast07_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "ReedBlade",
+          "tint": "#696F3B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "NewBlade",
+          "tint": "#879054",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryBlade",
+          "tint": "#A69B6B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedStem",
+          "tint": "#777C4B",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryStem",
+          "tint": "#A79567",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ReedPlume",
+          "tint": "#9B8253",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "ReedBlade",
+        "NewBlade",
+        "DryBlade",
+        "ReedStem",
+        "DryStem",
+        "ReedPlume"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "Floating leaves in the quiet margin",
+      "role": "cluster",
+      "asset": "FloatingLeaves.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "FloatingLeaf",
+          "tint": "#75804A",
+          "color": "Reed_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "FloatingLeaf"
+      ]
+    },
+    {
+      "name": "Woodland edge 1",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -25.3218,
+      "y": 2.4614,
+      "z": 6,
+      "yaw": 327.69,
+      "scale": 0.9024,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 2",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -32.0806,
+      "y": 2.7452,
+      "z": 14,
+      "yaw": 180.5,
+      "scale": 1.1586,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 3",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -16.5431,
+      "y": 1.71,
+      "z": 21,
+      "yaw": 351.15,
+      "scale": 1.0531,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 4",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -14.7542,
+      "y": 0.94,
+      "z": 31,
+      "yaw": 51.68,
+      "scale": 1.3643,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 5",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -19.9136,
+      "y": 1.2868,
+      "z": 38,
+      "yaw": 158.16,
+      "scale": 1.4162,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 6",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -28.0986,
+      "y": 2.8681,
+      "z": 46,
+      "yaw": 111.96,
+      "scale": 0.9037,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 7",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -18.9483,
+      "y": 1.1526,
+      "z": 51,
+      "yaw": 134.84,
+      "scale": 1.0031,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 8",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -24.7861,
+      "y": 2.5014,
+      "z": 58,
+      "yaw": 261.86,
+      "scale": 1.0109,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 9",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -22.2138,
+      "y": 1.9288,
+      "z": 62,
+      "yaw": 308.86,
+      "scale": 0.9876,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 10",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -20.6415,
+      "y": 1.278,
+      "z": 70,
+      "yaw": 161.6,
+      "scale": 1.0519,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 11",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -20.7809,
+      "y": 1.4449,
+      "z": 77,
+      "yaw": 256.58,
+      "scale": 1.0077,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 12",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 25.8421,
+      "y": 2.0734,
+      "z": 6,
+      "yaw": 171.77,
+      "scale": 1.4688,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 13",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 31.5246,
+      "y": 1.9783,
+      "z": 14,
+      "yaw": 56.26,
+      "scale": 1.1156,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 14",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 15.8395,
+      "y": 0.7424,
+      "z": 21,
+      "yaw": 304.88,
+      "scale": 0.9017,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 15",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 28.0782,
+      "y": 1.4726,
+      "z": 31,
+      "yaw": 171.27,
+      "scale": 1.0123,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 16",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 17.4717,
+      "y": 0.7172,
+      "z": 38,
+      "yaw": 323.95,
+      "scale": 1.2395,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 17",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 27.846,
+      "y": 1.7094,
+      "z": 46,
+      "yaw": 239.58,
+      "scale": 1.0955,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 18",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 29.3519,
+      "y": 1.8861,
+      "z": 51,
+      "yaw": 128.9,
+      "scale": 1.4627,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 19",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 24.9204,
+      "y": 1.6406,
+      "z": 58,
+      "yaw": 226.99,
+      "scale": 1.2098,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 20",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 19.4954,
+      "y": 1.3188,
+      "z": 62,
+      "yaw": 246.46,
+      "scale": 0.9614,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 21",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 26.6457,
+      "y": 2.5159,
+      "z": 70,
+      "yaw": 198.45,
+      "scale": 0.9666,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 22",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 28.6693,
+      "y": 3.119,
+      "z": 77,
+      "yaw": 279.49,
+      "scale": 0.9765,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    }
+  ]
+}

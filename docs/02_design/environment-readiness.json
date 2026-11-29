@@ -621,6 +621,82 @@
       "reviewDir": "environment-packages/ground-refinement/round-4/RoadDrainage"
     },
     {
+      "id": "rural_coastal_wetland_prefab",
+      "nameJa": "Rural Coastal 湿地",
+      "category": "object",
+      "path": "Assets/Art/EnvironmentPackages/RuralCoastal/Wetland/Wetland.prefab",
+      "runtimeCallable": true,
+      "scope": "sample_only",
+      "license": "プロジェクト内制作 + CC0 素材",
+      "notes": "泥棚・ヨシの群落・浅い水路・浮葉。A案の区画別Prefab。通常メニューで57.75mを歩行。日照4条件の地上・俯瞰あり。",
+      "reviewDir": "environment-packages/RuralCoastal/Wetland",
+      "quality": {
+        "status": "below_target",
+        "targetGap": "開水面・ヨシの帯は読める。想定図の泥棚の細かな凹凸と、ヨシ群の厚みに差。",
+        "evidence": "D:/AI-Runs/VastCore/environment-packages/RuralCoastal/Wetland/index.html",
+        "lod": "lod",
+        "lod0Triangles": 1555016,
+        "licenseRecorded": true
+      }
+    },
+    {
+      "id": "rural_coastal_cliff_talus_prefab",
+      "nameJa": "Rural Coastal 崖錐",
+      "category": "object",
+      "path": "Assets/Art/EnvironmentPackages/RuralCoastal/CliffTalus/CliffTalus.prefab",
+      "runtimeCallable": true,
+      "scope": "sample_only",
+      "license": "プロジェクト内制作 + CC0 素材",
+      "notes": "層状の崖面・角礫の堆積斜面・草地へつながる裾。A案の区画別Prefab。通常メニューで79.23mを歩行。日照4条件の地上・俯瞰あり。",
+      "reviewDir": "environment-packages/RuralCoastal/CliffTalus",
+      "quality": {
+        "status": "below_target",
+        "targetGap": "中景の礫による被覆33.3%（目標35%）。想定図の細片が連なる斜面と比べて粗い。",
+        "evidence": "D:/AI-Runs/VastCore/environment-packages/RuralCoastal/CliffTalus/index.html",
+        "lod": "lod",
+        "lod0Triangles": 1499466,
+        "licenseRecorded": true
+      }
+    },
+    {
+      "id": "rural_coastal_fields_and_banks_prefab",
+      "nameJa": "Rural Coastal 畑と畦",
+      "category": "object",
+      "path": "Assets/Art/EnvironmentPackages/RuralCoastal/FieldsAndBanks/FieldsAndBanks.prefab",
+      "runtimeCallable": true,
+      "scope": "sample_only",
+      "license": "プロジェクト内制作 + CC0 素材",
+      "notes": "畝・作物の株・草付きの畦・耕起した裸地。A案の区画別Prefab。通常メニューで60.21mを歩行。日照4条件の地上・俯瞰あり。",
+      "reviewDir": "environment-packages/RuralCoastal/FieldsAndBanks",
+      "quality": {
+        "status": "below_target",
+        "targetGap": "畝と草付きの畦を歩行視点で識別できる。想定図の畦の草の密度と耕区奥の樹冠に差。",
+        "evidence": "D:/AI-Runs/VastCore/environment-packages/RuralCoastal/FieldsAndBanks/index.html",
+        "lod": "lod",
+        "lod0Triangles": 1684315,
+        "licenseRecorded": true
+      }
+    },
+    {
+      "id": "rural_coastal_harbor_quay_prefab",
+      "nameJa": "Rural Coastal 港の岸壁",
+      "category": "object",
+      "path": "Assets/Art/EnvironmentPackages/RuralCoastal/HarborQuay/HarborQuay.prefab",
+      "runtimeCallable": true,
+      "scope": "sample_only",
+      "license": "プロジェクト内制作 + CC0 素材",
+      "notes": "舗装の目地・垂直な岸壁・潮の濡れ帯・係船柱と防舷材。A案の区画別Prefab。通常メニューで65.00mを歩行。日照4条件の地上・俯瞰あり。",
+      "reviewDir": "environment-packages/RuralCoastal/HarborQuay",
+      "quality": {
+        "status": "below_target",
+        "targetGap": "中景の被覆1.8%（目標2%）。係船柱と防舷材は識別できる。想定図と比べ潮位の汚れ帯が淡い。",
+        "evidence": "D:/AI-Runs/VastCore/environment-packages/RuralCoastal/HarborQuay/index.html",
+        "lod": "lod",
+        "lod0Triangles": 1336350,
+        "licenseRecorded": true
+      }
+    },
+    {
       "id": "region_woodland_geometry",
       "nameJa": "森林・公園・密林 樹木・葉カード幾何生成",
       "category": "generator",

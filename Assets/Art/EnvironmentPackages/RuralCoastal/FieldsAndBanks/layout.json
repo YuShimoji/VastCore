@@ -1,0 +1,3671 @@
+{
+  "label": "農村の畑と畦",
+  "reference": "https://www.maff.go.jp/kanto/chiikinet/chiba/photo/index_2023.html",
+  "views": [
+    {
+      "id": "ground",
+      "eye": [
+        0.4143,
+        3.391,
+        -17
+      ],
+      "look": [
+        -6,
+        1.3,
+        9
+      ],
+      "fov": 52
+    },
+    {
+      "id": "overview",
+      "eye": [
+        26,
+        34,
+        -36
+      ],
+      "look": [
+        -1,
+        2,
+        8
+      ],
+      "fov": 52
+    }
+  ],
+  "walk": [
+    {
+      "values": [
+        0.599,
+        0,
+        -23
+      ]
+    },
+    {
+      "values": [
+        0.412,
+        0,
+        -18
+      ]
+    },
+    {
+      "values": [
+        0.137,
+        0,
+        -13
+      ]
+    },
+    {
+      "values": [
+        0.088,
+        0,
+        -8
+      ]
+    },
+    {
+      "values": [
+        0.414,
+        0,
+        -3
+      ]
+    },
+    {
+      "values": [
+        0.946,
+        0,
+        2
+      ]
+    },
+    {
+      "values": [
+        1.336,
+        0,
+        7
+      ]
+    },
+    {
+      "values": [
+        1.36,
+        0,
+        12
+      ]
+    },
+    {
+      "values": [
+        1.106,
+        0,
+        17
+      ]
+    },
+    {
+      "values": [
+        0.878,
+        0,
+        22
+      ]
+    },
+    {
+      "values": [
+        0.91,
+        0,
+        27
+      ]
+    },
+    {
+      "values": [
+        1.145,
+        0,
+        32
+      ]
+    },
+    {
+      "values": [
+        1.292,
+        0,
+        37
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "Furrows, earthen bank and field access",
+      "role": "terrain",
+      "asset": "FieldTerrain.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "groundLayers": [
+        {
+          "slot": "TilledLoam",
+          "tint": "#9D8C79",
+          "color": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Roughness.jpg",
+          "tile": 0.89,
+          "smoothness": 0.25,
+          "normalStrength": 0.91,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "BankGrass",
+          "tint": "#909B72",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 0.79,
+          "smoothness": 0.25,
+          "normalStrength": 0.68,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DryClods",
+          "tint": "#BEA88B",
+          "color": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Roughness.jpg",
+          "tile": 1.36,
+          "smoothness": 0.25,
+          "normalStrength": 0.97,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "keepGroundSlots": []
+    },
+    {
+      "name": "PlantedBeds11",
+      "role": "cover",
+      "asset": "PlantedBeds11_lod0.fbx",
+      "lod1": "PlantedBeds11_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds12",
+      "role": "cover",
+      "asset": "PlantedBeds12_lod0.fbx",
+      "lod1": "PlantedBeds12_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds13",
+      "role": "cover",
+      "asset": "PlantedBeds13_lod0.fbx",
+      "lod1": "PlantedBeds13_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds14",
+      "role": "cover",
+      "asset": "PlantedBeds14_lod0.fbx",
+      "lod1": "PlantedBeds14_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds15",
+      "role": "cover",
+      "asset": "PlantedBeds15_lod0.fbx",
+      "lod1": "PlantedBeds15_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds21",
+      "role": "cover",
+      "asset": "PlantedBeds21_lod0.fbx",
+      "lod1": "PlantedBeds21_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds22",
+      "role": "cover",
+      "asset": "PlantedBeds22_lod0.fbx",
+      "lod1": "PlantedBeds22_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds23",
+      "role": "cover",
+      "asset": "PlantedBeds23_lod0.fbx",
+      "lod1": "PlantedBeds23_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds24",
+      "role": "cover",
+      "asset": "PlantedBeds24_lod0.fbx",
+      "lod1": "PlantedBeds24_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds25",
+      "role": "cover",
+      "asset": "PlantedBeds25_lod0.fbx",
+      "lod1": "PlantedBeds25_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds31",
+      "role": "cover",
+      "asset": "PlantedBeds31_lod0.fbx",
+      "lod1": "PlantedBeds31_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds32",
+      "role": "cover",
+      "asset": "PlantedBeds32_lod0.fbx",
+      "lod1": "PlantedBeds32_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds33",
+      "role": "cover",
+      "asset": "PlantedBeds33_lod0.fbx",
+      "lod1": "PlantedBeds33_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds34",
+      "role": "cover",
+      "asset": "PlantedBeds34_lod0.fbx",
+      "lod1": "PlantedBeds34_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds35",
+      "role": "cover",
+      "asset": "PlantedBeds35_lod0.fbx",
+      "lod1": "PlantedBeds35_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds41",
+      "role": "cover",
+      "asset": "PlantedBeds41_lod0.fbx",
+      "lod1": "PlantedBeds41_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds42",
+      "role": "cover",
+      "asset": "PlantedBeds42_lod0.fbx",
+      "lod1": "PlantedBeds42_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds43",
+      "role": "cover",
+      "asset": "PlantedBeds43_lod0.fbx",
+      "lod1": "PlantedBeds43_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds44",
+      "role": "cover",
+      "asset": "PlantedBeds44_lod0.fbx",
+      "lod1": "PlantedBeds44_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "PlantedBeds45",
+      "role": "cover",
+      "asset": "PlantedBeds45_lod0.fbx",
+      "lod1": "PlantedBeds45_lod1.fbx",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "CropLeaf",
+          "tint": "#60794C",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PaleLeaf",
+          "tint": "#7C8867",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "YoungLeaf",
+          "tint": "#819254",
+          "color": "Crop_Color.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "foliageSlots": [
+        "CropLeaf",
+        "PaleLeaf",
+        "YoungLeaf"
+      ],
+      "lod0ScreenHeight": 0.28
+    },
+    {
+      "name": "Grass at the edge 1",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -1.5578,
+      "y": 1.2333,
+      "z": -15.8841,
+      "yaw": 337.43,
+      "scale": 1.2179,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 2",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.8455,
+      "y": 2.4815,
+      "z": 35.3233,
+      "yaw": 32.37,
+      "scale": 1.1903,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 3",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.6765,
+      "y": 1.9343,
+      "z": 1.8496,
+      "yaw": 207.32,
+      "scale": 0.9605,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 4",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.3694,
+      "y": 2.1442,
+      "z": 9.282,
+      "yaw": 78.71,
+      "scale": 0.8686,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 5",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -1.1521,
+      "y": 2.1732,
+      "z": 23.6203,
+      "yaw": 158.64,
+      "scale": 1.0649,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 6",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.4224,
+      "y": 2.2056,
+      "z": 12.8154,
+      "yaw": 229.47,
+      "scale": 1.3022,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 7",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.2503,
+      "y": 1.1823,
+      "z": -24.3287,
+      "yaw": 232.87,
+      "scale": 1.0984,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 8",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.6453,
+      "y": 1.3642,
+      "z": -9.5769,
+      "yaw": 96.37,
+      "scale": 1.0643,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 9",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -0.7301,
+      "y": 2.1294,
+      "z": 15.8058,
+      "yaw": 91.42,
+      "scale": 1.0834,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 10",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.6083,
+      "y": 2.3651,
+      "z": 28.6634,
+      "yaw": 172.13,
+      "scale": 1.6384,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 11",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.5161,
+      "y": 2.4287,
+      "z": 31.0251,
+      "yaw": 262.31,
+      "scale": 1.0578,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 12",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.8972,
+      "y": 1.2208,
+      "z": -6.8843,
+      "yaw": 39.71,
+      "scale": 0.801,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 13",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -0.7426,
+      "y": 2.3814,
+      "z": 25.4096,
+      "yaw": 149.07,
+      "scale": 0.7773,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 14",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -2.0471,
+      "y": 1.056,
+      "z": -10.9843,
+      "yaw": 207.51,
+      "scale": 0.9392,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 15",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.2332,
+      "y": 2.0614,
+      "z": 23.1463,
+      "yaw": 55.04,
+      "scale": 0.7465,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 16",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.5869,
+      "y": 2.3368,
+      "z": 17.7871,
+      "yaw": 350.72,
+      "scale": 1.6556,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 17",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -1.1536,
+      "y": 1.391,
+      "z": -19.6311,
+      "yaw": 10.31,
+      "scale": 0.9323,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 18",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.0894,
+      "y": 1.4427,
+      "z": -19.7423,
+      "yaw": 325.42,
+      "scale": 1.0714,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 19",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.4487,
+      "y": 1.3798,
+      "z": -14.1206,
+      "yaw": 292.83,
+      "scale": 1.2537,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 20",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.4738,
+      "y": 1.4025,
+      "z": -12.4638,
+      "yaw": 235.96,
+      "scale": 0.8724,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 21",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -0.7204,
+      "y": 1.8551,
+      "z": 6.5136,
+      "yaw": 320.48,
+      "scale": 1.1538,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 22",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.4265,
+      "y": 1.2124,
+      "z": -20.5345,
+      "yaw": 79.71,
+      "scale": 1.6398,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 23",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.8757,
+      "y": 1.234,
+      "z": -6.8466,
+      "yaw": 246.72,
+      "scale": 1.222,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 24",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.7991,
+      "y": 1.961,
+      "z": 13.0207,
+      "yaw": 351.03,
+      "scale": 0.9154,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 25",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -1.512,
+      "y": 1.4862,
+      "z": -4.6125,
+      "yaw": 327.48,
+      "scale": 1.4251,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 26",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.8387,
+      "y": 1.0091,
+      "z": -15.6936,
+      "yaw": 101.56,
+      "scale": 0.8219,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 27",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.7322,
+      "y": 1.8405,
+      "z": 7.2418,
+      "yaw": 257.12,
+      "scale": 1.3429,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 28",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.3544,
+      "y": 2.1184,
+      "z": 7.5965,
+      "yaw": 242.27,
+      "scale": 1.4449,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 29",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -1.1561,
+      "y": 2.0064,
+      "z": 27.1556,
+      "yaw": 108.11,
+      "scale": 1.2345,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 30",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.8292,
+      "y": 2.2046,
+      "z": 30.8715,
+      "yaw": 331.2,
+      "scale": 1.6771,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 31",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.5992,
+      "y": 1.2781,
+      "z": -14.2531,
+      "yaw": 24.19,
+      "scale": 1.4424,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 32",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.1838,
+      "y": 1.305,
+      "z": -22.3188,
+      "yaw": 300.36,
+      "scale": 0.7313,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 33",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -0.8478,
+      "y": 1.8445,
+      "z": 0.447,
+      "yaw": 323.77,
+      "scale": 1.5652,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 34",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.7544,
+      "y": 1.8225,
+      "z": 7.141,
+      "yaw": 297.46,
+      "scale": 1.4718,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 35",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.8491,
+      "y": 2.3841,
+      "z": 33.7512,
+      "yaw": 256.09,
+      "scale": 1.4553,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 36",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.6924,
+      "y": 2.3646,
+      "z": 21.0413,
+      "yaw": 336.12,
+      "scale": 0.9796,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 37",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -1.0093,
+      "y": 2.2491,
+      "z": 22.8784,
+      "yaw": 75.94,
+      "scale": 1.5239,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 38",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.9458,
+      "y": 2.2673,
+      "z": 21.5094,
+      "yaw": 305.32,
+      "scale": 1.6618,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 39",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.2724,
+      "y": 1.1856,
+      "z": -23.6875,
+      "yaw": 242.06,
+      "scale": 1.3787,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 40",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.1415,
+      "y": 2.0462,
+      "z": 27.9349,
+      "yaw": 132.09,
+      "scale": 1.6438,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 41",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -0.535,
+      "y": 2.1955,
+      "z": 15.3953,
+      "yaw": 214.19,
+      "scale": 0.9157,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 42",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.5126,
+      "y": 1.2553,
+      "z": -16.6835,
+      "yaw": 212.25,
+      "scale": 1.2602,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 43",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.6422,
+      "y": 1.3417,
+      "z": -5.8272,
+      "yaw": 54.47,
+      "scale": 1.6064,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 44",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.9944,
+      "y": 1.4414,
+      "z": -22.1768,
+      "yaw": 268.06,
+      "scale": 1.6597,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 45",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -0.9119,
+      "y": 2.1945,
+      "z": 29.5592,
+      "yaw": 192.18,
+      "scale": 1.0916,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 46",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.7245,
+      "y": 2.4154,
+      "z": 24.3137,
+      "yaw": 302.43,
+      "scale": 1.5046,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 47",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.5684,
+      "y": 1.3186,
+      "z": -14.7298,
+      "yaw": 20.83,
+      "scale": 0.7851,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 48",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.7397,
+      "y": 2.3576,
+      "z": 21.1732,
+      "yaw": 122.07,
+      "scale": 1.6952,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 49",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -1.4501,
+      "y": 1.3375,
+      "z": -15.4158,
+      "yaw": 77.39,
+      "scale": 1.4423,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 50",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.9135,
+      "y": 2.0968,
+      "z": 17.7513,
+      "yaw": 298.0,
+      "scale": 1.0379,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 51",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.7386,
+      "y": 2.3771,
+      "z": 25.4962,
+      "yaw": 108.61,
+      "scale": 1.2101,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 52",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.5914,
+      "y": 1.9902,
+      "z": 3.5103,
+      "yaw": 202.85,
+      "scale": 0.7787,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 53",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -1.255,
+      "y": 1.6601,
+      "z": -3.0247,
+      "yaw": 189.69,
+      "scale": 0.7314,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 54",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.2412,
+      "y": 1.6288,
+      "z": -1.193,
+      "yaw": 160.32,
+      "scale": 1.0286,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 55",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.7558,
+      "y": 2.2556,
+      "z": 19.3611,
+      "yaw": 36.85,
+      "scale": 1.5916,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 56",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.4272,
+      "y": 2.6893,
+      "z": 32.6235,
+      "yaw": 31.82,
+      "scale": 1.5331,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 57",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -0.5565,
+      "y": 1.9826,
+      "z": 7.0605,
+      "yaw": 237.22,
+      "scale": 0.8039,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 58",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.8171,
+      "y": 1.9671,
+      "z": 14.4324,
+      "yaw": 208.88,
+      "scale": 1.2494,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 59",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.8397,
+      "y": 2.3434,
+      "z": 25.0509,
+      "yaw": 347.42,
+      "scale": 0.9432,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 60",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.5207,
+      "y": 1.4661,
+      "z": -7.1492,
+      "yaw": 139.66,
+      "scale": 1.177,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 61",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -0.7684,
+      "y": 2.257,
+      "z": 28.7585,
+      "yaw": 93.76,
+      "scale": 1.17,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 62",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.3268,
+      "y": 1.5377,
+      "z": -0.1679,
+      "yaw": 229.29,
+      "scale": 0.8506,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 63",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.511,
+      "y": 2.0064,
+      "z": 4.6937,
+      "yaw": 317.23,
+      "scale": 0.9838,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 64",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.2783,
+      "y": 2.3081,
+      "z": 13.7889,
+      "yaw": 112.84,
+      "scale": 0.9585,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 65",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -0.2507,
+      "y": 2.1941,
+      "z": 7.2893,
+      "yaw": 227.28,
+      "scale": 0.7629,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 66",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.1357,
+      "y": 2.1255,
+      "z": 25.3194,
+      "yaw": 84.29,
+      "scale": 0.8205,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 67",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.409,
+      "y": 2.1154,
+      "z": 3.6811,
+      "yaw": 202.89,
+      "scale": 0.9359,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 68",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.2162,
+      "y": 1.2062,
+      "z": -23.3874,
+      "yaw": 344.78,
+      "scale": 1.2841,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 69",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -1.1746,
+      "y": 1.9934,
+      "z": 27.108,
+      "yaw": 266.29,
+      "scale": 1.4851,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 70",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.0942,
+      "y": 2.1501,
+      "z": 25.9112,
+      "yaw": 134.31,
+      "scale": 0.8455,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 71",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.7437,
+      "y": 1.2199,
+      "z": -12.7987,
+      "yaw": 306.06,
+      "scale": 0.9263,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 72",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.732,
+      "y": 1.2121,
+      "z": -11.9683,
+      "yaw": 79.79,
+      "scale": 1.0509,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 73",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -0.8274,
+      "y": 2.2312,
+      "z": 27.6703,
+      "yaw": 62.54,
+      "scale": 1.5791,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 74",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.3289,
+      "y": 1.0148,
+      "z": -25.349,
+      "yaw": 44.0,
+      "scale": 0.9494,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 75",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.6429,
+      "y": 2.5312,
+      "z": 23.5466,
+      "yaw": 283.53,
+      "scale": 1.4163,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 76",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.2892,
+      "y": 1.394,
+      "z": -16.3978,
+      "yaw": 147.96,
+      "scale": 1.6554,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 77",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -1.5648,
+      "y": 1.4217,
+      "z": -2.283,
+      "yaw": 238.63,
+      "scale": 1.0978,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 78",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.5597,
+      "y": 2.2616,
+      "z": 16.784,
+      "yaw": 143.2,
+      "scale": 1.3038,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 79",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.1009,
+      "y": 2.3048,
+      "z": 9.9549,
+      "yaw": 236.1,
+      "scale": 1.4498,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 80",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.0279,
+      "y": 2.2115,
+      "z": 21.76,
+      "yaw": 79.57,
+      "scale": 1.43,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 81",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -0.4243,
+      "y": 2.2534,
+      "z": 13.9544,
+      "yaw": 31.43,
+      "scale": 1.3702,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 82",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.7784,
+      "y": 1.1847,
+      "z": -13.0732,
+      "yaw": 261.23,
+      "scale": 1.2097,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 83",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.5441,
+      "y": 2.4053,
+      "z": 28.5347,
+      "yaw": 353.7,
+      "scale": 0.7978,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 84",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -1.1231,
+      "y": 1.611,
+      "z": 1.0162,
+      "yaw": 327.06,
+      "scale": 0.7814,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 85",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod1.fbx",
+      "x": -0.8611,
+      "y": 2.4089,
+      "z": 34.9498,
+      "yaw": 18.68,
+      "scale": 1.465,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Grass at the edge 86",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -0.8079,
+      "y": 2.2789,
+      "z": 29.3795,
+      "yaw": 274.32,
+      "scale": 0.8607,
+      "materials": [],
+      "source": "DS-011 shared model NAT/nat_grass_tussock"
+    },
+    {
+      "name": "Field boundary rail 1",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod0.fbx",
+      "lod1": "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod1.fbx",
+      "x": -26.5,
+      "y": 2.1789,
+      "z": 40,
+      "yaw": 0,
+      "scale": 0.9,
+      "materials": [],
+      "source": "DS-011 shared model STR/str_wooden_fence"
+    },
+    {
+      "name": "Field boundary rail 2",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod0.fbx",
+      "lod1": "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod1.fbx",
+      "x": -23.7,
+      "y": 2.2913,
+      "z": 40,
+      "yaw": 0,
+      "scale": 0.9,
+      "materials": [],
+      "source": "DS-011 shared model STR/str_wooden_fence"
+    },
+    {
+      "name": "Field boundary rail 3",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod0.fbx",
+      "lod1": "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod1.fbx",
+      "x": -20.9,
+      "y": 2.2775,
+      "z": 40,
+      "yaw": 0,
+      "scale": 0.9,
+      "materials": [],
+      "source": "DS-011 shared model STR/str_wooden_fence"
+    },
+    {
+      "name": "Field boundary rail 4",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod0.fbx",
+      "lod1": "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod1.fbx",
+      "x": -18.1,
+      "y": 2.2475,
+      "z": 40,
+      "yaw": 0,
+      "scale": 0.9,
+      "materials": [],
+      "source": "DS-011 shared model STR/str_wooden_fence"
+    },
+    {
+      "name": "Field boundary rail 5",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod0.fbx",
+      "lod1": "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod1.fbx",
+      "x": -15.3,
+      "y": 2.2666,
+      "z": 40,
+      "yaw": 0,
+      "scale": 0.9,
+      "materials": [],
+      "source": "DS-011 shared model STR/str_wooden_fence"
+    },
+    {
+      "name": "Field boundary rail 6",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod0.fbx",
+      "lod1": "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod1.fbx",
+      "x": -12.5,
+      "y": 2.2372,
+      "z": 40,
+      "yaw": 0,
+      "scale": 0.9,
+      "materials": [],
+      "source": "DS-011 shared model STR/str_wooden_fence"
+    },
+    {
+      "name": "Field boundary rail 7",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod0.fbx",
+      "lod1": "Assets/Art/Models/STR/str_wooden_fence/str_wooden_fence__rail_2bar_intact_lod1.fbx",
+      "x": -9.7,
+      "y": 2.2701,
+      "z": 40,
+      "yaw": 0,
+      "scale": 0.9,
+      "materials": [],
+      "source": "DS-011 shared model STR/str_wooden_fence"
+    },
+    {
+      "name": "Woodland edge 1",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -36.6606,
+      "y": 4.25,
+      "z": 49.3117,
+      "yaw": 340.45,
+      "scale": 1.0722,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 2",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -4.9961,
+      "y": 5.7279,
+      "z": 72.3497,
+      "yaw": 344.47,
+      "scale": 1.3508,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 3",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -43.7196,
+      "y": 5.8952,
+      "z": 52.1079,
+      "yaw": 269.34,
+      "scale": 0.9576,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 4",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -15.521,
+      "y": 5.7623,
+      "z": 71.5646,
+      "yaw": 166.64,
+      "scale": 1.3281,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 5",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -34.0931,
+      "y": 5.2085,
+      "z": 64.6931,
+      "yaw": 317.74,
+      "scale": 1.3775,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 6",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 43.9043,
+      "y": 5.4697,
+      "z": 66.3519,
+      "yaw": 271.9,
+      "scale": 1.3617,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 7",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -49.2897,
+      "y": 6.634,
+      "z": 49.518,
+      "yaw": 351.67,
+      "scale": 1.041,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 8",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 4.971,
+      "y": 4.8015,
+      "z": 61.4524,
+      "yaw": 97.7,
+      "scale": 1.1383,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 9",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 22.6621,
+      "y": 4.0033,
+      "z": 56.5127,
+      "yaw": 120.8,
+      "scale": 1.2865,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 10",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 24.8093,
+      "y": 6.9257,
+      "z": 73.5742,
+      "yaw": 277.72,
+      "scale": 1.2559,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 11",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 44.6498,
+      "y": 4.9292,
+      "z": 58.295,
+      "yaw": 206.04,
+      "scale": 1.1845,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 12",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 36.7579,
+      "y": 7.2254,
+      "z": 73.11,
+      "yaw": 255.88,
+      "scale": 1.3628,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 13",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -13.0496,
+      "y": 4.0938,
+      "z": 58.5156,
+      "yaw": 195.34,
+      "scale": 1.3181,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 14",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -49.7037,
+      "y": 6.7441,
+      "z": 60.5116,
+      "yaw": 336.52,
+      "scale": 1.4051,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 15",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -16.0825,
+      "y": 4.4357,
+      "z": 60.769,
+      "yaw": 174.43,
+      "scale": 0.9589,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 16",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 24.2057,
+      "y": 5.9737,
+      "z": 69.5526,
+      "yaw": 319.78,
+      "scale": 0.8888,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 17",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 47.5148,
+      "y": 5.7995,
+      "z": 71.7431,
+      "yaw": 166.99,
+      "scale": 1.4111,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 18",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 3.823,
+      "y": 3.3226,
+      "z": 50.5426,
+      "yaw": 160.84,
+      "scale": 1.4287,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 19",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 5.2841,
+      "y": 4.0008,
+      "z": 55.484,
+      "yaw": 190.86,
+      "scale": 1.0369,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 20",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 30.0285,
+      "y": 3.3021,
+      "z": 49.9674,
+      "yaw": 202.77,
+      "scale": 1.1791,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 21",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -8.0796,
+      "y": 5.4325,
+      "z": 69.657,
+      "yaw": 222.04,
+      "scale": 0.9741,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 22",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -1.7346,
+      "y": 4.1077,
+      "z": 58.2036,
+      "yaw": 279.61,
+      "scale": 1.2051,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 23",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -45.9098,
+      "y": 6.1435,
+      "z": 49.7911,
+      "yaw": 196.2,
+      "scale": 1.1089,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 24",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 19.8171,
+      "y": 6.8942,
+      "z": 73.1871,
+      "yaw": 348.68,
+      "scale": 1.3097,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 25",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 14.4847,
+      "y": 4.3026,
+      "z": 56.0784,
+      "yaw": 110.66,
+      "scale": 1.326,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 26",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -43.9262,
+      "y": 5.659,
+      "z": 49.2987,
+      "yaw": 276.93,
+      "scale": 1.1346,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 27",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 36.1647,
+      "y": 6.1738,
+      "z": 68.0063,
+      "yaw": 177.09,
+      "scale": 1.1358,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    }
+  ]
+}

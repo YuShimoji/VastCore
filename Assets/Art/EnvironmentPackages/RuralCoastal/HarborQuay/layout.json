@@ -1,0 +1,3408 @@
+{
+  "label": "港の岸壁と係船設備",
+  "reference": "https://www.notofukkousuishin.pa.hrr.mlit.go.jp/storage/002/202603/260331_notokouwan.pdf",
+  "views": [
+    {
+      "id": "ground",
+      "eye": [
+        1.82,
+        3.33,
+        -21.79
+      ],
+      "look": [
+        -0.97,
+        1.55,
+        6.4
+      ],
+      "fov": 48
+    },
+    {
+      "id": "overview",
+      "eye": [
+        23,
+        27,
+        -26
+      ],
+      "look": [
+        -1,
+        1.4,
+        10
+      ],
+      "fov": 53
+    }
+  ],
+  "walk": [
+    {
+      "values": [
+        -2.12,
+        0,
+        -24
+      ]
+    },
+    {
+      "values": [
+        -2.12,
+        0,
+        -19
+      ]
+    },
+    {
+      "values": [
+        -2.12,
+        0,
+        -14
+      ]
+    },
+    {
+      "values": [
+        -2.12,
+        0,
+        -9
+      ]
+    },
+    {
+      "values": [
+        -2.12,
+        0,
+        -4
+      ]
+    },
+    {
+      "values": [
+        -2.12,
+        0,
+        1
+      ]
+    },
+    {
+      "values": [
+        -2.12,
+        0,
+        6
+      ]
+    },
+    {
+      "values": [
+        -2.12,
+        0,
+        11
+      ]
+    },
+    {
+      "values": [
+        -2.12,
+        0,
+        16
+      ]
+    },
+    {
+      "values": [
+        -2.12,
+        0,
+        21
+      ]
+    },
+    {
+      "values": [
+        -2.12,
+        0,
+        26
+      ]
+    },
+    {
+      "values": [
+        -2.12,
+        0,
+        31
+      ]
+    },
+    {
+      "values": [
+        -2.12,
+        0,
+        36
+      ]
+    },
+    {
+      "values": [
+        -2.12,
+        0,
+        41
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "Back shore and harbor bed",
+      "role": "terrain",
+      "asset": "HarborTerrain.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "groundLayers": [
+        {
+          "slot": "ShoreLoam",
+          "tint": "#A9A18D",
+          "color": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Roughness.jpg",
+          "tile": 0.75,
+          "smoothness": 0.25,
+          "normalStrength": 0.68,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "HarborGrass",
+          "tint": "#A1A379",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 0.72,
+          "smoothness": 0.25,
+          "normalStrength": 0.68,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ShoreStone",
+          "tint": "#B9B6A6",
+          "color": "Assets/Resources/RegionMap3D/Surfaces/Talus/rocks_ground_06_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Surfaces/Talus/rocks_ground_06_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Surfaces/Talus/rocks_ground_06_rough_1k.jpg",
+          "tile": 0.63,
+          "smoothness": 0.25,
+          "normalStrength": 0.87,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "keepGroundSlots": []
+    },
+    {
+      "name": "Jointed concrete apron and access steps",
+      "role": "terrain",
+      "asset": "QuayApron.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "Apron",
+          "tint": "#BDBAB2",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.59,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PatchedConcrete",
+          "tint": "#B0ADA5",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.59,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "QuayCoping",
+          "tint": "#D0C9B8",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.59,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Joint",
+          "tint": "#77756D",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.59,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "QuayReturn",
+          "tint": "#A7A39B",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.59,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SeamInside",
+          "tint": "#6A6256",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.59,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Vertical berth face and tide marks",
+      "role": "context",
+      "asset": "QuayWall.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "TideMarkedConcrete",
+          "tint": "#B9B5A8",
+          "color": "QuayFace_Color.png",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.71,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Apron",
+          "tint": "#BDBAB2",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.59,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PatchedConcrete",
+          "tint": "#B0ADA5",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.59,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "QuayCoping",
+          "tint": "#D0C9B8",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.59,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Joint",
+          "tint": "#77756D",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.59,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "QuayReturn",
+          "tint": "#A7A39B",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.59,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SeamInside",
+          "tint": "#6A6256",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.59,
+          "smoothness": 0.25,
+          "normalStrength": 0.65,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Sheltered harbor water",
+      "role": "water",
+      "asset": "WaterSurface.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "Water",
+          "tint": "#416571",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.9,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 0.78
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "coastWater": {
+        "shore": "Shore_Mask.png",
+        "extent": 192,
+        "pool": false
+      }
+    },
+    {
+      "name": "Recessed cast mooring bollard 1",
+      "role": "landmark",
+      "asset": "MooringBollard_lod0.fbx",
+      "lod1": "MooringBollard_lod1.fbx",
+      "x": -0.61,
+      "y": 2.44,
+      "z": -19.0,
+      "yaw": -3.87,
+      "scale": 1.0094,
+      "materials": [
+        {
+          "slot": "CastIron",
+          "tint": "#7B7061",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "AnchorBolts",
+          "tint": "#9F8A6E",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.43,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Berth tire fender 1",
+      "role": "landmark",
+      "asset": "TireFender_lod0.fbx",
+      "lod1": "TireFender_lod1.fbx",
+      "x": 0.019,
+      "y": -0.0258,
+      "z": -18.3,
+      "yaw": 0,
+      "scale": 1.0305,
+      "materials": [
+        {
+          "slot": "Rubber",
+          "tint": "#474849",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.97,
+          "smoothness": 0.16,
+          "normalStrength": 0.24,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "CastIron",
+          "tint": "#7B7061",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "AnchorBolts",
+          "tint": "#9F8A6E",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.43,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Recessed cast mooring bollard 2",
+      "role": "landmark",
+      "asset": "MooringBollard_lod0.fbx",
+      "lod1": "MooringBollard_lod1.fbx",
+      "x": -0.61,
+      "y": 2.44,
+      "z": -10.4,
+      "yaw": 6.85,
+      "scale": 1.0449,
+      "materials": [
+        {
+          "slot": "CastIron",
+          "tint": "#7B7061",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "AnchorBolts",
+          "tint": "#9F8A6E",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.43,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Berth tire fender 2",
+      "role": "landmark",
+      "asset": "TireFender_lod0.fbx",
+      "lod1": "TireFender_lod1.fbx",
+      "x": 0.019,
+      "y": -0.1229,
+      "z": -9.7,
+      "yaw": 0,
+      "scale": 0.939,
+      "materials": [
+        {
+          "slot": "Rubber",
+          "tint": "#474849",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.97,
+          "smoothness": 0.16,
+          "normalStrength": 0.24,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "CastIron",
+          "tint": "#7B7061",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "AnchorBolts",
+          "tint": "#9F8A6E",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.43,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Recessed cast mooring bollard 3",
+      "role": "landmark",
+      "asset": "MooringBollard_lod0.fbx",
+      "lod1": "MooringBollard_lod1.fbx",
+      "x": -0.61,
+      "y": 2.44,
+      "z": -1.8,
+      "yaw": 6.96,
+      "scale": 1.0667,
+      "materials": [
+        {
+          "slot": "CastIron",
+          "tint": "#7B7061",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "AnchorBolts",
+          "tint": "#9F8A6E",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.43,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Berth tire fender 3",
+      "role": "landmark",
+      "asset": "TireFender_lod0.fbx",
+      "lod1": "TireFender_lod1.fbx",
+      "x": 0.019,
+      "y": -0.0716,
+      "z": -1.1,
+      "yaw": 0,
+      "scale": 1.0202,
+      "materials": [
+        {
+          "slot": "Rubber",
+          "tint": "#474849",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.97,
+          "smoothness": 0.16,
+          "normalStrength": 0.24,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "CastIron",
+          "tint": "#7B7061",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "AnchorBolts",
+          "tint": "#9F8A6E",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.43,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Recessed cast mooring bollard 4",
+      "role": "landmark",
+      "asset": "MooringBollard_lod0.fbx",
+      "lod1": "MooringBollard_lod1.fbx",
+      "x": -0.61,
+      "y": 2.44,
+      "z": 6.8,
+      "yaw": -3.08,
+      "scale": 0.9557,
+      "materials": [
+        {
+          "slot": "CastIron",
+          "tint": "#7B7061",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "AnchorBolts",
+          "tint": "#9F8A6E",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.43,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Berth tire fender 4",
+      "role": "landmark",
+      "asset": "TireFender_lod0.fbx",
+      "lod1": "TireFender_lod1.fbx",
+      "x": 0.019,
+      "y": -0.093,
+      "z": 7.5,
+      "yaw": 0,
+      "scale": 1.0125,
+      "materials": [
+        {
+          "slot": "Rubber",
+          "tint": "#474849",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.97,
+          "smoothness": 0.16,
+          "normalStrength": 0.24,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "CastIron",
+          "tint": "#7B7061",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "AnchorBolts",
+          "tint": "#9F8A6E",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.43,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Recessed cast mooring bollard 5",
+      "role": "landmark",
+      "asset": "MooringBollard_lod0.fbx",
+      "lod1": "MooringBollard_lod1.fbx",
+      "x": -0.61,
+      "y": 2.44,
+      "z": 15.4,
+      "yaw": -6.58,
+      "scale": 1.0746,
+      "materials": [
+        {
+          "slot": "CastIron",
+          "tint": "#7B7061",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "AnchorBolts",
+          "tint": "#9F8A6E",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.43,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Berth tire fender 5",
+      "role": "landmark",
+      "asset": "TireFender_lod0.fbx",
+      "lod1": "TireFender_lod1.fbx",
+      "x": 0.019,
+      "y": -0.0145,
+      "z": 16.1,
+      "yaw": 0,
+      "scale": 1.0343,
+      "materials": [
+        {
+          "slot": "Rubber",
+          "tint": "#474849",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.97,
+          "smoothness": 0.16,
+          "normalStrength": 0.24,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "CastIron",
+          "tint": "#7B7061",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "AnchorBolts",
+          "tint": "#9F8A6E",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.43,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Recessed cast mooring bollard 6",
+      "role": "landmark",
+      "asset": "MooringBollard_lod0.fbx",
+      "lod1": "MooringBollard_lod1.fbx",
+      "x": -0.61,
+      "y": 2.44,
+      "z": 24.0,
+      "yaw": 5.31,
+      "scale": 1.0297,
+      "materials": [
+        {
+          "slot": "CastIron",
+          "tint": "#7B7061",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "AnchorBolts",
+          "tint": "#9F8A6E",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.43,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Berth tire fender 6",
+      "role": "landmark",
+      "asset": "TireFender_lod0.fbx",
+      "lod1": "TireFender_lod1.fbx",
+      "x": 0.019,
+      "y": -0.0579,
+      "z": 24.7,
+      "yaw": 0,
+      "scale": 1.0637,
+      "materials": [
+        {
+          "slot": "Rubber",
+          "tint": "#474849",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.97,
+          "smoothness": 0.16,
+          "normalStrength": 0.24,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "CastIron",
+          "tint": "#7B7061",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "AnchorBolts",
+          "tint": "#9F8A6E",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.43,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Recessed cast mooring bollard 7",
+      "role": "landmark",
+      "asset": "MooringBollard_lod0.fbx",
+      "lod1": "MooringBollard_lod1.fbx",
+      "x": -0.61,
+      "y": 2.44,
+      "z": 32.6,
+      "yaw": 2.35,
+      "scale": 1.0504,
+      "materials": [
+        {
+          "slot": "CastIron",
+          "tint": "#7B7061",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "AnchorBolts",
+          "tint": "#9F8A6E",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.43,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Berth tire fender 7",
+      "role": "landmark",
+      "asset": "TireFender_lod0.fbx",
+      "lod1": "TireFender_lod1.fbx",
+      "x": 0.019,
+      "y": -0.058,
+      "z": 33.3,
+      "yaw": 0,
+      "scale": 1.0173,
+      "materials": [
+        {
+          "slot": "Rubber",
+          "tint": "#474849",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.97,
+          "smoothness": 0.16,
+          "normalStrength": 0.24,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "CastIron",
+          "tint": "#7B7061",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "AnchorBolts",
+          "tint": "#9F8A6E",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.43,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Recessed cast mooring bollard 8",
+      "role": "landmark",
+      "asset": "MooringBollard_lod0.fbx",
+      "lod1": "MooringBollard_lod1.fbx",
+      "x": -0.61,
+      "y": 2.44,
+      "z": 41.2,
+      "yaw": 3.58,
+      "scale": 1.0114,
+      "materials": [
+        {
+          "slot": "CastIron",
+          "tint": "#7B7061",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "AnchorBolts",
+          "tint": "#9F8A6E",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.43,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Berth tire fender 8",
+      "role": "landmark",
+      "asset": "TireFender_lod0.fbx",
+      "lod1": "TireFender_lod1.fbx",
+      "x": 0.019,
+      "y": -0.0335,
+      "z": 41.9,
+      "yaw": 0,
+      "scale": 1.0376,
+      "materials": [
+        {
+          "slot": "Rubber",
+          "tint": "#474849",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.97,
+          "smoothness": 0.16,
+          "normalStrength": 0.24,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "CastIron",
+          "tint": "#7B7061",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.48,
+          "opacity": 1.0
+        },
+        {
+          "slot": "AnchorBolts",
+          "tint": "#9F8A6E",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.7,
+          "metallic": 0.43,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "name": "Loading pallet 1",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/CNT/cnt_supply_pallet/pallet_standard_intact_lod0.fbx",
+      "lod1": "Assets/Art/Models/CNT/cnt_supply_pallet/pallet_standard_intact_lod1.fbx",
+      "x": -6.2,
+      "y": 2.436,
+      "z": -12.8,
+      "yaw": -2.09,
+      "scale": 1,
+      "materials": [],
+      "source": "DS-011 shared model CNT/cnt_supply_pallet"
+    },
+    {
+      "name": "Loading pallet 2",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/CNT/cnt_supply_pallet/pallet_standard_intact_lod0.fbx",
+      "lod1": "Assets/Art/Models/CNT/cnt_supply_pallet/pallet_standard_intact_lod1.fbx",
+      "x": -6.15,
+      "y": 2.59,
+      "z": -12.82,
+      "yaw": -7.51,
+      "scale": 1,
+      "materials": [],
+      "source": "DS-011 shared model CNT/cnt_supply_pallet"
+    },
+    {
+      "name": "Loading pallet 3",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/CNT/cnt_supply_pallet/pallet_standard_intact_lod0.fbx",
+      "lod1": "Assets/Art/Models/CNT/cnt_supply_pallet/pallet_standard_intact_lod1.fbx",
+      "x": -7.5,
+      "y": 2.436,
+      "z": 1.2,
+      "yaw": 5.97,
+      "scale": 1,
+      "materials": [],
+      "source": "DS-011 shared model CNT/cnt_supply_pallet"
+    },
+    {
+      "name": "Loading pallet 4",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/CNT/cnt_supply_pallet/pallet_standard_intact_lod0.fbx",
+      "lod1": "Assets/Art/Models/CNT/cnt_supply_pallet/pallet_standard_intact_lod1.fbx",
+      "x": -7.62,
+      "y": 2.436,
+      "z": 2.11,
+      "yaw": 13.99,
+      "scale": 1,
+      "materials": [],
+      "source": "DS-011 shared model CNT/cnt_supply_pallet"
+    },
+    {
+      "name": "Loading pallet 5",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/CNT/cnt_supply_pallet/pallet_standard_intact_lod0.fbx",
+      "lod1": "Assets/Art/Models/CNT/cnt_supply_pallet/pallet_standard_intact_lod1.fbx",
+      "x": -13.1,
+      "y": 2.436,
+      "z": 20.5,
+      "yaw": -6.24,
+      "scale": 1,
+      "materials": [],
+      "source": "DS-011 shared model CNT/cnt_supply_pallet"
+    },
+    {
+      "name": "Woodland edge 1",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -48.2435,
+      "y": 8.2138,
+      "z": 6.3733,
+      "yaw": 342.05,
+      "scale": 1.2511,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 2",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -53.9809,
+      "y": 10.019,
+      "z": 55.726,
+      "yaw": 32.39,
+      "scale": 1.2348,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 3",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -50.6071,
+      "y": 6.2579,
+      "z": 23.3338,
+      "yaw": 78.27,
+      "scale": 0.8313,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 4",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -39.2285,
+      "y": 5.1156,
+      "z": 38.4075,
+      "yaw": 315.44,
+      "scale": 1.2924,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 5",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -37.4701,
+      "y": 4.3729,
+      "z": 27.4637,
+      "yaw": 1.86,
+      "scale": 1.2761,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 6",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -54.5089,
+      "y": 8.2088,
+      "z": 64.8747,
+      "yaw": 241.61,
+      "scale": 1.3559,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 7",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -42.1926,
+      "y": 9.1677,
+      "z": 61.5473,
+      "yaw": 255.19,
+      "scale": 1.3217,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 8",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -39.0999,
+      "y": 4.7675,
+      "z": 26.5836,
+      "yaw": 266.09,
+      "scale": 0.8799,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 9",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -37.6372,
+      "y": 4.5084,
+      "z": 32.3466,
+      "yaw": 101.56,
+      "scale": 0.9062,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 10",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -40.3944,
+      "y": 5.1369,
+      "z": 32.2757,
+      "yaw": 21.06,
+      "scale": 1.3889,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 11",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -50.419,
+      "y": 5.527,
+      "z": -6.3048,
+      "yaw": 6.94,
+      "scale": 0.9594,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 12",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -48.5082,
+      "y": 4.5333,
+      "z": -13.4393,
+      "yaw": 30.86,
+      "scale": 0.8351,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 13",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -40.171,
+      "y": 5.9646,
+      "z": 45.7252,
+      "yaw": 297.01,
+      "scale": 1.0024,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 14",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -52.0226,
+      "y": 5.349,
+      "z": -7.0027,
+      "yaw": 99.25,
+      "scale": 0.9729,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 15",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -52.9253,
+      "y": 6.4585,
+      "z": -15.9371,
+      "yaw": 216.15,
+      "scale": 1.1866,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 16",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -37.3226,
+      "y": 3.0936,
+      "z": -11.2374,
+      "yaw": 282.25,
+      "scale": 0.9897,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 17",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -55.3697,
+      "y": 8.406,
+      "z": 13.437,
+      "yaw": 137.59,
+      "scale": 1.3018,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 18",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -46.268,
+      "y": 6.3684,
+      "z": 41.4932,
+      "yaw": 175.83,
+      "scale": 0.8921,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 19",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -50.6793,
+      "y": 9.7375,
+      "z": 53.0166,
+      "yaw": 89.4,
+      "scale": 1.1019,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 20",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -43.8632,
+      "y": 5.5524,
+      "z": 28.8026,
+      "yaw": 131.35,
+      "scale": 0.8025,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 21",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -44.5282,
+      "y": 7.6774,
+      "z": 48.8128,
+      "yaw": 171.91,
+      "scale": 0.9655,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 22",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -44.8945,
+      "y": 8.1317,
+      "z": 50.074,
+      "yaw": 83.26,
+      "scale": 1.2525,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 23",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -50.6645,
+      "y": 7.3086,
+      "z": 45.2196,
+      "yaw": 154.03,
+      "scale": 1.4418,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 24",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -55.769,
+      "y": 9.5472,
+      "z": 61.4028,
+      "yaw": 17.69,
+      "scale": 1.1154,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 25",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -43.178,
+      "y": 6.579,
+      "z": -0.7293,
+      "yaw": 141.77,
+      "scale": 1.4618,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 26",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -53.1658,
+      "y": 10.4224,
+      "z": 58.4923,
+      "yaw": 127.81,
+      "scale": 1.2205,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 27",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -49.5061,
+      "y": 4.7407,
+      "z": -12.6635,
+      "yaw": 331.07,
+      "scale": 0.8076,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 28",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": -43.3974,
+      "y": 5.8928,
+      "z": 38.9736,
+      "yaw": 285.73,
+      "scale": 1.2354,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 29",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 41.3153,
+      "y": 0.6266,
+      "z": 73.949,
+      "yaw": 71.85,
+      "scale": 1.0263,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 30",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 48.7318,
+      "y": 3.2256,
+      "z": 75.4297,
+      "yaw": 178.06,
+      "scale": 0.8841,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 31",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 51.215,
+      "y": -2.6494,
+      "z": 59.1353,
+      "yaw": 174.62,
+      "scale": 1.1485,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 32",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 64.2782,
+      "y": 4.0972,
+      "z": 71.2329,
+      "yaw": 89.27,
+      "scale": 1.2683,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 33",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 44.3477,
+      "y": -0.7446,
+      "z": 69.793,
+      "yaw": 190.88,
+      "scale": 1.3775,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 34",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 51.5528,
+      "y": 3.084,
+      "z": 83.1213,
+      "yaw": 230.46,
+      "scale": 0.9729,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 35",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 66.0662,
+      "y": 3.6053,
+      "z": 78.844,
+      "yaw": 39.5,
+      "scale": 1.031,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 36",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 47.389,
+      "y": 0.0767,
+      "z": 70.1716,
+      "yaw": 334.87,
+      "scale": 1.031,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 37",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 38.0772,
+      "y": -1.6739,
+      "z": 70.7107,
+      "yaw": 128.76,
+      "scale": 1.4684,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 38",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 59.6556,
+      "y": 4.1612,
+      "z": 77.5122,
+      "yaw": 127.34,
+      "scale": 1.6008,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 39",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 65.4279,
+      "y": 2.2778,
+      "z": 84.9912,
+      "yaw": 140.27,
+      "scale": 1.3994,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 40",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 57.8979,
+      "y": 3.3877,
+      "z": 72.9692,
+      "yaw": 209.64,
+      "scale": 0.8987,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 41",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 41.7786,
+      "y": 2.0573,
+      "z": 79.9039,
+      "yaw": 92.95,
+      "scale": 1.4227,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 42",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 44.8639,
+      "y": 2.4376,
+      "z": 75.2706,
+      "yaw": 131.61,
+      "scale": 1.4658,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 43",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 43.5911,
+      "y": -1.1527,
+      "z": 69.385,
+      "yaw": 269.41,
+      "scale": 0.9893,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 44",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 47.1868,
+      "y": 3.389,
+      "z": 82.704,
+      "yaw": 205.79,
+      "scale": 0.9757,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 45",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 43.0093,
+      "y": 2.2369,
+      "z": 76.8357,
+      "yaw": 65.3,
+      "scale": 1.0468,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 46",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 64.6794,
+      "y": 3.8847,
+      "z": 62.4267,
+      "yaw": 35.12,
+      "scale": 1.2717,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 47",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 58.3454,
+      "y": 1.765,
+      "z": 67.6648,
+      "yaw": 65.58,
+      "scale": 1.0963,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 48",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 52.8124,
+      "y": 3.9019,
+      "z": 78.8961,
+      "yaw": 196.05,
+      "scale": 1.6144,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 49",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 59.7337,
+      "y": 1.3139,
+      "z": 59.6058,
+      "yaw": 59.34,
+      "scale": 1.2581,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 50",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 56.4903,
+      "y": 2.9209,
+      "z": 82.9618,
+      "yaw": 354.63,
+      "scale": 1.4092,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 51",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 58.4027,
+      "y": 2.6339,
+      "z": 70.4222,
+      "yaw": 67.61,
+      "scale": 1.4834,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    },
+    {
+      "name": "Woodland edge 52",
+      "role": "context",
+      "asset": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/RiverGravelBar/BankTree_lod1.fbx",
+      "x": 43.7795,
+      "y": 1.867,
+      "z": 74.7717,
+      "yaw": 215.21,
+      "scale": 1.207,
+      "materials": [
+        {
+          "slot": "BankTreeBark",
+          "tint": "#B8AD9E",
+          "smoothness": 0.15,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_diff_1k.jpg",
+          "normal": "Assets/Art/WoodlandDryCreek/tree_small_02_nor_gl_1k.jpg"
+        },
+        {
+          "slot": "BankTreeBranches",
+          "tint": "#BAAC94",
+          "smoothness": 0.17,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_branch_diff_1k.jpg"
+        },
+        {
+          "slot": "BankTreeLeaves",
+          "tint": "#CBD5B1",
+          "smoothness": 0.24,
+          "color": "Assets/Art/WoodlandDryCreek/tree_small_02_leaves_diff_1k.jpg"
+        },
+        {
+          "slot": "TreeCrownSprigs",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "tint": "#B9B58E",
+          "cutoff": 0.37,
+          "smoothness": 0.16
+        }
+      ],
+      "source": "Poly Haven Tree Small 02 by Rico Cilliers, CC0; reused from Assets/Art/WoodlandDryCreek, existing Far meshes",
+      "foliageSlots": [
+        "TreeCrownSprigs"
+      ]
+    }
+  ]
+}

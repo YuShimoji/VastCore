@@ -1,0 +1,26 @@
+{
+  "sets": [
+    {
+      "files": [
+        "Shore_Mask.png"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "tileMetres": 0,
+      "notes": "Linear lookup data for RegionCoastWater. R is depth, G exposure, B sediment and A water mask."
+    },
+    {
+      "files": [
+        "QuayFace_Color.png"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "source": "https://ambientcg.com/view?id=Concrete034",
+      "tileMetres": 5.0,
+      "notes": "Original tide and formwork weathering over the existing CC0 Concrete034 colour."
+    }
+  ]
+}

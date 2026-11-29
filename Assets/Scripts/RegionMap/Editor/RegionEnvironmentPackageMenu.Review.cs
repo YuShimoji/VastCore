@@ -18,6 +18,11 @@ namespace Vastcore.RegionMap.Editor
         private const string PlayReadyKey = "Vastcore.EnvironmentPackages.PlayReady";
         private const string PlayDeadlineKey = "Vastcore.EnvironmentPackages.PlayDeadline";
         private static readonly string[] ReviewIds = { "RiverGravelBar", "WoodlandDeadwood", "RoadDrainage" };
+        private static readonly string[] RuralCoastalIds =
+        {
+            RuralCoastal + "Wetland", RuralCoastal + "CliffTalus",
+            RuralCoastal + "FieldsAndBanks", RuralCoastal + "HarborQuay"
+        };
         private static readonly int[] Altitudes = { 60, 38, 20, 10 };
         private static readonly float[] CoverageEdges = { 0f, 12f, 85f };
         private static RegionParkWalk walker;
@@ -32,7 +37,12 @@ namespace Vastcore.RegionMap.Editor
                 ShaderUtil.allowAsyncCompilation = false;
                 RegionTerrainViewMenu.UseBuildQuality();
                 string requested = RegionMapMenu.Argument("-environmentPackage", "all");
-                string[] ids = requested == "all" ? ReviewIds : new[] { requested };
+                string[] ids = requested switch
+                {
+                    "all" => ReviewIds,
+                    "RuralCoastal" => RuralCoastalIds,
+                    _ => new[] { requested },
+                };
                 bool quick = RegionMapMenu.Argument("-environmentQuickReview", "false") == "true";
                 foreach (string id in ids)
                 {
@@ -70,6 +80,17 @@ namespace Vastcore.RegionMap.Editor
             GameObject package = GameObject.Find(PreviewRoot);
             Transform terrain = package.transform.Find(Terrain);
             Transform water = package.transform.Find("water");
+            if (water)
+            {
+                var fixedPhase = new MaterialPropertyBlock();
+                foreach (Renderer renderer in water.GetComponentsInChildren<Renderer>())
+                {
+                    if (!renderer.sharedMaterial || !renderer.sharedMaterial.HasProperty("_FixedTime")) continue;
+                    renderer.GetPropertyBlock(fixedPhase);
+                    fixedPhase.SetFloat("_FixedTime", 1.25f);
+                    renderer.SetPropertyBlock(fixedPhase);
+                }
+            }
             GameObject[] details = new[] { "cover", "cluster", "landmark" }
                 .Select(role => package.transform.Find(role)?.gameObject).Where(o => o).ToArray();
 
@@ -205,7 +226,8 @@ namespace Vastcore.RegionMap.Editor
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             string menu = MenuPathFor(id);
-            if (!EditorApplication.ExecuteMenuItem(menu) || !Camera.main || !GameObject.Find(PreviewRoot))
+            if (!EditorApplication.ExecuteMenuItem(menu) || !Camera.main || !GameObject.Find(PreviewRoot) ||
+                !Camera.main.TryGetComponent(out RegionParkWalk route) || route.Length < 1f)
                 throw new InvalidOperationException("Could not open " + menu);
         }
 
@@ -214,6 +236,10 @@ namespace Vastcore.RegionMap.Editor
             "RiverGravelBar" => "River Gravel Bar",
             "WoodlandDeadwood" => "Woodland Deadwood",
             "RoadDrainage" => "Road Drainage",
+            RuralCoastal + "Wetland" => RuralCoastalMenu + "Wetland",
+            RuralCoastal + "CliffTalus" => RuralCoastalMenu + "Cliff Talus",
+            RuralCoastal + "FieldsAndBanks" => RuralCoastalMenu + "Fields and Banks",
+            RuralCoastal + "HarborQuay" => RuralCoastalMenu + "Harbor Quay",
             _ => throw new ArgumentException("Unknown environment package: " + id),
         });
 

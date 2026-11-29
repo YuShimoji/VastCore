@@ -1,0 +1,53 @@
+{
+  "models": [
+    {
+      "files": [
+        "FieldTerrain.fbx",
+        "PlantedBeds11_lod0.fbx",
+        "PlantedBeds11_lod1.fbx",
+        "PlantedBeds12_lod0.fbx",
+        "PlantedBeds12_lod1.fbx",
+        "PlantedBeds13_lod0.fbx",
+        "PlantedBeds13_lod1.fbx",
+        "PlantedBeds14_lod0.fbx",
+        "PlantedBeds14_lod1.fbx",
+        "PlantedBeds15_lod0.fbx",
+        "PlantedBeds15_lod1.fbx",
+        "PlantedBeds21_lod0.fbx",
+        "PlantedBeds21_lod1.fbx",
+        "PlantedBeds22_lod0.fbx",
+        "PlantedBeds22_lod1.fbx",
+        "PlantedBeds23_lod0.fbx",
+        "PlantedBeds23_lod1.fbx",
+        "PlantedBeds24_lod0.fbx",
+        "PlantedBeds24_lod1.fbx",
+        "PlantedBeds25_lod0.fbx",
+        "PlantedBeds25_lod1.fbx",
+        "PlantedBeds31_lod0.fbx",
+        "PlantedBeds31_lod1.fbx",
+        "PlantedBeds32_lod0.fbx",
+        "PlantedBeds32_lod1.fbx",
+        "PlantedBeds33_lod0.fbx",
+        "PlantedBeds33_lod1.fbx",
+        "PlantedBeds34_lod0.fbx",
+        "PlantedBeds34_lod1.fbx",
+        "PlantedBeds35_lod0.fbx",
+        "PlantedBeds35_lod1.fbx",
+        "PlantedBeds41_lod0.fbx",
+        "PlantedBeds41_lod1.fbx",
+        "PlantedBeds42_lod0.fbx",
+        "PlantedBeds42_lod1.fbx",
+        "PlantedBeds43_lod0.fbx",
+        "PlantedBeds43_lod1.fbx",
+        "PlantedBeds44_lod0.fbx",
+        "PlantedBeds44_lod1.fbx",
+        "PlantedBeds45_lod0.fbx",
+        "PlantedBeds45_lod1.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    }
+  ]
+}

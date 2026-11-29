@@ -1,0 +1,20 @@
+{
+  "models": [
+    {
+      "files": [
+        "HarborTerrain.fbx",
+        "MooringBollard_lod0.fbx",
+        "MooringBollard_lod1.fbx",
+        "QuayApron.fbx",
+        "QuayWall.fbx",
+        "TireFender_lod0.fbx",
+        "TireFender_lod1.fbx",
+        "WaterSurface.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    }
+  ]
+}

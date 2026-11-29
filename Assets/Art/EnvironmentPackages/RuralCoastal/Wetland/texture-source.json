@@ -1,0 +1,26 @@
+{
+  "sets": [
+    {
+      "files": [
+        "Shore_Mask.png"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "tileMetres": 0,
+      "notes": "Linear lookup data for RegionCoastWater. R is depth, G exposure, B sediment and A water mask."
+    },
+    {
+      "files": [
+        "Reed_Color.png"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "tileMetres": 0.64,
+      "notes": "Hand-authored blade and stem tone and venation."
+    }
+  ]
+}

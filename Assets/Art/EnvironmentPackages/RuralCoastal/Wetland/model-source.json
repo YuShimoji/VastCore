@@ -1,0 +1,43 @@
+{
+  "models": [
+    {
+      "files": [
+        "FloatingLeaves.fbx",
+        "MarshTerrain.fbx",
+        "ReedStandEast01_lod0.fbx",
+        "ReedStandEast01_lod1.fbx",
+        "ReedStandEast02_lod0.fbx",
+        "ReedStandEast02_lod1.fbx",
+        "ReedStandEast03_lod0.fbx",
+        "ReedStandEast03_lod1.fbx",
+        "ReedStandEast04_lod0.fbx",
+        "ReedStandEast04_lod1.fbx",
+        "ReedStandEast05_lod0.fbx",
+        "ReedStandEast05_lod1.fbx",
+        "ReedStandEast06_lod0.fbx",
+        "ReedStandEast06_lod1.fbx",
+        "ReedStandEast07_lod0.fbx",
+        "ReedStandEast07_lod1.fbx",
+        "ReedStandWest01_lod0.fbx",
+        "ReedStandWest01_lod1.fbx",
+        "ReedStandWest02_lod0.fbx",
+        "ReedStandWest02_lod1.fbx",
+        "ReedStandWest03_lod0.fbx",
+        "ReedStandWest03_lod1.fbx",
+        "ReedStandWest04_lod0.fbx",
+        "ReedStandWest04_lod1.fbx",
+        "ReedStandWest05_lod0.fbx",
+        "ReedStandWest05_lod1.fbx",
+        "ReedStandWest06_lod0.fbx",
+        "ReedStandWest06_lod1.fbx",
+        "ReedStandWest07_lod0.fbx",
+        "ReedStandWest07_lod1.fbx",
+        "WaterSurface.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    }
+  ]
+}

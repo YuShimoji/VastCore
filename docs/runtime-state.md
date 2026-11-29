@@ -40,6 +40,7 @@ Last Updated: 2026-11-29
 
 ## Current Trust Assessment
 
+- [Rural Coastal](02_design/ENVIRONMENT_PACKAGE_CATALOG.md#湿地崖錐畑と畦港の岸壁) はA案の4区画を個別Prefab化。Unity 6000.3.6f1の通常メニューで全区画を完走。日照4条件の撮影とEditorのGPU計測（地上1.63〜10.15ms）は [比較ページ](<D:/AI-Runs/VastCore/environment-packages/RuralCoastal/index.html>)。台帳に想定図との差を記録。Windows Playerと本編配置時の負荷は未計測。
 - 段9の [独立環境パッケージ3件](02_design/ENVIRONMENT_PACKAGE_CATALOG.md) は、足元の起伏、地表材、草の群れと礫の接地を改修。Unity 6000.3.6f1 で地上・俯瞰を日照4条件で確認し、通常メニューのPlayを全3件完走。[修正前後の地上画像](<D:/AI-Runs/VastCore/environment-packages/ground-refinement/comparison-round-4.jpg>) と [比較ページ](<D:/AI-Runs/VastCore/work-hub/index.html>) を用意。想定図の受入と本編B・C・Dの配置、PC PlayerのGPUは各区間で確認する。
 - 再開確認（PLANNER007、2026-11-27、`0eea2e1`）：Unity 6000.3.6f1 の EditMode 702/702・PlayMode 9/9。状態・素材検査と RegionMapPreview Release ビルドも通過。2026-11-25 統合版も同じ検査を通過（EditMode 666/666・PlayMode 9/9）。
 - 2026-11-21〜26 の探索画面・拡大表示・軸E/F/H・命名・3D砂岩初期確認と過去の本人回答ポインタは [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) へ原文のまま移した。今も効く選択は SP-021 9節。

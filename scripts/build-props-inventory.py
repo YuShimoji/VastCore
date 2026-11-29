@@ -241,7 +241,7 @@ def collect_items(repo: Path, props3d_dir: Path) -> list[dict]:
 
     for package_id, (label, biome, domain) in ENVIRONMENT_PACKAGES.items():
         folder = f"Assets/Art/EnvironmentPackages/{package_id}"
-        prefab = f"{folder}/{package_id}.prefab"
+        prefab = f"{folder}/{Path(package_id).name}.prefab"
         if (repo / prefab).is_file():
             items.append({
                 "id": package_id, "nameJa": label, "domain": domain, "priority": "段9", "tier": "XL",
