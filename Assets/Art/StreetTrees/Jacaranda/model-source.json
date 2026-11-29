@@ -9,7 +9,7 @@
       "license": "CC0-1.0",
       "author": "Rico Cilliers",
       "retrieved": "2026-11-29",
-      "notes": "Poly Haven Jacaranda Tree 1K FBX (3,863,832 triangles) scaled to 11 m and reduced in Blender 5.2 with scripts/blender/build_card_tree.py. LOD0 43,025 triangles: 30% of the source leaf fronds (weighted toward the crown shell) as one quad each with the frond's own UV and alpha, trunk 1,800, branches 5,000 after dropping the thinnest twig faces. LOD1 1,680 and LOD2 165: leaf groups baked from outside into 4x4 card atlases plus reduced wood."
+      "notes": "Poly Haven Jacaranda Tree 1K FBX (3,863,832 triangles) scaled to 11 m and reduced in Blender 5.2 with scripts/blender/build_card_tree.py. LOD0 43,025 triangles: 30% of the source leaf fronds (weighted toward the crown shell) as one quad each with the frond's own UV and alpha, trunk 1,800, branches 5,000 after dropping the thinnest twig faces. LOD1 1,748 and LOD2 193: leaf groups baked from outside into 4x4 card atlases plus reduced wood; groups in the upper half of the crown also carry one flat card seen from above (2026-11-30, so the crown stays full in the dive and drone views). Card alpha cutoff 0.35 (fronds 0.45)."
     }
   ]
 }

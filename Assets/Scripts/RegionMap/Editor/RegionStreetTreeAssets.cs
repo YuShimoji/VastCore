@@ -24,6 +24,11 @@ namespace Vastcore.RegionMap.Editor
         // 板の絵（Blender で無照明に焼いたもの）は元の葉の色の約 0.7 倍なので、近景の葉の色落としと揃える
         private static readonly Color CardTint = new Color(0.95f, 0.97f, 0.9f);
 
+        // 葉を切るアルファの値。板（LOD1・2）は焼いた葉の縁が半透明なので低めにし、上空から見て樹冠が透けないようにする
+        // （2026-11-30、3地点の比較で中景の木が想定図の約半分の面積だった）
+        private const float LeafCutoff = 0.45f;
+        private const float CardCutoff = 0.35f;
+
         [MenuItem("Vastcore/Region Map/Stage 9 Base Parts/Rebuild Street Tree (Jacaranda)")]
         public static void Rebuild()
         {
@@ -110,7 +115,7 @@ namespace Vastcore.RegionMap.Editor
                 ti.alphaIsTransparency = alpha;
                 ti.mipmapEnabled = true;
                 ti.mipMapsPreserveCoverage = alpha; // 遠くで葉が痩せないように
-                ti.alphaTestReferenceValue = 0.45f;
+                ti.alphaTestReferenceValue = path.Contains("_leafcards") ? CardCutoff : LeafCutoff;
                 ti.maxTextureSize = 1024;
                 ti.textureCompression = TextureImporterCompression.CompressedHQ;
                 ti.wrapMode = TextureWrapMode.Clamp;
@@ -148,7 +153,7 @@ namespace Vastcore.RegionMap.Editor
             {
                 material.SetFloat("_Cull", (float)CullMode.Off);
                 material.SetFloat("_AlphaClip", 1f);
-                material.SetFloat("_Cutoff", 0.45f);
+                material.SetFloat("_Cutoff", colour.Contains("_leafcards") ? CardCutoff : LeafCutoff);
                 material.EnableKeyword("_ALPHATEST_ON");
                 material.SetOverrideTag("RenderType", "TransparentCutout");
                 material.renderQueue = (int)RenderQueue.AlphaTest;

@@ -1153,9 +1153,9 @@
       "purpose": "想定図に届く品質の部品（木2〜3種・戸建てと中層棟・路肩）を、着地の負荷の範囲で出す仕組みを作る",
       "effect": "ダイブ先の木と建物が粗いポリゴンから写実寄りへ上がり、林・水際・海岸へ同じ部品と手順で展開できる",
       "requirements": "方式は採用済み（D:/AI-Runs/VastCore/asset-pipeline/method-comparison.md）。部品ごとの実写の参照写真。CC0 の出所と許可の記録。着地後2秒の最長33 ms 以下・草2秒以内（街 seed 9・草原 seed 8）。3地点の想定図との比較ページ",
-      "currentState": "方式は本人が採用（2026-11-29）。街路樹は jacaranda_tree（CC0）を build_card_tree.py で LOD0〜2（43,025 / 1,680 / 165 三角形）にし近景の街に置いた。戸建ては build_house.py（Blender 自作の34変種）と ambientCG CC0 の Bricks105・Plaster001・RoofingTiles013A・CorrugatedSteel005（本人許可）を Editor の RegionHouseAssets でプレハブにし、近景の家を箱から外して RegionHouses が立てる。着地時にチャンクの生成が残る回（4回に1回）に 60 ms 台が出たので、DiveTransitionController が降下の最後の2割を生成待ちが0になって0.2秒たつまで遅く進める（待ち 0.36〜1.22 秒）。複製で街（seed 9）5回、着地後2秒の最長 12.1 / 13.7 / 11.6 / 20.0 ms・草 0.37〜0.77 秒で合格、スクリプト変更直後の1回だけ 89.3 ms（生成待ち 0 で PlayerLoop が4秒重い）。中景の家・店・物置・車は箱",
+      "currentState": "方式は本人が採用（2026-11-29）。街路樹は jacaranda_tree（CC0）を build_card_tree.py で LOD0〜2 にし近景の街に置いた。戸建ては build_house.py（Blender 自作の34変種）と ambientCG CC0 の4素材（本人許可。詳細は各 model-source.json）を RegionHouseAssets でプレハブにし、RegionHouses が近景に立てる。着地時に生成待ちが残る回に 60 ms 台が出たので、DiveTransitionController が降下の最後の2割を生成待ちが0になって0.2秒たつまで遅く進める（待ち 0.30〜1.22 秒）。3地点の比較（2026-11-30、D:/AI-Runs/VastCore/stage9-base-parts/compare3/index.html）で木の葉の画素は想定図 0.21〜0.26 に対し 0.11〜0.16。中景の板が垂直で上空から透けたので、上半分の塊に上から見る板を足し板のアルファを 0.35 にした（0.13〜0.16）。複製で街の着地は直近8回中7回合格（最長 11.6〜26.4 ms・草 0.36〜0.77 秒）、未達はスクリプト変更直後の1回 89.3 ms。物置・車は箱",
       "owner": "assistant",
-      "nextMove": "開発担当：(1) スクリプト変更直後の初回の着地だけ重い（Editor のみか Player でも出るかは (3) で確かめる）。(2) 3地点の想定図比較と実写の参照との比較。(3) PC Player の GPU 計測（街の着地を Player で測る経路がまだ無い。既存の RegionFootpathBenchmark は小道だけ）。(4) 中層棟・物置・車。測り方：D:/vcv/VastCore/scripts/region-map.ps1 -Mode explore -ModernDevelopment -GrasslandGround -Seed 9 -LookCenter '59.30,68.41'",
+      "nextMove": "開発担当：(1) スクリプト変更直後の初回の着地だけ重い（Editor のみか Player でも出るかは (3) で確かめる）。(2) 樹冠の密な2種目の木（ジャカランダは疎な種類で、残る差の主因。CC0 の取得は本人の許可）。(3) PC Player の GPU 計測（街の着地を Player で測る経路がまだ無い。既存の RegionFootpathBenchmark は小道だけ）。(4) 中層棟・物置・車。測り方：D:/vcv/VastCore/scripts/region-map.ps1 -Mode explore -ModernDevelopment -GrasslandGround -Seed 9 -LookCenter '59.30,68.41'",
       "packetPath": "D:/AI-Runs/VastCore/asset-pipeline/next-session-prompt.md"
     },
     {

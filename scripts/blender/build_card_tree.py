@@ -7,7 +7,8 @@ Steps
 2. Find leaf clusters (loose parts) and group them on a voxel grid per LOD (cell size per LOD).
 3. Render 16 representative groups per LOD from outside (albedo + alpha, unlit) into a 4x4 atlas.
 4. Place two crossed cards per group facing outward from the canopy centre; normals point outward
-   (spherical canopy normals) so the cards light like a volume.
+   (spherical canopy normals) so the cards light like a volume. Groups in the upper half of the crown
+   also get one flat card seen from above (tiles 8..15), so the crown stays full from the air.
 5. Keep the largest branch parts and decimate wood to the LOD budget.
 6. Export park/street tree FBX (*_LOD0.._LOD2), atlases, stats and source-vs-LOD renders.
 """
@@ -247,6 +248,17 @@ def basis(cen):
     return d, right, d.cross(right).normalized()  # right-handed: right x vup = d (camera +Z)
 
 
+def basis_over(yaw):
+    """Seen from above (the dive and the drone look down on the town): the card lies flat and faces up."""
+    d = Vector((0, 0, 1))
+    right = Vector((math.cos(yaw), math.sin(yaw), 0))
+    return d, right, d.cross(right).normalized()
+
+
+def upper(groups):
+    return [g for g in groups if g[0].z > canopy_c.z]
+
+
 def basis_under(yaw):
     """Seen from below (street level looking up): the card lies flat and faces down."""
     d = Vector((0, 0, -1))
@@ -254,19 +266,20 @@ def basis_under(yaw):
     return d, right, d.cross(right).normalized()
 
 
-HALF = TILES // 2  # tiles 0..7 seen from outside, 8..15 seen from below
+HALF = TILES // 2  # tiles 0..7 seen from outside, 8..15 seen from above (upper groups)
 
 
 def render_atlas(groups, lod, px):
     for o in list(parts.values()) + list(lod_objs.values()):
         o.hide_render = True
     dense = sorted(groups, key=lambda g: len(g[1]), reverse=True)[:HALF]
+    tops = sorted(upper(groups), key=lambda g: len(g[1]), reverse=True)[:HALF]
     tiles = []
-    for t in range(min(TILES, 2 * len(dense))):
-        cen, members = dense[t % HALF if len(dense) >= HALF else t % len(dense)]
+    for t in range(min(TILES, HALF + len(tops))):
+        cen, members = dense[t % len(dense)] if t < HALF else tops[t - HALF]
         ob = group_object(members, f"tile_{lod}_{t}")
         ob.data.materials.append(leaf_unlit)
-        d, right, vup = basis(cen) if t < HALF else basis_under(0.0)
+        d, right, vup = basis(cen) if t < HALF else basis_over(0.0)
         cen, rad = frame(cen, members, (d, right, vup))
         cam.location = cen + d * (rad * 4 + 2)
         cam.rotation_euler = Matrix((right, vup, d)).transposed().to_euler()
@@ -302,17 +315,21 @@ def card_mesh(groups, cards_per_group, ntiles, name):
     cbm = bmesh.new()
     uv = cbm.loops.layers.uv.verify()
     nrm = []
-    for gcen, members in groups:
-        for k in range(cards_per_group):
-            # card 0 faces outward (tiles seen from outside); card 1 lies flat under the group (tiles seen from below)
-            under = False  # round 4: flat under-cards read as slabs from the side
-            axes = basis_under(rng.uniform(0, math.tau)) if under else basis(gcen)
+    tops = {id(g) for g in upper(groups)}
+    for g in groups:
+        gcen, members = g
+        # outward cards (tiles seen from outside), plus one flat card on top for upper groups (tiles seen from
+        # above). Round 4 tried flat cards under the groups; they read as slabs from the side, so only the top.
+        over_card = id(g) in tops and ntiles > HALF
+        for k in range(cards_per_group + (1 if over_card else 0)):
+            over = k == cards_per_group
+            axes = basis_over(rng.uniform(0, math.tau)) if over else basis(gcen)
             cen, rad = frame(gcen, members, axes)
             d, right, vup = axes
-            t = (HALF + rng.randrange(ntiles - HALF)) if under else rng.randrange(min(HALF, ntiles))
+            t = (HALF + rng.randrange(ntiles - HALF)) if over else rng.randrange(min(HALF, ntiles))
             u0, v0 = (t % 4) / 4.0, (t // 4) / 4.0
             spin = Matrix.Rotation(rng.uniform(-0.5, 0.5), 3, d)
-            tilt = Matrix.Rotation((0.45 if k % 2 else -0.45) * (1 if cards_per_group > 1 else 0), 3, spin @ vup)
+            tilt = Matrix.Rotation((0.45 if k % 2 else -0.45) * (1 if cards_per_group > 1 and not over else 0), 3, spin @ vup)
             r, u = tilt @ spin @ right * rad, tilt @ spin @ vup * rad
             vs = [cbm.verts.new(cen - r - u), cbm.verts.new(cen + r - u),
                   cbm.verts.new(cen + r + u), cbm.verts.new(cen - r + u)]
@@ -498,13 +515,20 @@ def show(objs):
         o.hide_render = o not in objs
 
 
-for label, dist, lod in (("street", 0.0, "LOD0"), ("near", 18.0, "LOD0"), ("mid", 45.0, "LOD1"), ("far", 110.0, "LOD2")):
+views = (("street", 0.0, "LOD0"), ("near", 18.0, "LOD0"), ("mid", 45.0, "LOD1"), ("far", 110.0, "LOD2"),
+         ("air-mid", 160.0, "LOD1"), ("air-far", 320.0, "LOD2"))
+for label, dist, lod in views:
     tgt = Vector((0, 0, TARGET_H * 0.5))
     cam.location = tgt + Vector((dist * 0.94, -dist * 0.34, dist * 0.06))
+    if label.startswith("air"):  # the dive and drone views look down about 35 degrees on the town
+        cam.location = tgt + Vector((0.77, -0.28, 0.57)) * dist
+        cam.data.lens = 50 * dist / 45.0  # keep the tree about as large on screen as in the mid view
     if label == "street":  # standing on the pavement 8 m away, eye height 1.7 m
         tgt = Vector((0, 0, TARGET_H * 0.55))
         cam.location = Vector((7.4, -3.0, 1.7))
     cam.rotation_euler = (tgt - cam.location).to_track_quat("-Z", "Y").to_euler()
+    if not label.startswith("air"):
+        cam.data.lens = 50
     for variant, objs in (("source", list(parts.values())), (lod, [lod_objs[lod]])):
         show(objs)
         scene.render.filepath = os.path.join(OUT, f"{label}-{variant}.png")
