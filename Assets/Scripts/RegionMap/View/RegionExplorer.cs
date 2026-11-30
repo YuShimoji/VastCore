@@ -2471,6 +2471,8 @@ namespace Vastcore.RegionMap
             markerGroup.blocksRaycasts = false;
             _fx.Play(marker, 0f, 0.32f, t =>
             {
+                // 別の地域へ移る等で一覧や印が作り直されると、動きの途中で破棄済みになる
+                if (marker == null || markerGroup == null) return;
                 marker.localScale = Vector3.one * Mathf.LerpUnclamped(1.7f, 1f, RegionMotion.OutBack(t));
                 markerGroup.alpha = Mathf.Clamp01(t * 2f);
             });
@@ -2485,6 +2487,7 @@ namespace Vastcore.RegionMap
                 }
                 _fx.Play(row, 0.5f, 0.32f, t =>
                 {
+                    if (row == null || rowGroup == null) return;
                     float e = RegionMotion.Out(t);
                     row.anchoredPosition = new Vector2(60f * (1f - e), row.anchoredPosition.y);
                     rowGroup.alpha = e;

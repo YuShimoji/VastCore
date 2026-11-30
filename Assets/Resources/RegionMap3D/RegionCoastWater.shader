@@ -23,6 +23,7 @@ Shader "Vastcore/RegionCoastWater"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "RegionAtmosphere.hlsl"
+            #include "RegionShadows.hlsl"
             #include "RegionDuneSwash.hlsl"
 
             TEXTURE2D(_Shore);
