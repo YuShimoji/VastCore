@@ -152,11 +152,11 @@ namespace Vastcore.Weather
                     break;
                 case WeatherSampleSite.CumulonimbusAcrossSea:
                 case WeatherSampleSite.CumulonimbusBeyondRidge:
-                    zenith = Tone(0x1F569E);
-                    sunlight = Tone(0xFFF0D4);
-                    altitude = 30f;
-                    azimuth = 112f;
-                    cirrus = 0.42f;
+                    zenith = Tone(0x284D6E);
+                    sunlight = Tone(0xFFD8A4);
+                    altitude = 18f;
+                    azimuth = 138f;
+                    cirrus = 0.26f;
                     break;
                 default:
                     zenith = Tone(0x3E79B2);
@@ -243,18 +243,18 @@ namespace Vastcore.Weather
             tonemapping.mode.Override(TonemappingMode.ACES);
 
             colorAdjust = postProfile.Add<ColorAdjustments>(true);
-            colorAdjust.postExposure.Override(0.42f);
-            colorAdjust.contrast.Override(18f);
-            colorAdjust.saturation.Override(10f);
+            colorAdjust.postExposure.Override(0.28f);
+            colorAdjust.contrast.Override(16f);
+            colorAdjust.saturation.Override(2f);
 
             splitToning = postProfile.Add<SplitToning>(true);
-            splitToning.shadows.Override(new Color(0.45f, 0.49f, 0.56f));
-            splitToning.highlights.Override(new Color(0.55f, 0.52f, 0.46f));
-            splitToning.balance.Override(-10f);
+            splitToning.shadows.Override(new Color(0.42f, 0.48f, 0.54f));
+            splitToning.highlights.Override(new Color(0.62f, 0.52f, 0.39f));
+            splitToning.balance.Override(-6f);
 
             bloom = postProfile.Add<Bloom>(true);
-            bloom.threshold.Override(1.05f);
-            bloom.intensity.Override(0.26f);
+            bloom.threshold.Override(1.15f);
+            bloom.intensity.Override(0.22f);
             bloom.scatter.Override(0.68f);
             bloom.highQualityFiltering.Override(true);
 

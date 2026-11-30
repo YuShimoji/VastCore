@@ -76,13 +76,15 @@ Shader "Vastcore/Weather/Sample Sky"
                 float nearSun = saturate(dot(view, sunDir));
                 bool hdrMode = (_WeatherCloudHDR > 0.5);
 
-                float3 zenith = hdrMode ? _Zenith.rgb * 1.15 : _Zenith.rgb;
-                float3 horizon = hdrMode ? _Horizon.rgb * 1.10 : _Horizon.rgb;
-                float3 edge = lerp(horizon, _Sun.rgb * (hdrMode ? 1.35 : 1.0), warm * pow(1.0 - abs(view.y), 6.0) * 0.42);
+                float3 zenith = hdrMode ? _Zenith.rgb * 1.02 : _Zenith.rgb;
+                float3 horizon = hdrMode ? _Horizon.rgb * 1.04 : _Horizon.rgb;
+                float horizonBand = exp(-max(0.0, view.y) * 6.5);
+                float3 warmHaze = lerp(horizon, _Sun.rgb * (hdrMode ? 1.18 : 1.0), warm * (0.28 + 0.34 * pow(nearSun, 2.0)));
+                float3 edge = hdrMode ? lerp(horizon, warmHaze, horizonBand) : lerp(horizon, _Sun.rgb, warm * pow(1.0 - abs(view.y), 6.0) * 0.42);
                 float3 color = lerp(zenith, edge, haze);
 
                 // Subtle Mie solar aureole near horizon & sun side
-                color += _Sun.rgb * pow(nearSun, 4.0) * (hdrMode ? 0.22 : 0.08) * (0.35 + 0.65 * haze);
+                color += _Sun.rgb * pow(nearSun, 3.5) * (hdrMode ? 0.28 : 0.08) * (0.35 + 0.65 * haze);
 
                 if (_CirrusStrength > 0.001 && view.y > 0.02)
                 {

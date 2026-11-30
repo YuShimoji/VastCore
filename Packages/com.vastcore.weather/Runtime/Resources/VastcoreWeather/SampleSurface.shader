@@ -135,22 +135,23 @@ Shader "Vastcore/Weather/Sample Surface"
                     float eps = 0.22;
                     float gx = (Grain(pA + float2(eps, 0)) - g0) * 0.45 + (Grain(pB + float2(eps, 0)) - g1) * 0.28 + (Grain(pC + float2(eps, 0)) - g2) * 0.17;
                     float gz = (Grain(pA + float2(0, eps)) - g0) * 0.45 + (Grain(pB + float2(0, eps)) - g1) * 0.28 + (Grain(pC + float2(0, eps)) - g2) * 0.17;
-                    float attenuation = 1.0 - smoothstep(140.0, 4800.0, distanceToEye);
-                    float slopeScale = hdrMode ? 0.62 : 0.42;
+                    float attenuation = hdrMode ? (1.0 - smoothstep(220.0, 9500.0, distanceToEye)) : (1.0 - smoothstep(140.0, 4800.0, distanceToEye));
+                    float slopeScale = hdrMode ? 0.78 : 0.42;
                     float3 waveNormal = normalize(float3(-gx * slopeScale * attenuation, 1.0, -gz * slopeScale * attenuation));
                     float ndv = saturate(dot(waveNormal, view));
-                    float fresnel = 0.02 + 0.98 * pow(1.0 - ndv, 4.8);
-                    float sunGlint = pow(saturate(dot(reflect(-view, waveNormal), sunDir)), hdrMode ? 240.0 : 180.0);
-                    float broadGlint = pow(saturate(dot(reflect(-view, waveNormal), sunDir)), 28.0);
+                    float fresnel = hdrMode ? (0.02 + 0.70 * pow(1.0 - ndv, 5.2)) : (0.02 + 0.98 * pow(1.0 - ndv, 4.8));
+                    float sunGlint = pow(saturate(dot(reflect(-view, waveNormal), sunDir)), hdrMode ? 180.0 : 180.0);
+                    float broadGlint = pow(saturate(dot(reflect(-view, waveNormal), sunDir)), 24.0);
                     float stormShadow = StormShadowAt(worldPosition.xz);
 
-                    float3 deepWater = input.color * lerp(0.85, 1.45, 0.5 + wave * attenuation);
+                    float3 deepWater = input.color * (hdrMode ? lerp(0.58, 1.08, 0.5 + wave * attenuation) : lerp(0.85, 1.45, 0.5 + wave * attenuation));
                     deepWater *= lerp(0.50, 1.0, stormShadow);
-                    float3 skyRefl = lerp(float3(0.09, 0.24, 0.48), _Horizon.rgb * 0.95, pow(1.0 - ndv, 1.5));
+                    float3 skyBase = hdrMode ? float3(0.045, 0.085, 0.135) : float3(0.09, 0.24, 0.48);
+                    float3 skyRefl = lerp(skyBase, _Horizon.rgb * (hdrMode ? 0.82 : 0.95), pow(1.0 - ndv, hdrMode ? 1.8 : 1.5));
                     skyRefl *= lerp(0.48, 1.0, stormShadow);
-                    float glintGain = hdrMode ? 3.2 : 0.50;
-                    float broadGain = hdrMode ? 0.35 : 0.0;
-                    color = lerp(deepWater, skyRefl, fresnel * 0.88) + _Sun.rgb * (sunGlint * glintGain + broadGlint * broadGain) * stormShadow;
+                    float glintGain = hdrMode ? 2.8 : 0.50;
+                    float broadGain = hdrMode ? 0.28 : 0.0;
+                    color = lerp(deepWater, skyRefl, fresnel * (hdrMode ? 0.74 : 0.88)) + _Sun.rgb * (sunGlint * glintGain + broadGlint * broadGain) * stormShadow;
                 }
                 else
                 {
@@ -169,7 +170,7 @@ Shader "Vastcore/Weather/Sample Surface"
                         float3 cliffColor = float3(0.075, 0.082, 0.088);
                         float3 albedo = lerp(input.color * lerp(0.85, 1.28, r0), cliffColor, rockFactor);
                         float cavity = lerp(0.65, 1.15, r0);
-                        float3 ambient = lerp(float3(0.11, 0.16, 0.26), float3(0.20, 0.28, 0.42), saturate(microNormal.y * 0.5 + 0.5)) * cavity;
+                        float3 ambient = lerp(float3(0.075, 0.095, 0.125), float3(0.13, 0.16, 0.20), saturate(microNormal.y * 0.5 + 0.5)) * cavity;
                         float3 direct = _Sun.rgb * (2.75 * sun * shadowMask);
                         color = albedo * (ambient + direct);
                     }

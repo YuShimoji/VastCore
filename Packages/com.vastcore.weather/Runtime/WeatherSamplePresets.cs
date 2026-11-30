@@ -114,34 +114,34 @@ namespace Vastcore.Weather
             Vector3 stormDrift = new Vector3(16f, 0f, -4f);
 
             var super = Form(WeatherShape.CumulonimbusSuper, new Vector3(1200f, 8400f, z),
-                new Vector3(36500f, 16200f, 21000f), 3.8f, 1020f, 0xFFF5DB, 0x2C4263);
+                new Vector3(36500f, 16200f, 21000f), 3.8f, 1020f, 0xFFE2BA, 0x243444);
             super.FlowRadiansPerSecond = 0.30f;
             super.DriftMetersPerSecond = stormDrift;
 
             var cumulusLeft = Form(WeatherShape.CumulusField, new Vector3(-16200f, 2550f, z - 6200f),
-                new Vector3(9000f, 3800f, 6400f), 3.20f, 620f, 0xFFF5DB, 0x334D70);
+                new Vector3(9000f, 3800f, 6400f), 3.20f, 620f, 0xFFE2BA, 0x2A3C4E);
             cumulusLeft.FlowRadiansPerSecond = 0.20f;
             cumulusLeft.DriftMetersPerSecond = new Vector3(10f, 0f, -3f);
 
             var cumulusRight = Form(WeatherShape.CumulusField, new Vector3(16800f, 2650f, z - 4200f),
-                new Vector3(9600f, 3900f, 6600f), 3.20f, 640f, 0xFFF5DB, 0x334D70);
+                new Vector3(9600f, 3900f, 6600f), 3.20f, 640f, 0xFFE2BA, 0x2A3C4E);
             cumulusRight.FlowRadiansPerSecond = 0.20f;
             cumulusRight.DriftMetersPerSecond = new Vector3(10f, 0f, -3f);
 
             preset.Volumes = new[] { super, cumulusLeft, cumulusRight };
             preset.Rain = new WeatherRainCell
             {
-                Intensity = ridge ? 0.45f : 0.92f,
-                CenterAtGroundMeters = new Vector3(-2200f, 15f, z - 800f),
-                RadiusMeters = new Vector2(3600f, 3800f),
+                Intensity = ridge ? 0.45f : 0.96f,
+                CenterAtGroundMeters = new Vector3(-300f, 0f, z - 1200f),
+                RadiusMeters = new Vector2(4600f, 3800f),
                 DriftMetersPerSecond = stormDrift,
-                CloudBaseMeters = 2850f,
-                CurtainExtinctionPerKilometer = 1.65f,
-                CurtainColor = Tone(0x3D5266),
+                CloudBaseMeters = 3100f,
+                CurtainExtinctionPerKilometer = 1.95f,
+                CurtainColor = Tone(0x465866),
                 LightningIntervalSeconds = 22f
             };
-            preset.AerialHaze = Tone(0x92B5D1);
-            preset.HazePerKilometer = ridge ? 0.011f : 0.009f;
+            preset.AerialHaze = Tone(0x8D9AA3);
+            preset.HazePerKilometer = ridge ? 0.013f : 0.015f;
             preset.VolumeSteps = 84;
         }
 

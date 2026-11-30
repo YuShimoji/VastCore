@@ -124,7 +124,7 @@ namespace Vastcore.Weather
                     return Color.Lerp(shore, rock, Mathf.SmoothStep(0.45f, 1f, Mathf.InverseLerp(220f, 1150f, y)));
                 });
             var sea = new Blocks();
-            sea.Box(new Vector3(0f, -2.5f, 45000f), new Vector3(180000f, 5f, 104000f), Tone(0x16344B));
+            sea.Box(new Vector3(0f, -2.5f, 45000f), new Vector3(180000f, 5f, 104000f), Tone(0x0B1620));
             Render("Open water", sea.Mesh(), 1f);
 
             var landmarks = new Blocks();
@@ -150,12 +150,13 @@ namespace Vastcore.Weather
             float land = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-60f, 650f, edge - z));
             float nearby = Mathf.Max(0f, 1f - Mathf.Abs(x + 2280f) / 5400f) * land *
                 Bell((z + 790f) / 1920f) * (110f + Noise(x * 0.0015f, z * 0.0012f) * 260f);
-            float far = Bell((z - 26200f - Mathf.Sin(x * 0.0003f + variation) * 1900f) / 3180f);
-            float ridgeA = 1f - Mathf.Abs(Noise(x * 0.00065f, z * 0.00085f) * 2f - 1f);
-            float ridgeB = 1f - Mathf.Abs(Noise(x * 0.0016f + 7.1f, z * 0.0018f + 3.4f) * 2f - 1f);
-            float farProfile = 320f + ridgeA * ridgeA * 1250f + ridgeB * 460f;
-            far *= Bell((x + 1700f) / 11500f) * farProfile;
-            return Mathf.Max(slope + nearby, far - 62f);
+            float far = Bell((z - 32800f - Mathf.Sin(x * 0.00022f + variation) * 1400f) / 2900f);
+            float hillA = Noise(x * 0.00028f + 1.7f, z * 0.00042f + 0.9f);
+            float hillB = Noise(x * 0.00072f + 5.3f, z * 0.00084f + 2.6f);
+            float eastWeight = Mathf.SmoothStep(-6500f, 10500f, x);
+            float farProfile = (180f + hillA * 560f + hillB * 220f) * Mathf.Lerp(0.28f, 1.0f, eastWeight);
+            far *= Bell((x - 3200f) / 14500f) * farProfile;
+            return Mathf.Max(slope + nearby, far - 48f);
         }
 
         private void BuildPlains()

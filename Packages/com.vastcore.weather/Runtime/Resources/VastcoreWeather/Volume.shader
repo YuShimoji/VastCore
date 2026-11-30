@@ -250,10 +250,11 @@ Shader "Vastcore/Weather/Volume"
                     shapeCoord = lerp(coreShape, anvilShape, anvilZone);
 
                     float3 coreDetail = coreShape * 3.15 + float3(0.0, -flow * 0.28, 0.0);
-                    float3 anvilDetail = float3(anvilShape.x * 1.45, anvilShape.y * 4.2, anvilShape.z * 3.4) - float3(flow * 0.36, 0.0, 0.0);
+                    float3 anvilDetail = float3(anvilShape.x * 0.65, anvilShape.y * 4.6, anvilShape.z * 2.8) - float3(flow * 0.36, 0.0, 0.0);
                     detailCoord = lerp(coreDetail, anvilDetail, anvilZone);
 
-                    edgeBias = lerp(0.85, 1.45, smoothstep(0.08, 0.62, height01));
+                    edgeBias = lerp(0.92, 1.38, smoothstep(0.08, 0.56, height01));
+                    edgeBias = lerp(edgeBias, 0.68, anvilZone * 0.75);
                     edgeBias = lerp(edgeBias, 0.22, pileusMask);
                 }
                 else if (shape == 0)
@@ -385,15 +386,18 @@ Shader "Vastcore/Weather/Volume"
 
                 if (shape == 5)
                 {
-                    float taper = 1.0 + (p.y + 1.0) * 0.12;
-                    float horizontal = 1.0 - smoothstep(0.28, 0.90, length(p.xz * taper + float2((p.y + 1.0) * 0.14, p.y * 0.04)));
-                    float threads = WeatherNoise(float3(noiseSpace.x * 2.4 + p.y * 0.85,
-                        noiseSpace.y * 0.08 - flow * 1.8, noiseSpace.z * 1.3));
-                    float pockets = WeatherNoise(float3(noiseSpace.x * 0.36, 9.1 - flow * 0.3, noiseSpace.z * 0.55));
-                    float virga = smoothstep(-0.98, -0.52, p.y);
-                    return horizontal * virga *
-                        (1.0 - smoothstep(0.36, 0.98, p.y - (pockets - 0.5) * 0.34)) *
-                        (0.20 + 0.58 * threads + 0.46 * pockets);
+                    float pockets = WeatherNoise(float3(noiseSpace.x * 0.42, 9.1 - flow * 0.3, noiseSpace.z * 0.55));
+                    float taper = 1.0 + (p.y + 1.0) * 0.16;
+                    float radial = length(p.xz * taper + float2((p.y + 1.0) * 0.12, p.y * 0.03)) + (pockets - 0.5) * 0.18;
+                    float horizontal = 1.0 - smoothstep(0.18, 0.92, radial);
+                    float threads = WeatherNoise(float3(noiseSpace.x * 3.2 + p.y * 0.45,
+                        noiseSpace.y * 0.04 + flow * 2.2, noiseSpace.z * 2.6));
+                    float fineThreads = WeatherNoise(float3(noiseSpace.x * 6.4 + p.y * 0.65,
+                        noiseSpace.y * 0.06 + flow * 3.4, noiseSpace.z * 5.2));
+                    float virga = smoothstep(-1.0, -0.78, p.y);
+                    float topBlend = 1.0 - smoothstep(0.55, 1.0, p.y - (pockets - 0.5) * 0.28);
+                    return horizontal * virga * topBlend *
+                        (0.22 + 0.44 * threads + 0.26 * fineThreads + 0.34 * pockets);
                 }
 
                 return 0.0;
@@ -459,9 +463,10 @@ Shader "Vastcore/Weather/Volume"
                     return 0.0;
 
                 float edgeFactor = (1.0 - saturate(macroDensity * 0.84)) * edgeBias;
-                float anvilWisp = lerp(1.0, 1.48, anvilTail);
-                float detailCut = (1.0 - fineErode) * 0.74 * edgeFactor * anvilWisp;
+                float anvilWisp = lerp(1.0, 0.58, anvilTail);
+                float detailCut = (1.0 - fineErode) * 0.66 * edgeFactor * anvilWisp;
                 float density = saturate(CloudRemap(macroDensity, detailCut, 1.0, 0.0, 1.0));
+                density = lerp(density, density * lerp(0.68, 1.18, fineErode), anvilTail * 0.75);
 
                 float innerMod = lerp(0.84, 1.24, macro * 0.62 + fineErode * 0.38);
                 float boxFade = saturate((1.0 - max(abs(p.x), max(abs(p.y), abs(p.z)))) * 12.0);
@@ -539,7 +544,10 @@ Shader "Vastcore/Weather/Volume"
 
                 float totalDist = limits.y - limits.x;
                 float stride = totalDist / steps;
-                float dither = frac(52.9829189 * frac(dot(floor(input.positionCS.xy), float2(0.06711056, 0.00583715))));
+                float2 px = floor(input.positionCS.xy);
+                float3 h3 = frac(float3(px.xyx) * float3(0.1031, 0.1030, 0.0973));
+                h3 += dot(h3, h3.yzx + 33.33);
+                float dither = frac((h3.x + h3.y) * h3.z);
                 float along = limits.x + stride * dither;
 
                 float3 sunWS = normalize(_WeatherSun);
@@ -596,7 +604,7 @@ Shader "Vastcore/Weather/Volume"
                         else if (shape == 5 && hdrMode)
                         {
                             float height = saturate(p.y * 0.5 + 0.5);
-                            color = _ShadeColor.rgb * lerp(0.55, 0.85, height);
+                            color = _ShadeColor.rgb * lerp(0.58, 0.88, height) + _SunlitColor.rgb * (forward * 0.14);
                         }
                         float air = exp(-along * _HazeExtinction);
                         color = lerp(_AerialHaze.rgb, color, air);
@@ -612,7 +620,7 @@ Shader "Vastcore/Weather/Volume"
                     float density = CloudDensityDetailed(p, shape, envelope);
                     if (density <= 0.002)
                     {
-                        along += (envelope > 0.42) ? stride * 1.35 : stride;
+                        along += (envelope > 0.52) ? stride * 1.25 : stride;
                         continue;
                     }
 
@@ -670,7 +678,7 @@ Shader "Vastcore/Weather/Volume"
                     float3 skyFillColor = lerp(_ShadeColor.rgb * 1.05, _AerialHaze.rgb * 0.92 + _ShadeColor.rgb * 0.32, 0.52);
                     float3 ambient = lerp(baseShadowColor, skyFillColor, baseWeight * (0.24 + 0.76 * skyOcclusion));
 
-                    float directGain = hdrMode ? 3.05 : 1.38;
+                    float directGain = hdrMode ? 2.65 : 1.38;
                     float3 directColor = _SunlitColor.rgb * (directGain * directLight);
                     float3 sampleColor = ambient + directColor;
 
