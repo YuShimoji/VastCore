@@ -137,6 +137,8 @@ namespace Vastcore.RegionMap.Editor
                     TakePicture(folder, "shore-38.png");
                     _stage.ShowOverview();
                     TakePicture(folder, "overview-38.png");
+                    _stage.ShowGrassDetail();
+                    TakePicture(folder, "grass-38.png");
                 }
                 Finish(folder, "PASS: Alpine River (30 m Review) → Play Mode → fixed camera → frames\n"
                     + _buildEvidence + "\nHDR=" + _stage.View.allowHDR

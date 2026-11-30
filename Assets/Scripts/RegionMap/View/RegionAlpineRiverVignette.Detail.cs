@@ -153,7 +153,7 @@ namespace Vastcore.RegionMap
         private void BuildGrass()
         {
             Material meadow = Own(RegionGrasslandCover.CreateMaterial(RegionGrasslandStyle.Colonies));
-            meadow.SetVector("_MeadowLeafTint", new Vector4(1.06f, .94f, .56f, 1f));
+            meadow.SetVector("_MeadowLeafTint", new Vector4(1.08f, .97f, .78f, 1f));
             var grass = Child(_cover.transform, "Continuous dry bank grass");
             var cameraRocks = new[]
             {
@@ -163,7 +163,7 @@ namespace Vastcore.RegionMap
             var random = new Random(34309);
             for (int band = 0; band < 6; band++)
             {
-                float spacing = band < 3 ? .20f : .35f;
+                float spacing = band < 3 ? .205f : .27f;
                 var batch = new RegionGrasslandCover.MeadowCurtainMesh();
                 for (float row = -2f + band * 5.35f; row < -2f + (band + 1) * 5.35f; row += spacing)
                 {
@@ -176,18 +176,23 @@ namespace Vastcore.RegionMap
                         float margin = section.Left - x;
                         float path = Mathf.Abs(x - section.Trail);
                         float open = Noise(x, z, .91f);
-                        if (margin < .11f || path < Mathf.Lerp(.37f, .59f, open)) continue;
+                        float edge = Mathf.Lerp(.31f, .63f, open);
+                        if (margin < .11f || path < edge) continue;
                         if (margin < 2f && cameraRocks.Any(item => (new Vector2(x, z) - item.Item1).sqrMagnitude < item.Item2 * item.Item2))
                             continue;
 
                         float growth = Noise(x, z, .47f);
-                        if (random.NextDouble() > Mathf.Lerp(.71f, .99f, growth)) continue;
+                        float cover = Mathf.Lerp(.87f, .99f, growth);
+                        if (random.NextDouble() > cover) continue;
                         float variety = Range(random, 0f, 1f);
                         float tilt = Range(random, 0f, Mathf.PI);
                         float shoulder = Mathf.Lerp(.66f, 1f, Ramp(.49f, .90f, path));
                         float height = Mathf.Lerp(.20f, .37f, growth * .63f + variety * .37f) * shoulder;
                         float width = Mathf.Lerp(.44f, .64f, variety) * shoulder;
-                        PlantGrass(batch, x, z, height, width, tilt, growth, variety, band < 3);
+                        tilt = tilt * .39f + Noise(x, z, .31f) * 1.28f;
+                        height *= Mathf.Lerp(.67f, 1.09f, Noise(x + 2f, z, .84f));
+                        width *= Mathf.Lerp(.83f, 1.18f, Noise(x, z - 2f, 1.6f));
+                        PlantGrass(batch, x, z, height, width, tilt, growth, variety, band < 3, true);
                     }
                 }
                 Mesh mesh = batch.ToMesh("Dry meadow section " + band);
@@ -208,7 +213,7 @@ namespace Vastcore.RegionMap
         }
 
         private static void PlantGrass(RegionGrasslandCover.MeadowCurtainMesh mesh, float x, float z,
-            float height, float width, float yaw, float growth, float variation, bool detail)
+            float height, float width, float yaw, float growth, float variation, bool detail, bool dryBank = false)
         {
             float slopeX = (SurfaceHeight(x + .08f, z) - SurfaceHeight(x - .08f, z)) / .16f;
             float slopeZ = (SurfaceHeight(x, z + .08f) - SurfaceHeight(x, z - .08f)) / .16f;
@@ -216,8 +221,17 @@ namespace Vastcore.RegionMap
             var tint = new Color32((byte)(growth * 255f), (byte)(variation * 255f), 255, detail ? (byte)215 : (byte)88);
             var foot = new Vector3(x, SurfaceHeight(x, z) - .075f * height, z);
             var slope = new Vector2(slopeX, slopeZ);
-            if (detail) mesh.PlantFineLeaves(foot, n, slope, tint, yaw, width, height);
-            else mesh.Plant(foot, n, slope, tint, yaw, width, height, 0, false);
+            if (!dryBank)
+            {
+                mesh.PlantFineLeaves(foot, n, slope, tint, yaw, width, height);
+                return;
+            }
+
+            // At ground level use the calibrated meadow atlas; real blades break up its upper edge.
+            int atlasTile = variation > .60f ? 0 : 1;
+            mesh.Plant(foot, n, slope, tint, yaw, width * 1.13f, height * .75f, atlasTile, true);
+            if (detail && variation > .43f)
+                mesh.PlantFineLeaves(foot, n, slope, tint, yaw, width * .68f, height * 1.42f, 12);
         }
 
         private void BuildTrees()

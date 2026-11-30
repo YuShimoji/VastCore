@@ -399,29 +399,29 @@
         "objects": {
           "status": "ready",
           "existing": ["Assets/Art/EnvironmentPackages/AlpineRiverVignette/Mountainside.fbx", "Assets/Resources/RegionMap3D/AlpineFir/AlpineFir-near.fbx", "Assets/Resources/RegionMap3D/AlpineRock/AlpineBoulders_near.fbx"],
-          "quality": { "status": "below_target", "targetGap": "岩層を水際に露出し崖上に針葉樹を配置。草の連続と岩の大きな割れ面・粒の解像感に差", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html" }
+          "quality": { "status": "below_target", "targetGap": "草原のアトラスと細葉を組み合わせ、株元の連続を30 m版で確認。前景岩と崖は大きな割れ面と表面の中程度の起伏に差", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/parts-jointed/parts-comparison.jpg" }
         },
         "textures": {
           "status": "ready",
           "existing": ["Assets/Art/EnvironmentPackages/AlpineRiverVignette/texture-source.json", "Assets/Resources/RegionMap3D/Surfaces/", "Assets/Resources/RegionMap3D/MeadowClumps.png"],
-          "quality": { "status": "below_target", "targetGap": "CC0の岩・礫のPBRと泡を使用。小径の細礫、草の根元、濡れた岩の粒の粗さに残差", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html" }
+          "quality": { "status": "below_target", "targetGap": "草の株元に草原のアトラスを採用。小径の礫は想定図より粗く、岩は割れ面と粒を同時に見せる素材が不足", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html" }
         },
         "shaders": {
           "status": "ready",
           "existing": ["Assets/Resources/RegionMap3D/RegionAlpineGround.shader", "Assets/Resources/RegionMap3D/RegionAlpineWater.shader"],
-          "quality": { "status": "below_target", "targetGap": "礫の透過・岸映り・早瀬の泡を同じ画角で撮影。左岸の反射に出た緑の帯を修正。想定図より泡の厚みが弱い。PC Playerの負荷は未計測", "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/reflection-comparison.jpg" }
+          "quality": { "status": "below_target", "targetGap": "礫の透過・岸映り・早瀬の泡を同じ画角で撮影。左岸の反射に出た緑の帯を修正。想定図より泡の厚みが弱い。PC Playerの負荷は未計測", "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/post-parts/reflection-comparison.jpg" }
         }
       },
       "latestReview": {
         "path": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html",
-        "image": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/release/ground-38.png",
+        "image": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/post-parts/ground-38.png",
         "date": "2026-11-30",
-        "note": "独立Reviewの固定目線。detailGap 0.583→0.212、layoutCorr 0.285→0.569。草と岩は既存基準未達"
+        "note": "草の株元を更新し、同じ目線で再撮影。detailGap 0.221、layoutCorr 0.566。岩の3案は画質未達"
       },
       "nextMove": {
         "actor": "user",
         "actionType": "user_acceptance",
-        "summary": "既存基準との比較から、小径際の草と水際の岩を先に個別に作り直す範囲を判断する。残差はRES-011"
+        "summary": "岩の割れ面と自然な起伏を両立する素材を、主役の岩一つから調達・造形する次工程の採否を判断する。残差はRES-011"
       }
     },
     {
@@ -1407,12 +1407,12 @@
       "area": "高山の渓流",
       "priority": "medium",
       "status": "waiting_user",
-      "purpose": "独立サンプルの手前の地表と岩を既存環境の画質に合わせる",
+      "purpose": "独立サンプルの前景岩と対岸の崖を既存環境の画質に合わせる",
       "effect": "目線で乾いた草の厚み、岩の割れ面、礫が透ける浅瀬を識別できる",
-      "requirements": "既存品と同じ距離・画角で草の接地と岩の細部を比較。採用後にPC Playerで反射負荷を計測",
-      "currentState": "30 mの独立Reviewで3巡撮影し、河床・早瀬・斜めの岩層を確認。草と岩の細部は既存基準未達",
-      "owner": "本人（制作範囲と景観の採否）、開発担当（部品の比較）",
-      "nextMove": "草と岩の近接比較だけを先に行う範囲について本人判断を受ける"
+      "requirements": "割れ目、平面の欠け、濡れ境界を目線と水際の近接で確認。採用後にPC Playerで反射負荷を計測",
+      "currentState": "草と岩を別撮りし、根元の厚みが出た草を通常のReviewに採用。岩は試作3案とも基準未達",
+      "owner": "本人（次の制作範囲と景観の採否）、開発担当（部品の比較）",
+      "nextMove": "主役の岩一つで、大きな割れと中程度の起伏を備えた素材を検証する工程の採否を判断"
     },
     {
       "id": "RES-012",
@@ -1730,6 +1730,15 @@
       "revisit": "本編に複数区画を配置する判断後、PlayerのGPUとLODを比較する",
       "tags": ["alpine", "mesh", "perf", "ground"],
       "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html"
+    },
+    {
+      "id": "TD-025",
+      "method": "小径際の草を、既存の草原アトラスによる低い葉と上に出る立体の細葉で構成する",
+      "result": "根元がつながり、配置三角形数は1,338,583→1,270,043。固定画のdetailGapは0.212→0.221で増加",
+      "decision": "草は近接での草原基準との比較を根拠に採用。立体の細葉だけを増やす方式は裸地が残り不採用",
+      "revisit": "長い歩行ルートのLODや画素コストは、PC Playerで同じ葉の方式を使うとき比較する",
+      "tags": ["alpine", "grass", "ground"],
+      "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/parts-jointed/parts-comparison.jpg"
     }
   ]
 }

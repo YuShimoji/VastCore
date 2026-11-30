@@ -328,6 +328,13 @@ namespace Vastcore.RegionMap
 
         public void ShowEyeView() => View.transform.SetPositionAndRotation(_eye, _eyeDirection);
 
+        public void ShowGrassDetail()
+        {
+            // Keep the accepted eye position and turn toward both shoulders of the path.
+            View.fieldOfView = 30f;
+            View.transform.SetPositionAndRotation(_eye, Quaternion.Euler(18f, -27f, 0f));
+        }
+
         public void ShowShoreDetail()
         {
             var eye = new Vector3(-1.28f, 1.49f, 2.1f);

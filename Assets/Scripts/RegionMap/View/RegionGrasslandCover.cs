@@ -462,11 +462,11 @@ namespace Vastcore.RegionMap
             }
 
             internal void PlantFineLeaves(Vector3 foot, Vector3 groundNormal, Vector2 slope, Color32 color,
-                float yaw, float width, float height)
+                float yaw, float width, float height, int count = 20)
             {
                 var root = new Vector4(foot.x, foot.y, foot.z, DetailLayer);
                 int first = _builder._vertices.Count;
-                _builder.AddFineLeaves(foot, root, color, slope, false, width, height, 20, yaw,
+                _builder.AddFineLeaves(foot, root, color, slope, false, width, height, count, yaw,
                     Mathf.RoundToInt(foot.x * 81f), Mathf.RoundToInt(foot.z * 81f), 25231u);
                 for (int i = first; i < _builder._vertices.Count; i++)
                     _builder._surfaceNormals.Add(groundNormal);
