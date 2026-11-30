@@ -177,7 +177,7 @@ def bake_to(high, low, bake_type, gap, image, out_png):
     return True
 
 
-def export_fbx(obj, path):
+def export_fbx(obj, path, *, export_tangents=True):
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
@@ -185,7 +185,7 @@ def export_fbx(obj, path):
     bpy.ops.export_scene.fbx(
         filepath=str(path), use_selection=True, object_types={"MESH"}, apply_unit_scale=True,
         apply_scale_options="FBX_SCALE_UNITS", bake_space_transform=True, axis_forward="-Z", axis_up="Y",
-        mesh_smooth_type="FACE", use_mesh_modifiers=True, use_tspace=True, add_leaf_bones=False, bake_anim=False,
+        mesh_smooth_type="FACE", use_mesh_modifiers=True, use_tspace=export_tangents, add_leaf_bones=False, bake_anim=False,
         path_mode="STRIP", embed_textures=False,
     )
 

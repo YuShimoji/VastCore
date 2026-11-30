@@ -7,8 +7,7 @@ Purpose:
     1. Inspects every FBX / glTF / OBJ in a kit folder (or explicit file list) via Blender 5.2 Python.
     2. Checks triangle counts, LOD0->LOD1 reduction ratio, real-world dimensions (metres), pivot height,
        UV map presence, flat-normal / boxy-face heuristics, and material slot counts.
-    3. Optionally renders a 2x2 studio contact sheet (PBR front-3/4, PBR back-3/4, clay shading to expose
-       blocky geometry, and wireframe) next to a 1.70 m human scale reference bar.
+    3. Optionally renders shaded and clay views next to a 1.70 m human scale reference bar.
 
 Usage:
     python scripts/env_asset_kit_preflight.py <kit_dir_or_model> [--out <output_dir>] [--render] [--natural]
@@ -43,6 +42,7 @@ do_render = argv[2] == "1"
 natural_strict = argv[3] == "1"
 sheet_dir = argv[4]
 textures_root = argv[5] if len(argv) > 5 else ""
+repo_root = os.path.dirname(os.path.dirname(os.path.dirname(textures_root)))
 
 with open(manifest_in, "r", encoding="utf-8") as f:
     targets = json.load(f)
@@ -125,7 +125,10 @@ def inspect_meshes(meshes, filepath: str):
         "valid": True,
         "triangles": total_tris,
         "vertices": total_verts,
+        "meshCount": len(meshes),
         "dimensionsM": [round(dims.x, 3), round(dims.y, 3), round(dims.z, 3)],
+        "boundsMinM": list(bbox_min),
+        "boundsMaxM": list(bbox_max),
         "minZM": round(bbox_min.z, 3),
         "hasUV": has_uv,
         "hasVertexColor": has_vcol,
@@ -135,9 +138,8 @@ def inspect_meshes(meshes, filepath: str):
         "warnings": warnings,
     }
 
-def bind_kit_textures(meshes):
-    """FBX files carry material names only. DS011_Baked_<id> maps to Assets/Art/Textures/*/<id>/<id>_{diff,nor_gl,arm}_*.jpg
-    (the convention RegionPropAssets.BakedSurface and export-props-3d-library.py use), so the shaded view shows the PBR set."""
+def bind_kit_textures(meshes, bindings):
+    """Prefer a catalog layout part's explicit bindings, then the existing DS011_Baked convention."""
     import glob
     bound = 0
     for obj in meshes:
@@ -145,11 +147,16 @@ def bind_kit_textures(meshes):
             mat = slot.material
             if not mat or not textures_root or not mat.name.lower().startswith("ds011_baked_"):
                 continue
-            asset = mat.name.split(".")[0][len("DS011_Baked_"):]
+            slot = mat.name.split(".")[0]
+            asset = slot[len("DS011_Baked_"):]
             def find(kind):
                 hits = sorted(glob.glob(os.path.join(textures_root, "*", asset, f"{asset}_{kind}_*.jpg")))
                 return hits[0] if hits else ""
-            diff, nor, arm = find("diff"), find("nor_gl"), find("arm")
+            spec = bindings.get(slot)
+            if spec:
+                diff, nor, arm = (os.path.join(repo_root, spec[k]) for k in ("color", "normal", "roughness"))
+            else:
+                diff, nor, arm = find("diff"), find("nor_gl"), find("arm")
             if not diff:
                 continue
             mat.use_nodes = True
@@ -161,6 +168,12 @@ def bind_kit_textures(meshes):
             tex = nt.nodes.new("ShaderNodeTexImage")
             tex.image = bpy.data.images.load(diff, check_existing=True)
             nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+            if spec and spec.get("cutoff"):
+                clip = nt.nodes.new("ShaderNodeMath")
+                clip.operation = "GREATER_THAN"
+                clip.inputs[1].default_value = spec["cutoff"]
+                nt.links.new(tex.outputs["Alpha"], clip.inputs[0])
+                nt.links.new(clip.outputs[0], bsdf.inputs["Alpha"])
             if nor:
                 ntex = nt.nodes.new("ShaderNodeTexImage")
                 ntex.image = bpy.data.images.load(nor, check_existing=True)
@@ -179,9 +192,9 @@ def bind_kit_textures(meshes):
             bound += 1
     return bound
 
-def render_preview(meshes, info, out_png: str):
+def render_preview(meshes, info, bindings, out_png: str):
     scn = bpy.context.scene
-    info["texturedMaterials"] = bind_kit_textures(meshes)
+    info["texturedMaterials"] = bind_kit_textures(meshes, bindings)
     avail = {e.identifier for e in scn.render.bl_rna.properties["engine"].enum_items}
     scn.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in avail else ("BLENDER_EEVEE" if "BLENDER_EEVEE" in avail else "CYCLES")
     if scn.render.engine == "CYCLES":
@@ -203,8 +216,9 @@ def render_preview(meshes, info, out_png: str):
     center_z = info["minZM"] + dims[2] * 0.48
 
     # Add 1.70m human height reference bar next to the asset
-    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=max(0.03, span * 0.012), depth=1.70,
-                                        location=(dims[0] * 0.62 + span * 0.18, 0.0, info["minZM"] + 0.85))
+    bar_radius = max(0.025, min(0.07, span * 0.01))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=bar_radius, depth=1.70,
+                                        location=(0, 0, info["minZM"] + 0.85))
     ref_bar = bpy.context.active_object
     ref_mat = bpy.data.materials.new("ScaleRef170m")
     ref_mat.use_nodes = True
@@ -223,18 +237,32 @@ def render_preview(meshes, info, out_png: str):
         lobj.rotation_euler = rot
 
     cam_data = bpy.data.cameras.new("KitCam")
-    cam_data.lens = 42.0
+    cam_data.type = "ORTHO"
     cam = bpy.data.objects.new("KitCam", cam_data)
     scn.collection.objects.link(cam)
     scn.camera = cam
 
-    dist = span * 1.95
-    target = Vector((0.0, 0.0, center_z))
+    from itertools import product
+    bounds = [Vector(point) for point in product(*zip(info["boundsMinM"], info["boundsMaxM"]))]
+    lo, hi = info["boundsMinM"], info["boundsMaxM"]
+    target = Vector(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, center_z))
+
+    def frame(direction):
+        rotation = direction.to_track_quat("Z", "Y")
+        points = [rotation.inverted() @ (point - target) for point in bounds]
+        right = rotation @ Vector((1, 0, 0))
+        bar_offset = max(point.x for point in points) + max(0.15, span * 0.055)
+        ref_bar.location = Vector((target.x, target.y, info["minZM"] + 0.85)) + right * bar_offset
+        points += [rotation.inverted() @ (ref_bar.location + Vector((0, 0, z)) - target) for z in (-0.85, 0.85)]
+        low_x, high_x = min(p.x for p in points), max(p.x for p in points)
+        low_y, high_y = min(p.y for p in points), max(p.y for p in points)
+        shift = Vector(((low_x + high_x) / 2, (low_y + high_y) / 2, span * 2.1))
+        cam.location = target + rotation @ shift
+        cam.rotation_euler = rotation.to_euler()
+        cam_data.ortho_scale = max(high_x - low_x + bar_radius, (high_y - low_y) * 4 / 3) * 1.13
 
     # Render 1: Shaded 3/4 view
-    cam.location = Vector((dist * 0.72, -dist * 0.82, center_z + span * 0.45))
-    direction = target - cam.location
-    cam.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    frame(Vector((0.45, -1, 0.58 if dims[2] / span < 0.2 else 0.28)))
     p1 = out_png + ".shaded.png"
     scn.render.filepath = p1
     bpy.ops.render.render(write_still=True)
@@ -246,23 +274,42 @@ def render_preview(meshes, info, out_png: str):
     if cbsdf:
         cbsdf.inputs["Base Color"].default_value = (0.55, 0.53, 0.50, 1.0)
         cbsdf.inputs["Roughness"].default_value = 0.78
-    for o in meshes:
-        o.data.materials.clear()
-        o.data.materials.append(clay_mat)
-    cam.location = Vector((-dist * 0.68, -dist * 0.85, center_z + span * 0.38))
-    cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
+    for obj in meshes:
+        for slot in obj.material_slots:
+            spec = bindings.get(slot.material.name) if slot.material else None
+            if spec and spec.get("cutoff"):
+                cutout_clay = slot.material.copy()
+                bsdf = next(n for n in cutout_clay.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+                for key in ("Base Color", "Normal", "Roughness", "Metallic"):
+                    for link in list(bsdf.inputs[key].links):
+                        cutout_clay.node_tree.links.remove(link)
+                bsdf.inputs["Base Color"].default_value = cbsdf.inputs["Base Color"].default_value
+                bsdf.inputs["Roughness"].default_value = cbsdf.inputs["Roughness"].default_value
+                slot.material = cutout_clay
+            else:
+                slot.material = clay_mat
+        if not obj.material_slots:
+            obj.data.materials.append(clay_mat)
+    frame(Vector((-0.45, -1, 0.52 if dims[2] / span < 0.2 else 0.24)))
     p2 = out_png + ".clay.png"
     scn.render.filepath = p2
     bpy.ops.render.render(write_still=True)
 
 results = []
-for t in targets:
+for item in targets:
+    t = item["path"]
     meshes = import_model(t)
     info = inspect_meshes(meshes, t)
-    if do_render and info.get("valid"):
+    bindings = {spec["slot"]: spec for spec in item.get("materials", [])}
+    if bindings and info.get("valid"):
+        if set(info["materials"]) != set(bindings):
+            info["issues"].append("catalog_material_slots_do_not_match_fbx")
+        if info["meshCount"] != 1:
+            info["issues"].append("catalog_part_requires_one_mesh")
+    if do_render and item["render"] and info.get("valid"):
         stem = os.path.splitext(os.path.basename(t))[0]
         out_base = os.path.join(sheet_dir, stem)
-        render_preview(meshes, info, out_base)
+        render_preview(meshes, info, bindings, out_base)
         info["shadedPreview"] = out_base + ".shaded.png"
         info["clayPreview"] = out_base + ".clay.png"
     results.append(info)
@@ -280,6 +327,20 @@ def collect_models(targets: list[Path]) -> list[Path]:
         elif target.is_dir():
             found.extend(p.resolve() for p in sorted(target.rglob("*")) if p.suffix.lower() in MODEL_EXTS)
     return found
+
+
+def build_manifest(models: list[Path], repo: Path, render: bool, limit: int) -> list[dict]:
+    ledger = repo / "Assets/Art/Models/model-source.json"
+    bindings = {}
+    if ledger.is_file():
+        for row in json.loads(ledger.read_text(encoding="utf-8"))["files"]:
+            part = row.get("layoutPart")
+            if part:
+                for key in ("asset", "lod1"):
+                    bindings[repo / part[key]] = part["materials"]
+    lod0 = [path for path in models if not path.stem.lower().endswith(("_lod1", "_lod2"))]
+    rendered = set((lod0 or models)[:limit]) if render else set()
+    return [{"path": str(path), "render": path in rendered, "materials": bindings.get(path, [])} for path in models]
 
 
 def check_lod_pairs(items: list[dict]) -> list[str]:
@@ -351,6 +412,8 @@ def main() -> int:
     ap.add_argument("--natural", action="store_true", help="Enforce anti-boxy / organic mesh checks for rocks/trees")
     ap.add_argument("--limit", type=int, default=24, help="Max LOD0/standalone models to render in contact sheet")
     args = ap.parse_args()
+    if args.limit < 1:
+        ap.error("--limit must be at least 1")
 
     targets = [Path(t) for t in args.target]
     target = targets[0]
@@ -365,11 +428,6 @@ def main() -> int:
     if args.render:
         renders_dir.mkdir(parents=True, exist_ok=True)
 
-    # Inspect all models; if --render is set and many models exist, prioritize LOD0 / non-LOD1 for rendering
-    inspect_list = [str(m) for m in models]
-    if args.render and len(inspect_list) > args.limit:
-        inspect_list = [m for m in inspect_list if "_lod1." not in m.lower() and "_lod2." not in m.lower()][: args.limit]
-
     blender = Path(args.blender)
     if not blender.is_file():
         print(f"ERROR: Blender executable not found at {blender}", file=sys.stderr)
@@ -380,32 +438,39 @@ def main() -> int:
         manifest_in = tmp_path / "targets.json"
         script_py = tmp_path / "inspect_worker.py"
         report_json = out_dir / "kit-preflight-report.json"
+        blender_report = tmp_path / "inspection.json"
+        repo = Path(__file__).resolve().parents[1]
 
-        manifest_in.write_text(json.dumps(inspect_list, ensure_ascii=False), encoding="utf-8")
+        manifest = build_manifest(models, repo, args.render, args.limit)
+        manifest_in.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
         script_py.write_text(BLENDER_INSPECT_SCRIPT, encoding="utf-8")
 
         cmd = [
             str(blender),
             "-b",
             "--factory-startup",
+            "--python-exit-code", "1",
             "-P",
             str(script_py),
             "--",
             str(manifest_in),
-            str(report_json),
+            str(blender_report),
             "1" if args.render else "0",
             "1" if args.natural else "0",
             str(renders_dir),
-            str(Path(__file__).resolve().parents[1] / "Assets" / "Art" / "Textures"),
+            str(repo / "Assets/Art/Textures"),
         ]
         proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
-        if proc.returncode != 0 or not report_json.is_file():
+        if proc.returncode != 0 or not blender_report.is_file():
             print("ERROR: Blender inspection failed:", proc.stderr[-1200:] or proc.stdout[-1200:], file=sys.stderr)
             return 1
+        items = json.loads(blender_report.read_text(encoding="utf-8"))
 
-    items = json.loads(report_json.read_text(encoding="utf-8"))
     check_lod_pairs(items)
     sheet_path = build_contact_sheet(items, out_dir) if args.render else None
+    if args.render and not sheet_path:
+        print("ERROR: No rendered studio views", file=sys.stderr)
+        return 1
 
     summary = {
         "target": str(target.resolve()) if len(targets) == 1 else [str(t.resolve()) for t in targets],
@@ -433,6 +498,7 @@ def main() -> int:
     if sheet_path:
         print(f"Contact sheet: {sheet_path}")
     print(f"Report JSON  : {report_json}")
+    print(f"FAIL={summary['failedCount']} WARN={summary['warningCount']}")
     return 1 if summary["failedCount"] > 0 else 0
 
 

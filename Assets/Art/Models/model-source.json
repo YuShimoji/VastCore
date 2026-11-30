@@ -1550,6 +1550,226 @@
       "license": "CC0-1.0",
       "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py (Blender 5.2)",
       "reference": "photogrammetry scan; six mossy rocks spread over 8.3 x 3.4 m (forest floor, stream bank); isotropic scale 1.0, normal baked from the 57,647-triangle scan"
+    },
+    {
+      "fbx": "NAT/nat_scan_cliff_face/nat_scan_cliff_face__upright_sedimentary_wall_lod0.fbx",
+      "fbxSha256": "50d123e3b89a7f64de8ce0a3aa6916647189c373915a3caa6b72fda7cc8405c2",
+      "triangles": 16000,
+      "source": "https://polyhaven.com/a/rock_face_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/asset_kit_batch.py track-a2",
+      "reference": "Dario Barresi scan; reuse the AlpineRiver upright transform, no additional scale.",
+      "layoutPart": {
+        "name": "upright_sedimentary_wall",
+        "role": "landmark",
+        "asset": "Assets/Art/Models/NAT/nat_scan_cliff_face/nat_scan_cliff_face__upright_sedimentary_wall_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_scan_cliff_face/nat_scan_cliff_face__upright_sedimentary_wall_lod1.fbx",
+        "materials": [
+          {
+            "slot": "DS011_Baked_rock_face_01",
+            "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+            "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+            "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+            "packed": true
+          }
+        ],
+        "source": "https://polyhaven.com/a/rock_face_01"
+      }
+    },
+    {
+      "fbx": "NAT/nat_scan_cliff_face/nat_scan_cliff_face__upright_sedimentary_wall_lod1.fbx",
+      "fbxSha256": "d9525c03462e86c6f24bdc6eb3fafe0ab50b7a7fa81fa143eae082086f36608f",
+      "triangles": 5999,
+      "source": "https://polyhaven.com/a/rock_face_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/asset_kit_batch.py track-a2",
+      "reference": "Dario Barresi scan; reuse the AlpineRiver upright transform, no additional scale."
+    },
+    {
+      "fbx": "NAT/nat_scan_cliff_face/nat_scan_cliff_face__continuous_coastal_wall_lod0.fbx",
+      "fbxSha256": "9b01cc90e54d0e71bec0de88b671d0057baa3b213ac51a00c4c2e7fc06db8b5a",
+      "triangles": 23999,
+      "source": "https://polyhaven.com/a/coastal_cliff_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/asset_kit_batch.py track-a2",
+      "reference": "Metric section of the coastal photogrammetry scan. Hide the two open ends in adjoining terrain.",
+      "layoutPart": {
+        "name": "continuous_coastal_wall",
+        "role": "landmark",
+        "asset": "Assets/Art/Models/NAT/nat_scan_cliff_face/nat_scan_cliff_face__continuous_coastal_wall_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_scan_cliff_face/nat_scan_cliff_face__continuous_coastal_wall_lod1.fbx",
+        "materials": [
+          {
+            "slot": "DS011_Baked_coastal_cliff_01",
+            "color": "Assets/Art/Textures/NAT/coastal_cliff_01/coastal_cliff_01_Color.jpg",
+            "normal": "Assets/Art/Textures/NAT/coastal_cliff_01/coastal_cliff_01_NormalGL.jpg",
+            "roughness": "Assets/Art/Textures/NAT/coastal_cliff_01/coastal_cliff_01_arm.png",
+            "packed": true
+          }
+        ],
+        "source": "https://polyhaven.com/a/coastal_cliff_01"
+      }
+    },
+    {
+      "fbx": "NAT/nat_scan_cliff_face/nat_scan_cliff_face__continuous_coastal_wall_lod1.fbx",
+      "fbxSha256": "5a15a73efded19a6c6f227897d35c55255178b4648241b91df4bcd8e29cc5c93",
+      "triangles": 10000,
+      "source": "https://polyhaven.com/a/coastal_cliff_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/asset_kit_batch.py track-a2",
+      "reference": "Metric section of the coastal photogrammetry scan. Hide the two open ends in adjoining terrain."
+    },
+    {
+      "fbx": "NAT/nat_river_pebble_patch/nat_river_pebble_patch__dry_trail_pebbles_lod0.fbx",
+      "fbxSha256": "06f40ae9990311ce0ca88a3e7a84bb33489abef078e92b04b0110663b331fd0b",
+      "triangles": 11999,
+      "source": "https://polyhaven.com/a/dry_river_pebbles",
+      "license": "CC0-1.0",
+      "converter": "scripts/asset_kit_batch.py track-a2",
+      "reference": "Photo displacement at source texel scale; tapered perimeter; place on the path surface.",
+      "layoutPart": {
+        "name": "dry_trail_pebbles",
+        "role": "cover",
+        "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__dry_trail_pebbles_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__dry_trail_pebbles_lod1.fbx",
+        "materials": [
+          {
+            "slot": "DS011_Baked_dry_river_pebbles",
+            "color": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_Color.jpg",
+            "normal": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_NormalGL.jpg",
+            "roughness": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_arm.png",
+            "packed": true
+          }
+        ],
+        "source": "https://polyhaven.com/a/dry_river_pebbles"
+      }
+    },
+    {
+      "fbx": "NAT/nat_river_pebble_patch/nat_river_pebble_patch__dry_trail_pebbles_lod1.fbx",
+      "fbxSha256": "0677d8801cf64d44e669e202a70e260f2d4d076210a4a683a979719a990f6127",
+      "triangles": 4800,
+      "source": "https://polyhaven.com/a/dry_river_pebbles",
+      "license": "CC0-1.0",
+      "converter": "scripts/asset_kit_batch.py track-a2",
+      "reference": "Photo displacement at source texel scale; tapered perimeter; place on the path surface."
+    },
+    {
+      "fbx": "NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "fbxSha256": "7716c48a8c0d84b24448288bd2b0b5534654425cd001bd7b3bbd6f09884c750f",
+      "triangles": 12000,
+      "source": "https://polyhaven.com/a/ganges_river_pebbles",
+      "license": "CC0-1.0",
+      "converter": "scripts/asset_kit_batch.py track-a2",
+      "reference": "Photo displacement at source texel scale; tapered perimeter; place on the bank surface.",
+      "layoutPart": {
+        "name": "waterline_cobbles",
+        "role": "cover",
+        "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+        "materials": [
+          {
+            "slot": "DS011_Baked_ganges_river_pebbles",
+            "color": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_Color.jpg",
+            "normal": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_NormalGL.jpg",
+            "roughness": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_arm.png",
+            "packed": true
+          }
+        ],
+        "source": "https://polyhaven.com/a/ganges_river_pebbles"
+      }
+    },
+    {
+      "fbx": "NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "fbxSha256": "90de3f5f0491dbb08a7138fede60468b95db4eda03dda71492f88fc176ca8cc1",
+      "triangles": 4800,
+      "source": "https://polyhaven.com/a/ganges_river_pebbles",
+      "license": "CC0-1.0",
+      "converter": "scripts/asset_kit_batch.py track-a2",
+      "reference": "Photo displacement at source texel scale; tapered perimeter; place on the bank surface."
+    },
+    {
+      "fbx": "NAT/nat_riparian_fir/nat_riparian_fir__alpine_fir_lod0.fbx",
+      "fbxSha256": "aa9ce259fec1fc3949d0df435a711d05bf9d2d78ca50c1493fda000a4f8238f8",
+      "triangles": 19016,
+      "source": "https://polyhaven.com/a/fir_sapling_medium",
+      "license": "CC0-1.0",
+      "converter": "scripts/asset_kit_batch.py track-a2",
+      "reference": "Poly Haven variant A, from the normalized AlpineFir FBX; restored uniformly to its approx. 8.8 m source height.",
+      "layoutPart": {
+        "name": "alpine_fir",
+        "role": "context",
+        "asset": "Assets/Art/Models/NAT/nat_riparian_fir/nat_riparian_fir__alpine_fir_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_riparian_fir/nat_riparian_fir__alpine_fir_lod1.fbx",
+        "materials": [
+          {
+            "slot": "DS011_Baked_fir_sapling_medium_branches",
+            "color": "Assets/Resources/RegionMap3D/AlpineFir/FirBranches_Color.jpg",
+            "normal": "Assets/Resources/RegionMap3D/AlpineFir/FirBranches_NormalGL.jpg",
+            "roughness": "Assets/Art/Textures/NAT/fir_sapling_medium/fir_sapling_medium_branches_arm.png",
+            "packed": true
+          },
+          {
+            "slot": "DS011_Baked_fir_sapling_medium_twigs",
+            "color": "Assets/Resources/RegionMap3D/AlpineFir/FirTwigs_Color.png",
+            "normal": "Assets/Resources/RegionMap3D/AlpineFir/FirTwigs_NormalGL.jpg",
+            "roughness": "Assets/Art/Textures/NAT/fir_sapling_medium/fir_sapling_medium_twigs_arm.png",
+            "packed": true,
+            "cutoff": 0.5
+          }
+        ],
+        "source": "https://polyhaven.com/a/fir_sapling_medium"
+      }
+    },
+    {
+      "fbx": "NAT/nat_riparian_fir/nat_riparian_fir__alpine_fir_lod1.fbx",
+      "fbxSha256": "114c11b687ac5bcdcc2acae6e3c3ea483ea3f4537bcc3d2ed062cffccc83cf64",
+      "triangles": 7999,
+      "source": "https://polyhaven.com/a/fir_sapling_medium",
+      "license": "CC0-1.0",
+      "converter": "scripts/asset_kit_batch.py track-a2",
+      "reference": "Poly Haven variant A, from the normalized AlpineFir FBX; restored uniformly to its approx. 8.8 m source height."
+    },
+    {
+      "fbx": "NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "fbxSha256": "90c3b30e2e70d91e0a77a386d1f9c8868b3766e0f78108d1fa2aa083e549cb2d",
+      "triangles": 14000,
+      "source": "https://polyhaven.com/a/searsia_lucida",
+      "license": "CC0-1.0",
+      "converter": "scripts/asset_kit_batch.py track-a2",
+      "reference": "Poly Haven variant E, a low woody shrub for sheltered coastal banks, at source scale.",
+      "layoutPart": {
+        "name": "low_searsia",
+        "role": "cover",
+        "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+        "materials": [
+          {
+            "slot": "DS011_Baked_searsia_lucida",
+            "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+            "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+            "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+            "packed": true
+          },
+          {
+            "slot": "DS011_Baked_searsia_lucida_cutout",
+            "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+            "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+            "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+            "packed": true,
+            "cutoff": 0.5
+          }
+        ],
+        "source": "https://polyhaven.com/a/searsia_lucida"
+      }
+    },
+    {
+      "fbx": "NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "fbxSha256": "f1599bc84d5ca244b2b6077ff4219f6f7bf2d5e91fec7d57ad8b0fb223fbd92c",
+      "triangles": 5700,
+      "source": "https://polyhaven.com/a/searsia_lucida",
+      "license": "CC0-1.0",
+      "converter": "scripts/asset_kit_batch.py track-a2",
+      "reference": "Poly Haven variant E, a low woody shrub for sheltered coastal banks, at source scale."
     }
   ]
 }

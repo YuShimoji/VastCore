@@ -1,0 +1,31 @@
+{
+  "sets": [
+    {
+      "files": [
+        "dry_river_pebbles_Color.jpg",
+        "dry_river_pebbles_NormalGL.jpg"
+      ],
+      "origin": "downloaded",
+      "source": "https://polyhaven.com/a/dry_river_pebbles",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-01",
+      "tileMetres": 2.0
+    },
+    {
+      "files": [
+        "dry_river_pebbles_AmbientOcclusion.png",
+        "dry_river_pebbles_Roughness.png",
+        "dry_river_pebbles_arm.png"
+      ],
+      "origin": "generated",
+      "source": "https://polyhaven.com/a/dry_river_pebbles",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-01",
+      "tileMetres": 2.0,
+      "generator": "scripts/asset_kit_batch.py",
+      "notes": "track-a2: AO and roughness split or packed as ARM; source opacity packed into color alpha where needed."
+    }
+  ]
+}

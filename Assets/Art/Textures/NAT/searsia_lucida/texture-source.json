@@ -1,0 +1,32 @@
+{
+  "sets": [
+    {
+      "files": [
+        "searsia_lucida_Color.jpg",
+        "searsia_lucida_NormalGL.jpg"
+      ],
+      "origin": "downloaded",
+      "source": "https://polyhaven.com/a/searsia_lucida",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-01",
+      "tileMetres": 0
+    },
+    {
+      "files": [
+        "searsia_lucida_AmbientOcclusion.png",
+        "searsia_lucida_Roughness.png",
+        "searsia_lucida_arm.png",
+        "searsia_lucida_cutout_Color.png"
+      ],
+      "origin": "generated",
+      "source": "https://polyhaven.com/a/searsia_lucida",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-01",
+      "tileMetres": 0,
+      "generator": "scripts/asset_kit_batch.py",
+      "notes": "track-a2: AO and roughness split or packed as ARM; source opacity packed into color alpha where needed."
+    }
+  ]
+}
