@@ -1,6 +1,6 @@
 # VastCore Runtime State
 
-Last Updated: 2026-11-30
+Last Updated: 2026-12-01
 
 ## Current Position
 
@@ -67,7 +67,7 @@ Last Updated: 2026-11-30
 - シェーダー総点検・自然環境光統一（2026-11-30）：`RegionAtmosphere.hlsl` / `RegionAtmosphere.cs` に指数高さ積分霞・Mie前方散乱・Sky Dome解析IBL・Jimenez Multi-Bounce AO・Specular AA・Lagarde Specular Occlusion・`RegionIndirectDiffuse`・逆光SSSを整備し、`RegionTerrain`・`RegionWoodland` / `RegionParkFoliage`（Cutout `DepthOnly`/`DepthNormals` 追加）・`RegionPlants`・`RegionGrasslandCover`・`RegionTownSolid`・`RegionProp`・`EnvironmentPackageGround`・`RegionDryCreekGround`・`RegionRoadMargin`・`RegionCoastWater`・`RegionFracturedRockImpostor`・`RegionTreeContactShadow`・`WildernessUrpSurface`/`Tread` を統一。`ClearAfternoon` を ACES＋SplitToning 化し `PC_Renderer` SSAO を調整。`D:\vcv\VastCore` でコンパイル通過・撮影ログのシェーダー警告/エラー0件・2巡比較済み（[前後比較](<D:/AI-Runs/VastCore/shader-audit-20261130/index.html>)）。EditMode 753/755（失敗2件は街路樹旧テスト・Voyage UI テクスチャ台帳で変更範囲外）。
 - 積乱雲・体積雲・ワールドHDR連携（2026-11-30）：`Packages/com.vastcore.weather/` に `WeatherCloudNoise.compute`（128³ Perlin-Worley＋32³ Curl/Worley）、単一統合 `CumulonimbusSuper`（84-step・8段光線マーチ・HDR散乱・対流シア）、`SampleSky` Rayleigh+Mie HDR、`SampleSurface` `_WeatherCloudShadow` 落影＋FBM山稜＋Fresnel海波、URP `ACES` Tonemapping＋SplitToning＋Bloom を連携（[DS-016 §10](02_design/CLIMATE_VISUAL_INTEGRATION_SPEC.md#10-積乱雲と体積雲の立体化極限陰影hdrワールド照明連携2026-11-30)）。Round 4 後に空気感・海面深み・雨柱を再調律（太陽斜光 18°/`#FFD8A4`・スレート空 `#284D6E`・海面暗色 `#0B1620`＋波法線強化・遠景島平滑低背化・`Volume.shader` 2Dハッシュ化＋上層ストリーク＋縦筋RainCurtain）し、`CumulonimbusAcrossSea` 1600×900（27.92 ms）および `BeyondRidge`/`StreetThunderstorm`/`MountainValleyFog` の非回帰を確認（`ExitCode=0`）。[比較ページ](<D:/AI-Runs/VastCore/cumulonimbus-realism/index.html>)・[更新画](<D:/AI-Runs/VastCore/cumulonimbus-realism/round5-final/CumulonimbusAcrossSea-weather.png>)。
 - [Voyage SP-022](02_design/VOYAGE_SPEC.md) とゲームプレイ総点検（2026-11-30）：
-  - 音・機体・屋内・会話：①環境音（機関音3重鳴り解消・5点バイオーム/昼夜/AGL風/洞窟残響/移動音連動）、②SE（実`.ogg`橋渡し、`Pick()`偏り・クールダウン・カスタム減衰・`forceToMono`）、③飛空艇（ロフト気嚢・NACA尾翼・カテナリー索・ナセル＋CNT PBR）、④屋内（部屋別Flush・陰影5灯・ReflectionProbe 4基・動的室内光・ラグコライダ・建具トリム）、⑤会話・UI（NonAlloc視線・対話カメラ・ロボ回避・JSONキャッシュ・UIプーリング・`cook`分岐、`Packages/com.yushimoji.narrativegen`＋`VoyageNarrativeSession`で`ScreenFrameBuilder`直結・C# 9.0 E2E確認済み）。
+  - 音・機体・屋内・会話：①環境音（機関音3重鳴り解消・5点バイオーム/昼夜/AGL風/洞窟残響/移動音連動）、②SE（実`.ogg`橋渡し、`Pick()`偏り・クールダウン・カスタム減衰・`forceToMono`）、③飛空艇（ロフト気嚢・NACA尾翼・カテナリー索・ナセル＋CNT PBR）、④屋内（部屋別Flush・陰影5灯・ReflectionProbe 4基・動的室内光・ラグコライダ・建具トリム）、⑤会話・UI（NonAlloc視線・対話カメラ・ロボ回避・JSONキャッシュ・UIプーリング・`cook`分岐、`Packages/com.yushimoji.narrativegen`＋`VoyageNarrativeSession`で`ScreenFrameBuilder`直結、2026-12-01 `D:\vcv\VastCore` Unity 6000.3.6f1 EditMode `VoyageNarrativeTests` 5/5 PASS）。
   - 探索・洞窟・移動：⑥移動・探索（3レイ壁滑り/コヨーテ/しゃがみ/バギー安定・衝突音/手動ドローン・240mスキャン/建物コライダ）、⑦洞窟（`layered-cave`統合＋物体空間PBR＋Near崖口・実ダイブ進入）、⑧2D地図（`RegionDungeons`表示）、⑨ファストトラベル統一（`FastTravelRegistry`・発見カード・永続化）。`RegionMapPreview` 0エラー、`D:\vcv-gp\VastCore` コンパイル通、EditMode 751/759（新規4/4・関連27/27全通、失敗8件は既存/非グラフィック固有。`CaveMouth` TXエラー0）。未確認：`Voyage.unity`再保存、実機目視/試聴。
 
 ## External Pulse And Remote Resume

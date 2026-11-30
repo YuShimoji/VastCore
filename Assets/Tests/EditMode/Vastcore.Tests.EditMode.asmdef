@@ -9,6 +9,8 @@
     "Vastcore.Terrain",
     "Vastcore.WorldGen",
     "Vastcore.RegionMap",
+    "Vastcore.Voyage",
+    "NarrativeGen",
     "Vastcore.TexturePipeline.Editor",
     "Vastcore.Player",
     "Vastcore.Camera",
