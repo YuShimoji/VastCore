@@ -402,8 +402,29 @@ BASELINE_VERDICTS = ("not_below", "below")
 BASELINE_ROLES = ("user", "independent_agent", "self")
 
 
+def _quality_baselines() -> list[tuple[str, Path]]:
+    """Latest images of biomes whose parts all meet the target in environment-readiness.json.
+
+    These are the project's accepted quality floor; the environment-packages folder alone holds
+    only unassessed prop packages, which made a weak result look fine (AlpineRiver, 2026-11-30)."""
+    path = REPO_ROOT / "docs" / "02_design" / "environment-readiness.json"
+    try:
+        biomes = json.loads(path.read_text(encoding="utf-8-sig")).get("biomes", [])
+    except (OSError, ValueError):
+        return []
+    out = []
+    for b in biomes:
+        parts = (b.get("parts") or {}).values()
+        if not parts or any((p.get("quality") or {}).get("status") != "meets_target" for p in parts):
+            continue
+        img = Path(((b.get("latestReview") or {}).get("image")) or "")
+        if img.is_file():
+            out.append((f"BASELINE {b.get('id')}", img))
+    return out
+
+
 def _existing_packages(self_dir: Path) -> list[tuple[str, Path]]:
-    """Other environment packages with a final capture: converged first, then newest."""
+    """Accepted quality baselines first, then other environment packages (converged, then newest)."""
     found = []
     for mp in (RUNS_ROOT / "environment-packages").glob("**/package-review.json"):
         d = mp.parent
@@ -416,7 +437,7 @@ def _existing_packages(self_dir: Path) -> list[tuple[str, Path]]:
         img = resolve(d, om.get("unityAfterImage"))
         if img:
             found.append((om.get("stopReason") != "converged", -mp.stat().st_mtime, om.get("packageId") or d.name, img))
-    return [(name, img) for _, _, name, img in sorted(found)]
+    return _quality_baselines() + [(name, img) for _, _, name, img in sorted(found)]
 
 
 def _tile(path: Path, label: str, w: int, h: int, box: list | None = None) -> Image.Image:
