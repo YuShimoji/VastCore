@@ -372,6 +372,84 @@ else {
     }
 }
 
+# DS-016 §4.4: Round 0 preflight, machine-computed image metrics, knowledge loopback (2026-11-30).
+# Cumulonimbus Round 1-2 kept the split-box structure and was returned with hand-picked p50/p99;
+# recomputed, the flat Round 1 was as far from the target as the baseline (gap 0.184 vs 0.183).
+$r0 = if ($m.PSObject.Properties['round0Preflight']) { $m.round0Preflight } else { $null }
+if ($null -eq $r0) {
+    Add-TechGateIssue 'round0Preflight is missing; run python scripts/env_look_preflight.py round0 <review_dir> before Round 1 (DS-016 §4.4).'
+}
+else {
+    $ceiling = @()
+    foreach ($k in @('geometry', 'shaderWiring', 'postProcess', 'quantAnchor')) {
+        $e = $r0.$k
+        $st = if ($e) { [string]$e.status } else { '' }
+        if (@('ok', 'ceiling', 'not_applicable') -notcontains $st) {
+            Add-TechGateIssue "round0Preflight.$k.status is '$st'; decide ok / ceiling / not_applicable with a one-line note (DS-016 §4.4)."
+        }
+        elseif ([string]::IsNullOrWhiteSpace([string]$e.note)) {
+            Add-TechGateIssue "round0Preflight.$k.note is empty; state the evidence in one line."
+        }
+        if ($st -eq 'ceiling') { $ceiling += $k }
+    }
+    if ($ceiling.Count -gt 0 -and $iters.Count -gt 0 -and $iters[0].structuralPivot -ne $true) {
+        Add-TechGateIssue "round0Preflight found a structural ceiling ($($ceiling -join ', ')) but iterations[0].structuralPivot is not true; start Round 1 with the rebuild instead of number tweaks."
+    }
+}
+
+$im = if ($m.PSObject.Properties['imageMetrics']) { $m.imageMetrics } else { $null }
+if ($null -eq $im -or [string]$im.generator -ne 'scripts/env_look_preflight.py') {
+    Add-TechGateIssue 'imageMetrics is missing or not machine-generated; run python scripts/build-env-review-page.py <review_dir> (or scripts/env_look_preflight.py metrics).'
+}
+else {
+    foreach ($pair in @(@('target', 'targetConceptImage'), @('before', 'unityBeforeImage'), @('after', 'unityAfterImage'))) {
+        $entry = $im.images.($pair[0])
+        $file = Get-ReviewFile ([string]$m.($pair[1]))
+        if ($null -eq $entry) {
+            if ($pair[0] -ne 'before') { Add-TechGateIssue "imageMetrics.images.$($pair[0]) is missing; regenerate the metrics." }
+            continue
+        }
+        if ($file -and (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash -ne [string]$entry.sha256) {
+            Add-TechGateIssue "imageMetrics.images.$($pair[0]) does not match the current $($pair[1]) (image changed or value edited by hand); regenerate with scripts/build-env-review-page.py."
+        }
+    }
+    $verdict = [string]$im.verdict
+    $worstText = (@($im.worst) | ForEach-Object { "$($_.label) $($_.value)/$($_.target) $($_.note)" }) -join '; '
+    if ($verdict -eq 'not_comparable') {
+        Add-TechGateIssue 'targetConceptImage is a diagram or explanatory figure, not a painted view from the review camera; paint the target first (DS-015 §3).'
+    }
+    elseif ($stopReason -eq 'converged' -and $verdict -eq 'far') {
+        Add-TechGateIssue "stopReason='converged' while imageMetrics.verdict='far' (gap $($im.gap.after)): $worstText"
+    }
+    elseif ($stopReason -eq 'converged' -and $verdict -eq 'partial') {
+        Add-Warn "imageMetrics.verdict='partial' (gap $($im.gap.after)); record these as remaining gaps rather than 'none': $worstText"
+    }
+    if ($im.pivotRecommended -eq $true) {
+        Add-Warn "imageMetrics.pivotRecommended: the gap stays far and improved under 30%; change the structure in the next round (DS-015 §4.1): $worstText"
+    }
+}
+
+$pivoted = @($iters | Where-Object { $_.structuralPivot -eq $true }).Count -gt 0
+if ($pivoted -and @('converged', 'standalone_unaccepted') -contains $stopReason) {
+    $loop = if ($m.PSObject.Properties['knowledgeLoopback'] -and $null -ne $m.knowledgeLoopback) { @($m.knowledgeLoopback) } else { @() }
+    if ($loop.Count -eq 0) {
+        Add-TechGateIssue 'A structural pivot was made but knowledgeLoopback is empty; promote it to shared code/shaders, DS-016 §3, environment-readiness.json testedDecisions, or a check script and list {kind, path, note} (DS-016 §4.4).'
+    }
+    $repoRoot = Split-Path -Parent $PSScriptRoot
+    for ($i = 0; $i -lt $loop.Count; $i++) {
+        $kl = $loop[$i]
+        if (@('shared_code', 'spec', 'check_script', 'tested_decision') -notcontains [string]$kl.kind) {
+            Add-Err "knowledgeLoopback[$i].kind must be shared_code, spec, check_script, or tested_decision (environment-readiness.json testedDecisions)."
+        }
+        if ([string]::IsNullOrWhiteSpace([string]$kl.path) -or -not (Test-Path -LiteralPath (Join-Path $repoRoot ([string]$kl.path)))) {
+            Add-Err "knowledgeLoopback[$i].path '$($kl.path)' does not exist in the repository."
+        }
+        if ([string]::IsNullOrWhiteSpace([string]$kl.note)) {
+            Add-Err "knowledgeLoopback[$i].note is empty; say what was promoted."
+        }
+    }
+}
+
 # Scene models or explicit pure-terrain note
 $sceneModels = if ($m.PSObject.Properties['sceneModels'] -and $null -ne $m.sceneModels) { @($m.sceneModels) } else { @() }
 if ($sceneModels.Count -eq 0 -and [string]::IsNullOrWhiteSpace([string]$m.sceneModelsNote)) {

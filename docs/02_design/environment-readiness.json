@@ -1162,7 +1162,10 @@
       "部品の棚卸しをせず街・環境ごとに専用の単純メッシュ（AddTree等）を新規実装すること",
       "合格基準や想定図のないまま Refine コミットを繰り返す力押し",
       "ファイルの有無で部品を ready と数え、品質（想定図との差・三角形の予算・LOD・許可）を測らずに接続の巡を重ねること（2026-11-29 街3巡目。3巡とも見え方の上限は部品そのものにあった）",
-      "単色・Albedo単枚・線形補間シェーダーのまま放置し、ユーザーが『テクスチャを張り替えて』『バンプを入れて』と指示するまでフルPBR配線や DS-016 の3D空間表現技術を適用・提案しないこと"
+      "単色・Albedo単枚・線形補間シェーダーのまま放置し、ユーザーが『テクスチャを張り替えて』『バンプを入れて』と指示するまでフルPBR配線や DS-016 の3D空間表現技術を適用・提案しないこと",
+      "初回が既存の弱い構造（分割ボックス・トーンマップ無効）を温存して数値だけ詰め、本人の指摘で初めて構造を変えること（2026-11-30 積乱雲。Round 1 は変更前と同じ gap 0.184）",
+      "一致した指標だけを選んで「差なし」と記録すること、図面を完成想定図にすること（2026-11-30。固定の指標を env_look_preflight.py で算出する）",
+      "検証済みの判断を容量のために再開時に読まない履歴へ移し、正本の表を空にすること（2026-11-30 に testedDecisions へ戻した）"
     ]
   },
   "residualBacklog": [
@@ -1278,6 +1281,18 @@
       "currentState": "実機ビルド・比較ページは準備済み、本人確認待ち",
       "owner": "user",
       "nextMove": "本人が確認後、修正要否のみフィードバックし、修正不要なら承認済みとして次区間へ進む"
+    },
+    {
+      "id": "RES-010",
+      "area": "既存環境パッケージの DS-016 刷新（低コスト順）",
+      "priority": "medium",
+      "status": "pending",
+      "purpose": "単独サンプルの環境パッケージ7件（RiverGravelBar・RoadDrainage・WoodlandDeadwood・RuralCoastal 4区画）を DS-016 基盤（EnvironmentPackageGround の Height Blend・VastcoreSurfaceTech・DBuffer Decal・Wetness）へ最小の費用で載せ替える",
+      "effect": "7件とも想定図との差（2026-11-30 実測 gap 0.141〜0.18、細部量が想定図の1/2〜1/7、std 不足）を、共通シェーダー1回の改修と再撮影1回でまとめて縮め、本編配置（RES-002〜004）の部品品質を上げる",
+      "requirements": "(1) 図面の想定図2件（RiverGravelBar・RoadDrainage）を同じ視点の絵に描き直す (2) 現行の共通シェーダーで7件を再撮影して基準を取り直す (3) 共通の地表シェーダーにフル PBR（NormalGL・Roughness・AO）・T7・T9 を配線 (4) 細部量が最も低い CliffTalus（1.8/10.4）・HarborQuay（1.46/6.56）へ DS-011 岩・係留 FBX の再利用と T8 Decal (5) 収束後に太陽4角・全視点の撮影を1回。各段で env_look_preflight.py compare を使う",
+      "currentState": "7件とも 2026-11-29 版で spatialTech・proactiveTechProposals・round0Preflight が無い。imageMetrics を書き込み済み：RuralCoastal 4区画は far（改善率 −0.20〜+0.19）、WoodlandDeadwood は partial、RiverGravelBar・RoadDrainage は想定図が図面で比較不能。RuralCoastal の想定図は4枚組みのため区画を targetConceptCrop で指定済み",
+      "owner": "assistant（想定図の描き直しは画像生成。採否は本人）",
+      "nextMove": "Unity を使わない段(1)から始め、段(2)の再撮影は environment-packages/verify-unity.ps1 の1回にまとめる。段(3)の共通シェーダー改修は7件に同時に効くので、パッケージ別の改修より先に行う"
     }
   ],
   "qualityRule": {
@@ -1285,5 +1300,254 @@
     "status": "unassessed（品質未評価）/ below_target（基準未達）/ meets_target（基準到達）",
     "fields": "targetGap＝完成想定図・参照写真との差、lod＝none / lod / lod+billboard / impostor / unknown、lod0Triangles＝近景1体の LOD0 三角形、licenseRecorded＝出所と許可の記録、evidence＝判定した比較ページ",
     "stagePlan": "docs/02_design/REGION_MAP_EXPLORATION_SPEC.md#42-段9-の工程素材が先"
-  }
+  },
+  "testedDecisions": [
+    {
+      "id": "TD-001",
+      "method": "林床の株を2倍・4倍に広げて林の端（367 m）まで撒く（2026-11-28）",
+      "result": "遠景の形の被覆 51% → 57%、三角形 約+52万",
+      "decision": "不採用。床の焼き込み色に替えた（§3.3）",
+      "revisit": "低い視点で遠景の地面が画の主役になるとき",
+      "tags": [
+        "coverage",
+        "woodland"
+      ],
+      "source": "DS-015 §4.4 原文（archive 2026-11-29 に移した行から台帳へ戻した）"
+    },
+    {
+      "id": "TD-002",
+      "method": "切り抜きアトラスの `mipMapsPreserveCoverage`（閾値 0.37、2026-11-28）",
+      "result": "中景 60〜150 m の被覆 90% → 95%、費用なし",
+      "decision": "採用。アルファで切り抜くアトラスはすべてこの設定にする",
+      "revisit": "―",
+      "tags": [
+        "coverage",
+        "texture"
+      ],
+      "source": "DS-015 §4.4 原文（archive 2026-11-29 に移した行から台帳へ戻した）"
+    },
+    {
+      "id": "TD-003",
+      "method": "両面URP/Litで草や葉を描く",
+      "result": "葉の裏が黒い",
+      "decision": "不採用。`RegionPlants` を使用",
+      "revisit": "―",
+      "tags": [
+        "grass",
+        "shader"
+      ],
+      "source": "DS-015 §4.4 原文（archive 2026-11-29 に移した行から台帳へ戻した）"
+    },
+    {
+      "id": "TD-004",
+      "method": "草の距離延長、Mip −1、透過緩和、丈制限0.82 m（seed 8）",
+      "result": "歩行稜線7,345→7,345／7,345／7,351 px。丈制限は3 px突出0列",
+      "decision": "棄却",
+      "revisit": "稜線が範囲外、素材変更",
+      "tags": [
+        "grass"
+      ],
+      "source": "DS-015 §4.4 原文（archive 2026-11-29 に移した行から台帳へ戻した）"
+    },
+    {
+      "id": "TD-005",
+      "method": "草原 seed 8 の16本／低面−18 cm／薄いベイク／色のみ",
+      "result": "立体葉113 px／抜け／α>0.34で2.13〜2.28%／厚み残る",
+      "decision": "棄却",
+      "revisit": "葉幅・被覆・素材変更時",
+      "tags": [
+        "bake",
+        "coverage",
+        "grass"
+      ],
+      "source": "DS-015 §4.4 原文（archive 2026-11-29 に移した行から台帳へ戻した）"
+    },
+    {
+      "id": "TD-006",
+      "method": "散布の採用確率を手で決め、係数を掛け合わせる（〜2026-11-27）",
+      "result": "林の下草が通路を除く地面の 2〜20% しか隠さない",
+      "decision": "不採用。被覆率の予算（§3.3）に替えた",
+      "revisit": "―",
+      "tags": [
+        "coverage",
+        "grass",
+        "woodland"
+      ],
+      "source": "DS-015 §4.4 原文（archive 2026-11-29 に移した行から台帳へ戻した）"
+    },
+    {
+      "id": "TD-007",
+      "method": "地表の割れ岩の再照明インポスター（14.4 px 未満・影の距離より遠い、`RegionFracturedRocks`）",
+      "result": "GPU 中央値 晴れ 11.49 → 10.77 ms、夕方 13.78 → 12.97 ms（`D:\\AI-Runs\\VastCore\\impostor-ground-route\\`）",
+      "decision": "採用（砂岩の地上歩行）",
+      "revisit": "―",
+      "tags": [
+        "impostor",
+        "perf",
+        "rock"
+      ],
+      "source": "DS-015 §4.4 原文（archive 2026-11-29 に移した行から台帳へ戻した）"
+    },
+    {
+      "id": "TD-008",
+      "method": "遠景の樹木のインポスター（粗い型を横8方向で焼き、52 m 区画の LODGroup で替える、2026-11-29）",
+      "result": "見た目は保てたが、温帯林・密林・公園の各視点で描画時間の中央値 3〜6 ms がメッシュと差なし（樹冠 60万〜148万三角形）。画像に約 42 MB",
+      "decision": "不採用。試作は `D:\\AI-Runs\\VastCore\\woodland-tree-impostor\\`",
+      "revisit": "写実の木（数千三角形）を遠景まで並べるとき（SP-021 4.2 段9-3）。§3.4 で測る",
+      "tags": [
+        "impostor",
+        "perf",
+        "tree",
+        "woodland"
+      ],
+      "source": "DS-015 §4.4 原文（archive 2026-11-29 に移した行から台帳へ戻した）"
+    },
+    {
+      "id": "TD-009",
+      "method": "林床の株をインポスターにする",
+      "result": "株がすでに2枚の面のカードで、遠景は床色で足りる",
+      "decision": "対象外",
+      "revisit": "―",
+      "tags": [
+        "impostor",
+        "woodland"
+      ],
+      "source": "DS-015 §4.4 原文（archive 2026-11-29 に移した行から台帳へ戻した）"
+    },
+    {
+      "id": "TD-010",
+      "method": "草のタイルを描画の直前に同期で作る（1フレーム2枚、〜2026-11-28）",
+      "result": "seed 8 の草原で、着地直前の 0.7 秒に毎フレーム 11〜17 ms",
+      "decision": "不採用。ワーカーで作り、転送はフレームあたり 1.5 ms まで（2026-11-29）",
+      "revisit": "―",
+      "tags": [
+        "grass",
+        "landing",
+        "perf"
+      ],
+      "source": "DS-015 §4.4 原文（archive 2026-11-29 に移した行から台帳へ戻した）"
+    },
+    {
+      "id": "TD-011",
+      "method": "着地後の計画を降下中に前倒し：なし／近景だけ／全リング（2026-11-29、seed 8、Editor。`D:\\AI-Runs\\VastCore\\grassland-landing\\`）",
+      "result": "着地後2秒の 33 ms 超は 8／4／0、降下中は 5／10／11〜16、草が出そろうまで 1.07／0.6／0.1〜0.2 秒",
+      "decision": "全リングを採用（操作を始める着地後を優先）",
+      "revisit": "降下中の重さが目立つときは近景だけにする",
+      "tags": [
+        "grass",
+        "landing",
+        "perf"
+      ],
+      "source": "DS-015 §4.4 原文（archive 2026-11-29 に移した行から台帳へ戻した）"
+    },
+    {
+      "id": "TD-012",
+      "method": "街の木に林の木の型（公園・粗い型）を使う（2026-11-29）",
+      "result": "高さ 120 m から樹冠が細く透け、ヤシのように見えた",
+      "decision": "不採用。でこぼこの丸い樹冠（1本 約60頂点）を建物と同じメッシュにした",
+      "revisit": "歩く視点で街の木が画の主役になるとき",
+      "tags": [
+        "town",
+        "tree",
+        "woodland"
+      ],
+      "source": "DS-015 §4.4 原文（archive 2026-11-29 に移した行から台帳へ戻した）"
+    },
+    {
+      "id": "TD-013",
+      "method": "街を地面の地図へ描き、アルファを自然の地面の割合にする（全リングで街区の中身まで展開、2026-11-29、seed 9）",
+      "result": "近景チャンクの作成 34〜68 ms（ワーカー）、舗装の画素 24〜36%。同じ割合を `StructureCoverage` へ写し、草の質感・草の葉・植物・割れ岩が1つの値で止まる",
+      "decision": "採用（地面と草の被覆の一本化）",
+      "revisit": "―",
+      "tags": [
+        "coverage",
+        "grass",
+        "perf",
+        "rock",
+        "town"
+      ],
+      "source": "DS-015 §4.4 原文（archive 2026-11-30 に移した行から台帳へ戻した）"
+    },
+    {
+      "id": "TD-014",
+      "method": "建物の箱は近景（3×3 チャンク）だけ（2026-11-29）",
+      "result": "高い所から見て中景の住宅地が地図の色だけになり、想定図の緑の塊と離れた",
+      "decision": "不採用（2巡目）。中景にも 512 m の区画ごとに建物と 6 頂点の菱形の木を立て、近景のチャンクが来た区画を隠す（中景 1 チャンク 頂点 9万以下、作成 103 ms 以下）",
+      "revisit": "中景の木の菱形が近くで読めるとき",
+      "tags": [
+        "perf",
+        "town",
+        "tree"
+      ],
+      "source": "DS-015 §4.4 原文（archive 2026-11-30 に移した行から台帳へ戻した）"
+    },
+    {
+      "id": "TD-015",
+      "method": "街の建物と樹冠を頂点色だけで塗る（2026-11-29）",
+      "result": "窓も階も無い箱は縮尺の手掛かりが無く、住宅地の 36 m の板が浮いた（§3.2 の門）",
+      "decision": "不採用（2巡目）。面の m を UV に持たせ、ModernCity の CC0 の煉瓦・コンクリート・石灰岩と窓（4 m×3 m、戸建て 3.2 m×2.8 m）・階の帯・屋根の葺き目、樹冠は WoodlandFoliage の葉を 3 方向から貼る（`RegionTownSolid.shader`）。中層棟は 3 m の階で 3〜8 階",
+      "revisit": "法線の画像が要るほど近くで見るとき",
+      "tags": [
+        "rock",
+        "shader",
+        "town",
+        "tree"
+      ],
+      "source": "DS-015 §4.4 原文（archive 2026-11-30 に移した行から台帳へ戻した）"
+    },
+    {
+      "id": "TD-016",
+      "method": "草原の水平下敷き板と疎な丸株・剣型 FBX（2026-11-29）",
+      "result": "地表の被覆率指標を上げても近景の草の厚みと連続感が不足し、中景に斑点が残った",
+      "decision": "不採用（5巡目）。Blender 5.2 Cycles で 2048px ワイド草カーテン（`MeadowClumps.png`）・1024px シームレス遠景毛並み（`MeadowFarCanopy.png`）・`nat_grass_tussock` FBX 3変種 LOD0/1 を再制作し、水平下敷きを撤去して交差ワイドカーテン＋地形法線ライティングへ置換（視錐台 847k→295k 三角形、1600×900 GPU差 +0.60〜2.30 ms、着地後最大 8.8 ms・EditMode 28/28）",
+      "revisit": "近景の葉先の解像が不足するとき",
+      "tags": [
+        "coverage",
+        "grass",
+        "landing",
+        "mesh",
+        "perf"
+      ],
+      "source": "DS-015 §4.4 原文（archive 2026-11-30 に移した行から台帳へ戻した）"
+    },
+    {
+      "method": "積乱雲を分割ボックス構成と ACES/HDR 無効・空/地面シェーダー非連携のまま、密度・彫刻幅・遷移の数値で詰める（Round 1〜2、2026-11-30、864efe6）",
+      "result": "Round 1 の gap 0.184 は変更前 0.183 と同じ（細部量 1.19/目標2.67、std 24.5/47.1）。本人の指摘後に単一統合 CumulonimbusSuper＋ACES＋落影へ刷新して gap 0.108（dd4f16d）",
+      "decision": "不採用。天井を塞ぐ構造（分割ボリューム・トーンマップ無効）は Round 1 から作り替える（DS-016 §4.4）",
+      "revisit": "―",
+      "tags": [
+        "cloud",
+        "shader",
+        "volumetric",
+        "hdr"
+      ],
+      "id": "TD-017",
+      "source": "2026-11-30 品質の初回精度の調査"
+    },
+    {
+      "method": "収束の判定を p50・p99 など一致した指標だけで記録する（2026-11-30 積乱雲 Round 4）",
+      "result": "再計算すると std 35.1/47.1・p5 75.8/47.1・彩度 135.9/79.7 が未達なのに「差なし」と返却された",
+      "decision": "不採用。指標は scripts/env_look_preflight.py の固定セットで算出し imageMetrics に画像ハッシュ付きで残す",
+      "revisit": "―",
+      "tags": [
+        "metrics",
+        "cloud"
+      ],
+      "id": "TD-018",
+      "source": "2026-11-30 品質の初回精度の調査"
+    },
+    {
+      "method": "断面図・説明図や4枚組みの画像を完成想定図にする（環境パッケージ 2026-11-29）",
+      "result": "RiverGravelBar・RoadDrainage の想定図は平坦画素 0.88〜0.91 の図面で、Unity 画面と数値比較できない。4枚組みは区画を切り出さないと比較が崩れる",
+      "decision": "不採用。同じ視点で描いた想定図を使い、組み画像は targetConceptCrop で区画を指定する",
+      "revisit": "―",
+      "tags": [
+        "metrics",
+        "target",
+        "ground"
+      ],
+      "id": "TD-019",
+      "source": "2026-11-30 品質の初回精度の調査"
+    }
+  ]
 }

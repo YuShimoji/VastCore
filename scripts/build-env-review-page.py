@@ -8,6 +8,8 @@ Features:
     - Realtime WebGL 3D Orbit Viewer library cards for all models & props visible in the screenshot
       (grounded on Y=0 grid, free 360 orbit, pan, zoom, auto-rotate OFF by default, R to reset)
     - Ground 3-axis isolation (terrain / material / props), multi-seed & sun sweep gallery
+    - Machine-computed target / before / after image metrics (scripts/env_look_preflight.py),
+      stored as imageMetrics in package-review.json (--no-write-metrics to skip storing)
 
 Usage:
     python scripts/build-env-review-page.py <review_dir> [--inventory-url <url>] [--props3d D:/AI-Runs/VastCore/props-3d]
@@ -22,6 +24,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vc3d_viewer_embed import VC3D_CSS, VC3D_HTML, VC3D_JS
+from env_look_preflight import VERDICT_JA, build_image_metrics
 
 
 def esc(val) -> str:
@@ -63,6 +66,36 @@ def generate_crops(review_dir: Path, target_rel: str, before_rel: str, after_rel
 def status_badge(status: str) -> str:
     cls = {"達成": "ok", "大幅改善": "good", "一部改善": "mid", "残差あり": "warn"}.get(status, "mid")
     return f'<span class="badge {cls}">{esc(status)}</span>'
+
+
+def metrics_section(m: dict) -> str:
+    """Machine-computed target / before / after statistics (scripts/env_look_preflight.py)."""
+    im = m.get("imageMetrics")
+    if not im:
+        return "<p class='muted'>定量比較なし（完成想定図または最終画像が無い）</p>"
+    imgs = im.get("images", {})
+    cols = [k for k in ("target", "before", "after") if k in imgs]
+    head = {"target": "完成想定図", "before": "変更前", "after": "今回"}
+    rows = ""
+    for key, label in (("p5", "暗部 p5"), ("p50", "中央輝度 p50"), ("p95", "明部 p95"), ("p99", "ハイライト p99"),
+                       ("std", "コントラスト std"), ("grad", "細部量（勾配平均）"), ("sat", "彩度"),
+                       ("bandTop", "上1/3 輝度"), ("bandMid", "中1/3 輝度"), ("bandBottom", "下1/3 輝度"),
+                       ("layoutCorr", "配置の相関（参考）")):
+        rows += f"<tr><td>{esc(label)}</td>" + "".join(f"<td>{esc(imgs[c].get(key, '—'))}</td>" for c in cols) + "</tr>"
+    gap = im.get("gap", {})
+    verdict = im.get("verdict", "")
+    worst = "".join(f"<li>{esc(w['label'])}: 目標 {esc(w['target'])} / 今回 {esc(w['value'])} → {esc(w['note'])}</li>" for w in im.get("worst", []))
+    pivot = "<p><strong>構造の見直しを推奨</strong>（差が遠いまま改善3割未満。DS-015 §4.1）</p>" if im.get("pivotRecommended") else ""
+    return (
+        f"<p>差の指標 gap: 変更前 {esc(gap.get('before', '—'))} → 今回 {esc(gap.get('after', '—'))}"
+        f"（改善率 {esc(im.get('improvement', '—'))}）／判定: <strong>{esc(VERDICT_JA.get(verdict, verdict))}</strong>"
+        f"（近い &lt; {esc(im.get('thresholds', {}).get('close'))}、遠い ≥ {esc(im.get('thresholds', {}).get('far'))}）</p>"
+        f"{pivot}{'<ul>' + worst + '</ul>' if worst else ''}"
+        f"<table><thead><tr><th>指標（sRGB 0-255）</th>{''.join(f'<th>{head[c]}</th>' for c in cols)}</tr></thead><tbody>{rows}</tbody></table>"
+        f"<p class='muted'>scripts/env_look_preflight.py が画像から算出（手入力しない）。画像の SHA-256 を記録し、"
+        f"check-env-package-review.ps1 -RequireSpatialTechGate が古い値を拒否する。平坦さ・暗部・細部量・想定図の種類の誤りを捉えるが、"
+        f"目の高さの草や樹冠の立体量は測れない（groundEvidence.volumeCheck と本人の目視で判断）。</p>"
+    )
 
 
 def build_html(review_dir: Path, m: dict, inventory_url: str, props3d_dir: Path, hub_url: str) -> str:
@@ -343,6 +376,8 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, props3d_dir: Path,
     <thead><tr><th>評価項目</th><th>目指したこと（理想図・実景）</th><th>変更前</th><th>今回実現したこと</th><th>達成度</th><th>残る差</th></tr></thead>
     <tbody>{goals_rows}</tbody>
   </table>
+  <h3>定量比較（自動算出・完成想定図 / 変更前 / 今回）</h3>
+  {metrics_section(m)}
 
   <h2>3. 部位別クローズアップ比較（想定図 / 変更前 / 今回実機）</h2>
   {crop_blocks}
@@ -473,9 +508,17 @@ def main() -> None:
     parser.add_argument("--inventory-url", default="file:///C:/Users/PLANNER007/VastCore/VastCore/docs/props-inventory.html")
     parser.add_argument("--hub-url", default="file:///D:/AI-Runs/VastCore/work-hub/index.html")
     parser.add_argument("--props3d", type=Path, default=Path("D:/AI-Runs/VastCore/props-3d"))
+    parser.add_argument("--no-write-metrics", action="store_true", help="do not store imageMetrics in package-review.json")
     args = parser.parse_args()
     rdir = args.review_dir.resolve()
-    manifest = json.loads((rdir / "package-review.json").read_text(encoding="utf-8-sig"))
+    manifest_path = rdir / "package-review.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+    metrics = build_image_metrics(rdir, manifest)
+    if metrics:
+        manifest["imageMetrics"] = metrics
+        if not args.no_write_metrics:
+            manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"imageMetrics: gap {metrics['gap']} verdict={metrics['verdict']} pivotRecommended={metrics['pivotRecommended']}")
     out = rdir / "index.html"
     out.write_text(build_html(rdir, manifest, args.inventory_url, args.props3d, args.hub_url), encoding="utf-8")
     print(f"Wrote {out} ({out.stat().st_size} bytes)")

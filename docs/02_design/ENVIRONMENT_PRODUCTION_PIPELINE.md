@@ -163,7 +163,7 @@ flowchart TD
 
 ### 4.4 検証済みの判断（着手前に読む・同じ試行を繰り返さない）
 
-同条件では繰り返さない。採否・条件・数値は各1行。`kept: false` は返却前に該当行を更新する。2026-11-28 以前の12行と 2026-11-29 の街・草原の4行は [履歴](../archive/REGION_MAP_EXPLORATION_HISTORY.md) の「DS-015 §4.4 から移した行」（2026-11-29・11-30）へ原文のまま移した。
+同条件では繰り返さない。表の正本は [`environment-readiness.json`](environment-readiness.json) の `testedDecisions`（採否・条件・数値・再検討の条件を各1件。容量のために履歴へ移さない）。`kept: false` は返却前に1件足す。着手時は `python scripts/env_look_preflight.py round0 <review_dir> --keywords <tag>` が該当件を表示する（DS-016 §4.4）。2026-11-29・11-30 に [履歴](../archive/REGION_MAP_EXPLORATION_HISTORY.md) へ移した16行は 2026-11-30 に同じ台帳へ戻した。
 
 旧経路の `AdvancedPrimitiveLODSystem` は凍結中で、地域の場面では使わない。
 
@@ -263,7 +263,7 @@ flowchart TD
 - `iterations` が 2 巡未満（ただし `stopReason` が `"converged_round1"` かつ `remainingGaps` が空の場合のみ 1 巡を許容）
 - `stopReason` が許可値（`converged`, `converged_round1`, `standalone_unaccepted`, `escalated_boundary`, `escalated_direction`, `escalated_after_pivot`）以外
 - 中身の判定（2026-11-29、3件が自分の初回撮影を想定図にして通った）: `targetConceptImage` が自分の Unity 撮影（`round-`・`unity-`・`ground-` 等）か前後画像と同じ。`converged` なのに `targetAccepted`（想定図を受け入れた人と日付）が空、`metrics.gpuMs` が null、被覆が目標未満（`belowTargetReason` があっても）。満たすまでは `standalone_unaccepted` で返す
-- 地表が主役の返却で、`iterations` の各巡に `kept`（真偽値）が無い、または `kept: false` に `rejectReason` が無い（戻した理由は §4.4 にも1行残す）
+- 地表が主役の返却で、`iterations` の各巡に `kept`（真偽値）が無い、または `kept: false` に `rejectReason` が無い（戻した理由は `testedDecisions` にも1件残す）
 - `stopReason` が `escalated_after_pivot` なのに `iterations` に `structuralPivot: true` の記録がない（数値微調整だけで諦めた）
 - `kept: false` が 2 巡以上あるのに `structuralPivot: true` が無い場合、および `-RequireGroundEvidence -RequirePartsGate` かつ `converged` で `groundEvidence.volumeCheck`（歩行目線の基準物に対する高さ・厚み・アセット実体所見）が欠ける場合は FAIL
 
@@ -312,7 +312,7 @@ Acceptance:
   - DS-016 §3 に基づくフルPBR配線（T1-PBR）と空間表現技術（HeightBlend/Biplanar/POM/Weathering/TrimSheet等）の自律適用、および次段3D技術提案（proactiveTechProposals 1〜2件）
   - 通常入口からの同条件前後撮影（2地点・太陽60/38/20/10°）と操作証跡
   - 距離帯ごとの被覆率の目標と計測値（DS-015 §3.3。地被・群れ・見本の3層、間隔は目標被覆率から逆算）
-  - 着手前に DS-015 §4.4 の該当行を読み、同じ条件の不採用手法を繰り返さない
+  - 着手前に `env_look_preflight.py round0` で Round 0 と検証済みの判断（`testedDecisions`）を確かめ、同じ条件の不採用手法を繰り返さない
   - 最低2巡の自律診断・修正（未収束なら構造ピボット1回）の記録。各巡の効果と費用（§3.4）と採否 `kept`
   - DS-015 §5.3 に従い build-env-review-page.py で比較ページ（スライダー・部位クロップ・画像拡大・3D Props ライブラリ）を生成
   - .\scripts\check-env-package-review.ps1 -ReviewDir "D:\AI-Runs\VastCore\<作業名>" -RequireGroundEvidence 通過

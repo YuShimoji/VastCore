@@ -222,7 +222,7 @@
   > ・積乱雲のビジュアル改善とリアル化　では、初回はまだ薄い雲でしたが、その後の簡単な指摘だけでボリュメトリックな雲ができています。
   > ・Codex, Claude Code, Antigravityの3つに同時に出した環境パッケージの制作依頼では、最終的に3レーンとも同程度のクオリティで提出されました。ただ、現状では安定してきたもののまだまだクオリティを上げて欲しいです。今後刷新するときにコストが掛かりすぎないようにしたく、またどのエージェントでも精度高く開発をさせたいです。
 
-  反映：`environment-readiness.json`（`weather_sky` の `quality.status: "ready"` 誤記による `build-work-hub.py` 停止）を修正し、`check-project-state.ps1` へ台帳スキーマ検査を追加。`DS-016 §4.4`（Round 0 構造天井プリフライト＆知識還流プロトコル）と §3 空/体積雲/HDR レシピ、`OPERATOR_WORKFLOW.md`（Look-Dev/本撮影2段階分離、同時競作廃止→1制作+R0独立監査、既存改善時の指定型）、`REPO_LOCAL_RULES.md`（`-RequireSpatialTechGate` 標準化）、`check-env-package-review.ps1`（非地表パッケージへの `kept`/`rejectReason`/画像重複/2回不発ピボット検査適用）を更新した。
+  反映：原因は依頼文ではなく、(1) 弱い構造を温存した数値調整（積乱雲 Round 1 の差 gap 0.184＝変更前と同じ）、(2) 一致した指標だけで収束と記録（再計算で std・暗部・彩度が未達）、(3) 検証済みの判断16行が容量で履歴へ移り正本が空、(4) 想定図が図面・組み画像で比較不能、の4点。`scripts/env_look_preflight.py`（round0・compare・metrics）、`imageMetrics`・`round0Preflight`・`knowledgeLoopback` の検査、台帳 `testedDecisions`・RES-010、OPERATOR_WORKFLOW の依頼タイプ別の表、G1〜G6・R0 パケットへ入れた（DS-016 §4.4）。前段の台帳修復と Round 0 の文書化は `058238b`。
 
 ## Standing Reporting Preferences
 

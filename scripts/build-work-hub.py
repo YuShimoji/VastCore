@@ -107,6 +107,14 @@ def validate_readiness(data: dict) -> list[str]:
         pkt = item.get("packetPath", "")
         if pkt and not Path(pkt).exists():
             errors.append(f"residualBacklog '{rid}' packetPath does not exist: {pkt}")
+
+    # Tested decisions are read by scripts/env_look_preflight.py round0 before Round 1.
+    for td in data.get("testedDecisions", []):
+        for field in ("id", "method", "result", "decision", "revisit"):
+            if not str(td.get(field, "")).strip():
+                errors.append(f"testedDecisions '{td.get('id', '<unknown>')}' missing required field: {field}")
+        if not isinstance(td.get("tags"), list):
+            errors.append(f"testedDecisions '{td.get('id', '<unknown>')}' tags must be a list")
     return errors
 
 
@@ -159,6 +167,11 @@ def print_summary(data: dict) -> None:
         pkt = f" | Packet: {r.get('packetPath')}" if r.get("packetPath") else ""
         print(f"  - {r.get('id')} [{r.get('priority')}/{r.get('status')}/担当:{r.get('owner')}] {r.get('area')}: {r.get('nextMove')}{pkt}")
 
+    tds = data.get("testedDecisions", [])
+    tags = sorted({t for td in tds for t in td.get("tags", [])})
+    print(f"\n[6] 検証済みの判断 {len(tds)}件（同条件で繰り返さない）。着手前に "
+          f"`python scripts/env_look_preflight.py round0 <review_dir> --keywords <tag>` で該当行を表示（tag: {', '.join(tags)}）")
+
 
 def print_quality_summary(data: dict) -> None:
     """List every part whose quality is not yet at the target, worst first."""
@@ -193,7 +206,8 @@ def scan_review_dirs(runs_dir: Path, current_dirs: list[Path]) -> list[dict]:
     if not runs_dir.exists():
         return results
     manifests = [*runs_dir.glob("*/package-review.json"),
-                 *(runs_dir / "environment-packages").glob("*/package-review.json")]
+                 *(runs_dir / "environment-packages").glob("*/package-review.json"),
+                 *(runs_dir / "environment-packages").glob("*/*/package-review.json")]
     current = {runs_dir / path / "package-review.json" for path in current_dirs}
     for manifest in sorted(set(manifests) - current) + sorted(current):
         rdir = manifest.parent
@@ -216,6 +230,9 @@ def scan_review_dirs(runs_dir: Path, current_dirs: list[Path]) -> list[dict]:
             "gapsCount": len(m.get("remainingGaps", [])),
             "hasPartsReadiness": bool(m.get("partsReadiness")),
             "hasResidualTasks": bool(m.get("residualTasks")),
+            "verdict": (m.get("imageMetrics") or {}).get("verdict"),
+            "gapAfter": ((m.get("imageMetrics") or {}).get("gap") or {}).get("after"),
+            "round0": bool(m.get("round0Preflight")),
             "indexUrl": to_file_url(str(idx)) if idx.exists() else "",
         })
     return results
@@ -324,11 +341,14 @@ def build_html(data: dict, reviews: list[dict]) -> str:
         link = f'<a href="{esc(rv["indexUrl"])}" target="_blank">index.html</a>' if rv.get("indexUrl") else "未生成"
         parts_ok = status_badge("ready" if rv["hasPartsReadiness"] else "partial")
         res_ok = status_badge("ready" if rv["hasResidualTasks"] else "partial")
+        r0_ok = status_badge("ready" if rv.get("round0") else "partial")
+        quant = {"close": "近い", "partial": "一部の差", "far": "遠い", "not_comparable": "比較不能"}.get(rv.get("verdict") or "", "未算出")
+        quant += f" ({rv['gapAfter']})" if rv.get("gapAfter") is not None else ""
         review_rows += (
             f"<tr><td><code>{esc(rv['folder'])}</code></td><td>{esc(rv['packageId'])}</td>"
             f"<td>{rv['rounds']} 巡 / {status_badge(rv['stopReason'])}</td>"
             f"<td>{tri} / {ms}</td><td>{rv['gapsCount']}件</td>"
-            f"<td>部品:{parts_ok} 残課題:{res_ok}</td><td>{link}</td></tr>"
+            f"<td>部品:{parts_ok} 残課題:{res_ok} Round0:{r0_ok}</td><td>{esc(quant)}</td><td>{link}</td></tr>"
         )
 
     eff = data.get("efficiencyLessons", {})
@@ -470,8 +490,8 @@ def build_html(data: dict, reviews: list[dict]) -> str:
   <h2>5. DS-015 機械検証済みレビューフォルダ一覧（D:\\AI-Runs\\VastCore\\*\\package-review.json）</h2>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>フォルダ</th><th>packageId</th><th>巡 / 状態</th><th>三角形 / 構築時間</th><th>残差</th><th>新ゲート対応</th><th>ページ</th></tr></thead>
-      <tbody>{review_rows or '<tr><td colspan="7" class="muted">package-review.json が見つかりませんでした</td></tr>'}</tbody>
+      <thead><tr><th>フォルダ</th><th>packageId</th><th>巡 / 状態</th><th>三角形 / 構築時間</th><th>残差</th><th>新ゲート対応</th><th>想定図との差（自動算出）</th><th>ページ</th></tr></thead>
+      <tbody>{review_rows or '<tr><td colspan="8" class="muted">package-review.json が見つかりませんでした</td></tr>'}</tbody>
     </table>
   </div>
 

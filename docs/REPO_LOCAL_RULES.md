@@ -77,8 +77,8 @@ the same version, entry point, and conditions. Limit other reads to the relevant
 - For environment/visual packages, follow `docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md`
   (DS-015) and `docs/02_design/SPATIAL_RENDERING_TECH_SPEC.md` (DS-016): run
   `python scripts/build-work-hub.py --summary` and check DS-015 §2.0/§4.4 and DS-016 §3/§4.4 first;
-  run the Round 0 structural ceiling check (integrated volume/geometry, full-PBR wiring,
-  ACES/HDR/Decal post-process link, quantitative target anchor) before tweaking numbers;
+  run `python scripts/env_look_preflight.py round0 <review_dir>` (Round 0 structural ceiling check,
+  quantitative target anchor, tested decisions) before tweaking numbers and `compare` each Look-Dev round;
   procure missing objects, full-PBR textures (Albedo+NormalGL+Roughness+AO), or shaders before
   building without waiting for the user to ask for texture swaps; proactively apply in-budget 3D
   techniques beyond the user's phrasing (e.g. Height Blend, Biplanar, POM+PDO, Directional
