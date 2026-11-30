@@ -5,6 +5,8 @@ Shader "Vastcore/RegionAlpineWater"
         [HideInInspector] _FixedTime ("Fixed review time", Float) = -1
         [HideInInspector] _BankReflectionTex ("Reflected banks", 2D) = "black" {}
         [HideInInspector] _BankReflectionStrength ("Reflection strength", Float) = 0
+        [HideInInspector] _VignetteWater ("Shallow riverbed and textured riffles", Float) = 0
+        [NoScaleOffset] _RiffleFoam ("Broken foam mask", 2D) = "black" {}
     }
     SubShader
     {
@@ -16,6 +18,7 @@ Shader "Vastcore/RegionAlpineWater"
             #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -27,10 +30,13 @@ Shader "Vastcore/RegionAlpineWater"
 
             TEXTURE2D(_BankReflectionTex);
             SAMPLER(sampler_BankReflectionTex);
+            TEXTURE2D(_RiffleFoam);
+            SAMPLER(sampler_RiffleFoam);
 
             CBUFFER_START(UnityPerMaterial)
                 float _FixedTime;
                 float _BankReflectionStrength;
+                float _VignetteWater;
                 float4x4 _BankReflectionVP;
                 float4 _BankReflectionPlane;
             CBUFFER_END
@@ -80,14 +86,17 @@ Shader "Vastcore/RegionAlpineWater"
                 float2 waves = float2(sin(a) * 0.015 + sin(b) * 0.023, cos(a) * 0.025 + cos(b) * 0.037);
                 waves += half2(0.014, 0.021) * sin(c) * (1.0 - smoothstep(0.6, 2.7, fwidth(c)));
                 waves *= lerp(0.74, 2.25, rapid);
+                waves += _VignetteWater * float2(sin(17.1 * flow.y + 4.0 * flow.x), sin(15.6 * flow.y - 2.1 * flow.x)) * 0.017;
                 half3 n = normalize(input.normal + TransformObjectToWorldDir(float3(waves.x, 0.0, waves.y), false));
 
                 float2 offset = mul((float3x3)UNITY_MATRIX_V, n - input.normal).xy * min(0.065, gap * 0.022);
                 float2 refracted = saturate(screen + offset);
                 float refDepth = LinearEyeDepth(SampleSceneDepth(refracted), _ZBufferParams);
                 half3 bed = SampleSceneColor(refDepth < eye + 0.02 ? screen : refracted);
-                half3 transmission = exp(-min(gap, 8.0) * half3(0.31h, 0.15h, 0.26h));
-                half3 water = bed * transmission + (1.0h - transmission) * half3(0.031h, 0.114h, 0.099h);
+                half3 absorption = lerp(half3(0.31h, 0.15h, 0.26h), half3(0.22h, 0.096h, 0.126h), _VignetteWater);
+                half3 transmission = exp(-min(gap, 8.0) * absorption);
+                half3 deepColour = lerp(half3(0.031h, 0.114h, 0.099h), half3(0.034h, 0.090h, 0.086h), _VignetteWater);
+                half3 water = bed * transmission + (1.0h - transmission) * deepColour;
                 half shallow = 1.0h - smoothstep(0.0h, 0.63h, gap);
                 water += shallow * (0.5h + 0.5h * sin(a + cos(b))) * half3(0.011h, 0.015h, 0.011h);
 
@@ -119,6 +128,14 @@ Shader "Vastcore/RegionAlpineWater"
                     reflection = lerp(reflection, bank, mirrorWeight);
                     fresnel = lerp(fresnel, 0.022h + 0.80h * pow(1.0h - saturate(dot(n, view)), 3.7h), mirrorWeight);
                 }
+                fresnel *= lerp(1.0h, lerp(0.48h, 0.89h, smoothstep(0.08h, 1.45h, gap)), _VignetteWater);
+                half reflectedLuma = dot(reflection, half3(0.22h, 0.68h, 0.10h));
+                // At the shoreline, protect the rock and bed reads from saturated reflected grass.
+                half greenExcess = reflection.g - max(reflection.r, reflection.b);
+                half greenBank = smoothstep(0.034h, 0.26h, greenExcess) * smoothstep(0.59h, 0.97h, abs(input.river.x));
+                reflection = lerp(reflection, reflectedLuma * half3(0.93h, 1.02h, 1.05h),
+                    _VignetteWater * lerp(0.27h, 0.97h, greenBank));
+                fresnel *= 1.0h - _VignetteWater * greenBank * 0.44h;
                 half3 colour = lerp(water, reflection, fresnel);
                 half roughness = VastcoreSpecularAA(n, lerp(0.15h, 0.37h, rapid));
                 colour += RegionDirectSpecular(n, view, sun.direction, sun.color, sun.shadowAttenuation, roughness, half3(0.021h, 0.021h, 0.021h));
@@ -131,7 +148,16 @@ Shader "Vastcore/RegionAlpineWater"
                 half contact = (1.0h - smoothstep(0.06h, 0.28h, gap)) * smoothstep(0.015h, 0.075h, gap)
                     * (1.0h - smoothstep(0.81h, 0.99h, abs(input.river.x)));
                 half foam = saturate(rapid * broken + contact * smoothstep(0.31h, 0.77h, fleck) * (0.27h + rapid * 0.72h));
-                colour = lerp(colour, half3(0.77h, 0.86h, 0.87h) * lerp(0.60h, 1.05h, sun.shadowAttenuation), foam);
+                if (_VignetteWater > 0.5)
+                {
+                    float2 streakUV = flow * float2(0.62, 0.28) + curl.yx * 0.41;
+                    half bubbles = SAMPLE_TEXTURE2D(_RiffleFoam, sampler_RiffleFoam, streakUV).r;
+                    half threads = smoothstep(0.27h, 0.71h, bubbles * 0.36h + surge * 0.34h + saturate(lines) * 0.43h);
+                    half crest = smoothstep(0.29h, 0.86h, rapid) * lerp(0.55h, 1.0h, 1.0h - smoothstep(0.20h, 0.90h, gap));
+                    foam = saturate(threads * crest * 1.64h + contact * rapid * bubbles * 1.14h);
+                }
+                half3 foamColour = lerp(half3(0.77h, 0.86h, 0.87h), half3(1.22h, 1.24h, 1.22h), _VignetteWater);
+                colour = lerp(colour, foamColour * lerp(0.60h, 1.05h, sun.shadowAttenuation), foam);
                 return RegionOutput(RegionApplyAir(colour, input.world), 1.0h);
             }
             ENDHLSL

@@ -386,41 +386,42 @@
     {
       "id": "alpine_river",
       "nameJa": "高山の渓流",
-      "stageSection": "自然エリア・Seed 9 の景観サンプル",
+      "stageSection": "自然エリア・30 mの独立サンプル",
       "specPath": "docs/02_design/ENVIRONMENT_PACKAGE_CATALOG.md",
-      "standaloneStatus": "done",
+      "standaloneStatus": "in_progress",
       "diveIntegrationStatus": "partial",
       "idealTarget": {
-        "status": "presented",
+        "status": "accepted",
         "path": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/target.png",
-        "note": "添付4枚から淵・岩壁・早瀬・残雪を一つの谷に組み、制作前に提示"
+        "note": "本人が30 mの配置案を確認。左岸の小径、浅瀬と早瀬、右岸の岩層を同じ目線で比較"
       },
       "parts": {
         "objects": {
           "status": "ready",
-          "existing": ["Assets/Resources/RegionMap3D/AlpineRiver.prefab", "Assets/Resources/RegionMap3D/AlpineFir/AlpineFir-near.fbx", "Assets/Resources/RegionMap3D/AlpineRock/AlpineBoulders_near.fbx"],
-          "quality": { "status": "below_target", "targetGap": "交差する草株と7形状の写真測量の岩を追加。遠い林の樹冠と崖の大きな岩層に差", "lod": "lod", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/index.html" }
+          "existing": ["Assets/Art/EnvironmentPackages/AlpineRiverVignette/Mountainside.fbx", "Assets/Resources/RegionMap3D/AlpineFir/AlpineFir-near.fbx", "Assets/Resources/RegionMap3D/AlpineRock/AlpineBoulders_near.fbx"],
+          "quality": { "status": "below_target", "targetGap": "岩層を水際に露出し崖上に針葉樹を配置。草の連続と岩の大きな割れ面・粒の解像感に差", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html" }
         },
         "textures": {
           "status": "ready",
-          "existing": ["Assets/Resources/RegionMap3D/Surfaces/", "Assets/Resources/RegionMap3D/AlpineRock/texture-source.json", "Assets/Resources/RegionMap3D/MeadowClumps.png"],
-          "quality": { "status": "below_target", "targetGap": "近景の岩に割れ目と苔、崖に泥岩の写真PBRを追加。小径の礫と草株の根元に差", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/index.html" }
+          "existing": ["Assets/Art/EnvironmentPackages/AlpineRiverVignette/texture-source.json", "Assets/Resources/RegionMap3D/Surfaces/", "Assets/Resources/RegionMap3D/MeadowClumps.png"],
+          "quality": { "status": "below_target", "targetGap": "CC0の岩・礫のPBRと泡を使用。小径の細礫、草の根元、濡れた岩の粒の粗さに残差", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html" }
         },
         "shaders": {
           "status": "ready",
           "existing": ["Assets/Resources/RegionMap3D/RegionAlpineGround.shader", "Assets/Resources/RegionMap3D/RegionAlpineWater.shader"],
-          "quality": { "status": "below_target", "targetGap": "淵に岸の草木と岩が映ることを入切で確認。早瀬は元の流れと泡を維持。PC Playerの負荷は未計測", "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/round-3/compare-reflection.png" }
+          "quality": { "status": "below_target", "targetGap": "礫の透過・岸映り・早瀬の泡を同じ画角で撮影。左岸の反射に出た緑の帯を修正。想定図より泡の厚みが弱い。PC Playerの負荷は未計測", "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/reflection-comparison.jpg" }
         }
       },
       "latestReview": {
-        "path": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/index.html",
-        "image": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/round-3/ground-38.png",
+        "path": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html",
+        "image": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/release/ground-38.png",
         "date": "2026-11-30",
-        "note": "前版と同じ入口・早瀬で草木・岩・岸映りを比較。133 m 歩行と地図復帰を再確認"
+        "note": "独立Reviewの固定目線。detailGap 0.583→0.212、layoutCorr 0.285→0.569。草と岩は既存基準未達"
       },
       "nextMove": {
         "actor": "user",
-        "summary": "Seed 9 の修正前後と既存品の並べ比べで景観を再評価できる。残る品質差は RES-011"
+        "actionType": "user_acceptance",
+        "summary": "既存基準との比較から、小径際の草と水際の岩を先に個別に作り直す範囲を判断する。残差はRES-011"
       }
     },
     {
@@ -1403,13 +1404,13 @@
       "id": "RES-011",
       "area": "高山の渓流",
       "priority": "medium",
-      "status": "pending",
-      "purpose": "本編の自然エリア候補として、写真に近い植生量と岸辺の質感を確認する",
-      "effect": "歩行目線で草地・針葉樹の斜面・濡れた岸の違いをより明瞭にする",
-      "requirements": "同じ目線で植生量・水の岸映り・岩の細部を比較し、採用時はPC PlayerのGPUを計測する",
-      "currentState": "Seed 9 の移動・133 m 歩行・地図復帰は通過。同じ入口と早瀬で草株、岩肌、岸の反射を比較。崖の大きな岩層と遠景の樹冠に差",
-      "owner": "assistant（景観の採否は本人）",
-      "nextMove": "同視点の並べ比べで景観を再評価し、採用時にPC Playerの反射負荷を計測する"
+      "status": "waiting_user",
+      "purpose": "独立サンプルの手前の地表と岩を既存環境の画質に合わせる",
+      "effect": "目線で乾いた草の厚み、岩の割れ面、礫が透ける浅瀬を識別できる",
+      "requirements": "既存品と同じ距離・画角で草の接地と岩の細部を比較。採用後にPC Playerで反射負荷を計測",
+      "currentState": "30 mの独立Reviewで3巡撮影し、河床・早瀬・斜めの岩層を確認。草と岩の細部は既存基準未達",
+      "owner": "本人（制作範囲と景観の採否）、開発担当（部品の比較）",
+      "nextMove": "草と岩の近接比較だけを先に行う範囲について本人判断を受ける"
     },
     {
       "id": "RES-012",
@@ -1718,6 +1719,15 @@
         "coast"
       ],
       "source": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html"
+    },
+    {
+      "id": "TD-024",
+      "method": "水際と小径のNAT礫3変種の子メッシュを各1メッシュにまとめて配置する（AlpineRiver 30 m）",
+      "result": "第1巡から第2巡で配置メッシュ数4,111→217、場面の構築528→359 ms。第2巡には他の画の変更も含む。描画時間は未計測",
+      "decision": "小礫の形を保って事前結合する方式を採用。配置前に描画対象の子メッシュ数も点検する",
+      "revisit": "本編に複数区画を配置する判断後、PlayerのGPUとLODを比較する",
+      "tags": ["alpine", "mesh", "perf", "ground"],
+      "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html"
     }
   ]
 }

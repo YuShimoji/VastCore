@@ -63,6 +63,8 @@ SP-021 段9の地上景観用。完成想定図と将来の本編接続は [SP-0
 
 `Alpine River (Seed 9)` は地域探索の Play を開く。地図の「高山の渓流」で X30.9082、Y68.4082 の地点へ移動し、133 m の小径を歩ける。Esc で同じ地図へ戻る。[AlpineRiver.prefab](../../Assets/Resources/RegionMap3D/AlpineRiver.prefab) は Play 時に谷・流水・植生を生成する。水面は URP の Depth Texture と Opaque Texture を使い、訪問時の淵は平面反射で対岸を映す。[同視点の実機比較](<D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/index.html>)
 
+`Alpine River (30 m Review)` は目線高1.65 mの独立サンプルをPlay Modeで開く。左岸の小径、河床礫が透ける浅瀬、早瀬、対岸の岩層を一枚で確認できる。[配置・同視点比較・既存基準](<D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html>)。素材と出所は [AlpineRiverVignette](../../Assets/Art/EnvironmentPackages/AlpineRiverVignette/)。
+
 `Sea Cliff Cove (Seed 9)` は地域探索の Play を開く。地図の「海食崖の入り江」で X4.1504、Y56.9824 の海岸へ移動し、崖上から浜へ下る 193.6 m の小径を歩ける。Esc で同じ地図へ戻る。[SeaCliffCove.prefab](../../Assets/Resources/RegionMap3D/SeaCliffCove.prefab) は Play 時に崖・海食柱・浅瀬・浜の礫を生成し、海岸線の向きに合わせて置く。[比較ページ](<D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html>)
 
 FBX を組み合わせる区画の編集元は各フォルダの `layout.json`。`parts` は地形・水面・背景・地被・群れ・個体を持ち、各部品が FBX、LOD、材質と出所を参照する。`views` と `walk` は代表区画の撮影・歩行用。`layout.json` を選んで `Rebuild Selected Package Prefab` から再生成する。

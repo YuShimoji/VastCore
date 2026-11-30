@@ -461,6 +461,17 @@ namespace Vastcore.RegionMap
                     _builder.AddWideCurtain(foot, root, color, groundNormal, slope, yaw, yaw + 1.56f, width * .80f, height * .91f, .29f, variant);
             }
 
+            internal void PlantFineLeaves(Vector3 foot, Vector3 groundNormal, Vector2 slope, Color32 color,
+                float yaw, float width, float height)
+            {
+                var root = new Vector4(foot.x, foot.y, foot.z, DetailLayer);
+                int first = _builder._vertices.Count;
+                _builder.AddFineLeaves(foot, root, color, slope, false, width, height, 20, yaw,
+                    Mathf.RoundToInt(foot.x * 81f), Mathf.RoundToInt(foot.z * 81f), 25231u);
+                for (int i = first; i < _builder._vertices.Count; i++)
+                    _builder._surfaceNormals.Add(groundNormal);
+            }
+
             internal Mesh ToMesh(string name)
             {
                 if (_builder._indices.Count == 0) return null;
@@ -1099,7 +1110,7 @@ namespace Vastcore.RegionMap
                 }
             }
 
-            private void AddFineLeaves(Vector3 foot, Vector4 root, Color32 light, Vector2 slope, bool low,
+            internal void AddFineLeaves(Vector3 foot, Vector4 root, Color32 light, Vector2 slope, bool low,
                 float width, float height, int leaves, float yaw, int ix, int iz, uint salt, bool meadow = false)
             {
                 var rake = new Vector3(Mathf.Cos(yaw), 0f, Mathf.Sin(yaw)) * (width * 0.16f);
