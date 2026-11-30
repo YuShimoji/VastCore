@@ -13,6 +13,7 @@ namespace Vastcore.RegionMap
         private const string Assets = MapResources + "AlpineRiverVignette/";
         private const float NearEdge = -4f;
         private const float FarEdge = 30f;
+        private const float WaterSlope = .0035f;
 
         // Distance up the valley, left bank, right bank, and path centre in metres.
         private static readonly (float Z, float Left, float Right, float Trail)[] Stations =
@@ -61,7 +62,7 @@ namespace Vastcore.RegionMap
             BuildGround();
             BuildWater();
             BuildCliff();
-            BuildShore();
+            BuildShore(WaterlineRockMaterial("WaterlineBoulder", 1f));
             BuildGrass();
             BuildTrees();
         }
@@ -163,7 +164,13 @@ namespace Vastcore.RegionMap
                     float ripple = Noise(x, z, 3.25f);
                     float path = 1f - Ramp(.43f, .76f, Mathf.Abs(x - section.Trail) + .25f * (ripple - .5f));
                     float gravel = Mathf.Max(path * Mathf.Lerp(.46f, .77f, ripple), 1f - Ramp(-.075f, .38f, shore));
-                    float rockCover = Ramp(.3f, 2.2f, x - section.Right) * Mathf.Lerp(.42f, .82f, ripple);
+                    float rightBank = x - section.Right;
+                    float rockCover = Ramp(.3f, 2.2f, rightBank) * Mathf.Lerp(.42f, .82f, ripple);
+                    // Continue the cliff material into its exposed foot at the waterline.
+                    float cliffFoot = Ramp(-.28f, .28f, rightBank) * (1f - Ramp(.72f, 1.58f, rightBank))
+                        * Ramp(10f, 13.7f, z) * (1f - Ramp(28.2f, 30f, z));
+                    rockCover = Mathf.Max(rockCover, .93f * cliffFoot);
+                    gravel *= 1f - .83f * cliffFoot;
                     paint[at] = new Color((1f - gravel) * (1f - rockCover), gravel, rockCover, 0f);
                 }
             }
@@ -197,7 +204,7 @@ namespace Vastcore.RegionMap
             }
             Mesh surface = Own(Grid("Pool and connected riffle surfaces", vertices, flow, columns, rows));
             Water = Draw(transform, "Alpine vignette flowing water", surface, _water, false);
-            _reflection = new RegionAlpineRiverReflection(Water, _water, Vector3.zero, new Vector3(0f, 1f, -.0035f).normalized);
+            _reflection = new RegionAlpineRiverReflection(Water, _water, Vector3.zero, new Vector3(0f, 1f, -WaterSlope).normalized);
         }
 
         private static float Riffle(float x, float z, float across)
@@ -211,7 +218,7 @@ namespace Vastcore.RegionMap
             return Mathf.Clamp01(wave * channel * Mathf.Lerp(.75f, 1.22f, Noise(x, z, .64f)));
         }
 
-        private static float WaterLevel(float z) => .0035f * z;
+        private static float WaterLevel(float z) => WaterSlope * z;
 
         private static (float Left, float Right, float Trail) Section(float z)
         {
@@ -339,6 +346,13 @@ namespace Vastcore.RegionMap
         {
             var eye = new Vector3(-1.28f, 1.49f, 2.1f);
             View.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(new Vector3(.32f, .26f, 6.65f) - eye));
+        }
+
+        public void ShowHeroRockDetail()
+        {
+            var eye = new Vector3(.92f, 1.62f, 2.80f);
+            View.fieldOfView = 36f;
+            View.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(new Vector3(-.76f, .43f, 6.42f) - eye));
         }
 
         public void ShowOverview()

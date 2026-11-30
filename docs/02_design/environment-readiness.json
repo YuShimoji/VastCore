@@ -398,30 +398,30 @@
       "parts": {
         "objects": {
           "status": "ready",
-          "existing": ["Assets/Art/EnvironmentPackages/AlpineRiverVignette/Mountainside.fbx", "Assets/Resources/RegionMap3D/AlpineFir/AlpineFir-near.fbx", "Assets/Resources/RegionMap3D/AlpineRock/AlpineBoulders_near.fbx"],
-          "quality": { "status": "below_target", "targetGap": "草原のアトラスと細葉を組み合わせ、株元の連続を30 m版で確認。前景岩と崖は大きな割れ面と表面の中程度の起伏に差", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/parts-jointed/parts-comparison.jpg" }
+          "existing": ["Assets/Art/EnvironmentPackages/AlpineRiverVignette/WaterlineBoulder.fbx", "Assets/Art/EnvironmentPackages/AlpineRiverVignette/WaterlineCliff.fbx", "Assets/Resources/RegionMap3D/AlpineFir/AlpineFir-near.fbx", "Assets/Resources/RegionMap3D/AlpineRock/AlpineBoulders_near.fbx"],
+          "quality": { "status": "below_target", "targetGap": "主役岩で割れ、欠け、濡れ境界を確認し、対岸には連続する崖を採用。想定図との岩層の段差と周囲の転石の細部に差", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/hero-rock/refined-04/refined-comparison.jpg" }
         },
         "textures": {
           "status": "ready",
           "existing": ["Assets/Art/EnvironmentPackages/AlpineRiverVignette/texture-source.json", "Assets/Resources/RegionMap3D/Surfaces/", "Assets/Resources/RegionMap3D/MeadowClumps.png"],
-          "quality": { "status": "below_target", "targetGap": "草の株元に草原のアトラスを採用。小径の礫は想定図より粗く、岩は割れ面と粒を同時に見せる素材が不足", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html" }
+          "quality": { "status": "below_target", "targetGap": "主役岩と対岸に写真測量の2K色・GL法線・AO・粗さ。小径の礫は想定図より粗い", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html" }
         },
         "shaders": {
           "status": "ready",
-          "existing": ["Assets/Resources/RegionMap3D/RegionAlpineGround.shader", "Assets/Resources/RegionMap3D/RegionAlpineWater.shader"],
-          "quality": { "status": "below_target", "targetGap": "礫の透過・岸映り・早瀬の泡を同じ画角で撮影。左岸の反射に出た緑の帯を修正。想定図より泡の厚みが弱い。PC Playerの負荷は未計測", "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/post-parts/reflection-comparison.jpg" }
+          "existing": ["Assets/Resources/RegionMap3D/RegionAlpineGround.shader", "Assets/Resources/RegionMap3D/RegionAlpineWater.shader", "Assets/Art/EnvironmentPackages/AlpineRiverVignette/WaterlineRock.shader"],
+          "quality": { "status": "below_target", "targetGap": "水面の高さから岩の濡れを計算し、同じ光の入切を比較。想定図より泡の厚みが弱い。PC Playerの負荷は未計測", "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/hero-rock/normal-waterline/reflections.jpg" }
         }
       },
       "latestReview": {
         "path": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html",
-        "image": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/post-parts/ground-38.png",
+        "image": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/hero-rock/normal-waterline/ground-38.png",
         "date": "2026-11-30",
-        "note": "草の株元を更新し、同じ目線で再撮影。detailGap 0.221、layoutCorr 0.566。岩の3案は画質未達"
+        "note": "主役岩と連続する対岸の岩盤に同じ濡れ表現を適用。固定画のdetailGap 0.198、layoutCorr 0.560。小径の礫と早瀬の薄さに差"
       },
       "nextMove": {
         "actor": "user",
         "actionType": "user_acceptance",
-        "summary": "岩の割れ面と自然な起伏を両立する素材を、主役の岩一つから調達・造形する次工程の採否を判断する。残差はRES-011"
+        "summary": "通常入口で撮影した主役岩と対岸を比較し、景観の採否と、小径・早瀬を対象とする次工程を判断する。詳細はRES-011"
       }
     },
     {
@@ -1410,9 +1410,9 @@
       "purpose": "独立サンプルの前景岩と対岸の崖を既存環境の画質に合わせる",
       "effect": "目線で乾いた草の厚み、岩の割れ面、礫が透ける浅瀬を識別できる",
       "requirements": "割れ目、平面の欠け、濡れ境界を目線と水際の近接で確認。採用後にPC Playerで反射負荷を計測",
-      "currentState": "草と岩を別撮りし、根元の厚みが出た草を通常のReviewに採用。岩は試作3案とも基準未達",
-      "owner": "本人（次の制作範囲と景観の採否）、開発担当（部品の比較）",
-      "nextMove": "主役の岩一つで、大きな割れと中程度の起伏を備えた素材を検証する工程の採否を判断"
+      "currentState": "主役岩の3条件を確認し、連続する対岸の崖を通常のReviewで撮影。既存転石の細部と小径の礫に差",
+      "owner": "本人（景観の採否）、開発担当（合意した次の対象）",
+      "nextMove": "本人が30 mの比較画像で岩の採否を確認。小径の礫と早瀬は別の制作範囲として判断"
     },
     {
       "id": "RES-012",
@@ -1757,6 +1757,15 @@
       "revisit": "濡れた草や朝露を表すとき",
       "tags": ["sea_cove", "grass", "shader", "ground"],
       "source": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/round-20/overlook-38.png"
+    },
+    {
+      "id": "TD-028",
+      "method": "主役岩を一個替えて割れ・欠け・水際を確認し、連続する河岸形状へ同じ濡れを適用する",
+      "result": "同じ岩の拡大配置は輪郭が反復しdetailGap 0.269。連続スキャンと岩盤の足元をつなぐ方法は0.198。前版0.221",
+      "decision": "前景Boulder 04と対岸Cliff 02を採用。岸全体を同じ岩で埋める方式は不採用",
+      "revisit": "歩行できる範囲に岩盤が入るとき、近接の面の密度とPC Playerの描画負荷を測る",
+      "tags": ["alpine", "rock", "water", "parts"],
+      "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/hero-rock/normal-waterline/comparison.jpg"
     }
   ]
 }

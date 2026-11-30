@@ -94,6 +94,7 @@ namespace Vastcore.RegionMap.Editor
         private static UnityEngine.Object LoadSampleAsset(string key, Type type)
         {
             if (type == typeof(GameObject)) return AssetDatabase.LoadAssetAtPath(Assets + key + ".fbx", type);
+            if (type == typeof(Shader)) return AssetDatabase.LoadAssetAtPath(Assets + key + ".shader", type);
             var image = AssetDatabase.LoadAssetAtPath(Assets + key + ".jpg", type);
             return image ? image : AssetDatabase.LoadAssetAtPath(Assets + key + ".png", type);
         }
@@ -139,6 +140,8 @@ namespace Vastcore.RegionMap.Editor
                     TakePicture(folder, "overview-38.png");
                     _stage.ShowGrassDetail();
                     TakePicture(folder, "grass-38.png");
+                    _stage.ShowHeroRockDetail();
+                    TakePicture(folder, "hero-rock-38.png");
                 }
                 Finish(folder, "PASS: Alpine River (30 m Review) → Play Mode → fixed camera → frames\n"
                     + _buildEvidence + "\nHDR=" + _stage.View.allowHDR

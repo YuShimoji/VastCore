@@ -14,25 +14,14 @@ namespace Vastcore.RegionMap
         private void BuildCliff()
         {
             Transform ledges = Child(transform, "Fractured right-bank ledges");
-            GameObject scan = Require<GameObject>(Assets + "Mountainside");
-            float scanHeading = ScanHeading(scan);
-            Material stone = StoneMaterial("Granite outcrop", Assets + "Cliff_", new Color(.96f, 1.03f, 1.12f), .28f);
-            Material wetStone = new Material(stone) { name = "River-wet granite" };
-            wetStone.SetColor("_BaseColor", new Color(.82f, .91f, .98f));
-            wetStone.SetFloat("_Smoothness", .45f);
-            Own(wetStone);
             _clay = Own(new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Clay review surface" });
             _clay.SetColor("_BaseColor", new Color(.58f, .56f, .53f));
             _clay.SetFloat("_Smoothness", .16f);
 
-            AddLedge(scan, ledges, stone, "Outer buttress", new Vector3(13.1f, -.31f, 12.7f),
-                new Vector3(11.8f, 5.4f, 5.2f), new Vector3(-5f, -104f - scanHeading, -30f));
-            AddLedge(scan, ledges, wetStone, "Main fractured cliff", new Vector3(10.1f, -.23f, 18.9f),
-                new Vector3(11.2f, 5.1f, 5.15f), new Vector3(-6f, -111f - scanHeading, -33f));
-            AddLedge(scan, ledges, stone, "Upstream shoulder", new Vector3(6.9f, -.27f, 25.7f),
-                new Vector3(10f, 4.09f, 4.7f), new Vector3(4f, -104f - scanHeading, -22f));
-            AddLedge(scan, ledges, wetStone, "Submerged foundation", new Vector3(10.88f, -.32f, 19f),
-                new Vector3(15.4f, 1.64f, 4.5f), new Vector3(0f, -107f - scanHeading, 0f));
+            GameObject bankStone = Require<GameObject>(Assets + "WaterlineCliff");
+            Material bankSurface = WaterlineRockMaterial("WaterlineCliff", .84f);
+            AddLedge(bankStone, ledges, bankSurface, "Continuous right-bank rock face", new Vector3(9.56f, -.72f, 21.1f),
+                new Vector3(19.4f, 5.60f, 6.25f), new Vector3(-3f, -118f - ScanHeading(bankStone), -8f));
             Physics.SyncTransforms();
         }
 
@@ -58,7 +47,7 @@ namespace Vastcore.RegionMap
             }
         }
 
-        private void BuildShore()
+        private void BuildShore(Material riverStone)
         {
             var rocks = Child(_cover.transform, "Waterline boulders and smaller stone");
             var models = Require<GameObject>(Boulder + "near").GetComponentsInChildren<MeshFilter>()
@@ -69,8 +58,11 @@ namespace Vastcore.RegionMap
             Material wet = StoneMaterial("Wet edges of the shallows", Boulder, new Color(.72f, .76f, .75f), .52f);
             AddBoulder(rocks, models[2], boulder, new Vector3(-1.35f, 0f, 4.88f),
                 new Vector3(1.40f, .66f, 1.31f), new Vector3(-8f, 36f, 11f));
-            AddBoulder(rocks, models[4], boulder, new Vector3(-.76f, 0f, 6.42f),
-                new Vector3(1.98f, 1.23f, 1.56f), new Vector3(-14f, 37f, -14f));
+            GameObject hero = Require<GameObject>(Assets + "WaterlineBoulder");
+            Vector3 heroFoot = new Vector3(-.76f, SurfaceHeight(-.76f, 6.42f) - .11f * 1.23f, 6.42f);
+            foreach (MeshRenderer face in FitModel(hero, rocks, "Fractured foreground boulder", heroFoot,
+                new Vector3(1.98f, 1.23f, 1.56f), Quaternion.Euler(-10f, 27f, -22f)))
+                face.sharedMaterial = riverStone;
             AddBoulder(rocks, models[1], wet, new Vector3(1.46f, 0f, 6.05f),
                 new Vector3(2.02f, .49f, 1.62f), new Vector3(-6f, -47f, 9f));
 
@@ -273,6 +265,18 @@ namespace Vastcore.RegionMap
                     branch.sharedMaterials = Array.ConvertAll(branch.sharedMaterials, slot =>
                         slot && slot.name.IndexOf("twigs", StringComparison.OrdinalIgnoreCase) >= 0 ? needles : bark);
             }
+        }
+
+        private Material WaterlineRockMaterial(string asset, float value)
+        {
+            Shader shader = Require<Shader>(Assets + "WaterlineRock");
+            var surface = Own(new Material(shader) { name = asset });
+            surface.SetTexture("_BaseMap", Require<Texture2D>(Assets + asset + "_Color"));
+            surface.SetTexture("_NormalMap", Require<Texture2D>(Assets + asset + "_NormalGL"));
+            surface.SetTexture("_SurfaceMap", Require<Texture2D>(Assets + asset + "_Surface"));
+            surface.SetFloat("_StoneValue", value);
+            surface.SetVector("_ShoreWet", new Vector4(WaterSlope, WaterLevel(0f), .23f, .91f));
+            return surface;
         }
 
         private Material StoneMaterial(string label, string root, Color tint, float smoothness)
