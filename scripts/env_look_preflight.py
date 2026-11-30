@@ -470,8 +470,12 @@ def cmd_baseline(args: argparse.Namespace) -> int:
     sha = sha256(out)
     qb = m.get("qualityBaseline") or {}
     if qb.get("sheetSha256") != sha:
+        # Keep earlier verdicts: a user's or reviewer's 'below' must not vanish when the image is retaken.
+        history = list(qb.get("history", []))
+        if qb.get("verdict") in BASELINE_VERDICTS:
+            history.append({k: qb.get(k) for k in ("sheetSha256", "verdict", "reviewer", "reviewerRole", "userQuote") if qb.get(k)})
         qb = {"sheet": args.out, "sheetSha256": sha, "against": [n for n, _ in others],
-              "verdict": "todo", "reviewer": "", "reviewerRole": "", "elements": []}
+              "verdict": "todo", "reviewer": "", "reviewerRole": "", "elements": [], "history": history}
     m["qualityBaseline"] = qb
     save_manifest(path, m)
     print(f"並べ比べ: {out}（上段: 想定図 | 今回、下段: 既存 {len(others)} 件 {', '.join(n for n, _ in others)}）")
@@ -481,6 +485,8 @@ def cmd_baseline(args: argparse.Namespace) -> int:
     print('  "elements": [{"element": "地表の材質", "result": "not_below" | "below", "note": "どの既存品と比べて何が違うか"}, ...]（3件以上）')
     print("below のまま standalone_unaccepted や converged で返さない。巡を続けるか escalated_* で持ち主へ返す。")
     print("converged には本人か独立した監査（reviewerRole user / independent_agent）の判定が要る。")
+    if any(h.get("verdict") == "below" and h.get("reviewerRole") in ("user", "independent_agent") for h in qb.get("history", [])):
+        print("履歴に本人か監査の below がある。制作担当の自己判定（self）で not_below に覆すと検査で止まる。")
     return 0
 
 

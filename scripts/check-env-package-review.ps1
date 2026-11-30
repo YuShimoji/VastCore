@@ -482,6 +482,10 @@ else {
         if ($qv -eq 'below' -and @('converged', 'converged_round1', 'standalone_unaccepted') -contains $stopReason) {
             Add-TechGateIssue "qualityBaseline.verdict is below the existing packages ($(($belowEls | ForEach-Object { $_.element }) -join ', ')); keep iterating, or return with an escalated_* stopReason that says what blocks it."
         }
+        $earlierBelow = @(@($qb.history) | Where-Object { [string]$_.verdict -eq 'below' -and @('user', 'independent_agent') -contains [string]$_.reviewerRole })
+        if ($qv -eq 'not_below' -and $role -eq 'self' -and $earlierBelow.Count -gt 0) {
+            Add-TechGateIssue "qualityBaseline.history has a 'below' verdict by $($earlierBelow[-1].reviewer); the producing agent cannot overturn it. Ask the user or an independent reviewer to judge the new sheet."
+        }
         if ($stopReason -eq 'converged' -and $role -eq 'self') {
             Add-TechGateIssue "stopReason='converged' needs the side-by-side verdict from the user or an independent reviewer (qualityBaseline.reviewerRole user / independent_agent), not the producing agent."
         }

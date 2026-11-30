@@ -123,7 +123,7 @@ flowchart LR
 | 返却の前 | `python scripts/env_look_preflight.py baseline <review_dir> [--against <他の作業フォルダ>]` | 想定図・今回・既存パッケージの最終画像を1枚に並べ、`qualityBaseline`（`verdict` not_below／below、要素3件以上、判定者と `reviewerRole` user／independent_agent／self）の枠を作る |
 | 返却の前 | `python scripts/build-env-review-page.py <review_dir>` | `imageMetrics`（画像の SHA-256 付き）を書き、比較ページの先頭に並べ比べ、続けて定量比較を載せる |
 
-`check-env-package-review.ps1 -RequireSpatialTechGate` は次を拒否する：`round0Preflight` が無い・未判定、`ceiling` があるのに Round 1 が構造刷新でない、`imageMetrics` が無い・画像と不一致（手入力や古い値）、想定図が図面（`not_comparable`）、`verdict: far` のまま `converged`、構造刷新をしたのに `knowledgeLoopback` が無い、Round 0 の根拠画像が無い、`imageMetrics` が旧版（色調の差だけ）、`qualityBaseline` が無い・未判定・並べ比べ画像と不一致、`below` のまま `converged`／`standalone_unaccepted`、制作担当の自己判定だけで `converged`。`partial` で `converged` と、色調の差だけ下がった巡（`toneOnlyGain`）は警告（差を「なし」と書かない）。
+`check-env-package-review.ps1 -RequireSpatialTechGate` は次を拒否する：`round0Preflight` が無い・未判定、`ceiling` があるのに Round 1 が構造刷新でない、`imageMetrics` が無い・画像と不一致（手入力や古い値）、想定図が図面（`not_comparable`）、`verdict: far` のまま `converged`、構造刷新をしたのに `knowledgeLoopback` が無い、Round 0 の根拠画像が無い、`imageMetrics` が旧版（色調の差だけ）、`qualityBaseline` が無い・未判定・並べ比べ画像と不一致、`below` のまま `converged`／`standalone_unaccepted`、制作担当の自己判定だけで `converged`、撮り直しの前に本人か監査が出した `below`（`qualityBaseline.history`）を自己判定で覆す。`partial` で `converged` と、色調の差だけ下がった巡（`toneOnlyGain`）は警告（差を「なし」と書かない）。
 
 想定図との差の数値は、パッケージ同士の品質を比べられない。2026-11-30 の AlpineRiver は色調の差 0.091 で過去の全パッケージより小さく、細部・構図の差 0.369 も過去品（0.53〜0.90）より小さかったが、本人は既存品より明らかに劣ると判定した。Round 3→5 の色調の差の改善は露出・彩度によるもので、細部・構図の差は 0.352→0.369 と悪化していた。既存品を下回っていないかは並べ比べで判定する。指標は平坦さ・暗部・細部量・想定図の種類の誤りを捉えるが、目の高さの立体量は測れない（草原の 5 巡で輝度の差は小さいまま本人は量不足と判断した）。立体量は `groundEvidence.volumeCheck` と目視で決める。
 
