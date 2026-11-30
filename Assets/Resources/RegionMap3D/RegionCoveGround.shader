@@ -236,6 +236,9 @@ Shader "Vastcore/RegionCoveGround"
                     half2 slope = grass.normal.xy * w.x + sand.normal.xy * w.y * 0.7h + shingle.normal.xy * w.w * 0.9h;
                     gradient = tangent * slope.x + bitangent * slope.y + rockGradient * w.z;
                     roughness = dot(w, half4(grass.roughness, sand.roughness, rock.roughness, shingle.roughness));
+                    // A sward scatters light through its blades: kept fully rough, or at grazing view the Fresnel
+                    // term mirrors the sky and the turf near the rim turns white.
+                    roughness = lerp(roughness, max(roughness, 0.93h), w.x);
                     ao = dot(w, half4(grass.ao, sand.ao, rock.ao, shingle.ao));
                     height = dot(w, half4(grass.height, sand.height, rock.height, shingle.height));
                     wet = input.wetAlgaeShade.x;

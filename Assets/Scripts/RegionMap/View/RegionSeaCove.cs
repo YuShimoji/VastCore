@@ -161,14 +161,18 @@ namespace Vastcore.RegionMap
 
         /// <summary>Review viewpoints in local metres: eye then target.</summary>
         /// <remarks>
-        /// From the clifftop on the west side of the bay, looking along the cave wall: the beach lies below,
-        /// the stacks stand to the right and the arch closes the headland beyond, as in the target picture.
+        /// Standing in the turf 14 m back from the rim on the west side of the bay, looking along the cliff to the
+        /// arch and the stacks. Further forward the eye looks straight down on the grass, where the crossed meadow
+        /// cards show as stars, and stands over the broken-rock parts' crowns; the beach is left to the shore view.
         /// </remarks>
-        public static (Vector3 Eye, Vector3 Look) Overlook()
+        public static (Vector3 Eye, Vector3 Look) Overlook() => OverlookAt(-22f, 14f, 12f, 100f);
+
+        /// <summary>A standing eye <paramref name="inland"/> metres back from the coastline at <paramref name="x"/>.</summary>
+        public static (Vector3 Eye, Vector3 Look) OverlookAt(float x, float inland, float pitch, float heading)
         {
-            float x = -22f, z = Coast(x) + 3.2f;
+            float z = Coast(x) + inland;
             var eye = new Vector3(x, Surface(x, z) + 1.7f, z);
-            Vector3 view = Quaternion.Euler(20f, 90f + 10f, 0f) * Vector3.forward;
+            Vector3 view = Quaternion.Euler(pitch, heading, 0f) * Vector3.forward;
             return (eye, eye + view * 100f);
         }
 
@@ -461,9 +465,12 @@ namespace Vastcore.RegionMap
                     shade[k] = new Vector2(CaveShade(x, y, foot) * Ramp(1f, 4f, r), JointGroove(x, y) * Ramp(1f, 7f, top - foot));
                     wetAlgae[k] = new Vector2(1f - Ramp(.4f, 1.6f, y), 1f - Ramp(.3f, 1.35f, y));
                 }
+                // The cap starts behind the top row of the wall, which buttresses and the setback push inland by up
+                // to several metres, so the turf never folds back over the face.
+                float topDepth = Mathf.Max(0f, Recess(x, top, foot, top) + WallSetback(x));
                 for (int c = 1; c < cap.Length; c++)
                 {
-                    float depth = Mathf.Max(cap[c], WallSetback(x));
+                    float depth = Mathf.Max(cap[c], topDepth + .12f * c);
                     Vector2 at = line + inland * depth;
                     int k = (wallRows - 1 + c) * columns + i;
                     float fade = 1f - c / (float)(cap.Length - 1);
@@ -584,7 +591,8 @@ namespace Vastcore.RegionMap
                 Vector3 p = place.MultiplyPoint3x4(local);
                 Vector3 n = normalPlace.MultiplyVector(part.Normals[i]).normalized;
                 float lichen = Mathf.PerlinNoise(p.x * .09f + p.y * .05f, p.z * .09f + 3f);
-                float crown = Ramp(.5f, .78f, n.y) * Ramp(top - 4.5f, top - 1.4f, p.y);
+                // The sculpted crown is uneven by a couple of metres, so turf covers every upward face of its top band.
+                float crown = Ramp(.3f, .6f, n.y) * Ramp(top - 6f, top - 2.5f, p.y);
                 float ledge = Ramp(.62f, .85f, n.y) * Ramp(foot + 5f, foot + 8f, p.y) * Ramp(.42f, .62f, lichen);
                 // Turf drapes over the rounded lip in broken tongues instead of stopping at a pale stone kerb.
                 float drape = Ramp(.2f, .5f, n.y) * Ramp(top - 2.4f, top - .7f, p.y) * Ramp(.28f, .55f, lichen);
@@ -1078,7 +1086,6 @@ namespace Vastcore.RegionMap
                     float z = Coast(x) + d;
                     float near = NearField(x, z);
                     if (near > NearReach) continue;
-                    if (x > PartsFrom - 3f && x < PartsTo + 3f && d < 12f) continue;
                     float growth = Mathf.PerlinNoise(x * .22f + 15f, z * .15f + 1f);
                     float keep = Mathf.Lerp(.97f, .38f, Ramp(8f, NearReach, near)) * Mathf.Lerp(.82f, 1f, Ramp(.3f, .6f, growth));
                     if (RegionNoise.Hash01(i, row, salt + 2) > keep || NearRoute(x, z, .55f)) continue;

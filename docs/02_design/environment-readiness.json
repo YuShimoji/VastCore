@@ -626,7 +626,7 @@
           ],
           "quality": {
             "status": "below_target",
-            "targetGap": "崖上は草冠と近景の株で質感が出たが、見下ろしでは交差カードが星形に露出し、足元に部品の頂部が突き出る。浜は濡れ帯と礫の帯がつき、玉石は形と色が均一",
+            "targetGap": "崖上は草冠と近景の株が目線の角度で草に読めるが、同じ房が等間隔に並び色の揺らぎと穂がない。小道の縁が階段状。浜は濡れ帯と礫の帯がつき、丸石は形と色が均一",
             "licenseRecorded": true,
             "evidence": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html"
           }
@@ -646,13 +646,13 @@
       },
       "latestReview": {
         "path": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html",
-        "image": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/round-16/overlook-38.png",
+        "image": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/round-20/overlook-38.png",
         "date": "2026-11-30",
-        "note": "崖上に草原の草冠と近景の株、浜に濡れ帯・礫の帯・根元の崩れ岩を追加。移動・193.6 m 歩行・地図復帰を確認。独立審査は岩と水が not_below、地表・中景・空が below（見下ろしで交差カードが星形に露出）"
+        "note": "見下ろしの視点を縁から14 m 内陸へ移し、星形の露出と縁の白い面を解消。移動・193.6 m 歩行・地図復帰を確認。独立審査は岩と水が not_below、地表（房の繰り返し・小道の縁・丸石）・中景・空が below"
       },
       "nextMove": {
         "actor": "user",
-        "summary": "見下ろしで草の交差カードが露出する問題の方式を決める: 視点を内陸へ引く構図、または草原の刃の地表タイルの取り込み。空の雲は未着手（RES-012）"
+        "summary": "残る below の追加制作の採否と順を決める: 草の房の色と丈の揺らぎ・小道の縁・丸石、中景の低木と岩、空の雲（RES-012）"
       }
     },
     {
@@ -1422,9 +1422,9 @@
       "purpose": "本編の海岸に、想定図に近い崖・海食柱・透明な浅瀬の入り江を置けるようにする",
       "effect": "海岸の自然エリアに、見下ろしと水際で読み分けられる特徴的な場所が増える",
       "requirements": "浜の礫の覆い、崖上の草丈、海食柱の輪郭、沖の色。配置採用時は PC Player の GPU",
-      "currentState": "割れ岩部品と、崖上の草原の草冠・近景の株、浜の礫の帯と崩れ岩を配置。独立審査で岩と水が not_below、地表・中景・空は below。移動・193.6 m 歩行・地図復帰を確認（生成5.8秒、618万三角形）",
+      "currentState": "割れ岩部品、崖上の草原の草冠と近景の株、浜の礫の帯と崩れ岩を配置し、見下ろしの視点を縁から14 m 内陸へ移した。独立審査で岩と水が not_below、地表・中景・空は below。移動・193.6 m 歩行・地図復帰を確認（生成6.5秒、654万三角形）",
       "owner": "assistant（見た目の採否は本人）",
-      "nextMove": "本人が見下ろしの方式（視点を内陸へ引く構図か、草原の刃の地表タイル）と空の雲の採否を決めたら、その方式で並べ比べる"
+      "nextMove": "本人が追加制作（草の揺らぎ・中景・雲）の採否と順を決めたら、その順に並べ比べる"
     }
   ],
   "qualityRule": {
@@ -1748,6 +1748,15 @@
       "revisit": "見下ろしの視点を内陸へ引くか、上から見ても刃が立つ草原の地表タイルを入り江に載せるとき",
       "tags": ["sea_cove", "grass", "ground", "parts"],
       "source": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/round-17/overlook-38.png"
+    },
+    {
+      "id": "TD-027",
+      "method": "入り江の地面シェーダーで、草の塗りの roughness を 0.93 以上にする",
+      "result": "縁から14 m の視点で、斜めに見た崖上の草が空を映して白い面になっていた。光線の探針で塗りは草（R=1）と確認し、roughness を上げて白い面が消えた",
+      "decision": "採用。草の層は葉の間で光を吸うため、地面シェーダーの草はほぼ完全に粗くする",
+      "revisit": "濡れた草や朝露を表すとき",
+      "tags": ["sea_cove", "grass", "shader", "ground"],
+      "source": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/round-20/overlook-38.png"
     }
   ]
 }
