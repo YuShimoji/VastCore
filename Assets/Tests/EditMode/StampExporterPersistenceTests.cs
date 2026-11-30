@@ -89,7 +89,17 @@ namespace Vastcore.Tests.EditMode
                     if (System.IO.Path.GetFileName(assetPath).StartsWith(prefix, StringComparison.Ordinal))
                         AssetDatabase.DeleteAsset(assetPath);
                 }
+                // エクスポータが作ったフォルダは、空になったものだけ消す（既存のスタンプがあれば残る）
+                foreach (string folder in new[] { "Definitions", "Meshes", "Prefabs" })
+                    DeleteIfEmpty("Assets/Resources/Stamps/" + folder);
+                DeleteIfEmpty("Assets/Resources/Stamps");
             }
+        }
+
+        private static void DeleteIfEmpty(string folder)
+        {
+            if (!AssetDatabase.IsValidFolder(folder)) return;
+            if (AssetDatabase.FindAssets(string.Empty, new[] { folder }).Length == 0) AssetDatabase.DeleteAsset(folder);
         }
     }
 }

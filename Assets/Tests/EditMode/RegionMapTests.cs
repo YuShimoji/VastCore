@@ -946,8 +946,17 @@ namespace Vastcore.Tests.EditMode
                     }
                 }
                 TestContext.WriteLine($"town trees {chunk.Town.Trees.Length}, triangles {triangles}");
-                // 近景は幹のある近い型（1 本 72）。中景の遠い型（36）ではない
-                Assert.Greater(triangles / chunk.Town.Trees.Length, 36);
+                if (RegionStreetTrees.Prefab != null)
+                {
+                    // 写実の街路樹プレハブがあれば、木は再生中に Spawner が立てる（Edit モードでは予約だけ）。メッシュは影だけ
+                    Assert.IsNotNull(trees.Find("Street trees"));
+                    Assert.AreEqual(0, triangles);
+                }
+                else
+                {
+                    // プレハブが無いときは幹のある近い型（1 本 72）。中景の遠い型（36）ではない
+                    Assert.Greater(triangles / chunk.Town.Trees.Length, 36);
+                }
                 Assert.AreEqual(chunk.Town.Trees.Length, shadows);
             }
             finally

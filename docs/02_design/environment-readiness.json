@@ -25,21 +25,21 @@
     },
     {
       "gate": "Gate 2: 部品先行調達・委任判断",
-      "purpose": "景観の組み立て前に不足するオブジェクト・テクスチャ・シェーダーを揃え、重い部品制作は別セッションへ委任する",
+      "purpose": "Track A（Unity起動ゼロのアセット一括調達＋クレイ検品）と Track B（共通リグ・シェーダー整備）を景観組立より先に並列完遂する",
       "actions": [
-        "Objects / Textures / Shaders の 3 カテゴリを reused / extracted_shared / built_first / delegated に仕分ける",
-        "テクスチャ張替えとフルPBR配線（Albedo+NormalGL+Roughness+AO、DS-016 T1-PBR）および HeightBlend・Biplanar はユーザー指示を待たず自律で揃える",
-        "サンプル専用コード（sample_only）に埋もれた部品は先に共通化（extracted_shared）してから本編へ組み込む",
-        "建物キット・複数 FBX/LOD・新規 PBR セットなど制作負荷が高い部品が不足している場合は、DS-015 §6.2 の Mission Packet で別セッションへ委任しユーザーへ報告する"
+        "Objects / Textures / Shaders を reused / extracted_shared / built_first / delegated に仕分ける（担当モデル上限は claude-sonnet-5-5 high、走査は haiku、200k分割）",
+        "Track A: scripts/asset_kit_batch.py で CC0 実写スキャン・PBR 4枚・デカールを一括整備し、Unity を起動せず python scripts/env_asset_kit_preflight.py <dir> --render [--natural] と scripts/check-textures.ps1 を通過させる（数式 Cube+Voronoi 岩造形は禁止）",
+        "Track B: RegionEnvironmentPackageMenu・共有シェーダー（_CLUSTER_LIGHT_LOOP 必須・HeightBlend・ClearAfternoon）のみを改修し、パッケージ専用の new Mesh C# や専用シェーダーを作らない"
       ],
       "owner": "shared"
     },
     {
       "gate": "Gate 3: 景観構築・自律2巡収束",
-      "purpose": "通常入口から同条件撮影・4軸乖離診断・構造修正を最低 2 巡完遂する",
+      "purpose": "Track C: layout.json データ駆動組立（C#追加ゼロ）と上限2巡ハードキャップの高速収束",
       "actions": [
-        "DS-015 §4 に従い Round 1 -> 4軸診断 -> Round 2（必要時 構造ピボット 1 回）まで自律で実行する",
-        "DS-015 §4.4 の不採用手法テーブルを確認し、同じ条件の失敗試行を繰り返さない"
+        "Assets/Art/EnvironmentPackages/<Id>/layout.json のみで配置し、外周地形を連続維持して手前35mを高密度化する（30m空中切断・URP/Unlit写真看板・スキャン非一様引き潰し >1.25x 禁止）",
+        "-environmentQuickReview true と unity recompile で回し、各巡で env_look_preflight.py compare（detailGap）と scripts/env_package_code_audit.py を両方実行する",
+        "Look-Dev は最大2巡で打ち切り、2巡後も below が残る要素は座標微調整を止めて Track A へ部品仕様を差し戻す"
       ],
       "owner": "assistant"
     },
@@ -48,7 +48,7 @@
       "purpose": "比較結果・使用部品・3D Props・進捗状況を可視化し、機械検証を通過させる",
       "actions": [
         "python scripts/build-env-review-page.py で D:\\AI-Runs\\VastCore\\<作業名>\\index.html を生成する",
-        ".\\scripts\\check-env-package-review.ps1 -ReviewDir ... -RequireGroundEvidence -RequirePartsGate を通過させる",
+        ".\\scripts\\check-env-package-review.ps1 -ReviewDir ... -RequireGroundEvidence -RequirePartsGate -RequireSpatialTechGate -RequireCodeAndVisualAudit を通過させる",
         "docs/02_design/environment-readiness.json と D:\\AI-Runs\\VastCore\\work-hub\\index.html を最新化する"
       ],
       "owner": "assistant"
@@ -398,18 +398,51 @@
       "parts": {
         "objects": {
           "status": "ready",
-          "existing": ["Assets/Art/EnvironmentPackages/AlpineRiverVignette/WaterlineBoulder.fbx", "Assets/Art/EnvironmentPackages/AlpineRiverVignette/WaterlineCliff.fbx", "Assets/Resources/RegionMap3D/AlpineFir/AlpineFir-near.fbx", "Assets/Resources/RegionMap3D/AlpineRock/AlpineBoulders_near.fbx"],
-          "quality": { "status": "below_target", "targetGap": "主役岩で割れ、欠け、濡れ境界を確認し、対岸には連続する崖を採用。想定図との岩層の段差と周囲の転石の細部に差", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/hero-rock/refined-04/refined-comparison.jpg" }
+          "existing": [
+            "Assets/Art/Models/NAT/nat_scan_river_boulder_04",
+            "Assets/Art/Models/NAT/nat_scan_cliff_02",
+            "Assets/Art/Models/NAT/nat_scan_mossy_rock_01",
+            "Assets/Resources/RegionMap3D/AlpineFir/AlpineFir-near.fbx",
+            "Assets/Resources/RegionMap3D/AlpineRock/AlpineBoulders_near.fbx"
+          ],
+          "quality": {
+            "status": "below_target",
+            "targetGap": "旧ワンオフ C# 試作（AlpineRiverVignette）は salvage-20261201 へ退避・隔離済み。共有スキャン岩7種（nat_scan_*）は導入済み、layout.json 再構築待ち",
+            "licenseRecorded": true,
+            "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/hero-rock/refined-04/refined-comparison.jpg"
+          },
+          "missing": [
+            "Track A-2 大型連続岩壁・事前結合丸礫パッチ・針葉樹 LOD キット",
+            "Track C AlpineRiverReach/layout.json データ駆動プレハブ"
+          ]
         },
         "textures": {
           "status": "ready",
-          "existing": ["Assets/Art/EnvironmentPackages/AlpineRiverVignette/texture-source.json", "Assets/Resources/RegionMap3D/Surfaces/", "Assets/Resources/RegionMap3D/MeadowClumps.png"],
-          "quality": { "status": "below_target", "targetGap": "主役岩と対岸に写真測量の2K色・GL法線・AO・粗さ。小径の礫は想定図より粗い", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html" }
+          "existing": [
+            "Assets/Art/Textures/NAT/",
+            "Assets/Resources/RegionMap3D/Surfaces/",
+            "Assets/Resources/RegionMap3D/MeadowClumps.png"
+          ],
+          "quality": {
+            "status": "below_target",
+            "targetGap": "主役岩と対岸に写真測量の2K色・GL法線・AO・粗さ。小径の礫は想定図より粗い",
+            "licenseRecorded": true,
+            "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html"
+          }
         },
         "shaders": {
           "status": "ready",
-          "existing": ["Assets/Resources/RegionMap3D/RegionAlpineGround.shader", "Assets/Resources/RegionMap3D/RegionAlpineWater.shader", "Assets/Art/EnvironmentPackages/AlpineRiverVignette/WaterlineRock.shader"],
-          "quality": { "status": "below_target", "targetGap": "水面の高さから岩の濡れを計算し、同じ光の入切を比較。想定図より泡の厚みが弱い。PC Playerの負荷は未計測", "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/hero-rock/normal-waterline/reflections.jpg" }
+          "existing": [
+            "Assets/Resources/RegionMap3D/EnvironmentPackageGround.shader",
+            "Assets/Resources/RegionMap3D/RegionCoastWater.shader",
+            "Assets/Resources/RegionMap3D/RegionAlpineGround.shader",
+            "Assets/Resources/RegionMap3D/RegionAlpineWater.shader"
+          ],
+          "quality": {
+            "status": "below_target",
+            "targetGap": "水面の高さから岩の濡れを計算し、同じ光の入切を比較。想定図より泡の厚みが弱い。PC Playerの負荷は未計測",
+            "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/hero-rock/normal-waterline/reflections.jpg"
+          }
         }
       },
       "latestReview": {
@@ -419,9 +452,11 @@
         "note": "主役岩と連続する対岸の岩盤に同じ濡れ表現を適用。固定画のdetailGap 0.198、layoutCorr 0.560。小径の礫と早瀬の薄さに差"
       },
       "nextMove": {
-        "actor": "user",
-        "actionType": "user_acceptance",
-        "summary": "通常入口で撮影した主役岩と対岸を比較し、景観の採否と、小径・早瀬を対象とする次工程を判断する。詳細はRES-011"
+        "actor": "assistant",
+        "lane": "Advance",
+        "actionType": "package_rebuild",
+        "packetPath": "D:/AI-Runs/VastCore/kickstart-overhaul-20261130/prompts/T3-TrackC-Pilot-Kickstart-Verify.md",
+        "summary": "Track C パイロット：新規 C# ゼロ・Assets/Art/EnvironmentPackages/AlpineRiverReach/layout.json と共有 nat_scan_* キットで2巡以内に再構築する"
       }
     },
     {
@@ -593,8 +628,8 @@
       "nameJa": "海食崖の入り江",
       "stageSection": "自然エリア・海岸線の景観サンプル（Seed 9 で確認、他の seed も海岸に条件が合えば出る）",
       "specPath": "docs/02_design/ENVIRONMENT_PACKAGE_CATALOG.md",
-      "standaloneStatus": "done",
-      "diveIntegrationStatus": "partial",
+      "standaloneStatus": "in_progress",
+      "diveIntegrationStatus": "not_started",
       "idealTarget": {
         "status": "presented",
         "path": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/target-overlook.png",
@@ -604,19 +639,22 @@
         "objects": {
           "status": "ready",
           "existing": [
-            "Assets/Resources/RegionMap3D/SeaCliffCove.prefab",
-            "Assets/Scripts/RegionMap/View/RegionSeaCove.cs",
-            "Assets/Resources/RegionMap3D/SeaCove/",
-            "scripts/blender/build_sea_cove_rocks.py",
-            "Assets/Art/Models/NAT/"
+            "Assets/Art/Models/NAT/nat_scan_shore_rock_02",
+            "Assets/Art/Models/NAT/nat_scan_cliff_02",
+            "Assets/Art/Models/NAT/nat_scan_boulder_01",
+            "Assets/Art/Models/NAT/nat_pebble_cluster"
           ],
           "quality": {
             "status": "below_target",
-            "targetGap": "崖・海食柱・アーチは Blender の割れ岩部品で既存品と同等（独立審査 not_below）。アーチが厚み一定の板状、柱の根元に泡と崩れ岩がない。浜の礫が想定図ほど覆わない",
+            "targetGap": "旧ワンオフ C#・数式 Voronoi 岩試作（RegionSeaCove.cs / SeaCliffCove.prefab、独立審査で地表・中景・空 below）は salvage-20261201 へ退避・隔離済み。実写スキャンキット＋layout.json で再構築する",
             "lod": "lod",
             "licenseRecorded": true,
             "evidence": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html"
-          }
+          },
+          "missing": [
+            "CC0 実写スキャン由来の大型海食崖・アーチ・海岸低木モジュール（Track A-2）",
+            "Assets/Art/EnvironmentPackages/SeaCliffCove/layout.json データ駆動構成（Track C）"
+          ]
         },
         "textures": {
           "status": "ready",
@@ -634,8 +672,9 @@
         "shaders": {
           "status": "ready",
           "existing": [
-            "Assets/Resources/RegionMap3D/RegionCoveGround.shader",
-            "Assets/Resources/RegionMap3D/RegionCoveWater.shader"
+            "Assets/Resources/RegionMap3D/EnvironmentPackageGround.shader",
+            "Assets/Resources/RegionMap3D/RegionCoastWater.shader",
+            "Assets/Resources/RegionMap3D/RegionGrasslandCover.shader"
           ],
           "quality": {
             "status": "below_target",
@@ -651,8 +690,11 @@
         "note": "見下ろしの視点を縁から14 m 内陸へ移し、星形の露出と縁の白い面を解消。移動・193.6 m 歩行・地図復帰を確認。独立審査は岩と水が not_below、地表（房の繰り返し・小道の縁・丸石）・中景・空が below"
       },
       "nextMove": {
-        "actor": "user",
-        "summary": "残る below の追加制作の採否と順を決める: 草の房の色と丈の揺らぎ・小道の縁・丸石、中景の低木と岩、空の雲（RES-012）"
+        "actor": "assistant",
+        "lane": "Advance",
+        "actionType": "base_parts",
+        "packetPath": "D:/AI-Runs/VastCore/kickstart-overhaul-20261130/prompts/T1-TrackA-AssetKit-Batch.md",
+        "summary": "Track A-2 で海食崖・海岸低木の実写スキャンキットを単体検品合格させた後、Track C の layout.json 方式で再構築する（RES-012）"
       }
     },
     {
@@ -1312,6 +1354,42 @@
         "lod0Triangles": null,
         "licenseRecorded": true
       }
+    },
+    {
+      "id": "track_a_scan_and_decal_kit",
+      "nameJa": "Track A 実写スキャン岩7種＋都市劣化DBufferデカール10種キット",
+      "category": "object",
+      "path": "Assets/Art/Models/NAT/",
+      "runtimeCallable": true,
+      "scope": "both",
+      "license": "Poly Haven / ambientCG CC0 + 自作ベイク (asset_kit_batch.py)",
+      "notes": "nat_scan_* 7種（実寸・底面ピボット・LOD0/1・2K PBR）と Assets/Art/Textures/DEC/ 10種。env_asset_kit_preflight.py で Unity 起動なし検品対応",
+      "quality": {
+        "status": "below_target",
+        "targetGap": "単体クレイ検品は通過済み。都市路面ひび・補修パッチ2種はアスファルトより明るく四角斑に見えるため明度・α減衰の再調整対象（Track B-2）",
+        "evidence": "D:/AI-Runs/VastCore/kickstart-overhaul-20261130/sample-kit-preflight/kit-contact-sheet.jpg",
+        "lod": "lod",
+        "lod0Triangles": 8000,
+        "licenseRecorded": true
+      }
+    },
+    {
+      "id": "shared_environment_package_rig",
+      "nameJa": "Track B 共通 layout.json パッケージリグ（HeightBlend・Decal・GrassScatter）",
+      "category": "generator",
+      "path": "Assets/Scripts/RegionMap/Editor/RegionEnvironmentPackageMenu.cs",
+      "runtimeCallable": true,
+      "scope": "both",
+      "license": "プロジェクト内実装",
+      "notes": "Package Browser、ClearAfternoon 設計値＋遠景雲、3層 Height Blend、RegionPackageDecal、RegionPackageGrassScatter を C# 追加ゼロで全 layout.json に適用",
+      "quality": {
+        "status": "below_target",
+        "targetGap": "全10パッケージ再生成・撮影完走。残差は RegionSky.shader 近距離ステップジッター無効による雲縁の横縞と、MeadowCurtainMesh variant=2 固定による白い草穂先の反復（Track B-2 で修正）",
+        "evidence": "D:/AI-Runs/VastCore/environment-rig-20261201/after2/RoadDrainage/ground-38.png",
+        "lod": "lod",
+        "lod0Triangles": null,
+        "licenseRecorded": true
+      }
     }
   ],
   "efficiencyLessons": {
@@ -1463,13 +1541,14 @@
       "id": "RES-011",
       "area": "高山の渓流",
       "priority": "medium",
-      "status": "waiting_user",
+      "status": "pending",
       "purpose": "独立サンプルの前景岩と対岸の崖を既存環境の画質に合わせる",
       "effect": "目線で乾いた草の厚み、岩の割れ面、礫が透ける浅瀬を識別できる",
       "requirements": "割れ目、平面の欠け、濡れ境界を目線と水際の近接で確認。採用後にPC Playerで反射負荷を計測",
-      "currentState": "主役岩の3条件を確認し、連続する対岸の崖を通常のReviewで撮影。既存転石の細部と小径の礫に差",
-      "owner": "本人（景観の採否）、開発担当（合意した次の対象）",
-      "nextMove": "本人が30 mの比較画像で岩の採否を確認。小径の礫と早瀬は別の制作範囲として判断"
+      "currentState": "旧ワンオフ C# 試作（AlpineRiverVignette）を salvage-20261201 へ退避・隔離。Track A スキャン岩7種と Track B 共通リグ統合済み",
+      "owner": "assistant",
+      "nextMove": "Track B-2（雲横縞・草穂先修正）および Track A-2 と連携し、AlpineRiverReach/layout.json を C# 追加ゼロ・上限2巡で構築して検証する",
+      "packetPath": "D:/AI-Runs/VastCore/kickstart-overhaul-20261130/prompts/T3-TrackC-Pilot-Kickstart-Verify.md"
     },
     {
       "id": "RES-012",
@@ -1479,9 +1558,10 @@
       "purpose": "本編の海岸に、想定図に近い崖・海食柱・透明な浅瀬の入り江を置けるようにする",
       "effect": "海岸の自然エリアに、見下ろしと水際で読み分けられる特徴的な場所が増える",
       "requirements": "浜の礫の覆い、崖上の草丈、海食柱の輪郭、沖の色。配置採用時は PC Player の GPU",
-      "currentState": "割れ岩部品、崖上の草原の草冠と近景の株、浜の礫の帯と崩れ岩を配置し、見下ろしの視点を縁から14 m 内陸へ移した。独立審査で岩と水が not_below、地表・中景・空は below。移動・193.6 m 歩行・地図復帰を確認（生成6.5秒、654万三角形）",
-      "owner": "assistant（見た目の採否は本人）",
-      "nextMove": "本人が追加制作（草の揺らぎ・中景・雲）の採否と順を決めたら、その順に並べ比べる"
+      "currentState": "旧ワンオフ C#・Voronoi 数式岩試作（RegionSeaCove.cs / SeaCliffCove.prefab）を salvage-20261201 へ退避・隔離。想定図2枚（target-overlook / target-shoreline）と TD-023/026/027 の知見は保持",
+      "owner": "assistant",
+      "nextMove": "Track A-2 で CC0 実写スキャン崖壁・海岸低木を揃えた後、layout.json 方式で再構築する",
+      "packetPath": "D:/AI-Runs/VastCore/kickstart-overhaul-20261130/prompts/T1-TrackA-AssetKit-Batch.md"
     }
   ],
   "qualityRule": {
@@ -1744,7 +1824,12 @@
       "result": "枝の板状の輪郭が減り、歩行目線と俯瞰の両方で枝・針葉・幹が分かれた。近景予算はPC Playerで要確認",
       "decision": "近景のみ採用。遠景の木は既存の合成メッシュで描く",
       "revisit": "高密度の林、またはPC PlayerでGPUが予算を超えるとき",
-      "tags": ["alpine", "woodland", "foliage", "lod"],
+      "tags": [
+        "alpine",
+        "woodland",
+        "foliage",
+        "lod"
+      ],
       "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/index.html"
     },
     {
@@ -1753,7 +1838,11 @@
       "result": "AlpineRiver で Round 3→5 の gap 0.090→0.091 は露出・彩度の調整で保たれ、細部・構図の差は 0.352→0.369 と悪化。gap 0.091 は過去の全パッケージより小さいのに、本人は既存品より明らかに劣ると判定",
       "decision": "不採用。構造の改善は detailGap（輝度を標準化した輪郭・質感と構図）で見る。返却は baseline の並べ比べで既存品を下回らないことを本人か独立した監査が判定する",
       "revisit": "パッケージ同士の品質を機械で順位付けできる指標が、本人の判定と3件以上一致したとき",
-      "tags": ["metrics", "review", "workflow"],
+      "tags": [
+        "metrics",
+        "review",
+        "workflow"
+      ],
       "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/index.html"
     },
     {
@@ -1762,7 +1851,12 @@
       "result": "Seed 9 の同位置で草丈、岩の割れ目、対岸の反射を確認。崖が連続し、転石は水際に接地。遠景の樹冠と岩層は質感差あり",
       "decision": "渓流の比較候補に採用。岸の反射は同画像の入切で検証",
       "revisit": "本編への採用前にPC PlayerのGPU負荷と遠景の見え方を確認",
-      "tags": ["grass", "alpine", "pbr", "reflection"],
+      "tags": [
+        "grass",
+        "alpine",
+        "pbr",
+        "reflection"
+      ],
       "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/index.html"
     },
     {
@@ -1785,7 +1879,12 @@
       "result": "第1巡から第2巡で配置メッシュ数4,111→217、場面の構築528→359 ms。第2巡には他の画の変更も含む。描画時間は未計測",
       "decision": "小礫の形を保って事前結合する方式を採用。配置前に描画対象の子メッシュ数も点検する",
       "revisit": "本編に複数区画を配置する判断後、PlayerのGPUとLODを比較する",
-      "tags": ["alpine", "mesh", "perf", "ground"],
+      "tags": [
+        "alpine",
+        "mesh",
+        "perf",
+        "ground"
+      ],
       "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html"
     },
     {
@@ -1794,7 +1893,11 @@
       "result": "根元がつながり、配置三角形数は1,338,583→1,270,043。固定画のdetailGapは0.212→0.221で増加",
       "decision": "草は近接での草原基準との比較を根拠に採用。立体の細葉だけを増やす方式は裸地が残り不採用",
       "revisit": "長い歩行ルートのLODや画素コストは、PC Playerで同じ葉の方式を使うとき比較する",
-      "tags": ["alpine", "grass", "ground"],
+      "tags": [
+        "alpine",
+        "grass",
+        "ground"
+      ],
       "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/parts-jointed/parts-comparison.jpg"
     },
     {
@@ -1803,7 +1906,12 @@
       "result": "目線の高さの歩行では草地に読める。見下ろしでは交差カードが星形に露出し、独立審査で地表は below。頂部を下げると近景0〜40 mの被覆が1.000→0.502に下がり、足元の白い面も残った",
       "decision": "株は歩行の近景に採用。見下ろしの足元を部品の頂部の高さで直す方式は不採用",
       "revisit": "見下ろしの視点を内陸へ引くか、上から見ても刃が立つ草原の地表タイルを入り江に載せるとき",
-      "tags": ["sea_cove", "grass", "ground", "parts"],
+      "tags": [
+        "sea_cove",
+        "grass",
+        "ground",
+        "parts"
+      ],
       "source": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/round-17/overlook-38.png"
     },
     {
@@ -1812,7 +1920,12 @@
       "result": "縁から14 m の視点で、斜めに見た崖上の草が空を映して白い面になっていた。光線の探針で塗りは草（R=1）と確認し、roughness を上げて白い面が消えた",
       "decision": "採用。草の層は葉の間で光を吸うため、地面シェーダーの草はほぼ完全に粗くする",
       "revisit": "濡れた草や朝露を表すとき",
-      "tags": ["sea_cove", "grass", "shader", "ground"],
+      "tags": [
+        "sea_cove",
+        "grass",
+        "shader",
+        "ground"
+      ],
       "source": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/round-20/overlook-38.png"
     },
     {
@@ -1821,8 +1934,28 @@
       "result": "同じ岩の拡大配置は輪郭が反復しdetailGap 0.269。連続スキャンと岩盤の足元をつなぐ方法は0.198。前版0.221",
       "decision": "前景Boulder 04と対岸Cliff 02を採用。岸全体を同じ岩で埋める方式は不採用",
       "revisit": "歩行できる範囲に岩盤が入るとき、近接の面の密度とPC Playerの描画負荷を測る",
-      "tags": ["alpine", "rock", "water", "parts"],
+      "tags": [
+        "alpine",
+        "rock",
+        "water",
+        "parts"
+      ],
       "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/hero-rock/normal-waterline/comparison.jpg"
+    },
+    {
+      "id": "TD-029",
+      "method": "1パッケージごとに専用 C# メッシュビルダー（RegionSeaCove.cs 994行、RegionAlpineRiverVignette.cs 700行）や Cube×Voronoi 数式岩、30m 地形切断＋URP/Unlit 写真看板、スキャン 9.4倍非一様引き潰しで構築し Opus 5.5 で14〜20巡回す（2026-11-30）",
+      "result": "Claude 3セッション 3.05億キャッシュトークン・Codex 2時間を費やして両方とも基準未達（レゴ状の崖・水面の空中切断・ネオン緑反射）。他 Seed への横展開も不能",
+      "decision": "全面廃止・隔離（salvage-20261201）。Track A（Unity不要 CC0 スキャン一括＋env_asset_kit_preflight.py）∥ Track B（共通リグ）→ Track C（C#ゼロ layout.json 組立＋上限2巡＋env_package_code_audit.py）へ刷新し、担当上限を Sonnet high に固定",
+      "revisit": "―",
+      "tags": [
+        "workflow",
+        "mesh",
+        "rock",
+        "review",
+        "perf"
+      ],
+      "source": "D:/AI-Runs/VastCore/kickstart-overhaul-20261130/README-KICKSTART-PLAYBOOK.md"
     }
   ]
 }

@@ -80,30 +80,24 @@ the same version, entry point, and conditions. Limit other reads to the relevant
   about 30 m (far views as a backdrop); Seed / dive integration and walk routes
   come after the look is accepted (2026-11-30 AlpineRiver: a whole valley in 45
   minutes, below the existing packages).
-- For environment/visual packages, follow `docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md`
-  (DS-015) and `docs/02_design/SPATIAL_RENDERING_TECH_SPEC.md` (DS-016): run
-  `python scripts/build-work-hub.py --summary` and check DS-015 §2.0/§4.4 and DS-016 §3/§4.4 first;
-  run `python scripts/env_look_preflight.py round0 <review_dir>` (Round 0 structural ceiling check,
-  quantitative target anchor, tested decisions; each `ok`/`ceiling` needs an evidence image) before tweaking
-  numbers and `compare` each Look-Dev round (judge by `detailGap`; exposure/saturation moves only the tone `gap`);
-  before returning, run `env_look_preflight.py baseline <review_dir>` and record whether the result is below the
-  existing packages side by side (`qualityBaseline`);
-  procure missing objects, full-PBR textures (Albedo+NormalGL+Roughness+AO), or shaders before
-  building without waiting for the user to ask for texture swaps; proactively apply in-budget 3D
-  techniques beyond the user's phrasing (e.g. Height Blend, Biplanar, POM+PDO, Directional
-  Weathering/Wetness, Trim Sheets, Interior Mapping, Bounce+Specular Occlusion) and propose
-  boundary-changing ones (URP Decals, Mipmap Streaming, GPU Resident Drawer); run at least two
-  autonomous diagnosis-and-fix rounds (plus one structural pivot if needed); generate
-  the review page (`scripts/build-env-review-page.py`), update `environment-readiness.json`
-  (including each part's `quality`) and `scripts/build-work-hub.py`, promote breakthroughs to
-  shared shaders/DS-016/scripts, record 6-field residual tasks, and pass
-  `scripts/check-env-package-review.ps1 -RequirePartsGate -RequireSpatialTechGate` (plus
-  `-RequireGroundEvidence` for ground/parts work). Do not stop after Round 1 with only a "remaining gaps"
-  note. Record each round's effect and cost; revert changes with no measured gain
-  and add them to DS-015 4.4. If the same visual or volume gap persists across
-  two rounds or two user rejections, stop patching the existing structure and
-  switch to rebuilding the underlying assets or rendering method (DS-015 §4.1).
-  Never claim 3D eye-level volume from 2D top-down ground-coverage percentages alone.
+- For environment/visual packages, follow the **3-Track Data-Driven Pipeline** in
+  `docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md` (DS-015) and `SPATIAL_RENDERING_TECH_SPEC.md`
+  (DS-016), capping worker models at Claude `sonnet` (`high` effort; `haiku` for scans, split at 200k):
+  - **Track A (Asset Kit, zero Unity)**: batch-procure real CC0 scans/PBR/decals (`scripts/asset_kit_batch.py`)
+    and pass `python scripts/env_asset_kit_preflight.py <dir> --render [--natural]` + `scripts/check-textures.ps1`
+    before opening Unity. Do not sculpt natural rocks with math/Voronoi cubes or stretch scans anisotropically (>1.25x).
+  - **Track B (Shared Rig)**: upgrade only shared shaders and `RegionEnvironmentPackageMenu` (`ClearAfternoon`,
+    HeightBlend, `decals[]`, `grassScatter[]`). Package-specific C# `new Mesh` builders and `URP/Unlit` photo
+    backdrops are prohibited.
+  - **Track C (`layout.json` Assembly, 2-round hard cap)**: assemble in `Assets/Art/EnvironmentPackages/<Id>/layout.json`
+    with continuous outer terrain (focusing hero density within 35 m, never cutting terrain off in mid-air at 30 m).
+    Run `env_look_preflight.py round0`, iterate with `-environmentQuickReview true` (`unity recompile` when Editor is open),
+    run both `env_look_preflight.py compare` (`detailGap`) and `scripts/env_package_code_audit.py` each round, and stop
+    after 2 Look-Dev rounds—if an element stays `below`, return a Track A asset request instead of tweaking coordinates.
+    Before returning, run `env_look_preflight.py baseline`, `build-env-review-page.py`, update `environment-readiness.json`
+    + `build-work-hub.py`, and pass
+    `scripts/check-env-package-review.ps1 -RequirePartsGate -RequireSpatialTechGate -RequireCodeAndVisualAudit`
+    (plus `-RequireGroundEvidence` for ground/parts work). Never claim 3D volume from 2D coverage percentages alone.
 
 ## State Sync Is Part Of Completion
 

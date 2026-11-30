@@ -53,7 +53,7 @@ namespace Vastcore.Tests.PlayMode
             CanvasGroup map = explorer.transform.Find("Region Explorer Canvas").GetComponent<CanvasGroup>();
             RegionData region = explorer.Region;
             explorer.MoveCursor(0f, 0f);
-            ClickTool(map, "3Dへダイブ");
+            ClickTool(map, "3Dへダイブ [F]");
             Assert.That(world.Mode, Is.EqualTo(RegionWorldMode.Overview2D), "An ocean point must keep the map in control");
             Assert.IsTrue(map.interactable && map.blocksRaycasts);
 
@@ -61,7 +61,7 @@ namespace Vastcore.Tests.PlayMode
             explorer.MoveCursor(site.MapX, site.MapY);
 
             world.Streamer.MaxConcurrentBuilds = 0;
-            ClickTool(map, "3Dへダイブ");
+            ClickTool(map, "3Dへダイブ [F]");
             yield return null;
             Assert.That(world.Mode, Is.EqualTo(RegionWorldMode.Diving));
             Assert.IsFalse(world.Locomotion.Foot.IsActive, "The walker must stay out of the world while its collider is missing");
@@ -70,7 +70,7 @@ namespace Vastcore.Tests.PlayMode
             Assert.IsTrue(map.interactable && map.blocksRaycasts);
             world.Streamer.MaxConcurrentBuilds = 3;
 
-            ClickTool(map, "3Dへダイブ");
+            ClickTool(map, "3Dへダイブ [F]");
             Assert.That(world.Mode, Is.EqualTo(RegionWorldMode.Diving));
             Assert.IsFalse(map.interactable || map.blocksRaycasts, "The map must release input as soon as the dive begins");
             Assert.IsFalse(explorer.OpenFootpath(), "The footpath cannot start during the dive");
@@ -99,9 +99,15 @@ namespace Vastcore.Tests.PlayMode
             Assert.That(explorer.CursorMapPosition.x, Is.EqualTo(mapX).Within(0.0001f));
             Assert.That(explorer.CursorMapPosition.y, Is.EqualTo(mapY).Within(0.0001f));
 
-            ClickTool(map, "ドローン派遣");
+            ClickTool(map, "ドローン派遣 [R]");
             yield return WaitFor(() => world.Mode == RegionWorldMode.DroneRecon3D, 25f, "The map button should start full-screen recon");
             Assert.IsTrue(world.Drone.CameraRig.DroneCamera.enabled);
+            // 降下地点の近景が未生成の間は「着地できません」で戻る設計なので、ドローン直下の地形が揃うのを待ってから降りる
+            yield return WaitFor(() =>
+            {
+                DroneTelemetry telemetry = world.Drone.Autopilot.Telemetry;
+                return world.Streamer.IsTargetNearReady(telemetry.EastM, telemetry.SouthM);
+            }, 25f, "Terrain under the recon drone should become ready");
             world.ToggleDroneAndOpenWorld();
             yield return WaitFor(() => world.Mode == RegionWorldMode.OpenWorld3D, 25f, "Recon should hand off to the ground with terrain ready");
             Assert.That(world.Drone.CameraRig.DisplayMode, Is.EqualTo(DroneDisplayMode.PictureInPicture));

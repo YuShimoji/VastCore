@@ -16,6 +16,9 @@ param(
     # missing Forward+ cluster keyword, neon fringes, flat turf slopes, scaleXYZ beyond 1.35x).
     [switch]$RequireCodeAndVisualAudit,
 
+    # Opt-out only for legacy historical review manifests predating 2026-12-01.
+    [switch]$SkipCodeAndVisualAudit,
+
     # Code to audit instead of the shared environment rig (paths relative to the repository root).
     [string[]]$AuditCode = @()
 )
@@ -577,7 +580,7 @@ if ($stopReason -eq 'converged') {
 }
 
 # Code and visual-anomaly audit (scripts/env_package_code_audit.py)
-if ($RequireCodeAndVisualAudit) {
+if (($RequireCodeAndVisualAudit -or $RequireSpatialTechGate) -and -not $SkipCodeAndVisualAudit) {
     $repoRoot = Split-Path -Parent $PSScriptRoot
     $codePaths = if ($AuditCode.Count -gt 0) { $AuditCode } else {
         @(

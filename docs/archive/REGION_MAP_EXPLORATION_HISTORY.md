@@ -1505,3 +1505,132 @@ SP-021 7節の動きの撮影の行（止めている軸 E。原文のまま）:
 - 地表の被覆（2026-11-28）：散布の間隔を被覆率から決める規則と、画面での露出の計測（`-GroundExposure`）を [DS-015 3.3節](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md) に置いた。林は近景・中景で約70〜95%、遠景は床色、岩の海岸の礫は72→83%。遠景の樹木のインポスターは試作したが、描画時間に差が出ず不採用（2026-11-29、DS-015 3.3節）。
 - [水環境 DS-013](02_design/COASTAL_WATER_SPEC.md) の Unity サンプル。
 - 草原（2026-11-29）：Blender 5.2 Cycles で 2048px ワイド草カーテン・1024px シームレス遠景毛並み・`nat_grass_tussock` FBX 3変種を再制作し、水平下敷きを廃して交差ワイドカーテン＋地形法線ライティングへ刷新（5巡目）。視錐台 847k→257k〜320k 三角形、1600×900 MSAA4 GPU 差 +0.60〜2.30 ms（`look-mid` +1.81 ms）、sRGB 中央値 [99,96,60]（想定図 [97,97,49]）、着地後最大 8.8 ms・草 0.23 秒、EditMode 28/28 通過。[完成図と実画面（5巡目）](<D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/index.html>)・[前回](<D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-clumps/index.html>)。残るは本人による実機目視・美術採否。
+
+
+## 2026-12-01 3トラック体制への更新と容量整理で DS-015 から移した行（原文のまま）
+
+### DS-015 §5.1 `package-review.json` 最小スキーマ例（原文）
+
+```json
+{
+  "packageId": "woodland-temperate-forest",
+  "specPath": "docs/02_design/NATURAL_ENVIRONMENT_PACKAGES_SPEC.md",
+  "entryMenu": "Vastcore > Region Map > Woodland Samples > Forest",
+  "references": [
+    { "range": "mid", "source": "https://...", "takeaways": ["樹冠の塊", "林床の落葉層"] }
+  ],
+  "targetConceptImage": "target.png",
+  "unityBeforeImage": "before/mid-38.png",
+  "unityAfterImage": "after/mid-38.png",
+  "reusedAssets": [
+    { "tier": 1, "path": "Assets/Resources/RegionMap3D/RegionAtmosphere.hlsl", "role": "遠景霞と光" },
+    { "tier": 1, "path": "Assets/Art/Models/NAT/nat_dry_root_log/", "role": "倒木 Props" }
+  ],
+  "realizationMap": [
+    { "range": "far", "element": "山の輪郭と谷の霞", "tier": 1, "method": "高さ場と RegionAtmosphere.hlsl", "primitiveFallback": false },
+    { "range": "mid", "element": "樹冠の群落と切れ間", "tier": 2, "method": "CC0ベイク樹冠クラスタ", "primitiveFallback": false },
+    { "range": "near", "element": "林床と落葉の接地", "tier": 1, "method": "Poly Haven Forest Floor PBR + DS-011 FBX", "primitiveFallback": false }
+  ],
+  "iterations": [
+    {
+      "round": 1,
+      "diagnosis": "中景の樹冠が球状で隙間が目立ち、林床が単色に見える",
+      "action": "単色・入切で原因を切り分け、CC0 葉群ベイクと Forest Floor PBR へ差し替え",
+      "structuralPivot": true,
+      "improved": true
+    },
+    {
+      "round": 2,
+      "diagnosis": "道脇の落葉境界が直線的",
+      "action": "路肩の段差と落葉ブレンド幅を広げて再撮影",
+      "structuralPivot": false,
+      "improved": true,
+      "kept": false,
+      "rejectReason": "落葉の帯を広げても露出 near 0.71 → 0.72 で揺れの範囲、三角形 +80k。§4.4 に記録",
+      "cost": { "triangles": 80000, "gpuMs": null }
+    }
+  ],
+  "metrics": {
+    "buildMs": 990,
+    "triangles": 1840000,
+    "gpuMs": null,
+    "gpuBudgetNote": "PC Player 計測待ち"
+  },
+  "remainingGaps": [
+    "遠景の丘の霞コントラスト微差"
+  ],
+  "stopReason": "converged"
+}
+```
+
+地表が主役の新規制作・改修では、各 `iterations` にその巡の変更後または切り分け比較の `evidenceImage` を追加し、`round` は1から順に記録する。`groundEvidence` は次を持つ。
+
+```json
+{
+  "conceptSource": "Canvas書き出しの識別子、実景または生成の出所",
+  "captureConditions": "地点・seed・カメラ位置と向き・画角・日照・必要に応じて天候と時刻",
+  "candidateRevision": "候補のcommitまたは検証した作業ツリーを特定できる識別子",
+  "playEvidence": "play/walk-result.txt",
+  "terrain": { "comparisonImage": "diagnosis/terrain.png", "finding": "単色で見比べた結果と効いた形状変更" },
+  "material": { "comparisonImage": "diagnosis/material.png", "finding": "同じ地形で見比べた材質差と実寸" },
+  "props": { "comparisonImage": "diagnosis/props.png", "finding": "空地・群れ・接地を見比べた結果" },
+  "coverage": {
+    "method": "RegionMapPreview --ground-cover（seed 9）",
+    "bands": [
+      { "band": "near", "target": 0.55, "measured": 0.71 },
+      { "band": "mid", "target": 0.45, "measured": 0.26, "belowTargetReason": "中景は塊と材質で受け持つ。次巡で群れの層を広げる" }
+    ]
+  }
+}
+```
+
+### DS-015 §6 旧 Mission Packet テンプレート（2026-11-28 版・原文）
+
+環境パッケージの新規制作・改修を依頼する際は、以下の項目を埋めて渡す（手順の重複記述は避け、本書を参照する）。
+
+```text
+[VASTCORE MISSION]
+Outcome: <対象環境>の代表区間を通常入口から開き、理想図と同構図で遠・中・近の質感と接地を確認できる状態にする
+Why now: <解消する現在の見た目・構造上のボトルネック>
+Scope: <対象パッケージ・メニュー・出力先 D:\AI-Runs\VastCore\<作業名>\> / 含まない: 未承認の有料アセット導入・Packages変更
+Acceptance:
+  - 参照写真（出典付き）・完成想定図（Canvas書き出し等）・実現手段マップ（DS-015 §3、近中景 primitiveFallback=false）
+  - DS-016 §3 に基づくフルPBR配線（T1-PBR）と空間表現技術（HeightBlend/Biplanar/POM/Weathering/TrimSheet等）の自律適用、および次段3D技術提案（proactiveTechProposals 1〜2件）
+  - 通常入口からの同条件前後撮影（2地点・太陽60/38/20/10°）と操作証跡
+  - 距離帯ごとの被覆率の目標と計測値（DS-015 §3.3。地被・群れ・見本の3層、間隔は目標被覆率から逆算）
+  - 着手前に `env_look_preflight.py round0` で Round 0 と検証済みの判断（`testedDecisions`）を確かめ、同じ条件の不採用手法を繰り返さない
+  - 最低2巡の自律診断・修正（未収束なら構造ピボット1回）の記録。各巡の効果と費用（§3.4）と採否 `kept`
+  - DS-015 §5.3 に従い build-env-review-page.py で比較ページ（スライダー・部位クロップ・画像拡大・3D Props ライブラリ）を生成
+  - .\scripts\check-env-package-review.ps1 -ReviewDir "D:\AI-Runs\VastCore\<作業名>" -RequireGroundEvidence 通過
+Risk tier: routine
+Autonomy: DS-015 §4 に従い、共有資産照合→実装→診断→Round 2→必要時ピボット→機械検証→正本同期→commit/push まで自律完遂
+Stop only if: 未承認の有料アセット導入・Packages変更、GPU予算前提の変更、構造ピボット後の未収束、初回の大方針分岐
+Creative checkpoint: 選択済み intent と proof slice（未確定なら方向案2〜3件を先出ししつつ調査・基準撮影を進める）
+Sync on close: 該当設計文書（DS-011/013/014等）、environment-readiness.json、runtime-state.md（サイズ上限厳守）
+Start from: codex/vc-development-readiness-20260711, docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md, docs/02_design/environment-readiness.json, <該当spec>
+```
+
+### 6.2 部品調達・共通化用 Mission Packet テンプレート
+
+景観構築の前に不足オブジェクト・テクスチャ・シェーダー、または `sample_only` 部品の共通化を切り出す場合は、以下を埋めて別セッションへ渡す。
+
+```text
+[VASTCORE PARTS MISSION]
+Outcome: <対象環境>で使う <オブジェクト / テクスチャ / シェーダー> を実行時呼出可能な共有部品として揃える
+Why now: 本編構築前に不足部品を先行調達し、手続き箱・重複実装を防ぐ
+Scope: 対象部品と配置先（Assets/Art/Models/ / Resources/ / Scripts/RegionMap/View/） / 含まない: 本編レイアウト全面改修・有料アセット導入
+Acceptance:
+  - 参照実景・実寸・ピボット・LOD基準（DS-011 / DS-012）の遵守
+  - scripts/check-textures.ps1 / props-3d 書き出し / docs/props-inventory.html 更新
+  - environment-readiness.json の該当部品ステータスを ready へ更新し build-work-hub.py を再生成
+Stop only if: ライセンス不明・Packages変更・未決の美術方向分岐
+Start from: codex/vc-development-readiness-20260711, docs/02_design/environment-readiness.json, docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md
+```
+
+## 2026-12-01 文書の容量とワンオフ試作回収のために runtime-state から移した行（原文のまま）
+
+- Seed 9「高山の渓流」は交差草株・写真測量の岩・岸の平面反射を追加。133 m の歩行と地図復帰を再確認。前版は本人が基準未達と判定し、改修版の景観採否は未判定。[同視点比較](<D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/index.html>)
+- Seed 9「海食崖の入り江」：地図のボタンから移動、193.6 m 歩行、Esc で同じ地図へ戻る。割れ岩部品に加え、崖上に草原の草冠と近景の株、浜に礫の帯を配置。独立審査で岩と水は同等、地表・中景・空は未達。見下ろしは縁から14 m 内陸へ移した。草の揺らぎ・中景・雲の追加制作が本人待ち（RES-012）。[比較ページ](<D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html>)
+- 3D空間表現体系（2026-11-30）：[DS-016](02_design/SPATIAL_RENDERING_TECH_SPEC.md) Phase S1・S2 を実装し検証完了（[VastcoreSurfaceTech.hlsl](../Assets/Resources/RegionMap3D/VastcoreSurfaceTech.hlsl)、`RegionTownSolid` 5種NormalGL＋GGX＋窓Interior Mapping＋DBuffer Decal＋雨天濡れ、`EnvironmentPackageGround` 3層Height Blend、`PC_Renderer` DBuffer Decal、Mipmap Streaming 768MB、[晴天/雨天検証画](<D:/AI-Runs/VastCore/spatial-tech-s1-s2/>)）。ジャンル別制作・独立レビューループ6組は [Prompt一覧](<D:/AI-Runs/VastCore/mission-packets/GENRE_PROMPTS_AND_REVIEW_LOOP.md>)。
+- シェーダー総点検・自然環境光統一（2026-11-30）：`RegionAtmosphere.hlsl` / `RegionAtmosphere.cs` に指数高さ積分霞・Mie前方散乱・Sky Dome解析IBL・Jimenez Multi-Bounce AO・Specular AA・Lagarde Specular Occlusion・`RegionIndirectDiffuse`・逆光SSSを整備し、`RegionTerrain`・`RegionWoodland` / `RegionParkFoliage`（Cutout `DepthOnly`/`DepthNormals` 追加）・`RegionPlants`・`RegionGrasslandCover`・`RegionTownSolid`・`RegionProp`・`EnvironmentPackageGround`・`RegionDryCreekGround`・`RegionRoadMargin`・`RegionCoastWater`・`RegionFracturedRockImpostor`・`RegionTreeContactShadow`・`WildernessUrpSurface`/`Tread` を統一。`ClearAfternoon` を ACES＋SplitToning 化し `PC_Renderer` SSAO を調整。`D:\vcv\VastCore` でコンパイル通過・撮影ログのシェーダー警告/エラー0件・2巡比較済み（[前後比較](<D:/AI-Runs/VastCore/shader-audit-20261130/index.html>)）。EditMode 753/755（失敗2件は街路樹旧テスト・Voyage UI テクスチャ台帳で変更範囲外）。
+- 積乱雲・体積雲・ワールドHDR連携（2026-11-30）：`Packages/com.vastcore.weather/` に `WeatherCloudNoise.compute`（128³ Perlin-Worley＋32³ Curl/Worley）、単一統合 `CumulonimbusSuper`（84-step・8段光線マーチ・HDR散乱・対流シア）、`SampleSky` Rayleigh+Mie HDR、`SampleSurface` `_WeatherCloudShadow` 落影＋FBM山稜＋Fresnel海波、URP `ACES` Tonemapping＋SplitToning＋Bloom を連携（[DS-016 §10](02_design/CLIMATE_VISUAL_INTEGRATION_SPEC.md#10-積乱雲と体積雲の立体化極限陰影hdrワールド照明連携2026-11-30)）。Round 4 後に空気感・海面深み・雨柱を再調律（太陽斜光 18°/`#FFD8A4`・スレート空 `#284D6E`・海面暗色 `#0B1620`＋波法線強化・遠景島平滑低背化・`Volume.shader` 2Dハッシュ化＋上層ストリーク＋縦筋RainCurtain）し、`CumulonimbusAcrossSea` 1600×900（27.92 ms）および `BeyondRidge`/`StreetThunderstorm`/`MountainValleyFog` の非回帰を確認（`ExitCode=0`）。[比較ページ](<D:/AI-Runs/VastCore/cumulonimbus-realism/index.html>)・[更新画](<D:/AI-Runs/VastCore/cumulonimbus-realism/round5-final/CumulonimbusAcrossSea-weather.png>)。

@@ -63,9 +63,7 @@ Play で歩行経路を確認する。W/S で前後、A/D で視線、Space で�
 
 `Alpine River (Seed 9)` は地域探索の Play を開く。地図の「高山の渓流」で X30.9082、Y68.4082 の地点へ移動し、133 m の小径を歩ける。Esc で同じ地図へ戻る。[AlpineRiver.prefab](../../Assets/Resources/RegionMap3D/AlpineRiver.prefab) は Play 時に谷・流水・植生を生成する。水面は URP の Depth Texture と Opaque Texture を使い、訪問時の淵は平面反射で対岸を映す。[同視点の実機比較](<D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/index.html>)
 
-`Alpine River (30 m Review)` は目線高1.65 mの独立サンプルをPlay Modeで開く。左岸の小径、河床礫が透ける浅瀬、早瀬、対岸の岩層を一枚で確認できる。[配置・同視点比較・既存基準](<D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html>)。素材と出所は [AlpineRiverVignette](../../Assets/Art/EnvironmentPackages/AlpineRiverVignette/)。
-
-`Sea Cliff Cove (Seed 9)` は地域探索の Play を開く。地図の「海食崖の入り江」で X4.1504、Y56.9824 の海岸へ移動し、崖上から浜へ下る 193.6 m の小径を歩ける。Esc で同じ地図へ戻る。[SeaCliffCove.prefab](../../Assets/Resources/RegionMap3D/SeaCliffCove.prefab) は Play 時に崖・海食柱・浅瀬・浜の礫を生成し、海岸線の向きに合わせて置く。崖面・海食柱・アーチは [build_sea_cove_rocks.py](../../scripts/blender/build_sea_cove_rocks.py) が Blender で作る割れ岩の部品（`Resources/RegionMap3D/SeaCove/`）を並べて焼き込む。崖上は地面シェーダーに草原の草冠を重ね、見る位置から30 m以内に草原の近景の株（`RegionGrasslandCover.MeadowCurtainMesh`）を植える。[比較ページ](<D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html>)
+旧ワンオフ C# 試作の `AlpineRiverVignette`（専用 C# による 30 m 切断試作）と `SeaCliffCove`（専用 C#・数式岩試作）は `D:/AI-Runs/VastCore/salvage-20261201/` へ退避し、[DS-015](ENVIRONMENT_PRODUCTION_PIPELINE.md) の3トラック方式（共有スキャン岩 `Assets/Art/Models/NAT/nat_scan_*` ＋ `layout.json` データ駆動配置）で再構築する対象とした。旧比較記録は [渓流30m試作](<D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html>)・[海食崖試作](<D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html>)。
 
 FBX を組み合わせる区画の編集元は各フォルダの `layout.json`。`parts` は地形・水面・背景・地被・群れ・個体を持ち、各部品が FBX、LOD、材質と出所を参照する。`views`（`ground` と `overview` を含む任意の数）と `walk` は代表区画の撮影・歩行用。`layout.json` を選んで `Rebuild Selected Package Prefab`（全件は `Rebuild All Package Prefabs`）から再生成する。
 

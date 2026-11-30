@@ -175,85 +175,14 @@ flowchart TD
 環境パッケージの返却前・commit 前に、レビューディレクトリ（`D:\AI-Runs\VastCore\<作業名>\`）へ `package-review.json` を出力し、以下を実行して通過させる。
 
 ```powershell
-.\scripts\check-env-package-review.ps1 -ReviewDir "D:\AI-Runs\VastCore\<作業名>"
+.\scripts\check-env-package-review.ps1 -ReviewDir "D:\AI-Runs\VastCore\<作業名>" -RequirePartsGate -RequireSpatialTechGate -RequireCodeAndVisualAudit
 # 地表が主役・部品先行の新規制作・改修の返却
-.\scripts\check-env-package-review.ps1 -ReviewDir "D:\AI-Runs\VastCore\<作業名>" -RequireGroundEvidence -RequirePartsGate
+.\scripts\check-env-package-review.ps1 -ReviewDir "D:\AI-Runs\VastCore\<作業名>" -RequireGroundEvidence -RequirePartsGate -RequireSpatialTechGate -RequireCodeAndVisualAudit
 ```
 
-### 5.1 `package-review.json` 最小スキーマ
+### 5.1 `package-review.json` スキーマ契約
 
-```json
-{
-  "packageId": "woodland-temperate-forest",
-  "specPath": "docs/02_design/NATURAL_ENVIRONMENT_PACKAGES_SPEC.md",
-  "entryMenu": "Vastcore > Region Map > Woodland Samples > Forest",
-  "references": [
-    { "range": "mid", "source": "https://...", "takeaways": ["樹冠の塊", "林床の落葉層"] }
-  ],
-  "targetConceptImage": "target.png",
-  "unityBeforeImage": "before/mid-38.png",
-  "unityAfterImage": "after/mid-38.png",
-  "reusedAssets": [
-    { "tier": 1, "path": "Assets/Resources/RegionMap3D/RegionAtmosphere.hlsl", "role": "遠景霞と光" },
-    { "tier": 1, "path": "Assets/Art/Models/NAT/nat_dry_root_log/", "role": "倒木 Props" }
-  ],
-  "realizationMap": [
-    { "range": "far", "element": "山の輪郭と谷の霞", "tier": 1, "method": "高さ場と RegionAtmosphere.hlsl", "primitiveFallback": false },
-    { "range": "mid", "element": "樹冠の群落と切れ間", "tier": 2, "method": "CC0ベイク樹冠クラスタ", "primitiveFallback": false },
-    { "range": "near", "element": "林床と落葉の接地", "tier": 1, "method": "Poly Haven Forest Floor PBR + DS-011 FBX", "primitiveFallback": false }
-  ],
-  "iterations": [
-    {
-      "round": 1,
-      "diagnosis": "中景の樹冠が球状で隙間が目立ち、林床が単色に見える",
-      "action": "単色・入切で原因を切り分け、CC0 葉群ベイクと Forest Floor PBR へ差し替え",
-      "structuralPivot": true,
-      "improved": true
-    },
-    {
-      "round": 2,
-      "diagnosis": "道脇の落葉境界が直線的",
-      "action": "路肩の段差と落葉ブレンド幅を広げて再撮影",
-      "structuralPivot": false,
-      "improved": true,
-      "kept": false,
-      "rejectReason": "落葉の帯を広げても露出 near 0.71 → 0.72 で揺れの範囲、三角形 +80k。§4.4 に記録",
-      "cost": { "triangles": 80000, "gpuMs": null }
-    }
-  ],
-  "metrics": {
-    "buildMs": 990,
-    "triangles": 1840000,
-    "gpuMs": null,
-    "gpuBudgetNote": "PC Player 計測待ち"
-  },
-  "remainingGaps": [
-    "遠景の丘の霞コントラスト微差"
-  ],
-  "stopReason": "converged"
-}
-```
-
-地表が主役の新規制作・改修では、各 `iterations` にその巡の変更後または切り分け比較の `evidenceImage` を追加し、`round` は1から順に記録する。`groundEvidence` は次を持つ。
-
-```json
-{
-  "conceptSource": "Canvas書き出しの識別子、実景または生成の出所",
-  "captureConditions": "地点・seed・カメラ位置と向き・画角・日照・必要に応じて天候と時刻",
-  "candidateRevision": "候補のcommitまたは検証した作業ツリーを特定できる識別子",
-  "playEvidence": "play/walk-result.txt",
-  "terrain": { "comparisonImage": "diagnosis/terrain.png", "finding": "単色で見比べた結果と効いた形状変更" },
-  "material": { "comparisonImage": "diagnosis/material.png", "finding": "同じ地形で見比べた材質差と実寸" },
-  "props": { "comparisonImage": "diagnosis/props.png", "finding": "空地・群れ・接地を見比べた結果" },
-  "coverage": {
-    "method": "RegionMapPreview --ground-cover（seed 9）",
-    "bands": [
-      { "band": "near", "target": 0.55, "measured": 0.71 },
-      { "band": "mid", "target": 0.45, "measured": 0.26, "belowTargetReason": "中景は塊と材質で受け持つ。次巡で群れの層を広げる" }
-    ]
-  }
-}
-```
+必須キー（`packageId`, `specPath`, `entryMenu`, `references`, `targetConceptImage`, `unityBeforeImage`, `unityAfterImage`, `reusedAssets`, `realizationMap`, `partsReadiness`, `spatialTech`, `proactiveTechProposals`, `round0Preflight`, `imageMetrics` v2, `qualityBaseline`, `iterations`, `metrics`, `remainingGaps`, `residualTasks`, `stopReason`, 地表主役時の `groundEvidence`）の実行契約は `scripts/check-env-package-review.ps1` が検証する。2026-11-28 版の JSON 記入例全文は [履歴](../archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-12-01-3トラック体制への更新と容量整理で-ds-015-から移した行原文のまま) へ原文のまま移した。
 
 ### 5.2 検証スクリプトが拒否（FAIL）する条件
 
@@ -299,45 +228,19 @@ Codex・Claude・Antigravity のいずれが環境パッケージを提出する
 
 ---
 
-## 6. Codex / 開発担当向け Mission Packet テンプレート（環境パッケージ用）
+## 6. 3トラック分離・データ駆動パイプライン規約（2026-12-01 刷新）
 
-環境パッケージの新規制作・改修を依頼する際は、以下の項目を埋めて渡す（手順の重複記述は避け、本書を参照する）。
+従来の「1セッションが C# メッシュ造形・モデリング・シェーダー・コールドバッチ撮影を直列で抱える」方式を廃止し、全環境パッケージ制作を以下の **Track A ∥ Track B → Track C** に分離する（旧 2026-11-28 版テンプレート全文は [履歴](../archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-12-01-3トラック体制への更新と容量整理で-ds-015-から移した行原文のまま)、実行用 Prompt は `D:\AI-Runs\VastCore\kickstart-overhaul-20261130\`）。
 
-```text
-[VASTCORE MISSION]
-Outcome: <対象環境>の代表区間を通常入口から開き、理想図と同構図で遠・中・近の質感と接地を確認できる状態にする
-Why now: <解消する現在の見た目・構造上のボトルネック>
-Scope: <対象パッケージ・メニュー・出力先 D:\AI-Runs\VastCore\<作業名>\> / 含まない: 未承認の有料アセット導入・Packages変更
-Acceptance:
-  - 参照写真（出典付き）・完成想定図（Canvas書き出し等）・実現手段マップ（DS-015 §3、近中景 primitiveFallback=false）
-  - DS-016 §3 に基づくフルPBR配線（T1-PBR）と空間表現技術（HeightBlend/Biplanar/POM/Weathering/TrimSheet等）の自律適用、および次段3D技術提案（proactiveTechProposals 1〜2件）
-  - 通常入口からの同条件前後撮影（2地点・太陽60/38/20/10°）と操作証跡
-  - 距離帯ごとの被覆率の目標と計測値（DS-015 §3.3。地被・群れ・見本の3層、間隔は目標被覆率から逆算）
-  - 着手前に `env_look_preflight.py round0` で Round 0 と検証済みの判断（`testedDecisions`）を確かめ、同じ条件の不採用手法を繰り返さない
-  - 最低2巡の自律診断・修正（未収束なら構造ピボット1回）の記録。各巡の効果と費用（§3.4）と採否 `kept`
-  - DS-015 §5.3 に従い build-env-review-page.py で比較ページ（スライダー・部位クロップ・画像拡大・3D Props ライブラリ）を生成
-  - .\scripts\check-env-package-review.ps1 -ReviewDir "D:\AI-Runs\VastCore\<作業名>" -RequireGroundEvidence 通過
-Risk tier: routine
-Autonomy: DS-015 §4 に従い、共有資産照合→実装→診断→Round 2→必要時ピボット→機械検証→正本同期→commit/push まで自律完遂
-Stop only if: 未承認の有料アセット導入・Packages変更、GPU予算前提の変更、構造ピボット後の未収束、初回の大方針分岐
-Creative checkpoint: 選択済み intent と proof slice（未確定なら方向案2〜3件を先出ししつつ調査・基準撮影を進める）
-Sync on close: 該当設計文書（DS-011/013/014等）、environment-readiness.json、runtime-state.md（サイズ上限厳守）
-Start from: codex/vc-development-readiness-20260711, docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md, docs/02_design/environment-readiness.json, <該当spec>
-```
-
-### 6.2 部品調達・共通化用 Mission Packet テンプレート
-
-景観構築の前に不足オブジェクト・テクスチャ・シェーダー、または `sample_only` 部品の共通化を切り出す場合は、以下を埋めて別セッションへ渡す。
-
-```text
-[VASTCORE PARTS MISSION]
-Outcome: <対象環境>で使う <オブジェクト / テクスチャ / シェーダー> を実行時呼出可能な共有部品として揃える
-Why now: 本編構築前に不足部品を先行調達し、手続き箱・重複実装を防ぐ
-Scope: 対象部品と配置先（Assets/Art/Models/ / Resources/ / Scripts/RegionMap/View/） / 含まない: 本編レイアウト全面改修・有料アセット導入
-Acceptance:
-  - 参照実景・実寸・ピボット・LOD基準（DS-011 / DS-012）の遵守
-  - scripts/check-textures.ps1 / props-3d 書き出し / docs/props-inventory.html 更新
-  - environment-readiness.json の該当部品ステータスを ready へ更新し build-work-hub.py を再生成
-Stop only if: ライセンス不明・Packages変更・未決の美術方向分岐
-Start from: codex/vc-development-readiness-20260711, docs/02_design/environment-readiness.json, docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md
-```
+- **モデル・トークン上限**: 作業担当のモデル上限は Claude `claude-sonnet-5-5`（effort `high`、走査・集計は `haiku`）または Codex `high` とし、150k〜200k トークンで分割する（Opus 5.5 による多巡撮影ループは禁止）。
+- **Track A（共有 Asset Kit 工場・Unity 起動禁止）**:
+  - Blender 5.2 と Python（`scripts/asset_kit_batch.py`）のみで `Assets/Art/Models/`・`Assets/Art/Textures/` に実寸等方スケール・底面ピボット・LOD0/1・PBR 4枚（Albedo/NormalGL/Roughness/AO）を一括整備する。
+  - 自然岩・露頭は **100% CC0 実写スキャン由来** とし、`primitive_cube_add` × `voronoi` 等の数式造形を禁止する。
+  - 納品前に必ず `python scripts/env_asset_kit_preflight.py <dir> --render [--natural]`（1.70 m 基準棒付きクレイ検品シート・軸整列率検査）と `scripts/check-textures.ps1` をエラー 0 で通す。`Assets/Scripts/` と `.shader` は触らない。
+- **Track B（共有 Look & Scatter Rig）**:
+  - 共通の `RegionEnvironmentPackageMenu`、`RegionPackageDecal`、`RegionPackageGrassScatter`、および共有シェーダー（Forward+ `_CLUSTER_LIGHT_LOOP` 必須、3層 Height Blend、`ClearAfternoon` 設計値＋遠景雲）のみを整備する。`Assets/Art/Models/` は触らず Track A と並列実行する。
+- **Track C（C# ゼロ `layout.json` 組立・上限 2 巡ハードキャップ）**:
+  - **新規 `.cs` / 新規 `.shader` 作成禁止**: パッケージ固有の `new Mesh` ビルダーや専用シェーダーを作らず、`Assets/Art/EnvironmentPackages/<Id>/layout.json` と共通 `RegionEnvironmentPackageMenu` のみで組む。
+  - **30 m 空中切断・`URP/Unlit` 写真看板・非一様引き潰し禁止**: 地形と水面は外周（180〜300 m）まで連続させ、手前 35 m に高密度部品を集中させる。スキャン資産の `scaleXYZ` 最大/最小軸比は `1.25` 以内（エンジン上限 `1.35`）とする。
+  - **高速確認と 2 巡上限**: 開いた検証 Editor への `unity recompile` と `-environmentQuickReview true`（`ground-38.png` 1枚）で回し、各巡で `env_look_preflight.py compare`（`detailGap`）と `scripts/env_package_code_audit.py` の両方を実行する。**2 巡で `below` が残る要素はシーン側での座標微調整を即停止し、不足部品仕様を Track A へ差し戻す。**
+  - 返却時は `check-env-package-review.ps1 -RequireGroundEvidence -RequirePartsGate -RequireSpatialTechGate -RequireCodeAndVisualAudit` を通過させる（`-RequireSpatialTechGate` 指定時は `env_package_code_audit.py` が自動実行される）。

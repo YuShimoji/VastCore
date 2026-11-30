@@ -54,15 +54,23 @@ namespace Vastcore.RegionMap
                 if (!_tweens.Contains(tween)) continue;
                 float t = (Time - tween.Start) / tween.Duration;
                 if (t < 0f) continue;
-                if (t >= 1f)
+                try
                 {
-                    _tweens.Remove(tween);
-                    tween.Apply(1f);
-                    if (tween.Done != null) tween.Done();
+                    if (t >= 1f)
+                    {
+                        _tweens.Remove(tween);
+                        tween.Apply(1f);
+                        if (tween.Done != null) tween.Done();
+                    }
+                    else
+                    {
+                        tween.Apply(t);
+                    }
                 }
-                else
+                catch (MissingReferenceException)
                 {
-                    tween.Apply(t);
+                    // 別の地域へ移る等で、動きの対象（行・印・光）が作り直されて破棄済み。その動きだけ捨てる
+                    _tweens.Remove(tween);
                 }
             }
         }
