@@ -74,11 +74,20 @@ the same version, entry point, and conditions. Limit other reads to the relevant
   packages into one package at a time (docs/INTERACTION_NOTES.md "Framing
   Environment / Look Requests"): get the painted target image accepted first,
   then build; a standalone sample returns as `standalone_unaccepted`.
+  Showing the target means ending the turn and waiting for the user's reply;
+  build in the same turn only if the user wrote that the target check is
+  skipped. The first pass of a new package is one eye-level vignette within
+  about 30 m (far views as a backdrop); Seed / dive integration and walk routes
+  come after the look is accepted (2026-11-30 AlpineRiver: a whole valley in 45
+  minutes, below the existing packages).
 - For environment/visual packages, follow `docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md`
   (DS-015) and `docs/02_design/SPATIAL_RENDERING_TECH_SPEC.md` (DS-016): run
   `python scripts/build-work-hub.py --summary` and check DS-015 §2.0/§4.4 and DS-016 §3/§4.4 first;
   run `python scripts/env_look_preflight.py round0 <review_dir>` (Round 0 structural ceiling check,
-  quantitative target anchor, tested decisions) before tweaking numbers and `compare` each Look-Dev round;
+  quantitative target anchor, tested decisions; each `ok`/`ceiling` needs an evidence image) before tweaking
+  numbers and `compare` each Look-Dev round (judge by `detailGap`; exposure/saturation moves only the tone `gap`);
+  before returning, run `env_look_preflight.py baseline <review_dir>` and record whether the result is below the
+  existing packages side by side (`qualityBaseline`);
   procure missing objects, full-PBR textures (Albedo+NormalGL+Roughness+AO), or shaders before
   building without waiting for the user to ask for texture swaps; proactively apply in-budget 3D
   techniques beyond the user's phrasing (e.g. Height Blend, Biplanar, POM+PDO, Directional

@@ -114,15 +114,18 @@ flowchart LR
 3. **ポストプロセス・URP 連携**: 対象シーン/プリセットで `ACES` Tonemapping・`HDR` 出力・`DepthNormals`・`DBuffer Decal` が OFF のまま放置されていないか（シェーダー単体でいくら密度や色を変えてもトーンマップと世界照明が切れていれば画は平坦に留まる）。
 4. **完成想定図の定量アンカー**: 着手時に `targetConceptImage`（同じ視点で描いた絵。図面・説明図は不可。組み画像は `targetConceptCrop` で区画を指定）から輝度・コントラスト・細部量の目標値を決め、Round 1 試写で差が大きければ微調整ではなく構造を変更する。
 
-**実行（全エージェント共通の3コマンド。指示文の書き方やエージェントの種類に依存させない）**
+**実行（全エージェント共通の4コマンド。指示文の書き方やエージェントの種類に依存させない）**
 
 | 時点 | コマンド | 結果 |
 |---|---|---|
-| Round 1 の前 | `python scripts/env_look_preflight.py round0 <review_dir> [--target target.png] [--keywords grass]` | `package-review.json` に `round0Preflight`（上の4点。`todo` → `ok`／`ceiling`／`not_applicable` と根拠1行）を作り、4 の目標値を想定図から自動で入れる。共有シェーダーの関数一覧と `environment-readiness.json` の `testedDecisions`（検証済みの判断）を表示する |
-| Look-Dev の各巡 | `python scripts/env_look_preflight.py compare <review_dir> <候補.png>` | 1視点・1太陽角の候補と想定図の差 `gap`（固定の10指標。近い < 0.06 ≤ 一部の差 < 0.15 ≤ 遠い）と差の大きい項目を出す |
-| 返却の前 | `python scripts/build-env-review-page.py <review_dir>` | `imageMetrics`（画像の SHA-256 付き）を書き、比較ページに定量比較を載せる |
+| Round 1 の前 | `python scripts/env_look_preflight.py round0 <review_dir> [--target target.png] [--keywords grass]` | `package-review.json` に `round0Preflight`（上の4点。`todo` → `ok`／`ceiling`／`not_applicable` と根拠1行。1〜3 の `ok`・`ceiling` は根拠画像 `evidenceImage`＝単色表示・物を外した材質だけの画・ポスト入切）を作り、4 の目標値を想定図から自動で入れる。共有シェーダーの関数一覧と `environment-readiness.json` の `testedDecisions`（検証済みの判断）を表示する |
+| Look-Dev の各巡 | `python scripts/env_look_preflight.py compare <review_dir> <候補.png>` | 1視点・1太陽角の候補と想定図の差を2つに分けて出す。細部・構図の差 `detailGap`（輝度を標準化した帯ごとの輪郭・細かな質感と明暗の配置。露出・彩度では動かない。近い < 0.20 ≤ 一部の差 < 0.40 ≤ 遠い）と、色調の差 `gap`（固定の10指標。近い < 0.06 ≤ 一部の差 < 0.15 ≤ 遠い）。構造の改善は `detailGap` で判断する |
+| 返却の前 | `python scripts/env_look_preflight.py baseline <review_dir> [--against <他の作業フォルダ>]` | 想定図・今回・既存パッケージの最終画像を1枚に並べ、`qualityBaseline`（`verdict` not_below／below、要素3件以上、判定者と `reviewerRole` user／independent_agent／self）の枠を作る |
+| 返却の前 | `python scripts/build-env-review-page.py <review_dir>` | `imageMetrics`（画像の SHA-256 付き）を書き、比較ページの先頭に並べ比べ、続けて定量比較を載せる |
 
-`check-env-package-review.ps1 -RequireSpatialTechGate` は次を拒否する：`round0Preflight` が無い・未判定、`ceiling` があるのに Round 1 が構造刷新でない、`imageMetrics` が無い・画像と不一致（手入力や古い値）、想定図が図面（`not_comparable`）、`verdict: far` のまま `converged`、構造刷新をしたのに `knowledgeLoopback` が無い。`partial` で `converged` は警告（差を「なし」と書かない）。指標は平坦さ・暗部・細部量・想定図の種類の誤りを捉えるが、目の高さの立体量は測れない（草原の 5 巡で輝度の差は小さいまま本人は量不足と判断した）。立体量は `groundEvidence.volumeCheck` と目視で決める。
+`check-env-package-review.ps1 -RequireSpatialTechGate` は次を拒否する：`round0Preflight` が無い・未判定、`ceiling` があるのに Round 1 が構造刷新でない、`imageMetrics` が無い・画像と不一致（手入力や古い値）、想定図が図面（`not_comparable`）、`verdict: far` のまま `converged`、構造刷新をしたのに `knowledgeLoopback` が無い、Round 0 の根拠画像が無い、`imageMetrics` が旧版（色調の差だけ）、`qualityBaseline` が無い・未判定・並べ比べ画像と不一致、`below` のまま `converged`／`standalone_unaccepted`、制作担当の自己判定だけで `converged`。`partial` で `converged` と、色調の差だけ下がった巡（`toneOnlyGain`）は警告（差を「なし」と書かない）。
+
+想定図との差の数値は、パッケージ同士の品質を比べられない。2026-11-30 の AlpineRiver は色調の差 0.091 で過去の全パッケージより小さく、細部・構図の差 0.369 も過去品（0.53〜0.90）より小さかったが、本人は既存品より明らかに劣ると判定した。Round 3→5 の色調の差の改善は露出・彩度によるもので、細部・構図の差は 0.352→0.369 と悪化していた。既存品を下回っていないかは並べ比べで判定する。指標は平坦さ・暗部・細部量・想定図の種類の誤りを捉えるが、目の高さの立体量は測れない（草原の 5 巡で輝度の差は小さいまま本人は量不足と判断した）。立体量は `groundEvidence.volumeCheck` と目視で決める。
 
 - **知識還流ルール**: 構造刷新や新技法で画・負荷が改善した場合、その成果を `runtime-state.md`（100行上限で履歴へ押し出される）だけに留めず、完了時に (1) 共通コード/シェーダー（`VastcoreSurfaceTech.hlsl`, `RegionAtmosphere.hlsl` 等）、(2) 本仕様 §3 の標準レシピ、(3) `environment-readiness.json` の `testedDecisions`（採否・条件・数値・再検討の条件。容量で履歴へ移さない）、(4) 機械検証スクリプトのいずれかへ昇格させ、`package-review.json` の `knowledgeLoopback`（`kind`: `shared_code`／`spec`／`tested_decision`／`check_script`、`path`、`note`）に記録する。
 

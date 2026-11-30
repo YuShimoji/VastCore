@@ -224,6 +224,12 @@
 
   反映：原因は依頼文ではなく、(1) 弱い構造を温存した数値調整（積乱雲 Round 1 の差 gap 0.184＝変更前と同じ）、(2) 一致した指標だけで収束と記録（再計算で std・暗部・彩度が未達）、(3) 検証済みの判断16行が容量で履歴へ移り正本が空、(4) 想定図が図面・組み画像で比較不能、の4点。`scripts/env_look_preflight.py`（round0・compare・metrics）、`imageMetrics`・`round0Preflight`・`knowledgeLoopback` の検査、台帳 `testedDecisions`・RES-010、OPERATOR_WORKFLOW の依頼タイプ別の表、G1〜G6・R0 パケットへ入れた（DS-016 §4.4）。前段の台帳修復と Round 0 の文書化は `058238b`。
 
+- 2026-11-30（AlpineRiver の品質低下の原因と再発防止）。本人原文：
+  > 上記の方法でCodexに依頼しましたが、明らかに求めていたレベルとはかけ離れています。しかも、これはこれまでに作成された他の環境パッケージよりもかなり劣る段階での提出です。このようなことが起こるのがどうしてなのか知りたいです。
+  > 3点とも入れる
+
+  反映：原因は、雛形の「1回見せて」で想定図の確認を待たなかった、谷全体を Seed へ45分で組み込んだ範囲の拡大、色調の差 gap が露出で下がり過去の全パッケージより「近い」と出た、Round 0 の自己申告、既存品との比較が無い、の5点。雛形と初回の範囲（30 m の一場面）を OPERATOR_WORKFLOW・REPO_LOCAL_RULES に、細部・構図の差 `detailGap`・`baseline` の並べ比べ・Round 0 の根拠画像を `env_look_preflight.py` と検査に入れた（DS-016 §4.4、TD-021）。
+
 ## Standing Reporting Preferences
 
 - Use Japanese for normal project reports.

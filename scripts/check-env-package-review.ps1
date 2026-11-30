@@ -390,6 +390,13 @@ else {
         elseif ([string]::IsNullOrWhiteSpace([string]$e.note)) {
             Add-TechGateIssue "round0Preflight.$k.note is empty; state the evidence in one line."
         }
+        # 2026-11-30 AlpineRiver: all three were written 'ok' without looking, over clay-like rocks and flat grass.
+        if ($k -ne 'quantAnchor' -and @('ok', 'ceiling') -contains $st) {
+            $ev = Get-ReviewFile ([string]$e.evidenceImage)
+            if (-not $ev -or $ev.Length -eq 0 -or $ev.Extension -notin @('.png', '.jpg', '.jpeg', '.webp')) {
+                Add-TechGateIssue "round0Preflight.$k.evidenceImage must point to the capture the '$st' judgement was read from (geometry: clay/unlit view, shaderWiring: material-only view without props, postProcess: post on/off)."
+            }
+        }
         if ($st -eq 'ceiling') { $ceiling += $k }
     }
     if ($ceiling.Count -gt 0 -and $iters.Count -gt 0 -and $iters[0].structuralPivot -ne $true) {
@@ -400,6 +407,9 @@ else {
 $im = if ($m.PSObject.Properties['imageMetrics']) { $m.imageMetrics } else { $null }
 if ($null -eq $im -or [string]$im.generator -ne 'scripts/env_look_preflight.py') {
     Add-TechGateIssue 'imageMetrics is missing or not machine-generated; run python scripts/build-env-review-page.py <review_dir> (or scripts/env_look_preflight.py metrics).'
+}
+elseif ([int]$im.version -lt 2 -or $null -eq $im.detailGap) {
+    Add-TechGateIssue 'imageMetrics is version 1 (tone gap only, which exposure alone can lower); regenerate with scripts/build-env-review-page.py to add detailGap.'
 }
 else {
     foreach ($pair in @(@('target', 'targetConceptImage'), @('before', 'unityBeforeImage'), @('after', 'unityAfterImage'))) {
@@ -414,18 +424,67 @@ else {
         }
     }
     $verdict = [string]$im.verdict
-    $worstText = (@($im.worst) | ForEach-Object { "$($_.label) $($_.value)/$($_.target) $($_.note)" }) -join '; '
+    $worstText = (@($im.detailWorst) + @($im.worst) | ForEach-Object { "$($_.label) $($_.value)/$($_.target) $($_.note)" }) -join '; '
     if ($verdict -eq 'not_comparable') {
         Add-TechGateIssue 'targetConceptImage is a diagram or explanatory figure, not a painted view from the review camera; paint the target first (DS-015 §3).'
     }
     elseif ($stopReason -eq 'converged' -and $verdict -eq 'far') {
-        Add-TechGateIssue "stopReason='converged' while imageMetrics.verdict='far' (gap $($im.gap.after)): $worstText"
+        Add-TechGateIssue "stopReason='converged' while imageMetrics.verdict='far' (detail gap $($im.detailGap.after), tone gap $($im.gap.after)): $worstText"
     }
     elseif ($stopReason -eq 'converged' -and $verdict -eq 'partial') {
-        Add-Warn "imageMetrics.verdict='partial' (gap $($im.gap.after)); record these as remaining gaps rather than 'none': $worstText"
+        Add-Warn "imageMetrics.verdict='partial' (detail gap $($im.detailGap.after), tone gap $($im.gap.after)); record these as remaining gaps rather than 'none': $worstText"
     }
     if ($im.pivotRecommended -eq $true) {
-        Add-Warn "imageMetrics.pivotRecommended: the gap stays far and improved under 30%; change the structure in the next round (DS-015 §4.1): $worstText"
+        Add-Warn "imageMetrics.pivotRecommended: the gap stays far and the detail gap improved under 30%; change the structure in the next round (DS-015 §4.1): $worstText"
+    }
+    if ($im.toneOnlyGain -eq $true) {
+        Add-Warn "imageMetrics.toneOnlyGain: the tone gap fell $($im.improvement) but the detail gap only $($im.detailImprovement); the gain is exposure/saturation, not structure. Do not report it as convergence."
+    }
+}
+
+# Side-by-side with existing packages (2026-11-30): AlpineRiver had the smallest tone gap of all
+# packages and was still judged far below them. Target-relative numbers cannot rank packages.
+$qb = if ($m.PSObject.Properties['qualityBaseline']) { $m.qualityBaseline } else { $null }
+if ($null -eq $qb) {
+    Add-TechGateIssue 'qualityBaseline is missing; run python scripts/env_look_preflight.py baseline <review_dir>, look at the sheet next to the existing packages, and record the verdict.'
+}
+else {
+    $sheet = Get-ReviewFile ([string]$qb.sheet)
+    if (-not $sheet) {
+        Add-TechGateIssue "qualityBaseline.sheet '$($qb.sheet)' does not exist; rerun env_look_preflight.py baseline."
+    }
+    elseif ((Get-FileHash -LiteralPath $sheet.FullName -Algorithm SHA256).Hash -ne [string]$qb.sheetSha256) {
+        Add-TechGateIssue 'qualityBaseline.sheet changed after the verdict was recorded; rerun env_look_preflight.py baseline and judge again.'
+    }
+    $qv = [string]$qb.verdict
+    $role = [string]$qb.reviewerRole
+    $qel = @($qb.elements)
+    if (@('not_below', 'below') -notcontains $qv) {
+        Add-TechGateIssue "qualityBaseline.verdict is '$qv'; open the sheet and decide not_below / below."
+    }
+    else {
+        if ([string]::IsNullOrWhiteSpace([string]$qb.reviewer) -or @('user', 'independent_agent', 'self') -notcontains $role) {
+            Add-TechGateIssue 'qualityBaseline needs reviewer and reviewerRole (user / independent_agent / self).'
+        }
+        if ($qel.Count -lt 3) {
+            Add-TechGateIssue "qualityBaseline.elements has $($qel.Count) entries; compare at least 3 elements (ground material, mid-distance density, rock/tree form, water, far view)."
+        }
+        $belowEls = @($qel | Where-Object { [string]$_.result -eq 'below' })
+        foreach ($el in $qel) {
+            if ([string]::IsNullOrWhiteSpace([string]$el.element) -or @('not_below', 'below') -notcontains [string]$el.result -or [string]::IsNullOrWhiteSpace([string]$el.note)) {
+                Add-Err 'qualityBaseline.elements entries need element, result (not_below / below), and note.'
+                break
+            }
+        }
+        if ($qv -eq 'not_below' -and $belowEls.Count -gt 0) {
+            Add-Err "qualityBaseline.verdict is not_below while $($belowEls.Count) element(s) are below."
+        }
+        if ($qv -eq 'below' -and @('converged', 'converged_round1', 'standalone_unaccepted') -contains $stopReason) {
+            Add-TechGateIssue "qualityBaseline.verdict is below the existing packages ($(($belowEls | ForEach-Object { $_.element }) -join ', ')); keep iterating, or return with an escalated_* stopReason that says what blocks it."
+        }
+        if ($stopReason -eq 'converged' -and $role -eq 'self') {
+            Add-TechGateIssue "stopReason='converged' needs the side-by-side verdict from the user or an independent reviewer (qualityBaseline.reviewerRole user / independent_agent), not the producing agent."
+        }
     }
 }
 

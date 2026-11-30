@@ -232,6 +232,8 @@ def scan_review_dirs(runs_dir: Path, current_dirs: list[Path]) -> list[dict]:
             "hasResidualTasks": bool(m.get("residualTasks")),
             "verdict": (m.get("imageMetrics") or {}).get("verdict"),
             "gapAfter": ((m.get("imageMetrics") or {}).get("gap") or {}).get("after"),
+            "detailAfter": ((m.get("imageMetrics") or {}).get("detailGap") or {}).get("after"),
+            "baseline": (m.get("qualityBaseline") or {}).get("verdict"),
             "round0": bool(m.get("round0Preflight")),
             "indexUrl": to_file_url(str(idx)) if idx.exists() else "",
         })
@@ -343,7 +345,9 @@ def build_html(data: dict, reviews: list[dict]) -> str:
         res_ok = status_badge("ready" if rv["hasResidualTasks"] else "partial")
         r0_ok = status_badge("ready" if rv.get("round0") else "partial")
         quant = {"close": "近い", "partial": "一部の差", "far": "遠い", "not_comparable": "比較不能"}.get(rv.get("verdict") or "", "未算出")
-        quant += f" ({rv['gapAfter']})" if rv.get("gapAfter") is not None else ""
+        quant += f" (細部 {rv['detailAfter']} / 色調 {rv['gapAfter']})" if rv.get("detailAfter") is not None else (
+            f" (色調 {rv['gapAfter']}・旧版)" if rv.get("gapAfter") is not None else "")
+        quant += " ／既存品比: " + {"not_below": "下回らない", "below": "下回る", "todo": "未判定"}.get(rv.get("baseline") or "", "未作成")
         review_rows += (
             f"<tr><td><code>{esc(rv['folder'])}</code></td><td>{esc(rv['packageId'])}</td>"
             f"<td>{rv['rounds']} 巡 / {status_badge(rv['stopReason'])}</td>"
@@ -490,7 +494,7 @@ def build_html(data: dict, reviews: list[dict]) -> str:
   <h2>5. DS-015 機械検証済みレビューフォルダ一覧（D:\\AI-Runs\\VastCore\\*\\package-review.json）</h2>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>フォルダ</th><th>packageId</th><th>巡 / 状態</th><th>三角形 / 構築時間</th><th>残差</th><th>新ゲート対応</th><th>想定図との差（自動算出）</th><th>ページ</th></tr></thead>
+      <thead><tr><th>フォルダ</th><th>packageId</th><th>巡 / 状態</th><th>三角形 / 構築時間</th><th>残差</th><th>新ゲート対応</th><th>想定図との差（自動算出）／既存品との並べ比べ</th><th>ページ</th></tr></thead>
       <tbody>{review_rows or '<tr><td colspan="8" class="muted">package-review.json が見つかりませんでした</td></tr>'}</tbody>
     </table>
   </div>

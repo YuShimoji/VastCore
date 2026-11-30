@@ -1609,6 +1609,15 @@
       "revisit": "高密度の林、またはPC PlayerでGPUが予算を超えるとき",
       "tags": ["alpine", "woodland", "foliage", "lod"],
       "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/index.html"
+    },
+    {
+      "id": "TD-021",
+      "method": "Look-Dev の巡の良否と返却を、想定図との色調の差 gap（輝度・彩度の10指標）で判断する",
+      "result": "AlpineRiver で Round 3→5 の gap 0.090→0.091 は露出・彩度の調整で保たれ、細部・構図の差は 0.352→0.369 と悪化。gap 0.091 は過去の全パッケージより小さいのに、本人は既存品より明らかに劣ると判定",
+      "decision": "不採用。構造の改善は detailGap（輝度を標準化した輪郭・質感と構図）で見る。返却は baseline の並べ比べで既存品を下回らないことを本人か独立した監査が判定する",
+      "revisit": "パッケージ同士の品質を機械で順位付けできる指標が、本人の判定と3件以上一致したとき",
+      "tags": ["metrics", "review", "workflow"],
+      "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/index.html"
     }
   ]
 }

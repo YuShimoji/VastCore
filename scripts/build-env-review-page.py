@@ -83,18 +83,48 @@ def metrics_section(m: dict) -> str:
                        ("layoutCorr", "配置の相関（参考）")):
         rows += f"<tr><td>{esc(label)}</td>" + "".join(f"<td>{esc(imgs[c].get(key, '—'))}</td>" for c in cols) + "</tr>"
     gap = im.get("gap", {})
+    dgap = im.get("detailGap", {})
+    th = im.get("thresholds", {})
     verdict = im.get("verdict", "")
-    worst = "".join(f"<li>{esc(w['label'])}: 目標 {esc(w['target'])} / 今回 {esc(w['value'])} → {esc(w['note'])}</li>" for w in im.get("worst", []))
-    pivot = "<p><strong>構造の見直しを推奨</strong>（差が遠いまま改善3割未満。DS-015 §4.1）</p>" if im.get("pivotRecommended") else ""
+    worst = "".join(f"<li>{esc(w['label'])}: 目標 {esc(w['target'])} / 今回 {esc(w['value'])} → {esc(w['note'])}</li>"
+                    for w in [*im.get("detailWorst", []), *im.get("worst", [])])
+    pivot = "<p><strong>構造の見直しを推奨</strong>（差が遠いまま細部・構図の改善3割未満。DS-015 §4.1）</p>" if im.get("pivotRecommended") else ""
+    tone_only = ("<p><strong>改善の大半が露出・彩度</strong>（色調の差だけが下がり、細部・構図の差は動いていない）。収束として記録しない。</p>"
+                 if im.get("toneOnlyGain") else "")
+    detail_line = (f"<p>細部・構図の差 detailGap（露出・彩度では動かない）: 変更前 {esc(dgap.get('before', '—'))} → 今回 {esc(dgap.get('after', '—'))}"
+                   f"（改善率 {esc(im.get('detailImprovement', '—'))}、近い &lt; {esc(th.get('detailClose'))}、遠い ≥ {esc(th.get('detailFar'))}）</p>"
+                   if dgap else "<p class='muted'>細部・構図の差は未算出（旧版の値。再生成する）</p>")
     return (
-        f"<p>差の指標 gap: 変更前 {esc(gap.get('before', '—'))} → 今回 {esc(gap.get('after', '—'))}"
-        f"（改善率 {esc(im.get('improvement', '—'))}）／判定: <strong>{esc(VERDICT_JA.get(verdict, verdict))}</strong>"
-        f"（近い &lt; {esc(im.get('thresholds', {}).get('close'))}、遠い ≥ {esc(im.get('thresholds', {}).get('far'))}）</p>"
-        f"{pivot}{'<ul>' + worst + '</ul>' if worst else ''}"
+        f"<p>総合判定: <strong>{esc(VERDICT_JA.get(verdict, verdict))}</strong>（細部・構図と色調の悪い方）</p>{detail_line}"
+        f"<p>色調の差 gap（露出・彩度・ポストで動く）: 変更前 {esc(gap.get('before', '—'))} → 今回 {esc(gap.get('after', '—'))}"
+        f"（改善率 {esc(im.get('improvement', '—'))}、近い &lt; {esc(th.get('close'))}、遠い ≥ {esc(th.get('far'))}）</p>"
+        f"{pivot}{tone_only}{'<ul>' + worst + '</ul>' if worst else ''}"
         f"<table><thead><tr><th>指標（sRGB 0-255）</th>{''.join(f'<th>{head[c]}</th>' for c in cols)}</tr></thead><tbody>{rows}</tbody></table>"
         f"<p class='muted'>scripts/env_look_preflight.py が画像から算出（手入力しない）。画像の SHA-256 を記録し、"
-        f"check-env-package-review.ps1 -RequireSpatialTechGate が古い値を拒否する。平坦さ・暗部・細部量・想定図の種類の誤りを捉えるが、"
-        f"目の高さの草や樹冠の立体量は測れない（groundEvidence.volumeCheck と本人の目視で判断）。</p>"
+        f"check-env-package-review.ps1 -RequireSpatialTechGate が古い値を拒否する。どちらも想定図との差で、既存パッケージより良いかは測れない"
+        f"（上の並べ比べで判断）。目の高さの草や樹冠の立体量も測れない（groundEvidence.volumeCheck と本人の目視で判断）。</p>"
+    )
+
+
+BASELINE_JA = {"not_below": "既存品を下回らない", "below": "既存品を下回る", "todo": "未判定"}
+ROLE_JA = {"user": "本人", "independent_agent": "独立した監査", "self": "制作担当の自己判定"}
+
+
+def baseline_section(m: dict) -> str:
+    """Side-by-side with existing packages (scripts/env_look_preflight.py baseline)."""
+    qb = m.get("qualityBaseline")
+    if not qb:
+        return ("<h3>既存パッケージとの並べ比べ</h3><p class='muted'>未作成（python scripts/env_look_preflight.py baseline "
+                "&lt;作業フォルダ&gt;）。想定図との差の数値では、既存品より良いかは分からない。</p>")
+    els = "".join(f"<tr><td>{esc(e.get('element'))}</td><td>{esc(BASELINE_JA.get(e.get('result'), e.get('result')))}</td>"
+                  f"<td>{esc(e.get('note'))}</td></tr>" for e in qb.get("elements", []))
+    quote = f"<blockquote>{esc(qb['userQuote'])}</blockquote>" if qb.get("userQuote") else ""
+    return (
+        f"<h3>既存パッケージとの並べ比べ（上段: 想定図 | 今回、下段: 既存 {esc(', '.join(qb.get('against', [])))}）</h3>"
+        f"<img class='zoomable' style='max-width:100%' src='{esc(qb.get('sheet'))}' data-caption='既存パッケージとの並べ比べ'>"
+        f"<p>判定: <strong>{esc(BASELINE_JA.get(qb.get('verdict'), qb.get('verdict')))}</strong>"
+        f"（{esc(qb.get('reviewer') or '判定者未記入')}・{esc(ROLE_JA.get(qb.get('reviewerRole'), qb.get('reviewerRole') or '—'))}）</p>{quote}"
+        + (f"<table><thead><tr><th>要素</th><th>判定</th><th>根拠</th></tr></thead><tbody>{els}</tbody></table>" if els else "")
     )
 
 
@@ -370,6 +400,7 @@ def build_html(review_dir: Path, m: dict, inventory_url: str, props3d_dir: Path,
       <input class="slider-ctrl" type="range" min="0" max="100" value="50" data-target="s2">
     </div>
   </div>
+  {baseline_section(m)}
 
   <h2>2. 項目別：目指したこと vs 実現度マトリクス</h2>
   <table>

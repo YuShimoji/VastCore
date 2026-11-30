@@ -16,9 +16,16 @@ Usage:
     #    scripts/build-env-review-page.py also does this and shows the table on the page.
     python scripts/env_look_preflight.py metrics <review_dir>
 
+    # 4. Before returning: put the result next to the existing packages (target | result | others)
+    #    and record whether it is below them in qualityBaseline.
+    python scripts/env_look_preflight.py baseline <review_dir> [--against <other_review_dir> ...]
+
 The metric set is fixed (no choosing the metrics that happen to match), the image hashes are
 stored, and scripts/check-env-package-review.ps1 -RequireSpatialTechGate rejects stale or
-hand-written values.
+hand-written values. Two gaps are kept apart: the tone gap (exposure, contrast, saturation; post
+processing moves it) and the detail gap (tone-normalized detail per band and layout; exposure does
+not move it). Neither ranks packages against each other: AlpineRiver (2026-11-30) had the smallest
+tone gap of all packages while the user judged it the weakest, so the side-by-side baseline decides.
 """
 
 from __future__ import annotations
@@ -31,10 +38,11 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 GENERATOR = "scripts/env_look_preflight.py"
-METRICS_VERSION = 1
+METRICS_VERSION = 2
+RUNS_ROOT = Path(r"D:\AI-Runs\VastCore")
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SHARED_HLSL = [
     "Assets/Resources/RegionMap3D/VastcoreSurfaceTech.hlsl",
@@ -47,6 +55,11 @@ READINESS = "docs/02_design/environment-readiness.json"
 # (flat split-box Round 2 = far, unified HDR Round 4 = partial: dark end and contrast short).
 CLOSE_GAP = 0.06
 FAR_GAP = 0.15
+# Detail gap thresholds, calibrated on 2026-11-30 reviews: grassland multibiome final 0.116,
+# Stage 9 town round 2 0.140, woodland forest 0.192 (close); cumulonimbus Round 1 0.620 -> Round 4
+# 0.374 and AlpineRiver Round 1 0.552 -> Round 5 0.369 (partial); RuralCoastal 0.53-0.78 (far).
+DETAIL_CLOSE = 0.20
+DETAIL_FAR = 0.40
 
 ROUND0_CHECKS = {
     "geometry": "ジオメトリ／ボリューム構造：分割ボックス・単枚板・低ポリで自己影や立体の輪郭が出ない構造になっていないか",
@@ -157,6 +170,62 @@ def layout_corr(a: Path, b: Path, box: list | None = None) -> float:
     return round(float(np.corrcoef(x, y)[0, 1]), 3)
 
 
+DETAIL_LABELS = {
+    "gradTop": ("上1/3の輪郭・起伏（色調補正後）", "上部の細部が多すぎ", "上部（空・遠景）の起伏が足りない"),
+    "gradMid": ("中1/3の輪郭・起伏（色調補正後）", "中景の細部が多すぎ", "中景（林・岩壁）の輪郭が足りない"),
+    "gradBottom": ("下1/3の輪郭・起伏（色調補正後）", "近景の細部が多すぎ", "近景（地表・岩）の起伏が足りない"),
+    "texMid": ("中1/3の細かな質感（色調補正後）", "中景の質感がざらつきすぎ", "中景の質感が平ら・ぼけている"),
+    "texBottom": ("下1/3の細かな質感（色調補正後）", "近景の質感がざらつきすぎ", "近景の材質が平ら・ぼけている"),
+    "layout": ("構図（明暗の配置）", "", "明暗の配置が想定図と違う（視点・地形・主役の位置）"),
+}
+
+
+def detail_stats(path: Path, box: list | None = None) -> dict:
+    """Tone-normalized detail: luminance is z-scored before measuring, so exposure, contrast and
+    saturation changes do not move these values. grad* = mean gradient per third, tex* = fine
+    residual against a 3 px box blur (material grain) in the middle and lower thirds."""
+    im = _open(path, box)
+    im = im.resize((800, max(3, round(im.height * 800 / im.width))), Image.Resampling.BILINEAR)
+    lum = _luma(np.asarray(im).astype(np.float32))
+    mean, std = lum.mean(), max(float(lum.std()), 1e-3)
+    blur = np.asarray(Image.fromarray(np.clip(lum, 0, 255).astype(np.uint8), "L")
+                      .filter(ImageFilter.BoxBlur(3))).astype(np.float32)
+    z, zb = (lum - mean) / std, (blur - mean) / std
+    grad = (np.abs(np.diff(z, axis=1))[:-1, :] + np.abs(np.diff(z, axis=0))[:, :-1]) / 2
+    tex = np.abs(z - zb)
+    h, ht = grad.shape[0], tex.shape[0]
+    r = lambda v: round(float(v), 4)  # noqa: E731
+    return {
+        "gradTop": r(grad[: h // 3].mean()), "gradMid": r(grad[h // 3: 2 * h // 3].mean()),
+        "gradBottom": r(grad[2 * h // 3:].mean()),
+        "texMid": r(tex[ht // 3: 2 * ht // 3].mean()), "texBottom": r(tex[2 * ht // 3:].mean()),
+    }
+
+
+def compare_detail(target: dict, cand: dict, corr: float) -> tuple[float, list[dict]]:
+    """Mean relative error of the tone-normalized detail terms plus layout (1 - correlation)."""
+    terms = []
+    for key in ("gradTop", "gradMid", "gradBottom", "texMid", "texBottom"):
+        diff = cand[key] - target[key]
+        err = min(abs(diff) / max(target[key], 1e-3), 1.0)
+        label, too_high, too_low = DETAIL_LABELS[key]
+        terms.append({"metric": key, "label": label, "target": target[key], "value": cand[key],
+                      "error": round(err, 3), "note": too_high if diff > 0 else too_low})
+    label, _, low = DETAIL_LABELS["layout"]
+    terms.append({"metric": "layout", "label": label, "target": 1.0, "value": corr,
+                  "error": round(min(1.0, max(0.0, 1.0 - corr)), 3), "note": low})
+    gap = float(np.mean([t["error"] for t in terms]))
+    terms.sort(key=lambda t: t["error"], reverse=True)
+    return round(gap, 3), terms
+
+
+def detail_verdict_of(gap: float) -> str:
+    return "close" if gap < DETAIL_CLOSE else ("partial" if gap < DETAIL_FAR else "far")
+
+
+_RANK = {"close": 0, "partial": 1, "far": 2}
+
+
 def resolve(review_dir: Path, rel: str | None) -> Path | None:
     if not rel:
         return None
@@ -173,34 +242,44 @@ def build_image_metrics(review_dir: Path, m: dict) -> dict | None:
     }
     if not paths["target"] or not paths["after"]:
         return None
-    images, gaps, worst = {}, {}, []
+    images, gaps, dgaps, worst, dworst = {}, {}, {}, [], []
     box = m.get("targetConceptCrop")
     tstats = image_stats(paths["target"], box)
+    tdet = detail_stats(paths["target"], box)
     for key, p in paths.items():
         if not p:
             continue
         stats = tstats if key == "target" else image_stats(p)
+        det = tdet if key == "target" else detail_stats(p)
         images[key] = {"path": m.get({"target": "targetConceptImage", "before": "unityBeforeImage",
-                                      "after": "unityAfterImage"}[key]), "sha256": sha256(p), **stats}
+                                      "after": "unityAfterImage"}[key]), "sha256": sha256(p), **stats, "detail": det}
         if key == "target" and box:
             images[key]["crop"] = box
         if key != "target":
             gaps[key], terms = compare_stats(tstats, stats)
-            images[key]["layoutCorr"] = layout_corr(paths["target"], p, box)
+            corr = layout_corr(paths["target"], p, box)
+            images[key]["layoutCorr"] = corr
+            dgaps[key], dterms = compare_detail(tdet, det, corr)
             if key == "after":
                 worst = [t for t in terms[:3] if t["error"] >= 0.05]
-    improvement = None
-    if "before" in gaps and gaps["before"] > 0:
-        improvement = round((gaps["before"] - gaps["after"]) / gaps["before"], 3)
-    verdict = verdict_of(gaps["after"])
+                dworst = [t for t in dterms[:3] if t["error"] >= 0.1]
+    rel = lambda g: round((g["before"] - g["after"]) / g["before"], 3) if g.get("before") else None  # noqa: E731
+    improvement, detail_improvement = rel(gaps), rel(dgaps)
+    tone_verdict, detail_verdict = verdict_of(gaps["after"]), detail_verdict_of(dgaps["after"])
+    verdict = max(tone_verdict, detail_verdict, key=_RANK.get)
     if tstats["flat"] >= DIAGRAM_FLAT:
-        verdict, worst = "not_comparable", []
-    pivot = verdict == "far" and (improvement is None or improvement < 0.3)
+        verdict, worst, dworst = "not_comparable", [], []
+    # Structure is judged by the detail gap: exposure tweaks lower only the tone gap.
+    pivot = verdict == "far" and (detail_improvement is None or detail_improvement < 0.3)
+    tone_only = (improvement is not None and detail_improvement is not None
+                 and improvement >= 0.2 and detail_improvement < 0.1)
     return {
         "generator": GENERATOR, "version": METRICS_VERSION,
-        "thresholds": {"close": CLOSE_GAP, "far": FAR_GAP},
-        "images": images, "gap": gaps, "improvement": improvement,
-        "verdict": verdict, "pivotRecommended": pivot, "worst": worst,
+        "thresholds": {"close": CLOSE_GAP, "far": FAR_GAP, "detailClose": DETAIL_CLOSE, "detailFar": DETAIL_FAR},
+        "images": images, "gap": gaps, "improvement": improvement, "toneVerdict": tone_verdict,
+        "detailGap": dgaps, "detailImprovement": detail_improvement, "detailVerdict": detail_verdict,
+        "verdict": verdict, "pivotRecommended": pivot, "toneOnlyGain": tone_only,
+        "worst": worst, "detailWorst": dworst,
     }
 
 
@@ -273,6 +352,8 @@ def cmd_round0(args: argparse.Namespace) -> int:
     if not target:
         print("  ! targetConceptImage が無い。完成想定図を先に用意し --target で指定する（DS-015 §3）。")
     print("\n判定の書き方: 各項目の status を ok / ceiling（天井を塞ぐ構造欠陥あり）/ not_applicable にし、note に根拠を1行。")
+    print("geometry・shaderWiring・postProcess は ok／ceiling の根拠画像 evidenceImage を必須とする（geometry=単色表示、")
+    print("shaderWiring=物を外した材質だけの画、postProcess=ポスト入切）。画を見ずに ok と書かない（2026-11-30 AlpineRiver）。")
     print("ceiling が1つでもあれば Round 1 から構造刷新（iterations[0].structuralPivot=true）で始める。数値の微調整から入らない。")
     print("\n既にある共有の技法（使う前に作り直さない。DS-016 §3 のレシピ）:")
     for ln in shared_inventory():
@@ -287,11 +368,15 @@ def cmd_round0(args: argparse.Namespace) -> int:
     return 1 if open_items and args.strict else 0
 
 
-def _print_compare(gap: float, terms: list[dict], corr: float | None) -> None:
-    print(f"gap={gap:.3f} → {VERDICT_JA[verdict_of(gap)]}（close<{CLOSE_GAP}, far≥{FAR_GAP}）" +
-          (f"  layoutCorr={corr}" if corr is not None else ""))
-    for t in terms[:5]:
+def _print_compare(gap: float, terms: list[dict], dgap: float, dterms: list[dict]) -> None:
+    print(f"細部・構図の差 detailGap={dgap:.3f} → {VERDICT_JA[detail_verdict_of(dgap)]}"
+          f"（close<{DETAIL_CLOSE}, far≥{DETAIL_FAR}。露出・彩度では動かない。構造の改善はこちらで判断）")
+    for t in dterms[:4]:
+        print(f"  {t['label']}: 目標 {t['target']} / 候補 {t['value']}  誤差 {t['error']:.3f}  {t['note'] if t['error'] >= 0.1 else ''}")
+    print(f"色調の差 gap={gap:.3f} → {VERDICT_JA[verdict_of(gap)]}（close<{CLOSE_GAP}, far≥{FAR_GAP}。露出・彩度・ポストで動く）")
+    for t in terms[:4]:
         print(f"  {t['label']}: 目標 {t['target']} / 候補 {t['value']}  誤差 {t['error']:.3f}  {t['note'] if t['error'] >= 0.05 else ''}")
+    print("注: どちらも想定図との差で、既存パッケージより良いかは測れない。返却前に baseline で並べて見る。")
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
@@ -308,7 +393,94 @@ def cmd_compare(args: argparse.Namespace) -> int:
         print(f"ERROR: {VERDICT_JA['not_comparable']}（flat={tstats['flat']}）", file=sys.stderr)
         return 3
     gap, terms = compare_stats(tstats, image_stats(cand))
-    _print_compare(gap, terms, layout_corr(target, cand, box))
+    dgap, dterms = compare_detail(detail_stats(target, box), detail_stats(cand), layout_corr(target, cand, box))
+    _print_compare(gap, terms, dgap, dterms)
+    return 0
+
+
+BASELINE_VERDICTS = ("not_below", "below")
+BASELINE_ROLES = ("user", "independent_agent", "self")
+
+
+def _existing_packages(self_dir: Path) -> list[tuple[str, Path]]:
+    """Other environment packages with a final capture: converged first, then newest."""
+    found = []
+    for mp in (RUNS_ROOT / "environment-packages").glob("**/package-review.json"):
+        d = mp.parent
+        if d.resolve() == self_dir or "ground-refinement" in d.parts:
+            continue
+        try:
+            om = json.loads(mp.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            continue
+        img = resolve(d, om.get("unityAfterImage"))
+        if img:
+            found.append((om.get("stopReason") != "converged", -mp.stat().st_mtime, om.get("packageId") or d.name, img))
+    return [(name, img) for _, _, name, img in sorted(found)]
+
+
+def _tile(path: Path, label: str, w: int, h: int, box: list | None = None) -> Image.Image:
+    im = _open(path, box)
+    scale = min(w / im.width, h / im.height)
+    im = im.resize((max(1, int(im.width * scale)), max(1, int(im.height * scale))), Image.Resampling.LANCZOS)
+    canvas = Image.new("RGB", (w, h + 22), (24, 26, 24))
+    canvas.paste(im, ((w - im.width) // 2, 22 + (h - im.height) // 2))
+    ImageDraw.Draw(canvas).text((6, 5), label, fill=(235, 235, 225))
+    return canvas
+
+
+def cmd_baseline(args: argparse.Namespace) -> int:
+    rdir = args.review_dir.resolve()
+    path, m = load_manifest(rdir)
+    target, after = resolve(rdir, m.get("targetConceptImage")), resolve(rdir, m.get("unityAfterImage"))
+    if not target or not after:
+        print("ERROR: targetConceptImage と unityAfterImage の画像が必要", file=sys.stderr)
+        return 2
+    if args.against:
+        others = []
+        for d in args.against:
+            dd = Path(d).resolve()
+            _, om = load_manifest(dd)
+            img = resolve(dd, om.get("unityAfterImage"))
+            if img:
+                others.append((om.get("packageId") or dd.name, img))
+    else:
+        others = _existing_packages(rdir)
+    others = others[: args.limit]
+    if not others:
+        print("ERROR: 並べる既存パッケージの最終画像が見つからない（--against で指定する）", file=sys.stderr)
+        return 2
+    big_w, big_h, sm_w, sm_h = 800, 450, 400, 225
+    rows = [[_tile(target, "TARGET (painted concept)", big_w, big_h, m.get("targetConceptCrop")),
+             _tile(after, f"THIS: {m.get('packageId', rdir.name)}", big_w, big_h)]]
+    smalls = [_tile(img, f"EXISTING: {name}", sm_w, sm_h) for name, img in others]
+    for i in range(0, len(smalls), 4):
+        rows.append(smalls[i:i + 4])
+    width = 2 * big_w
+    sheet = Image.new("RGB", (width, sum(max(t.height for t in r) for r in rows)), (24, 26, 24))
+    y = 0
+    for r in rows:
+        x = 0
+        for t in r:
+            sheet.paste(t, (x, y))
+            x += t.width
+        y += max(t.height for t in r)
+    out = rdir / args.out
+    sheet.save(out, quality=90)
+    sha = sha256(out)
+    qb = m.get("qualityBaseline") or {}
+    if qb.get("sheetSha256") != sha:
+        qb = {"sheet": args.out, "sheetSha256": sha, "against": [n for n, _ in others],
+              "verdict": "todo", "reviewer": "", "reviewerRole": "", "elements": []}
+    m["qualityBaseline"] = qb
+    save_manifest(path, m)
+    print(f"並べ比べ: {out}（上段: 想定図 | 今回、下段: 既存 {len(others)} 件 {', '.join(n for n, _ in others)}）")
+    print("この画像を開いて、地表の材質・中景の密度・岩や樹の形・水・遠景を既存品と比べ、qualityBaseline に書く:")
+    print('  "verdict": "not_below" | "below"（1要素でも below なら below）, "reviewer": 判定者, '
+          '"reviewerRole": "user" | "independent_agent" | "self",')
+    print('  "elements": [{"element": "地表の材質", "result": "not_below" | "below", "note": "どの既存品と比べて何が違うか"}, ...]（3件以上）')
+    print("below のまま standalone_unaccepted や converged で返さない。巡を続けるか escalated_* で持ち主へ返す。")
+    print("converged には本人か独立した監査（reviewerRole user / independent_agent）の判定が要る。")
     return 0
 
 
@@ -326,11 +498,15 @@ def cmd_metrics(args: argparse.Namespace) -> int:
     if not args.dry_run:
         save_manifest(path, m)
     print(f"imageMetrics {'(dry-run) ' if args.dry_run else ''}→ {path}")
-    print(f"  gap before={im['gap'].get('before')} after={im['gap']['after']} improvement={im['improvement']} "
-          f"verdict={im['verdict']}（{VERDICT_JA[im['verdict']]}） pivotRecommended={im['pivotRecommended']}")
+    print(f"  detailGap before={im['detailGap'].get('before')} after={im['detailGap']['after']} "
+          f"improvement={im['detailImprovement']} detailVerdict={im['detailVerdict']}")
+    print(f"  tone gap before={im['gap'].get('before')} after={im['gap']['after']} improvement={im['improvement']} "
+          f"toneVerdict={im['toneVerdict']}")
+    print(f"  verdict={im['verdict']}（{VERDICT_JA[im['verdict']]}） pivotRecommended={im['pivotRecommended']} "
+          f"toneOnlyGain={im['toneOnlyGain']}")
     if im["verdict"] == "not_comparable":
         print(f"  target flat={im['images']['target']['flat']}（≥{DIAGRAM_FLAT}）: 同じ視点で描いた完成想定図に差し替える")
-    for t in im["worst"]:
+    for t in [*im["detailWorst"], *im["worst"]]:
         print(f"  差の大きい項目: {t['label']} 目標 {t['target']} / 今回 {t['value']} → {t['note']}")
     return 0
 
@@ -351,10 +527,16 @@ def main() -> int:
     mt = sub.add_parser("metrics", help="write imageMetrics into package-review.json")
     mt.add_argument("review_dir", type=Path)
     mt.add_argument("--dry-run", action="store_true")
+    bl = sub.add_parser("baseline", help="side-by-side sheet with existing packages + qualityBaseline skeleton")
+    bl.add_argument("review_dir", type=Path)
+    bl.add_argument("--against", nargs="*", help="other review dirs (default: environment packages, converged first)")
+    bl.add_argument("--limit", type=int, default=4)
+    bl.add_argument("--out", default="baseline-compare.jpg")
     args = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    return {"round0": cmd_round0, "compare": cmd_compare, "metrics": cmd_metrics}[args.cmd](args)
+    return {"round0": cmd_round0, "compare": cmd_compare, "metrics": cmd_metrics,
+            "baseline": cmd_baseline}[args.cmd](args)
 
 
 if __name__ == "__main__":
