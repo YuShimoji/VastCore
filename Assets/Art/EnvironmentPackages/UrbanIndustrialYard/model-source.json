@@ -1,0 +1,56 @@
+{
+  "models": [
+    {
+      "files": [
+        "YardGround_lod0.fbx",
+        "YardGround_lod1.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original mesh; Blender authoring in scripts/build-urban-industrial-yard.py; ambientCG Ground054, Grass005 and Ground007 (CC0)"
+    },
+    {
+      "files": [
+        "AccessCover_lod0.fbx",
+        "AccessCover_lod1.fbx",
+        "ArterialRoad_lod0.fbx",
+        "ArterialRoad_lod1.fbx",
+        "BoundaryFence_lod0.fbx",
+        "BoundaryFence_lod1.fbx",
+        "GuidePost_lod0.fbx",
+        "GuidePost_lod1.fbx",
+        "PipeBollard_lod0.fbx",
+        "PipeBollard_lod1.fbx",
+        "PitGrate_lod0.fbx",
+        "PitGrate_lod1.fbx",
+        "RoofVentilator_lod0.fbx",
+        "RoofVentilator_lod1.fbx",
+        "SiteOffice_lod0.fbx",
+        "SiteOffice_lod1.fbx",
+        "SlidingGate_lod0.fbx",
+        "SlidingGate_lod1.fbx",
+        "Switchboard_lod0.fbx",
+        "Switchboard_lod1.fbx",
+        "TrenchGrate_lod0.fbx",
+        "TrenchGrate_lod1.fbx",
+        "WallPipeRun_lod0.fbx",
+        "WallPipeRun_lod1.fbx",
+        "Warehouse_lod0.fbx",
+        "Warehouse_lod1.fbx",
+        "WheelStop_lod0.fbx",
+        "WheelStop_lod1.fbx",
+        "Workshop_lod0.fbx",
+        "Workshop_lod1.fbx",
+        "YardLightPole_lod0.fbx",
+        "YardLightPole_lod1.fbx",
+        "YardPaving_lod0.fbx",
+        "YardPaving_lod1.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    }
+  ]
+}

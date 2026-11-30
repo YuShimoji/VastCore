@@ -1,0 +1,77 @@
+{
+  "sets": [
+    {
+      "files": [
+        "ChainLink_Color.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-urban-industrial-yard.py",
+      "license": "project",
+      "author": "VastCore",
+      "tileMetres": 0.4,
+      "notes": "50 mm diamond chain-link, 8 x 8 diamonds per 0.4 m tile; RGB galvanised wire, A wire coverage for the cut-out fence fabric."
+    },
+    {
+      "files": [
+        "SafetyYellow_Color.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-urban-industrial-yard.py",
+      "license": "project",
+      "author": "VastCore; base photo Poly Haven forged_weathered_iron (CC0)",
+      "source": "https://polyhaven.com/a/forged_weathered_iron",
+      "tileMetres": 1.0,
+      "notes": "Worn safety-yellow paint over the existing CC0 forged iron photo: chips show the iron, grime streaks and a dirty foot."
+    },
+    {
+      "files": [
+        "ProfiledSheet_Color.png",
+        "ProfiledSheet_NormalGL.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-urban-industrial-yard.py",
+      "license": "project",
+      "author": "VastCore",
+      "tileMetres": 0.76,
+      "notes": "Trapezoidal steel sheet, 190 mm rib pitch and 29 mm ribs: neutral colour with baked rib cavities, GL normal map."
+    },
+    {
+      "files": [
+        "ContainerOxide_Color.png",
+        "ContainerRed_Color.png",
+        "ContainerGreen_Color.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-urban-industrial-yard.py",
+      "license": "CC0-1.0",
+      "author": "VastCore; base atlas Grab3D (CC0)",
+      "source": "https://grab3d.com/models/city/shipping-container-proz/",
+      "tileMetres": 6.06,
+      "notes": "The shared container atlas at half resolution with its blue panels repainted oxide, red and green (luminance kept); UV atlas of one 6.06 m box."
+    },
+    {
+      "files": [
+        "DryGrass_Color.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-urban-industrial-yard.py",
+      "license": "project",
+      "author": "VastCore; base photo ambientCG Grass005 (CC0)",
+      "source": "https://ambientcg.com/view?id=Grass005",
+      "tileMetres": 1.389,
+      "notes": "Grass005 re-graded from lawn green to the dry straw-olive of a regional road verge."
+    },
+    {
+      "files": [
+        "DryBlade_Color.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-urban-industrial-yard.py",
+      "license": "project",
+      "author": "VastCore; base map GameProjects meadow_foliage_blade (CC0)",
+      "source": "Assets/Art/Textures/NAT/meadow_foliage_blade",
+      "tileMetres": 0.8,
+      "notes": "Shared tussock blade map re-graded to dry straw for the verge tussocks."
+    }
+  ]
+}
