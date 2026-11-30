@@ -42,6 +42,7 @@ Last Updated: 2026-11-30
 
 - [Rural Coastal](02_design/ENVIRONMENT_PACKAGE_CATALOG.md#湿地崖錐畑と畦港の岸壁) はA案の4区画を個別Prefab化。Unity 6000.3.6f1の通常メニューで全区画を完走。日照4条件の撮影とEditorのGPU計測（地上1.63〜10.15ms）は [比較ページ](<D:/AI-Runs/VastCore/environment-packages/RuralCoastal/index.html>)。台帳に想定図との差を記録。Windows Playerと本編配置時の負荷は未計測。
 - 段9の [独立環境パッケージ3件](02_design/ENVIRONMENT_PACKAGE_CATALOG.md) は、足元の起伏、地表材、草の群れと礫の接地を改修。Unity 6000.3.6f1 で地上・俯瞰を日照4条件で確認し、通常メニューのPlayを全3件完走。[修正前後の地上画像](<D:/AI-Runs/VastCore/environment-packages/ground-refinement/comparison-round-4.jpg>) と [比較ページ](<D:/AI-Runs/VastCore/work-hub/index.html>) を用意。想定図の受入と本編B・C・Dの配置、PC PlayerのGPUは各区間で確認する。
+- Seed 9 の「高山の渓流」は地図から移動し、133 m の歩行後に地図へ復帰できる。[撮影と残差](<D:/AI-Runs/VastCore/environment-packages/AlpineRiver/index.html>)
 - 2026-11-21〜26 の探索画面・拡大表示・軸E/F/H・命名・3D砂岩初期確認と過去の本人回答ポインタは [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) へ原文のまま移した。今も効く選択は SP-021 9節。
 - 2026-11-23〜28 の本人回答（サーチ・動き）・DS-011 Props・シームレス移動の検査記録は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) へ原文のまま移した（2026-11-30）。
 - 着地の負荷（2026-11-29、seed 8 の草原、Editor）：草のタイルと遠景の継ぎ目をワーカーで作り、着地後の計画を降下中に前倒し。着地後2秒の 33 ms 超 5→0、草が出そろうまで 1.36→0.1〜0.2 秒、着地画面は画素一致。降下の最初の1秒に 33 ms 超が 11〜16 残る（GC と Editor 側）。本人選択の合格線「着地後2秒の最長33 ms以下・草2秒以内」を満たす。計測法は [DS-015 §3.4](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md)。2026-11-29：草原の地表をチャンク中心1点の判定で付けていたため、湖岸のチャンクとの間に直線の境界が出た（本人報告、seed 9 X59.30 Y68.41）。草原を含むチャンクは草原の地表にし、被覆は頂点の草地度合いで混ぜた。撮影は `-DroneLook 'x,y'`（[前後](<D:/AI-Runs/VastCore/drone-chunk-seam/>)）。3Dのチャンクは2Dの街・道路を描かない。描き方は段9 の組込で決める（2026-11-29 本人）。

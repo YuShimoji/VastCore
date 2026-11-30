@@ -139,9 +139,11 @@ namespace Vastcore.RegionMap
         private Task<Generated> _task;
         private Text _footpathLabel;
         private Button _footpathButton;
+        private Button _alpineRiverButton;
+        private Vector2? _alpineRiverMap;
         private Button _diveButton;
         private Button _droneButton;
-        private bool _openingFootpath;
+        private bool _openingGroundSample;
         private RegionWorldSession _worldSession;
         private RegionData _data;
         private ExplorationSession _session;
@@ -420,7 +422,7 @@ namespace Vastcore.RegionMap
 
         internal bool CanEnterWorld
         {
-            get { return IsReady && !_openingFootpath && _worldSession != null && _worldSession.Mode == RegionWorldMode.Overview2D; }
+            get { return IsReady && !_openingGroundSample && _worldSession != null && _worldSession.Mode == RegionWorldMode.Overview2D; }
         }
 
         internal void ReportWorldMessage(string message)
@@ -465,7 +467,7 @@ namespace Vastcore.RegionMap
 
         private IEnumerator LoadFootpath(RegionData region)
         {
-            _openingFootpath = true;
+            _openingGroundSample = true;
             SetButtons(false);
             _footpathLabel.text = "通い道を開いています…";
             yield return null;
@@ -485,7 +487,55 @@ namespace Vastcore.RegionMap
             }
             finally
             {
-                _openingFootpath = false;
+                _openingGroundSample = false;
+                SetButtons(IsReady);
+            }
+        }
+
+        /// <summary>Visit the sample reach in the current seed from the regional map.</summary>
+        public bool OpenAlpineRiver()
+        {
+            if (!CanEnterWorld || !_alpineRiverMap.HasValue || RegionHost.HostedByVoyage) return false;
+            Vector2 map = _alpineRiverMap.Value;
+            if (!TryGetGroundViewInput(out RegionData region, out _, out float cover, out float time, out float crossSeconds)) return false;
+            float opacity = WorldCloudOpacity;
+            _worldSession.ClearOverviewWorld();
+            StartCoroutine(LoadAlpineRiver(region, map, cover, time, crossSeconds, opacity));
+            return true;
+        }
+
+        private IEnumerator LoadAlpineRiver(RegionData region, Vector2 map, float cover, float time, float crossSeconds, float opacity)
+        {
+            _openingGroundSample = true;
+            SetButtons(false);
+            ShowMessage("高山の渓流を開いています…", 0f);
+            RegionCloudSkySpec spec = RegionAlpineRiverVisit.CloudSpec(region, map, cover, time, crossSeconds);
+            Task<(float[] Low, float[] High)> cloud = Task.Run(() =>
+            {
+                if (opacity <= 0f || cover <= 0f) return ((float[])null, (float[])null);
+                RegionCloudSky.Build(spec, out float[] low, out float[] high);
+                return (low, high);
+            });
+            yield return null;
+            while (!cloud.IsCompleted) yield return null;
+            try
+            {
+                var asset = Resources.Load<GameObject>(RegionAlpineRiver.Resource);
+                if (!asset || !asset.TryGetComponent(out RegionAlpineRiver prefab))
+                    throw new InvalidOperationException("The alpine river prefab is missing.");
+                var density = cloud.GetAwaiter().GetResult();
+                SyncWorldCursor(map.x, map.y);
+                HideMessage();
+                RegionAlpineRiverVisit.Open(region, map, prefab, spec, density, opacity);
+            }
+            catch (Exception error)
+            {
+                Debug.LogException(error);
+                ShowMessage("高山の渓流を開けませんでした。", 5f);
+            }
+            finally
+            {
+                _openingGroundSample = false;
                 SetButtons(IsReady);
             }
         }
@@ -908,7 +958,7 @@ namespace Vastcore.RegionMap
                 ApplyGenerated(finished.Result);
             }
 
-            if (_data == null || _openingFootpath) return;
+            if (_data == null || _openingGroundSample) return;
             if (_cloudCrossSeconds > 0f) _cloudTime += Time.deltaTime;
             if (_suspended || RegionHost.InputBlocked) return;
             if (_worldSession != null && _worldSession.Mode != RegionWorldMode.Overview2D) return;
@@ -1129,7 +1179,7 @@ namespace Vastcore.RegionMap
         /// <summary>seed を 1 つ進めて別の地域を作る。</summary>
         public void NextRegion()
         {
-            if (_task != null || _openingFootpath || (_worldSession != null && _worldSession.Mode != RegionWorldMode.Overview2D)) return;
+            if (_task != null || _openingGroundSample || (_worldSession != null && _worldSession.Mode != RegionWorldMode.Overview2D)) return;
             if (_worldSession != null) _worldSession.ClearOverviewWorld();
             PlaySound(RegionSoundCue.NextRegion);
             _spec.Seed++;
@@ -1381,6 +1431,11 @@ namespace Vastcore.RegionMap
                 _zoom = 1f;
                 _center = new Vector2(0.5f, 0.5f);
                 _cursorMap = new Vector2(50f, 50f);
+                if (_alpineRiverButton != null)
+                {
+                    _alpineRiverMap = RegionAlpineRiver.TryFindReach(_data, out Vector2 reach) ? reach : (Vector2?)null;
+                    _alpineRiverButton.gameObject.SetActive(_alpineRiverMap.HasValue);
+                }
                 _detail.Reset();
                 ClearDiscovered();
                 BuildDungeonMarkers();
@@ -2959,6 +3014,7 @@ namespace Vastcore.RegionMap
             _cloudButton.interactable = enabled && _render.Style == RegionMapStyle.Satellite;
             _areaButton.interactable = enabled;
             if (_footpathButton != null) _footpathButton.interactable = enabled;
+            if (_alpineRiverButton != null) _alpineRiverButton.interactable = enabled && _alpineRiverMap.HasValue;
             if (_listFilterButton != null) _listFilterButton.interactable = enabled;
             _diveButton.interactable = enabled;
             _droneButton.interactable = enabled;
@@ -3610,6 +3666,14 @@ namespace Vastcore.RegionMap
             _droneButton = CreateToolButton(canvas, "ドローン派遣 [R]", ref actionX, 196f, out _);
             ((RectTransform)_droneButton.transform).anchoredPosition += Vector2.up * (ToolHeight + 8f);
             _droneButton.onClick.AddListener(() => DispatchDroneAtCursor(true));
+
+            if (!RegionHost.HostedByVoyage)
+            {
+                _alpineRiverButton = CreateToolButton(canvas, RegionAlpineRiver.Label, ref actionX, 174f, out _);
+                ((RectTransform)_alpineRiverButton.transform).anchoredPosition += Vector2.up * (ToolHeight + 8f);
+                _alpineRiverButton.onClick.AddListener(() => OpenAlpineRiver());
+                _alpineRiverButton.gameObject.SetActive(false);
+            }
         }
 
         private Button CreateToolButton(Transform canvas, string label, ref float x, float width, out Text text)

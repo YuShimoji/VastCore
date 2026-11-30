@@ -384,6 +384,46 @@
       }
     },
     {
+      "id": "alpine_river",
+      "nameJa": "高山の渓流",
+      "stageSection": "自然エリア・Seed 9 の景観サンプル",
+      "specPath": "docs/02_design/ENVIRONMENT_PACKAGE_CATALOG.md",
+      "standaloneStatus": "done",
+      "diveIntegrationStatus": "partial",
+      "idealTarget": {
+        "status": "presented",
+        "path": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/target.png",
+        "note": "添付4枚から淵・岩壁・早瀬・残雪を一つの谷に組み、制作前に提示"
+      },
+      "parts": {
+        "objects": {
+          "status": "ready",
+          "existing": ["Assets/Resources/RegionMap3D/AlpineRiver.prefab", "Assets/Resources/RegionMap3D/AlpineFir/AlpineFir-near.fbx", "Assets/Art/Models/NAT/"],
+          "quality": { "status": "below_target", "targetGap": "針葉の形は改善。近景の連続した草被と中景の樹冠・岩の量感に差", "lod": "lod", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/index.html" }
+        },
+        "textures": {
+          "status": "ready",
+          "existing": ["Assets/Resources/RegionMap3D/Surfaces/", "Assets/Resources/RegionMap3D/AlpineFir/texture-source.json"],
+          "quality": { "status": "below_target", "targetGap": "フルPBRを適用。想定図にある近景の礫・露岩の細部量との差", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/index.html" }
+        },
+        "shaders": {
+          "status": "ready",
+          "existing": ["Assets/Resources/RegionMap3D/RegionAlpineGround.shader", "Assets/Resources/RegionMap3D/RegionAlpineWater.shader"],
+          "quality": { "status": "below_target", "targetGap": "河床・屈折・泡を確認。岸の反射と光のコントラストに差", "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/index.html" }
+        }
+      },
+      "latestReview": {
+        "path": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/index.html",
+        "image": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/round-5/ground-38.png",
+        "date": "2026-11-30",
+        "note": "Seed 9 の地図から移動・133 m 歩行・復帰。地上と俯瞰を日照4条件で撮影"
+      },
+      "nextMove": {
+        "actor": "user",
+        "summary": "Seed 9 の「高山の渓流」で歩行と見え方を確認できる。残る品質差は RES-011"
+      }
+    },
+    {
       "id": "woodland_park",
       "nameJa": "森林・密林・自然公園・涸れ沢",
       "stageSection": "段9・区間D",
@@ -1293,6 +1333,18 @@
       "currentState": "7件とも 2026-11-29 版で spatialTech・proactiveTechProposals・round0Preflight が無い。imageMetrics を書き込み済み：RuralCoastal 4区画は far（改善率 −0.20〜+0.19）、WoodlandDeadwood は partial、RiverGravelBar・RoadDrainage は想定図が図面で比較不能。RuralCoastal の想定図は4枚組みのため区画を targetConceptCrop で指定済み",
       "owner": "assistant（想定図の描き直しは画像生成。採否は本人）",
       "nextMove": "Unity を使わない段(1)から始め、段(2)の再撮影は environment-packages/verify-unity.ps1 の1回にまとめる。段(3)の共通シェーダー改修は7件に同時に効くので、パッケージ別の改修より先に行う"
+    },
+    {
+      "id": "RES-011",
+      "area": "高山の渓流",
+      "priority": "medium",
+      "status": "pending",
+      "purpose": "本編の自然エリア候補として、写真に近い植生量と岸辺の質感を確認する",
+      "effect": "歩行目線で草地・針葉樹の斜面・濡れた岸の違いをより明瞭にする",
+      "requirements": "同じ目線で植生量・水の岸映り・岩の細部を比較し、採用時はPC PlayerのGPUを計測する",
+      "currentState": "Seed 9 の直接移動と歩行は通過。想定図との差は gap 0.091。地上の被覆は近22.4%・中31.9%（小径と河床を含む）",
+      "owner": "assistant（景観の採否は本人）",
+      "nextMove": "採用範囲が決まったら、小径と対岸の2地点で草の群落と岸の照り返しを個別に確かめる"
     }
   ],
   "qualityRule": {
@@ -1548,6 +1600,15 @@
       ],
       "id": "TD-019",
       "source": "2026-11-30 品質の初回精度の調査"
+    },
+    {
+      "id": "TD-020",
+      "method": "高山の渓流の針葉樹を、近距離では Poly Haven の Fir Sapling Medium の枝葉とし、遠側は RegionWoodland の抜き枝葉へ切替",
+      "result": "枝の板状の輪郭が減り、歩行目線と俯瞰の両方で枝・針葉・幹が分かれた。近景予算はPC Playerで要確認",
+      "decision": "近景のみ採用。遠景の木は既存の合成メッシュで描く",
+      "revisit": "高密度の林、またはPC PlayerでGPUが予算を超えるとき",
+      "tags": ["alpine", "woodland", "foliage", "lod"],
+      "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/index.html"
     }
   ]
 }

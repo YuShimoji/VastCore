@@ -14,7 +14,7 @@ namespace Vastcore.RegionMap
 
         [SerializeField] private Vector3[] groundPoints = Array.Empty<Vector3>();
         [SerializeField] private float[] distances = Array.Empty<float>();
-        private float distance, yaw;
+        private float distance, yaw, initialYaw;
         private bool walking;
 
         public float Length => distances.Length == 0 ? 0f : distances[distances.Length - 1];
@@ -62,9 +62,10 @@ namespace Vastcore.RegionMap
             return points.GetRange(bestStart, bestCount).ToArray();
         }
 
-        public void Configure(Vector3[] points)
+        public void Configure(Vector3[] points, float facingOffset = 0f)
         {
             groundPoints = points;
+            initialYaw = facingOffset;
             distances = new float[points.Length];
             for (int i = 1; i < points.Length; i++)
                 distances[i] = distances[i - 1] + Vector3.Distance(points[i - 1], points[i]);
@@ -81,7 +82,7 @@ namespace Vastcore.RegionMap
         private void ResetWalk()
         {
             walking = false;
-            yaw = 0f;
+            yaw = initialYaw;
             ShowProgress(0f);
         }
 

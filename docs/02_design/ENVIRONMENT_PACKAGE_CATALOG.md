@@ -12,6 +12,7 @@ SP-021 段9の地上景観用。完成想定図と将来の本編接続は [SP-0
 | 起伏・乾いた地表 | 草原・平野・踏み分け道 | 短草面・高い穂の群れ・裸土 → 草株、低木、転石、芝の欠け、道際の礫 | 草原と路肩の部品あり。被覆・本編の状態は制作台帳 |
 | 起伏・乾いた地表 | 岩穴・洞窟 | 入口の段・岩棚・崩落床・湿った窪み → 崩落岩、広がる細片、生成層、滴下跡、鍾乳・石筍 | 洞窟の独立ブランチあり。形と接続は既存任務 |
 | 水辺と水位の境 | **川の礫州と岸** | 流れの縁・低い裸礫・一段高い堆積面 → 濡れた丸礫の筋、乾いた礫群、砂の裾、根や漂着枝、岸の草 | 今回 `RiverGravelBar`。涸れ沢とは別に水のある代表区画 |
+| 水辺と水位の境 | 高山の渓流 | 残雪の稜線、針葉樹の谷、岩盤に絞られる早瀬、河床が透ける淵、礫と草の小径 | `AlpineRiver`。Seed 9 の山間の河道に置いた景観サンプル |
 | 水辺と水位の境 | 湖畔の浅瀬 | 波の小さい入江・裸の砂礫・沈んだ縁石 → 浸水礫、岸の木片、濡れた段差、疎らな抽水草 | DS-013の水面を再利用できる候補 |
 | 水辺と水位の境 | 泥の軟岸・湿地 | 開水面・浅い泥棚・ヨシの群れ → 泥の小さな縁、枯れ茎、浮葉、葉の間の空隙 | `RuralCoastal/Wetland` の独立Prefab |
 | 水辺と水位の境 | 砂浜・砂丘 | 波打ち際・漂着線・浜草帯・砂丘の風下 → 流木、海草の漂着、砂溜まり、先駆草 | 砂浜・砂丘の単独サンプルあり。漂着線の小物を候補化 |
@@ -59,7 +60,9 @@ SP-021 段9の地上景観用。完成想定図と将来の本編接続は [SP-0
 
 同じメニューの `Rural Coastal` から `Wetland`、`Cliff Talus`、`Fields and Banks`、`Harbor Quay` を開ける。各区画の Prefab は `Assets/Art/EnvironmentPackages/RuralCoastal/<区画>/<区画>.prefab` にあり、個別に配置できる。再制作用のBlenderスクリプトは [build-rural-coastal.py](../../scripts/build-rural-coastal.py)。
 
-構成の編集元は各フォルダの `layout.json`。`parts` は地形・水面・背景・地被・群れ・個体を持ち、各部品が FBX、LOD、材質と出所を参照する。`views` と `walk` は代表区画の撮影・歩行用。`layout.json` を選んで `Rebuild Selected Package Prefab` から再生成する。
+`Alpine River (Seed 9)` は地域探索の Play を開く。地図の「高山の渓流」で X30.9082、Y68.4082 の地点へ移動し、133 m の小径を歩ける。Esc で同じ地図へ戻る。[AlpineRiver.prefab](../../Assets/Resources/RegionMap3D/AlpineRiver.prefab) は Play 時に谷・流水・植生を生成する。他のシーンで水面を描くカメラは URP の Depth Texture と Opaque Texture を有効にする。[実機の比較](<D:/AI-Runs/VastCore/environment-packages/AlpineRiver/index.html>)
+
+FBX を組み合わせる区画の編集元は各フォルダの `layout.json`。`parts` は地形・水面・背景・地被・群れ・個体を持ち、各部品が FBX、LOD、材質と出所を参照する。`views` と `walk` は代表区画の撮影・歩行用。`layout.json` を選んで `Rebuild Selected Package Prefab` から再生成する。
 
 地表の `groundLayers` は頂点の RGB で3種の材質の割合、Aで地表の暗さを指定する。`keepGroundSlots` で舗装面の材質を保ち、`foliageSlots` で草と葉に `Vastcore/RegionPlants` を使う。草の根元と礫は地形の三角形に合わせ、高さの違う草を岸・根返りの脇・法面に置く。歩行帯と流水・排水部は空ける。
 
