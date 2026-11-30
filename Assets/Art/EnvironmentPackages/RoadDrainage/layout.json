@@ -485,5 +485,31 @@
         "VergeShrub"
       ]
     }
+  ],
+  "grassScatter": [
+    {
+      "name": "Verge and bank meadow",
+      "slots": [
+        "TurfVerge",
+        "SparseTurfAndSoil",
+        "DenseBankLoam",
+        "DryGrassLine"
+      ],
+      "spacing": 0.9,
+      "nearSpacing": 0.3,
+      "nearReach": 12,
+      "height": [
+        0.18,
+        0.42
+      ],
+      "coverage": [
+        0.3,
+        0.85
+      ],
+      "minNormalY": 0.6,
+      "routeClearance": 0.5,
+      "seed": 3,
+      "source": "RegionGrasslandCover meadow (grassland package, accepted wide curtains and near clumps); planted from layout.json by RegionPackageGrassScatter; ground picked by the terrain's TurfVerge, SparseTurfAndSoil, DenseBankLoam and DryGrassLine slots"
+    }
   ]
 }

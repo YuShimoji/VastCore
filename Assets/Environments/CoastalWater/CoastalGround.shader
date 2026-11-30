@@ -26,6 +26,8 @@ Shader "Vastcore/Water/Sample Ground"
             #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment Frag
+            // The PC renderer is Forward+; without this keyword the main light can lose its strength (TD-023).
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"

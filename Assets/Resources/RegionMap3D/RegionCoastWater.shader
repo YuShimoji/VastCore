@@ -26,6 +26,7 @@ Shader "Vastcore/RegionCoastWater"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "RegionAtmosphere.hlsl"
+            #include "RegionShadows.hlsl"
             #include "RegionDuneSwash.hlsl"
 
             TEXTURE2D(_Shore);
@@ -176,7 +177,7 @@ Shader "Vastcore/RegionCoastWater"
                 float time = _FixedTime >= 0.0 ? _FixedTime : _Time.y;
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half terrainSun = RegionShadowsEnabled() ? RegionSunVisibility(input.positionWS, half3(0, 1, 0), 0.5) : 1.0h;
-                half sunlit = min(sun.shadowAttenuation, terrainSun);
+                half sunlit = min(sun.shadowAttenuation, terrainSun) * RegionCloudShadow(input.positionWS);
                 if (_CoveMode > 0.5)
                     return RegionOutput(RegionApplyAir(CoveWater(input.positionWS, bottom, offshore, time, sun, sunlit), input.positionWS), 1.0);
                 half2 bathymetry = bottom.rg;

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1",
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "ownerSpec": "docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md",
   "stageSpec": "docs/02_design/REGION_MAP_EXPLORATION_SPEC.md",
   "workflowGates": [
@@ -983,6 +983,63 @@
         "evidence": "D:/AI-Runs/VastCore/environment-packages/RuralCoastal/HarborQuay/index.html",
         "lod": "lod",
         "lod0Triangles": 1336350,
+        "licenseRecorded": true
+      }
+    },
+    {
+      "id": "urban_main_street_prefab",
+      "nameJa": "地方都市の目抜き通り・店舗前と裏道",
+      "category": "object",
+      "path": "Assets/Art/EnvironmentPackages/UrbanMainStreet/UrbanMainStreet.prefab",
+      "runtimeCallable": true,
+      "scope": "sample_only",
+      "license": "プロジェクト内制作 + CC0 素材",
+      "notes": "店舗の並ぶ表通り・歩道の縁石・裏道。共通メニュー（Package Browser・Open Selected Package）で開く。路面のマンホール・側溝・タイヤ痕・油染みは layout.json の decals（素材集 DEC）。3巡で切妻の開口と背面の空白壁を修正。",
+      "reviewDir": "urban-benchmark/UrbanMainStreet",
+      "quality": {
+        "status": "below_target",
+        "targetGap": "想定図は未受入（standalone_unaccepted）。素材集 DEC の路面ひび・補修の当て板は、不透明部が枠の68〜87%で道路より明るく、四角い斑に見えるため不採用。",
+        "evidence": "D:/AI-Runs/VastCore/urban-benchmark/UrbanMainStreet/index.html",
+        "lod": "lod",
+        "lod0Triangles": 721849,
+        "licenseRecorded": true
+      }
+    },
+    {
+      "id": "urban_suburban_residential_prefab",
+      "nameJa": "地方都市の郊外住宅地",
+      "category": "object",
+      "path": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/UrbanSuburbanResidential.prefab",
+      "runtimeCallable": true,
+      "scope": "sample_only",
+      "license": "プロジェクト内制作 + CC0 素材",
+      "notes": "戸建て・前庭・外周道路と丘への法面。共通メニューで開く。layout.json の farClip 390 m と atmosphere（霞を濃く、彩度を少し下げる）で奥行きを出す。5巡でベンチと低木の干渉、切土の肩を修正。",
+      "reviewDir": "urban-benchmark/UrbanSuburbanResidential",
+      "quality": {
+        "status": "below_target",
+        "targetGap": "想定図は未受入（standalone_unaccepted）。5巡目は同じ歩行画角の Editor GPU 中央値 2.90 ms。",
+        "evidence": "D:/AI-Runs/VastCore/urban-benchmark/UrbanSuburbanResidential/index.html",
+        "lod": "lod",
+        "lod0Triangles": 1110542,
+        "licenseRecorded": true
+      }
+    },
+    {
+      "id": "urban_industrial_yard_prefab",
+      "nameJa": "地方都市周縁の倉庫・作業ヤードと幹線道路の境界",
+      "category": "object",
+      "path": "Assets/Art/EnvironmentPackages/UrbanIndustrialYard/UrbanIndustrialYard.prefab",
+      "runtimeCallable": true,
+      "scope": "sample_only",
+      "license": "プロジェクト内制作 + CC0 素材",
+      "notes": "倉庫・作業ヤード・幹線道路の境界。共通メニューで開く。想定図（地上・俯瞰）は本人が受入（2026-11-30）。9巡で地表の斑を調整して収束。",
+      "reviewDir": "urban-benchmark/UrbanIndustrialYard",
+      "quality": {
+        "status": "below_target",
+        "targetGap": "遠景はまだ砂丘寄り。明るさの幅 74（想定図 111）。",
+        "evidence": "D:/AI-Runs/VastCore/urban-benchmark/UrbanIndustrialYard/index.html",
+        "lod": "lod",
+        "lod0Triangles": 2475291,
         "licenseRecorded": true
       }
     },

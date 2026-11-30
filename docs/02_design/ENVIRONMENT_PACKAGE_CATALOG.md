@@ -57,9 +57,9 @@ SP-021 段9の地上景観用。完成想定図と将来の本編接続は [SP-0
 
 ## Unity で使う
 
-`Vastcore > Region Map > Environment Packages` で `River Gravel Bar`、`Woodland Deadwood`、`Road Drainage` を開き、Play で歩行経路を確認する。W/S で前後、A/D で視線、Space で自動歩行、Home で始点に戻る。別シーンへ持ち込む場合は `Assets/Art/EnvironmentPackages/<名前>/<名前>.prefab` を配置する。
+`Assets/Art/EnvironmentPackages/` の下で `layout.json` を持つフォルダが区画になる（現在10件。都市の `UrbanMainStreet`・`UrbanSuburbanResidential`・`UrbanIndustrialYard` を含む）。区画ごとのメニュー項目は無い。`Vastcore > Region Map > Environment Packages > Package Browser` の一覧から開くか、区画のフォルダ（中のファイルでもよい）を選んで `Open Selected Package`（Project の右クリック `Vastcore > Open Environment Package` も同じ）で開く。
 
-同じメニューの `Rural Coastal` から `Wetland`、`Cliff Talus`、`Fields and Banks`、`Harbor Quay` を開ける。各区画の Prefab は `Assets/Art/EnvironmentPackages/RuralCoastal/<区画>/<区画>.prefab` にあり、個別に配置できる。再制作用のBlenderスクリプトは [build-rural-coastal.py](../../scripts/build-rural-coastal.py)。
+Play で歩行経路を確認する。W/S で前後、A/D で視線、Space で自動歩行、Home で始点に戻る。開いた区画は `Preview > Next View`・`Walk`・`Sun 60/38/20/10 Degrees` で視点と太陽を切り替える。別シーンへ持ち込む場合は `Assets/Art/EnvironmentPackages/<区画>/<名前>.prefab` を配置する。再制作用のBlenderスクリプトは [build-rural-coastal.py](../../scripts/build-rural-coastal.py)、[build-urban-main-street.py](../../scripts/build-urban-main-street.py) など。
 
 `Alpine River (Seed 9)` は地域探索の Play を開く。地図の「高山の渓流」で X30.9082、Y68.4082 の地点へ移動し、133 m の小径を歩ける。Esc で同じ地図へ戻る。[AlpineRiver.prefab](../../Assets/Resources/RegionMap3D/AlpineRiver.prefab) は Play 時に谷・流水・植生を生成する。水面は URP の Depth Texture と Opaque Texture を使い、訪問時の淵は平面反射で対岸を映す。[同視点の実機比較](<D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/index.html>)
 
@@ -67,7 +67,11 @@ SP-021 段9の地上景観用。完成想定図と将来の本編接続は [SP-0
 
 `Sea Cliff Cove (Seed 9)` は地域探索の Play を開く。地図の「海食崖の入り江」で X4.1504、Y56.9824 の海岸へ移動し、崖上から浜へ下る 193.6 m の小径を歩ける。Esc で同じ地図へ戻る。[SeaCliffCove.prefab](../../Assets/Resources/RegionMap3D/SeaCliffCove.prefab) は Play 時に崖・海食柱・浅瀬・浜の礫を生成し、海岸線の向きに合わせて置く。崖面・海食柱・アーチは [build_sea_cove_rocks.py](../../scripts/blender/build_sea_cove_rocks.py) が Blender で作る割れ岩の部品（`Resources/RegionMap3D/SeaCove/`）を並べて焼き込む。崖上は地面シェーダーに草原の草冠を重ね、見る位置から30 m以内に草原の近景の株（`RegionGrasslandCover.MeadowCurtainMesh`）を植える。[比較ページ](<D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html>)
 
-FBX を組み合わせる区画の編集元は各フォルダの `layout.json`。`parts` は地形・水面・背景・地被・群れ・個体を持ち、各部品が FBX、LOD、材質と出所を参照する。`views` と `walk` は代表区画の撮影・歩行用。`layout.json` を選んで `Rebuild Selected Package Prefab` から再生成する。
+FBX を組み合わせる区画の編集元は各フォルダの `layout.json`。`parts` は地形・水面・背景・地被・群れ・個体を持ち、各部品が FBX、LOD、材質と出所を参照する。`views`（`ground` と `overview` を含む任意の数）と `walk` は代表区画の撮影・歩行用。`layout.json` を選んで `Rebuild Selected Package Prefab`（全件は `Rebuild All Package Prefabs`）から再生成する。
+
+C# を足さずに書ける追加の項目は、部品の `scaleXYZ`（非一様の拡大。最大と最小の比は1.35まで）、`decals[]`（URP DBuffer の `DecalProjector`。`baseMap` の α が不透明度、`position`・`size`・`yaw`/`pitch`）、`grassScatter[]`（草原の受入済みの草カーテンと近景の株。地形の元のスロット名 `slots`・`area`/`avoid` の多角形・密度・草丈で指定）、`farClip`、`atmosphere`（晴天午後の設計値からの差分。雲量 `cloudCover` と雲の影 `cloudShadow` を含む）。書き方の例は `RoadDrainage` の `grassScatter` と `UrbanMainStreet` の `decals`。
+
+地面の各層は色の画像の隣の Displacement・Roughness・AmbientOcclusion（Poly Haven は `_disp_`・`_rough_`・`_ao_`）を自動で読み、3層の高さブレンドに使う。
 
 地表の `groundLayers` は頂点の RGB で3種の材質の割合、Aで地表の暗さを指定する。`keepGroundSlots` で舗装面の材質を保ち、`foliageSlots` で草と葉に `Vastcore/RegionPlants` を使う。草の根元と礫は地形の三角形に合わせ、高さの違う草を岸・根返りの脇・法面に置く。歩行帯と流水・排水部は空ける。
 

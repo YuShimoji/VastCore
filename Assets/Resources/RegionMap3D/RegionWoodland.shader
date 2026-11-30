@@ -117,7 +117,7 @@ Shader "Vastcore/RegionWoodland"
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 AmbientOcclusionFactor occlusion = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS));
                 half terrainSun = RegionShadowsEnabled() ? RegionSunVisibility(input.positionWS, n, 0.5) : 1.0h;
-                half sunlit = min(sun.shadowAttenuation, terrainSun);
+                half sunlit = min(sun.shadowAttenuation, terrainSun) * RegionCloudShadow(input.positionWS);
                 float3 viewDir = SafeNormalize(_WorldSpaceCameraPos - input.positionWS);
                 float2 screenUV = GetNormalizedScreenSpaceUV(input.positionCS);
 

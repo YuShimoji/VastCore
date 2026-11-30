@@ -3,6 +3,8 @@
 // 個体ごとの値は MaterialPropertyBlock で渡す（_PropGround: xyz 足元の地面の高さ m と傾き dY/dx・dY/dz（Unity 座標）、w 帯の高さ m。
 // _PropParams: x 砂塵の量、y 明るさの倍率（V4）、z 色の暖かさ（-1〜1）、w 未使用）。渡さない時は帯なし・砂塵なし・倍率 1。
 // 光と空気は RegionTerrain と同じ（線形で計算し、霞を重ねて書く）。影・深度のパスは URP の Lit から借りる。
+// 環境パッケージの切り抜き（_ALPHATEST_ON、_Cutoff）と半透明（_SURFACE_TYPE_TRANSPARENT、前乗算で鏡面を残す）もこのシェーダーで描き、
+// URP の DBuffer デカール（壁面・路面）を受ける。素の URP/Lit に落とさないので、霞・空の IBL・色付き AO・雲の影が揃う。
 Shader "Vastcore/RegionProp"
 {
     Properties
@@ -23,6 +25,11 @@ Shader "Vastcore/RegionProp"
         [HideInInspector] _PropMossColor ("Moss color (display sRGB, not converted)", Vector) = (0.22, 0.34, 0.14, 1)
         [HideInInspector] _PropPhoto ("Rock projection metres, timber mapping", Vector) = (0,0,0,0)
         [HideInInspector] _PropTimberAxis ("Timber axis and photo strip", Vector) = (0,1,0,0.36)
+        _Cutoff ("Alpha cutoff (with _ALPHATEST_ON)", Range(0, 1)) = 0.5
+        [HideInInspector] _SrcBlend ("Source blend", Float) = 1
+        [HideInInspector] _DstBlend ("Destination blend", Float) = 0
+        [HideInInspector] _ZWrite ("Depth write", Float) = 1
+        [HideInInspector] _Cull ("Cull", Float) = 2
     }
 
     SubShader
@@ -33,6 +40,9 @@ Shader "Vastcore/RegionProp"
         {
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
+            Blend [_SrcBlend] [_DstBlend]
+            ZWrite [_ZWrite]
+            Cull [_Cull]
 
             HLSLPROGRAM
             #pragma vertex Vert
@@ -43,9 +53,13 @@ Shader "Vastcore/RegionProp"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile_fragment _ _DBUFFER_MRT1 _DBUFFER_MRT2 _DBUFFER_MRT3
+            #pragma shader_feature_local_fragment _ALPHATEST_ON
+            #pragma shader_feature_local_fragment _SURFACE_TYPE_TRANSPARENT
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl"
             #include "RegionAtmosphere.hlsl"
             #include "RegionShadows.hlsl"
 
@@ -68,6 +82,7 @@ Shader "Vastcore/RegionProp"
                 float4 _PropMossColor;
                 float4 _PropPhoto;
                 float4 _PropTimberAxis;
+                half _Cutoff;
             CBUFFER_END
 
             struct Attributes
@@ -122,6 +137,7 @@ Shader "Vastcore/RegionProp"
                 half roughness;
                 half metallic = _Metallic;
                 half textureOcclusion = 1.0h;
+                half alpha = 1.0h;
                 [branch]
                 if (_PropPhoto.x > 0.0)
                 {
@@ -162,7 +178,12 @@ Shader "Vastcore/RegionProp"
                                 _PropTimberAxis.w + dot(fromPivot, bitangent) * 0.14);
                         }
                     }
-                    albedo = RegionToLinear(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb) * _BaseColor.rgb;
+                    half4 baseSample = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
+                    albedo = RegionToLinear(baseSample.rgb) * _BaseColor.rgb;
+                    alpha = baseSample.a * _BaseColor.a;
+                    #if defined(_ALPHATEST_ON)
+                        clip(alpha - _Cutoff);
+                    #endif
                     half3 tangentNormal = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, uv), _NormalStrength);
                     shade = normalize(mul(tangentNormal, half3x3(tangent, bitangent, geometricNormal)));
                     roughness = _Roughness;
@@ -234,11 +255,21 @@ Shader "Vastcore/RegionProp"
                 if (_PackedSurface > 0.5)
                     metallic *= (1.0h - skirt) * (1.0h - dust) * (1.0h - moss);
 
+                // URP DBuffer decals (road markings, stains, wall grime) placed by the package layout's decals[].
+                #if defined(_DBUFFER) && !defined(_SURFACE_TYPE_TRANSPARENT)
+                {
+                    half3 decalSpecular = half3(0.0h, 0.0h, 0.0h);
+                    half decalSmoothness = 1.0h - roughness;
+                    ApplyDecal(input.positionCS, albedo, decalSpecular, shade, metallic, textureOcclusion, decalSmoothness);
+                    roughness = 1.0h - decalSmoothness;
+                }
+                #endif
+
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 Light light = GetMainLight(shadowCoord);
                 AmbientOcclusionFactor occlusion = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS));
                 half terrainSun = RegionShadowsEnabled() ? RegionSunVisibility(input.positionWS, geometricNormal, 0.5) : 1.0;
-                half sunlit = min(light.shadowAttenuation, terrainSun);
+                half sunlit = min(light.shadowAttenuation, terrainSun) * RegionCloudShadow(input.positionWS);
                 half direct = saturate(dot(shade, light.direction)) * sunlit * occlusion.directAmbientOcclusion;
                 // 地面に接する所は空の光が届きにくい（帯の下ほど暗く）
                 half contact = 1.0 - 0.35 * skirt * skirt;
@@ -251,12 +282,20 @@ Shader "Vastcore/RegionProp"
                 float3 viewDirection = SafeNormalize(_WorldSpaceCameraPos - input.positionWS);
                 float2 screenUV = GetNormalizedScreenSpaceUV(input.positionCS);
                 half3 f0 = lerp(half3(0.04h, 0.04h, 0.04h), albedo, metallic);
-                color += RegionDirectSpecular(shade, (half3)viewDirection, light.direction, light.color, direct, roughness, f0);
-                color += RegionIndirectSpecular(shade, (half3)viewDirection, light.direction, light.color,
+                half3 specular = RegionDirectSpecular(shade, (half3)viewDirection, light.direction, light.color, direct, roughness, f0);
+                specular += RegionIndirectSpecular(shade, (half3)viewDirection, light.direction, light.color,
                     roughness, f0, indirectAO, input.positionWS, screenUV, _PackedSurface > 0.5);
 
-                color = RegionApplyAir(color, input.positionWS);
-                return RegionOutput(color, 1);
+                #if defined(_SURFACE_TYPE_TRANSPARENT)
+                    // Premultiplied: the body fades with alpha, reflections stay (glass, still water). Blend One OneMinusSrcAlpha.
+                    // Haze over a premultiplied surface: what lies behind keeps (1 - alpha), so only alpha of the haze is added here.
+                    half3 hazeOnly = RegionApplyAir(half3(0.0h, 0.0h, 0.0h), input.positionWS);
+                    color = (color * alpha + specular) * RegionTransmittance(input.positionWS) + hazeOnly * alpha;
+                    return RegionOutput(color, alpha);
+                #else
+                    color = RegionApplyAir(color + specular, input.positionWS);
+                    return RegionOutput(color, 1);
+                #endif
             }
             ENDHLSL
         }

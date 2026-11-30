@@ -68,6 +68,39 @@ half3 RegionApplyAir(half3 colorLinear, float3 positionWS)
     return lerp(fogCol, colorLinear, t);
 }
 
+// 雲の影（直射だけを弱める、緩やかな濃淡）。値は RegionAtmosphere.cs の CloudShadow* が渡す。強さ 0（既定）なら 1 を返す。
+// 模様は雲の底の高さまで太陽の方へ持ち上げた点の値の雑音なので、建物の上と地面で影がずれる（実物の雲の影と同じ向き）。
+float4 _RegionCloudShadowParams; // x: 強さ（0〜1、0 で無効）、y: 1 / 模様の大きさ（1/m）、zw: 流れのずれ（m）
+float4 _RegionCloudShadowShape;  // x: 雲の底の高さ（ワールド m）、y: 雲量（0〜1）、z: 縁のぼかし、w: 未使用
+
+float RegionCloudShadowNoise(float2 p)
+{
+    float2 i = floor(p);
+    float2 f = frac(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = frac(sin(dot(i, float2(127.1, 311.7))) * 43758.5453);
+    float b = frac(sin(dot(i + float2(1, 0), float2(127.1, 311.7))) * 43758.5453);
+    float c = frac(sin(dot(i + float2(0, 1), float2(127.1, 311.7))) * 43758.5453);
+    float d = frac(sin(dot(i + float2(1, 1), float2(127.1, 311.7))) * 43758.5453);
+    return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+}
+
+half RegionCloudShadow(float3 positionWS)
+{
+    if (_RegionCloudShadowParams.x <= 1e-4 || _RegionCloudShadowParams.y <= 0.0)
+        return 1.0h;
+    float3 toSun = _MainLightPosition.xyz;
+    float lift = max(_RegionCloudShadowShape.x - positionWS.y, 0.0);
+    float2 p = positionWS.xz + toSun.xz / max(toSun.y, 0.12) * lift;
+    p = (p + _RegionCloudShadowParams.zw) * _RegionCloudShadowParams.y;
+    float n = 0.58 * RegionCloudShadowNoise(p) + 0.29 * RegionCloudShadowNoise(p * 2.03 + float2(5.3, -1.7))
+        + 0.13 * RegionCloudShadowNoise(p * 4.37 + float2(-2.9, 8.1));
+    float edge = 1.0 - saturate(_RegionCloudShadowShape.y);
+    float soft = max(_RegionCloudShadowShape.z, 0.02);
+    float cloud = smoothstep(edge - soft, edge + soft, n);
+    return (half)(1.0 - saturate(_RegionCloudShadowParams.x) * cloud);
+}
+
 // 書き出し。ガンマ色空間では HDR の線形の値を sRGB に符号化する（1 を超える値もそのまま残す）
 half4 RegionOutput(half3 colorLinear, half alpha)
 {

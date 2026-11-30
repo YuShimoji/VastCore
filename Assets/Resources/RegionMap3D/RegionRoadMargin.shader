@@ -174,7 +174,7 @@ Shader "Vastcore/RegionMap/Road Margin"
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 AmbientOcclusionFactor occlusion = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS));
                 half terrainSun = RegionShadowsEnabled() ? RegionSunVisibility(input.positionWS, normal, 0.0) : 1.0h;
-                half sunlit = min(sun.shadowAttenuation, terrainSun);
+                half sunlit = min(sun.shadowAttenuation, terrainSun) * RegionCloudShadow(input.positionWS);
                 half direct = saturate(dot(normal, sun.direction)) * sunlit * occlusion.directAmbientOcclusion;
                 half3 indirect = RegionIndirectDiffuse(normal, sun.direction, sunlit, 1.0h)
                     * RegionMultiBounceAO(occlusion.indirectAmbientOcclusion, baseColor);

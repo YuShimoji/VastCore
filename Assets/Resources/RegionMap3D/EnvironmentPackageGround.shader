@@ -1,6 +1,8 @@
 Shader "Vastcore/EnvironmentPackageGround"
 {
     // DS-016 Phase S1 対応版：独立環境パッケージ地面の 3層 Height Blend＋Specular AA＋DBuffer Decal＋雨天多孔質濡れ対応シェーダー。
+    // _GROUND_LAYER_MAPS の時は、各層の写真素材の高さ（Displacement）・粗さ・AO を読む（RegionEnvironmentPackageMenu が色の画像の隣から自動で解決する）。
+    // 無い層は従来どおり色の明るさから高さを推定し、粗さは _Layer の z、AO は 1。
     Properties
     {
         [NoScaleOffset] _Colour0 ("Soil colour", 2D) = "white" {}
@@ -15,6 +17,21 @@ Shader "Vastcore/EnvironmentPackageGround"
         _Layer0 ("Soil repeats/m, normal strength, smoothness", Vector) = (0.6, 0.65, 0.2, 0)
         _Layer1 ("Cover repeats/m, normal strength, smoothness", Vector) = (0.6, 0.65, 0.2, 0)
         _Layer2 ("Aggregate repeats/m, normal strength, smoothness", Vector) = (0.6, 0.65, 0.2, 0)
+        [NoScaleOffset] _Height0 ("Soil height", 2D) = "grey" {}
+        [NoScaleOffset] _Rough0 ("Soil roughness", 2D) = "white" {}
+        [NoScaleOffset] _Occlusion0 ("Soil AO", 2D) = "white" {}
+        [NoScaleOffset] _Height1 ("Cover height", 2D) = "grey" {}
+        [NoScaleOffset] _Rough1 ("Cover roughness", 2D) = "white" {}
+        [NoScaleOffset] _Occlusion1 ("Cover AO", 2D) = "white" {}
+        [NoScaleOffset] _Height2 ("Aggregate height", 2D) = "grey" {}
+        [NoScaleOffset] _Rough2 ("Aggregate roughness", 2D) = "white" {}
+        [NoScaleOffset] _Occlusion2 ("Aggregate AO", 2D) = "white" {}
+        _LayerMaps0 ("Soil has height, roughness, AO", Vector) = (0, 0, 0, 0)
+        _LayerMaps1 ("Cover has height, roughness, AO", Vector) = (0, 0, 0, 0)
+        _LayerMaps2 ("Aggregate has height, roughness, AO", Vector) = (0, 0, 0, 0)
+        _LayerSrgb0 ("Soil maps stored as sRGB (height, roughness, AO)", Vector) = (0, 0, 0, 0)
+        _LayerSrgb1 ("Cover maps stored as sRGB (height, roughness, AO)", Vector) = (0, 0, 0, 0)
+        _LayerSrgb2 ("Aggregate maps stored as sRGB (height, roughness, AO)", Vector) = (0, 0, 0, 0)
         _BlendDepth ("Height blend sharpness", Range(0.04, 0.5)) = 0.14
         _LocalWetness ("Local surface wetness", Range(0, 1)) = 0.0
     }
@@ -36,6 +53,7 @@ Shader "Vastcore/EnvironmentPackageGround"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fragment _ _DBUFFER_MRT1 _DBUFFER_MRT2 _DBUFFER_MRT3
+            #pragma shader_feature_local_fragment _GROUND_LAYER_MAPS
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -50,13 +68,25 @@ Shader "Vastcore/EnvironmentPackageGround"
             TEXTURE2D(_Normal1);
             TEXTURE2D(_Colour2);
             TEXTURE2D(_Normal2);
+            TEXTURE2D(_Height0); TEXTURE2D(_Rough0); TEXTURE2D(_Occlusion0);
+            TEXTURE2D(_Height1); TEXTURE2D(_Rough1); TEXTURE2D(_Occlusion1);
+            TEXTURE2D(_Height2); TEXTURE2D(_Rough2); TEXTURE2D(_Occlusion2);
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Tint0, _Tint1, _Tint2;
                 float4 _Layer0, _Layer1, _Layer2;
                 half _BlendDepth;
                 half _LocalWetness;
+                half4 _LayerMaps0, _LayerMaps1, _LayerMaps2;
+                half4 _LayerSrgb0, _LayerSrgb1, _LayerSrgb2;
             CBUFFER_END
+
+            // One channel of a data map (height, roughness or AO). Maps imported as sRGB come back linearised, so re-encode them.
+            half LayerData(TEXTURE2D_PARAM(map, mapSampler), float2 uv, half storedAsSrgb)
+            {
+                half value = SAMPLE_TEXTURE2D(map, mapSampler, uv).r;
+                return storedAsSrgb > 0.5h ? LinearToSRGB(value) : value;
+            }
 
             struct Attributes
             {
@@ -108,9 +138,31 @@ Shader "Vastcore/EnvironmentPackageGround"
                 half3 n1 = UnpackNormalScale(SAMPLE_TEXTURE2D(_Normal1, sampler_Colour0, uv1), _Layer1.y);
                 half3 n2 = UnpackNormalScale(SAMPLE_TEXTURE2D(_Normal2, sampler_Colour0, uv2), _Layer2.y);
 
-                half h0 = 0.35h + 0.25h * dot(soilRaw, half3(0.33h, 0.34h, 0.33h));
-                half h1 = 0.42h + 0.38h * saturate(coverRaw.g * 0.7h + n1.z * 0.3h);
-                half h2 = 0.45h + 0.50h * saturate(dot(aggRaw, half3(0.33h, 0.34h, 0.33h)) * 0.65h + n2.z * 0.35h);
+                // Each layer's relief: the photo's own displacement when it has one, otherwise a guess from its colour.
+                // The bases and spans keep the old order (aggregate pokes through cover, cover through soil).
+                half d0 = dot(soilRaw, half3(0.33h, 0.34h, 0.33h));
+                half d1 = saturate(coverRaw.g * 0.7h + n1.z * 0.3h);
+                half d2 = saturate(dot(aggRaw, half3(0.33h, 0.34h, 0.33h)) * 0.65h + n2.z * 0.35h);
+                half3 layerRoughness = 1.0h - half3(_Layer0.z, _Layer1.z, _Layer2.z);
+                half3 layerOcclusion = half3(1.0h, 1.0h, 1.0h);
+                #if defined(_GROUND_LAYER_MAPS)
+                    d0 = lerp(d0, LayerData(TEXTURE2D_ARGS(_Height0, sampler_Colour0), uv0, _LayerSrgb0.x), _LayerMaps0.x);
+                    d1 = lerp(d1, LayerData(TEXTURE2D_ARGS(_Height1, sampler_Colour0), uv1, _LayerSrgb1.x), _LayerMaps1.x);
+                    d2 = lerp(d2, LayerData(TEXTURE2D_ARGS(_Height2, sampler_Colour0), uv2, _LayerSrgb2.x), _LayerMaps2.x);
+                    layerRoughness = lerp(layerRoughness, half3(
+                        LayerData(TEXTURE2D_ARGS(_Rough0, sampler_Colour0), uv0, _LayerSrgb0.y),
+                        LayerData(TEXTURE2D_ARGS(_Rough1, sampler_Colour0), uv1, _LayerSrgb1.y),
+                        LayerData(TEXTURE2D_ARGS(_Rough2, sampler_Colour0), uv2, _LayerSrgb2.y)),
+                        half3(_LayerMaps0.y, _LayerMaps1.y, _LayerMaps2.y));
+                    layerOcclusion = lerp(layerOcclusion, half3(
+                        LayerData(TEXTURE2D_ARGS(_Occlusion0, sampler_Colour0), uv0, _LayerSrgb0.z),
+                        LayerData(TEXTURE2D_ARGS(_Occlusion1, sampler_Colour0), uv1, _LayerSrgb1.z),
+                        LayerData(TEXTURE2D_ARGS(_Occlusion2, sampler_Colour0), uv2, _LayerSrgb2.z)),
+                        half3(_LayerMaps0.z, _LayerMaps1.z, _LayerMaps2.z));
+                #endif
+                half h0 = 0.35h + 0.25h * d0;
+                half h1 = 0.42h + 0.38h * d1;
+                half h2 = 0.45h + 0.50h * d2;
                 half3 weights = VastcoreHeightBlend3(saturate(input.paint.rgb), half3(h0, h1, h2), _BlendDepth > 0.001h ? _BlendDepth : 0.14h);
 
                 half3 albedo = weights.x * soil + weights.y * cover + weights.z * aggregate;
@@ -123,9 +175,8 @@ Shader "Vastcore/EnvironmentPackageGround"
 
                 half exposure = lerp(0.55h, 1.0h, input.paint.a);
                 albedo *= exposure;
-                half occlusion = lerp(0.62h, 1.0h, input.paint.a);
-                half smoothness = dot(weights, half3(_Layer0.z, _Layer1.z, _Layer2.z));
-                half roughness = 1.0h - saturate(smoothness);
+                half occlusion = lerp(0.62h, 1.0h, input.paint.a) * dot(weights, layerOcclusion);
+                half roughness = saturate(dot(weights, layerRoughness));
 
                 InputData lighting = (InputData)0;
                 lighting.positionWS = input.positionWS;
@@ -158,10 +209,21 @@ Shader "Vastcore/EnvironmentPackageGround"
                 half sunlit = MainLightRealtimeShadow(lighting.shadowCoord);
                 if (RegionShadowsEnabled())
                     sunlit = min(sunlit, RegionSunVisibility(input.positionWS, geomNormal, 0.0));
+                half cloud = RegionCloudShadow(input.positionWS);
+                sunlit *= cloud;
                 half3 indirectDiffuse = RegionIndirectDiffuse(lighting.normalWS, _MainLightPosition.xyz, sunlit, 1.0h);
                 lighting.bakedGI = indirectDiffuse * (RegionMultiBounceAO(surface.occlusion, surface.albedo) / max(surface.occlusion, 0.001h));
 
                 half4 result = UniversalFragmentPBR(lighting, surface);
+                // A cloud shadow takes away part of the direct sun that UniversalFragmentPBR has already added.
+                [branch]
+                if (cloud < 0.999h)
+                {
+                    BRDFData brdf;
+                    InitializeBRDFData(surface, brdf);
+                    Light sun = GetMainLight(lighting.shadowCoord, lighting.positionWS, lighting.shadowMask);
+                    result.rgb -= LightingPhysicallyBased(brdf, sun, lighting.normalWS, lighting.viewDirectionWS) * (1.0h - cloud);
+                }
                 result.rgb = RegionApplyAir(result.rgb, input.positionWS);
                 return RegionOutput(result.rgb, result.a);
             }

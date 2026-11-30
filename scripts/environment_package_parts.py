@@ -12,11 +12,27 @@ ENVIRONMENT_PACKAGES = {
     "RuralCoastal/CliffTalus": ("崖錐・割れ岩の斜面", "cave_mountain", "NAT"),
     "RuralCoastal/FieldsAndBanks": ("農村の畑と畦", "grassland", "NAT"),
     "RuralCoastal/HarborQuay": ("港の岸壁と係船設備", "coast_water", "STR"),
+    "UrbanMainStreet": ("地方都市の目抜き通り・店舗前と裏道", "urban_road", "STR"),
+    "UrbanSuburbanResidential": ("郊外の住宅街・前庭と公園", "urban_road", "STR"),
+    "UrbanIndustrialYard": ("地方都市周縁の倉庫・作業ヤードと幹線道路の境界", "urban_road", "STR"),
 }
+
+PACKAGE_ROOT = "Assets/Art/EnvironmentPackages"
 
 
 def package_folder(repo: Path, package_id: str) -> Path:
-    return repo / "Assets/Art/EnvironmentPackages" / package_id
+    return repo / PACKAGE_ROOT / package_id
+
+
+def discover_package_ids(repo: Path) -> list[str]:
+    """Every folder with a layout.json, as Unity's package menu finds them (RegionEnvironmentPackageMenu.PackageIds)."""
+    root = repo / PACKAGE_ROOT
+    return sorted(p.parent.relative_to(root).as_posix() for p in root.rglob("layout.json"))
+
+
+def unregistered_package_ids(repo: Path) -> list[str]:
+    """Packages Unity can open that ENVIRONMENT_PACKAGES does not list yet (the inventory and 3D library skip them)."""
+    return [package_id for package_id in discover_package_ids(repo) if package_id not in ENVIRONMENT_PACKAGES]
 
 
 def package_asset(repo: Path, package_id: str, path: str) -> Path:

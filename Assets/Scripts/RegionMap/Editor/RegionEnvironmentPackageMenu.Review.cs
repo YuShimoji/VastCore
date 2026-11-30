@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -6,6 +7,8 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Profiling;
+using UnityEngine.Rendering;
 using Debug = UnityEngine.Debug;
 using Object = UnityEngine.Object;
 
@@ -17,18 +20,32 @@ namespace Vastcore.RegionMap.Editor
         private const string PlayIndexKey = "Vastcore.EnvironmentPackages.PlayIndex";
         private const string PlayReadyKey = "Vastcore.EnvironmentPackages.PlayReady";
         private const string PlayDeadlineKey = "Vastcore.EnvironmentPackages.PlayDeadline";
-        private static readonly string[] ReviewIds = { "RiverGravelBar", "WoodlandDeadwood", "RoadDrainage" };
-        private static readonly string[] RuralCoastalIds =
-        {
-            RuralCoastal + "Wetland", RuralCoastal + "CliffTalus",
-            RuralCoastal + "FieldsAndBanks", RuralCoastal + "HarborQuay"
-        };
-        private static readonly int[] Altitudes = { 60, 38, 20, 10 };
         private static readonly float[] CoverageEdges = { 0f, 12f, 85f };
+        private static readonly string[] DetailRoles = { "cover", "cluster", "landmark", Grass };
         private static RegionParkWalk walker;
         private static MeshCollider[] walkingGround;
         private static float maxEyeError;
         private static bool capturedMidpoint;
+
+        /// <summary>
+        /// -environmentPackage: "all" (every package with a layout.json), an id (RoadDrainage, RuralCoastal/Wetland),
+        /// an id prefix (RuralCoastal, Urban) or a comma-separated list of those.
+        /// </summary>
+        private static string[] RequestedPackages(string requested)
+        {
+            string[] all = PackageIds();
+            if (requested == "all") return all;
+            var ids = new List<string>();
+            foreach (string item in requested.Split(',').Select(s => s.Trim()).Where(s => s.Length > 0))
+            {
+                string[] match = all.Contains(item, StringComparer.Ordinal)
+                    ? new[] { item }
+                    : all.Where(id => id.StartsWith(item, StringComparison.Ordinal)).ToArray();
+                if (match.Length == 0) throw new ArgumentException("Unknown environment package: " + item);
+                ids.AddRange(match.Where(id => !ids.Contains(id)));
+            }
+            return ids.ToArray();
+        }
 
         public static void ReviewFromCommandLine()
         {
@@ -36,18 +53,14 @@ namespace Vastcore.RegionMap.Editor
             {
                 ShaderUtil.allowAsyncCompilation = false;
                 RegionTerrainViewMenu.UseBuildQuality();
-                string requested = RegionMapMenu.Argument("-environmentPackage", "all");
-                string[] ids = requested switch
-                {
-                    "all" => ReviewIds,
-                    "RuralCoastal" => RuralCoastalIds,
-                    _ => new[] { requested },
-                };
+                string[] ids = RequestedPackages(RegionMapMenu.Argument("-environmentPackage", "all"));
                 bool quick = RegionMapMenu.Argument("-environmentQuickReview", "false") == "true";
                 foreach (string id in ids)
                 {
+                    var buildWatch = Stopwatch.StartNew();
                     Rebuild(id);
-                    CapturePackage(id, quick);
+                    buildWatch.Stop();
+                    CapturePackage(id, quick, buildWatch.Elapsed.TotalMilliseconds);
                 }
                 if (quick)
                 {
@@ -65,7 +78,7 @@ namespace Vastcore.RegionMap.Editor
             }
         }
 
-        private static void CapturePackage(string id, bool quick)
+        private static void CapturePackage(string id, bool quick, double prefabBuildMs)
         {
             string folder = OutputFolder(id);
             Directory.CreateDirectory(folder);
@@ -91,16 +104,23 @@ namespace Vastcore.RegionMap.Editor
                     renderer.SetPropertyBlock(fixedPhase);
                 }
             }
-            GameObject[] details = new[] { "cover", "cluster", "landmark" }
+            GameObject[] details = DetailRoles
                 .Select(role => package.transform.Find(role)?.gameObject).Where(o => o).ToArray();
-
             if (details.Length == 0) throw new InvalidOperationException("No environmental Props in " + id);
+            var grass = package.GetComponentInChildren<RegionPackageGrassScatter>();
+            int planted = grass ? grass.Planted : 0;
+            if ((layout.grassScatter?.Length ?? 0) > 0 && planted == 0)
+                throw new InvalidOperationException("grassScatter planted nothing in " + id);
+            int decals = package.transform.Find(Decals)?.childCount ?? 0;
+            if (decals != (layout.decals?.Length ?? 0)) throw new InvalidOperationException("Decals were not all placed in " + id);
+            CheckPreviewMenus(camera, sun, layout, folder);
+
             foreach (View view in layout.views)
             {
                 SetView(camera, view);
                 foreach (int altitude in quick ? new[] { 38 } : Altitudes)
                 {
-                    sun.transform.rotation = Quaternion.Euler(altitude, -38f, 0f);
+                    SetPreviewSun(sun, altitude);
                     foreach (GameObject item in details) item.SetActive(false);
                     RegionTerrainViewMenu.Capture(camera, folder, $"{view.id}-{altitude}-without-props.png");
                     foreach (GameObject item in details) item.SetActive(true);
@@ -113,7 +133,7 @@ namespace Vastcore.RegionMap.Editor
                 }
             }
             SetView(camera, layout.views.First(v => v.id == "overview"));
-            sun.transform.rotation = Quaternion.Euler(38f, -38f, 0f);
+            SetPreviewSun(sun, 38);
             foreach (GameObject item in details) item.SetActive(false);
             if (water) water.gameObject.SetActive(false);
             CaptureUntexturedTerrain(terrain, camera, folder);
@@ -125,8 +145,38 @@ namespace Vastcore.RegionMap.Editor
             var lowerRenderers = new HashSet<Renderer>(groups.SelectMany(g => g.GetLODs().Skip(1).SelectMany(l => l.renderers)));
             long triangles = package.GetComponentsInChildren<MeshFilter>().Where(f => !lowerRenderers.Contains(f.GetComponent<Renderer>()))
                 .Sum(f => TriangleCount(f.sharedMesh));
-            string result = FormattableString.Invariant($"menu={MenuPathFor(id)}\nopenMs={watch.Elapsed.TotalMilliseconds:F1}\nparts={layout.parts.Length}\nlodGroups={groups.Length}\nlod0Triangles={triangles}");
+            string result = FormattableString.Invariant(
+                $"menu={OpenSelectedMenu}\npackage={id}\nprefabBuildMs={prefabBuildMs:F1}\nopenMs={watch.Elapsed.TotalMilliseconds:F1}\nparts={layout.parts.Length}\nviews={layout.views.Length}\ndecals={decals}\ngrassPlanted={planted}\nlodGroups={groups.Length}\nlod0Triangles={triangles}");
             File.WriteAllText(Path.Combine(folder, "unity-metrics.txt"), result);
+        }
+
+        // Runs the Preview menu entries on the open package: every view through Next View, then each sun altitude.
+        private static void CheckPreviewMenus(Camera camera, Light sun, Layout layout, string folder)
+        {
+            var verified = new List<string>();
+            foreach (View _ in layout.views)
+            {
+                if (!EditorApplication.ExecuteMenuItem(PreviewMenu + "Next View"))
+                    throw new InvalidOperationException("Preview could not run Next View");
+                View shown = layout.views.FirstOrDefault(v => Vector3.Distance(camera.transform.position, Point(v.eye)) < 0.01f);
+                if (shown == null) throw new InvalidOperationException("Next View left the camera off every layout view");
+                verified.Add("Next View -> " + shown.id);
+            }
+            if (verified.Distinct().Count() != layout.views.Length)
+                throw new InvalidOperationException("Next View did not visit every view");
+            foreach (int altitude in Altitudes)
+            {
+                string label = $"Sun {altitude} Degrees";
+                if (!EditorApplication.ExecuteMenuItem(PreviewMenu + label) ||
+                    Mathf.Abs(Mathf.Asin(-sun.transform.forward.y) * Mathf.Rad2Deg - altitude) > 0.1f)
+                    throw new InvalidOperationException("Preview could not select " + label);
+                verified.Add(label);
+            }
+            if (!EditorApplication.ExecuteMenuItem(PreviewMenu + "Walk") ||
+                Vector3.Distance(camera.transform.position, Point(layout.views.First(v => v.id == "ground").eye)) > 0.01f)
+                throw new InvalidOperationException("Preview could not return to the walk view");
+            verified.Add("Walk");
+            File.WriteAllLines(Path.Combine(folder, "preview-menu-result.txt"), verified);
         }
 
         private static void CaptureUntexturedTerrain(Transform terrain, Camera camera, string folder)
@@ -207,7 +257,7 @@ namespace Vastcore.RegionMap.Editor
                 if (walker.Progress < 1f) return;
                 if (maxEyeError > 0.06f) throw new InvalidOperationException($"Route left ground by {maxEyeError:F3} m.");
                 RegionTerrainViewMenu.Capture(walker.GetComponent<Camera>(), folder, "play-end.png");
-                string result = FormattableString.Invariant($"menu={MenuPathFor(ids[index])}\nrouteMetres={walker.Length:F2}\nmaxEyeHeightErrorMetres={maxEyeError:F4}\nprogress={walker.Progress:F2}");
+                string result = FormattableString.Invariant($"menu={OpenSelectedMenu}\npackage={ids[index]}\nrouteMetres={walker.Length:F2}\nmaxEyeHeightErrorMetres={maxEyeError:F4}\nprogress={walker.Progress:F2}");
                 File.WriteAllText(Path.Combine(folder, "play-result.txt"), result);
                 Debug.Log("[Environment Packages] " + result);
                 walker = null;
@@ -222,26 +272,137 @@ namespace Vastcore.RegionMap.Editor
             }
         }
 
+        // Opens a package the way a person does: select its layout.json, then the common Open Selected Package menu.
         private static void OpenMenuFor(string id)
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            string menu = MenuPathFor(id);
-            if (!EditorApplication.ExecuteMenuItem(menu) || !Camera.main || !GameObject.Find(PreviewRoot) ||
-                !Camera.main.TryGetComponent(out RegionParkWalk route) || route.Length < 1f)
-                throw new InvalidOperationException("Could not open " + menu);
+            Selection.activeObject = AssetDatabase.LoadAssetAtPath<TextAsset>(Root + id + "/layout.json");
+            if (!EditorApplication.ExecuteMenuItem(OpenSelectedMenu) || !Camera.main || !GameObject.Find(PreviewRoot) ||
+                OpenPackage() != id || !Camera.main.TryGetComponent(out RegionParkWalk route) || route.Length < 1f)
+                throw new InvalidOperationException("Could not open " + id + " from " + OpenSelectedMenu);
         }
 
-        private static string MenuPathFor(string id) => Menu + (id switch
+        /// <summary>
+        /// GPU time of the preview camera for each layout view (16 samples after 8 warm-up frames, D3D11 GPU Recorder).
+        /// -environmentPackage selects the packages as in the review.
+        /// </summary>
+        public static void MeasureGpuFromCommandLine()
         {
-            "RiverGravelBar" => "River Gravel Bar",
-            "WoodlandDeadwood" => "Woodland Deadwood",
-            "RoadDrainage" => "Road Drainage",
-            RuralCoastal + "Wetland" => RuralCoastalMenu + "Wetland",
-            RuralCoastal + "CliffTalus" => RuralCoastalMenu + "Cliff Talus",
-            RuralCoastal + "FieldsAndBanks" => RuralCoastalMenu + "Fields and Banks",
-            RuralCoastal + "HarborQuay" => RuralCoastalMenu + "Harbor Quay",
-            _ => throw new ArgumentException("Unknown environment package: " + id),
-        });
+            RegionTerrainViewMenu.UseBuildQuality();
+            ShaderUtil.allowAsyncCompilation = false;
+            IEnumerator run = MeasurePackageGpu(RequestedPackages(RegionMapMenu.Argument("-environmentPackage", "UrbanMainStreet")));
+            EditorApplication.update += Tick;
+
+            void Tick()
+            {
+                try
+                {
+                    if (run.MoveNext()) return;
+                    EditorApplication.update -= Tick;
+                    Finish(null);
+                }
+                catch (Exception error)
+                {
+                    EditorApplication.update -= Tick;
+                    (run as IDisposable)?.Dispose();
+                    Finish(error);
+                }
+            }
+        }
+
+        private static IEnumerator MeasurePackageGpu(string[] ids)
+        {
+            var target = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32)
+            {
+                antiAliasing = 4,
+                hideFlags = HideFlags.HideAndDontSave,
+            };
+            target.Create();
+            try
+            {
+                if (!SystemInfo.supportsGpuRecorder)
+                    throw new InvalidOperationException("The active Unity Editor graphics device does not support the GPU Recorder.");
+                Profiler.enabled = true;
+                Profiler.SetAreaEnabled(ProfilerArea.GPU, true);
+                using var commands = new CommandBuffer { name = "Environment package GPU probe" };
+                var sampler = CustomSampler.Create("Environment package camera render", true);
+                var recorder = sampler.GetRecorder();
+                recorder.enabled = true;
+                var request = new RenderPipeline.StandardRequest { destination = target };
+                Camera active = null;
+                bool submitting = false;
+                RenderPipelineManager.beginCameraRendering += Begin;
+                RenderPipelineManager.endCameraRendering += End;
+                try
+                {
+                    foreach (string id in ids)
+                    {
+                        OpenMenuFor(id);
+                        active = Camera.main;
+                        active.aspect = (float)target.width / target.height;
+                        var rows = new List<string> { "view,sample,gpu_ms" };
+                        foreach (View view in ReadLayout(id).views)
+                        {
+                            SetView(active, view);
+                            var samples = new List<double>(16);
+                            for (int frame = 0; frame < 64 && samples.Count < 16; frame++)
+                            {
+                                submitting = true;
+                                try { RenderPipeline.SubmitRenderRequest(active, request); }
+                                finally { submitting = false; }
+                                yield return null;
+                                long nanoseconds = recorder.gpuElapsedNanoseconds;
+                                if (frame < 8 || recorder.gpuSampleBlockCount != 1 || nanoseconds <= 0) continue;
+                                samples.Add(nanoseconds / 1000000.0);
+                            }
+                            if (samples.Count != 16)
+                                throw new InvalidOperationException($"GPU Recorder produced {samples.Count}/16 single-camera samples for {id}/{view.id}.");
+                            for (int i = 0; i < samples.Count; i++)
+                                rows.Add(FormattableString.Invariant($"{view.id},{i},{samples[i]:F4}"));
+                            double median = samples.OrderBy(value => value).Skip(7).Take(2).Average();
+                            Debug.Log(FormattableString.Invariant($"{id}/{view.id}: GPU median {median:F3} ms, 16 samples"));
+                        }
+                        string folder = OutputFolder(id);
+                        Directory.CreateDirectory(folder);
+                        File.WriteAllLines(Path.Combine(folder, "gpu-editor.csv"), rows);
+                        File.WriteAllText(Path.Combine(folder, "gpu-device.txt"), SystemInfo.graphicsDeviceName + "\n" + SystemInfo.graphicsDeviceType);
+                    }
+                }
+                finally
+                {
+                    RenderPipelineManager.beginCameraRendering -= Begin;
+                    RenderPipelineManager.endCameraRendering -= End;
+                    recorder.enabled = false;
+                    Profiler.SetAreaEnabled(ProfilerArea.GPU, false);
+                    Profiler.enabled = false;
+                }
+
+                void Begin(ScriptableRenderContext context, Camera camera)
+                {
+                    if (!submitting || camera != active) return;
+                    commands.Clear();
+                    commands.BeginSample(sampler);
+                    context.ExecuteCommandBuffer(commands);
+                }
+
+                void End(ScriptableRenderContext context, Camera camera)
+                {
+                    if (!submitting || camera != active) return;
+                    commands.Clear();
+                    commands.EndSample(sampler);
+                    context.ExecuteCommandBuffer(commands);
+                    context.Submit();
+                }
+            }
+            finally
+            {
+                if (target)
+                {
+                    target.Release();
+                    Object.DestroyImmediate(target);
+                }
+            }
+        }
 
         private static long TriangleCount(Mesh mesh)
         {

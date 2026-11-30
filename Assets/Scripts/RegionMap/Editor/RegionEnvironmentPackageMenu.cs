@@ -11,15 +11,28 @@ using Object = UnityEngine.Object;
 
 namespace Vastcore.RegionMap.Editor
 {
+    /// <summary>
+    /// Environment packages are folders under <see cref="Root"/> that hold a layout.json. The menu finds them; there is no
+    /// per-package code. A package opens from the Package Browser, or by selecting its folder (or any file in it) and choosing
+    /// Open Selected Package. layout.json also declares non-uniform part scale (scaleXYZ), DBuffer decals (decals) and the
+    /// grassland package's meadow (grassScatter), and can adjust the preview's far clip and atmosphere.
+    /// </summary>
     public static partial class RegionEnvironmentPackageMenu
     {
         private const string Root = "Assets/Art/EnvironmentPackages/";
         private const string Menu = "Vastcore/Region Map/Environment Packages/";
-        private const string RuralCoastal = "RuralCoastal/";
-        private const string RuralCoastalMenu = "Rural Coastal/";
+        private const string OpenSelectedMenu = Menu + "Open Selected Package";
+        private const string AssetsMenu = "Assets/Vastcore/Open Environment Package";
+        private const string PreviewMenu = Menu + "Preview/";
         private const string Terrain = "terrain";
+        private const string Decals = "decals";
+        private const string Grass = "grass";
         private const string PreviewRoot = "Environment Package Preview";
+        private const float MaxScaleRatio = 1.35f;
+        private const float DefaultFarClip = 210f;
+        private const float PreviewSunAltitude = 38f;
         private static readonly string[] Roles = { Terrain, "water", "context", "cover", "cluster", "landmark" };
+        private static readonly int[] Altitudes = { 60, 38, 20, 10 };
 
         [Serializable]
         private sealed class Layout
@@ -30,6 +43,26 @@ namespace Vastcore.RegionMap.Editor
             public Part[] parts = Array.Empty<Part>();
             public Vector3[] WalkPoints => walk.Select(point => Point(point.values)).ToArray();
             public RoutePoint[] walk = Array.Empty<RoutePoint>();
+            /// <summary>Preview camera far clip (m). 0: 210 m.</summary>
+            public float farClip = 0f;
+            public PackageAtmosphere atmosphere;
+            public RegionPackageDecalSettings[] decals = Array.Empty<RegionPackageDecalSettings>();
+            public RegionPackageGrassSettings[] grassScatter = Array.Empty<RegionPackageGrassSettings>();
+        }
+
+        /// <summary>
+        /// Optional changes to the preview atmosphere (ClearAfternoon design values with a cloud layer and gentle cloud shadow).
+        /// Leave a value out to keep the design value. Colours are linear RGB.
+        /// </summary>
+        [Serializable]
+        private sealed class PackageAtmosphere
+        {
+            public float sunIntensity = float.NaN, ambientIntensity = float.NaN, bloomIntensity = float.NaN, vignetteIntensity = float.NaN;
+            public float fogDensity = float.NaN, fogFalloffMeters = float.NaN, contrast = float.NaN, saturation = float.NaN;
+            public float[] zenith = Array.Empty<float>(), fog = Array.Empty<float>();
+            /// <summary>Cloud amount like the 2D map's cloud cover (0 clears the sky), cloud shadow strength 0-1, and the cloud pattern seed.</summary>
+            public float cloudCover = float.NaN, cloudShadow = float.NaN;
+            public int cloudSeed = 0;
         }
 
         [Serializable]
@@ -55,6 +88,8 @@ namespace Vastcore.RegionMap.Editor
             public string asset = "";
             public string lod1 = "";
             public float x = 0f, y = 0f, z = 0f, yaw = 0f, scale = 1f;
+            /// <summary>Non-uniform scale [x, y, z]; replaces scale. Largest / smallest is at most 1.35 so scans keep their texel density and normals.</summary>
+            public float[] scaleXYZ = Array.Empty<float>();
             public float lod0ScreenHeight = 0.10f;
             public float rockTextureMetres = 0f;
             public MaterialSlot[] materials = Array.Empty<MaterialSlot>();
@@ -63,6 +98,10 @@ namespace Vastcore.RegionMap.Editor
             public string[] foliageSlots = Array.Empty<string>();
             public CoastWaterSlot coastWater;
             public string source = "";
+
+            public Vector3 Scale => scaleXYZ is { Length: 3 }
+                ? new Vector3(scaleXYZ[0], scaleXYZ[1], scaleXYZ[2])
+                : Vector3.one * (scale > 0f ? scale : 1f);
         }
 
         [Serializable]
@@ -82,40 +121,144 @@ namespace Vastcore.RegionMap.Editor
             public bool packed = false;
         }
 
-        [MenuItem(Menu + "River Gravel Bar")]
-        public static void OpenRiverGravelBar() => Open("RiverGravelBar");
+        // ---- Package discovery and the common entry points ----
 
-        [MenuItem(Menu + "Woodland Deadwood")]
-        public static void OpenWoodlandDeadwood() => Open("WoodlandDeadwood");
+        /// <summary>Every package id (its folder below <see cref="Root"/>), in ordinal order.</summary>
+        internal static string[] PackageIds()
+        {
+            if (!Directory.Exists(Root)) return Array.Empty<string>();
+            return Directory.GetFiles(Root, "layout.json", SearchOption.AllDirectories)
+                .Select(file => Path.GetDirectoryName(file)?.Replace('\\', '/'))
+                .Where(folder => folder != null && folder.Length > Root.Length)
+                .Select(folder => folder.Substring(Root.Length))
+                .OrderBy(id => id, StringComparer.Ordinal)
+                .ToArray();
+        }
 
-        [MenuItem(Menu + "Road Drainage")]
-        public static void OpenRoadDrainage() => Open("RoadDrainage");
+        /// <summary>The package that holds the selected asset or folder, or null.</summary>
+        private static string SelectedPackage()
+        {
+            string path = Selection.activeObject ? AssetDatabase.GetAssetPath(Selection.activeObject) : "";
+            if (string.IsNullOrEmpty(path)) return null;
+            string folder = (AssetDatabase.IsValidFolder(path) ? path : Path.GetDirectoryName(path))?.Replace('\\', '/');
+            while (folder != null && folder.Length > Root.Length && folder.StartsWith(Root, StringComparison.Ordinal))
+            {
+                if (File.Exists(folder + "/layout.json")) return folder.Substring(Root.Length);
+                folder = Path.GetDirectoryName(folder)?.Replace('\\', '/');
+            }
+            return null;
+        }
 
-        [MenuItem(Menu + RuralCoastalMenu + "Wetland")]
-        public static void OpenWetland() => Open(RuralCoastal + "Wetland");
+        [MenuItem(Menu + "Package Browser", false, 0)]
+        public static void ShowBrowser() => EditorWindow.GetWindow<RegionEnvironmentPackageBrowser>("Environment Packages");
 
-        [MenuItem(Menu + RuralCoastalMenu + "Cliff Talus")]
-        public static void OpenCliffTalus() => Open(RuralCoastal + "CliffTalus");
+        [MenuItem(OpenSelectedMenu, false, 1)]
+        [MenuItem(AssetsMenu, false, 1200)]
+        public static void OpenSelected()
+        {
+            string id = SelectedPackage();
+            if (id == null)
+            {
+                Debug.LogWarning("Select an environment package folder (or a file in it) under " + Root + " before opening it.");
+                return;
+            }
+            Open(id);
+        }
 
-        [MenuItem(Menu + RuralCoastalMenu + "Fields and Banks")]
-        public static void OpenFieldsAndBanks() => Open(RuralCoastal + "FieldsAndBanks");
+        [MenuItem(OpenSelectedMenu, true)]
+        [MenuItem(AssetsMenu, true)]
+        private static bool CanOpenSelected() => !EditorApplication.isPlayingOrWillChangePlaymode && SelectedPackage() != null;
 
-        [MenuItem(Menu + RuralCoastalMenu + "Harbor Quay")]
-        public static void OpenHarborQuay() => Open(RuralCoastal + "HarborQuay");
-
-        [MenuItem(Menu + "Rebuild Selected Package Prefab")]
+        [MenuItem(Menu + "Rebuild Selected Package Prefab", false, 2)]
         public static void RebuildSelected()
         {
-            string path = AssetDatabase.GetAssetPath(Selection.activeObject);
-            string folder = (AssetDatabase.IsValidFolder(path) ? path : Path.GetDirectoryName(path))?.Replace('\\', '/');
-            if (folder == null || !folder.StartsWith(Root, StringComparison.Ordinal) ||
-                !File.Exists(folder + "/layout.json"))
+            string id = SelectedPackage();
+            if (id == null)
             {
                 Debug.LogWarning("Select an environment package folder or its layout.json before rebuilding.");
                 return;
             }
-            Selection.activeObject = Rebuild(folder.Substring(Root.Length));
+            Selection.activeObject = Rebuild(id);
         }
+
+        [MenuItem(Menu + "Rebuild All Package Prefabs", false, 3)]
+        public static void RebuildAll()
+        {
+            foreach (string id in PackageIds())
+                Rebuild(id);
+            Debug.Log("[Environment Packages] Rebuilt " + PackageIds().Length + " package prefabs from layout.json.");
+        }
+
+        // ---- Preview controls for whichever package is open ----
+
+        [MenuItem(PreviewMenu + "Next View", false, 100)]
+        public static void NextView()
+        {
+            string id = OpenPackage();
+            if (id == null || !Camera.main) return;
+            View[] views = ReadLayout(id).views;
+            Camera camera = Camera.main;
+            int current = Array.FindIndex(views, v => Vector3.Distance(camera.transform.position, Point(v.eye)) < 0.01f);
+            ShowView(camera, views[(current + 1) % views.Length]);
+        }
+
+        [MenuItem(PreviewMenu + "Walk", false, 101)]
+        public static void WalkView()
+        {
+            string id = OpenPackage();
+            if (id == null || !Camera.main) return;
+            ShowView(Camera.main, ReadLayout(id).views.First(v => v.id == "ground"));
+        }
+
+        [MenuItem(PreviewMenu + "Sun 60 Degrees", false, 120)]
+        private static void Sun60() => SetPreviewSunFromMenu(60);
+
+        [MenuItem(PreviewMenu + "Sun 38 Degrees", false, 121)]
+        private static void Sun38() => SetPreviewSunFromMenu(38);
+
+        [MenuItem(PreviewMenu + "Sun 20 Degrees", false, 122)]
+        private static void Sun20() => SetPreviewSunFromMenu(20);
+
+        [MenuItem(PreviewMenu + "Sun 10 Degrees", false, 123)]
+        private static void Sun10() => SetPreviewSunFromMenu(10);
+
+        [MenuItem(PreviewMenu + "Next View", true)]
+        [MenuItem(PreviewMenu + "Walk", true)]
+        [MenuItem(PreviewMenu + "Sun 60 Degrees", true)]
+        [MenuItem(PreviewMenu + "Sun 38 Degrees", true)]
+        [MenuItem(PreviewMenu + "Sun 20 Degrees", true)]
+        [MenuItem(PreviewMenu + "Sun 10 Degrees", true)]
+        private static bool IsPreviewOpen() => OpenPackage() != null && Camera.main && RenderSettings.sun;
+
+        /// <summary>The package shown in the open preview scene, or null.</summary>
+        private static string OpenPackage()
+        {
+            GameObject sample = GameObject.Find(PreviewRoot);
+            if (!sample) return null;
+            string prefab = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(sample);
+            if (string.IsNullOrEmpty(prefab) || !prefab.StartsWith(Root, StringComparison.Ordinal)) return null;
+            string folder = Path.GetDirectoryName(prefab)?.Replace('\\', '/');
+            return folder != null && File.Exists(folder + "/layout.json") ? folder.Substring(Root.Length) : null;
+        }
+
+        private static void ShowView(Camera camera, View view)
+        {
+            if (camera.TryGetComponent(out RegionParkWalk walk)) walk.enabled = view.id == "ground";
+            SetView(camera, view);
+            SceneView.lastActiveSceneView?.AlignViewToObject(camera.transform);
+        }
+
+        private static void SetPreviewSunFromMenu(int altitude)
+        {
+            if (!IsPreviewOpen()) return;
+            SetPreviewSun(RenderSettings.sun, altitude);
+            SceneView.RepaintAll();
+            EditorApplication.QueuePlayerLoopUpdate();
+        }
+
+        private static void SetPreviewSun(Light sun, float altitude) => sun.transform.rotation = Quaternion.Euler(altitude, -38f, 0f);
+
+        // ---- layout.json ----
 
         private static Layout ReadLayout(string id)
         {
@@ -124,18 +267,51 @@ namespace Vastcore.RegionMap.Editor
             if (!asset) throw new FileNotFoundException("Missing environment layout", path);
             var layout = JsonUtility.FromJson<Layout>(asset.text);
             if (layout == null || string.IsNullOrWhiteSpace(layout.label) || string.IsNullOrWhiteSpace(layout.reference) ||
-                layout.views == null || layout.views.Length != 2 || !layout.views.Any(v => v.id == "ground") ||
-                !layout.views.Any(v => v.id == "overview") || layout.walk == null || layout.walk.Length < 2 ||
+                layout.views == null || !layout.views.Any(v => v.id == "ground") || !layout.views.Any(v => v.id == "overview") ||
+                layout.views.Any(v => string.IsNullOrWhiteSpace(v.id) || v.eye is not { Length: 3 } || v.look is not { Length: 3 }) ||
+                layout.views.Select(v => v.id).Distinct(StringComparer.Ordinal).Count() != layout.views.Length ||
+                layout.walk == null || layout.walk.Length < 2 ||
                 layout.parts == null || !layout.parts.Any(p => p.role == Terrain))
-                throw new InvalidDataException("Layout needs a label, reference, two views, a walk and terrain: " + path);
+                throw new InvalidDataException(
+                    "Layout needs a label, reference, unique views including ground and overview, a walk and terrain: " + path);
             foreach (Part part in layout.parts)
             {
                 if (string.IsNullOrWhiteSpace(part.name) || string.IsNullOrWhiteSpace(part.asset) ||
                     string.IsNullOrWhiteSpace(part.source) || !Roles.Contains(part.role))
                     throw new InvalidDataException("Invalid part (name, role, asset or source): " + part.name + " in " + path);
+                if (part.scaleXYZ is { Length: > 0 })
+                {
+                    if (part.scaleXYZ.Length != 3 || part.scaleXYZ.Any(s => !(s > 0f)))
+                        throw new InvalidDataException("scaleXYZ is three positive numbers: " + part.name + " in " + path);
+                    float ratio = part.scaleXYZ.Max() / part.scaleXYZ.Min();
+                    if (ratio > MaxScaleRatio)
+                        throw new InvalidDataException(FormattableString.Invariant(
+                            $"scaleXYZ of {part.name} stretches {ratio:F2}x (at most {MaxScaleRatio:F2}x; assemble more modules instead) in {path}"));
+                }
             }
+            if (layout.farClip != 0f && (layout.farClip < 50f || layout.farClip > 5000f))
+                throw new InvalidDataException("farClip is 0 (210 m) or 50-5000 m in " + path);
+            var decals = layout.decals ?? Array.Empty<RegionPackageDecalSettings>();
+            var grass = layout.grassScatter ?? Array.Empty<RegionPackageGrassSettings>();
+            try
+            {
+                foreach (RegionPackageDecalSettings decal in decals) decal.Validate(path);
+                foreach (RegionPackageGrassSettings entry in grass) entry.Validate(path);
+            }
+            catch (ArgumentException error)
+            {
+                throw new InvalidDataException(error.Message, error);
+            }
+            if (decals.Select(d => d.name).Distinct(StringComparer.Ordinal).Count() != decals.Length ||
+                grass.Select(g => g.name).Distinct(StringComparer.Ordinal).Count() != grass.Length)
+                throw new InvalidDataException("decals and grassScatter need unique names in " + path);
+            PackageAtmosphere air = layout.atmosphere;
+            if (air != null && (air.zenith is { Length: > 0 and not 3 } || air.fog is { Length: > 0 and not 3 }))
+                throw new InvalidDataException("atmosphere zenith and fog are linear [r, g, b] in " + path);
             return layout;
         }
+
+        // ---- Prefab ----
 
         private static GameObject Rebuild(string id)
         {
@@ -144,6 +320,7 @@ namespace Vastcore.RegionMap.Editor
             if (!AssetDatabase.IsValidFolder(folder + "/Materials"))
                 AssetDatabase.CreateFolder(folder, "Materials");
             var materials = new Dictionary<string, Material>(StringComparer.Ordinal);
+            var terrainSlots = new List<RegionPackageGrassScatter.SlotNames>();
             Scene work = EditorSceneManager.NewPreviewScene();
             try
             {
@@ -156,7 +333,27 @@ namespace Vastcore.RegionMap.Editor
                     var group = new GameObject(role);
                     group.transform.SetParent(root.transform, false);
                     foreach (Part part in parts)
-                        AddPart(group.transform, part, folder, materials);
+                        AddPart(group.transform, part, folder, materials, terrainSlots);
+                }
+                if (layout.decals is { Length: > 0 })
+                {
+                    var group = new GameObject(Decals);
+                    group.transform.SetParent(root.transform, false);
+                    foreach (RegionPackageDecalSettings decal in layout.decals)
+                    {
+                        var node = new GameObject(decal.name);
+                        node.transform.SetParent(group.transform, false);
+                        node.transform.SetLocalPositionAndRotation(decal.Position, decal.Rotation);
+                        RegionPackageDecal.Place(node, DecalMaterial(folder, decal, materials), decal);
+                    }
+                }
+                if (layout.grassScatter is { Length: > 0 })
+                {
+                    var group = new GameObject(Grass);
+                    group.transform.SetParent(root.transform, false);
+                    Vector3[] stands = layout.WalkPoints.Concat(layout.views.Where(v => v.id != "overview").Select(v => Point(v.eye))).ToArray();
+                    group.AddComponent<RegionPackageGrassScatter>().Configure(root.transform.Find(Terrain), stands, layout.WalkPoints,
+                        layout.grassScatter, terrainSlots.ToArray());
                 }
                 string path = PrefabPath(id);
                 GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -170,16 +367,18 @@ namespace Vastcore.RegionMap.Editor
             }
         }
 
-        private static void AddPart(Transform parent, Part part, string folder, Dictionary<string, Material> materials)
+        private static void AddPart(Transform parent, Part part, string folder, Dictionary<string, Material> materials,
+            List<RegionPackageGrassScatter.SlotNames> terrainSlots)
         {
             var instance = new GameObject(part.name);
             instance.transform.SetParent(parent, false);
             instance.transform.SetLocalPositionAndRotation(new Vector3(part.x, part.y, part.z), Quaternion.Euler(0f, part.yaw, 0f));
-            instance.transform.localScale = Vector3.one * (part.scale > 0f ? part.scale : 1f);
+            instance.transform.localScale = part.Scale;
             Material ground = part.groundLayers is { Length: > 0 }
                 ? PackageGroundMaterial(folder, part.groundLayers, materials)
                 : null;
-            Material water = part.role == "water" && part.coastWater != null
+            // JsonUtility fills an absent coastWater with an empty instance, so only a slot that names its shore counts.
+            Material water = part.role == "water" && !string.IsNullOrEmpty(part.coastWater?.shore)
                 ? PackageCoastWater(folder, part.coastWater)
                 : null;
             GameObject near = AddModel(part.asset);
@@ -213,6 +412,10 @@ namespace Vastcore.RegionMap.Editor
                 foreach (Renderer renderer in model.GetComponentsInChildren<Renderer>(true))
                 {
                     Material[] slots = renderer.sharedMaterials;
+                    // grassScatter picks its ground by these names (e.g. TurfVerge) after the ground material replaces them.
+                    if (part.role == Terrain)
+                        terrainSlots.Add(new RegionPackageGrassScatter.SlotNames
+                            { renderer = renderer, names = slots.Select(m => m ? m.name : "").ToArray() });
                     for (int i = 0; i < slots.Length; i++)
                     {
                         string name = slots[i] ? slots[i].name : "";
@@ -255,6 +458,25 @@ namespace Vastcore.RegionMap.Editor
             };
         }
 
+        // ---- Materials (generated next to the package; rebuilt from the layout every time) ----
+
+        private static Material SavedOrNew(string path, Shader shader, string name, out bool created)
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            created = !material;
+            if (created) material = new Material(shader) { name = name, enableInstancing = true };
+            else if (material.shader != shader) material.shader = shader;
+            return material;
+        }
+
+        private static void Save(Material material, string path, bool created)
+        {
+            if (created) AssetDatabase.CreateAsset(material, path);
+            else EditorUtility.SetDirty(material);
+        }
+
+        private static string Hash(string key) => Hash128.Compute(key).ToString().Substring(0, 10);
+
         private static Material PackageCoastWater(string folder, CoastWaterSlot slot)
         {
             string shorePath = AssetPath(folder, slot.shore);
@@ -263,7 +485,7 @@ namespace Vastcore.RegionMap.Editor
             if (!shore || !shader || !(slot.extent > 0f))
                 throw new InvalidDataException("Coastal water requires a shore texture and a positive extent: " + shorePath);
 
-            string key = Hash128.Compute(JsonUtility.ToJson(slot)).ToString().Substring(0, 10);
+            string key = Hash(JsonUtility.ToJson(slot));
             string path = folder + "/Materials/CoastWater-" + key + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material) return material;
@@ -277,36 +499,116 @@ namespace Vastcore.RegionMap.Editor
             return material;
         }
 
+        // Companion data maps found next to a colour photo: ambientCG (X_Color -> X_Displacement, X_Roughness,
+        // X_AmbientOcclusion) and Poly Haven (x_diff_1k -> x_disp_1k, x_rough_1k, x_ao_1k).
+        private enum DataMap { Height, Roughness, Occlusion }
+
+        private static readonly (string Colour, string Height, string Roughness, string Occlusion)[] MapNaming =
+        {
+            ("_Color", "_Displacement", "_Roughness", "_AmbientOcclusion"),
+            ("_diff_", "_disp_", "_rough_", "_ao_"),
+        };
+
+        private static readonly string[] DataExtensions = { ".png", ".jpg", ".jpeg", ".exr", ".tif", ".tga" };
+
+        private static Texture2D Companion(string colourPath, DataMap kind)
+        {
+            string folder = Path.GetDirectoryName(colourPath)?.Replace('\\', '/');
+            string file = Path.GetFileNameWithoutExtension(colourPath);
+            string extension = Path.GetExtension(colourPath);
+            foreach (var naming in MapNaming)
+            {
+                int at = file.LastIndexOf(naming.Colour, StringComparison.Ordinal);
+                if (at < 0) continue;
+                string swap = kind switch
+                {
+                    DataMap.Height => naming.Height,
+                    DataMap.Roughness => naming.Roughness,
+                    _ => naming.Occlusion,
+                };
+                string stem = file.Substring(0, at) + swap + file.Substring(at + naming.Colour.Length);
+                foreach (string candidate in new[] { extension }.Concat(DataExtensions).Distinct(StringComparer.OrdinalIgnoreCase))
+                {
+                    var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(folder + "/" + stem + candidate);
+                    if (texture) return texture;
+                }
+            }
+            return null;
+        }
+
+        private static float StoredAsSrgb(Texture texture)
+        {
+            if (!texture) return 0f;
+            return AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(texture)) is TextureImporter { sRGBTexture: true } ? 1f : 0f;
+        }
+
         private static Material PackageGroundMaterial(string folder, MaterialSlot[] layers, Dictionary<string, Material> materials)
         {
             if (layers.Length != 3)
                 throw new InvalidDataException("Terrain paint requires three layers in vertex RGB order.");
             string key = string.Join("|", layers.Select(layer => JsonUtility.ToJson(layer)));
             if (materials.TryGetValue(key, out Material cached)) return cached;
-            string path = folder + "/Materials/Ground-" + Hash128.Compute(key).ToString().Substring(0, 10) + ".mat";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (!material)
+            string path = folder + "/Materials/Ground-" + Hash(key) + ".mat";
+            var shader = Shader.Find("Vastcore/EnvironmentPackageGround");
+            if (!shader) throw new InvalidOperationException("Environment ground shader is missing.");
+            Material material = SavedOrNew(path, shader, "Ground", out bool created);
+            bool anyMaps = false;
+            for (int i = 0; i < layers.Length; i++)
             {
-                var shader = Shader.Find("Vastcore/EnvironmentPackageGround");
-                if (!shader) throw new InvalidOperationException("Environment ground shader is missing.");
-                material = new Material(shader) { name = "Ground", enableInstancing = true };
-                for (int i = 0; i < layers.Length; i++)
-                {
-                    MaterialSlot layer = layers[i];
-                    string colourPath = AssetPath(folder, layer.color);
-                    var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(colourPath);
-                    var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(AssetPath(folder, layer.normal));
-                    if (!texture || !normal || !ColorUtility.TryParseHtmlString(layer.tint, out Color tint))
-                        throw new InvalidDataException("Invalid terrain colour, normal or tint: " + layer.slot);
-                    material.SetTexture("_Colour" + i, texture);
-                    material.SetTexture("_Normal" + i, normal);
-                    material.SetColor("_Tint" + i, tint);
-                    var importer = AssetImporter.GetAtPath(colourPath) as TextureImporter;
-                    float decodeColour = importer != null && !importer.sRGBTexture ? 1f : 0f;
-                    material.SetVector("_Layer" + i, new Vector4(layer.tile, layer.normalStrength, layer.smoothness, decodeColour));
-                }
-                AssetDatabase.CreateAsset(material, path);
+                MaterialSlot layer = layers[i];
+                string colourPath = AssetPath(folder, layer.color);
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(colourPath);
+                var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(AssetPath(folder, layer.normal));
+                if (!texture || !normal || !ColorUtility.TryParseHtmlString(layer.tint, out Color tint))
+                    throw new InvalidDataException("Invalid terrain colour, normal or tint: " + layer.slot);
+                material.SetTexture("_Colour" + i, texture);
+                material.SetTexture("_Normal" + i, normal);
+                material.SetColor("_Tint" + i, tint);
+                var importer = AssetImporter.GetAtPath(colourPath) as TextureImporter;
+                float decodeColour = importer != null && !importer.sRGBTexture ? 1f : 0f;
+                material.SetVector("_Layer" + i, new Vector4(layer.tile, layer.normalStrength, layer.smoothness, decodeColour));
+
+                // The photo's own relief, roughness and AO drive the three-layer height blend when they sit next to it.
+                Texture2D height = Companion(colourPath, DataMap.Height);
+                Texture2D roughness = string.IsNullOrEmpty(layer.roughness)
+                    ? Companion(colourPath, DataMap.Roughness)
+                    : AssetDatabase.LoadAssetAtPath<Texture2D>(AssetPath(folder, layer.roughness));
+                if (!string.IsNullOrEmpty(layer.roughness) && !roughness)
+                    throw new FileNotFoundException("Missing terrain roughness for " + layer.slot, AssetPath(folder, layer.roughness));
+                Texture2D occlusion = Companion(colourPath, DataMap.Occlusion);
+                material.SetTexture("_Height" + i, height);
+                material.SetTexture("_Rough" + i, roughness);
+                material.SetTexture("_Occlusion" + i, occlusion);
+                material.SetVector("_LayerMaps" + i, new Vector4(height ? 1f : 0f, roughness ? 1f : 0f, occlusion ? 1f : 0f, 0f));
+                material.SetVector("_LayerSrgb" + i, new Vector4(StoredAsSrgb(height), StoredAsSrgb(roughness), StoredAsSrgb(occlusion), 0f));
+                anyMaps |= height || roughness || occlusion;
             }
+            if (anyMaps) material.EnableKeyword("_GROUND_LAYER_MAPS");
+            else material.DisableKeyword("_GROUND_LAYER_MAPS");
+            Save(material, path, created);
+            materials.Add(key, material);
+            return material;
+        }
+
+        private static Material DecalMaterial(string folder, RegionPackageDecalSettings decal, Dictionary<string, Material> materials)
+        {
+            string key = "decal|" + decal.baseMap + "|" + decal.normalMap + "|" + decal.normalBlend.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+            if (materials.TryGetValue(key, out Material cached)) return cached;
+            var shader = Shader.Find(RegionPackageDecal.ShaderName);
+            if (!shader) throw new InvalidOperationException("The URP decal shader is missing: " + RegionPackageDecal.ShaderName);
+            var baseMap = AssetDatabase.LoadAssetAtPath<Texture2D>(AssetPath(folder, decal.baseMap));
+            if (!baseMap) throw new FileNotFoundException("Missing decal colour for " + decal.name, AssetPath(folder, decal.baseMap));
+            Texture2D normalMap = null;
+            if (!string.IsNullOrEmpty(decal.normalMap))
+            {
+                normalMap = AssetDatabase.LoadAssetAtPath<Texture2D>(AssetPath(folder, decal.normalMap));
+                if (!normalMap) throw new FileNotFoundException("Missing decal normal for " + decal.name, AssetPath(folder, decal.normalMap));
+            }
+            string name = "Decal_" + Path.GetFileNameWithoutExtension(decal.baseMap);
+            string path = folder + "/Materials/" + name + "-" + Hash(key) + ".mat";
+            Material material = SavedOrNew(path, shader, name, out bool created);
+            RegionPackageDecal.Configure(material, baseMap, normalMap, decal.normalBlend);
+            Save(material, path, created);
             materials.Add(key, material);
             return material;
         }
@@ -320,21 +622,19 @@ namespace Vastcore.RegionMap.Editor
             if (materials.TryGetValue(key, out Material existing)) return existing;
             string name = new string(slot.slot.Select(ch => char.IsLetterOrDigit(ch) || ch == '_' ? ch : '_').ToArray()).Trim('_');
             if (name.Length == 0) name = "Surface";
-            string path = folder + "/Materials/" + name + "-" + Hash128.Compute(key).ToString().Substring(0, 10) + ".mat";
-            var saved = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (saved)
-            {
-                materials.Add(key, saved);
-                return saved;
-            }
+            string path = folder + "/Materials/" + name + "-" + Hash(key) + ".mat";
 
             bool transparent = slot.opacity > 0f && slot.opacity < 1f;
             bool cutout = slot.cutoff > 0f;
-            string shaderName = foliage ? "Vastcore/RegionPlants"
-                : transparent || cutout ? "Universal Render Pipeline/Lit" : "Vastcore/RegionProp";
-            Shader shader = Shader.Find(shaderName);
+            // Cut-out and see-through surfaces stay on RegionProp too, so every surface gets the shared haze, sky light,
+            // coloured AO, cloud shadow and DBuffer decals (plain URP/Lit misses all of them).
+            Shader shader = Shader.Find(foliage ? "Vastcore/RegionPlants" : "Vastcore/RegionProp");
             if (!shader) throw new InvalidOperationException("Environment package material shader is missing.");
-            var material = new Material(shader) { name = name, enableInstancing = true };
+            Material material = SavedOrNew(path, shader, name, out bool created);
+            material.shaderKeywords = Array.Empty<string>();
+            material.renderQueue = -1;
+            material.SetOverrideTag("RenderType", "");
+            material.SetShaderPassEnabled("ShadowCaster", true);
             Color tint = Color.white;
             if (!string.IsNullOrEmpty(slot.tint) && !ColorUtility.TryParseHtmlString(slot.tint, out tint))
                 throw new InvalidDataException("Invalid material tint " + slot.tint + " on " + name);
@@ -348,18 +648,27 @@ namespace Vastcore.RegionMap.Editor
                 material.SetFloat("_Cutoff", slot.cutoff);
                 material.EnableKeyword("_ALPHATEST_ON");
             }
-            else if (transparent || cutout)
+            else
             {
                 material.SetFloat("_Metallic", slot.metallic);
-                material.SetTextureScale("_BaseMap", Vector2.one * tile);
-                material.SetFloat("_Smoothness", slot.smoothness);
-                material.SetFloat("_BumpScale", normalStrength);
-                Bind("_BumpMap", slot.normal);
-                if (!string.IsNullOrEmpty(slot.normal)) material.EnableKeyword("_NORMALMAP");
-                material.SetFloat("_Cull", (float)CullMode.Off);
+                material.SetFloat("_Roughness", 1f - slot.smoothness);
+                material.SetFloat("_NormalStrength", normalStrength);
+                material.SetVector("_PropPhoto", rockTextureMetres > 0f ? new Vector4(rockTextureMetres, 0f, 0f, 0f) : Vector4.zero);
+                Bind("_NormalMap", slot.normal);
+                Bind("_RoughnessMap", slot.roughness);
+                material.SetFloat("_UseRoughnessMap", string.IsNullOrEmpty(slot.roughness) ? 0f : 1f);
+                material.SetFloat("_PackedSurface", !string.IsNullOrEmpty(slot.roughness) && slot.packed ? 1f : 0f);
+                bool twoSided = cutout || transparent;
+                // The shadow and depth passes (borrowed from URP/Lit) read the alpha through _BaseMap's tiling, so cut-outs
+                // tile there; solid surfaces keep the shader's own UV scale.
+                material.SetTextureScale("_BaseMap", Vector2.one * (twoSided ? tile : 1f));
+                material.SetFloat("_UvScale", twoSided ? 1f : tile);
+                material.SetFloat("_Cull", (float)(twoSided ? CullMode.Off : CullMode.Back));
+                material.SetFloat("_SrcBlend", (float)BlendMode.One);
+                material.SetFloat("_DstBlend", (float)BlendMode.Zero);
+                material.SetFloat("_ZWrite", 1f);
                 if (cutout)
                 {
-                    material.SetFloat("_AlphaClip", 1f);
                     material.SetFloat("_Cutoff", slot.cutoff);
                     material.EnableKeyword("_ALPHATEST_ON");
                     material.SetOverrideTag("RenderType", "TransparentCutout");
@@ -367,8 +676,7 @@ namespace Vastcore.RegionMap.Editor
                 }
                 if (transparent)
                 {
-                    material.SetFloat("_Surface", 1f);
-                    material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+                    // RegionProp writes premultiplied colour, so reflections stay on glass and still water.
                     material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
                     material.SetFloat("_ZWrite", 0f);
                     material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
@@ -377,29 +685,17 @@ namespace Vastcore.RegionMap.Editor
                     material.renderQueue = (int)RenderQueue.Transparent;
                 }
             }
-            else
-            {
-                material.SetFloat("_Metallic", slot.metallic);
-                material.SetFloat("_UvScale", tile);
-                material.SetFloat("_Roughness", 1f - slot.smoothness);
-                material.SetFloat("_NormalStrength", normalStrength);
-                if (rockTextureMetres > 0f)
-                    material.SetVector("_PropPhoto", new Vector4(rockTextureMetres, 0f, 0f, 0f));
-                Bind("_NormalMap", slot.normal);
-                if (!string.IsNullOrEmpty(slot.roughness))
-                {
-                    Bind("_RoughnessMap", slot.roughness);
-                    material.SetFloat("_UseRoughnessMap", 1f);
-                    material.SetFloat("_PackedSurface", slot.packed ? 1f : 0f);
-                }
-            }
-            AssetDatabase.CreateAsset(material, path);
+            Save(material, path, created);
             materials.Add(key, material);
             return material;
 
             void Bind(string property, string texture)
             {
-                if (string.IsNullOrEmpty(texture)) return;
+                if (string.IsNullOrEmpty(texture))
+                {
+                    material.SetTexture(property, null);
+                    return;
+                }
                 string texturePath = AssetPath(folder, texture);
                 var asset = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
                 if (!asset) throw new FileNotFoundException("Missing texture for " + name, texturePath);
@@ -407,37 +703,93 @@ namespace Vastcore.RegionMap.Editor
             }
         }
 
+        // ---- Preview scene ----
+
         private static void Open(string id)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             Layout layout = ReadLayout(id);
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(id));
-            if (!prefab) throw new FileNotFoundException("Rebuild the selected package prefab first", PrefabPath(id));
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(id)) ?? Rebuild(id);
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var sample = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
             sample.name = PreviewRoot;
             var camera = new GameObject("Main Camera").AddComponent<Camera>();
             camera.tag = "MainCamera";
             camera.nearClipPlane = 0.07f;
-            camera.farClipPlane = 210f;
+            camera.farClipPlane = layout.farClip > 0f ? layout.farClip : DefaultFarClip;
             var sun = new GameObject("Package Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.shadowBias = 0.08f;
             sun.shadowNormalBias = 0.22f;
-            RegionAtmosphere air = RegionAtmosphere.Create(RegionAtmosphere.Preset.ClearAfternoon);
-            air.SunAltitudeDegrees = 38f;
-            air.SunIntensity = 2.35f;
-            air.AmbientIntensity = 1.1f;
-            air.BloomIntensity = 0f;
-            air.VignetteIntensity = 0f;
-            air.FogDensity = 0.001f;
+            RegionAtmosphere air = PreviewAtmosphere(layout.atmosphere, id, out RegionCloudSkySpec clouds);
             air.PrepareSun();
-            air.Apply(camera, sun, 0f, asset => asset.hideFlags &= ~HideFlags.DontSave);
+            Action<Object> keep = asset => asset.hideFlags &= ~HideFlags.DontSave;
+            air.Apply(camera, sun, 0f, keep);
+            if (clouds != null) RegionAtmosphere.ApplyCloudLayer(clouds, 1f, 0f, keep);
             MeshCollider[] ground = sample.transform.Find(Terrain).GetComponentsInChildren<MeshCollider>();
             camera.gameObject.AddComponent<RegionParkWalk>().Configure(GroundRoute(layout.WalkPoints, ground));
             SetView(camera, layout.views.First(v => v.id == "ground"));
             SceneView.lastActiveSceneView?.AlignViewToObject(camera.transform);
-            Debug.Log("[Environment Packages] " + layout.label + " — Play: W/S walk, A/D look, Space walks automatically, Home resets.");
+            Debug.Log("[Environment Packages] " + layout.label + " (" + id + ") — Play: W/S walk, A/D look, Space walks automatically, Home resets. " +
+                      "Preview menu: Next View, Sun 60/38/20/10.");
+        }
+
+        /// <summary>
+        /// ClearAfternoon at its design balance (sun, sky light, bloom, vignette, ACES), with the region sky's distant cloud
+        /// layer and a gentle drifting cloud shadow. Packages are a few hundred metres across, so the haze is denser than the
+        /// region-scale preset to read depth at that scale.
+        /// </summary>
+        private static RegionAtmosphere PreviewAtmosphere(PackageAtmosphere overrides, string id, out RegionCloudSkySpec clouds)
+        {
+            RegionAtmosphere air = RegionAtmosphere.Create(RegionAtmosphere.Preset.ClearAfternoon);
+            air.SunAltitudeDegrees = PreviewSunAltitude;
+            air.FogDensity = 0.001f;
+            air.CloudShadowStrength = 0.3f;
+            int seed = StableSeed(id);
+            air.CloudShadowOffsetMeters = new Vector2(seed % 977, seed / 977 % 977);
+            float cover = 0.58f;
+            if (overrides != null)
+            {
+                Override(ref air.SunIntensity, overrides.sunIntensity);
+                Override(ref air.AmbientIntensity, overrides.ambientIntensity);
+                Override(ref air.BloomIntensity, overrides.bloomIntensity);
+                Override(ref air.VignetteIntensity, overrides.vignetteIntensity);
+                Override(ref air.FogDensity, overrides.fogDensity);
+                Override(ref air.FogFalloffMeters, overrides.fogFalloffMeters);
+                Override(ref air.Contrast, overrides.contrast);
+                Override(ref air.Saturation, overrides.saturation);
+                Override(ref air.CloudShadowStrength, overrides.cloudShadow);
+                Override(ref cover, overrides.cloudCover);
+                if (overrides.zenith is { Length: 3 }) air.Zenith = new Color(overrides.zenith[0], overrides.zenith[1], overrides.zenith[2]);
+                if (overrides.fog is { Length: 3 }) air.Fog = new Color(overrides.fog[0], overrides.fog[1], overrides.fog[2]);
+                if (overrides.cloudSeed > 0) seed = overrides.cloudSeed;
+            }
+            clouds = cover > 0f
+                ? new RegionCloudSkySpec
+                {
+                    RegionSeed = seed, Cover = cover, Time = 0f, MapCloudSize = 0,
+                    OriginMapX = RegionData.MapUnits * 0.5f, OriginMapY = RegionData.MapUnits * 0.5f, MetersPerMapUnit = 400f,
+                    // As wide as the region views' cloud box: a 24 km box ended the clouds high in the sky, where the
+                    // 12-step march of the thin layer showed its slices as horizontal stripes.
+                    MinX = -80000f, MinZ = -80000f, Size = 160000f, Resolution = 512,
+                }
+                : null;
+            return air;
+
+            static void Override(ref float target, float value)
+            {
+                if (!float.IsNaN(value)) target = value;
+            }
+        }
+
+        private static int StableSeed(string id)
+        {
+            unchecked
+            {
+                uint hash = 2166136261u;
+                foreach (char ch in id) hash = (hash ^ ch) * 16777619u;
+                return (int)(hash & 0x3fffffff) + 1;
+            }
         }
 
         private static Vector3[] GroundRoute(Vector3[] anchors, MeshCollider[] ground)
@@ -481,5 +833,87 @@ namespace Vastcore.RegionMap.Editor
 
         private static string AssetPath(string folder, string path) =>
             path.StartsWith("Assets/", StringComparison.Ordinal) ? path : folder + "/" + path;
+
+        /// <summary>Label of a package for the browser; the error text when its layout cannot be read.</summary>
+        internal static string Describe(string id, out bool valid)
+        {
+            try
+            {
+                Layout layout = ReadLayout(id);
+                valid = true;
+                int extras = (layout.decals?.Length ?? 0) + (layout.grassScatter?.Length ?? 0);
+                return layout.label + FormattableString.Invariant($"  ({layout.parts.Length} parts, {layout.views.Length} views")
+                    + (extras > 0 ? FormattableString.Invariant($", {layout.decals?.Length ?? 0} decals, {layout.grassScatter?.Length ?? 0} grass") : "") + ")";
+            }
+            catch (Exception error)
+            {
+                valid = false;
+                return error.Message;
+            }
+        }
+
+        internal static void OpenFromBrowser(string id, bool rebuild)
+        {
+            if (rebuild) Rebuild(id);
+            Open(id);
+        }
+
+        internal static void SelectFolder(string id)
+        {
+            Object folder = AssetDatabase.LoadAssetAtPath<Object>(Root + id);
+            Selection.activeObject = folder;
+            EditorGUIUtility.PingObject(folder);
+        }
+    }
+
+    /// <summary>Lists every environment package found under Assets/Art/EnvironmentPackages and opens one.</summary>
+    internal sealed class RegionEnvironmentPackageBrowser : EditorWindow
+    {
+        private Vector2 _scroll;
+        private (string Id, string Text, bool Valid)[] _rows;
+
+        private void OnEnable() => Refresh();
+
+        private void OnProjectChange() => Refresh();
+
+        private void Refresh()
+        {
+            _rows = RegionEnvironmentPackageMenu.PackageIds()
+                .Select(id => (id, RegionEnvironmentPackageMenu.Describe(id, out bool valid), valid))
+                .ToArray();
+            Repaint();
+        }
+
+        private void OnGUI()
+        {
+            using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
+            {
+                GUILayout.Label(_rows.Length + " packages (layout.json)", EditorStyles.miniLabel);
+                GUILayout.FlexibleSpace();
+                if (GUILayout.Button("Refresh", EditorStyles.toolbarButton)) Refresh();
+            }
+            using var scroll = new EditorGUILayout.ScrollViewScope(_scroll);
+            _scroll = scroll.scrollPosition;
+            foreach (var row in _rows)
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    using (new EditorGUILayout.VerticalScope())
+                    {
+                        EditorGUILayout.LabelField(row.Id, EditorStyles.boldLabel);
+                        var style = new GUIStyle(EditorStyles.wordWrappedMiniLabel);
+                        if (!row.Valid) style.normal.textColor = new Color(0.9f, 0.35f, 0.3f);
+                        EditorGUILayout.LabelField(row.Text, style);
+                    }
+                    using (new EditorGUI.DisabledScope(!row.Valid || EditorApplication.isPlayingOrWillChangePlaymode))
+                    {
+                        if (GUILayout.Button("Open", GUILayout.Width(64))) RegionEnvironmentPackageMenu.OpenFromBrowser(row.Id, false);
+                        if (GUILayout.Button("Rebuild + Open", GUILayout.Width(110))) RegionEnvironmentPackageMenu.OpenFromBrowser(row.Id, true);
+                    }
+                    if (GUILayout.Button("Select", GUILayout.Width(56))) RegionEnvironmentPackageMenu.SelectFolder(row.Id);
+                }
+                EditorGUILayout.Space(2f);
+            }
+        }
     }
 }

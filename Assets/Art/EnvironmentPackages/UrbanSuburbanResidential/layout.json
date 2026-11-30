@@ -18645,5 +18645,22 @@
       ],
       "lod0ScreenHeight": 0.033
     }
-  ]
+  ],
+  "farClip": 390,
+  "atmosphere": {
+    "fogDensity": 0.00185,
+    "fogFalloffMeters": 48,
+    "zenith": [
+      0.42,
+      0.59,
+      0.77
+    ],
+    "fog": [
+      0.66,
+      0.74,
+      0.83
+    ],
+    "contrast": 6,
+    "saturation": -2
+  }
 }

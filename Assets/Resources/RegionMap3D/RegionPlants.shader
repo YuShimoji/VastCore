@@ -65,7 +65,7 @@ Shader "Vastcore/RegionPlants"
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 AmbientOcclusionFactor occlusion = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.positionCS));
                 half terrainSun = RegionShadowsEnabled() ? RegionSunVisibility(i.positionWS, float3(0, 1, 0), 0.0) : i.light.x;
-                half sunlit = min(sun.shadowAttenuation, terrainSun);
+                half sunlit = min(sun.shadowAttenuation, terrainSun) * RegionCloudShadow(i.positionWS);
                 float3 view = SafeNormalize(_WorldSpaceCameraPos - i.positionWS);
                 half3 normal = normalize(i.normalWS);
                 half skyOpen = 0.44h + 0.56h * i.light.y;

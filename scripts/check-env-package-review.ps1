@@ -9,7 +9,15 @@ param(
 
     [switch]$RequirePartsGate,
 
-    [switch]$RequireSpatialTechGate
+    [switch]$RequireSpatialTechGate,
+
+    # Runs scripts/env_package_code_audit.py on the review folder's final image, the shared environment code and
+    # every layout.json; its ERROR findings fail this check (one-off `new Mesh` builders, URP/Unlit photo backdrops,
+    # missing Forward+ cluster keyword, neon fringes, flat turf slopes, scaleXYZ beyond 1.35x).
+    [switch]$RequireCodeAndVisualAudit,
+
+    # Code to audit instead of the shared environment rig (paths relative to the repository root).
+    [string[]]$AuditCode = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -564,6 +572,56 @@ if ($stopReason -eq 'converged') {
         }
         elseif (-not [string]::IsNullOrWhiteSpace([string]$vol.comparisonImage)) {
             $null = Get-EvidenceImageHash 'groundEvidence.volumeCheck.comparisonImage' $vol.comparisonImage
+        }
+    }
+}
+
+# Code and visual-anomaly audit (scripts/env_package_code_audit.py)
+if ($RequireCodeAndVisualAudit) {
+    $repoRoot = Split-Path -Parent $PSScriptRoot
+    $codePaths = if ($AuditCode.Count -gt 0) { $AuditCode } else {
+        @(
+            'Assets/Scripts/RegionMap/Editor/RegionEnvironmentPackageMenu.cs',
+            'Assets/Scripts/RegionMap/Editor/RegionEnvironmentPackageMenu.Review.cs',
+            'Assets/Scripts/RegionMap/View/RegionPackageGrassScatter.cs',
+            'Assets/Scripts/RegionMap/View/RegionPackageDecal.cs',
+            'Assets/Resources/RegionMap3D',
+            'Assets/Environments',
+            'Packages/com.vastcore.water/Runtime/Shaders',
+            'Packages/com.vastcore.weather/Runtime/Resources'
+        )
+    }
+    $codeFull = @($codePaths | ForEach-Object { if ([System.IO.Path]::IsPathRooted($_)) { $_ } else { Join-Path $repoRoot $_ } })
+    $auditJson = Join-Path ([System.IO.Path]::GetTempPath()) ('env-package-audit-' + [guid]::NewGuid().ToString('N') + '.json')
+    $python = Get-Command python -ErrorAction SilentlyContinue
+    if (-not $python) {
+        Add-Err 'python is required for -RequireCodeAndVisualAudit (scripts/env_package_code_audit.py).'
+    }
+    else {
+        $previousEncoding = $env:PYTHONIOENCODING
+        $env:PYTHONIOENCODING = 'utf-8'
+        try {
+            & $python.Source (Join-Path $PSScriptRoot 'env_package_code_audit.py') --review-dir $ReviewDir --code @codeFull `
+                --layouts (Join-Path $repoRoot 'Assets/Art/EnvironmentPackages') --json-out $auditJson | Out-Host
+            $auditExit = $LASTEXITCODE
+        }
+        finally {
+            $env:PYTHONIOENCODING = $previousEncoding
+        }
+        if ($auditExit -notin @(0, 1) -or -not (Test-Path -LiteralPath $auditJson -PathType Leaf)) {
+            Add-Err "env_package_code_audit.py did not finish (exit $auditExit)."
+        }
+        else {
+            $audit = [System.IO.File]::ReadAllText($auditJson, [System.Text.UTF8Encoding]::new($false)) | ConvertFrom-Json
+            foreach ($f in @($audit.findings)) {
+                $where = Split-Path -Leaf ([string]$f.file)
+                if ($f.severity -eq 'ERROR') { Add-Err "code/visual audit $($f.rule) ($where): $($f.detail)" }
+                else { Add-Warn "code/visual audit $($f.rule) ($where): $($f.detail)" }
+            }
+            if (-not $audit.inspectedImage) {
+                Add-Warn 'code/visual audit found no final image (package-review.json unityAfterImage, final/ground-38.png or ground-38.png).'
+            }
+            Remove-Item -LiteralPath $auditJson -ErrorAction SilentlyContinue
         }
     }
 }

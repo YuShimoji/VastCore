@@ -251,7 +251,7 @@ Shader "Vastcore/RegionTerrain"
                 half terrainSun = input.color.g;
                 if (RegionShadowsEnabled() && _SunFromVertex < 0.5)
                     terrainSun = RegionSunVisibility(input.positionWS, normal, _LooseRock > 0.5 ? 4.0 : 0.0);
-                half sunlit = min(light.shadowAttenuation, terrainSun);
+                half sunlit = min(light.shadowAttenuation, terrainSun) * RegionCloudShadow(input.positionWS);
                 half direct = saturate(dot(shade, light.direction)) * sunlit * occlusion.directAmbientOcclusion;
                 // 岩の下では、空からの光も減らす。影の中の空の光は、空の青を強めに受け、方向別バウンスと色付きAOを加える
                 half open = 0.35 + 0.65 * input.color.r;

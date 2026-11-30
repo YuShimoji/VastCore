@@ -393,7 +393,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 half3 normal = normalize(i.crown.xyz);
                 half terrainSun = (RegionShadowsEnabled() && i.atlasAndFade.w < 120.0)
                     ? RegionSunVisibility(i.positionWS, normal, 0.25) : i.leaf.a;
-                half sunlit = min(sun.shadowAttenuation, terrainSun);
+                half sunlit = min(sun.shadowAttenuation, terrainSun) * RegionCloudShadow(i.positionWS);
                 half direct = GrasslandColonyDiffuse(saturate(dot(normal, sun.direction)),
                     GrasslandColonyTransmission(growth, sun.direction.y));
                 half3 viewDir = SafeNormalize(_WorldSpaceCameraPos - i.positionWS);
@@ -446,7 +446,7 @@ Shader "Vastcore/RegionGrasslandCover"
 
                 half terrainSun = (RegionShadowsEnabled() && i.atlasAndFade.w < 120.0)
                     ? RegionSunVisibility(i.positionWS, normal, 0.25) : i.leaf.b;
-                half sunlit = min(sun.shadowAttenuation, terrainSun);
+                half sunlit = min(sun.shadowAttenuation, terrainSun) * RegionCloudShadow(i.positionWS);
                 half facing = saturate(dot(normal, sun.direction) * 0.78h + 0.22h);
                 half ao = lerp(lerp(0.84h, 0.98h, overlookFactor), 1.06h, smoothstep(0.06h, 0.56h, tileV));
                 ao = lerp(ao, 0.98h, distLift) * lerp(0.82h, 1.0h, ssao.indirectAmbientOcclusion);
@@ -516,7 +516,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 }
                 half terrainSun = (RegionShadowsEnabled() && i.atlasAndFade.w < 120.0)
                     ? RegionSunVisibility(i.positionWS, normal, 0.25) : i.leaf.a;
-                half sunlit = min(sun.shadowAttenuation, terrainSun);
+                half sunlit = min(sun.shadowAttenuation, terrainSun) * RegionCloudShadow(i.positionWS);
                 half facing = saturate(dot(normal, sun.direction));
                 half direct = (0.22h + 0.82h * facing) * lerp(0.68h, 1.12h, height);
                 half3 ambientNormal = half3(0, 1, 0);
@@ -583,7 +583,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 AmbientOcclusionFactor ssao = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.positionCS));
                 half terrainSun = RegionShadowsEnabled() ? RegionSunVisibility(i.positionWS, half3(0, 1, 0), 0.25) : i.leaf.a;
-                half sunlit = min(sun.shadowAttenuation, terrainSun);
+                half sunlit = min(sun.shadowAttenuation, terrainSun) * RegionCloudShadow(i.positionWS);
                 half direct = 0.29h + 0.60h * saturate(sun.direction.y);
                 if (_GrasslandContinuous > 0.5)
                 {

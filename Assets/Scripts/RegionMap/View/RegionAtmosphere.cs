@@ -62,6 +62,17 @@ namespace Vastcore.RegionMap
         public float SplitBalance = 0f;
         public float AirMieStrength = 0.28f;
 
+        /// <summary>
+        /// 雲の影（直射だけを弱める緩やかな濃淡、RegionAtmosphere.hlsl の RegionCloudShadow）。既定の強さ 0 は無効で、
+        /// どの Preset も 0 にしてある。Apply が毎回渡すので、前の場面の値は残らない。
+        /// </summary>
+        public float CloudShadowStrength;
+        public float CloudShadowScaleMeters = 190f;
+        public float CloudShadowCover = 0.42f;
+        public float CloudShadowSoftness = 0.16f;
+        public float CloudShadowBaseMeters = 900f;
+        public Vector2 CloudShadowOffsetMeters;
+
         public static RegionAtmosphere Create(Preset preset)
         {
             switch (preset)
@@ -148,6 +159,33 @@ namespace Vastcore.RegionMap
             }
         }
 
+        /// <summary>
+        /// Apply の後に呼ぶ。Region Sky に遠景の雲の層（低い塊と高い筋雲）を置く。spec の MapCloudSize が 0 なら 2D の雲の式を直接読むので、
+        /// 地域のデータが無い独立の場面（環境パッケージ）でも使える。opacity は濃さの倍率、groundHeight は場面の地面の高さ（m）。
+        /// 空の素材が無ければ何もしない。作ったテクスチャは ownAsset に渡す（場面と一緒に捨てる）。
+        /// </summary>
+        public static Texture2D ApplyCloudLayer(RegionCloudSkySpec spec, float opacity, float groundHeight, System.Action<Object> ownAsset)
+        {
+            Material sky = RenderSettings.skybox;
+            if (spec == null || sky == null || !sky.HasProperty("_RegionCloudMap")) return null;
+            RegionCloudSky.Build(spec, out float[] low, out float[] high);
+            var texture = new Texture2D(spec.Resolution, spec.Resolution, TextureFormat.RGBAHalf, true, true)
+            {
+                name = "Region cloud layer", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear,
+                hideFlags = HideFlags.DontSave,
+            };
+            ownAsset?.Invoke(texture);
+            var pixels = new Color[low.Length];
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color(low[i] * opacity, high[i] * opacity, 0f, 1f);
+            texture.SetPixels(pixels);
+            texture.Apply(true, true);
+            sky.SetTexture("_RegionCloudMap", texture);
+            sky.SetVector("_RegionCloudTransform", new Vector4(spec.MinX, spec.MinZ, 1f / spec.Size, 1f));
+            // 地域の歩行の場面（RegionWorldSession）と同じ雲の高さと描画距離
+            sky.SetVector("_RegionCloudView", new Vector4(groundHeight + 1500f, groundHeight + 2600f, groundHeight + 9000f, 60000f));
+            return texture;
+        }
+
         /// <summary>場面を作る前に呼ぶ。頂点の影と主光源が同じ太陽の高さになる。</summary>
         public void PrepareSun()
         {
@@ -184,6 +222,10 @@ namespace Vastcore.RegionMap
             Color zenithLin = Zenith.linear * SkyIntensity;
             Shader.SetGlobalVector("_RegionSkyZenith", new Vector4(zenithLin.r, zenithLin.g, zenithLin.b, 1f));
             Shader.SetGlobalVector("_RegionEnvParams", new Vector4(0f, AirMieStrength, 1f, 1f));
+            Shader.SetGlobalVector("_RegionCloudShadowParams", new Vector4(Mathf.Clamp01(CloudShadowStrength),
+                CloudShadowScaleMeters > 1f ? 1f / CloudShadowScaleMeters : 0f, CloudShadowOffsetMeters.x, CloudShadowOffsetMeters.y));
+            Shader.SetGlobalVector("_RegionCloudShadowShape", new Vector4(groundHeight + CloudShadowBaseMeters,
+                Mathf.Clamp01(CloudShadowCover), Mathf.Max(0.02f, CloudShadowSoftness), 0f));
 
             Shader skyShader = Resources.Load<Shader>(SkyShaderResource);
             if (skyShader != null)

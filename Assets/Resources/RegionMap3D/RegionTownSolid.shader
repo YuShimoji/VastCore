@@ -263,7 +263,7 @@ Shader "RegionMap3D/RegionTownSolid"
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 AmbientOcclusionFactor ssao = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.positionCS));
                 half terrainSun = RegionShadowsEnabled() ? RegionSunVisibility(i.positionWS, geomNormal, 0.0) : 1.0h;
-                half sunlit = min(sun.shadowAttenuation, terrainSun) * ssao.directAmbientOcclusion;
+                half sunlit = min(sun.shadowAttenuation, terrainSun) * ssao.directAmbientOcclusion * RegionCloudShadow(i.positionWS);
                 half direct = sunlit * saturate(dot(normalWS, sun.direction));
 
                 half totalAO = ssao.indirectAmbientOcclusion * surfaceAO;

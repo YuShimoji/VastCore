@@ -4400,5 +4400,107 @@
       "materials": [],
       "source": "DS-011 shared model NAT/nat_grass_tussock"
     }
+  ],
+  "decals": [
+    {
+      "name": "Tire skid marks",
+      "baseMap": "Assets/Art/Textures/DEC/lane_tire_oil/tire_skid_marks_Color.png",
+      "normalMap": "Assets/Art/Textures/DEC/lane_tire_oil/tire_skid_marks_NormalGL.png",
+      "normalBlend": 0.6,
+      "position": [
+        25.0,
+        0.03,
+        -3.0
+      ],
+      "size": [
+        4.0,
+        2.0,
+        0.5
+      ],
+      "yaw": 0,
+      "pitch": 90.0,
+      "opacity": 1.0,
+      "source": "Asset kit DEC set (ambientCG CC0 scans packed with their opacity; see the folder's texture-source.json)"
+    },
+    {
+      "name": "Oil drip at the kerb",
+      "baseMap": "Assets/Art/Textures/DEC/lane_tire_oil/oil_drip_stain_Color.png",
+      "normalMap": "Assets/Art/Textures/DEC/lane_tire_oil/oil_drip_stain_NormalGL.png",
+      "normalBlend": 0.6,
+      "position": [
+        35.5,
+        0.03,
+        -1.4
+      ],
+      "size": [
+        1.2,
+        1.2,
+        0.5
+      ],
+      "yaw": 35,
+      "pitch": 90.0,
+      "opacity": 1.0,
+      "source": "Asset kit DEC set (ambientCG CC0 scans packed with their opacity; see the folder's texture-source.json)"
+    },
+    {
+      "name": "Gully grate",
+      "baseMap": "Assets/Art/Textures/DEC/manhole_drain/gully_drain_grate_Color.png",
+      "normalMap": "Assets/Art/Textures/DEC/manhole_drain/gully_drain_grate_NormalGL.png",
+      "normalBlend": 0.6,
+      "position": [
+        31.0,
+        0.02,
+        -0.35
+      ],
+      "size": [
+        0.6,
+        0.45,
+        0.4
+      ],
+      "yaw": 0,
+      "pitch": 90.0,
+      "opacity": 1.0,
+      "source": "Asset kit DEC set (ambientCG CC0 scans packed with their opacity; see the folder's texture-source.json)"
+    },
+    {
+      "name": "Manhole",
+      "baseMap": "Assets/Art/Textures/DEC/manhole_drain/manhole_cover_cast_Color.png",
+      "normalMap": "Assets/Art/Textures/DEC/manhole_drain/manhole_cover_cast_NormalGL.png",
+      "normalBlend": 0.6,
+      "position": [
+        29.0,
+        0.04,
+        -4.75
+      ],
+      "size": [
+        0.8,
+        0.8,
+        0.4
+      ],
+      "yaw": 0,
+      "pitch": 90.0,
+      "opacity": 1.0,
+      "source": "Asset kit DEC set (ambientCG CC0 scans packed with their opacity; see the folder's texture-source.json)"
+    },
+    {
+      "name": "Corner store rain streaks",
+      "baseMap": "Assets/Art/Textures/DEC/wall_rain_streaks/wall_rain_streaks_Color.png",
+      "normalMap": "Assets/Art/Textures/DEC/wall_rain_streaks/wall_rain_streaks_NormalGL.png",
+      "normalBlend": 0.6,
+      "position": [
+        22.0,
+        3.0,
+        4.5
+      ],
+      "size": [
+        2.0,
+        1.0,
+        2.0
+      ],
+      "yaw": 0,
+      "pitch": 0,
+      "opacity": 1.0,
+      "source": "Asset kit DEC set (ambientCG CC0 scans packed with their opacity; see the folder's texture-source.json)"
+    }
   ]
 }

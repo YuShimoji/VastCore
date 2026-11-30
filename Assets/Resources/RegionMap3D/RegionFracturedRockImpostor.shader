@@ -98,7 +98,7 @@ Shader "Vastcore/RegionMap/Fractured Rock Impostor"
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 AmbientOcclusionFactor occlusion = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS));
                 half terrainSun = RegionShadowsEnabled() ? RegionSunVisibility(input.positionWS, normalWS, 2.0) : 1.0h;
-                half sunlit = min(sun.shadowAttenuation, terrainSun);
+                half sunlit = min(sun.shadowAttenuation, terrainSun) * RegionCloudShadow(input.positionWS);
                 half direct = saturate(dot(normalWS, sun.direction)) * sunlit * occlusion.directAmbientOcclusion;
                 half3 indirect = RegionIndirectDiffuse(normalWS, sun.direction, sunlit, 1.0h)
                     * RegionMultiBounceAO(occlusion.indirectAmbientOcclusion, color);
