@@ -3,7 +3,7 @@
 本ドキュメントは、Unity コンパイルエラーの**予防**と**発生時の体系的診断**手順を定める。
 「エラーが出た → とりあえず直す → 新しいエラー → また直す」の泥沼ループを断ち切るためのプロトコルである。
 
-最終更新: 2026-02-18
+最終更新: 2026-11-30
 
 ---
 
@@ -50,8 +50,18 @@
 - 成功時: `✓ Compilation check passed.` と表示され、終了コード `0` を返す。
 - 失敗時: エラー内容がコンソールおよび `artifacts/logs/compile-check.log` に出力され、非ゼロの終了コードを返す。
 
-#### 2.1.2 手動/詳細検証
-適宜、以下の手順で詳細を確認する:
+#### 2.1.2 Editor を開いているとき（Unity CLI と `com.unity.pipeline`）
+`Packages/manifest.json` に `com.unity.pipeline` 1.0.1 がある。Unity CLI（`unity`、Hub 導入分）で、開いている Editor に直接聞ける。同じプロジェクトを開く Editor が複数あり得るので、`--project-path` を毎回付ける。
+
+```powershell
+unity status --until-ready --project-path <プロジェクト>      # ready になるまで待つ
+unity recompile --project-path <プロジェクト> --format json   # 0=通過、6=コンパイルエラー（file/line/code 付き）、7=Editor に届かない
+unity command console get --project-path <プロジェクト> -- --level error --tail 20
+```
+
+- Editor が起動時からコンパイルエラーを抱えていると Safe Mode になり Pipeline が読み込まれない（exit 7）。そのときは `unity status` でエラーを読み、2.1.1 の経路を使う。
+- テストは Editor を閉じて `unity test <プロジェクト> --mode EditMode --output <Assets 外の XML>`（0=合格、8=失敗あり、6=判定なし）。**該当0件でも exit 0** になるので、XML の `test-run/@total` が 0 なら不合格として扱う（`scripts/run-tests.ps1 -RequireNonZeroTests` と同じ判定）。開いている Editor では `unity command test run --project-path <プロジェクト> -- --mode editor` が使え、こちらは0件一致を exit 2 で拒否する。
+- 2026-11-30 の試験（HEAD `fcff13e`）: `unity recompile` はエラー検出 24 秒・修正後 11 秒、EditMode 759 件は開いた Editor で 125 秒・バッチで 152〜157 秒、`run-tests.ps1` と `unity test` の XML は件数と失敗名が一致。
 
 ### 2.2 エラー発生時の診断フロー
 
