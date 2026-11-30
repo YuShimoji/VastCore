@@ -11,7 +11,8 @@ Material:
   m_Shader: {fileID: 4800000, guid: 8d39ff88ac12426a9bb9fd1e569fceab, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _GROUND_LAYER_MAPS
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
@@ -35,6 +36,18 @@ Material:
         m_Texture: {fileID: 2800000, guid: e87563ddb8ff6dc488ad8573a39de93c, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Height0:
+        m_Texture: {fileID: 2800000, guid: 8e834231864cf0c4392cbf85052fa0c2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Height1:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Height2:
+        m_Texture: {fileID: 2800000, guid: c70a756f30183184ab74412ff16d9653, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Normal0:
         m_Texture: {fileID: 2800000, guid: 5d6f22ad8c01ed44ba386ed1dbab8b6d, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -47,12 +60,44 @@ Material:
         m_Texture: {fileID: 2800000, guid: 11822b1eb9e10f640a07e99f331251fe, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Occlusion0:
+        m_Texture: {fileID: 2800000, guid: 2b561bd43cffc674fa525468efedf67d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Occlusion1:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Occlusion2:
+        m_Texture: {fileID: 2800000, guid: 4aab56faa5b5d1d4e84b08ea24c5948a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Rough0:
+        m_Texture: {fileID: 2800000, guid: 1bca128491df8a54aae539975beb7708, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Rough1:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Rough2:
+        m_Texture: {fileID: 2800000, guid: d6152e3e1dbf92f468789b951e22b780, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
-    m_Floats: []
+    m_Floats:
+    - _BlendDepth: 0.14
+    - _LocalWetness: 0
     m_Colors:
     - _Layer0: {r: 0.55, g: 0.62, b: 0.12, a: 0}
     - _Layer1: {r: 0.72, g: 0.55, b: 0.12, a: 0}
     - _Layer2: {r: 0.6, g: 0.8, b: 0.2, a: 0}
+    - _LayerMaps0: {r: 1, g: 1, b: 1, a: 0}
+    - _LayerMaps1: {r: 0, g: 0, b: 0, a: 0}
+    - _LayerMaps2: {r: 1, g: 1, b: 1, a: 0}
+    - _LayerSrgb0: {r: 1, g: 1, b: 1, a: 0}
+    - _LayerSrgb1: {r: 0, g: 0, b: 0, a: 0}
+    - _LayerSrgb2: {r: 1, g: 1, b: 1, a: 0}
     - _Tint0: {r: 0.6901961, g: 0.53333336, b: 0.40784314, a: 1}
     - _Tint1: {r: 0.95686275, g: 0.9411765, b: 0.9019608, a: 1}
     - _Tint2: {r: 0.7372549, g: 0.7058824, b: 0.6509804, a: 1}

@@ -37,12 +37,17 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Cull: 2
+    - _Cutoff: 0.5
+    - _DstBlend: 0
     - _Metallic: 0
     - _NormalStrength: 0.55
     - _PackedSurface: 0
     - _Roughness: 0.8
+    - _SrcBlend: 1
     - _UseRoughnessMap: 0
     - _UvScale: 0.9
+    - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.7764706, g: 0.75686276, b: 0.7137255, a: 1}
     - _PropGround: {r: 0, g: 0, b: 0, a: 0}

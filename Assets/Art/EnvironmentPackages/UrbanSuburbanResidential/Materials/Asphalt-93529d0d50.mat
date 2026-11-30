@@ -19,7 +19,7 @@ Material:
   m_CustomRenderQueue: -1
   stringTagMap: {}
   disabledShaderPasses: []
-  m_LockedProperties:
+  m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
@@ -37,12 +37,17 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Cull: 2
+    - _Cutoff: 0.5
+    - _DstBlend: 0
     - _Metallic: 0
     - _NormalStrength: 0.22
     - _PackedSurface: 0
     - _Roughness: 0.9
+    - _SrcBlend: 1
     - _UseRoughnessMap: 0
     - _UvScale: 0.25
+    - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.52156866, g: 0.5058824, b: 0.47058824, a: 1}
     - _PropGround: {r: 0, g: 0, b: 0, a: 0}

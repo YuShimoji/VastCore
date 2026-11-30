@@ -12,7 +12,8 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
-  m_InvalidKeywords: []
+  m_InvalidKeywords:
+  - _USEROUGHNESSMAP_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
@@ -37,12 +38,17 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Cull: 2
+    - _Cutoff: 0.5
+    - _DstBlend: 0
     - _Metallic: 0.72
     - _NormalStrength: 1
     - _PackedSurface: 0
     - _Roughness: 0.58
+    - _SrcBlend: 1
     - _UseRoughnessMap: 1
     - _UvScale: 1
+    - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _PropGround: {r: 0, g: 0, b: 0, a: 0}
