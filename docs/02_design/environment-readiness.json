@@ -626,7 +626,7 @@
           ],
           "quality": {
             "status": "below_target",
-            "targetGap": "崖上が平らな一色で、近景の細葉と地面の草冠がない（草原の幕は20 m より先だけに出る）。崖の縁に白い帯。浜に丸石の帯と濡れ色の差がない",
+            "targetGap": "崖上は草冠と近景の株で質感が出たが、見下ろしでは交差カードが星形に露出し、足元に部品の頂部が突き出る。浜は濡れ帯と礫の帯がつき、玉石は形と色が均一",
             "licenseRecorded": true,
             "evidence": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html"
           }
@@ -646,13 +646,13 @@
       },
       "latestReview": {
         "path": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html",
-        "image": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/round-15/overlook-38.png",
+        "image": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/round-16/overlook-38.png",
         "date": "2026-11-30",
-        "note": "崖・海食柱・アーチを割れ岩の部品7種へ置き換え。移動・193.6 m 歩行・地図復帰を確認。既存品との並べ比べは独立審査で岩と水が not_below、地表・中景・空が below"
+        "note": "崖上に草原の草冠と近景の株、浜に濡れ帯・礫の帯・根元の崩れ岩を追加。移動・193.6 m 歩行・地図復帰を確認。独立審査は岩と水が not_below、地表・中景・空が below（見下ろしで交差カードが星形に露出）"
       },
       "nextMove": {
         "actor": "user",
-        "summary": "残る below（地表・中景・空）の方式を決める: 草原の近景の細葉と地面の草冠の取り込み、浜の丸石と崩れ岩、空の雲（RES-012）"
+        "summary": "見下ろしで草の交差カードが露出する問題の方式を決める: 視点を内陸へ引く構図、または草原の刃の地表タイルの取り込み。空の雲は未着手（RES-012）"
       }
     },
     {
@@ -1422,9 +1422,9 @@
       "purpose": "本編の海岸に、想定図に近い崖・海食柱・透明な浅瀬の入り江を置けるようにする",
       "effect": "海岸の自然エリアに、見下ろしと水際で読み分けられる特徴的な場所が増える",
       "requirements": "浜の礫の覆い、崖上の草丈、海食柱の輪郭、沖の色。配置採用時は PC Player の GPU",
-      "currentState": "崖・海食柱・アーチを Blender の割れ岩部品にし、独立審査で岩と水が not_below。地表・中景・空は below。移動・193.6 m 歩行・地図復帰を確認（生成5.2〜16.8秒、同時刻の部品化前の版は11.5秒）",
+      "currentState": "割れ岩部品と、崖上の草原の草冠・近景の株、浜の礫の帯と崩れ岩を配置。独立審査で岩と水が not_below、地表・中景・空は below。移動・193.6 m 歩行・地図復帰を確認（生成5.8秒、618万三角形）",
       "owner": "assistant（見た目の採否は本人）",
-      "nextMove": "本人が地表・空の方式を決めたら、崖上へ草原の細葉と草冠、浜へ丸石の帯と崩れ岩を足して並べ比べる"
+      "nextMove": "本人が見下ろしの方式（視点を内陸へ引く構図か、草原の刃の地表タイル）と空の雲の採否を決めたら、その方式で並べ比べる"
     }
   ],
   "qualityRule": {
@@ -1739,6 +1739,15 @@
       "revisit": "長い歩行ルートのLODや画素コストは、PC Playerで同じ葉の方式を使うとき比較する",
       "tags": ["alpine", "grass", "ground"],
       "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/parts-jointed/parts-comparison.jpg"
+    },
+    {
+      "id": "TD-026",
+      "method": "海食崖の入り江で、草原の近景の株（地際の交差カードと細葉）を崖の縁から見下ろす視点に使い、足元の部品の頂部を地面より下げる",
+      "result": "目線の高さの歩行では草地に読める。見下ろしでは交差カードが星形に露出し、独立審査で地表は below。頂部を下げると近景0〜40 mの被覆が1.000→0.502に下がり、足元の白い面も残った",
+      "decision": "株は歩行の近景に採用。見下ろしの足元を部品の頂部の高さで直す方式は不採用",
+      "revisit": "見下ろしの視点を内陸へ引くか、上から見ても刃が立つ草原の地表タイルを入り江に載せるとき",
+      "tags": ["sea_cove", "grass", "ground", "parts"],
+      "source": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/round-17/overlook-38.png"
     }
   ]
 }

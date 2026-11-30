@@ -23,7 +23,7 @@ namespace Vastcore.RegionMap
         private const string Surfaces = "RegionMap3D/Surfaces/";
         private const string Parts = "RegionMap3D/SeaCove/";
         // The cliff parts stand along this stretch of coast; the procedural wall steps back behind them.
-        private const float PartsFrom = -8f, PartsTo = 320f, Setback = 3.5f, PartWidth = 26f, CaveRadius = 6.3f;
+        private const float PartsFrom = -30f, PartsTo = 320f, Setback = 3.5f, PartWidth = 26f, CaveRadius = 6.3f;
         private const string Meadow = "MapGenerator/Textures/Grass005_1K-JPG/Grass005_1K-JPG_";
         private const float BeachTop = 2.3f;
         private const float CaveLimit = 10f;
@@ -59,6 +59,8 @@ namespace Vastcore.RegionMap
         private Vector3[] _route;
         private readonly List<Vector3> _ledges = new List<Vector3>();
         private readonly List<(Vector3 Point, Vector3 Normal)> _crowns = new List<(Vector3, Vector3)>();
+        private readonly List<Vector2> _stands = new List<Vector2>();
+        private const float NearReach = 30f;
 
         /// <summary>Finds a coastal cell below high ground that faces open sea. Any seed can hold a cove.</summary>
         public static bool TryFindCove(RegionData region, out Vector2 map, out Vector2 seaward)
@@ -132,6 +134,7 @@ namespace Vastcore.RegionMap
             SetSurface(_ground, "Rock", rock + "diff_1k", rock + "nor_gl_1k", rock + "rough_1k", rock + "ao_1k", rock + "disp_1k");
             const string shingle = Surfaces + "Wash/Ground007_1K-JPG_";
             SetSurface(_ground, "Shingle", shingle + "Color", shingle + "NormalGL", shingle + "Roughness", shingle + "AmbientOcclusion", shingle + "Displacement");
+            _ground.SetTexture("_MeadowFarCanopy", RegionGrasslandCover.FarCanopyTexture());
             _ground.SetFloat("_SeaLevel", transform.position.y);
             _water = Own(new Material(ShaderFor("RegionCoveWater")) { name = "Clear cove shallows and open sea" });
 
@@ -411,8 +414,9 @@ namespace Vastcore.RegionMap
             rockShelf = Mathf.Max(rockShelf, (1f - Beachiness(x)) * (1f - Ramp(-.5f, -2.5f, h)) * .85f);
             rockShelf = Mathf.Max(rockShelf, steep);
             float shingle = Ramp(1.05f, 1.6f, h + (noise - .5f) * 1.3f) * Beachiness(x);
-            // Only the swash zone is dark and wet; the rest of the beach dries pale.
-            float wet = (1f - Ramp(.1f, .5f, h)) * .85f;
+            // The swash zone is dark and wet; above it a damp band ends at a ragged tide line, then the sand dries pale.
+            float tide = .62f + (noise - .5f) * .55f;
+            float wet = Mathf.Max((1f - Ramp(.1f, .45f, h)) * .85f, (1f - Ramp(tide, tide + .3f, h)) * .45f);
             float algae = rockShelf * (1f - Ramp(-.1f, .45f, h)) * Ramp(.25f, .55f, noise + .2f);
             wetAlgae = new Vector2(wet, algae);
             float sand = 1f - shingle;
@@ -477,14 +481,17 @@ namespace Vastcore.RegionMap
                 float lichen = Mathf.PerlinNoise(p.x * .09f + p.y * .05f, p.z * .09f + 3f);
                 if (row >= wallRows - 1)
                 {
-                    // Turf runs to the lip, as on the reference cliffs; only the last few decimetres show bare stone.
+                    // Turf runs over the rounded lip, as on the reference cliffs; only a broken fringe shows bare stone.
                     float edge = 1f - Ramp(0f, .45f, cap[Mathf.Min(row - wallRows + 1, cap.Length - 1)]);
-                    float grass = (1f - edge * .6f) * Ramp(.35f, .6f, normals[k].y);
+                    float fringe = Ramp(.35f, .7f, lichen);
+                    float grass = (1f - edge * .5f * fringe) * Ramp(.12f, .4f, normals[k].y);
                     paint[k] = new Color(grass, 0f, 1f - grass, 0f);
                 }
                 else
                 {
-                    float grass = Mathf.Clamp01(ledge * Ramp(.35f, .6f, lichen) * 1.3f + Ramp(-3f, 0f, p.y - (vertices[(wallRows - 1) * columns + k % columns].y)) * .6f);
+                    // Below the lip the turf hangs a metre or so down the face before the stone takes over.
+                    float overhang = Ramp(-.6f - 1.4f * Mathf.PerlinNoise(p.x * .21f, 7f), 0f, p.y - vertices[(wallRows - 1) * columns + k % columns].y);
+                    float grass = Mathf.Clamp01(ledge * Ramp(.35f, .6f, lichen) * 1.3f + overhang * .9f);
                     paint[k] = new Color(grass, 0f, 1f - grass, 0f);
                 }
             }
@@ -579,7 +586,9 @@ namespace Vastcore.RegionMap
                 float lichen = Mathf.PerlinNoise(p.x * .09f + p.y * .05f, p.z * .09f + 3f);
                 float crown = Ramp(.5f, .78f, n.y) * Ramp(top - 4.5f, top - 1.4f, p.y);
                 float ledge = Ramp(.62f, .85f, n.y) * Ramp(foot + 5f, foot + 8f, p.y) * Ramp(.42f, .62f, lichen);
-                float grass = Mathf.Clamp01(Mathf.Max(crown, ledge));
+                // Turf drapes over the rounded lip in broken tongues instead of stopping at a pale stone kerb.
+                float drape = Ramp(.2f, .5f, n.y) * Ramp(top - 2.4f, top - .7f, p.y) * Ramp(.28f, .55f, lichen);
+                float grass = Mathf.Clamp01(Mathf.Max(Mathf.Max(crown, ledge), drape * .9f));
                 float shade = cave ? Ramp(1f, 5f, local.z) * (1f - Ramp(8f, 10.5f, local.y)) * (1f - Ramp(5.6f, 7.4f, Mathf.Abs(local.x))) : 0f;
                 Color mark = part.Marks[i];
                 batch.Vertices.Add(p);
@@ -588,7 +597,7 @@ namespace Vastcore.RegionMap
                 batch.WetAlgae.Add(new Vector2(1f - Ramp(.4f, 1.6f, p.y), 1f - Ramp(.3f, 1.35f, p.y)));
                 batch.Shade.Add(new Vector2(shade, Mathf.Max(mark.r, mark.g * .55f)));
                 if (i % 5 == 0 && ledge > .5f && crown < .2f) _ledges.Add(p);
-                if (i % 4 == 0 && crown > .7f) _crowns.Add((p, n));
+                if (i % 2 == 0 && crown > .7f) _crowns.Add((p, n));
             }
             // A mirrored placement turns the faces inside out unless the winding is turned with it.
             bool flip = place.determinant * part.Handedness < 0f;
@@ -786,9 +795,8 @@ namespace Vastcore.RegionMap
             dark.SetFloat("_ObjectDark", 1f);
             var boulders = source.Models("NAT", "nat_grassland_outcrop");
             var ledges = source.Models("NAT", "nat_stratified_slab");
-            var cobbles = source.Models("NAT", "nat_pebble_cluster");
-            if (boulders.Count == 0 || ledges.Count == 0 || cobbles.Count == 0)
-                throw new InvalidOperationException("Shared boulders, ledges and cobbles must be present in the prop registry.");
+            if (boulders.Count == 0 || ledges.Count == 0)
+                throw new InvalidOperationException("Shared boulders and ledges must be present in the prop registry.");
 
             // Fallen blocks along the cliff foot, thinning away from the beach.
             for (int i = 0; i < 70; i++)
@@ -802,29 +810,23 @@ namespace Vastcore.RegionMap
                 PlaceStone(i % 3 == 0 ? ledges[i % ledges.Count] : boulders[i % boulders.Count], h < .5f ? damp : rock,
                     x, z, new Vector3(size, size * Range(random, .45f, .8f), size * Range(random, .65f, .95f)), Range(random, 0f, 360f), .22f);
             }
-            // Rounded dark cobbles gathered on the upper beach, as in the reference photographs.
+            // Rounded dark cobbles heaped in a storm band along the upper beach, as in the reference photographs,
+            // with a scatter below it towards the swash.
             var cobbleMesh = new CobbleBuilder();
-            for (int i = 0; i < 900; i++)
+            for (int i = 0; i < 4200; i++)
             {
-                float x = Range(random, -60f, 80f);
-                float t = Range(random, 2f, 17f) * Range(random, .45f, 1f);
-                float group = Mathf.PerlinNoise(x * .09f + 4f, t * .21f + 1f);
-                if (group < .44f) continue;
+                float x = Range(random, -75f, 90f);
+                float t = Range(random, 1.5f, 24f);
                 float z = Coast(x) - t;
                 if (NearRoute(x, z, 1.1f) || Distance(x, z) > -1.4f) continue;
-                float size = Range(random, .22f, .62f) * Range(random, .7f, 1.25f);
-                cobbleMesh.Add(random, new Vector3(x, Surface(x, z), z), new Vector3(size, size * Range(random, .42f, .62f), size * Range(random, .7f, .95f)), Range(random, 0f, 360f));
+                float h = Surface(x, z);
+                float group = Mathf.PerlinNoise(x * .09f + 4f, t * .21f + 1f);
+                float band = Mathf.Max(Bell(h - (1.5f + (group - .5f) * .6f), .5f), .14f * Ramp(.3f, .9f, h)) * Beachiness(x);
+                if (random.NextDouble() > band * Ramp(.28f, .58f, group) * 1.4f) continue;
+                float size = Range(random, .18f, .58f) * Range(random, .7f, 1.25f) * Mathf.Lerp(.75f, 1.15f, Ramp(.5f, 1.8f, h));
+                cobbleMesh.Add(random, new Vector3(x, h, z), new Vector3(size, size * Range(random, .42f, .62f), size * Range(random, .7f, .95f)), Range(random, 0f, 360f));
             }
             AddMesh(_stones.transform, "Dark beach cobbles", cobbleMesh.ToMesh(), dark, true);
-            // A few loose pebble drifts between them.
-            for (int i = 0; i < 40; i++)
-            {
-                float x = Range(random, -50f, 70f);
-                float z = Coast(x) - Range(random, 3f, 13f);
-                if (NearRoute(x, z, 1.3f) || Distance(x, z) > -1.6f) continue;
-                float size = Range(random, .6f, 1.3f);
-                PlaceStone(cobbles[i % cobbles.Count], dark, x, z, new Vector3(size, size * .4f, size * .85f), Range(random, 0f, 360f), .3f);
-            }
             // Scattered stones in the swash and rocks breaking the surface over the ledges.
             for (int i = 0; i < 30; i++)
             {
@@ -835,6 +837,22 @@ namespace Vastcore.RegionMap
                 float size = Range(random, .7f, 2.6f);
                 PlaceStone(i % 2 == 0 ? ledges[0] : boulders[i % boulders.Count], damp, x, z,
                     new Vector3(size, size * Range(random, .35f, .6f), size * .8f), Range(random, 0f, 360f), .3f);
+            }
+            // Blocks fallen from the stacks and the arch, heaped round their feet and breaking the surface.
+            var feet = new List<(Vector2 Centre, float Radius, int Count)>();
+            foreach (Vector4 stack in Stacks) feet.Add((new Vector2(stack.x, stack.y), stack.z, 22));
+            foreach (Vector3 foot in new[] { ArchFootA(), ArchFootB() }) feet.Add((new Vector2(foot.x, foot.z), 5.5f, 12));
+            int n = 0;
+            foreach ((Vector2 centre, float radius, int count) in feet)
+            for (int i = 0; i < count; i++, n++)
+            {
+                float angle = Range(random, 0f, Mathf.PI * 2f);
+                float reach = Range(random, .8f, 1.45f) * Range(random, .8f, 1f);
+                float x = centre.x + Mathf.Cos(angle) * radius * reach, z = centre.y + Mathf.Sin(angle) * radius * reach;
+                if (NearRoute(x, z, 1.5f)) continue;
+                float size = Range(random, .9f, 3.4f) * Mathf.Lerp(1.15f, .55f, Ramp(.9f, 1.4f, reach));
+                PlaceStone(n % 3 == 0 ? ledges[n % ledges.Count] : boulders[n % boulders.Count], damp, x, z,
+                    new Vector3(size, size * Range(random, .45f, .75f), size * Range(random, .7f, .95f)), Range(random, 0f, 360f), .18f);
             }
         }
 
@@ -942,42 +960,30 @@ namespace Vastcore.RegionMap
             foliage.shader = ShaderFor("RegionWoodland");
             foliage.SetFloat("_ParkFoliage", 1f);
             var grasses = Forms(RegionWoodlandForm.Grass, true, RegionWoodlandPreset.NaturePark);
-            var shortGrass = Forms(RegionWoodlandForm.ShortGrass, true);
             var shrubs = Forms(RegionWoodlandForm.Shrub, true, RegionWoodlandPreset.NaturePark);
 
-            // Clifftop sward: dense near the rim and the path, thinner on the far slopes.
-            for (int section = 0; section < 8; section++)
+            // Low gorse-like shrubs scattered over the headland.
+            var bushes = new RegionWoodlandGeometry();
+            for (int i = 0; i < 820; i++)
             {
-                var plants = new RegionWoodlandGeometry();
-                float start = -170f + section * 52f;
-                for (int i = 0; i < 4200; i++)
-                {
-                    float x = start + Range(random, 0f, 52f);
-                    float d = Range(random, .6f, 95f) * Range(random, .25f, 1f);
-                    float z = Coast(x) + d;
-                    float trail = NearRoute(x, z, .7f) ? 0f : 1f;
-                    if (trail == 0f) continue;
-                    float clump = Mathf.PerlinNoise(x * .38f + 26f, z * .31f + 8f);
-                    if (clump < .3f) continue;
-                    float h = Plateau(x, d);
-                    bool tall = clump > .62f || d < 2.5f;
-                    float height = Range(random, .14f, tall ? .62f : .34f);
-                    var forms = tall ? grasses : shortGrass;
-                    plants.Append(forms[i % forms.Length], new Vector3(x, h - .02f, z), height, height * (tall ? 1.15f : 1.5f), Range(random, 0f, 360f));
-                    if (i % 41 == 0 && d > 6f && clump > .5f)
-                        plants.Append(shrubs[i % shrubs.Length], new Vector3(x, h - .03f, z), Range(random, .3f, .9f), Range(random, 0f, 360f));
-                }
-                if (plants.TriangleCount > 0)
-                    AddMesh(_cover.transform, "Clifftop sward " + section, plants.ToMesh("Clifftop sward " + section), foliage, true);
+                float x = Range(random, -170f, 246f);
+                float d = Range(random, 6f, 95f) * Range(random, .25f, 1f);
+                float z = Coast(x) + d;
+                if (d < 6f || NearRoute(x, z, .9f) || Mathf.PerlinNoise(x * .38f + 26f, z * .31f + 8f) < .5f) continue;
+                bushes.Append(shrubs[i % shrubs.Length], new Vector3(x, Surface(x, z) - .03f, z), Range(random, .3f, .9f), Range(random, 0f, 360f));
             }
+            if (bushes.TriangleCount > 0)
+                AddMesh(_cover.transform, "Clifftop shrubs", bushes.ToMesh("Clifftop shrubs"), foliage, true);
 
-            // Beyond about 20 m the grassland package's crossed curtains take over: they carry the sward's texture
-            // across the headland where single cards thin out. Wind off the sea keeps the grass short near the rim.
+            // The grassland package's meadow: near a visitor, ground-level atlas clumps topped by fine leaves;
+            // beyond about 20 m its crossed curtains. Wind off the sea keeps the grass short near the rim.
             Material shared = RegionGrasslandCover.CreateMaterial(RegionGrasslandStyle.Colonies);
             if (!shared) throw new InvalidOperationException("The meadow grass shader is required for the clifftop.");
             Material meadow = Own(shared);
-            meadow.SetVector("_MeadowLeafTint", new Vector4(.76f, .86f, .6f, 1f));
+            meadow.SetVector("_MeadowLeafTint", new Vector4(.86f, .95f, .66f, 1f));
             Transform sward = Group(_cover.transform, "Clifftop meadow");
+            NearField(0f, 0f);
+            BuildNearMeadow(sward, meadow);
             const float spacing = 1.01f, far = 70f;
             for (float start = -170f; start < 270f; start += 30f)
             {
@@ -1012,7 +1018,15 @@ namespace Vastcore.RegionMap
                 (Vector3 point, Vector3 normal) = _crowns[k];
                 float growth = Mathf.PerlinNoise(point.x * .22f + 15f, point.z * .15f + 1f);
                 float variety = Hash(k * 97 + 13);
-                PlantMeadow(crowns, point, normal, growth, variety, Hash(k * 61 + 5), .8f, Mathf.Lerp(.18f, .4f, growth), false);
+                float near = NearField(point.x, point.z);
+                // Near a visitor the crowns get the same detail clumps as the ground, beyond them the curtains.
+                if (near >= NearReach && k % 2 == 1) continue;
+                if (near < NearReach)
+                {
+                    if (Hash(k * 29 + 3) < Mathf.Lerp(.95f, .4f, Ramp(8f, NearReach, near)))
+                        PlantNearClump(crowns, point, normal, growth, variety, Hash(k * 61 + 5), near, .8f);
+                }
+                else PlantMeadow(crowns, point, normal, growth, variety, Hash(k * 61 + 5), .8f, Mathf.Lerp(.18f, .4f, growth), false);
             }
             Mesh crownMesh = crowns.ToMesh("Turf on the cliff and stack crowns");
             if (crownMesh) AddMesh(sward, crownMesh.name, crownMesh, meadow, false);
@@ -1038,6 +1052,79 @@ namespace Vastcore.RegionMap
             }
             if (ledges.TriangleCount > 0)
                 AddMesh(_cover.transform, "Ledge and stack tufts", ledges.ToMesh("Ledge and stack tufts"), foliage, false);
+        }
+
+        /// <summary>
+        /// The grassland's near-field sward where a visitor stands or looks from: the overlook and the clifftop
+        /// part of the footpath. The shader fades this detail layer out at 25 to 35 m from the camera, where the
+        /// crossed curtains and the ground's canopy texture take over, so it is planted only within that reach.
+        /// </summary>
+        private void BuildNearMeadow(Transform parent, Material meadow)
+        {
+            const float spacing = .23f;
+            float minX = float.MaxValue, maxX = float.MinValue;
+            foreach (Vector2 s in _stands) { minX = Mathf.Min(minX, s.x); maxX = Mathf.Max(maxX, s.x); }
+            for (float start = minX - NearReach; start < maxX + NearReach; start += 20f)
+            {
+                var clumps = new RegionGrasslandCover.MeadowCurtainMesh();
+                int columns = Mathf.CeilToInt(20f / spacing), rows = Mathf.CeilToInt(100f / spacing);
+                for (int j = 0; j < rows; j++)
+                for (int i = 0; i < columns; i++)
+                {
+                    int row = Mathf.RoundToInt(start) * 977 + j;
+                    const uint salt = 7351u;
+                    float x = start + (i + RegionNoise.Hash01(i, row, salt)) * spacing;
+                    float d = .15f + (j + RegionNoise.Hash01(i, row, salt + 1)) * spacing;
+                    float z = Coast(x) + d;
+                    float near = NearField(x, z);
+                    if (near > NearReach) continue;
+                    if (x > PartsFrom - 3f && x < PartsTo + 3f && d < 12f) continue;
+                    float growth = Mathf.PerlinNoise(x * .22f + 15f, z * .15f + 1f);
+                    float keep = Mathf.Lerp(.97f, .38f, Ramp(8f, NearReach, near)) * Mathf.Lerp(.82f, 1f, Ramp(.3f, .6f, growth));
+                    if (RegionNoise.Hash01(i, row, salt + 2) > keep || NearRoute(x, z, .55f)) continue;
+                    Vector3 normal = SurfaceNormal(x, z);
+                    if (normal.y < .6f) continue;
+                    PlantNearClump(clumps, new Vector3(x, Surface(x, z), z), normal, growth, RegionNoise.Hash01(i, row, salt + 3),
+                        RegionNoise.Hash01(i, row, salt + 4), near, Mathf.Lerp(.62f, 1f, Ramp(0f, 9f, d)));
+                }
+                Mesh mesh = clumps.ToMesh("Near clifftop sward " + start);
+                if (mesh) AddMesh(parent, mesh.name, mesh, meadow, false);
+            }
+        }
+
+        /// <summary>
+        /// One near-field clump: narrow crossed atlas cards at ground level, topped by a few upright fine leaves.
+        /// Narrow, relatively tall cards keep the clump reading as grass when it is seen from above at the rim.
+        /// </summary>
+        private static void PlantNearClump(RegionGrasslandCover.MeadowCurtainMesh clumps, Vector3 ground, Vector3 normal,
+            float growth, float variety, float turn, float near, float shelter)
+        {
+            float yaw = .75f + (turn - .5f) * 2.75f;
+            // Patches a metre or two across grow taller or shorter, so the clumps do not read as planted rows.
+            float patch = Mathf.Lerp(.68f, 1.3f, Mathf.PerlinNoise(ground.x * .73f + 41f, ground.z * .69f + 3f));
+            float height = Mathf.Lerp(.22f, .44f, growth * .63f + variety * .37f) * shelter * patch;
+            float width = Mathf.Lerp(.3f, .44f, variety) * Mathf.Lerp(.85f, 1.12f, patch - .68f) * Mathf.Lerp(.9f, 1.25f, Ramp(8f, NearReach, near));
+            var slope = new Vector2(-normal.x, -normal.z) / Mathf.Max(.2f, normal.y);
+            var tint = new Color32((byte)(255 * growth), (byte)(255 * variety), 249, 46);
+            var foot = ground - Vector3.up * (.075f * height);
+            clumps.Plant(foot, normal, slope, tint, yaw, width, height * .88f, variety > .6f ? 0 : 1, true);
+            if (variety > .45f && near < 16f)
+                clumps.PlantFineLeaves(foot, normal, slope, tint, yaw, width * .8f, height * 1.3f, 9);
+        }
+
+        /// <summary>Where a visitor stands or looks from: the overlook and the clifftop part of the footpath.</summary>
+        private float NearField(float x, float z)
+        {
+            if (_stands.Count == 0)
+            {
+                Vector3 eye = Overlook().Eye;
+                _stands.Add(new Vector2(eye.x, eye.z));
+                for (int i = 0; i < _route.Length; i += 3)
+                    if (Distance(_route[i].x, _route[i].z) > .5f) _stands.Add(new Vector2(_route[i].x, _route[i].z));
+            }
+            float best = float.MaxValue;
+            foreach (Vector2 s in _stands) best = Mathf.Min(best, (s.x - x) * (s.x - x) + (s.y - z) * (s.y - z));
+            return Mathf.Sqrt(best);
         }
 
         private static void PlantMeadow(RegionGrasslandCover.MeadowCurtainMesh curtains, Vector3 ground, Vector3 normal,

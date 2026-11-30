@@ -7,6 +7,7 @@ Shader "Vastcore/RegionCoveGround"
         [NoScaleOffset] _GrassRoughness ("Grass roughness", 2D) = "white" {}
         [NoScaleOffset] _GrassAO ("Grass occlusion", 2D) = "white" {}
         [NoScaleOffset] _GrassHeight ("Grass height", 2D) = "gray" {}
+        [NoScaleOffset] _MeadowFarCanopy ("Meadow canopy seen from above", 2D) = "white" {}
         [NoScaleOffset] _SandColor ("Sand albedo", 2D) = "white" {}
         [NoScaleOffset] _SandNormal ("Sand normal GL", 2D) = "gray" {}
         [NoScaleOffset] _SandRoughness ("Sand roughness", 2D) = "white" {}
@@ -50,6 +51,7 @@ Shader "Vastcore/RegionCoveGround"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "RegionAtmosphere.hlsl"
+            #include "RegionGrasslandHabitat.hlsl"
             #include "VastcoreSurfaceTech.hlsl"
 
             TEXTURE2D(_GrassColor); SAMPLER(sampler_GrassColor);
@@ -190,7 +192,8 @@ Shader "Vastcore/RegionCoveGround"
                 rock.albedo *= 1.0h - seam * 0.16h * sideWeight;
                 // Vertical joints: dark, damp-stained clefts that break the bedding into blocks.
                 rock.albedo *= 1.0h - input.joint * 0.55h * (1.0h - _RockObject);
-                if (_ObjectDark > 0.5h) rock.albedo = luma * half3(0.17h, 0.17h, 0.18h) + 0.025h;
+                // Flint and basalt cobbles: dark grey rather than black, each tone shifted by the stone's own position.
+                if (_ObjectDark > 0.5h) rock.albedo = (luma * half3(0.3h, 0.3h, 0.3h) + 0.045h) * lerp(half3(0.82h, 0.8h, 0.78h), half3(1.18h, 1.12h, 1.02h), macro);
                 rock.roughness = lerp(rock.roughness, side.roughness, sideWeight);
                 rock.ao = lerp(rock.ao, side.ao, sideWeight);
                 half3 sideTangent = alongX ? half3(0, 0, 1) : half3(1, 0, 0);
@@ -215,6 +218,13 @@ Shader "Vastcore/RegionCoveGround"
                     half meadow = pow(max(0.012h, dot(grass.albedo, half3(0.19h, 0.65h, 0.16h))), 0.65h);
                     grass.albedo = lerp(grass.albedo * 1.35h, meadow * half3(0.62h, 0.74h, 0.33h), 0.6h);
                     grass.albedo *= lerp(half3(0.25h, 0.3h, 0.12h), half3(0.5h, 0.48h, 0.22h), macro);
+                    // The grassland's wind-combed canopy, so the sward reads as massed leaves rather than one flat green.
+                    // Dry, sun-bleached patches and greener hollows break it at the scale of the reference headlands.
+                    half patchy = VastcoreNoise2D(p.xz * 0.083 + 11.0) * 0.6h + VastcoreNoise2D(p.xz * 0.29 - 4.0) * 0.4h;
+                    half3 canopy = SampleMeadowFarCanopy(p.xz, patchy);
+                    half canopyWeight = lerp(0.58h, 0.74h, smoothstep(10.0, 60.0, distance(_WorldSpaceCameraPos, p)));
+                    grass.albedo = lerp(grass.albedo, canopy, canopyWeight);
+                    grass.albedo *= lerp(half3(1.12h, 1.02h, 0.78h), half3(0.84h, 0.97h, 0.86h), smoothstep(0.3h, 0.7h, patchy));
                     sand.albedo *= half3(1.08h, 0.97h, 0.76h) * lerp(0.86h, 1.12h, macro);
                     half shingleMean = dot(shingle.albedo, half3(0.33h, 0.34h, 0.33h));
                     shingle.albedo = lerp(shingleMean.xxx, shingle.albedo, 0.45h);
