@@ -1,0 +1,34 @@
+{
+  "sets": [
+    {
+      "files": [
+        "tire_skid_marks_AmbientOcclusion.png",
+        "tire_skid_marks_Color.png",
+        "tire_skid_marks_NormalGL.png",
+        "tire_skid_marks_Opacity.png",
+        "tire_skid_marks_Roughness.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/bake_asset_kit_decals.py",
+      "license": "project",
+      "retrieved": "2026-12-01",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 4.0 x 2.0 m projector. Color alpha = Opacity. Procedural Cycles node bake, no photo input."
+    },
+    {
+      "files": [
+        "oil_drip_stain_AmbientOcclusion.png",
+        "oil_drip_stain_Color.png",
+        "oil_drip_stain_NormalGL.png",
+        "oil_drip_stain_Opacity.png",
+        "oil_drip_stain_Roughness.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/bake_asset_kit_decals.py",
+      "license": "project",
+      "retrieved": "2026-12-01",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 1.2 x 1.2 m projector. Color alpha = Opacity. Procedural Cycles node bake, no photo input."
+    }
+  ]
+}

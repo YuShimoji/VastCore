@@ -50,6 +50,8 @@ flowchart LR
 5. Unity で開く。`.meta` が無い画像（初めての取り込み）には、場所と種類から sRGB・Normal map の型・DX の緑の反転・mipmap・streamingMipmaps・aniso 4・最大の辺・圧縮（色と法線は CompressedHQ）・Read/Write 切が入り、画素の検査の指摘が Console に出る。既にある画像の設定は変えない（直す時は画像を選んで `Vastcore/Textures/Apply Import Rules To Selection`）。
 6. `.\scripts\check-textures.ps1` を通してから、画像と `.meta` と記録を一緒に commit する。
 
+Unity を開かずに置く時は、`python scripts/asset_kit_batch.py meta` が5の既定と同じ設定の `.meta` を書く（既にある `.meta` は変えない）。URP のデカールは `Assets/Art/Textures/DEC/<組>/` に `_Color`（alpha が不透明度）・`_Opacity`・`_NormalGL`・`_Roughness`・`_AmbientOcclusion` を置き、Wrap は Clamp（横に繰り返す帯だけ Repeat）。
+
 ## 4. 検査
 
 ### 4.1 指摘の code

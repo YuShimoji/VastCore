@@ -1,0 +1,49 @@
+{
+  "sets": [
+    {
+      "files": [
+        "airship.png",
+        "badge_cook.png",
+        "badge_guide.png",
+        "badge_inventory.png",
+        "badge_mechanic.png",
+        "bed.png",
+        "buggy.png",
+        "dive.png",
+        "inspect.png",
+        "kettle.png",
+        "keycap.png",
+        "padbutton.png",
+        "radio.png",
+        "room_bridge.png",
+        "room_deck.png",
+        "room_galley.png",
+        "room_hangar.png",
+        "room_quarters.png",
+        "room_shower.png",
+        "room_storage.png",
+        "shower.png",
+        "talk.png",
+        "telescope.png",
+        "terminal.png"
+      ],
+      "origin": "generated",
+      "generator": "D:/AI-Runs/VastCore/voyage/tools/make_ui_images.py",
+      "license": "project",
+      "retrieved": "2026-11-28",
+      "tileMetres": 0,
+      "notes": "Line-art icons, room marks, robot badges, keycap and pad button drawn by the out-of-repo Voyage tool (docs/02_design/VOYAGE_SPEC.md section 3, commit b0cf6eb). Imported as sprites by VoyageUiImport."
+    },
+    {
+      "files": [
+        "logo.png"
+      ],
+      "origin": "generated",
+      "generator": "D:/AI-Runs/VastCore/voyage/tools/make_ui_images.py",
+      "license": "project",
+      "retrieved": "2026-11-28",
+      "tileMetres": 0,
+      "notes": "Stencil logo rendered by the same tool from Big Shoulders Stencil (OFL 1.1, google/fonts); the font file is not in the repo, only the rendered image (VOYAGE_SPEC.md section 3)."
+    }
+  ]
+}

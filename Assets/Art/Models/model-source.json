@@ -1424,6 +1424,132 @@
       "license": "CC0-1.0",
       "sourceSha256": "f142d45c41cbe898988a1e2de7456773a639805b001f6c17fb3c035b38c88aea",
       "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)"
+    },
+    {
+      "fbx": "NAT/nat_scan_cliff_face/nat_scan_cliff_face__mossy_layered_face_lod0.fbx",
+      "fbxSha256": "4a3eeed0dba4ddaed36492a0dabf8d77b0528d6c5bf10c760ffdb2938e224b86",
+      "triangles": 13999,
+      "source": "https://polyhaven.com/a/rock_face_02",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py (Blender 5.2)",
+      "reference": "photogrammetry scan; mossy layered rock face module, 2.7 x 2.5 m (cliff band, river cut); isotropic scale 1.0, normal baked from the 29,564-triangle scan"
+    },
+    {
+      "fbx": "NAT/nat_scan_cliff_face/nat_scan_cliff_face__mossy_layered_face_lod1.fbx",
+      "fbxSha256": "df490593ff9207ab59006d41db748481540219fafda3e467fd7026ec583b7fed",
+      "triangles": 4198,
+      "source": "https://polyhaven.com/a/rock_face_02",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py (Blender 5.2)",
+      "reference": "photogrammetry scan; mossy layered rock face module, 2.7 x 2.5 m (cliff band, river cut); isotropic scale 1.0, normal baked from the 29,564-triangle scan"
+    },
+    {
+      "fbx": "NAT/nat_scan_cliff_face/nat_scan_cliff_face__mountainside_buttress_lod0.fbx",
+      "fbxSha256": "ade3d365963c3fba468551ff71d46ab1f069fa75736bbba6052b4dc0ee4ef78e",
+      "triangles": 15000,
+      "source": "https://polyhaven.com/a/mountainside",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py (Blender 5.2)",
+      "reference": "photogrammetry scan; tall layered cliff buttress, 10.2 x 10.5 m (sea cliff, backdrop face); isotropic scale 1.0, normal baked from the 153,472-triangle scan"
+    },
+    {
+      "fbx": "NAT/nat_scan_cliff_face/nat_scan_cliff_face__mountainside_buttress_lod1.fbx",
+      "fbxSha256": "e23b49ac650257e77b570de94eeb49decc8c2645395e11ecee72106bb5e7bfd6",
+      "triangles": 4500,
+      "source": "https://polyhaven.com/a/mountainside",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py (Blender 5.2)",
+      "reference": "photogrammetry scan; tall layered cliff buttress, 10.2 x 10.5 m (sea cliff, backdrop face); isotropic scale 1.0, normal baked from the 153,472-triangle scan"
+    },
+    {
+      "fbx": "NAT/nat_scan_outcrop/nat_scan_outcrop__granite_tor_outcrop_lod0.fbx",
+      "fbxSha256": "743a3300b4078e2a625a3806e5773e9f12769dc46874ab04b144bdd82a4bfa14",
+      "triangles": 15000,
+      "source": "https://polyhaven.com/a/namaqualand_cliff_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py (Blender 5.2)",
+      "reference": "photogrammetry scan; granite tor on bedrock, 8.3 x 5.0 m (outcrop, headland top); isotropic scale 1.0, normal baked from the 94,369-triangle scan"
+    },
+    {
+      "fbx": "NAT/nat_scan_outcrop/nat_scan_outcrop__granite_tor_outcrop_lod1.fbx",
+      "fbxSha256": "1b6189bcee92fbb27e2e6880c25c6db8b88a17932aa604efefde955f370a630b",
+      "triangles": 4500,
+      "source": "https://polyhaven.com/a/namaqualand_cliff_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py (Blender 5.2)",
+      "reference": "photogrammetry scan; granite tor on bedrock, 8.3 x 5.0 m (outcrop, headland top); isotropic scale 1.0, normal baked from the 94,369-triangle scan"
+    },
+    {
+      "fbx": "NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod0.fbx",
+      "fbxSha256": "d2d8209c39eaf4165d3e26c2d548708816901cf90c44dc0d4b96823e9ded1f35",
+      "triangles": 12000,
+      "source": "https://polyhaven.com/a/coast_rocks_05",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py (Blender 5.2)",
+      "reference": "photogrammetry scan; low shore rock on a wave-cut platform, 4.0 x 1.3 m; isotropic scale 1.0, normal baked from the 771,721-triangle scan"
+    },
+    {
+      "fbx": "NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod1.fbx",
+      "fbxSha256": "c6754e8c63492a897830ff9738d530427c32839ec649a3568c8d3ac5be890a77",
+      "triangles": 3599,
+      "source": "https://polyhaven.com/a/coast_rocks_05",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py (Blender 5.2)",
+      "reference": "photogrammetry scan; low shore rock on a wave-cut platform, 4.0 x 1.3 m; isotropic scale 1.0, normal baked from the 771,721-triangle scan"
+    },
+    {
+      "fbx": "NAT/nat_scan_boulder/nat_scan_boulder__lichen_granite_boulder_lod0.fbx",
+      "fbxSha256": "c15b1f9df6d9013e37a40d98af84a2e844c4632e21534ad006f941cf3fb8a483",
+      "triangles": 8000,
+      "source": "https://polyhaven.com/a/namaqualand_boulder_04",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py (Blender 5.2)",
+      "reference": "photogrammetry scan; lichen-covered granite boulder, 2.5 x 1.9 m; isotropic scale 1.0, normal baked from the 59,066-triangle scan"
+    },
+    {
+      "fbx": "NAT/nat_scan_boulder/nat_scan_boulder__lichen_granite_boulder_lod1.fbx",
+      "fbxSha256": "00397303410b973dc06c85f63a2fe2d7bd06a51970514be7b3d034cd63a82259",
+      "triangles": 2400,
+      "source": "https://polyhaven.com/a/namaqualand_boulder_04",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py (Blender 5.2)",
+      "reference": "photogrammetry scan; lichen-covered granite boulder, 2.5 x 1.9 m; isotropic scale 1.0, normal baked from the 59,066-triangle scan"
+    },
+    {
+      "fbx": "NAT/nat_scan_boulder/nat_scan_boulder__craggy_weathered_boulder_lod0.fbx",
+      "fbxSha256": "9f855aa45282c6aa71d6d8e40063c94e49414e59527bd7b52203f42cae8918bf",
+      "triangles": 8000,
+      "source": "https://polyhaven.com/a/boulder_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py (Blender 5.2)",
+      "reference": "photogrammetry scan; craggy weathered boulder, 1.8 x 1.0 m; isotropic scale 1.0, normal baked from the 66,122-triangle scan"
+    },
+    {
+      "fbx": "NAT/nat_scan_boulder/nat_scan_boulder__craggy_weathered_boulder_lod1.fbx",
+      "fbxSha256": "c3b15963105c4473fd892671a59921c93875705acff84c29817c2ee3a73e71ce",
+      "triangles": 2400,
+      "source": "https://polyhaven.com/a/boulder_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py (Blender 5.2)",
+      "reference": "photogrammetry scan; craggy weathered boulder, 1.8 x 1.0 m; isotropic scale 1.0, normal baked from the 66,122-triangle scan"
+    },
+    {
+      "fbx": "NAT/nat_scan_boulder/nat_scan_boulder__mossy_rock_group_lod0.fbx",
+      "fbxSha256": "07bbad47fb14e1159cb0e3c4009ca9c32c340c01b5e5a01478f4426226a16e87",
+      "triangles": 11999,
+      "source": "https://polyhaven.com/a/rock_moss_set_02",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py (Blender 5.2)",
+      "reference": "photogrammetry scan; six mossy rocks spread over 8.3 x 3.4 m (forest floor, stream bank); isotropic scale 1.0, normal baked from the 57,647-triangle scan"
+    },
+    {
+      "fbx": "NAT/nat_scan_boulder/nat_scan_boulder__mossy_rock_group_lod1.fbx",
+      "fbxSha256": "974e29b5fa0dd998b499750dd879ed996abb9c2059188373a56cbfedf968f794",
+      "triangles": 3599,
+      "source": "https://polyhaven.com/a/rock_moss_set_02",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py (Blender 5.2)",
+      "reference": "photogrammetry scan; six mossy rocks spread over 8.3 x 3.4 m (forest floor, stream bank); isotropic scale 1.0, normal baked from the 57,647-triangle scan"
     }
   ]
 }

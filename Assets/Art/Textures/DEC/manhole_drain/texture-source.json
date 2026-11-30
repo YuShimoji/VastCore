@@ -1,0 +1,53 @@
+{
+  "sets": [
+    {
+      "files": [
+        "manhole_cover_cast_AmbientOcclusion.png",
+        "manhole_cover_cast_Color.png",
+        "manhole_cover_cast_Metallic.png",
+        "manhole_cover_cast_NormalGL.png",
+        "manhole_cover_cast_Opacity.png",
+        "manhole_cover_cast_Roughness.png"
+      ],
+      "origin": "downloaded",
+      "source": "https://ambientcg.com/view?id=ManholeCover005",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "retrieved": "2026-12-01",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 0.8 x 0.8 m projector. Color alpha = Opacity. Color and Opacity packed into one RGBA PNG; resized to 1K."
+    },
+    {
+      "files": [
+        "manhole_cover_rusted_AmbientOcclusion.png",
+        "manhole_cover_rusted_Color.png",
+        "manhole_cover_rusted_Metallic.png",
+        "manhole_cover_rusted_NormalGL.png",
+        "manhole_cover_rusted_Opacity.png",
+        "manhole_cover_rusted_Roughness.png"
+      ],
+      "origin": "downloaded",
+      "source": "https://ambientcg.com/view?id=ManholeCover009",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "retrieved": "2026-12-01",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 0.8 x 0.8 m projector. Color alpha = Opacity. Color and Opacity packed into one RGBA PNG; resized to 1K."
+    },
+    {
+      "files": [
+        "gully_drain_grate_AmbientOcclusion.png",
+        "gully_drain_grate_Color.png",
+        "gully_drain_grate_NormalGL.png",
+        "gully_drain_grate_Opacity.png",
+        "gully_drain_grate_Roughness.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/bake_asset_kit_decals.py",
+      "license": "project",
+      "retrieved": "2026-12-01",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 0.6 x 0.45 m projector. Color alpha = Opacity. Procedural Cycles node bake, no photo input."
+    }
+  ]
+}

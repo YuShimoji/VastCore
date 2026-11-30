@@ -43,6 +43,7 @@
 | **水環境パッケージ** | `Packages/com.vastcore.water/`（`ShoreContact.shader` 等）＋ [DS-013](COASTAL_WATER_SPEC.md) | 波面・岸の接触・泡・濡れ帯の共通表現 | 海岸 A/B/C・湖・川岸・港湾・水辺公園 |
 | **天候・空・霧** | `Packages/com.vastcore.weather/` ＋ `RegionWeatherMaker.cs`（Weather Maker 連携）＋ `RegionCloudLayer.cs` | 2D 地図と整合する雲・谷霧・太陽高度・大気霞 | 全 3D 環境の空・天候・遠景の奥行き |
 | **建築・街区キット** | `Assets/Art/ModernCity/` | 建物・店舗・街路のモジュラー構成と検証ルート（ただし最終質感は単色プリミティブに留めず PBR/実素材へ差し替えること） | 現代都市・郊外・施設 |
+| **実写スキャン岩・劣化デカール** | `Assets/Art/Models/NAT/nat_scan_*`（7種）、`Assets/Art/Textures/DEC/`（10種）、`scripts/asset_kit_batch.py` | CC0 スキャン岩（実寸・底面ピボット・LOD0 へ法線ベイク）と DBuffer デカール。表に1行足して再実行すると取得から .meta・出所記録まで揃う | 海食崖・露頭・河岸・林床、路面と壁の劣化 |
 
 ### 2.2 有料アセットの扱い（標準では導入しない）
 

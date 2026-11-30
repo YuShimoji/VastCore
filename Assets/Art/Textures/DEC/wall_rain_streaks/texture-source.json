@@ -1,0 +1,75 @@
+{
+  "sets": [
+    {
+      "files": [
+        "wall_rain_streaks_Color.png",
+        "wall_rain_streaks_NormalGL.png",
+        "wall_rain_streaks_Opacity.png",
+        "wall_rain_streaks_Roughness.png"
+      ],
+      "origin": "downloaded",
+      "source": "https://ambientcg.com/view?id=Leaking004",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "retrieved": "2026-12-01",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 2.0 x 1.0 m projector. Color alpha = Opacity. Color and Opacity packed into one RGBA PNG; resized to 1K."
+    },
+    {
+      "files": [
+        "wall_rain_streaks_AmbientOcclusion.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py",
+      "source": "https://ambientcg.com/view?id=Leaking004",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "retrieved": "2026-12-01",
+      "tileMetres": 0,
+      "notes": "Cavity AO derived from the downloaded Displacement map (cavity_ao)."
+    },
+    {
+      "files": [
+        "wall_leak_runoff_Color.png",
+        "wall_leak_runoff_NormalGL.png",
+        "wall_leak_runoff_Opacity.png",
+        "wall_leak_runoff_Roughness.png"
+      ],
+      "origin": "downloaded",
+      "source": "https://ambientcg.com/view?id=Leaking006",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "retrieved": "2026-12-01",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 0.5 x 2.0 m projector. Color alpha = Opacity. Color and Opacity packed into one RGBA PNG; resized to 1K."
+    },
+    {
+      "files": [
+        "wall_leak_runoff_AmbientOcclusion.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py",
+      "source": "https://ambientcg.com/view?id=Leaking006",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "retrieved": "2026-12-01",
+      "tileMetres": 0,
+      "notes": "Cavity AO derived from the downloaded Displacement map (cavity_ao)."
+    },
+    {
+      "files": [
+        "foundation_damp_band_AmbientOcclusion.png",
+        "foundation_damp_band_Color.png",
+        "foundation_damp_band_NormalGL.png",
+        "foundation_damp_band_Opacity.png",
+        "foundation_damp_band_Roughness.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/bake_asset_kit_decals.py",
+      "license": "project",
+      "retrieved": "2026-12-01",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 2.0 x 1.0 m projector. Color alpha = Opacity. Procedural Cycles node bake, no photo input."
+    }
+  ]
+}
