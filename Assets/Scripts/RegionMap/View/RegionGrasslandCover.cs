@@ -452,11 +452,12 @@ namespace Vastcore.RegionMap
             private readonly TileBuilder _builder = new TileBuilder();
 
             internal void Plant(Vector3 foot, Vector3 groundNormal, Vector2 slope, Color32 color,
-                float yaw, float width, float height, int variant, bool detail)
+                float yaw, float width, float height, int variant, bool detail, int accentTile = 2)
             {
                 var root = new Vector4(foot.x, foot.y, foot.z, detail ? DetailLayer : 0);
                 _builder.AddWideCurtain(foot, root, color, groundNormal, slope, yaw, yaw - .66f, width, height, .26f, variant);
-                _builder.AddWideCurtain(foot, root, color, groundNormal, slope, yaw, yaw + .60f, width * .91f, height * .94f, .36f, 2);
+                // accentTile 2 は淡い枯れ草（白い穂先）を含む。本編の草原は既定の2のまま、環境パッケージは混入率で絞る。
+                _builder.AddWideCurtain(foot, root, color, groundNormal, slope, yaw, yaw + .60f, width * .91f, height * .94f, .36f, accentTile);
                 if (detail)
                     _builder.AddWideCurtain(foot, root, color, groundNormal, slope, yaw, yaw + 1.56f, width * .80f, height * .91f, .29f, variant);
             }

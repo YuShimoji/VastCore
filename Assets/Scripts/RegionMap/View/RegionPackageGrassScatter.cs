@@ -61,6 +61,8 @@ namespace Vastcore.RegionMap
         public float minNormalY = 0.7f;
         /// <summary>Metres kept clear on each side of the walking route.</summary>
         public float routeClearance = 0.75f;
+        /// <summary>Share (0-1) of wide curtains that carry the pale dry-grass tile. It reads as a white fan head when every plant has it.</summary>
+        public float accent = 0.12f;
         /// <summary>Leaf tint (#RRGGBB, multiplies the meadow atlas). Empty: the atlas colour.</summary>
         public string tint = "";
         public int seed = 1;
@@ -86,6 +88,8 @@ namespace Vastcore.RegionMap
                 throw new ArgumentException("grassScatter " + name + ": height is [low, high] metres within 0-2 in " + where);
             if (coverage is { Length: > 0 } && (coverage.Length != 2 || coverage[0] < 0f || coverage[1] > 1f || coverage[1] < coverage[0]))
                 throw new ArgumentException("grassScatter " + name + ": coverage is [low, high] within 0-1 in " + where);
+            if (accent < 0f || accent > 1f)
+                throw new ArgumentException("grassScatter " + name + ": accent is a share within 0-1 in " + where);
             if (!string.IsNullOrEmpty(tint) && !ColorUtility.TryParseHtmlString(tint, out _))
                 throw new ArgumentException("grassScatter " + name + ": tint is not a colour in " + where);
         }
@@ -227,7 +231,7 @@ namespace Vastcore.RegionMap
                 float height = Mathf.Lerp(heightRange.x, heightRange.y, growth);
                 Curtains(tiles, foot).Plant(foot - Vector3.up * (.25f * height), normal, Slope(normal), Tint(growth, variety),
                     Yaw(RegionNoise.Hash01(i, j, salt + 4)), entry.spacing * Mathf.Lerp(1.25f, 1.91f, variety), height,
-                    variety > .81f ? 3 : 0, false);
+                    variety > .81f ? 3 : 0, false, RegionNoise.Hash01(i, j, salt + 5) < entry.accent ? 2 : 0);
                 Planted++;
             }
 
@@ -248,7 +252,7 @@ namespace Vastcore.RegionMap
                     if (RegionNoise.Hash01(i, j, salt + 13) > keep || !Allowed(entry, area, x, z)) continue;
                     if (!Ground(colliders, entry, x, z, top, depth, out Vector3 foot, out Vector3 normal)) continue;
                     NearClump(Curtains(nearTiles, foot), foot, normal, growth, RegionNoise.Hash01(i, j, salt + 14),
-                        RegionNoise.Hash01(i, j, salt + 15), reach, entry.nearReach, heightRange.y / 0.54f);
+                        RegionNoise.Hash01(i, j, salt + 15), reach, entry.nearReach, heightRange.y / 0.54f, entry.accent);
                     Planted++;
                 }
             }
@@ -339,7 +343,7 @@ namespace Vastcore.RegionMap
 
         // One near-field clump: narrow crossed atlas cards at ground level, topped by a few upright fine leaves.
         private static void NearClump(RegionGrasslandCover.MeadowCurtainMesh clumps, Vector3 ground, Vector3 normal,
-            float growth, float variety, float turn, float reach, float nearReach, float scale)
+            float growth, float variety, float turn, float reach, float nearReach, float scale, float accent)
         {
             float patch = Mathf.Lerp(.68f, 1.3f, Mathf.PerlinNoise(ground.x * .73f + 41f, ground.z * .69f + 3f));
             float height = Mathf.Lerp(.22f, .44f, growth * .63f + variety * .37f) * patch * Mathf.Clamp(scale, .5f, 2f);
@@ -348,7 +352,9 @@ namespace Vastcore.RegionMap
             Color32 tint = Tint(growth, variety);
             float yaw = Yaw(turn);
             Vector3 foot = ground - Vector3.up * (.075f * height);
-            clumps.Plant(foot, normal, slope, tint, yaw, width, height * .88f, variety > .6f ? 0 : 1, true);
+            // The second curtain of each clump takes the pale tile only for the accent share (a spread of white heads, not every plant).
+            int accentTile = Mathf.Repeat(turn * 7.31f + variety * 3.7f, 1f) < accent ? 2 : 0;
+            clumps.Plant(foot, normal, slope, tint, yaw, width, height * .88f, variety > .6f ? 0 : 1, true, accentTile);
             if (variety > .45f && reach < 16f)
                 clumps.PlantFineLeaves(foot, normal, slope, tint, yaw, width * .8f, height * 1.3f, 9);
         }

@@ -509,7 +509,8 @@
       "minNormalY": 0.6,
       "routeClearance": 0.5,
       "seed": 3,
-      "source": "RegionGrasslandCover meadow (grassland package, accepted wide curtains and near clumps); planted from layout.json by RegionPackageGrassScatter; ground picked by the terrain's TurfVerge, SparseTurfAndSoil, DenseBankLoam and DryGrassLine slots"
+      "source": "RegionGrasslandCover meadow (grassland package, accepted wide curtains and near clumps); planted from layout.json by RegionPackageGrassScatter; ground picked by the terrain's TurfVerge, SparseTurfAndSoil, DenseBankLoam and DryGrassLine slots",
+      "tint": "#A8D699"
     }
   ]
 }

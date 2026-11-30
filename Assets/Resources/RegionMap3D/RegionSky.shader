@@ -102,11 +102,14 @@ Shader "Vastcore/RegionSky"
                 }
                 if (farDistance <= nearDistance) return 0.0;
 
-                const int steps = 12;
+                const int steps = 16;
                 float stepLength = (farDistance - nearDistance) / steps;
                 float mipLevel = min(3.0, log2(max(1.0, stepLength / 480.0)));
                 float dither = frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715))));
-                float offset = lerp(0.5, lerp(0.16, 0.84, dither), smoothstep(350.0, 1700.0, stepLength));
+                // 地上から見上げると層の厚みが 1000 m / view.y で短くなり stepLength が数百 m に縮む。以前はここでジッターを
+                // 切っていたため、薄いスライスが雲の縁に水平の横縞として見えた。短い刻みでも 85% は残し、遠景（長い刻み）は従来どおり全開にする。
+                float jitter = lerp(0.85, 1.0, smoothstep(350.0, 1700.0, stepLength));
+                float offset = lerp(0.5, lerp(0.16, 0.84, dither), jitter);
                 float3 lightColor = lerp(float3(0.92, 0.96, 1.0), _SunGlowColor.rgb, 0.46);
                 float3 shadeColor = lerp(float3(0.28, 0.34, 0.45), horizon, 0.25);
                 float forward = pow(saturate(dot(view, sun)), 8.0);

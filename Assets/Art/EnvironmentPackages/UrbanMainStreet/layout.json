@@ -4502,5 +4502,44 @@
       "opacity": 1.0,
       "source": "Asset kit DEC set (ambientCG CC0 scans packed with their opacity; see the folder's texture-source.json)"
     }
+  ],
+  "grassScatter": [
+    {
+      "name": "Municipal lawn behind the service lane",
+      "area": [
+        34.6,
+        4.8,
+        51.0,
+        4.8,
+        51.0,
+        27.0,
+        36.2,
+        27.0,
+        36.2,
+        17.0,
+        34.6,
+        17.0
+      ],
+      "slots": [
+        "Ground"
+      ],
+      "spacing": 0.4,
+      "nearSpacing": 0.16,
+      "nearReach": 18,
+      "height": [
+        0.07,
+        0.16
+      ],
+      "coverage": [
+        0.8,
+        1.0
+      ],
+      "minNormalY": 0.7,
+      "routeClearance": 0.5,
+      "accent": 0.05,
+      "seed": 5,
+      "source": "RegionGrasslandCover meadow via RegionPackageGrassScatter; low mown-lawn heights over the flat Turf-painted Ground east of the service lane, so the lawn is no longer one untextured green plane",
+      "tint": "#A8D699"
+    }
   ]
 }
