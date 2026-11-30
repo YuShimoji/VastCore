@@ -34,9 +34,11 @@ Last Updated: 2026-11-30
 - PLANNER007 の worktree（2026-11-30）：`layered-cave`（洞窟 8 commit）の本体（`CaveMouth/`、`CaveStone.shader`、`RegionCaveInterior`/`Mouth`/`Walk`、`RegionVolume`/`TerrainView`/`PlantView`）をワークツリーへ統合・DS-016 PBR 化・実ダイブ接続済み（worktree 自体は削除せず保持）。`D:\VastCore\jovial-driscoll-5ebe98` は統合済み・変更なし。`D:\VastCore-sky-trial` と `modern-city-block` は統合済みだが未commitの変更あり。どれも削除していない。
 - 生成物は ignored の `artifacts/region-map/`（鳥瞰図PNG、探索画面の画像 `explorer-*.png`、下の確認ページ、ラフの元 `rough-20261122-screen/`）と `artifacts/logs/region-map-*.log`。thank端末にだけある。
 - UnityバッチはHub必須（`No valid Unity Editor license found`、exit 198）。同じプロジェクトは起動中のEditorが占有する（`another Unity instance is running`）。写し `D:\vcv\VastCore` はAssets・Packages・ProjectSettings・scriptsとLibrary、git管理外。不要時は削除可。割れ岩計測の一時入力は写しのUnity終了後に復元。
-- 残しているローカル限定の履歴（`master`、`feature/mcp-verification`、stash 2件）とworktree `.codex-tmp/cloud-codex-20261011/VastCore` は再開準備時のまま。
+- 残しているローカル限定の履歴（`master`、`feature/mcp-verification`、stash 2件）とworktree `.codex-tmp/cloud-codex-20261011/VastCore` は再開準備時のまま。砂岩の照明・雲・探索の独立比較は [mesa-lighting-comparison](https://github.com/YuShimoji/VastCore/tree/mesa-lighting-comparison) の `edb73dce` に保存。
 
 ## Current Trust Assessment
+
+- 再開確認（thank、2026-11-30、`0b93a9e9` を取り込み）：状態・LFS 検査と RegionMapPreview Release ビルドは通過。素材検査の残りは Voyage の既存 UI 画像25枚の出所記録（TX002）。Unity 6000.3.6f1 は Package Manager の `path` undefined でコンパイル前に終了（exit 1）。この端末の Unity テストと PC Player 計測は未確認。[既知の症状](restart/VC_RESTART_20261101_HISTORY.md#2026-11-21-thank版sp-017再開準備--状態本文原文)
 
 - [Rural Coastal](02_design/ENVIRONMENT_PACKAGE_CATALOG.md#湿地崖錐畑と畦港の岸壁) はA案の4区画を個別Prefab化。Unity 6000.3.6f1の通常メニューで全区画を完走。日照4条件の撮影とEditorのGPU計測（地上1.63〜10.15ms）は [比較ページ](<D:/AI-Runs/VastCore/environment-packages/RuralCoastal/index.html>)。台帳に想定図との差を記録。Windows Playerと本編配置時の負荷は未計測。
 - 段9の [独立環境パッケージ3件](02_design/ENVIRONMENT_PACKAGE_CATALOG.md) は、足元の起伏、地表材、草の群れと礫の接地を改修。Unity 6000.3.6f1 で地上・俯瞰を日照4条件で確認し、通常メニューのPlayを全3件完走。[修正前後の地上画像](<D:/AI-Runs/VastCore/environment-packages/ground-refinement/comparison-round-4.jpg>) と [比較ページ](<D:/AI-Runs/VastCore/work-hub/index.html>) を用意。想定図の受入と本編B・C・Dの配置、PC PlayerのGPUは各区間で確認する。
@@ -48,7 +50,8 @@ Last Updated: 2026-11-30
 
 次の作業は SP-021 4節の工程表の不足から選ぶ。段9 は4.2節の順（素材→LOD・遠景→実行時の経路→接続→展開）で、部品の品質の天井を確かめる前に接続の巡を重ねない（2026-11-24 の訂正では段1・2・5。2026-11-25 以後の本人の依頼で段7〜10 が加わった）。本人の回答の「次に足したいもの」と表面の軸の受入を、工程表と照合せずに次の作業にしない。SP-017のArch往復検証も自動で次の作業にしない。
 
-- 段9 の街の完成想定図は、本人が方向2（豪州・北米の地方都市）を選び（2026-11-29）、2D 街区を作り直して3視点で出し直した。街区は 201×101 m（NSW の町割り）で、用途（目抜き通り・店・大型店・工場・公園・学校・川沿いの林・住宅）を持つ。中景の建物は 3×3 チャンクで約3倍（三角形 9.5万→30万）。本人が受け入れた（2026-11-29）。街の4巡目は SP-021 4.2節の 9-2（方向2の家・街路樹）と 9-3（中景の簡略化）で、9-1 の方式の採否の後に開発担当が進める。[比較](<D:/AI-Runs/VastCore/stage9-town-round4/index.html>)・[参照](<D:/AI-Runs/VastCore/stage9-town-reference/index.html>)
+- 段9 の街の完成想定図は、本人が方向2（豪州・北米の地方都市）を選び（2026-11-29）、2D 街区を作り直して3視点で出し直した。街区は 201×101 m（NSW の町割り）で、用途（目抜き通り・店・大型店・工場・公園・学校・川沿いの林・住宅）を持つ。中景の建物は 3×3 チャンクで約3倍（三角形 9.5万→30万）。本人が受け入れた（2026-11-29）。[比較](<D:/AI-Runs/VastCore/stage9-town-round4/index.html>)・[参照](<D:/AI-Runs/VastCore/stage9-town-reference/index.html>)
+- 開発担当は [台帳の RES-009](02_design/environment-readiness.json) から再開し、街の着地初回の負荷と樹冠の差、PC Player の GPU 計測、残る部品を扱う。遠景の木は写実部品を使って SP-021 4.2節の 9-3 で再評価する。
 1. 写真の縮尺の細部は `dotnet run --project tools/RegionMapPreview -c Release -- --seed 9 --development-details --development-size 8,1,0.5 --development-at "110.8:202.5" --out <出力>` で出す（`--development-size` は窓の一辺 km の並び、`--development-at` は追加で切り出す位置 km を `x:y;x:y`）。探索画面で見るには `./scripts/region-map.ps1 -Mode play -ModernDevelopment -Seed 9` で開き、街の上でホイールを回して ×128 以上へ寄る（`-Mode explore` に付けると4か所を撮る）。
    - 現代試作は `./scripts/region-map.ps1 -Mode setup -Seed 9 -ModernDevelopment` または RegionMapPreview の `--seed 9 --development-details` で広域・拡大を出す。Unity は `Vastcore > Region Map > Export Modern Development PNG...` でも広域を書き出せる。開発担当はこの試作を基準に次段の配置と見え方を比較する。
 2. 本人（段5）：巨大構造物の形の方向を決める4枚の画像のための、画像生成の道具の用意（記名ノート `01M826EJVYAQ286JCV61M303BM`）。使えたら開発担当が4枚を生成し、方向を選ぶ問いを1つ送る。地形つきの画像と形への起こし方は、方向が決まった後。それまで構造物の形は作らない（プリミティブからの案は不採用。承認済みの計画は [SP-021 履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md)）。
@@ -74,7 +77,7 @@ Last Updated: 2026-11-30
 
 [#48 Project Pulse](https://github.com/YuShimoji/VastCore/issues/48) は `.github/workflows/project-pulse.yml` による本ファイルの外部投影。`PROJECT_PULSE_BRANCH` はこのreadiness branch。Draft [PR #49](https://github.com/YuShimoji/VastCore/pull/49) は祖先 `f145df6` のworkflow変更。GitHubのdefault branchは歴史的な `master` のまま。
 
-既存checkoutで再開するときは、readiness branchを明示する。
+既存checkoutで再開するときは、readiness branchを明示する。Unity は `6000.3.6f1`。Git LFS の取得を省略した環境では `git lfs pull` でモデルとテクスチャを取得してから開く。
 
 ```powershell
 git fetch origin --prune
@@ -83,4 +86,4 @@ git pull --ff-only
 .\scripts\check-project-state.ps1 -ExpectedBranch codex/vc-development-readiness-20260711
 ```
 
-追跡branchが無い場合は、switchの代わりに `git switch --track origin/codex/vc-development-readiness-20260711` を使う。その後 `AGENTS.md`、`docs/REPO_LOCAL_RULES.md`、本ファイルを読む。
+追跡branchが無い場合は、switchの代わりに `git switch --track origin/codex/vc-development-readiness-20260711` を使う。その後 `AGENTS.md`、`docs/REPO_LOCAL_RULES.md`、本ファイルを読む。`D:/AI-Runs/` の比較資料は端末ごとの出力。Weather Maker を使う確認には購入済みパッケージを各端末に導入する。
