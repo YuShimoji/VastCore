@@ -1,0 +1,31 @@
+{
+  "models": [
+    {
+      "files": [
+        "ValleyTerrain.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "files": [
+        "RiverSurface.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original water surface; existing project CoastalRipples normal (as RiverGravelBar)"
+    },
+    {
+      "files": [
+        "FarRidges.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original mesh; Blender authoring in scripts/build-alpine-river-reach.py (distant ridge geometry, no photo backdrop)"
+    }
+  ]
+}

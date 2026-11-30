@@ -1545,10 +1545,10 @@
       "purpose": "独立サンプルの前景岩と対岸の崖を既存環境の画質に合わせる",
       "effect": "目線で乾いた草の厚み、岩の割れ面、礫が透ける浅瀬を識別できる",
       "requirements": "割れ目、平面の欠け、濡れ境界を目線と水際の近接で確認。採用後にPC Playerで反射負荷を計測",
-      "currentState": "旧ワンオフ C# 試作（AlpineRiverVignette）を salvage-20261201 へ退避・隔離。Track A スキャン岩7種と Track B 共通リグ統合済み",
+      "currentState": "AlpineRiverReach を C#・shader 追加 0 で layout.json と地形スクリプト（scripts/build-alpine-river-reach.py）から構築し 2 巡で停止（2026-12-01）。歩行 49 m・目線誤差 0.005 m。並べ比べは below（草地の材質・空・水・中景の林）、検査は VISUAL_FLAT_CASUAL_TURF_SLOPE の 1 件が残る",
       "owner": "assistant",
-      "nextMove": "Track B-2（雲横縞・草穂先修正）および Track A-2 と連携し、AlpineRiverReach/layout.json を C# 追加ゼロ・上限2巡で構築して検証する",
-      "packetPath": "D:/AI-Runs/VastCore/kickstart-overhaul-20261130/prompts/T3-TrackC-Pilot-Kickstart-Verify.md"
+      "nextMove": "Track B が近景草 atlas の黒化と地面 3 層の height 配線（T7）、Track A が成木の針葉樹・白泡部品を用意した後、layout.json の差し替えだけで再撮影する（詳細は review の residualTasks）",
+      "packetPath": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/package-review.json"
     },
     {
       "id": "RES-012",
@@ -1956,6 +1956,19 @@
         "perf"
       ],
       "source": "D:/AI-Runs/VastCore/kickstart-overhaul-20261130/README-KICKSTART-PLAYBOOK.md"
+    },
+    {
+      "id": "TD-030",
+      "method": "AlpineRiverReach の近景草の黒い地際カードを、草の密度・丈を下げる（Round 2）と farClip 210 の診断撮影で消そうとした（2026-12-01）",
+      "result": "どちらも黒いまま。nearReach 0（近景 atlas カードを置かない）でだけ消えたが、草地が一様な緑の面に戻り env_package_code_audit の VISUAL_FLAT_CASUAL_TURF_SLOPE が出た",
+      "decision": "kept=false（密度・farClip は原因でない）。nearReach 0 は回避策として残し、原因調査は Track B の共有草シェーダーへ返す",
+      "revisit": "Track B が RegionPackageGrassScatter の近景カードの描画条件を直した後",
+      "tags": [
+        "grass",
+        "review",
+        "shader"
+      ],
+      "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/package-review.json"
     }
   ]
 }
