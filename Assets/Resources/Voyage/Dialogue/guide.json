@@ -15,6 +15,7 @@
     { "id": "menu",
       "lines": [],
       "choices": [
+        { "text": "周辺の観測状況を聞く", "next": "end", "action": "narrative:survey" },
         { "text": "地図の雲の濃さを変えて", "next": "clouds", "action": "map_clouds" },
         { "text": "地図の地名の出し方を変えて", "next": "area", "action": "map_area" },
         { "text": "地図の色合いを変えて", "next": "style", "action": "map_style" },
@@ -34,6 +35,7 @@
     { "id": "menu_short",
       "lines": [ "ほかにご用件はありますか。" ],
       "choices": [
+        { "text": "観測状況", "next": "end", "action": "narrative:survey" },
         { "text": "雲の濃さ", "next": "clouds", "action": "map_clouds" },
         { "text": "地名の出し方", "next": "area", "action": "map_area" },
         { "text": "色合い", "next": "style", "action": "map_style" },

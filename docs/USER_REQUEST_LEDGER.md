@@ -230,6 +230,8 @@
 
   反映：原因は、雛形の「1回見せて」で想定図の確認を待たなかった、谷全体を Seed へ45分で組み込んだ範囲の拡大、色調の差 gap が露出で下がり過去の全パッケージより「近い」と出た、Round 0 の自己申告、既存品との比較が無い、の5点。雛形と初回の範囲（30 m の一場面）を OPERATOR_WORKFLOW・REPO_LOCAL_RULES に、細部・構図の差 `detailGap`・`baseline` の並べ比べ・Round 0 の根拠画像を `env_look_preflight.py` と検査に入れた（DS-016 §4.4、TD-021）。
 
+- 2026-11-30（Voyage への NarrativeGen 動的会話ランタイム直結 — Grill-me 第2回 A3 選択）。きっかけ・本人原文：「あらかじめ組み込まれた固定化したストーリーではなく、動的にストーリーを生成したい」「今後の開発についてGrill-meで進めたいです。より推奨が自動適用できるならそれでも良いです」。第2回設問 A3 で推奨案（VastCore 本体の変更を許可し `ScreenFrameBuilder` をランタイム直結する）を選択。反映：`Packages/com.yushimoji.narrativegen` を組込み（`Packages/manifest.json` 非変更）、`Vastcore.Voyage` に純 C# 9.0 `VoyageNarrativeSession`／`VoyageNarrativeRuntime`・`DialogueRunner.BeginNarrative`・`VoyageFlow.BeginDynamicNarrative`（`"narrative"` アクション／`Resources/Voyage/Narrative/` 差替入口）・`guide.json` 入口を実装。既存の静的会話スクリプトと未コミット変更は保全（INVARIANTS 準拠）。
+
 ## Standing Reporting Preferences
 
 - Use Japanese for normal project reports.

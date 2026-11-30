@@ -3,6 +3,7 @@
     "rootNamespace": "Vastcore.Voyage",
     "references": [
         "Vastcore.RegionMap",
+        "NarrativeGen",
         "UnityEngine.UI",
         "Unity.InputSystem",
         "Unity.RenderPipelines.Core.Runtime",

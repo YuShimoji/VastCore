@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NarrativeGen;
 using UnityEngine;
 using Vastcore.RegionMap;
 
@@ -916,6 +917,54 @@ namespace Vastcore.Voyage
             OpenOverlay(Overlay.Talk);
         }
 
+        private void BeginDynamicNarrative(string narrativeId, ShipRobot robot)
+        {
+            string id = string.IsNullOrEmpty(narrativeId) ? "survey" : narrativeId;
+            TextAsset asset = Resources.Load<TextAsset>("Voyage/Narrative/" + id);
+            var discoveredIds = new List<int>(_save.Discovered);
+            if (_explorer.IsReady && _explorer.Session != null)
+            {
+                foreach (RegionSite site in _explorer.Session.Discovered)
+                    if (!discoveredIds.Contains(site.Id)) discoveredIds.Add(site.Id);
+            }
+            var ctx = new VoyageNarrativeContext
+            {
+                Seed = _save.Seed,
+                Region = _explorer.IsReady ? _explorer.Region : null,
+                DiscoveredSiteIds = discoveredIds,
+                Flags = _save.Flags
+            };
+            StoryPremise builtPremise;
+            NarrativeModel model = VoyageNarrativeSession.CreateModelFromJsonOrRegion(
+                asset != null ? asset.text : null,
+                ctx,
+                out builtPremise);
+            string fallbackSpeaker = robot != null ? robot.Title : "案内ドローン";
+            var runtime = new VoyageNarrativeRuntime(model, _save.Flags, SetFlag, Substitute, fallbackSpeaker);
+            if (!_dialogue.BeginNarrative(runtime, fallbackSpeaker))
+            {
+                _ui.Toast("観測記録を読み込めませんでした。");
+                return;
+            }
+            _talkTo = robot;
+            if (robot != null)
+            {
+                robot.Talking = true;
+                _player.ZeroVelocity();
+                _player.SetLookTarget(robot.transform);
+            }
+            _talkLine = _dialogue.Line;
+            _typed = 0f;
+            _lastShownChars = -1;
+            _lastTalkShown = "";
+            _choicesShown = false;
+            _ui.HideChoices();
+            _promptFocus = null;
+            _ui.SetPrompt(null);
+            if (_overlays.Count == 0 || _overlays.Peek() != Overlay.Talk)
+                OpenOverlay(Overlay.Talk);
+        }
+
         private void EndTalk()
         {
             if (_talkTo != null) _talkTo.Talking = false;
@@ -969,7 +1018,7 @@ namespace Vastcore.Voyage
                     _choicesShown = true;
                     _choicesOpenedAt = Time.unscaledTime;
                     var labels = new List<string>();
-                    for (int i = 0; i < _dialogue.Choices.Count; i++) labels.Add(_dialogue.ChoiceText(i));
+                    for (int i = 0; i < _dialogue.ChoiceCount; i++) labels.Add(_dialogue.ChoiceText(i));
                     UiMenu menu = _ui.SetChoices(labels, index =>
                     {
                         _ui.HideChoices();
@@ -1126,6 +1175,9 @@ namespace Vastcore.Voyage
                             _audio.PlayAt(_audio.FirstAvailable("sfx_kitchen_chop"), AudioBus.Effects, _ship.StoveSteam.transform.position, 0.7f);
                         }
                         if (_talkTo != null) _talkFlagsChanged = true;
+                        break;
+                    case "narrative":
+                        BeginDynamicNarrative(arg, _talkTo);
                         break;
                     case "kettle":
                         if (_kettleAt < 0f)
@@ -1319,6 +1371,9 @@ namespace Vastcore.Voyage
                 case "talk-end":
                     EndTalk();
                     return "ok";
+                case "talk-narrative":
+                    BeginDynamicNarrative(arg, null);
+                    return _dialogue.IsNarrativeDynamic ? "ok" : "failed";
                 case "pause":
                     OpenPause();
                     return "ok";

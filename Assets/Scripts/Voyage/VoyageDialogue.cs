@@ -54,6 +54,7 @@ namespace Vastcore.Voyage
         private readonly List<DialogueChoice> _visible = new List<DialogueChoice>();
         private DialogueNode _node;
         private int _line;
+        private VoyageNarrativeRuntime _narrative;
 
         public DialogueRunner(Func<string, bool> hasFlag, Action<string> setFlag, Action<string> runAction, Func<string, string> substitute)
         {
@@ -63,14 +64,20 @@ namespace Vastcore.Voyage
             _substitute = substitute;
         }
 
+        public bool IsNarrativeDynamic { get { return _narrative != null && !Finished; } }
+        public VoyageNarrativeRuntime Narrative { get { return _narrative; } }
         public string Speaker { get; private set; }
         public string Line { get; private set; }
         public bool Finished { get; private set; } = true;
-        public bool AtChoices { get { return !Finished && _node != null && _line >= _node.lines.Count && _visible.Count > 0; } }
+        public bool AtChoices
+        {
+            get { return _narrative != null ? _narrative.AtChoices : (!Finished && _node != null && _line >= _node.lines.Count && _visible.Count > 0); }
+        }
         public IReadOnlyList<DialogueChoice> Choices { get { return _visible; } }
+        public int ChoiceCount { get { return _narrative != null ? _narrative.ChoiceCount : _visible.Count; } }
         public string ChoiceText(int index)
         {
-            return Substitute(_visible[index].text);
+            return _narrative != null ? _narrative.ChoiceText(index) : Substitute(_visible[index].text);
         }
 
         private static readonly Dictionary<string, DialogueFile> s_cache = new Dictionary<string, DialogueFile>();
@@ -95,8 +102,26 @@ namespace Vastcore.Voyage
             }
         }
 
+        public bool BeginNarrative(VoyageNarrativeRuntime runtime, string speakerFallback)
+        {
+            _nodes.Clear();
+            _visible.Clear();
+            _node = null;
+            _narrative = runtime;
+            if (runtime == null || runtime.Finished)
+            {
+                Finished = true;
+                return false;
+            }
+            Speaker = string.IsNullOrEmpty(runtime.Speaker) ? speakerFallback : runtime.Speaker;
+            Line = runtime.Line;
+            Finished = false;
+            return true;
+        }
+
         public bool Begin(DialogueFile file, string speakerFallback)
         {
+            _narrative = null;
             _nodes.Clear();
             if (file == null || file.nodes == null || file.nodes.Count == 0) return false;
             foreach (DialogueNode n in file.nodes)
@@ -155,6 +180,14 @@ namespace Vastcore.Voyage
         /// <summary>次の台詞へ。台詞が尽きたら、選択肢を出すか次の節へ移る。</summary>
         public void Advance()
         {
+            if (_narrative != null)
+            {
+                _narrative.Advance();
+                Speaker = _narrative.Speaker;
+                Line = _narrative.Line;
+                Finished = _narrative.Finished;
+                return;
+            }
             if (Finished || _node == null) return;
             if (AtChoices) return;
             _line++;
@@ -170,7 +203,7 @@ namespace Vastcore.Voyage
         /// <summary>今の台詞が最後の台詞で、この後に選択肢が出るか（選択肢を台詞と一緒に見せる）。</summary>
         public bool ChoicesFollowLine
         {
-            get { return !Finished && _node != null && _visible.Count > 0 && _line >= _node.lines.Count - 1; }
+            get { return _narrative != null ? _narrative.ChoicesFollowLine : (!Finished && _node != null && _visible.Count > 0 && _line >= _node.lines.Count - 1); }
         }
 
         private void Continue(int depth)
@@ -181,15 +214,30 @@ namespace Vastcore.Voyage
 
         public void Choose(int index)
         {
+            if (_narrative != null)
+            {
+                _narrative.Choose(index);
+                Speaker = _narrative.Speaker;
+                Line = _narrative.Line;
+                Finished = _narrative.Finished;
+                return;
+            }
             if (Finished || index < 0 || index >= _visible.Count) return;
             DialogueChoice c = _visible[index];
+            VoyageNarrativeRuntime prevNarrative = _narrative;
             if (!string.IsNullOrEmpty(c.action)) _runAction(c.action);
+            if (_narrative != prevNarrative && _narrative != null) return;
             if (string.IsNullOrEmpty(c.next) || c.next == "end") End();
             else Enter(c.next, 0);
         }
 
         public void End()
         {
+            if (_narrative != null)
+            {
+                _narrative.End();
+                _narrative = null;
+            }
             Finished = true;
             _node = null;
             _visible.Clear();
