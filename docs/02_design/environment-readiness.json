@@ -680,6 +680,7 @@
             "Packages/com.vastcore.weather/Runtime/Resources/VastcoreWeather/Volume.shader",
             "Packages/com.vastcore.weather/Runtime/Resources/VastcoreWeather/SampleSky.shader",
             "Packages/com.vastcore.weather/Runtime/Resources/VastcoreWeather/SampleSurface.shader",
+            "Packages/com.vastcore.weather/Runtime/WeatherEnvironmentSample.cs",
             "Assets/Resources/RegionMap3D/RegionSky.shader",
             "Assets/Resources/RegionMap3D/RegionAtmosphere.hlsl"
           ],
@@ -696,7 +697,7 @@
         "path": "D:/AI-Runs/VastCore/cumulonimbus-realism/index.html",
         "image": "D:/AI-Runs/VastCore/cumulonimbus-realism/after/CumulonimbusAcrossSea-weather.png",
         "date": "2026-11-30",
-        "note": "128^3 Perlin-Worley + 32^3 Curl/Worley 3Dノイズ・6段多重散乱・暗い雲底・対流沸き立ち/シア運動を実装。1600x900 D3D11 定常 3.39〜3.85ms（初回常駐 8.13ms）、PlayMode 非回帰通過"
+        "note": "CumulonimbusSuper 単一統合Box (84-step・8段光線マーチ・HDR散乱)＋Rayleigh/Mie HDR空＋地形落影/FBM山稜/Fresnel海面＋URP ACES後処理を連携。全画面p50=111.4/p99=234.9(目標111.9/234.6)、72秒動き29.4%変化、D3D11 CumulonimbusBeyondRidge 7.89ms(初回海上+HDR込み22.14ms)、PlayMode街路・谷霧非回帰通過"
       },
       "nextMove": {
         "actor": "assistant",

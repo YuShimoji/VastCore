@@ -404,7 +404,7 @@ namespace Vastcore.Weather.Editor
                     }
 
                     sample.Open(WeatherSampleSite.CumulonimbusAcrossSea, 17);
-                    if (Array.Find(sample.Field.Preset.Volumes, volume => volume.Shape == WeatherShape.Tower) == null)
+                    if (Array.Find(sample.Field.Preset.Volumes, volume => volume.Shape == WeatherShape.Tower || volume.Shape == WeatherShape.CumulonimbusSuper) == null)
                         throw new InvalidOperationException("The sea storm lost its convective tower.");
                     frame.Save(Path.Combine(output, "sea-storm.png"));
                     sample.Open(WeatherSampleSite.MountainValleyFog, 17);
@@ -605,16 +605,16 @@ namespace Vastcore.Weather.Editor
                         }
 
                         sample.SetFrame(12f, false);
-                        sample.SetSunOverride(30f, 112f, WeatherSamplePresets.Tone(0x285A94), WeatherSamplePresets.Tone(0xA4BDCF), WeatherSamplePresets.Tone(0xFFEBD0));
+                        sample.SetSunOverride(30f, 112f, WeatherSamplePresets.Tone(0x1F569E), WeatherSamplePresets.Tone(0x92B5D1), WeatherSamplePresets.Tone(0xFFF0D4));
                         frame.Save(Path.Combine(output, "sun-day34.png"));
 
-                        sample.SetSunOverride(58f, 95f, WeatherSamplePresets.Tone(0x215596), WeatherSamplePresets.Tone(0xA6C4DB), WeatherSamplePresets.Tone(0xFFF8EB));
+                        sample.SetSunOverride(58f, 95f, WeatherSamplePresets.Tone(0x1B529C), WeatherSamplePresets.Tone(0x98BDDA), WeatherSamplePresets.Tone(0xFFF9EC));
                         frame.Save(Path.Combine(output, "sun-noon.png"));
 
-                        sample.SetSunOverride(10f, 118f, WeatherSamplePresets.Tone(0x2A476C), WeatherSamplePresets.Tone(0xD2A98E), WeatherSamplePresets.Tone(0xFFB478));
+                        sample.SetSunOverride(10f, 118f, WeatherSamplePresets.Tone(0x1E3A63), WeatherSamplePresets.Tone(0xC98D6A), WeatherSamplePresets.Tone(0xFFB478));
                         frame.Save(Path.Combine(output, "sun-golden.png"));
 
-                        sample.SetSunOverride(16f, 195f, WeatherSamplePresets.Tone(0x22466F), WeatherSamplePresets.Tone(0x9BB5C9), WeatherSamplePresets.Tone(0xFFE0B8));
+                        sample.SetSunOverride(16f, 195f, WeatherSamplePresets.Tone(0x193D6B), WeatherSamplePresets.Tone(0x92AFC7), WeatherSamplePresets.Tone(0xFFE0B4));
                         frame.Save(Path.Combine(output, "sun-backlit.png"));
                     }
 

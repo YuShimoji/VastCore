@@ -116,12 +116,15 @@ namespace Vastcore.Weather
             Heightfield("Coastal headlands", CoastBounds, CoastCells, CoastTerrain,
                 (x, y, z) =>
                 {
-                    float t = Mathf.InverseLerp(0f, 122f, y);
-                    Color grass = Color.Lerp(Tone(0x45594A), Tone(0x83805D), Noise(x * 0.001f, z * 0.001f));
-                    return Color.Lerp(Tone(0xB3A58D), grass, Mathf.SmoothStep(0f, 1f, t));
+                    float t = Mathf.InverseLerp(0f, 155f, y);
+                    float n = Noise(x * 0.0012f, z * 0.0012f);
+                    Color grass = Color.Lerp(Tone(0x283C2C), Tone(0x5B663B), n);
+                    Color rock = Color.Lerp(Tone(0x3A3F42), Tone(0x63635C), n);
+                    Color shore = Color.Lerp(Tone(0x9C8C6E), grass, Mathf.SmoothStep(0f, 1f, t));
+                    return Color.Lerp(shore, rock, Mathf.SmoothStep(0.45f, 1f, Mathf.InverseLerp(220f, 1150f, y)));
                 });
             var sea = new Blocks();
-            sea.Box(new Vector3(0f, -2.5f, 45000f), new Vector3(180000f, 5f, 104000f), Tone(0x456778));
+            sea.Box(new Vector3(0f, -2.5f, 45000f), new Vector3(180000f, 5f, 104000f), Tone(0x16344B));
             Render("Open water", sea.Mesh(), 1f);
 
             var landmarks = new Blocks();
@@ -148,7 +151,10 @@ namespace Vastcore.Weather
             float nearby = Mathf.Max(0f, 1f - Mathf.Abs(x + 2280f) / 5400f) * land *
                 Bell((z + 790f) / 1920f) * (110f + Noise(x * 0.0015f, z * 0.0012f) * 260f);
             float far = Bell((z - 26200f - Mathf.Sin(x * 0.0003f + variation) * 1900f) / 3180f);
-            far *= Bell((x + 1700f) / 11000f) * (440f + Noise(x * 0.0005f, z * 0.0007f) * 1690f);
+            float ridgeA = 1f - Mathf.Abs(Noise(x * 0.00065f, z * 0.00085f) * 2f - 1f);
+            float ridgeB = 1f - Mathf.Abs(Noise(x * 0.0016f + 7.1f, z * 0.0018f + 3.4f) * 2f - 1f);
+            float farProfile = 320f + ridgeA * ridgeA * 1250f + ridgeB * 460f;
+            far *= Bell((x + 1700f) / 11500f) * farProfile;
             return Mathf.Max(slope + nearby, far - 62f);
         }
 

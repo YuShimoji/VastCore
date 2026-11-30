@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Vastcore.Weather.Editor")]
@@ -25,9 +27,16 @@ namespace Vastcore.Weather
         private WeatherValleyScene valley;
         private Material sky;
         private Material previousSky;
+        private Volume postVolume;
+        private VolumeProfile postProfile;
+        private ColorAdjustments colorAdjust;
+        private SplitToning splitToning;
+        private Bloom bloom;
+        private Tonemapping tonemapping;
         private float seconds;
         private bool clearSky;
         private bool playing;
+        private bool dramaticGrade = true;
         private float playbackSpeed = 1f;
         private int sunMode;
         private WeatherSampleSite builtSite;
@@ -51,6 +60,9 @@ namespace Vastcore.Weather
         public bool HasDetailedValley => valley != null;
         public bool UseLegacyValley { get; set; }
         internal WeatherValleyFinish ValleyFinish { get; set; }
+
+        private static bool IsDramaticCloudSite(WeatherSampleSite targetSite) =>
+            targetSite != WeatherSampleSite.StreetThunderstorm && targetSite != WeatherSampleSite.MountainValleyFog;
 
         public float ValleyElevationAt(float x, float z)
         {
@@ -93,6 +105,7 @@ namespace Vastcore.Weather
             SceneManager.MoveGameObjectToScene(world, gameObject.scene);
 
             bool detailedValley = site == WeatherSampleSite.MountainValleyFog && !UseLegacyValley;
+            bool dramaticSite = IsDramaticCloudSite(site);
             preset = WeatherSamplePresets.Create(site, UseLegacyValley);
             clear = ScriptableObject.CreateInstance<WeatherPreset>();
             clear.hideFlags = HideFlags.DontSave;
@@ -119,27 +132,31 @@ namespace Vastcore.Weather
                     altitude = 26f;
                     break;
                 case WeatherSampleSite.MountainValleyFog:
-                case WeatherSampleSite.MorningGlory:
-                case WeatherSampleSite.RidgeCloudBands:
                     zenith = Tone(0x4C78AB);
                     sunlight = Tone(0xFFC797);
+                    altitude = 11f;
+                    break;
+                case WeatherSampleSite.MorningGlory:
+                case WeatherSampleSite.RidgeCloudBands:
+                    zenith = Tone(0x224F91);
+                    sunlight = Tone(0xFFC48C);
                     altitude = site == WeatherSampleSite.MorningGlory ? 7f : 11f;
-                    cirrus = site == WeatherSampleSite.MountainValleyFog ? 0f : 0.28f;
+                    cirrus = 0.34f;
                     break;
                 case WeatherSampleSite.GreatPlainsSupercell:
-                    zenith = Tone(0x415C72);
-                    sunlight = Tone(0xEAD6AA);
+                    zenith = Tone(0x294866);
+                    sunlight = Tone(0xEED9AC);
                     altitude = 21f;
                     azimuth = 104f;
-                    cirrus = 0.22f;
+                    cirrus = 0.28f;
                     break;
                 case WeatherSampleSite.CumulonimbusAcrossSea:
                 case WeatherSampleSite.CumulonimbusBeyondRidge:
-                    zenith = Tone(0x285A94);
-                    sunlight = Tone(0xFFEBD0);
+                    zenith = Tone(0x1F569E);
+                    sunlight = Tone(0xFFF0D4);
                     altitude = 30f;
                     azimuth = 112f;
-                    cirrus = 0.36f;
+                    cirrus = 0.42f;
                     break;
                 default:
                     zenith = Tone(0x3E79B2);
@@ -180,12 +197,14 @@ namespace Vastcore.Weather
             camera.nearClipPlane = 0.17f;
             camera.farClipPlane = 135000f;
             camera.fieldOfView = 47f;
+            ConfigurePostProcessing(camera, dramaticSite);
 
             var fieldObject = new GameObject("Weather Field") { hideFlags = HideFlags.DontSave };
             if (detailedStreet)
                 fieldObject.layer = 2; // Isolate weather particles from the sample's reflection camera.
             fieldObject.transform.SetParent(world.transform, false);
             field = fieldObject.AddComponent<WeatherField>();
+            field.UseHdrContrast = dramaticSite && dramaticGrade;
             field.Configure(preset, camera, sun, seed, false);
             if (detailedStreet)
                 street = new WeatherStreetScene(world.transform, field, streetAssets, haze, seed);
@@ -199,6 +218,68 @@ namespace Vastcore.Weather
             }
             PlaceView(0);
             SetFrame(FeaturedTime, false);
+        }
+
+        private void ConfigurePostProcessing(Camera camera, bool dramaticSite)
+        {
+            UniversalAdditionalCameraData cameraData = camera.GetUniversalAdditionalCameraData();
+            bool activeGrade = dramaticSite && dramaticGrade;
+            camera.allowHDR = activeGrade;
+            cameraData.renderPostProcessing = activeGrade;
+
+            if (!dramaticSite)
+                return;
+
+            var volumeObj = new GameObject("Weather Post Volume") { hideFlags = HideFlags.DontSave };
+            volumeObj.transform.SetParent(world.transform, false);
+            postVolume = volumeObj.AddComponent<Volume>();
+            postVolume.isGlobal = true;
+            postVolume.priority = 100f;
+
+            postProfile = ScriptableObject.CreateInstance<VolumeProfile>();
+            postProfile.hideFlags = HideFlags.DontSave;
+
+            tonemapping = postProfile.Add<Tonemapping>(true);
+            tonemapping.mode.Override(TonemappingMode.ACES);
+
+            colorAdjust = postProfile.Add<ColorAdjustments>(true);
+            colorAdjust.postExposure.Override(0.42f);
+            colorAdjust.contrast.Override(18f);
+            colorAdjust.saturation.Override(10f);
+
+            splitToning = postProfile.Add<SplitToning>(true);
+            splitToning.shadows.Override(new Color(0.45f, 0.49f, 0.56f));
+            splitToning.highlights.Override(new Color(0.55f, 0.52f, 0.46f));
+            splitToning.balance.Override(-10f);
+
+            bloom = postProfile.Add<Bloom>(true);
+            bloom.threshold.Override(1.05f);
+            bloom.intensity.Override(0.26f);
+            bloom.scatter.Override(0.68f);
+            bloom.highQualityFiltering.Override(true);
+
+            Vignette vignette = postProfile.Add<Vignette>(true);
+            vignette.intensity.Override(0.16f);
+            vignette.smoothness.Override(0.45f);
+
+            postVolume.sharedProfile = postProfile;
+            postVolume.enabled = activeGrade;
+        }
+
+        private void ApplyGradeState()
+        {
+            bool dramaticSite = IsDramaticCloudSite(site);
+            bool activeGrade = dramaticSite && dramaticGrade;
+            Camera camera = SampleCamera;
+            camera.allowHDR = activeGrade;
+            camera.GetUniversalAdditionalCameraData().renderPostProcessing = activeGrade;
+            if (postVolume)
+                postVolume.enabled = activeGrade;
+            if (field)
+            {
+                field.UseHdrContrast = activeGrade;
+                field.SetFrame(seconds);
+            }
         }
 
         public void PlaceView(int index)
@@ -269,6 +350,13 @@ namespace Vastcore.Weather
             sky.SetColor("_Sun", sunlight);
             sky.SetVector("_SunDirection", toSun);
             geometry?.UpdateSun(horizon, sunlight, toSun);
+            if (splitToning != null && bloom != null)
+            {
+                bool golden = altitudeDegrees <= 14f;
+                splitToning.shadows.Override(golden ? new Color(0.37f, 0.42f, 0.56f) : new Color(0.39f, 0.45f, 0.57f));
+                splitToning.highlights.Override(golden ? new Color(0.62f, 0.51f, 0.40f) : new Color(0.57f, 0.53f, 0.46f));
+                bloom.intensity.Override(golden ? 0.34f : 0.28f);
+            }
             if (field)
                 field.SetFrame(seconds);
         }
@@ -304,7 +392,8 @@ namespace Vastcore.Weather
             if (!showControls || !Application.IsPlaying(gameObject) || !field)
                 return;
 
-            GUILayout.BeginArea(new Rect(12f, 12f, Mathf.Max(240f, Mathf.Min(320f, Screen.width - 24f)), 198f), GUI.skin.box);
+            bool dramaticSite = IsDramaticCloudSite(site);
+            GUILayout.BeginArea(new Rect(12f, 12f, Mathf.Max(240f, Mathf.Min(330f, Screen.width - 24f)), dramaticSite ? 226f : 198f), GUI.skin.box);
             GUILayout.Label(SiteNames[(int)site]);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Previous site"))
@@ -337,6 +426,14 @@ namespace Vastcore.Weather
                 ApplySunPreset(sunMode);
             }
             GUILayout.EndHorizontal();
+            if (dramaticSite)
+            {
+                if (GUILayout.Button(dramaticGrade ? "Grade: Dramatic HDR (ACES)" : "Grade: Natural Linear"))
+                {
+                    dramaticGrade = !dramaticGrade;
+                    ApplyGradeState();
+                }
+            }
             if (!Mathf.Approximately(next, seconds))
             {
                 playing = false;
@@ -350,16 +447,16 @@ namespace Vastcore.Weather
             switch (mode)
             {
                 case 1:
-                    SetSunOverride(58f, 95f, Tone(0x215596), Tone(0xA6C4DB), Tone(0xFFF8EB));
+                    SetSunOverride(58f, 95f, Tone(0x1B529C), Tone(0x98BDDA), Tone(0xFFF9EC));
                     break;
                 case 2:
-                    SetSunOverride(10f, 118f, Tone(0x2A476C), Tone(0xD2A98E), Tone(0xFFB478));
+                    SetSunOverride(10f, 118f, Tone(0x1E3A63), Tone(0xC98D6A), Tone(0xFFB478));
                     break;
                 case 3:
-                    SetSunOverride(16f, 195f, Tone(0x22466F), Tone(0x9BB5C9), Tone(0xFFE0B8));
+                    SetSunOverride(16f, 195f, Tone(0x193D6B), Tone(0x92AFC7), Tone(0xFFE0B4));
                     break;
                 default:
-                    SetSunOverride(30f, 112f, Tone(0x285A94), Tone(0xA4BDCF), Tone(0xFFEBD0));
+                    SetSunOverride(30f, 112f, Tone(0x1F569E), Tone(0x92B5D1), Tone(0xFFF0D4));
                     break;
             }
         }
@@ -371,10 +468,17 @@ namespace Vastcore.Weather
         {
             geometry?.Dispose();
             street?.Dispose();
+            WeatherField.Dispose(postProfile);
             WeatherField.Dispose(world);
             WeatherField.Dispose(preset);
             WeatherField.Dispose(clear);
             WeatherField.Dispose(sky);
+            postVolume = null;
+            postProfile = null;
+            colorAdjust = null;
+            splitToning = null;
+            bloom = null;
+            tonemapping = null;
             geometry = null;
             street = null;
             valley = null;

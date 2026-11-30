@@ -31,6 +31,7 @@ namespace Vastcore.Weather
 
         public WeatherPreset Preset => preset;
         public float WeatherSeconds => weatherSeconds;
+        public bool UseHdrContrast { get; set; }
 
         public void Configure(WeatherPreset profile, Camera observer, Light daylight, int variationSeed, bool autoAdvance = true)
         {
@@ -74,7 +75,53 @@ namespace Vastcore.Weather
         }
 
         private void OnEnable() => Refresh();
-        private void OnDisable() => Release();
+        private void OnDisable()
+        {
+            Shader.SetGlobalFloat("_WeatherCloudShadowStrength", 0f);
+            Shader.SetGlobalFloat("_WeatherCloudHDR", 0f);
+            Release();
+        }
+
+        private void UpdateCloudShadowGlobals(int count, Vector3 toSun)
+        {
+            if (!UseHdrContrast || count <= 0 || preset == null || preset.Volumes == null)
+            {
+                Shader.SetGlobalFloat("_WeatherCloudShadowStrength", 0f);
+                return;
+            }
+
+            WeatherVolume primary = null;
+            float bestExtent = 0f;
+            for (int index = 0; index < count; index++)
+            {
+                WeatherVolume v = preset.Volumes[index];
+                if (v == null || v.ExtinctionPerKilometer <= 0f)
+                    continue;
+                if (v.Shape == WeatherShape.ValleyFog || v.Shape == WeatherShape.StratifiedFog || v.Shape == WeatherShape.RainCurtain)
+                    continue;
+                float extent = v.SizeMeters.x * v.SizeMeters.z;
+                if (extent > bestExtent)
+                {
+                    bestExtent = extent;
+                    primary = v;
+                }
+            }
+
+            if (primary == null)
+            {
+                Shader.SetGlobalFloat("_WeatherCloudShadowStrength", 0f);
+                return;
+            }
+
+            Vector3 centerWS = transform.TransformPoint(primary.CenterMeters + primary.DriftMetersPerSecond * weatherSeconds);
+            float shadowShift = centerWS.y * 0.32f / Mathf.Max(0.25f, toSun.y);
+            float sx = centerWS.x - toSun.x * shadowShift;
+            float sz = centerWS.z - toSun.z * shadowShift;
+            float rx = Mathf.Max(1500f, primary.SizeMeters.x * 0.42f);
+            float rz = Mathf.Max(1500f, primary.SizeMeters.z * 0.56f);
+            Shader.SetGlobalVector("_WeatherCloudShadow", new Vector4(sx, sz, rx, rz));
+            Shader.SetGlobalFloat("_WeatherCloudShadowStrength", 1f);
+        }
 
         private void LateUpdate()
         {
@@ -98,7 +145,9 @@ namespace Vastcore.Weather
             properties ??= new MaterialPropertyBlock();
             WeatherCloudNoise.EnsureReady();
             Shader.SetGlobalFloat("_WeatherTime", weatherSeconds);
+            Shader.SetGlobalFloat("_WeatherCloudHDR", UseHdrContrast ? 1f : 0f);
             Vector3 toSun = sun ? -sun.transform.forward : new Vector3(-0.48f, 0.66f, -0.57f).normalized;
+            UpdateCloudShadowGlobals(count, toSun);
             float flash = hasRain ? UpdateRain(preset.Rain, toSun) : 0f;
             for (int index = 0; index < count; index++)
             {
@@ -254,8 +303,9 @@ namespace Vastcore.Weather
             properties.Clear();
             properties.SetFloat("_Shape", (float)shape);
             properties.SetFloat("_Extinction", extinction * 0.001f);
-            properties.SetFloat("_VolumeSteps", Mathf.Clamp(preset.VolumeSteps, 16, 96));
+            properties.SetFloat("_VolumeSteps", Mathf.Clamp(preset.VolumeSteps, 16, 128));
             properties.SetFloat("_Flash", flash);
+            properties.SetFloat("_CloudHDR", UseHdrContrast ? 1f : 0f);
             properties.SetColor("_SunlitColor", light);
             properties.SetColor("_ShadeColor", shade);
             properties.SetColor("_AerialHaze", preset.AerialHaze);

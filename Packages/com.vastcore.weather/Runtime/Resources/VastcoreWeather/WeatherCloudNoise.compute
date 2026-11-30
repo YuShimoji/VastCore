@@ -96,7 +96,7 @@ float TileableWorley(float3 p, int period)
         }
     }
 
-    return saturate(1.0 - sqrt(minDistSq));
+    return pow(saturate(1.0 - sqrt(minDistSq)), 0.85);
 }
 
 float WorleyFbm(float3 p, int basePeriod)
@@ -152,7 +152,7 @@ void GenerateShape(uint3 id : SV_DispatchThreadID)
     float worleyMid = WorleyFbm(uvw + float3(0.17, 0.41, 0.29), 8);
     float worleyFine = WorleyFbm(uvw + float3(0.53, 0.11, 0.61), 16);
 
-    float perlinWorley = Remap(perlin, (1.0 - worleyMacro) * 0.58, 1.0, 0.0, 1.0);
+    float perlinWorley = Remap(perlin, (1.0 - worleyMacro) * 0.68, 1.0, 0.0, 1.0);
     _ShapeResult[id] = float4(perlinWorley, worleyMacro, worleyMid, worleyFine);
 }
 
