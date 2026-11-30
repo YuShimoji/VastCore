@@ -28,6 +28,9 @@ Shader "RegionMap3D/RegionTownSolid"
             #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment Frag
+            // The PC renderer is Forward+. Without this keyword URP takes the sun strength from per-object
+            // light data that Forward+ does not fill, so the sun can come out as zero in some runs (TD-023).
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION

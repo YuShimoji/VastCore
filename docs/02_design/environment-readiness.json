@@ -1711,7 +1711,7 @@
       "method": "PC 描画（Forward+）で、自作の Lit 系シェーダーを _CLUSTER_LIGHT_LOOP なしで UniversalFragmentPBR / GetMainLight に通す（2026-11-30、Seed 9 海食崖の入り江）",
       "result": "主光源の強さが per-object の unity_LightData.z から来て、Unity の実行ごとに 0 と 1 が入れ替わった。0 の回は空と照り返しだけで描かれ、太陽高度を変えても地面の明るさが変わらない。影の破綻と誤認しやすい",
       "decision": "不採用。主光源を読むシェーダーは #pragma multi_compile _ _CLUSTER_LIGHT_LOOP を持つ（RegionDryCreekGround・EnvironmentPackageGround と同じ）",
-      "revisit": "URP の主光源の読み方が変わる更新時。2026-11-30 時点で RegionTerrain・RegionAlpineGround・RegionWoodland など13本が未対応",
+      "revisit": "URP の主光源の読み方が変わる更新時。2026-11-30 に RegionTerrain・RegionWoodland・RegionGrasslandCover など11本へ追加済み。未対応は RegionAlpineGround・RegionAlpineWater の2本（渓流の別セッションが編集中。その commit 時に足す）。RegionTreeContactShadow は光の向きしか読まないので対象外",
       "tags": [
         "shader",
         "lighting",

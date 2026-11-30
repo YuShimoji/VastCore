@@ -20,6 +20,9 @@ Shader "Vastcore/RegionCoastWater"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            // The PC renderer is Forward+. Without this keyword URP takes the sun strength from per-object
+            // light data that Forward+ does not fill, so the sun can come out as zero in some runs (TD-023).
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "RegionAtmosphere.hlsl"

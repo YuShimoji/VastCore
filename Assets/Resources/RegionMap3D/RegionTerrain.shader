@@ -59,6 +59,9 @@ Shader "Vastcore/RegionTerrain"
             #pragma multi_compile_local_fragment _ REGION_BIOME_SURFACE
             #pragma multi_compile_local_fragment _ REGION_WOODLAND_TRAIL
             #pragma require integers : REGION_BIOME_SURFACE
+            // The PC renderer is Forward+. Without this keyword URP takes the sun strength from per-object
+            // light data that Forward+ does not fill, so the sun can come out as zero in some runs (TD-023).
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
