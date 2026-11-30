@@ -398,29 +398,29 @@
       "parts": {
         "objects": {
           "status": "ready",
-          "existing": ["Assets/Resources/RegionMap3D/AlpineRiver.prefab", "Assets/Resources/RegionMap3D/AlpineFir/AlpineFir-near.fbx", "Assets/Art/Models/NAT/"],
-          "quality": { "status": "below_target", "targetGap": "針葉の形は改善。近景の連続した草被と中景の樹冠・岩の量感に差", "lod": "lod", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/index.html" }
+          "existing": ["Assets/Resources/RegionMap3D/AlpineRiver.prefab", "Assets/Resources/RegionMap3D/AlpineFir/AlpineFir-near.fbx", "Assets/Resources/RegionMap3D/AlpineRock/AlpineBoulders_near.fbx"],
+          "quality": { "status": "below_target", "targetGap": "交差する草株と7形状の写真測量の岩を追加。遠い林の樹冠と崖の大きな岩層に差", "lod": "lod", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/index.html" }
         },
         "textures": {
           "status": "ready",
-          "existing": ["Assets/Resources/RegionMap3D/Surfaces/", "Assets/Resources/RegionMap3D/AlpineFir/texture-source.json"],
-          "quality": { "status": "below_target", "targetGap": "フルPBRを適用。想定図にある近景の礫・露岩の細部量との差", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/index.html" }
+          "existing": ["Assets/Resources/RegionMap3D/Surfaces/", "Assets/Resources/RegionMap3D/AlpineRock/texture-source.json", "Assets/Resources/RegionMap3D/MeadowClumps.png"],
+          "quality": { "status": "below_target", "targetGap": "近景の岩に割れ目と苔、崖に泥岩の写真PBRを追加。小径の礫と草株の根元に差", "licenseRecorded": true, "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/index.html" }
         },
         "shaders": {
           "status": "ready",
           "existing": ["Assets/Resources/RegionMap3D/RegionAlpineGround.shader", "Assets/Resources/RegionMap3D/RegionAlpineWater.shader"],
-          "quality": { "status": "below_target", "targetGap": "河床・屈折・泡を確認。岸の反射と光のコントラストに差", "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/index.html" }
+          "quality": { "status": "below_target", "targetGap": "淵に岸の草木と岩が映ることを入切で確認。早瀬は元の流れと泡を維持。PC Playerの負荷は未計測", "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/round-3/compare-reflection.png" }
         }
       },
       "latestReview": {
-        "path": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/index.html",
-        "image": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/round-5/ground-38.png",
+        "path": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/index.html",
+        "image": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/round-3/ground-38.png",
         "date": "2026-11-30",
-        "note": "Seed 9 の地図から移動・133 m 歩行・復帰。地上と俯瞰を日照4条件で撮影"
+        "note": "前版と同じ入口・早瀬で草木・岩・岸映りを比較。133 m 歩行と地図復帰を再確認"
       },
       "nextMove": {
         "actor": "user",
-        "summary": "Seed 9 の「高山の渓流」で歩行と見え方を確認できる。残る品質差は RES-011"
+        "summary": "Seed 9 の修正前後と既存品の並べ比べで景観を再評価できる。残る品質差は RES-011"
       }
     },
     {
@@ -1342,9 +1342,9 @@
       "purpose": "本編の自然エリア候補として、写真に近い植生量と岸辺の質感を確認する",
       "effect": "歩行目線で草地・針葉樹の斜面・濡れた岸の違いをより明瞭にする",
       "requirements": "同じ目線で植生量・水の岸映り・岩の細部を比較し、採用時はPC PlayerのGPUを計測する",
-      "currentState": "Seed 9 の直接移動と歩行は通過。想定図との差は gap 0.091。地上の被覆は近22.4%・中31.9%（小径と河床を含む）",
+      "currentState": "Seed 9 の移動・133 m 歩行・地図復帰は通過。同じ入口と早瀬で草株、岩肌、岸の反射を比較。崖の大きな岩層と遠景の樹冠に差",
       "owner": "assistant（景観の採否は本人）",
-      "nextMove": "採用範囲が決まったら、小径と対岸の2地点で草の群落と岸の照り返しを個別に確かめる"
+      "nextMove": "同視点の並べ比べで景観を再評価し、採用時にPC Playerの反射負荷を計測する"
     }
   ],
   "qualityRule": {
@@ -1618,6 +1618,15 @@
       "revisit": "パッケージ同士の品質を機械で順位付けできる指標が、本人の判定と3件以上一致したとき",
       "tags": ["metrics", "review", "workflow"],
       "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/index.html"
+    },
+    {
+      "id": "TD-022",
+      "method": "草原 fad081e の交差草株と上面材を渓流に転用し、崖の足元に写真測量の岩を配し、淵で平面反射を使う",
+      "result": "Seed 9 の同位置で草丈、岩の割れ目、対岸の反射を確認。崖が連続し、転石は水際に接地。遠景の樹冠と岩層は質感差あり",
+      "decision": "渓流の比較候補に採用。岸の反射は同画像の入切で検証",
+      "revisit": "本編への採用前にPC PlayerのGPU負荷と遠景の見え方を確認",
+      "tags": ["grass", "alpine", "pbr", "reflection"],
+      "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/index.html"
     }
   ]
 }

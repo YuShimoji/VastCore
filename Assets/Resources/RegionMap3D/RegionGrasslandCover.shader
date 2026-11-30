@@ -7,6 +7,7 @@ Shader "Vastcore/RegionGrasslandCover"
         [HideInInspector] _GrasslandOrigin ("Geographic origin", Vector) = (0, 0, 0, 0)
         [HideInInspector] _GrasslandTrail ("Trail origin and presence", Vector) = (0, 0, 0, 0)
         [HideInInspector] _GrasslandAlphaToMask ("Alpha to coverage", Float) = 0
+        [HideInInspector] _MeadowLeafTint ("Meadow leaf tint", Vector) = (1, 1, 1, 1)
         [NoScaleOffset] _MeadowTussocks ("Meadow tussocks", 2D) = "white" {}
         [NoScaleOffset] _MeadowClumps ("Meadow clumps", 2D) = "white" {}
         [NoScaleOffset] _MeadowFarCanopy ("Meadow far canopy", 2D) = "white" {}
@@ -39,6 +40,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 float _GrasslandColonies;
                 float4 _GrasslandOrigin;
                 float4 _GrasslandTrail;
+                float4 _MeadowLeafTint;
             CBUFFER_END
             #if defined(GRASSLAND_TUSSOCKS)
             TEXTURE2D(_MeadowTussocks);
@@ -437,7 +439,7 @@ Shader "Vastcore/RegionGrasslandCover"
 
                 half3 patchTint = lerp(half3(1.14h, 1.02h, 0.82h), half3(0.86h, 1.02h, 0.84h), wave)
                     * lerp(0.92h, 1.08h, variation) * lerp(0.84h, 1.16h, standWave);
-                half3 albedo = texLinear * patchTint;
+                half3 albedo = texLinear * patchTint * _MeadowLeafTint.rgb;
 
                 half terrainSun = (RegionShadowsEnabled() && i.atlasAndFade.w < 120.0)
                     ? RegionSunVisibility(i.positionWS, normal, 0.25) : i.leaf.b;

@@ -24,6 +24,11 @@ namespace Vastcore.RegionMap
         public Camera View { get; private set; }
         public Vector2 Map { get; private set; }
         public bool ShowControls { get; set; } = true;
+        public bool PostProcessing
+        {
+            get => View.GetUniversalAdditionalCameraData().renderPostProcessing;
+            set => View.GetUniversalAdditionalCameraData().renderPostProcessing = value;
+        }
 
         internal static RegionCloudSkySpec CloudSpec(RegionData region, Vector2 map, float cover, float time, float crossSeconds) =>
             new RegionCloudSkySpec
@@ -102,6 +107,10 @@ namespace Vastcore.RegionMap
         public void SetSunAltitude(float degrees) =>
             _sun.transform.rotation = Package.transform.rotation * RegionTerrainView.SunRotation(degrees);
 
+        public bool RefreshBankReflection(float aspect) => Package.RefreshBankReflection(View, aspect, true);
+
+        public void SetBankReflectionVisible(bool visible) => Package.SetBankReflectionVisible(visible);
+
         private static Quaternion Upstream(RegionData data, Vector2 map)
         {
             int cell = data.CellFromMap(map.x, map.y);
@@ -131,6 +140,11 @@ namespace Vastcore.RegionMap
         private void Update()
         {
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) ReturnToMap();
+        }
+
+        private void LateUpdate()
+        {
+            if (!_returning) Package.RefreshBankReflection(View, View.aspect, false);
         }
 
         private void OnGUI()

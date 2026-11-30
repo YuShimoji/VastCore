@@ -383,33 +383,8 @@ namespace Vastcore.RegionMap
             RegionGrasslandStyle style = g.Style;
             bool colonySurface = g.ColonySurface, colonyMiddle = g.ColonyMiddle;
             bool tussocks = UsesTussocks(style);
-            if (_material == null)
-            {
-                Shader shader = Resources.Load<Shader>(ShaderResource);
-                if (shader == null || !shader.isSupported) return tile;
-                _material = new Material(shader) { name = "Meadow grass", hideFlags = HideFlags.DontSave };
-                _material.SetFloat("_GrasslandContinuous", HasCanopy(style) ? 1f : 0f);
-                _material.SetFloat("_GrasslandColonies", style == RegionGrasslandStyle.Colonies ? 1f : 0f);
-                if (tussocks)
-                {
-                    if (style == RegionGrasslandStyle.Colonies)
-                    {
-                        Texture2D clumps = Resources.Load<Texture2D>("RegionMap3D/MeadowClumps");
-                        if (clumps == null) throw new InvalidOperationException("The meadow clump atlas is missing.");
-                        _material.SetTexture("_MeadowClumps", clumps);
-                        _material.SetTexture("_MeadowFarCanopy", FarCanopyTexture());
-                    }
-                    else
-                    {
-                        Texture2D atlas = Resources.Load<Texture2D>(TussockAtlas);
-                        if (atlas == null) throw new InvalidOperationException("草株のアトラス MeadowTussocks が見つかりません。");
-                        _material.SetTexture("_MeadowTussocks", atlas);
-                    }
-                    _material.SetFloat("_GrasslandAlphaToMask", 1f);
-                    _material.EnableKeyword("GRASSLAND_TUSSOCKS");
-                    _material.renderQueue = (int)RenderQueue.AlphaTest;
-                }
-            }
+            if (!_material) _material = CreateMaterial(style);
+            if (!_material) return tile;
             var mesh = new Mesh { name = colonySurface ? "Grassland canopy" : "Grassland blades", hideFlags = HideFlags.DontSave };
             if (g._vertices.Count > 65535) mesh.indexFormat = IndexFormat.UInt32;
             mesh.SetVertices(g._vertices);
@@ -445,6 +420,60 @@ namespace Vastcore.RegionMap
             tile.Mesh = mesh;
             tile.Object = go;
             return tile;
+        }
+
+        internal static Material CreateMaterial(RegionGrasslandStyle style)
+        {
+            Shader shader = Resources.Load<Shader>(ShaderResource);
+            if (!shader || !shader.isSupported) return null;
+            bool colonies = style == RegionGrasslandStyle.Colonies;
+            var material = new Material(shader) { name = "Meadow grass", hideFlags = HideFlags.DontSave };
+            material.SetFloat("_GrasslandContinuous", HasCanopy(style) ? 1f : 0f);
+            material.SetFloat("_GrasslandColonies", colonies ? 1f : 0f);
+            if (!UsesTussocks(style)) return material;
+            string texturePath = colonies ? "RegionMap3D/MeadowClumps" : TussockAtlas;
+            Texture2D atlas = Resources.Load<Texture2D>(texturePath);
+            if (!atlas)
+            {
+                Destroy(material);
+                throw new InvalidOperationException("Missing meadow atlas: " + texturePath);
+            }
+            material.SetTexture(colonies ? "_MeadowClumps" : "_MeadowTussocks", atlas);
+            if (colonies) material.SetTexture("_MeadowFarCanopy", FarCanopyTexture());
+            material.SetFloat("_GrasslandAlphaToMask", 1f);
+            material.EnableKeyword("GRASSLAND_TUSSOCKS");
+            material.renderQueue = (int)RenderQueue.AlphaTest;
+            return material;
+        }
+
+        /// <summary>Emits the shared meadow projections on terrain that supplies its own planting positions.</summary>
+        internal sealed class MeadowCurtainMesh
+        {
+            private readonly TileBuilder _builder = new TileBuilder();
+
+            internal void Plant(Vector3 foot, Vector3 groundNormal, Vector2 slope, Color32 color,
+                float yaw, float width, float height, int variant, bool detail)
+            {
+                var root = new Vector4(foot.x, foot.y, foot.z, detail ? DetailLayer : 0);
+                _builder.AddWideCurtain(foot, root, color, groundNormal, slope, yaw, yaw - .66f, width, height, .26f, variant);
+                _builder.AddWideCurtain(foot, root, color, groundNormal, slope, yaw, yaw + .60f, width * .91f, height * .94f, .36f, 2);
+                if (detail)
+                    _builder.AddWideCurtain(foot, root, color, groundNormal, slope, yaw, yaw + 1.56f, width * .80f, height * .91f, .29f, variant);
+            }
+
+            internal Mesh ToMesh(string name)
+            {
+                if (_builder._indices.Count == 0) return null;
+                var mesh = new Mesh { name = name, indexFormat = _builder._vertices.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+                mesh.SetVertices(_builder._vertices);
+                mesh.SetNormals(_builder._surfaceNormals);
+                mesh.SetColors(_builder._colors);
+                mesh.SetUVs(0, _builder._bladeData);
+                mesh.SetUVs(1, _builder._tussockData);
+                mesh.SetTriangles(_builder._indices, 0);
+                mesh.UploadMeshData(true);
+                return mesh;
+            }
         }
 
         private static bool HasGrassland(RegionData data, float gridX, float gridZ, float span)
@@ -959,7 +988,7 @@ namespace Vastcore.RegionMap
                 return new Vector3(su, sv, projection);
             }
 
-            private void AddWideCurtain(Vector3 foot, Vector4 root, Color32 light, Vector3 groundNormal, Vector2 slope,
+            internal void AddWideCurtain(Vector3 foot, Vector4 root, Color32 light, Vector3 groundNormal, Vector2 slope,
                 float windAngle, float curtainAngle, float width, float height, float outwardTilt, int tileIndex)
             {
                 float cos = Mathf.Cos(curtainAngle), sin = Mathf.Sin(curtainAngle);
@@ -1255,7 +1284,7 @@ namespace Vastcore.RegionMap
                 (1f - RegionNoise.Smooth(14f, 25f, Mathf.Abs(x)));
         }
 
-        private static Texture2D FarCanopyTexture()
+        internal static Texture2D FarCanopyTexture()
         {
             if (s_farCanopyTexture == null)
             {

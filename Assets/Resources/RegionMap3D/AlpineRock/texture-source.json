@@ -1,0 +1,13 @@
+{
+  "sets": [
+    {
+      "files": ["AlpineBoulders_*"],
+      "origin": "downloaded",
+      "source": "https://polyhaven.com/a/rock_moss_set_02",
+      "license": "CC0-1.0",
+      "author": "Kless Gyzen",
+      "retrieved": "2026-11-30",
+      "notes": "Seven rocks from the 2K glTF set, exported as two FBX levels of detail with shared UVs. The linear surface mask packs AO in G and inverted roughness in A."
+    }
+  ]
+}

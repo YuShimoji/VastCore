@@ -3,6 +3,8 @@ Shader "Vastcore/RegionAlpineWater"
     Properties
     {
         [HideInInspector] _FixedTime ("Fixed review time", Float) = -1
+        [HideInInspector] _BankReflectionTex ("Reflected banks", 2D) = "black" {}
+        [HideInInspector] _BankReflectionStrength ("Reflection strength", Float) = 0
     }
     SubShader
     {
@@ -23,8 +25,14 @@ Shader "Vastcore/RegionAlpineWater"
             #include "RegionAtmosphere.hlsl"
             #include "VastcoreSurfaceTech.hlsl"
 
+            TEXTURE2D(_BankReflectionTex);
+            SAMPLER(sampler_BankReflectionTex);
+
             CBUFFER_START(UnityPerMaterial)
                 float _FixedTime;
+                float _BankReflectionStrength;
+                float4x4 _BankReflectionVP;
+                float4 _BankReflectionPlane;
             CBUFFER_END
 
             struct Attributes
@@ -69,7 +77,7 @@ Shader "Vastcore/RegionAlpineWater"
                 float a = dot(flow, float2(1.35, 4.30));
                 float b = dot(flow, float2(-2.35, 6.23)) + cos(p.x * 0.75 + time * 0.48);
                 float c = dot(flow, float2(3.14, 13.7));
-                float2 waves = float2(sin(a) * 0.016 + sin(b) * 0.024, cos(a) * 0.033 + cos(b) * 0.047);
+                float2 waves = float2(sin(a) * 0.015 + sin(b) * 0.023, cos(a) * 0.025 + cos(b) * 0.037);
                 waves += half2(0.014, 0.021) * sin(c) * (1.0 - smoothstep(0.6, 2.7, fwidth(c)));
                 waves *= lerp(0.74, 2.25, rapid);
                 half3 n = normalize(input.normal + TransformObjectToWorldDir(float3(waves.x, 0.0, waves.y), false));
@@ -78,8 +86,8 @@ Shader "Vastcore/RegionAlpineWater"
                 float2 refracted = saturate(screen + offset);
                 float refDepth = LinearEyeDepth(SampleSceneDepth(refracted), _ZBufferParams);
                 half3 bed = SampleSceneColor(refDepth < eye + 0.02 ? screen : refracted);
-                half3 transmission = exp(-min(gap, 8.0) * half3(0.36h, 0.16h, 0.23h));
-                half3 water = bed * transmission + (1.0h - transmission) * half3(0.045h, 0.127h, 0.113h);
+                half3 transmission = exp(-min(gap, 8.0) * half3(0.31h, 0.15h, 0.26h));
+                half3 water = bed * transmission + (1.0h - transmission) * half3(0.031h, 0.114h, 0.099h);
                 half shallow = 1.0h - smoothstep(0.0h, 0.63h, gap);
                 water += shallow * (0.5h + 0.5h * sin(a + cos(b))) * half3(0.011h, 0.015h, 0.011h);
 
@@ -92,7 +100,26 @@ Shader "Vastcore/RegionAlpineWater"
                 half3 sky = RegionEvaluateSky(reflected, sun.direction, sun.color);
                 half bankOcclusion = lerp(0.29h, 0.84h, smoothstep(0.02h, 0.39h, reflected.y));
                 half fresnel = 0.021h + 0.64h * pow(1.0h - saturate(dot(n, view)), 4.7h);
-                half3 colour = lerp(water, sky * bankOcclusion, fresnel);
+                half3 reflection = sky * bankOcclusion;
+                if (_BankReflectionStrength > 0.0)
+                {
+                    float height = dot(_BankReflectionPlane, float4(input.world, 1.0));
+                    float3 planePoint = input.world - height * _BankReflectionPlane.xyz;
+                    float4 clip = mul(_BankReflectionVP, float4(planePoint, 1.0));
+                    float2 uv = clip.xy / max(clip.w, 0.01) * 0.5 + 0.5;
+                    #if UNITY_UV_STARTS_AT_TOP
+                        uv.y = 1.0 - uv.y;
+                    #endif
+                    uv += mul((float3x3)UNITY_MATRIX_V, n - input.normal).xy * lerp(0.076, 0.23, rapid);
+                    float edge = min(min(uv.x, uv.y), min(1.0 - uv.x, 1.0 - uv.y));
+                    half mirrorWeight = _BankReflectionStrength * smoothstep(0.0, 0.045, edge)
+                        * lerp(0.61h, 1.0h, smoothstep(0.13, 0.71, gap))
+                        * (1.0h - smoothstep(0.06, 0.40, abs(height))) * (1.0h - 0.72h * rapid);
+                    half3 bank = SAMPLE_TEXTURE2D(_BankReflectionTex, sampler_BankReflectionTex, saturate(uv)).rgb;
+                    reflection = lerp(reflection, bank, mirrorWeight);
+                    fresnel = lerp(fresnel, 0.022h + 0.80h * pow(1.0h - saturate(dot(n, view)), 3.7h), mirrorWeight);
+                }
+                half3 colour = lerp(water, reflection, fresnel);
                 half roughness = VastcoreSpecularAA(n, lerp(0.15h, 0.37h, rapid));
                 colour += RegionDirectSpecular(n, view, sun.direction, sun.color, sun.shadowAttenuation, roughness, half3(0.021h, 0.021h, 0.021h));
 

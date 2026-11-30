@@ -60,7 +60,7 @@ SP-021 段9の地上景観用。完成想定図と将来の本編接続は [SP-0
 
 同じメニューの `Rural Coastal` から `Wetland`、`Cliff Talus`、`Fields and Banks`、`Harbor Quay` を開ける。各区画の Prefab は `Assets/Art/EnvironmentPackages/RuralCoastal/<区画>/<区画>.prefab` にあり、個別に配置できる。再制作用のBlenderスクリプトは [build-rural-coastal.py](../../scripts/build-rural-coastal.py)。
 
-`Alpine River (Seed 9)` は地域探索の Play を開く。地図の「高山の渓流」で X30.9082、Y68.4082 の地点へ移動し、133 m の小径を歩ける。Esc で同じ地図へ戻る。[AlpineRiver.prefab](../../Assets/Resources/RegionMap3D/AlpineRiver.prefab) は Play 時に谷・流水・植生を生成する。他のシーンで水面を描くカメラは URP の Depth Texture と Opaque Texture を有効にする。[実機の比較](<D:/AI-Runs/VastCore/environment-packages/AlpineRiver/index.html>)
+`Alpine River (Seed 9)` は地域探索の Play を開く。地図の「高山の渓流」で X30.9082、Y68.4082 の地点へ移動し、133 m の小径を歩ける。Esc で同じ地図へ戻る。[AlpineRiver.prefab](../../Assets/Resources/RegionMap3D/AlpineRiver.prefab) は Play 時に谷・流水・植生を生成する。水面は URP の Depth Texture と Opaque Texture を使い、訪問時の淵は平面反射で対岸を映す。[同視点の実機比較](<D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/index.html>)
 
 FBX を組み合わせる区画の編集元は各フォルダの `layout.json`。`parts` は地形・水面・背景・地被・群れ・個体を持ち、各部品が FBX、LOD、材質と出所を参照する。`views` と `walk` は代表区画の撮影・歩行用。`layout.json` を選んで `Rebuild Selected Package Prefab` から再生成する。
 

@@ -143,13 +143,23 @@ namespace Vastcore.RegionMap.Editor
             foreach (int light in quick ? new[] { 38 } : Daylight)
             {
                 visit.SetSunAltitude(light);
-                RegionTerrainViewMenu.Capture(camera, output, $"ground-{light}.png");
+                Capture(visit, output, $"ground-{light}.png");
+                if (light == 38)
+                {
+                    visit.SetBankReflectionVisible(false);
+                    try { RegionTerrainViewMenu.Capture(camera, output, "ground-38-sky-only.png"); }
+                    finally { visit.SetBankReflectionVisible(true); }
+                }
                 if (light == 38 && !quick)
                 {
+                    bool post = visit.PostProcessing;
+                    visit.PostProcessing = false;
+                    try { RegionTerrainViewMenu.Capture(camera, output, "ground-38-without-post.png"); }
+                    finally { visit.PostProcessing = post; }
                     visit.Package.SetCoverVisible(false);
-                    RegionTerrainViewMenu.Capture(camera, output, "ground-38-without-props.png");
+                    Capture(visit, output, "ground-38-without-props.png");
                     visit.Package.SetGroundColourVisible(false);
-                    RegionTerrainViewMenu.Capture(camera, output, "ground-38-clay.png");
+                    Capture(visit, output, "ground-38-clay.png");
                     visit.Package.SetGroundColourVisible(true);
                     visit.Package.SetCoverVisible(true);
                     var water = visit.Package.transform.Find("River surface").gameObject;
@@ -164,7 +174,7 @@ namespace Vastcore.RegionMap.Editor
             }
             visit.SetSunAltitude(38f);
             visit.Walk.ShowProgress(.39f);
-            RegionTerrainViewMenu.Capture(camera, output, "riffle-38.png");
+            Capture(visit, output, "riffle-38.png");
             visit.Walk.ShowProgress(1f);
             if (visit.Walk.Progress < .999f) throw new InvalidOperationException("The walking route cannot reach its end.");
             if (quick) return;
@@ -176,8 +186,15 @@ namespace Vastcore.RegionMap.Editor
                 Vector3 eye = valley.TransformPoint(new Vector3(-33f, 38f, -39f));
                 Vector3 look = valley.TransformPoint(new Vector3(2f, 17f, 94f));
                 camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look - eye));
-                RegionTerrainViewMenu.Capture(camera, output, $"overview-{light}.png");
+                Capture(visit, output, $"overview-{light}.png");
             }
+        }
+
+        private static void Capture(RegionAlpineRiverVisit visit, string output, string name)
+        {
+            if (!visit.RefreshBankReflection(16f / 9f))
+                throw new InvalidOperationException("The URP camera could not render the alpine bank reflection.");
+            RegionTerrainViewMenu.Capture(visit.View, output, name);
         }
 
         private static void Finish(string output, string result, int exitCode)

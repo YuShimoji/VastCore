@@ -17,11 +17,15 @@ namespace Vastcore.RegionMap
         private const string Surfaces = "RegionMap3D/Surfaces/";
         private const string Meadow = "MapGenerator/Textures/Grass005_1K-JPG/Grass005_1K-JPG_";
         private const string FirAssets = "RegionMap3D/AlpineFir/";
+        private const string BoulderAssets = "RegionMap3D/AlpineRock/AlpineBoulders_";
         private const float RouteStart = -7f, RouteEnd = 124f;
         private readonly List<UnityEngine.Object> _assets = new List<UnityEngine.Object>();
+        private readonly List<(Vector2 Point, float Radius)> _grassExclusions = new List<(Vector2, float)>();
         private GameObject _land, _cover, _stones;
         private Material _ground;
         private Material _water;
+        private MeshRenderer _waterSurface;
+        private RegionAlpineRiverReflection _bankReflection;
 
         public static bool TryFindReach(RegionData region, out Vector2 map)
         {
@@ -71,16 +75,17 @@ namespace Vastcore.RegionMap
             if (!source) throw new InvalidOperationException("The alpine reach needs the shared natural prop registry.");
             _ground = Own(new Material(ShaderFor("RegionAlpineGround")) { name = "Alpine grass, gravel, rock and snow" });
             SetSurface(_ground, "Grass", Meadow + "Color", Meadow + "NormalGL", Meadow + "Roughness", Meadow + "AmbientOcclusion", Meadow + "Displacement");
+            _ground.SetTexture("_MeadowFarCanopy", RegionGrasslandCover.FarCanopyTexture());
             const string gravel = Surfaces + "Wash/Ground007_1K-JPG_";
             SetSurface(_ground, "Gravel", gravel + "Color", gravel + "NormalGL", gravel + "Roughness", gravel + "AmbientOcclusion", gravel + "Displacement");
-            const string rock = Surfaces + "Cliff/rock_boulder_cracked_";
+            const string rock = Surfaces + "Mudstone/dark_rock_02_";
             SetSurface(_ground, "Rock", rock + "diff_1k", rock + "nor_gl_1k", rock + "rough_1k", rock + "ao_1k", rock + "disp_1k");
             _water = Own(new Material(ShaderFor("RegionAlpineWater")) { name = "Flowing shallows and riffles" });
 
             _land = Group(transform, "Valley slopes and riverbed").gameObject;
             var ground = TerrainMesh();
             AddMesh(_land.transform, "Alpine valley terrain", ground, _ground, true).gameObject.AddComponent<MeshCollider>().sharedMesh = ground;
-            AddMesh(transform, "River surface", RiverMesh(), _water, false);
+            _waterSurface = AddMesh(transform, "River surface", RiverMesh(), _water, false);
             _stones = Group(transform, "Bank and riffle rocks").gameObject;
             BuildStones(source, new Random(seed));
             _cover = Group(transform, "Conifer stands and riparian plants").gameObject;
@@ -107,6 +112,15 @@ namespace Vastcore.RegionMap
 
         public void SetGroundColourVisible(bool visible) => _ground.SetFloat("_Clay", visible ? 0f : 1f);
         public void SetWaterTime(float seconds) => _water.SetFloat("_FixedTime", seconds);
+
+        internal bool RefreshBankReflection(Camera view, float aspect, bool force)
+        {
+            _bankReflection ??= new RegionAlpineRiverReflection(_waterSurface, _water, transform.position,
+                transform.TransformDirection(new Vector3(0f, 1f, -.022f)).normalized);
+            return _bankReflection.Refresh(view, aspect, force);
+        }
+
+        internal void SetBankReflectionVisible(bool visible) => _bankReflection?.Show(visible);
 
         private static float Center(float z) => -1.7f + 5.2f * Mathf.Sin(z * .025f) + 6.3f * Mathf.Sin(z * .012f + .15f);
         private static float Width(float z) => (4.0f + 4.0f * Bell(z - 20f, 32f) - 1.35f * Bell(z - 81f, 23f)
@@ -152,7 +166,11 @@ namespace Vastcore.RegionMap
                 float gorge = 10.4f * Bell(z - 71f, 34f) + 7.0f * Bell(z - 128f, 27f);
                 float notch = .52f * Mathf.Sin(z * .21f) + .34f * Mathf.Sin(z * .59f + .6f);
                 float ledge = .69f * Ramp(.81f + notch, 4.6f + notch, margin) + .31f * Ramp(4.5f, 13f, margin);
-                y += gorge * ledge;
+                float ribs = Mathf.PerlinNoise(z * .17f + margin * .21f, margin * .43f + 3f);
+                float joints = z * .18f - margin * .36f + .58f * ribs;
+                float crack = 1f - Ramp(.035f, .21f, Mathf.Abs(joints - Mathf.Round(joints)));
+                float face = Ramp(.7f, 2.1f, margin) * (1f - Ramp(5.4f, 10f, margin));
+                y += gorge * (ledge + face * (.14f * (ribs - .5f) - .071f * crack));
             }
             else y += 1.8f * Ramp(9f, 27f, margin);
             y += (side > 0f ? 18f : 12f) * Ramp(4f, 175f, margin);
@@ -263,16 +281,25 @@ namespace Vastcore.RegionMap
             rock.SetFloat("_RockObject", 1f);
             var damp = Own(new Material(rock) { name = "Saturated runnel stones" });
             damp.SetFloat("_ObjectWetness", .79f);
-            var boulders = source.Models("NAT", "nat_grassland_outcrop");
             var ledges = source.Models("NAT", "nat_stratified_slab");
             var cobbles = source.Models("NAT", "nat_pebble_cluster");
-            if (boulders.Count == 0 || ledges.Count == 0 || cobbles.Count == 0)
-                throw new InvalidOperationException("Shared boulders, ledges and cobbles must be present in the prop registry.");
+            if (ledges.Count == 0 || cobbles.Count == 0)
+                throw new InvalidOperationException("Shared ledges and cobbles must be present in the prop registry.");
 
-            RegionPropModel wedge = ledges[Mathf.Min(1, ledges.Count - 1)];
-            PlaceStone(wedge, rock, Center(2.4f) - Width(2.4f) - .54f, 2.4f, new Vector3(2.8f, 1.69f, 2.1f), -23f);
-            PlaceStone(boulders[0], rock, Center(-.3f) - Width(-.3f) - .60f, -.3f, new Vector3(1.82f, .83f, 1.39f), 37f);
-            PlaceStone(ledges[0], damp, Center(4.3f) - Width(4.3f) + 1.17f, 4.3f, new Vector3(2.45f, 1.12f, 1.56f), -13f);
+            MeshFilter[] near = LoadBoulderMeshes("near");
+            MeshFilter[] far = LoadBoulderMeshes("far");
+            if (near.Length != far.Length || near.Length < 6)
+                throw new InvalidOperationException("Alpine boulder models must provide matching near and far meshes.");
+            for (int i = 0; i < near.Length; i++)
+                if (near[i].name != far[i].name) throw new InvalidOperationException("Alpine boulder LOD names must match.");
+            Material weathered = BoulderMaterial();
+            var wetBoulder = Own(new Material(weathered) { name = "Wet boulder faces" });
+            wetBoulder.SetColor("_BaseColor", new Color(.82f, .82f, .78f));
+            wetBoulder.SetFloat("_Smoothness", .83f);
+
+            PlaceBoulder(near[5], far[5], weathered, Center(2.4f) - Width(2.4f) - .54f, 2.4f, new Vector3(2.55f, 1.4f, 1.98f), -23f);
+            PlaceBoulder(near[0], far[0], weathered, Center(-.3f) - Width(-.3f) - .60f, -.3f, new Vector3(1.82f, .83f, 1.39f), 37f);
+            PlaceBoulder(near[3], far[3], wetBoulder, Center(4.3f) - Width(4.3f) + 1.17f, 4.3f, new Vector3(2.45f, 1.12f, 1.56f), -13f);
             for (int i = 0; i < 64; i++)
             {
                 float z = Range(random, -24f, 239f);
@@ -280,15 +307,19 @@ namespace Vastcore.RegionMap
                 float x = Center(z) + sign * (Width(z) + Range(random, -1.8f, 2f));
                 if (Mathf.Abs(x - Trail(z)) < 1.45f) continue;
                 float size = Range(random, .5f, 1.85f);
-                PlaceStone(boulders[i % boulders.Count], Height(x, z) < Water(z) + .12f ? damp : rock,
+                int shape = i % near.Length;
+                PlaceBoulder(near[shape], far[shape], Height(x, z) < Water(z) + .12f ? wetBoulder : weathered,
                     x, z, new Vector3(size, size * Range(random, .28f, .58f), size * .78f), Range(random, 0f, 360f));
             }
-            for (int i = 0; i < 24; i++)
+            for (int i = 0; i < 32; i++)
             {
-                float z = 32f + 4.35f * i + Range(random, -2.1f, 2.1f);
-                float x = Center(z) + Width(z) + Range(random, 1.6f, 5f);
-                float size = Range(random, 3.3f, 7.0f);
-                PlaceStone(ledges[i % ledges.Count], rock, x, z, new Vector3(size, size * Range(random, .74f, 1.12f), size * .78f), Range(random, -17f, 21f), .55f);
+                float z = 30f + 3.43f * i + Range(random, -2.5f, 2.5f);
+                float margin = Range(random, -.30f, 1.35f);
+                float x = Center(z) + Width(z) + margin;
+                float size = Range(random, 1.6f, 4.2f);
+                int shape = (i * 3 + 1) % near.Length;
+                PlaceBoulder(near[shape], far[shape], margin < .4f ? wetBoulder : weathered, x, z,
+                    new Vector3(size * .88f, size * Range(random, .40f, .61f), size), Range(random, -44f, 37f), .39f);
             }
             for (int i = 0; i < 75; i++)
             {
@@ -314,8 +345,55 @@ namespace Vastcore.RegionMap
             }
         }
 
+        private static MeshFilter[] LoadBoulderMeshes(string lod)
+        {
+            GameObject catalogue = Resources.Load<GameObject>(BoulderAssets + lod);
+            if (!catalogue) throw new InvalidOperationException("Missing alpine boulder catalogue for LOD " + lod);
+            MeshFilter[] meshes = catalogue.GetComponentsInChildren<MeshFilter>();
+            Array.Sort(meshes, (a, b) => string.CompareOrdinal(a.name, b.name));
+            return meshes;
+        }
+
+        private Material BoulderMaterial()
+        {
+            Texture2D albedo = Resources.Load<Texture2D>(BoulderAssets + "Color");
+            Texture2D normal = Resources.Load<Texture2D>(BoulderAssets + "NormalGL");
+            Texture2D mask = Resources.Load<Texture2D>(BoulderAssets + "mask");
+            if (!albedo || !normal || !mask) throw new InvalidOperationException("Missing alpine boulder material maps.");
+            var material = Own(new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Weathered alpine boulders" });
+            material.SetTexture("_BaseMap", albedo);
+            material.SetTexture("_BumpMap", normal);
+            material.SetTexture("_MetallicGlossMap", mask);
+            material.SetTexture("_OcclusionMap", mask);
+            material.SetFloat("_Smoothness", .6f);
+            material.EnableKeyword("_NORMALMAP");
+            material.EnableKeyword("_METALLICSPECGLOSSMAP");
+            material.EnableKeyword("_OCCLUSIONMAP");
+            return material;
+        }
+
+        private void PlaceBoulder(MeshFilter near, MeshFilter far, Material material, float x, float z,
+            Vector3 size, float yaw, float burial = .18f)
+        {
+            ExcludeTallGrass(x, z, size);
+            Transform root = Group(_stones.transform, near.name);
+            root.SetLocalPositionAndRotation(new Vector3(x, Height(x, z) - size.y * burial, z), Quaternion.Euler(0, yaw, 0));
+            Bounds bounds = near.sharedMesh.bounds;
+            Transform body = Group(root, "Boulder geometry");
+            body.localScale = new Vector3(size.x / bounds.size.x, size.y / bounds.size.y, size.z / bounds.size.z);
+            body.localPosition = -Vector3.Scale(new Vector3(bounds.center.x, bounds.min.y, bounds.center.z), body.localScale);
+            var group = root.gameObject.AddComponent<LODGroup>();
+            group.SetLODs(new[]
+            {
+                new LOD(.065f, new Renderer[] { AddMesh(body, "Near", near.sharedMesh, material, true, owned: false) }),
+                new LOD(.006f, new Renderer[] { AddMesh(body, "Far", far.sharedMesh, material, true, owned: false) }),
+            });
+            group.RecalculateBounds();
+        }
+
         private void PlaceStone(RegionPropModel model, Material material, float x, float z, Vector3 size, float yaw, float burial = .16f)
         {
+            ExcludeTallGrass(x, z, size);
             Transform root = Group(_stones.transform, model.Variant);
             root.SetLocalPositionAndRotation(new Vector3(x, Height(x, z) - size.y * burial, z), Quaternion.Euler(0f, yaw, 0f));
             Transform body = Group(root, "Rock geometry");
@@ -368,25 +446,24 @@ namespace Vastcore.RegionMap
             var fullTrees = Forms(RegionWoodlandForm.Conifer, true);
             Mesh reducedFir = Own(trees[3].ToMesh("Fir crown and trunk LOD"));
             PlaceFir(closeFir, fir, twigs, branches, reducedFir, foliage, Trail(3f) - 9.8f, 3f, 10.2f, 76f);
+            PlaceFir(closeFir, fir, twigs, branches, reducedFir, foliage, Trail(13f) - 6.1f, 13f, 11.4f, 124f);
             PlaceFir(closeFir, fir, twigs, branches, reducedFir, foliage, Center(22f) + Width(22f) + 8.9f, 22f, 10.9f, 243f);
             var shrubs = Forms(RegionWoodlandForm.Shrub, true, RegionWoodlandPreset.NaturePark);
-            var grasses = Forms(RegionWoodlandForm.Grass, true, RegionWoodlandPreset.NaturePark);
-            var shortGrass = Forms(RegionWoodlandForm.ShortGrass, true);
-            int highDetail = 2;
+            int highDetail = 3;
             for (int section = 0; section < 9; section++)
             {
                 float start = -42f + section * 54f;
                 bool near = section < 4;
                 var stand = new RegionWoodlandGeometry();
-                for (int i = 0; i < (near ? 235 : 202); i++)
+                for (int i = 0; i < (near ? 395 : 202); i++)
                 {
                     float z = start + Range(random, 0f, 54f);
-                    float margin = Range(random, 7f, 72f + section * 47f);
+                    float margin = Range(random, 8.8f, 64f + section * 38f);
                     float x = Center(z) + Width(z) + margin + 1.6f;
-                    if (i % 2 != 0) x = Center(z) - Width(z) - margin - (near ? 11f : 0f);
-                    float group = Mathf.PerlinNoise(x * .047f + 2f, z * .044f + 9f);
-                    if (group < .43f || Height(x, z) > 325f) continue;
-                    float size = Range(random, 5.5f, near ? 15f : 18f);
+                    if (i % 2 != 0) x = Center(z) - Width(z) - margin - (near ? 9f : 0f);
+                    float group = Mathf.PerlinNoise(x * .020f + 2f, z * .027f + 9f);
+                    if (group < .46f || Height(x, z) > 325f) continue;
+                    float size = Range(random, 6.4f, near ? 16.1f : 18f);
                     float yaw = Range(random, 0f, 360f);
                     if (z > -12f && z < 116f && margin < 32f && highDetail < 37)
                     {
@@ -399,23 +476,88 @@ namespace Vastcore.RegionMap
                     AddMesh(_cover.transform, "Fir stands " + section, stand.ToMesh("Fir stands " + section), foliage, false);
                 if (!near) continue;
                 var plants = new RegionWoodlandGeometry();
-                for (int i = 0; i < 3060; i++)
+                for (int i = 0; i < 1080; i++)
                 {
                     float z = start + Range(random, 0f, 54f);
-                    float margin = Range(random, .2f, 28f) * Range(random, .20f, 1f);
+                    float margin = Range(random, .55f, 17f) * Range(random, .44f, 1f);
                     float x = Center(z) + (i % 3 == 0 ? 1f : -1f) * (Width(z) + margin);
-                    if (Mathf.Abs(x - Trail(z)) < .57f) continue;
-                    float cluster = Mathf.PerlinNoise(x * .45f + 26f, z * .31f + 8f);
-                    if (cluster < .36f) continue;
-                    bool sedge = margin < 1.5f || cluster > .69f;
-                    float height = Range(random, .13f, sedge ? .70f : .43f);
-                    RegionWoodlandGeometry[] forms = sedge ? grasses : shortGrass;
-                    Vector3 origin = new Vector3(x, Height(x, z) - .025f, z);
-                    plants.Append(forms[i % forms.Length], origin, height, height * (sedge ? 1.12f : 1.46f), Range(random, 0f, 360f));
-                    if (i % 17 == 0 && margin > .75f && Mathf.Abs(x - Trail(z)) > 1.65f && cluster > .46f)
-                        Plant(plants, shrubs, i, x, z, Range(random, .27f, 1.15f), Range(random, 0f, 360f));
+                    if (Mathf.Abs(x - Trail(z)) < 1.85f || !GrassCanGrow(x, z, .84f)) continue;
+                    float cluster = Mathf.PerlinNoise(x * .21f + 26f, z * .26f + 8f);
+                    if (cluster < .62f || i % 4 != 0) continue;
+                    Plant(plants, shrubs, i, x, z, Range(random, .43f, 1.42f), Range(random, 0f, 360f));
                 }
-                AddMesh(_cover.transform, "Sedges and shrubs " + section, plants.ToMesh("Sedges and shrubs " + section), foliage, true);
+                if (plants.TriangleCount > 0)
+                    AddMesh(_cover.transform, "Riparian shrubs " + section, plants.ToMesh("Riparian shrubs " + section), foliage, true);
+            }
+            BuildBankMeadow();
+        }
+
+        private void ExcludeTallGrass(float x, float z, Vector3 size)
+        {
+            if (size.y < .34f || Height(x, z) < Water(z) - .12f) return;
+            _grassExclusions.Add((new Vector2(x, z), Mathf.Min(size.x, size.z) * .41f));
+        }
+
+        private bool GrassCanGrow(float x, float z, float minNormalY)
+        {
+            if (BankNormal(x, z).y < minNormalY) return false;
+            var point = new Vector2(x, z);
+            foreach (var stone in _grassExclusions)
+                if ((point - stone.Point).sqrMagnitude < stone.Radius * stone.Radius) return false;
+            return true;
+        }
+
+        private static Vector3 BankNormal(float x, float z)
+        {
+            const float step = .34f;
+            return new Vector3(Height(x - step, z) - Height(x + step, z), step * 2f,
+                Height(x, z - step) - Height(x, z + step)).normalized;
+        }
+
+        private void BuildBankMeadow()
+        {
+            Material shared = RegionGrasslandCover.CreateMaterial(RegionGrasslandStyle.Colonies);
+            if (!shared) throw new InvalidOperationException("The meadow grass shader is required for the riverbank.");
+            Material material = Own(shared);
+            material.SetVector("_MeadowLeafTint", new Vector4(.68f, .84f, .67f, 1f));
+            Transform meadow = Group(_cover.transform, "Crossed meadow grass");
+            const int section = 28;
+            for (int band = 0; band < 2; band++)
+            {
+                bool detail = band == 0;
+                float spacing = detail ? .49f : 1.01f;
+                float breadth = detail ? 17f : 39f;
+                for (int start = -18; start < (detail ? 157 : 206); start += section)
+                {
+                    var curtains = new RegionGrasslandCover.MeadowCurtainMesh();
+                    for (int j = 0; j < section / spacing; j++)
+                    for (int i = 0; i < breadth / spacing; i++)
+                    for (int bank = -1; bank <= 1; bank += 2)
+                    {
+                        int row = start * 64 + j;
+                        uint salt = (uint)(2251 + band * 310 + bank * 49);
+                        float z = start + (j + RegionNoise.Hash01(i, row, salt)) * spacing;
+                        float margin = .44f + (i + RegionNoise.Hash01(i, row, salt + 1)) * spacing;
+                        float x = Center(z) + bank * (Width(z) + margin);
+                        float growth = Mathf.PerlinNoise(x * .22f + 15f, z * .15f + 1f);
+                        float trail = Mathf.Abs(x - Trail(z));
+                        float shoulder = Ramp(.77f, 1.77f, trail);
+                        float moisture = 1f - Ramp(1.25f, 12f, margin);
+                        float coverage = Mathf.Lerp(.39f, .96f, Ramp(.30f, .62f, growth)) * Ramp(.2f, .66f, margin);
+                        if (trail < .78f || RegionNoise.Hash01(i, row, salt + 2) > coverage * .93f || !GrassCanGrow(x, z, .77f)) continue;
+                        Vector3 normal = BankNormal(x, z);
+                        var slope = new Vector2(-normal.x, -normal.z) / normal.y;
+                        float variety = RegionNoise.Hash01(i, row, salt + 3);
+                        float height = Mathf.Lerp(.22f, .54f, growth * .64f + moisture * .36f) * Mathf.Lerp(.57f, 1f, shoulder);
+                        float width = spacing * Mathf.Lerp(1.25f, 1.91f, variety) * Mathf.Lerp(.70f, 1f, shoulder);
+                        float yaw = .75f + (RegionNoise.Hash01(i, row, salt + 4) - .5f) * 2.75f;
+                        var tint = new Color32((byte)(255 * growth), (byte)(255 * variety), 249, (byte)(255 * moisture));
+                        int variant = moisture > .45f ? 1 : variety > .81f ? 3 : 0;
+                        curtains.Plant(new Vector3(x, Height(x, z) - .25f * height, z), normal, slope, tint, yaw, width, height, variant, detail);
+                    }
+                    Mesh mesh = curtains.ToMesh("Bank meadow " + start + (detail ? " near" : " middle"));
+                    if (mesh) AddMesh(meadow, mesh.name, mesh, material, false);
+                }
             }
         }
 
@@ -496,10 +638,10 @@ namespace Vastcore.RegionMap
             return group.transform;
         }
 
-        private MeshRenderer AddMesh(Transform parent, string name, Mesh mesh, Material material, bool cast)
+        private MeshRenderer AddMesh(Transform parent, string name, Mesh mesh, Material material, bool cast, bool owned = true)
         {
             GameObject node = Group(parent, name).gameObject;
-            node.AddComponent<MeshFilter>().sharedMesh = Own(mesh);
+            node.AddComponent<MeshFilter>().sharedMesh = owned ? Own(mesh) : mesh;
             var renderer = node.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = cast ? ShadowCastingMode.On : ShadowCastingMode.Off;
@@ -531,6 +673,7 @@ namespace Vastcore.RegionMap
 
         private void OnDestroy()
         {
+            _bankReflection?.Dispose();
             foreach (UnityEngine.Object asset in _assets) if (asset) Destroy(asset);
             _assets.Clear();
         }

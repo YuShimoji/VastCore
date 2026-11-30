@@ -7,6 +7,7 @@ Shader "Vastcore/RegionAlpineGround"
         [NoScaleOffset] _GrassRoughness ("Meadow roughness", 2D) = "white" {}
         [NoScaleOffset] _GrassAO ("Meadow occlusion", 2D) = "white" {}
         [NoScaleOffset] _GrassHeight ("Meadow height", 2D) = "gray" {}
+        [NoScaleOffset] _MeadowFarCanopy ("Meadow cover", 2D) = "white" {}
         [NoScaleOffset] _GravelColor ("Gravel albedo", 2D) = "white" {}
         [NoScaleOffset] _GravelNormal ("Gravel normal GL", 2D) = "gray" {}
         [NoScaleOffset] _GravelRoughness ("Gravel roughness", 2D) = "white" {}
@@ -38,6 +39,7 @@ Shader "Vastcore/RegionAlpineGround"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "RegionAtmosphere.hlsl"
+            #include "RegionGrasslandHabitat.hlsl"
             #include "VastcoreSurfaceTech.hlsl"
 
             TEXTURE2D(_GrassColor); SAMPLER(sampler_GrassColor);
@@ -105,22 +107,22 @@ Shader "Vastcore/RegionAlpineGround"
             GroundLayer Gravel(float2 uv)
             {
                 GroundLayer s;
-                s.albedo = RegionDisplayToLinear(SAMPLE_TEXTURE2D(_GravelColor, sampler_GrassColor, uv).rgb);
-                s.normal = ReadNormalGL(SAMPLE_TEXTURE2D(_GravelNormal, sampler_GrassColor, uv));
-                s.roughness = SAMPLE_TEXTURE2D(_GravelRoughness, sampler_GrassColor, uv).r;
-                s.ao = SAMPLE_TEXTURE2D(_GravelAO, sampler_GrassColor, uv).r;
-                s.height = SAMPLE_TEXTURE2D(_GravelHeight, sampler_GrassColor, uv).r;
+                s.albedo = RegionDisplayToLinear(SAMPLE_TEXTURE2D(_GravelColor, sampler_MeadowFarCanopy, uv).rgb);
+                s.normal = ReadNormalGL(SAMPLE_TEXTURE2D(_GravelNormal, sampler_MeadowFarCanopy, uv));
+                s.roughness = SAMPLE_TEXTURE2D(_GravelRoughness, sampler_MeadowFarCanopy, uv).r;
+                s.ao = SAMPLE_TEXTURE2D(_GravelAO, sampler_MeadowFarCanopy, uv).r;
+                s.height = SAMPLE_TEXTURE2D(_GravelHeight, sampler_MeadowFarCanopy, uv).r;
                 return s;
             }
 
             GroundLayer Rock(float2 uv)
             {
                 GroundLayer s;
-                s.albedo = RegionDisplayToLinear(SAMPLE_TEXTURE2D(_RockColor, sampler_GrassColor, uv).rgb);
-                s.normal = ReadNormalGL(SAMPLE_TEXTURE2D(_RockNormal, sampler_GrassColor, uv));
-                s.roughness = SAMPLE_TEXTURE2D(_RockRoughness, sampler_GrassColor, uv).r;
-                s.ao = SAMPLE_TEXTURE2D(_RockAO, sampler_GrassColor, uv).r;
-                s.height = SAMPLE_TEXTURE2D(_RockHeight, sampler_GrassColor, uv).r;
+                s.albedo = RegionDisplayToLinear(SAMPLE_TEXTURE2D(_RockColor, sampler_MeadowFarCanopy, uv).rgb);
+                s.normal = ReadNormalGL(SAMPLE_TEXTURE2D(_RockNormal, sampler_MeadowFarCanopy, uv));
+                s.roughness = SAMPLE_TEXTURE2D(_RockRoughness, sampler_MeadowFarCanopy, uv).r;
+                s.ao = SAMPLE_TEXTURE2D(_RockAO, sampler_MeadowFarCanopy, uv).r;
+                s.height = SAMPLE_TEXTURE2D(_RockHeight, sampler_MeadowFarCanopy, uv).r;
                 return s;
             }
 
@@ -136,22 +138,24 @@ Shader "Vastcore/RegionAlpineGround"
                 // Blend a top projection and the dominant vertical face without stretching the cliff texture.
                 bool alongX = abs(n.x) > abs(n.z);
                 float2 face = alongX ? p.zy : p.xy;
+                face.y += face.x * 0.26;
                 half sideWeight = 1.0h - smoothstep(0.29h, 0.82h, abs(n.y));
-                float tile = lerp(0.69, 0.29, smoothstep(38.0, 160.0, distance(_WorldSpaceCameraPos, p)));
+                float tile = lerp(0.59, 0.31, smoothstep(48.0, 155.0, distance(_WorldSpaceCameraPos, p)));
                 GroundLayer rock = Rock(uv * tile);
                 GroundLayer side = Rock(face * tile * float2(0.99, 1.20) + float2(0.31, 0.52));
                 rock.albedo = lerp(rock.albedo, side.albedo, sideWeight);
                 half luma = dot(rock.albedo, half3(0.23h, 0.53h, 0.24h));
-                float2 veinUv = float2(p.x * 1.62 + p.z * 0.9, p.y * 4.6 + p.z * 0.51);
-                float veinFootprint = max(length(ddx(veinUv)), length(ddy(veinUv)));
-                half vein = lerp(VastcoreNoise2D(veinUv), 0.48h, smoothstep(0.28, 1.12, veinFootprint));
-                rock.albedo = lerp(rock.albedo, luma * half3(0.87h, 0.95h, 1.12h), 0.76h) * lerp(0.64h, 1.27h, macro);
-                rock.albedo *= smoothstep(0.15h, 0.73h, vein) * 0.39h + 0.68h;
+                // The dark stone scan sits around 0.04 linear reflectance. Keep its crevices at
+                // that scale while setting the exposed faces to the lighter alpine bedrock.
+                half3 stoneAlbedo = lerp(rock.albedo, luma * half3(0.98h, 1.00h, 1.02h), 0.78h);
+                rock.albedo = stoneAlbedo * lerp(1.65h, 4.65h, smoothstep(0.013h, 0.049h, luma))
+                    * lerp(0.86h, 1.31h, macro);
                 rock.roughness = lerp(rock.roughness, side.roughness, sideWeight);
                 rock.ao = lerp(rock.ao, side.ao, sideWeight);
                 half3 sideTangent = alongX ? half3(0, 0, 1) : half3(1, 0, 0);
                 half3 rockGradient = lerp(tangent * rock.normal.x + bitangent * rock.normal.y,
                     sideTangent * side.normal.x + half3(0, side.normal.y, 0), sideWeight);
+                rockGradient -= n * dot(rockGradient, n);
 
                 half3 albedo = rock.albedo;
                 half3 gradient = rockGradient;
@@ -162,7 +166,7 @@ Shader "Vastcore/RegionAlpineGround"
                 if (_RockObject < 0.5h)
                 {
                     GroundLayer grass = Grass(uv * 0.86);
-                    GroundLayer gravel = Gravel(uv * 1.02 + 0.57);
+                    GroundLayer gravel = Gravel(p.xz * 1.62 + 0.57);
                     half3 cover = input.paint.rgb;
                     half scatter = VastcoreNoise2D(p.xz * 2.8 + 5.1) * VastcoreNoise2D(p.xz * 0.51 - 7.9);
                     half flecks = smoothstep(0.29h, 0.66h, scatter + input.paint.g * .29h) * cover.x * .54h;
@@ -170,8 +174,10 @@ Shader "Vastcore/RegionAlpineGround"
                     half3 w = VastcoreHeightBlend3(cover, half3(grass.height, gravel.height, rock.height), 0.35h);
                     half meadow = pow(max(0.012h, dot(grass.albedo, half3(0.19h, 0.65h, 0.16h))), 0.65h);
                     grass.albedo = lerp(grass.albedo * 1.4h, meadow * half3(0.70h, 0.72h, 0.37h), 0.62h);
-                    grass.albedo *= lerp(half3(0.73h, 0.81h, 0.65h), half3(1.64h, 1.30h, 0.94h), macro);
-                    gravel.albedo *= half3(1.28h, 1.19h, 1.04h) * lerp(0.77h, 1.25h, macro);
+                    half3 canopy = SampleMeadowFarCanopy(p.xz, macro);
+                    half canopyWeight = lerp(0.35h, 0.57h, smoothstep(12.0, 57.0, distance(_WorldSpaceCameraPos, p)));
+                    grass.albedo = lerp(grass.albedo, canopy, canopyWeight) * lerp(0.76h, 1.26h, macro);
+                    gravel.albedo *= half3(1.42h, 1.27h, 0.99h) * lerp(0.77h, 1.25h, macro);
                     albedo = grass.albedo * w.x + gravel.albedo * w.y + rock.albedo * w.z;
                     half2 slope = grass.normal.xy * w.x + gravel.normal.xy * w.y * 0.84h;
                     gradient = tangent * slope.x + bitangent * slope.y + rockGradient * w.z;
