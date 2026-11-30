@@ -654,7 +654,7 @@
           ],
           "delegateRecommended": false,
           "quality": {
-            "status": "ready",
+            "status": "meets_target",
             "targetGap": "単独気象サンプルは達成。本編 RegionMap ダイブ接続と PC Player GPU 計測は区間Eへ持ち越し",
             "evidence": "D:/AI-Runs/VastCore/cumulonimbus-realism/index.html"
           }
@@ -669,7 +669,7 @@
           "missing": [],
           "delegateRecommended": false,
           "quality": {
-            "status": "ready",
+            "status": "meets_target",
             "targetGap": null,
             "evidence": "D:/AI-Runs/VastCore/cumulonimbus-realism/index.html"
           }
@@ -687,7 +687,7 @@
           "missing": [],
           "delegateRecommended": false,
           "quality": {
-            "status": "ready",
+            "status": "meets_target",
             "targetGap": null,
             "evidence": "D:/AI-Runs/VastCore/cumulonimbus-realism/index.html"
           }

@@ -167,13 +167,20 @@ $rejectedRounds = 0
 $roundHashes = @{}
 for ($i = 0; $i -lt $iters.Count; $i++) {
     $it = $iters[$i]
+    $round = $i + 1
     if ([string]::IsNullOrWhiteSpace([string]$it.diagnosis) -or [string]::IsNullOrWhiteSpace([string]$it.action)) {
         Add-Err "iterations[$i] must specify diagnosis and action."
     }
     if ($it.structuralPivot -eq $true) { $hasPivot = $true }
 
+    if ($it.PSObject.Properties['kept'] -and ($it.kept -is [bool]) -and (-not $it.kept)) {
+        $rejectedRounds++
+        if ([string]::IsNullOrWhiteSpace([string]$it.rejectReason)) {
+            Add-Err "iterations[$i] was not kept but has no rejectReason. Record it and add a row to DS-015 4.4."
+        }
+    }
+
     if ($strictGround) {
-        $round = $i + 1
         if ([string]$it.round -ne [string]$round) {
             Add-Err "iterations[$i].round must be $round."
         }
@@ -183,13 +190,9 @@ for ($i = 0; $i -lt $iters.Count; $i++) {
         if ($it.kept -isnot [bool]) {
             Add-Err "iterations[$i].kept must be true or false (DS-015 3.4)."
         }
-        elseif (-not $it.kept) {
-            $rejectedRounds++
-            if ([string]::IsNullOrWhiteSpace([string]$it.rejectReason)) {
-                Add-Err "iterations[$i] was not kept but has no rejectReason. Record it and add a row to DS-015 4.4."
-            }
-        }
+    }
 
+    if ($strictGround -or -not [string]::IsNullOrWhiteSpace([string]$it.evidenceImage)) {
         $hash = Get-EvidenceImageHash "iterations[$i].evidenceImage" $it.evidenceImage
         if ($hash) {
             if ($beforeHash -and $hash -eq $beforeHash) {
@@ -208,7 +211,7 @@ for ($i = 0; $i -lt $iters.Count; $i++) {
 if ($stopReason -eq 'escalated_after_pivot' -and -not $hasPivot) {
     Add-Err "stopReason='escalated_after_pivot' requires at least one iteration with structuralPivot=true."
 }
-if ($strictGround -and $rejectedRounds -ge 2 -and -not $hasPivot) {
+if ($rejectedRounds -ge 2 -and -not $hasPivot) {
     Add-Err "Found $rejectedRounds rejected round(s) (kept=false) without any structuralPivot=true. After two failed adjustments, rebuild the underlying assets or switch rendering method (DS-015 §4.1)."
 }
 

@@ -217,6 +217,13 @@
 
   反映：DS-016 Phase S1・S2（`VastcoreSurfaceTech.hlsl`・`VastcoreSpatialRendering.cs`・`RegionTownSolid.shader` フルPBR＋Interior Mapping・`EnvironmentPackageGround.shader` 3層Height Blend・`PC_Renderer.asset` DBuffer Decal・`TexturePipelineUnity.cs` Mipmap Streaming）を実装・実機レンダリング検証し、雨天・都市・洞窟・海岸水際・森林湿地・遺構産業の6ジャンル制作 Prompt と独立監査レビュー Prompt を `D:\AI-Runs\VastCore\mission-packets\GENRE_PROMPTS_AND_REVIEW_LOOP.md`（および `genre-packs/`）へ整備した。
 
+- 2026-11-30（初回品質の安定化・ノウハウ還流・3レーンコスト削減）。本人原文：
+  > このプロジェクトで、急激に画が改善されることもあれば、具体的なPromptを与えても初回ではクオリティの足りない生成物が出来上がったりしています。ユーザー側としてどのように対応すればよいのか混乱するのと、最初からより精度の高い作業をさせたいこと、および作業のノウハウがプロジェクトに反映されているか／反映される仕組みが不十分なのではないかと懸念しているため分析・改善して欲しいです。
+  > ・積乱雲のビジュアル改善とリアル化　では、初回はまだ薄い雲でしたが、その後の簡単な指摘だけでボリュメトリックな雲ができています。
+  > ・Codex, Claude Code, Antigravityの3つに同時に出した環境パッケージの制作依頼では、最終的に3レーンとも同程度のクオリティで提出されました。ただ、現状では安定してきたもののまだまだクオリティを上げて欲しいです。今後刷新するときにコストが掛かりすぎないようにしたく、またどのエージェントでも精度高く開発をさせたいです。
+
+  反映：`environment-readiness.json`（`weather_sky` の `quality.status: "ready"` 誤記による `build-work-hub.py` 停止）を修正し、`check-project-state.ps1` へ台帳スキーマ検査を追加。`DS-016 §4.4`（Round 0 構造天井プリフライト＆知識還流プロトコル）と §3 空/体積雲/HDR レシピ、`OPERATOR_WORKFLOW.md`（Look-Dev/本撮影2段階分離、同時競作廃止→1制作+R0独立監査、既存改善時の指定型）、`REPO_LOCAL_RULES.md`（`-RequireSpatialTechGate` 標準化）、`check-env-package-review.ps1`（非地表パッケージへの `kept`/`rejectReason`/画像重複/2回不発ピボット検査適用）を更新した。
+
 ## Standing Reporting Preferences
 
 - Use Japanese for normal project reports.

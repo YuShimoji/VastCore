@@ -73,6 +73,7 @@ Unity 6000.3 / URP 17.3（Forward+ 有効・Linear 色空間・GPU予算 1600×9
 | **森林・密林・自然公園**<br/>（区間D） | `T1-PBR`＋`T7-HEIGHTBLEND`（落葉・腐植土・小径土・礫の高さ混合）<br/>`T9-WEATHERING`（根元・北面の苔、沢沿い湿潤暗化）<br/>`T12-SSS`（枝葉・シダの逆光透過） | `T2-DETAIL`（近景樹皮の Detail Normal）<br/>`T13-VOLUMETRIC`（樹冠の隙間からの木漏れ日シャフト）<br/>`T11-BOUNCE`（林冠下の緑バウンスと AO 制御） | `EnvironmentPackageGround.shader` が頂点カラー線形補間のみで境界が甘い。Height Blend＋Roughness/AO 配線へ引き上げる |
 | **海岸・河川・水際**<br/>（区間C・E） | `T1-PBR`＋`T7-HEIGHTBLEND`（乾砂・湿砂・丸礫・岩盤の高さ混合）<br/>`T9-WEATHERING`（潮位・遡上連動の多孔質暗化＋低 Roughness 水膜）<br/>`T3-SPECAA`（濡れ岩・波面の鏡面チラつき防止） | `T4-POM`（丸礫州・フジツボ/波食棚の近景立体視差）<br/>`T8-DECAL`（海藻・塩吹き・岸壁の潮位汚れ帯デカール） | `HarborQuay` 等の潮位汚れ帯が淡く、礫州の近景立体感がポリゴン頼み。Wetness 物理式と POM/Decal で補強可能 |
 | **砂岩・荒野・巨大構造物**<br/>（段8・段5） | `T1-PBR`＋`T6-TRIPLANAR`＋`T7-HEIGHTBLEND`＋`T10-RVTSKIRT`（実装済基盤の維持） | `T4-POM`（アルコーブ近景岩壁・遺跡レリーフ彫刻）<br/>`T15-TRIMPROC`（巨大構造物用の風化巨石・金属装飾 Trim Sheet） | 遠中景の錐・扇状地の形状改善と、段5構造物着手時の Trim Sheet＋POM 組み合わせが次段階 |
+| **空・体積雲・気象・HDR照明**<br/>（`com.vastcore.weather` / 区間E） | `T13-VOLUMETRIC`（単一統合ボリューム自己影＋3D Perlin-Worley/Curl＋多段光線マーチ）<br/>`T1-PBR`＋`T9-WEATHERING`（地上・海面への `_WeatherCloudShadow` 落影＋多孔質濡れ）<br/>URP `ACES` Tonemapping＋`SplitToning`＋`Bloom`（HDR連携） | `T3-SPECAA`（海面・濡れ舗装の鏡面ギラつき抑制）<br/>1/2解像度＋時系列再投影による体積雲負荷半減 | 分割ボックス＋トーンマップ無効＋空/地面シェーダー非連携のままだと輝度が平坦（`p50` 偏り・自己影なし）に留まる。最初から統合ボリューム＋HDR＋落影の組で組む（[DS-016/CLIMATE §10](CLIMATE_VISUAL_INTEGRATION_SPEC.md)） |
 
 ---
 
@@ -103,6 +104,17 @@ flowchart LR
   2. **解決する視覚/負荷課題**: モジュラー建物と道路の反復感・雨垂れ・ひび割れをメッシュ増加ゼロで解消
   3. **必要な変更とコスト**: `PC_Renderer.asset` への `DecalRendererFeature` 追加（`ProjectSettings`/Renderer 変更承認対象）、GPU 目安 +0.1〜0.2 ms
   4. **推奨判断**: 次区間（都市近景または洞窟統合）の着手時に有効化する
+
+### 4.4 Round 0 構造天井プリフライト ＆ 知識還流プロトコル（初回精度とノウハウ定着）
+
+「初回が既存の弱い構造を温存したまま数値微調整で提出され、指摘1回で構造刷新して激変する」現象を防ぐため、全エージェント（Codex / Claude Code / Antigravity）は Round 1 の実装前に以下 4 点を**Round 0 プリフライト**として診断する。1つでも天井を塞ぐ構造欠陥があれば、数値調整の Round 1〜2 を挟まず**最初から構造刷新（`structuralPivot: true`）で着手**する。
+
+1. **ジオメトリ／ボリューム構造**: 分割ボックス・単枚板・Box/Tube・低ポリ多面体により「自己影が落ちない」「立体シルエットが読めない」構造になっていないか（例：積乱雲の分割 Box → 単一統合 `CumulonimbusSuper`、草原の水平板 → 交差ワイドカーテン＋FBX）。
+2. **シェーダー物理配線**: Albedo 単枚・Lambert・線形補間・定数アンビエントになっていないか（区分 A のフル PBR・IBL・HeightBlend・Biplanar・落影・環境光を最初から接続する）。
+3. **ポストプロセス・URP 連携**: 対象シーン/プリセットで `ACES` Tonemapping・`HDR` 出力・`DepthNormals`・`DBuffer Decal` が OFF のまま放置されていないか（シェーダー単体でいくら密度や色を変えてもトーンマップと世界照明が切れていれば画は平坦に留まる）。
+4. **完成想定図の定量アンカー**: 着手時に `targetConceptImage`（および実写参照）から、輝度レンジ（`p50` / `p99` / `std`）、シルエット/樹冠画素比、被覆率などの定量基準を1つ以上決め、Round 1 試写で差が大きければ微調整ではなく構造を変更する。
+
+- **知識還流ルール**: 構造刷新や新技法で画・負荷が改善した場合、その成果を `runtime-state.md`（100行上限で履歴へ押し出される）だけに留めず、完了時に必ず (1) 共通コード/シェーダー（`VastcoreSurfaceTech.hlsl`, `RegionAtmosphere.hlsl` 等）、(2) 本仕様 §3 の標準レシピまたは DS-015 §4.4 の不採用表、(3) 機械検証スクリプト（`check-env-package-review.ps1` 等）のいずれかへ昇格させる。
 
 ---
 

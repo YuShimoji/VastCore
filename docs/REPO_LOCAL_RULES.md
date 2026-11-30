@@ -76,7 +76,9 @@ the same version, entry point, and conditions. Limit other reads to the relevant
   then build; a standalone sample returns as `standalone_unaccepted`.
 - For environment/visual packages, follow `docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md`
   (DS-015) and `docs/02_design/SPATIAL_RENDERING_TECH_SPEC.md` (DS-016): run
-  `python scripts/build-work-hub.py --summary` and check DS-015 §2.0/§4.4 and DS-016 §3 first;
+  `python scripts/build-work-hub.py --summary` and check DS-015 §2.0/§4.4 and DS-016 §3/§4.4 first;
+  run the Round 0 structural ceiling check (integrated volume/geometry, full-PBR wiring,
+  ACES/HDR/Decal post-process link, quantitative target anchor) before tweaking numbers;
   procure missing objects, full-PBR textures (Albedo+NormalGL+Roughness+AO), or shaders before
   building without waiting for the user to ask for texture swaps; proactively apply in-budget 3D
   techniques beyond the user's phrasing (e.g. Height Blend, Biplanar, POM+PDO, Directional
@@ -84,9 +86,10 @@ the same version, entry point, and conditions. Limit other reads to the relevant
   boundary-changing ones (URP Decals, Mipmap Streaming, GPU Resident Drawer); run at least two
   autonomous diagnosis-and-fix rounds (plus one structural pivot if needed); generate
   the review page (`scripts/build-env-review-page.py`), update `environment-readiness.json`
-  (including each part's `quality`) and `scripts/build-work-hub.py`, record 6-field residual tasks, and pass
-  `scripts/check-env-package-review.ps1` (with `-RequireGroundEvidence -RequirePartsGate`
-  for new ground/parts work). Do not stop after Round 1 with only a "remaining gaps"
+  (including each part's `quality`) and `scripts/build-work-hub.py`, promote breakthroughs to
+  shared shaders/DS-016/scripts, record 6-field residual tasks, and pass
+  `scripts/check-env-package-review.ps1 -RequirePartsGate -RequireSpatialTechGate` (plus
+  `-RequireGroundEvidence` for ground/parts work). Do not stop after Round 1 with only a "remaining gaps"
   note. Record each round's effect and cost; revert changes with no measured gain
   and add them to DS-015 4.4. If the same visual or volume gap persists across
   two rounds or two user rejections, stop patching the existing structure and

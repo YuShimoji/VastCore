@@ -133,6 +133,33 @@ foreach ($limit in $sizeLimits) {
     }
 }
 
+# Cross-platform guard for environment-readiness.json schema drift (prevents build-work-hub.py --summary crashes)
+$readinessRel = 'docs/02_design/environment-readiness.json'
+$readinessRaw = Read-StrictUtf8 $readinessRel
+if ($readinessRaw) {
+    try {
+        $readiness = $readinessRaw | ConvertFrom-Json
+        $allowedQuality = @('unassessed', 'below_target', 'meets_target')
+        foreach ($b in @($readiness.biomes)) {
+            foreach ($cat in @('objects', 'textures', 'shaders')) {
+                $qs = [string]$b.parts.$cat.quality.status
+                if ($allowedQuality -notcontains $qs) {
+                    Add-StateError "$readinessRel biome '$($b.id)' parts.$cat.quality.status invalid '$qs' (allowed: $($allowedQuality -join ', '))."
+                }
+            }
+        }
+        foreach ($sc in @($readiness.sharedComponents)) {
+            $qs = [string]$sc.quality.status
+            if ($allowedQuality -notcontains $qs) {
+                Add-StateError "$readinessRel sharedComponent '$($sc.id)' quality.status invalid '$qs' (allowed: $($allowedQuality -join ', '))."
+            }
+        }
+    }
+    catch {
+        Add-StateError "$readinessRel is not valid JSON: $($_.Exception.Message)"
+    }
+}
+
 if ($errors.Count -gt 0) {
     $errors | ForEach-Object { Write-Host "ERROR: $_" -ForegroundColor Red }
     throw "Project state validation failed with $($errors.Count) error(s)."

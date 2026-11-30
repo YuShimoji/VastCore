@@ -35,7 +35,7 @@ def quality_status(obj: dict) -> str:
 def availability_label(status: str, quality: str) -> str:
     """'ready' counts only when the quality meets the target; otherwise say what is missing."""
     if status == "ready" and quality != "meets_target":
-        return f"揃う({QUALITY_LABELS[quality]})"
+        return f"揃う({QUALITY_LABELS.get(quality, quality)})"
     return status
 
 
