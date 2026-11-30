@@ -606,11 +606,13 @@
           "existing": [
             "Assets/Resources/RegionMap3D/SeaCliffCove.prefab",
             "Assets/Scripts/RegionMap/View/RegionSeaCove.cs",
+            "Assets/Resources/RegionMap3D/SeaCove/",
+            "scripts/blender/build_sea_cove_rocks.py",
             "Assets/Art/Models/NAT/"
           ],
           "quality": {
             "status": "below_target",
-            "targetGap": "海食柱の頂部が円盤状で割れた輪郭と地衣の筋が弱い。浜の礫が想定図ほど覆わない",
+            "targetGap": "崖・海食柱・アーチは Blender の割れ岩部品で既存品と同等（独立審査 not_below）。アーチが厚み一定の板状、柱の根元に泡と崩れ岩がない。浜の礫が想定図ほど覆わない",
             "lod": "lod",
             "licenseRecorded": true,
             "evidence": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html"
@@ -624,7 +626,7 @@
           ],
           "quality": {
             "status": "below_target",
-            "targetGap": "崖上の草が均一な単色寄りで、風に梳かれた丈のある草地に届かない。浜は灰色の礫浜より砂が多い",
+            "targetGap": "崖上が平らな一色で、近景の細葉と地面の草冠がない（草原の幕は20 m より先だけに出る）。崖の縁に白い帯。浜に丸石の帯と濡れ色の差がない",
             "licenseRecorded": true,
             "evidence": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html"
           }
@@ -644,13 +646,13 @@
       },
       "latestReview": {
         "path": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html",
-        "image": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/round-14/overlook-38.png",
+        "image": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/round-15/overlook-38.png",
         "date": "2026-11-30",
-        "note": "Seed 9 の地図から移動・193.6 m 歩行・地図復帰を確認。想定図との細部・構図の差 0.446（遠い）、色調の差 0.145。既存品との並べ比べは独立審査で below（地表・岩・中景・遠景。水のみ同等以上）"
+        "note": "崖・海食柱・アーチを割れ岩の部品7種へ置き換え。移動・193.6 m 歩行・地図復帰を確認。既存品との並べ比べは独立審査で岩と水が not_below、地表・中景・空が below"
       },
       "nextMove": {
         "actor": "user",
-        "summary": "崖と海食柱を Blender で彫った割れ岩の部品に置き換え、崖上に草原の草カーテンを転用する方式変更の採否を決める（RES-012）"
+        "summary": "残る below（地表・中景・空）の方式を決める: 草原の近景の細葉と地面の草冠の取り込み、浜の丸石と崩れ岩、空の雲（RES-012）"
       }
     },
     {
@@ -1420,9 +1422,9 @@
       "purpose": "本編の海岸に、想定図に近い崖・海食柱・透明な浅瀬の入り江を置けるようにする",
       "effect": "海岸の自然エリアに、見下ろしと水際で読み分けられる特徴的な場所が増える",
       "requirements": "浜の礫の覆い、崖上の草丈、海食柱の輪郭、沖の色。配置採用時は PC Player の GPU",
-      "currentState": "Seed 9 の地図ボタンから移動・歩行・地図復帰を確認済み（歩行路193.6 m、生成3.3秒）。見下ろしの地面被覆は近100%・中58.1%",
+      "currentState": "崖・海食柱・アーチを Blender の割れ岩部品にし、独立審査で岩と水が not_below。地表・中景・空は below。移動・193.6 m 歩行・地図復帰を確認（生成5.2〜16.8秒、同時刻の部品化前の版は11.5秒）",
       "owner": "assistant（見た目の採否は本人）",
-      "nextMove": "方式変更（崖・海食柱を Blender の割れ岩部品へ、崖上を草カーテンへ）の採否を本人が決めたら、崖の1区画で既存品と並べ比べる"
+      "nextMove": "本人が地表・空の方式を決めたら、崖上へ草原の細葉と草冠、浜へ丸石の帯と崩れ岩を足して並べ比べる"
     }
   ],
   "qualityRule": {

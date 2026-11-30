@@ -13,7 +13,7 @@ SP-021 段9の地上景観用。完成想定図と将来の本編接続は [SP-0
 | 起伏・乾いた地表 | 岩穴・洞窟 | 入口の段・岩棚・崩落床・湿った窪み → 崩落岩、広がる細片、生成層、滴下跡、鍾乳・石筍 | 洞窟の独立ブランチあり。形と接続は既存任務 |
 | 水辺と水位の境 | **川の礫州と岸** | 流れの縁・低い裸礫・一段高い堆積面 → 濡れた丸礫の筋、乾いた礫群、砂の裾、根や漂着枝、岸の草 | 今回 `RiverGravelBar`。涸れ沢とは別に水のある代表区画 |
 | 水辺と水位の境 | 高山の渓流 | 残雪の稜線、針葉樹の谷、岩盤に絞られる早瀬、河床が透ける淵、礫と草の小径 | `AlpineRiver`。Seed 9 の山間の河道に置いた景観サンプル |
-| 水辺と水位の境 | 海食崖の入り江 | 層理の石灰岩の崖と洞窟、海食柱とアーチ、岩棚が透ける浅瀬、黒い丸礫の浜、崖上の草地と小径 | `SeaCliffCove`。Seed 9 の海岸に置いた景観サンプル。既存品との並べ比べは基準未達（RES-012） |
+| 水辺と水位の境 | 海食崖の入り江 | 層理の石灰岩の崖と洞窟、海食柱とアーチ、岩棚が透ける浅瀬、黒い丸礫の浜、崖上の草地と小径 | `SeaCliffCove`。Seed 9 の海岸に置いた景観サンプル。岩と水は既存品と同等、地表・中景・空が基準未達（RES-012） |
 | 水辺と水位の境 | 湖畔の浅瀬 | 波の小さい入江・裸の砂礫・沈んだ縁石 → 浸水礫、岸の木片、濡れた段差、疎らな抽水草 | DS-013の水面を再利用できる候補 |
 | 水辺と水位の境 | 泥の軟岸・湿地 | 開水面・浅い泥棚・ヨシの群れ → 泥の小さな縁、枯れ茎、浮葉、葉の間の空隙 | `RuralCoastal/Wetland` の独立Prefab |
 | 水辺と水位の境 | 砂浜・砂丘 | 波打ち際・漂着線・浜草帯・砂丘の風下 → 流木、海草の漂着、砂溜まり、先駆草 | 砂浜・砂丘の単独サンプルあり。漂着線の小物を候補化 |
@@ -65,7 +65,7 @@ SP-021 段9の地上景観用。完成想定図と将来の本編接続は [SP-0
 
 `Alpine River (30 m Review)` は目線高1.65 mの独立サンプルをPlay Modeで開く。左岸の小径、河床礫が透ける浅瀬、早瀬、対岸の岩層を一枚で確認できる。[配置・同視点比較・既存基準](<D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html>)。素材と出所は [AlpineRiverVignette](../../Assets/Art/EnvironmentPackages/AlpineRiverVignette/)。
 
-`Sea Cliff Cove (Seed 9)` は地域探索の Play を開く。地図の「海食崖の入り江」で X4.1504、Y56.9824 の海岸へ移動し、崖上から浜へ下る 193.6 m の小径を歩ける。Esc で同じ地図へ戻る。[SeaCliffCove.prefab](../../Assets/Resources/RegionMap3D/SeaCliffCove.prefab) は Play 時に崖・海食柱・浅瀬・浜の礫を生成し、海岸線の向きに合わせて置く。[比較ページ](<D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html>)
+`Sea Cliff Cove (Seed 9)` は地域探索の Play を開く。地図の「海食崖の入り江」で X4.1504、Y56.9824 の海岸へ移動し、崖上から浜へ下る 193.6 m の小径を歩ける。Esc で同じ地図へ戻る。[SeaCliffCove.prefab](../../Assets/Resources/RegionMap3D/SeaCliffCove.prefab) は Play 時に崖・海食柱・浅瀬・浜の礫を生成し、海岸線の向きに合わせて置く。崖面・海食柱・アーチは [build_sea_cove_rocks.py](../../scripts/blender/build_sea_cove_rocks.py) が Blender で作る割れ岩の部品（`Resources/RegionMap3D/SeaCove/`）を並べて焼き込む。[比較ページ](<D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html>)
 
 FBX を組み合わせる区画の編集元は各フォルダの `layout.json`。`parts` は地形・水面・背景・地被・群れ・個体を持ち、各部品が FBX、LOD、材質と出所を参照する。`views` と `walk` は代表区画の撮影・歩行用。`layout.json` を選んで `Rebuild Selected Package Prefab` から再生成する。
 

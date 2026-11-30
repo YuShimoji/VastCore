@@ -9,7 +9,9 @@ namespace Vastcore.RegionMap
     /// <summary>
     /// A sea-cliff cove: bedded limestone cliffs with sea caves and a tidal notch, two stacks, a headland arch,
     /// a shingle beach and clear shallows over wave-cut ledges. Local metres: +x along the coast, +z inland,
-    /// sea level at y = 0. The cliff is a wall mesh along the coastline, so caves and notches can cut under it.
+    /// sea level at y = 0. Broken-rock parts sculpted in Blender (scripts/blender/build_sea_cove_rocks.py) form the
+    /// cliff face, the stacks and the arch; a procedural wall mesh stands a few metres behind them for collision
+    /// and for the coast beyond.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class RegionSeaCove : MonoBehaviour
@@ -19,6 +21,9 @@ namespace Vastcore.RegionMap
         public const int SampleSeed = 9;
 
         private const string Surfaces = "RegionMap3D/Surfaces/";
+        private const string Parts = "RegionMap3D/SeaCove/";
+        // The cliff parts stand along this stretch of coast; the procedural wall steps back behind them.
+        private const float PartsFrom = -8f, PartsTo = 320f, Setback = 3.5f, PartWidth = 26f, CaveRadius = 6.3f;
         private const string Meadow = "MapGenerator/Textures/Grass005_1K-JPG/Grass005_1K-JPG_";
         private const float BeachTop = 2.3f;
         private const float CaveLimit = 10f;
@@ -34,11 +39,13 @@ namespace Vastcore.RegionMap
 
         private static readonly Vector4[] Stacks =
         {
-            // x, z, radius, height (w < 0 means a pointed stack)
+            // x, z, radius, height: the broad stack in the bay and the tall one off the headland
             new Vector4(70f, -19f, 12.5f, 19f),
-            new Vector4(117f, -89f, 7.6f, -27f),
-            new Vector4(20f, -8f, 3.6f, 4.2f),
+            new Vector4(117f, -89f, 7.6f, 27f),
         };
+
+        // Part name and the radius it was sculpted at, in the order of Stacks.
+        private static readonly (string Name, float Radius)[] StackParts = { ("CoveStackBroad", 12f), ("CoveStackTall", 7.2f) };
 
         private static readonly Vector2[] RouteKeys =
         {
@@ -50,6 +57,8 @@ namespace Vastcore.RegionMap
         private GameObject _land, _cover, _stones;
         private Material _ground, _water;
         private Vector3[] _route;
+        private readonly List<Vector3> _ledges = new List<Vector3>();
+        private readonly List<(Vector3 Point, Vector3 Normal)> _crowns = new List<(Vector3, Vector3)>();
 
         /// <summary>Finds a coastal cell below high ground that faces open sea. Any seed can hold a cove.</summary>
         public static bool TryFindCove(RegionData region, out Vector2 map, out Vector2 seaward)
@@ -132,10 +141,7 @@ namespace Vastcore.RegionMap
             AddMesh(_land.transform, "Cove terrain", ground, _ground, true).gameObject.AddComponent<MeshCollider>().sharedMesh = ground;
             var wall = CliffMesh();
             AddMesh(_land.transform, "Limestone cliff", wall, _ground, true).gameObject.AddComponent<MeshCollider>().sharedMesh = wall;
-            var rocks = Group(_land.transform, "Sea stacks and arch");
-            for (int i = 0; i < Stacks.Length; i++)
-                AddMesh(rocks, "Sea stack " + i, StackMesh(Stacks[i], i), _ground, true);
-            AddMesh(rocks, "Headland arch", ArchMesh(), _ground, true);
+            BuildRockParts(Group(_land.transform, "Broken limestone cliff, stacks and arch"), new Random(seed ^ 5113));
             AddMesh(transform, "Sea surface", SeaMesh(), _water, false);
             _stones = Group(transform, "Fallen blocks and cobbles").gameObject;
             BuildStones(source, new Random(seed));
@@ -327,6 +333,8 @@ namespace Vastcore.RegionMap
         private static float JointPhase(float x, float y) =>
             x / 5.4f + Mathf.PerlinNoise(x * .013f + 9f, y * .016f + 3.1f) * 1.5f + Mathf.PerlinNoise(x * .07f + 5.5f, y * .012f) * 2.2f;
 
+        private static float WallSetback(float x) => Setback * Ramp(PartsFrom - 2f, PartsFrom + 8f, x) * (1f - Ramp(PartsTo - 8f, PartsTo + 2f, x));
+
         private static float CaveShade(float x, float y, float foot)
         {
             float shade = 0f;
@@ -443,7 +451,7 @@ namespace Vastcore.RegionMap
                 {
                     float y = Mathf.Lerp(bottom, top, j / (float)(wallRows - 1));
                     float r = Recess(x, y, foot, top);
-                    Vector2 at = line + inland * r;
+                    Vector2 at = line + inland * (r + WallSetback(x));
                     int k = j * columns + i;
                     vertices[k] = new Vector3(at.x, y, at.y);
                     shade[k] = new Vector2(CaveShade(x, y, foot) * Ramp(1f, 4f, r), JointGroove(x, y) * Ramp(1f, 7f, top - foot));
@@ -451,10 +459,12 @@ namespace Vastcore.RegionMap
                 }
                 for (int c = 1; c < cap.Length; c++)
                 {
-                    Vector2 at = line + inland * cap[c];
+                    float depth = Mathf.Max(cap[c], WallSetback(x));
+                    Vector2 at = line + inland * depth;
                     int k = (wallRows - 1 + c) * columns + i;
                     float fade = 1f - c / (float)(cap.Length - 1);
-                    vertices[k] = new Vector3(at.x, Plateau(x, cap[c]) + .035f * fade, at.y);
+                    // Height from where the vertex really stands, so the cap meets the plateau that plants and walkers use.
+                    vertices[k] = new Vector3(at.x, Plateau(at.x, depth) + .035f * fade, at.y);
                 }
             }
             Mesh mesh = Grid("Bedded limestone cliff", vertices, columns, rows);
@@ -484,125 +494,198 @@ namespace Vastcore.RegionMap
             return mesh;
         }
 
-        private Mesh StackMesh(Vector4 spec, int index)
-        {
-            bool pointed = spec.w < 0f;
-            float height = Mathf.Abs(spec.w), radius = spec.z;
-            const int segments = 72;
-            var ys = new List<float>();
-            for (float y = -4.5f; y < height; y += .4f) ys.Add(y);
-            int body = ys.Count, domeRows = pointed ? 5 : 7;
-            int columns = segments + 1, rows = body + domeRows;
-            var vertices = new Vector3[columns * rows];
-            var wetAlgae = new Vector2[vertices.Length];
-            for (int j = 0; j < rows; j++)
-            for (int i = 0; i < columns; i++)
-            {
-                float angle = i / (float)segments * Mathf.PI * 2f;
-                var dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                float y, r;
-                Vector2 world = new Vector2(spec.x, spec.y) + dir * radius;
-                if (j < body)
-                {
-                    y = ys[j];
-                    float t = Mathf.Clamp01(y / height);
-                    float taper = pointed ? 1f - .62f * Mathf.Pow(t, 1.35f) : 1f - .1f * t + .05f * Mathf.Sin(t * 5f);
-                    float bedPhase = y / 2.8f + index * .37f;
-                    int bed = Mathf.FloorToInt(bedPhase);
-                    float around = angle * radius / 4.6f;
-                    int joint = Mathf.FloorToInt(around);
-                    float fj = around - joint, fb = bedPhase - bed;
-                    float sj = Ramp(.78f, 1f, fj), sb = Ramp(.75f, 1f, fb);
-                    float lower = Mathf.Lerp(Hash(bed * 131 + joint * 17 + index * 7), Hash(bed * 131 + (joint + 1) * 17 + index * 7), sj);
-                    float upper = Mathf.Lerp(Hash((bed + 1) * 131 + joint * 17 + index * 7), Hash((bed + 1) * 131 + (joint + 1) * 17 + index * 7), sj);
-                    float block = Mathf.Lerp(lower, upper, sb) - .5f;
-                    float lump = (Mathf.PerlinNoise(world.x * .11f + y * .05f, world.y * .11f - y * .04f) - .5f) * .42f;
-                    r = radius * taper * (1f + lump) + block * 1.35f - .3f * (1f - Ramp(0f, .12f, Mathf.Min(fb, 1f - fb)))
-                        - .45f * (1f - Ramp(0f, .1f, Mathf.Min(fj, 1f - fj)));
-                    r -= 1.15f * Bell(y - .9f, 1.15f) + .4f * Bell(y + .6f, 1.4f);
-                    r = Mathf.Max(r, .6f);
-                }
-                else
-                {
-                    float u = (j - body + 1) / (float)domeRows;
-                    float topRadius = radius * (pointed ? .38f : .9f);
-                    float lump = (Mathf.PerlinNoise(world.x * .19f + 3f, world.y * .19f) - .5f) * .3f;
-                    r = topRadius * (1f + lump) * Mathf.Cos(u * Mathf.PI * .5f);
-                    y = height + (pointed ? 2.6f : 1.6f) * Mathf.Sin(u * Mathf.PI * .5f) + lump;
-                }
-                int k = j * columns + i;
-                vertices[k] = new Vector3(spec.x + dir.x * r, y, spec.y + dir.y * r);
-                wetAlgae[k] = new Vector2(1f - Ramp(.4f, 1.9f, y), 1f - Ramp(.2f, 1.45f, y));
-            }
-            Mesh mesh = Grid("Sea stack " + index, vertices, columns, rows);
-            Vector3[] normals = mesh.normals;
-            var paint = new Color[vertices.Length];
-            for (int k = 0; k < vertices.Length; k++)
-            {
-                float top = Ramp(height - 3.5f, height - .5f, vertices[k].y) * Ramp(.35f, .65f, normals[k].y);
-                float ledge = Ramp(.6f, .8f, normals[k].y) * Ramp(3f, 6f, vertices[k].y) * .8f;
-                float grass = Mathf.Clamp01(Mathf.Max(top, ledge));
-                paint[k] = new Color(grass, 0f, 1f - grass, 0f);
-            }
-            mesh.colors = paint;
-            mesh.uv = wetAlgae;
-            mesh.uv2 = new Vector2[vertices.Length];
-            return mesh;
-        }
-
         // The span runs seaward, across the line of sight from the overlook, so the opening reads from the cove.
         private static Vector3 ArchFootA() { float x = 183f; return new Vector3(x, -3.5f, Coast(x) + 3f); }
         private static Vector3 ArchFootB() => ArchFootA() + new Vector3(-12f, 0f, -33f);
 
-        private Mesh ArchMesh()
+        // ---------- Broken-rock parts ----------
+
+        /// <summary>
+        /// Lines the coast with cliff parts, one cave part at each cave, then sets the two stacks and the arch.
+        /// Plain parts fill the gaps between the caves and overlap their neighbours by a few metres; each is
+        /// stretched to reach the clifftop, nudged in or out and turned a few degrees, and half are mirrored.
+        /// </summary>
+        private void BuildRockParts(Transform parent, Random random)
         {
+            RockPart[] cliffs = { RockPart.Load("CoveCliffA"), RockPart.Load("CoveCliffB"), RockPart.Load("CoveCliffC") };
+            RockPart cave = RockPart.Load("CoveCliffCave");
+            var slots = new List<(float X, float Width, int Cave)>();
+            float from = PartsFrom;
+            for (int c = 0; c <= Caves.Length; c++)
+            {
+                float half = c < Caves.Length ? PartWidth * .5f * Caves[c].y / CaveRadius : 0f;
+                float to = c < Caves.Length ? Caves[c].x - half : PartsTo;
+                float length = to - from;
+                int count = Mathf.Max(1, Mathf.RoundToInt(length / 18f));
+                for (int k = 0; k < count; k++) slots.Add((from + (k + .5f) * length / count, length / count + 6f, -1));
+                if (c == Caves.Length) break;
+                slots.Add((Caves[c].x, half * 2f, c));
+                from = Caves[c].x + half;
+            }
+
+            var batch = new RockBatch();
+            int chunk = 0;
+            for (int s = 0; s < slots.Count; s++)
+            {
+                (float x, float width, int caveIndex) = slots[s];
+                bool isCave = caveIndex >= 0;
+                float slope = CoastSlope(x), len = Mathf.Sqrt(1f + slope * slope);
+                var inland = new Vector3(-slope / len, 0f, 1f / len);
+                RockPart part = isCave ? cave : cliffs[Mathf.FloorToInt(Hash(s * 31 + 7) * cliffs.Length) % cliffs.Length];
+                float foot = Floor(x, Coast(x), 0f);
+                float top = Plateau(x, 0f) + Range(random, .5f, 1.4f);
+                float depth = isCave ? 0f : Range(random, -1.2f, 1f);
+                float yaw = isCave ? 0f : Range(random, -7f, 7f);
+                float mirror = isCave || Hash(s * 53 + 2) < .5f ? 1f : -1f;
+                var scale = new Vector3(mirror * width * len / PartWidth, (top - foot) / part.Top, isCave ? 1f : Range(random, .9f, 1.15f));
+                Vector3 position = new Vector3(x, foot, Coast(x)) + inland * depth;
+                AddPart(batch, part, position, Quaternion.LookRotation(inland) * Quaternion.Euler(0f, yaw, 0f), scale, foot, isCave);
+                if (batch.Count > 180000 || s == slots.Count - 1)
+                    batch.Flush(this, parent, "Broken cliff " + chunk++, _ground, BeachTop + 7f);
+            }
+
+            for (int i = 0; i < Stacks.Length; i++)
+            {
+                Vector4 spec = Stacks[i];
+                RockPart part = RockPart.Load(StackParts[i].Name);
+                float wide = spec.z / StackParts[i].Radius;
+                AddPart(batch, part, new Vector3(spec.x, 0f, spec.y), Quaternion.Euler(0f, Range(random, 0f, 360f), 0f),
+                    new Vector3(wide, spec.w / part.Top, wide), 0f, false);
+                batch.Flush(this, parent, "Sea stack " + i, _ground, float.NegativeInfinity);
+            }
+
+            // The arch springs from the headland and runs seaward, so its opening faces the cove.
             Vector3 a = ArchFootA(), b = ArchFootB();
-            Vector3 span = b - a;
-            span.y = 0f;
-            Vector3 along = span.normalized, side = Vector3.Cross(Vector3.up, along);
-            const int steps = 110, ring = 40;
-            const float apex = 23f;
-            var vertices = new Vector3[(steps + 1) * (ring + 1)];
-            var wetAlgae = new Vector2[vertices.Length];
-            for (int j = 0; j <= ring; j++)
-            for (int i = 0; i <= steps; i++)
+            Vector3 along = new Vector3(b.x - a.x, 0f, b.z - a.z).normalized;
+            AddPart(batch, RockPart.Load("CoveArch"), new Vector3(a.x, 0f, a.z) - along * 2f, Quaternion.LookRotation(-along), Vector3.one, 0f, false);
+            batch.Flush(this, parent, "Headland arch", _ground, float.NegativeInfinity);
+        }
+
+        /// <summary>
+        /// Places one part and bakes what the ground shader reads: turf on the crown and on broad ledges, wet weed
+        /// at the waterline, shade inside a cave, and the part's own joint and bedding marks.
+        /// </summary>
+        private void AddPart(RockBatch batch, RockPart part, Vector3 position, Quaternion rotation, Vector3 scale, float foot, bool cave)
+        {
+            Matrix4x4 place = Matrix4x4.TRS(position, rotation, scale);
+            Matrix4x4 normalPlace = place.inverse.transpose;
+            float top = position.y + part.Top * scale.y;
+            int start = batch.Vertices.Count;
+            for (int i = 0; i < part.Vertices.Length; i++)
             {
-                float t = Mathf.Lerp(-.1f, 1.1f, i / (float)steps);
-                // sin(pi) is a hair below zero in float; a fractional power of it would be NaN.
-                float rise = Mathf.Max(0f, Mathf.Sin(Mathf.Clamp01(t) * Mathf.PI));
-                Vector3 centre = a + span * t + Vector3.up * (apex * Mathf.Pow(rise, .78f) - (t < 0f || t > 1f ? 6f * Mathf.Abs(t - Mathf.Clamp01(t)) * 10f : 0f));
-                Vector3 tangent = (along * span.magnitude + Vector3.up * apex * Mathf.PI * Mathf.Cos(Mathf.Clamp01(t) * Mathf.PI) * .9f).normalized;
-                Vector3 normal = Vector3.Cross(tangent, side).normalized;
-                float phi = j / (float)ring * Mathf.PI * 2f;
-                float thick = Mathf.Lerp(8.5f, 4.1f, Mathf.Pow(rise, 1.6f));
-                float wide = Mathf.Lerp(9.5f, 6.8f, rise);
-                Vector3 offset = side * Mathf.Cos(phi) * wide + normal * Mathf.Sin(phi) * thick;
-                Vector3 p = centre + offset;
-                float bedPhase = p.y / 2.2f;
-                int bed = Mathf.FloorToInt(bedPhase);
-                float block = Hash(bed * 37 + Mathf.FloorToInt(t * 9f) * 5 + 3) - .5f;
-                float lump = (Mathf.PerlinNoise(p.x * .17f + p.y * .05f, p.z * .17f + p.y * .06f) - .5f) * .55f;
-                p += offset.normalized * (block * 1.05f + lump * 2.2f - .5f * Ramp(.8f, .97f, bedPhase - bed));
-                int k = j * (steps + 1) + i;
-                vertices[k] = p;
-                wetAlgae[k] = new Vector2(1f - Ramp(.4f, 1.9f, p.y), 1f - Ramp(.2f, 1.45f, p.y));
+                Vector3 local = part.Vertices[i];
+                Vector3 p = place.MultiplyPoint3x4(local);
+                Vector3 n = normalPlace.MultiplyVector(part.Normals[i]).normalized;
+                float lichen = Mathf.PerlinNoise(p.x * .09f + p.y * .05f, p.z * .09f + 3f);
+                float crown = Ramp(.5f, .78f, n.y) * Ramp(top - 4.5f, top - 1.4f, p.y);
+                float ledge = Ramp(.62f, .85f, n.y) * Ramp(foot + 5f, foot + 8f, p.y) * Ramp(.42f, .62f, lichen);
+                float grass = Mathf.Clamp01(Mathf.Max(crown, ledge));
+                float shade = cave ? Ramp(1f, 5f, local.z) * (1f - Ramp(8f, 10.5f, local.y)) * (1f - Ramp(5.6f, 7.4f, Mathf.Abs(local.x))) : 0f;
+                Color mark = part.Marks[i];
+                batch.Vertices.Add(p);
+                batch.Normals.Add(n);
+                batch.Paint.Add(new Color(grass, 0f, 1f - grass, 0f));
+                batch.WetAlgae.Add(new Vector2(1f - Ramp(.4f, 1.6f, p.y), 1f - Ramp(.3f, 1.35f, p.y)));
+                batch.Shade.Add(new Vector2(shade, Mathf.Max(mark.r, mark.g * .55f)));
+                if (i % 5 == 0 && ledge > .5f && crown < .2f) _ledges.Add(p);
+                if (i % 4 == 0 && crown > .7f) _crowns.Add((p, n));
             }
-            Mesh mesh = Grid("Headland arch", vertices, steps + 1, ring + 1);
-            // Keep the surface facing outward whatever the sweep orientation.
-            Vector3 n0 = mesh.normals[(ring / 4) * (steps + 1) + steps / 2];
-            Vector3 c0 = a + span * .5f + Vector3.up * apex;
-            if (Vector3.Dot(n0, vertices[(ring / 4) * (steps + 1) + steps / 2] - c0) < 0f) Flip(mesh);
-            Vector3[] normals = mesh.normals;
-            var paint = new Color[vertices.Length];
-            for (int k = 0; k < vertices.Length; k++)
+            // A mirrored placement turns the faces inside out unless the winding is turned with it.
+            bool flip = place.determinant * part.Handedness < 0f;
+            int[] triangles = part.Triangles;
+            for (int i = 0; i < triangles.Length; i += 3)
             {
-                float grass = Ramp(.62f, .85f, normals[k].y) * Ramp(apex - 2f, apex + 3f, vertices[k].y);
-                paint[k] = new Color(grass, 0f, 1f - grass, 0f);
+                batch.Triangles.Add(start + triangles[i]);
+                batch.Triangles.Add(start + triangles[flip ? i + 2 : i + 1]);
+                batch.Triangles.Add(start + triangles[flip ? i + 1 : i + 2]);
             }
-            mesh.colors = paint;
-            mesh.uv = wetAlgae;
-            mesh.uv2 = new Vector2[vertices.Length];
-            return mesh;
+        }
+
+        /// <summary>A sculpted part, turned so its open face looks down -z with its foot at y = 0.</summary>
+        private sealed class RockPart
+        {
+            public Vector3[] Vertices, Normals;
+            public Color[] Marks;
+            public int[] Triangles;
+            public float Top, Handedness;
+
+            public static RockPart Load(string name)
+            {
+                var model = Resources.Load<GameObject>(Parts + name);
+                MeshFilter filter = model ? model.GetComponentInChildren<MeshFilter>() : null;
+                Mesh mesh = filter ? filter.sharedMesh : null;
+                if (!mesh || !mesh.isReadable) throw new InvalidOperationException("The sea cove rock part is missing or not readable: " + name);
+                Matrix4x4 node = model.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                Vector3[] vertices = mesh.vertices, normals = mesh.normals;
+                for (int i = 0; i < vertices.Length; i++)
+                {
+                    vertices[i] = node.MultiplyPoint3x4(vertices[i]);
+                    normals[i] = node.inverse.transpose.MultiplyVector(normals[i]).normalized;
+                }
+                // Find the open face from the side normals rather than trusting the exporter's axis conversion:
+                // the back of a part is left open, so the side normals sum to the direction it faces.
+                var face = Vector3.zero;
+                foreach (Vector3 n in normals) if (Mathf.Abs(n.y) < .5f) face += new Vector3(n.x, 0f, n.z);
+                Quaternion turn = Quaternion.AngleAxis(Vector3.SignedAngle(face, Vector3.back, Vector3.up), Vector3.up);
+                float top = float.MinValue;
+                for (int i = 0; i < vertices.Length; i++)
+                {
+                    vertices[i] = turn * vertices[i];
+                    normals[i] = turn * normals[i];
+                    top = Mathf.Max(top, vertices[i].y);
+                }
+                Color[] marks = mesh.colors;
+                if (marks.Length != vertices.Length) marks = new Color[vertices.Length];
+                return new RockPart
+                {
+                    Vertices = vertices, Normals = normals, Marks = marks, Triangles = mesh.triangles, Top = top,
+                    Handedness = node.determinant < 0f ? -1f : 1f,
+                };
+            }
+        }
+
+        /// <summary>
+        /// Several placed parts gathered into one mesh. Only the band a walker on the beach can reach gets a
+        /// collider; the procedural wall behind the parts stops anything above it.
+        /// </summary>
+        private sealed class RockBatch
+        {
+            public readonly List<Vector3> Vertices = new List<Vector3>(), Normals = new List<Vector3>();
+            public readonly List<Color> Paint = new List<Color>();
+            public readonly List<Vector2> WetAlgae = new List<Vector2>(), Shade = new List<Vector2>();
+            public readonly List<int> Triangles = new List<int>();
+
+            public int Count => Triangles.Count / 3;
+
+            public void Flush(RegionSeaCove cove, Transform parent, string name, Material material, float solidBelow)
+            {
+                if (Triangles.Count == 0) return;
+                var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
+                mesh.SetVertices(Vertices);
+                mesh.SetNormals(Normals);
+                mesh.SetColors(Paint);
+                mesh.SetUVs(0, WetAlgae);
+                mesh.SetUVs(1, Shade);
+                mesh.SetTriangles(Triangles, 0);
+                mesh.RecalculateBounds();
+                MeshRenderer renderer = cove.AddMesh(parent, name, mesh, material, true);
+                var solid = new List<int>();
+                for (int i = 0; i < Triangles.Count; i += 3)
+                    if (Vertices[Triangles[i]].y < solidBelow || Vertices[Triangles[i + 1]].y < solidBelow || Vertices[Triangles[i + 2]].y < solidBelow)
+                    {
+                        solid.Add(Triangles[i]);
+                        solid.Add(Triangles[i + 1]);
+                        solid.Add(Triangles[i + 2]);
+                    }
+                if (solid.Count > 0)
+                {
+                    var shell = new Mesh { name = name + " foot", indexFormat = IndexFormat.UInt32 };
+                    shell.SetVertices(Vertices);
+                    shell.SetTriangles(solid, 0);
+                    renderer.gameObject.AddComponent<MeshCollider>().sharedMesh = cove.Own(shell);
+                }
+                Vertices.Clear(); Normals.Clear(); Paint.Clear(); WetAlgae.Clear(); Shade.Clear(); Triangles.Clear();
+            }
         }
 
         private static Mesh SeaMesh()
@@ -888,35 +971,90 @@ namespace Vastcore.RegionMap
                     AddMesh(_cover.transform, "Clifftop sward " + section, plants.ToMesh("Clifftop sward " + section), foliage, true);
             }
 
-            // Tufts on cliff ledges and on stack tops.
+            // Beyond about 20 m the grassland package's crossed curtains take over: they carry the sward's texture
+            // across the headland where single cards thin out. Wind off the sea keeps the grass short near the rim.
+            Material shared = RegionGrasslandCover.CreateMaterial(RegionGrasslandStyle.Colonies);
+            if (!shared) throw new InvalidOperationException("The meadow grass shader is required for the clifftop.");
+            Material meadow = Own(shared);
+            meadow.SetVector("_MeadowLeafTint", new Vector4(.76f, .86f, .6f, 1f));
+            Transform sward = Group(_cover.transform, "Clifftop meadow");
+            const float spacing = 1.01f, far = 70f;
+            for (float start = -170f; start < 270f; start += 30f)
+            {
+                var curtains = new RegionGrasslandCover.MeadowCurtainMesh();
+                int columns = Mathf.CeilToInt(30f / spacing), rows = Mathf.CeilToInt(far / spacing);
+                for (int j = 0; j < rows; j++)
+                for (int i = 0; i < columns; i++)
+                {
+                    int row = Mathf.RoundToInt(start) * 211 + j;
+                    const uint salt = 4211u;
+                    float x = start + (i + RegionNoise.Hash01(i, row, salt)) * spacing;
+                    float d = (j + RegionNoise.Hash01(i, row, salt + 1)) * spacing;
+                    float z = Coast(x) + d;
+                    // The parts' own crowns carry the turf above the broken cliff.
+                    if (x > PartsFrom - 3f && x < PartsTo + 3f && d < 12f) continue;
+                    float growth = Mathf.PerlinNoise(x * .22f + 15f, z * .15f + 1f);
+                    float coverage = Mathf.Lerp(.42f, .95f, Ramp(.3f, .62f, growth));
+                    if (RegionNoise.Hash01(i, row, salt + 2) > coverage || NearRoute(x, z, .75f)) continue;
+                    Vector3 normal = SurfaceNormal(x, z);
+                    if (normal.y < .7f) continue;
+                    float variety = RegionNoise.Hash01(i, row, salt + 3);
+                    float height = Mathf.Lerp(.22f, .54f, growth) * Mathf.Lerp(.55f, 1f, Ramp(0f, 22f, d));
+                    PlantMeadow(curtains, new Vector3(x, Surface(x, z), z), normal, growth, variety,
+                        RegionNoise.Hash01(i, row, salt + 4), spacing, height, false);
+                }
+                Mesh mesh = curtains.ToMesh("Clifftop meadow " + start);
+                if (mesh) AddMesh(sward, mesh.name, mesh, meadow, false);
+            }
+            var crowns = new RegionGrasslandCover.MeadowCurtainMesh();
+            for (int k = 0; k < _crowns.Count; k++)
+            {
+                (Vector3 point, Vector3 normal) = _crowns[k];
+                float growth = Mathf.PerlinNoise(point.x * .22f + 15f, point.z * .15f + 1f);
+                float variety = Hash(k * 97 + 13);
+                PlantMeadow(crowns, point, normal, growth, variety, Hash(k * 61 + 5), .8f, Mathf.Lerp(.18f, .4f, growth), false);
+            }
+            Mesh crownMesh = crowns.ToMesh("Turf on the cliff and stack crowns");
+            if (crownMesh) AddMesh(sward, crownMesh.name, crownMesh, meadow, false);
+
+            // Tufts on the ledges of the parts and of the wall beyond them.
             var ledges = new RegionWoodlandGeometry();
             Vector3[] points = wall.vertices;
             Vector3[] normals = wall.normals;
             for (int k = 0; k < points.Length; k += 3)
             {
                 if (normals[k].y < .55f || points[k].y < 5f || points[k].x < -40f || points[k].x > 260f) continue;
+                if (points[k].x > PartsFrom - 4f && points[k].x < PartsTo + 4f) continue;
                 if (Distance(points[k].x, points[k].z) > .2f) continue;
                 if (random.NextDouble() > .38) continue;
                 float height = Range(random, .15f, .48f);
                 ledges.Append(grasses[k % grasses.Length], points[k] - Vector3.up * .03f, height, height * 1.3f, Range(random, 0f, 360f));
             }
-            foreach (Vector4 s in Stacks)
+            for (int k = 0; k < _ledges.Count; k++)
             {
-                float top = Mathf.Abs(s.w);
-                if (top < 8f) continue;
-                for (int i = 0; i < (s.w < 0f ? 110 : 420); i++)
-                {
-                    float a = Range(random, 0f, Mathf.PI * 2f);
-                    float r = Mathf.Sqrt(Range(random, 0f, 1f)) * s.z * (s.w < 0f ? .3f : .82f);
-                    float x = s.x + Mathf.Cos(a) * r, z = s.y + Mathf.Sin(a) * r;
-                    float cap = s.z * (s.w < 0f ? .38f : .9f);
-                    float y = top + (s.w < 0f ? 2.6f : 1.6f) * Mathf.Sqrt(Mathf.Max(0f, 1f - r * r / (cap * cap))) - .05f;
-                    float height = Range(random, .15f, .5f);
-                    ledges.Append(grasses[i % grasses.Length], new Vector3(x, y, z), height, height * 1.2f, Range(random, 0f, 360f));
-                }
+                if (random.NextDouble() > .55) continue;
+                float height = Range(random, .15f, .48f);
+                ledges.Append(grasses[k % grasses.Length], _ledges[k] - Vector3.up * .04f, height, height * 1.3f, Range(random, 0f, 360f));
             }
             if (ledges.TriangleCount > 0)
                 AddMesh(_cover.transform, "Ledge and stack tufts", ledges.ToMesh("Ledge and stack tufts"), foliage, false);
+        }
+
+        private static void PlantMeadow(RegionGrasslandCover.MeadowCurtainMesh curtains, Vector3 ground, Vector3 normal,
+            float growth, float variety, float turn, float spacing, float height, bool detail)
+        {
+            var slope = new Vector2(-normal.x, -normal.z) / Mathf.Max(.2f, normal.y);
+            float width = spacing * Mathf.Lerp(1.25f, 1.91f, variety);
+            float yaw = .75f + (turn - .5f) * 2.75f;
+            // Channels: growth, variety, blade mix, moisture. The clifftop is a dry, wind-cut sward.
+            var tint = new Color32((byte)(255 * growth), (byte)(255 * variety), 249, 46);
+            curtains.Plant(ground - Vector3.up * (.25f * height), normal, slope, tint, yaw, width, height, variety > .81f ? 3 : 0, detail);
+        }
+
+        private static Vector3 SurfaceNormal(float x, float z)
+        {
+            const float step = .4f;
+            return new Vector3(Surface(x - step, z) - Surface(x + step, z), step * 2f, Surface(x, z - step) - Surface(x, z + step)).normalized;
         }
 
         private static RegionWoodlandGeometry[] Forms(RegionWoodlandForm form, bool detailed, RegionWoodlandPreset preset = RegionWoodlandPreset.Forest)
