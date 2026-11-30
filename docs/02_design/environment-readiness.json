@@ -588,6 +588,71 @@
       }
     },
     {
+      "id": "sea_cliff_cove",
+      "nameJa": "海食崖の入り江",
+      "stageSection": "自然エリア・海岸線の景観サンプル（Seed 9 で確認、他の seed も海岸に条件が合えば出る）",
+      "specPath": "docs/02_design/ENVIRONMENT_PACKAGE_CATALOG.md",
+      "standaloneStatus": "done",
+      "diveIntegrationStatus": "partial",
+      "idealTarget": {
+        "status": "presented",
+        "path": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/target-overlook.png",
+        "note": "依頼の添付3枚（石灰岩の入り江と海食柱、ノッチとアーチ、粘板岩の崖と砂浜）から見下ろしと水際の2枚を描いた。本人へ提示済み（2026-11-30）、採否は未"
+      },
+      "parts": {
+        "objects": {
+          "status": "ready",
+          "existing": [
+            "Assets/Resources/RegionMap3D/SeaCliffCove.prefab",
+            "Assets/Scripts/RegionMap/View/RegionSeaCove.cs",
+            "Assets/Art/Models/NAT/"
+          ],
+          "quality": {
+            "status": "below_target",
+            "targetGap": "海食柱の頂部が円盤状で割れた輪郭と地衣の筋が弱い。浜の礫が想定図ほど覆わない",
+            "lod": "lod",
+            "licenseRecorded": true,
+            "evidence": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html"
+          }
+        },
+        "textures": {
+          "status": "ready",
+          "existing": [
+            "Assets/Resources/RegionMap3D/Surfaces/",
+            "Assets/Resources/MapGenerator/Textures/Grass005_1K-JPG/"
+          ],
+          "quality": {
+            "status": "below_target",
+            "targetGap": "崖上の草が均一な単色寄りで、風に梳かれた丈のある草地に届かない。浜は灰色の礫浜より砂が多い",
+            "licenseRecorded": true,
+            "evidence": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html"
+          }
+        },
+        "shaders": {
+          "status": "ready",
+          "existing": [
+            "Assets/Resources/RegionMap3D/RegionCoveGround.shader",
+            "Assets/Resources/RegionMap3D/RegionCoveWater.shader"
+          ],
+          "quality": {
+            "status": "below_target",
+            "targetGap": "沖の紺への変化が淡い。主光源の不具合（Forward+ の _CLUSTER_LIGHT_LOOP 欠落）は修正済み",
+            "evidence": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html"
+          }
+        }
+      },
+      "latestReview": {
+        "path": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html",
+        "image": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/round-14/overlook-38.png",
+        "date": "2026-11-30",
+        "note": "Seed 9 の地図から移動・193.6 m 歩行・地図復帰を確認。想定図との細部・構図の差 0.446（遠い）、色調の差 0.145。既存品との並べ比べは独立審査で below（地表・岩・中景・遠景。水のみ同等以上）"
+      },
+      "nextMove": {
+        "actor": "user",
+        "summary": "崖と海食柱を Blender で彫った割れ岩の部品に置き換え、崖上に草原の草カーテンを転用する方式変更の採否を決める（RES-012）"
+      }
+    },
+    {
       "id": "cave",
       "nameJa": "洞窟・折り返し地形",
       "stageSection": "段9・区間E",
@@ -1345,6 +1410,18 @@
       "currentState": "Seed 9 の移動・133 m 歩行・地図復帰は通過。同じ入口と早瀬で草株、岩肌、岸の反射を比較。崖の大きな岩層と遠景の樹冠に差",
       "owner": "assistant（景観の採否は本人）",
       "nextMove": "同視点の並べ比べで景観を再評価し、採用時にPC Playerの反射負荷を計測する"
+    },
+    {
+      "id": "RES-012",
+      "area": "海食崖の入り江",
+      "priority": "medium",
+      "status": "pending",
+      "purpose": "本編の海岸に、想定図に近い崖・海食柱・透明な浅瀬の入り江を置けるようにする",
+      "effect": "海岸の自然エリアに、見下ろしと水際で読み分けられる特徴的な場所が増える",
+      "requirements": "浜の礫の覆い、崖上の草丈、海食柱の輪郭、沖の色。配置採用時は PC Player の GPU",
+      "currentState": "Seed 9 の地図ボタンから移動・歩行・地図復帰を確認済み（歩行路193.6 m、生成3.3秒）。見下ろしの地面被覆は近100%・中58.1%",
+      "owner": "assistant（見た目の採否は本人）",
+      "nextMove": "方式変更（崖・海食柱を Blender の割れ岩部品へ、崖上を草カーテンへ）の採否を本人が決めたら、崖の1区画で既存品と並べ比べる"
     }
   ],
   "qualityRule": {
@@ -1627,6 +1704,20 @@
       "revisit": "本編への採用前にPC PlayerのGPU負荷と遠景の見え方を確認",
       "tags": ["grass", "alpine", "pbr", "reflection"],
       "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/look-refinement/index.html"
+    },
+    {
+      "id": "TD-023",
+      "method": "PC 描画（Forward+）で、自作の Lit 系シェーダーを _CLUSTER_LIGHT_LOOP なしで UniversalFragmentPBR / GetMainLight に通す（2026-11-30、Seed 9 海食崖の入り江）",
+      "result": "主光源の強さが per-object の unity_LightData.z から来て、Unity の実行ごとに 0 と 1 が入れ替わった。0 の回は空と照り返しだけで描かれ、太陽高度を変えても地面の明るさが変わらない。影の破綻と誤認しやすい",
+      "decision": "不採用。主光源を読むシェーダーは #pragma multi_compile _ _CLUSTER_LIGHT_LOOP を持つ（RegionDryCreekGround・EnvironmentPackageGround と同じ）",
+      "revisit": "URP の主光源の読み方が変わる更新時。2026-11-30 時点で RegionTerrain・RegionAlpineGround・RegionWoodland など13本が未対応",
+      "tags": [
+        "shader",
+        "lighting",
+        "urp",
+        "coast"
+      ],
+      "source": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html"
     }
   ]
 }

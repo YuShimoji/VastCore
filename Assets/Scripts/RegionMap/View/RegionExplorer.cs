@@ -141,6 +141,9 @@ namespace Vastcore.RegionMap
         private Button _footpathButton;
         private Button _alpineRiverButton;
         private Vector2? _alpineRiverMap;
+        private Button _seaCoveButton;
+        private Vector2? _seaCoveMap;
+        private Vector2 _seaCoveSeaward;
         private Button _diveButton;
         private Button _droneButton;
         private bool _openingGroundSample;
@@ -502,6 +505,54 @@ namespace Vastcore.RegionMap
             _worldSession.ClearOverviewWorld();
             StartCoroutine(LoadAlpineRiver(region, map, cover, time, crossSeconds, opacity));
             return true;
+        }
+
+        /// <summary>Visit the sea-cliff cove found on this seed's coast from the regional map.</summary>
+        public bool OpenSeaCove()
+        {
+            if (!CanEnterWorld || !_seaCoveMap.HasValue || RegionHost.HostedByVoyage) return false;
+            Vector2 map = _seaCoveMap.Value;
+            if (!TryGetGroundViewInput(out RegionData region, out _, out float cover, out float time, out float crossSeconds)) return false;
+            float opacity = WorldCloudOpacity;
+            _worldSession.ClearOverviewWorld();
+            StartCoroutine(LoadSeaCove(region, map, _seaCoveSeaward, cover, time, crossSeconds, opacity));
+            return true;
+        }
+
+        private IEnumerator LoadSeaCove(RegionData region, Vector2 map, Vector2 seaward, float cover, float time, float crossSeconds, float opacity)
+        {
+            _openingGroundSample = true;
+            SetButtons(false);
+            ShowMessage("海食崖の入り江を開いています…", 0f);
+            RegionCloudSkySpec spec = RegionSeaCoveVisit.CloudSpec(region, map, cover, time, crossSeconds);
+            Task<(float[] Low, float[] High)> cloud = Task.Run(() =>
+            {
+                if (opacity <= 0f || cover <= 0f) return ((float[])null, (float[])null);
+                RegionCloudSky.Build(spec, out float[] low, out float[] high);
+                return (low, high);
+            });
+            yield return null;
+            while (!cloud.IsCompleted) yield return null;
+            try
+            {
+                var asset = Resources.Load<GameObject>(RegionSeaCove.Resource);
+                if (!asset || !asset.TryGetComponent(out RegionSeaCove prefab))
+                    throw new InvalidOperationException("The sea cove prefab is missing.");
+                var density = cloud.GetAwaiter().GetResult();
+                SyncWorldCursor(map.x, map.y);
+                HideMessage();
+                RegionSeaCoveVisit.Open(region, map, seaward, prefab, spec, density, opacity);
+            }
+            catch (Exception error)
+            {
+                Debug.LogException(error);
+                ShowMessage("海食崖の入り江を開けませんでした。", 5f);
+            }
+            finally
+            {
+                _openingGroundSample = false;
+                SetButtons(IsReady);
+            }
         }
 
         private IEnumerator LoadAlpineRiver(RegionData region, Vector2 map, float cover, float time, float crossSeconds, float opacity)
@@ -1435,6 +1486,11 @@ namespace Vastcore.RegionMap
                 {
                     _alpineRiverMap = RegionAlpineRiver.TryFindReach(_data, out Vector2 reach) ? reach : (Vector2?)null;
                     _alpineRiverButton.gameObject.SetActive(_alpineRiverMap.HasValue);
+                }
+                if (_seaCoveButton != null)
+                {
+                    _seaCoveMap = RegionSeaCove.TryFindCove(_data, out Vector2 cove, out _seaCoveSeaward) ? cove : (Vector2?)null;
+                    _seaCoveButton.gameObject.SetActive(_seaCoveMap.HasValue);
                 }
                 _detail.Reset();
                 ClearDiscovered();
@@ -3015,6 +3071,7 @@ namespace Vastcore.RegionMap
             _areaButton.interactable = enabled;
             if (_footpathButton != null) _footpathButton.interactable = enabled;
             if (_alpineRiverButton != null) _alpineRiverButton.interactable = enabled && _alpineRiverMap.HasValue;
+            if (_seaCoveButton != null) _seaCoveButton.interactable = enabled && _seaCoveMap.HasValue;
             if (_listFilterButton != null) _listFilterButton.interactable = enabled;
             _diveButton.interactable = enabled;
             _droneButton.interactable = enabled;
@@ -3673,6 +3730,11 @@ namespace Vastcore.RegionMap
                 ((RectTransform)_alpineRiverButton.transform).anchoredPosition += Vector2.up * (ToolHeight + 8f);
                 _alpineRiverButton.onClick.AddListener(() => OpenAlpineRiver());
                 _alpineRiverButton.gameObject.SetActive(false);
+
+                _seaCoveButton = CreateToolButton(canvas, RegionSeaCove.Label, ref actionX, 196f, out _);
+                ((RectTransform)_seaCoveButton.transform).anchoredPosition += Vector2.up * (ToolHeight + 8f);
+                _seaCoveButton.onClick.AddListener(() => OpenSeaCove());
+                _seaCoveButton.gameObject.SetActive(false);
             }
         }
 
