@@ -249,7 +249,7 @@ GLB 71 個を Blender 5.2 で FBX に変換し（`scripts/glb-to-fbx.py`）、`A
 | Props 前 | 1.16・0.58 | 1.24・0.56 |
 | Props 後 | 1.40・0.52 | 1.46・0.51 |
 
-平たい岩（Warm）は地形の岩に近い赤みのある橙になった（seed 9 の手前の範囲で r/g 1.57）。瓦礫の山の小さな欠片は淡いまま（r/g 1.42）で、裾の砂を寄せても変わらなかった。残る黄みは V7 の砂塵・足元のなじみの色（`_PropGroundColor` は個体ごとに渡さず既定の (0.72,0.56,0.40)）と考えるが未検証。画像は `artifacts/region-map/ds011-color-20261127/`（`pair-s9-rubble-color.png`・`pair-s8-rubble-color.png`、途中の段は `-step1`・`-step2`）。
+平たい岩（Warm）は地形の岩に近い赤みのある橙になった（seed 9 の手前の範囲で r/g 1.57）。欠片の上面が淡いのは V7 の砂塵の色（Desert は既定 (0.72,0.56,0.40)）と、V7 を切った絵（`props-rubble-mask-nov7.png`）で確かめた。2026-11-30 に Desert の `GroundSkirt` を T5 後の灰褐色の礫の画面の色から (0.65,0.49,0.36) にして Desert でも渡し、seed 8 の欠片は r/g 1.32→1.46・輝度 0.56→0.52（地形の岩 1.37）。画像は `artifacts/region-map/ds011-rubble-fix-20261130/`。
 
 通常メニューでの再撮影と、地上探索の Player 計測は §8.2。
 

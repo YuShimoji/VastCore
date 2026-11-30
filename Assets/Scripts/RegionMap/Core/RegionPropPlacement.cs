@@ -490,7 +490,7 @@ namespace Vastcore.RegionMap
             {
                 Biome = scene.PrimaryBiome,
                 RenderedHeightAt = scene.RenderedHeightAt,
-                HasGroundColor = scene.PrimaryBiome != RegionBiome.Desert,
+                HasGroundColor = true,
                 GroundRed = biomeProfile.GroundSkirtR,
                 GroundGreen = biomeProfile.GroundSkirtG,
                 GroundBlue = biomeProfile.GroundSkirtB,

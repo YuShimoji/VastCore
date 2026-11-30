@@ -154,7 +154,7 @@ namespace Vastcore.RegionMap
                 Biome = slice.Biome,
                 UseGrasslandVariants = slice.UseGrasslandVariants || slice.Biome == RegionBiome.Grassland,
                 WeatherGrassland = weatherGrassland && slice.Biome == RegionBiome.Grassland,
-                HasGroundColor = slice.HasGroundColor || slice.Biome != RegionBiome.Desert,
+                HasGroundColor = true,
                 GroundColor = slice.HasGroundColor
                     ? new Vector4(slice.GroundRed, slice.GroundGreen, slice.GroundBlue, 1f)
                     : (Vector4)RegionPropAssets.GroundColorFor(slice.Biome),

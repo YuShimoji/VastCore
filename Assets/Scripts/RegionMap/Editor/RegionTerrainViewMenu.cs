@@ -897,6 +897,23 @@ namespace Vastcore.RegionMap.Editor
             SetShadows(real, false);
             Capture(camera, output, "props-rubble-mask-props.png");
             SetShadows(real, true);
+            // V7（上の砂塵と足元のなじみ）を切った絵。Props の色のずれが V7 から来るのか材質から来るのかを分ける
+            var saved = new List<(Renderer, MaterialPropertyBlock)>();
+            foreach (Renderer renderer in real.GetComponentsInChildren<Renderer>(true))
+            {
+                var block = new MaterialPropertyBlock();
+                renderer.GetPropertyBlock(block);
+                saved.Add((renderer, block));
+                var off = new MaterialPropertyBlock();
+                renderer.GetPropertyBlock(off);
+                Vector4 prm = off.GetVector("_PropParams");
+                Vector4 ground = off.GetVector("_PropGround");
+                off.SetVector("_PropParams", new Vector4(0f, prm.y, prm.z, prm.w));
+                off.SetVector("_PropGround", new Vector4(ground.x, ground.y, ground.z, 0f));
+                renderer.SetPropertyBlock(off);
+            }
+            Capture(camera, output, "props-rubble-mask-nov7.png");
+            foreach ((Renderer renderer, MaterialPropertyBlock block) in saved) renderer.SetPropertyBlock(block);
             real.SetActive(false);
             Capture(camera, output, "props-rubble-mask-none.png");
             if (rocks != null)

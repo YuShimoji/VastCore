@@ -135,6 +135,16 @@ namespace Vastcore.Tests.EditMode
         }
 
         [Test]
+        public void DesertGroundColor_IsTheGravelAfterT5NotTheOldCream()
+        {
+            // V7 の砂塵の色。前の既定 (0.72,0.56,0.40) では瓦礫の欠片の上面が地面より淡く浮いた（DS-011 8.1節）
+            Color desert = RegionPropAssets.GroundColorFor(RegionBiome.Desert);
+            Assert.Less(desert.r, 0.70f);
+            Assert.Less(desert.g, 0.53f);
+            Assert.Greater(desert.r / desert.g, 1.25f, "赤みのある灰褐色");
+        }
+
+        [Test]
         public void ResolveTilt_LeansTowardTheDownhillSideInUnity()
         {
             RegionPropCatalog catalog = RegionPropCatalog.LoadDefault();

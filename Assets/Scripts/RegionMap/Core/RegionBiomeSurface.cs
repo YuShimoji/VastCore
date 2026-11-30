@@ -164,9 +164,11 @@ namespace Vastcore.RegionMap
                         CliffR = RegionLookScene.RockRed,
                         CliffG = RegionLookScene.RockGreen,
                         CliffB = RegionLookScene.RockBlue,
-                        GroundSkirtR = 0.72f,
-                        GroundSkirtG = 0.56f,
-                        GroundSkirtB = 0.40f,
+                        // Props の砂塵・足元のなじみ（V7）の色。T5 の写真素材の後の灰褐色の礫に合わせる（2026-11-30、DS-011 8.1節。
+                        // 前の値 (0.72,0.56,0.40) では瓦礫の欠片の上面が地面より淡いクリーム色に浮いた）
+                        GroundSkirtR = 0.65f,
+                        GroundSkirtG = 0.49f,
+                        GroundSkirtB = 0.36f,
                         PlantTintR = 1f,
                         PlantTintG = 1f,
                         PlantTintB = 1f,
