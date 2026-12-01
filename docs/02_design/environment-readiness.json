@@ -1661,7 +1661,7 @@
             "limits": "CC0 にある形だけ"
           }
         ],
-        "externalEvidence": "GameProjects docs/MODEL_AUTHORING_SYSTEM.md・studio-slice/tools/furniture.py：机1系統（天板2・脚3・引出し）のレシピ→部品計画→検査→Blender→GLB/FBX。14版すべて technicalStatus verified・artStatus pending。部品は DrawerPull と FootPad の2点。LOD・Collider なし。成果物は元の端末のみ。VastCore への移入実績なし（prototype として扱う）",
+        "externalEvidence": "GameProjects docs/MODEL_AUTHORING_SYSTEM.md・studio-slice/tools/furniture.py：机1系統（天板2・脚3・引出し）のレシピ→部品計画→検査→Blender→GLB/FBX。14版すべて technicalStatus verified・artStatus pending。部品は DrawerPull と FootPad の2点。LOD・Collider なし。生成物の置き場 studio-slice/runs は git 管理外でリポジトリに無く、この端末には別プロジェクト 99PercentSlops の Assets/_Project/StudioPilot/f0008 に試作の写しがある（中身は未確認）。VastCore への移入実績なし（prototype として扱う）",
         "measured": [
           {
             "value": "GameProjects 家具 8版の三角形 2,256〜5,828、同じ規則・生成器で同じハッシュ、不正な依頼4件を拒否",
