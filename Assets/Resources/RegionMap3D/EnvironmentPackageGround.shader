@@ -81,11 +81,103 @@ Shader "Vastcore/EnvironmentPackageGround"
                 half4 _LayerSrgb0, _LayerSrgb1, _LayerSrgb2;
             CBUFFER_END
 
-            // One channel of a data map (height, roughness or AO). Maps imported as sRGB come back linearised, so re-encode them.
-            half LayerData(TEXTURE2D_PARAM(map, mapSampler), float2 uv, half storedAsSrgb)
+            // A layer's texture coordinate with its screen derivatives. The derivatives are taken outside any branch, so the steep-slope
+            // side projections can be sampled inside one and still pick the right mip level.
+            struct LayerUV { float2 uv; float2 dx; float2 dy; };
+
+            LayerUV MakeLayerUV(float2 uv)
             {
-                half value = SAMPLE_TEXTURE2D(map, mapSampler, uv).r;
+                LayerUV result;
+                result.uv = uv;
+                result.dx = ddx(uv);
+                result.dy = ddy(uv);
+                return result;
+            }
+
+            // One channel of a data map (height, roughness or AO). Maps imported as sRGB come back linearised, so re-encode them.
+            half LayerData(TEXTURE2D_PARAM(map, mapSampler), LayerUV t, half storedAsSrgb)
+            {
+                half value = SAMPLE_TEXTURE2D_GRAD(map, mapSampler, t.uv, t.dx, t.dy).r;
                 return storedAsSrgb > 0.5h ? LinearToSRGB(value) : value;
+            }
+
+            // Everything the three ground layers contribute at one projection of the world position.
+            struct GroundSample
+            {
+                half3 soilRaw, coverRaw, aggRaw;
+                half3 n0, n1, n2;
+                half d0, d1Base, d1Map, d2;
+                half3 layerRoughness;
+                half3 layerOcclusion;
+            };
+
+            GroundSample SampleGround(LayerUV t0, LayerUV t1, LayerUV t2)
+            {
+                GroundSample g;
+                g.soilRaw = SAMPLE_TEXTURE2D_GRAD(_Colour0, sampler_Colour0, t0.uv, t0.dx, t0.dy).rgb;
+                g.coverRaw = SAMPLE_TEXTURE2D_GRAD(_Colour1, sampler_Colour0, t1.uv, t1.dx, t1.dy).rgb;
+                g.aggRaw = SAMPLE_TEXTURE2D_GRAD(_Colour2, sampler_Colour0, t2.uv, t2.dx, t2.dy).rgb;
+                g.n0 = UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(_Normal0, sampler_Colour0, t0.uv, t0.dx, t0.dy), _Layer0.y);
+                g.n1 = UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(_Normal1, sampler_Colour0, t1.uv, t1.dx, t1.dy), _Layer1.y);
+                g.n2 = UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(_Normal2, sampler_Colour0, t2.uv, t2.dx, t2.dy), _Layer2.y);
+                // Each layer's relief: the photo's own displacement when it has one, otherwise a guess from its colour.
+                g.d0 = dot(g.soilRaw, half3(0.33h, 0.34h, 0.33h));
+                g.d1Base = g.coverRaw.g * 0.7h + g.n1.z * 0.3h;
+                g.d1Map = 0.0h;
+                g.d2 = saturate(dot(g.aggRaw, half3(0.33h, 0.34h, 0.33h)) * 0.65h + g.n2.z * 0.35h);
+                g.layerRoughness = 1.0h - half3(_Layer0.z, _Layer1.z, _Layer2.z);
+                g.layerOcclusion = half3(1.0h, 1.0h, 1.0h);
+                #if defined(_GROUND_LAYER_MAPS)
+                    g.d0 = lerp(g.d0, LayerData(TEXTURE2D_ARGS(_Height0, sampler_Colour0), t0, _LayerSrgb0.x), _LayerMaps0.x);
+                    g.d1Map = LayerData(TEXTURE2D_ARGS(_Height1, sampler_Colour0), t1, _LayerSrgb1.x);
+                    g.d2 = lerp(g.d2, LayerData(TEXTURE2D_ARGS(_Height2, sampler_Colour0), t2, _LayerSrgb2.x), _LayerMaps2.x);
+                    g.layerRoughness = lerp(g.layerRoughness, half3(
+                        LayerData(TEXTURE2D_ARGS(_Rough0, sampler_Colour0), t0, _LayerSrgb0.y),
+                        LayerData(TEXTURE2D_ARGS(_Rough1, sampler_Colour0), t1, _LayerSrgb1.y),
+                        LayerData(TEXTURE2D_ARGS(_Rough2, sampler_Colour0), t2, _LayerSrgb2.y)),
+                        half3(_LayerMaps0.y, _LayerMaps1.y, _LayerMaps2.y));
+                    g.layerOcclusion = lerp(g.layerOcclusion, half3(
+                        LayerData(TEXTURE2D_ARGS(_Occlusion0, sampler_Colour0), t0, _LayerSrgb0.z),
+                        LayerData(TEXTURE2D_ARGS(_Occlusion1, sampler_Colour0), t1, _LayerSrgb1.z),
+                        LayerData(TEXTURE2D_ARGS(_Occlusion2, sampler_Colour0), t2, _LayerSrgb2.z)),
+                        half3(_LayerMaps0.z, _LayerMaps1.z, _LayerMaps2.z));
+                #endif
+                return g;
+            }
+
+            GroundSample LerpGround(GroundSample a, GroundSample b, half t)
+            {
+                GroundSample g;
+                g.soilRaw = lerp(a.soilRaw, b.soilRaw, t);
+                g.coverRaw = lerp(a.coverRaw, b.coverRaw, t);
+                g.aggRaw = lerp(a.aggRaw, b.aggRaw, t);
+                g.n0 = lerp(a.n0, b.n0, t);
+                g.n1 = lerp(a.n1, b.n1, t);
+                g.n2 = lerp(a.n2, b.n2, t);
+                g.d0 = lerp(a.d0, b.d0, t);
+                g.d1Base = lerp(a.d1Base, b.d1Base, t);
+                g.d1Map = lerp(a.d1Map, b.d1Map, t);
+                g.d2 = lerp(a.d2, b.d2, t);
+                g.layerRoughness = lerp(a.layerRoughness, b.layerRoughness, t);
+                g.layerOcclusion = lerp(a.layerOcclusion, b.layerOcclusion, t);
+                return g;
+            }
+
+            // The three layers' texture coordinates for one projection plane q (metres), with the same slow drift that hides tiling.
+            void LayerCoords(float2 q, out LayerUV t0, out LayerUV t1, out LayerUV t2)
+            {
+                float2 drift = 0.16 * sin(float2(q.y, q.x) * float2(0.81, 0.62));
+                t0 = MakeLayerUV((q + drift) * _Layer0.x);
+                t1 = MakeLayerUV((q - drift) * _Layer1.x + float2(0.24, 0.61));
+                t2 = MakeLayerUV((q + drift) * _Layer2.x + float2(0.68, 0.31));
+            }
+
+            // Multi-scale world-space patchiness (macro, meso, fine) for one projection plane.
+            half3 GroundPatches(float2 q)
+            {
+                return half3((half)VastcoreNoise2D(q * 0.055 + float2(11.3, -7.1)),
+                    (half)VastcoreNoise2D(q * 0.23 + float2(-4.7, 19.2)),
+                    (half)VastcoreNoise2D(q * 0.85 + float2(23.1, 5.4)));
             }
 
             struct Attributes
@@ -121,66 +213,78 @@ Shader "Vastcore/EnvironmentPackageGround"
             half4 Frag(Varyings input) : SV_Target
             {
                 float2 p = input.positionWS.xz;
-                float2 drift = 0.16 * sin(float2(p.y, p.x) * float2(0.81, 0.62));
-                float2 uv0 = (p + drift) * _Layer0.x;
-                float2 uv1 = (p - drift) * _Layer1.x + float2(0.24, 0.61);
-                float2 uv2 = (p + drift) * _Layer2.x + float2(0.68, 0.31);
+                half3 geomNormal = normalize(input.normalWS);
 
-                half3 soilRaw = SAMPLE_TEXTURE2D(_Colour0, sampler_Colour0, uv0).rgb;
-                half3 coverRaw = SAMPLE_TEXTURE2D(_Colour1, sampler_Colour0, uv1).rgb;
-                half3 aggRaw = SAMPLE_TEXTURE2D(_Colour2, sampler_Colour0, uv2).rgb;
+                // Looking straight down the world XZ plane stretches the photos into brown vertical streaks wherever the terrain
+                // turns to a wall. Steep faces therefore blend in the two vertical projections (x faces: Z-Y, z faces: X-Y);
+                // flat ground and gentle slopes stay on the single top projection and cost what they always did.
+                half sideAmount = 1.0h - smoothstep(0.45h, 0.78h, abs(geomNormal.y));
+                half2 faceWeight = pow(abs(half2(geomNormal.x, geomNormal.z)), 4.0h);
+                faceWeight /= max(1e-3h, faceWeight.x + faceWeight.y);
 
-                half3 soil = _Tint0.rgb * lerp(soilRaw, SRGBToLinear(soilRaw), _Layer0.w);
-                half3 cover = _Tint1.rgb * lerp(coverRaw, SRGBToLinear(coverRaw), _Layer1.w);
-                half3 aggregate = _Tint2.rgb * lerp(aggRaw, SRGBToLinear(aggRaw), _Layer2.w);
+                LayerUV t0, t1, t2, x0, x1, x2, z0, z1, z2;
+                LayerCoords(p, t0, t1, t2);
+                LayerCoords(input.positionWS.zy, x0, x1, x2);
+                LayerCoords(input.positionWS.xy, z0, z1, z2);
+
+                GroundSample top = SampleGround(t0, t1, t2);
+                GroundSample ground = top;
+                GroundSample sideX = top;
+                GroundSample sideZ = top;
+                half3 patches = GroundPatches(p);
+                [branch]
+                if (sideAmount > 0.005h)
+                {
+                    sideX = SampleGround(x0, x1, x2);
+                    sideZ = SampleGround(z0, z1, z2);
+                    ground = LerpGround(top, LerpGround(sideX, sideZ, faceWeight.y), sideAmount);
+                    half3 sidePatches = faceWeight.x * GroundPatches(input.positionWS.zy) + faceWeight.y * GroundPatches(input.positionWS.xy);
+                    patches = lerp(patches, sidePatches, sideAmount);
+                }
+
+                half3 soil = _Tint0.rgb * lerp(ground.soilRaw, SRGBToLinear(ground.soilRaw), _Layer0.w);
+                half3 cover = _Tint1.rgb * lerp(ground.coverRaw, SRGBToLinear(ground.coverRaw), _Layer1.w);
+                half3 aggregate = _Tint2.rgb * lerp(ground.aggRaw, SRGBToLinear(ground.aggRaw), _Layer2.w);
 
                 // Multi-scale world-space patchiness breaks 1-2 m texture tiling on slopes into dry-olive and damp-moss colonies.
-                half macroPatch = (half)VastcoreNoise2D(p * 0.055 + float2(11.3, -7.1));
-                half mesoPatch = (half)VastcoreNoise2D(p * 0.23 + float2(-4.7, 19.2));
-                half finePatch = (half)VastcoreNoise2D(p * 0.85 + float2(23.1, 5.4));
+                half macroPatch = patches.x;
+                half mesoPatch = patches.y;
+                half finePatch = patches.z;
                 half colony = saturate(macroPatch * 0.52h + mesoPatch * 0.34h + finePatch * 0.14h);
                 cover *= lerp(half3(1.13h, 0.99h, 0.78h), half3(0.84h, 0.98h, 0.84h), colony)
                     * lerp(0.86h, 1.14h, mesoPatch);
                 soil *= lerp(0.91h, 1.09h, macroPatch * 0.6h + mesoPatch * 0.4h);
 
-                half3 n0 = UnpackNormalScale(SAMPLE_TEXTURE2D(_Normal0, sampler_Colour0, uv0), _Layer0.y);
-                half3 n1 = UnpackNormalScale(SAMPLE_TEXTURE2D(_Normal1, sampler_Colour0, uv1), _Layer1.y);
-                half3 n2 = UnpackNormalScale(SAMPLE_TEXTURE2D(_Normal2, sampler_Colour0, uv2), _Layer2.y);
-
-                // Each layer's relief: the photo's own displacement when it has one, otherwise a guess from its colour.
                 // The bases and spans keep the old order (aggregate pokes through cover, cover through soil).
-                half d0 = dot(soilRaw, half3(0.33h, 0.34h, 0.33h));
-                half d1 = saturate(coverRaw.g * 0.7h + n1.z * 0.3h + (mesoPatch - 0.5h) * 0.16h);
-                half d2 = saturate(dot(aggRaw, half3(0.33h, 0.34h, 0.33h)) * 0.65h + n2.z * 0.35h);
-                half3 layerRoughness = 1.0h - half3(_Layer0.z, _Layer1.z, _Layer2.z);
-                half3 layerOcclusion = half3(1.0h, 1.0h, 1.0h);
+                half d0 = ground.d0;
+                half d1 = saturate(ground.d1Base + (mesoPatch - 0.5h) * 0.16h);
+                half d2 = ground.d2;
                 #if defined(_GROUND_LAYER_MAPS)
-                    d0 = lerp(d0, LayerData(TEXTURE2D_ARGS(_Height0, sampler_Colour0), uv0, _LayerSrgb0.x), _LayerMaps0.x);
-                    d1 = lerp(d1, LayerData(TEXTURE2D_ARGS(_Height1, sampler_Colour0), uv1, _LayerSrgb1.x), _LayerMaps1.x);
-                    d2 = lerp(d2, LayerData(TEXTURE2D_ARGS(_Height2, sampler_Colour0), uv2, _LayerSrgb2.x), _LayerMaps2.x);
-                    layerRoughness = lerp(layerRoughness, half3(
-                        LayerData(TEXTURE2D_ARGS(_Rough0, sampler_Colour0), uv0, _LayerSrgb0.y),
-                        LayerData(TEXTURE2D_ARGS(_Rough1, sampler_Colour0), uv1, _LayerSrgb1.y),
-                        LayerData(TEXTURE2D_ARGS(_Rough2, sampler_Colour0), uv2, _LayerSrgb2.y)),
-                        half3(_LayerMaps0.y, _LayerMaps1.y, _LayerMaps2.y));
-                    layerOcclusion = lerp(layerOcclusion, half3(
-                        LayerData(TEXTURE2D_ARGS(_Occlusion0, sampler_Colour0), uv0, _LayerSrgb0.z),
-                        LayerData(TEXTURE2D_ARGS(_Occlusion1, sampler_Colour0), uv1, _LayerSrgb1.z),
-                        LayerData(TEXTURE2D_ARGS(_Occlusion2, sampler_Colour0), uv2, _LayerSrgb2.z)),
-                        half3(_LayerMaps0.z, _LayerMaps1.z, _LayerMaps2.z));
+                    d1 = lerp(d1, ground.d1Map, _LayerMaps1.x);
                 #endif
+                half3 layerRoughness = ground.layerRoughness;
+                half3 layerOcclusion = ground.layerOcclusion;
                 half h0 = 0.35h + 0.25h * d0;
                 half h1 = 0.42h + 0.38h * d1;
                 half h2 = 0.45h + 0.50h * d2;
                 half3 weights = VastcoreHeightBlend3(saturate(input.paint.rgb), half3(h0, h1, h2), _BlendDepth > 0.001h ? _BlendDepth : 0.14h);
 
                 half3 albedo = weights.x * soil + weights.y * cover + weights.z * aggregate;
-                half3 bump = normalize(weights.x * n0 + weights.y * n1 + weights.z * n2);
+                half3 bump = normalize(weights.x * top.n0 + weights.y * top.n1 + weights.z * top.n2);
 
-                half3 geomNormal = normalize(input.normalWS);
                 half3 axis = abs(geomNormal.x) > 0.95h ? half3(0, 0, 1) : half3(1, 0, 0);
                 half3 tangent = normalize(axis - dot(axis, geomNormal) * geomNormal);
                 half3 normalWS = normalize(mul(bump, half3x3(tangent, cross(tangent, geomNormal), geomNormal)));
+                [branch]
+                if (sideAmount > 0.005h)
+                {
+                    // The wall photos' own relief, tilted along the projection axes (the same composition the rock projection uses).
+                    half3 bumpX = normalize(weights.x * sideX.n0 + weights.y * sideX.n1 + weights.z * sideX.n2);
+                    half3 bumpZ = normalize(weights.x * sideZ.n0 + weights.y * sideZ.n1 + weights.z * sideZ.n2);
+                    half3 relief = faceWeight.x * half3(0, bumpX.y, bumpX.x) + faceWeight.y * half3(bumpZ.x, bumpZ.y, 0);
+                    half3 wallNormal = normalize(geomNormal + relief - geomNormal * dot(geomNormal, relief));
+                    normalWS = normalize(lerp(normalWS, wallNormal, sideAmount));
+                }
 
                 half exposure = lerp(0.55h, 1.0h, input.paint.a);
                 albedo *= exposure;

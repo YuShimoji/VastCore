@@ -39,7 +39,8 @@ namespace Vastcore.RegionMap
 
     /// <summary>
     /// One <c>grassScatter</c> entry of an environment package's layout.json. The grass is the grassland package's
-    /// accepted meadow (RegionGrasslandCover: wide wind-combed curtains, and near a visitor ground-level clumps with fine leaves).
+    /// accepted meadow (RegionGrasslandCover: wide curtains combed in one shared wind direction, overlapping into a continuous sward,
+    /// with curved fine blades near a visitor). Nothing is planted as small randomly turned cards.
     /// </summary>
     [Serializable]
     public sealed class RegionPackageGrassSettings
@@ -51,7 +52,7 @@ namespace Vastcore.RegionMap
         public RegionPackagePolygon[] avoid = Array.Empty<RegionPackagePolygon>();
         /// <summary>Material names (prefixes) of the terrain the grass may stand on, e.g. "Ground" or "TurfVerge". Empty: any.</summary>
         public string[] slots = Array.Empty<string>();
-        /// <summary>Metres between the wide curtains, and between the near clumps.</summary>
+        /// <summary>Metres between the wide curtains, and the least between near plants (raised to about the plant height, so short turf stays closed).</summary>
         public float spacing = 1.0f, nearSpacing = 0.28f;
         /// <summary>Near clumps grow within this distance of the walk and the ground view (0: curtains only).</summary>
         public float nearReach = 24f;
@@ -229,30 +230,37 @@ namespace Vastcore.RegionMap
                 if (!Ground(colliders, entry, x, z, top, depth, out Vector3 foot, out Vector3 normal)) continue;
                 float variety = RegionNoise.Hash01(i, j, salt + 3);
                 float height = Mathf.Lerp(heightRange.x, heightRange.y, growth);
+                // Every curtain leans with the meadow's shared wind field (a small per-plant jitter only), as the accepted meadow does:
+                // random turns cross neighbouring boards into the plus and cross shapes that read as cut-out cards.
+                float wind = WindAt(x, z, entry.seed) + (RegionNoise.Hash01(i, j, salt + 4) - .5f) * .56f;
                 Curtains(tiles, foot).Plant(foot - Vector3.up * (.25f * height), normal, Slope(normal), Tint(growth, variety),
-                    Yaw(RegionNoise.Hash01(i, j, salt + 4)), entry.spacing * Mathf.Lerp(1.25f, 1.91f, variety), height,
+                    wind, entry.spacing * Mathf.Lerp(1.25f, 1.91f, variety), height,
                     variety > .81f ? 3 : 0, false, RegionNoise.Hash01(i, j, salt + 5) < entry.accent ? 2 : 0);
                 Planted++;
             }
 
-            // Near a visitor: ground-level atlas clumps topped by fine leaves, as on the sea-cove clifftop.
+            // Near a visitor: the grassland's continuous colonies (RegionGrasslandCover BuildColonies, detail ring). Each plant is a fan of
+            // three wide curtains about 2.2-2.8 times the planting spacing across, all leaning with the shared wind field, so neighbours
+            // overlap into one sward with no bare ground between them and no crossed boards. Curved 3D fine blades fuzz the edge close to the visitor.
             if (entry.nearReach > 0f && stands.Length > 0)
             {
+                float spacing = NearSpacing(entry, heightRange);
                 Rect near = NearBounds(bounds, entry.nearReach);
-                int nearColumns = Mathf.CeilToInt(near.width / entry.nearSpacing), nearRows = Mathf.CeilToInt(near.height / entry.nearSpacing);
+                int nearColumns = Mathf.CeilToInt(near.width / spacing), nearRows = Mathf.CeilToInt(near.height / spacing);
                 for (int j = 0; j < nearRows; j++)
                 for (int i = 0; i < nearColumns; i++)
                 {
-                    float x = near.xMin + (i + RegionNoise.Hash01(i, j, salt + 11)) * entry.nearSpacing;
-                    float z = near.yMin + (j + RegionNoise.Hash01(i, j, salt + 12)) * entry.nearSpacing;
+                    float x = near.xMin + (i + RegionNoise.Hash01(i, j, salt + 11)) * spacing;
+                    float z = near.yMin + (j + RegionNoise.Hash01(i, j, salt + 12)) * spacing;
                     float reach = Distance(stands, x, z);
                     if (reach > entry.nearReach) continue;
                     float growth = Mathf.PerlinNoise(x * .22f + 15f + entry.seed, z * .15f + 1f);
-                    float keep = Mathf.Lerp(.97f, .38f, Ramp(8f, entry.nearReach, reach)) * Mathf.Lerp(.82f, 1f, Ramp(.3f, .6f, growth));
+                    // Plants thin out only slightly with distance; the curtains widen instead, so the far edge stays closed.
+                    float keep = Mathf.Lerp(.99f, .80f, Ramp(8f, entry.nearReach, reach)) * Mathf.Lerp(.9f, 1f, Ramp(.3f, .6f, growth));
                     if (RegionNoise.Hash01(i, j, salt + 13) > keep || !Allowed(entry, area, x, z)) continue;
                     if (!Ground(colliders, entry, x, z, top, depth, out Vector3 foot, out Vector3 normal)) continue;
-                    NearClump(Curtains(nearTiles, foot), foot, normal, growth, RegionNoise.Hash01(i, j, salt + 14),
-                        RegionNoise.Hash01(i, j, salt + 15), reach, entry.nearReach, heightRange.y / 0.54f, entry.accent);
+                    NearColony(Curtains(nearTiles, foot), foot, normal, growth, RegionNoise.Hash01(i, j, salt + 14),
+                        RegionNoise.Hash01(i, j, salt + 15), reach, entry, heightRange, spacing, i, j, salt, WindAt(x, z, entry.seed));
                     Planted++;
                 }
             }
@@ -343,27 +351,39 @@ namespace Vastcore.RegionMap
             renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
         }
 
-        // One near-field clump: narrow crossed atlas cards at ground level, topped by a few upright fine leaves.
-        private static void NearClump(RegionGrasslandCover.MeadowCurtainMesh clumps, Vector3 ground, Vector3 normal,
-            float growth, float variety, float turn, float reach, float nearReach, float scale, float accent)
+        // Metres between near plants. The accepted meadow plants roughly one plant per its own height, with curtains 2.2-2.8 times that wide.
+        private static float NearSpacing(RegionPackageGrassSettings entry, Vector2 heightRange) =>
+            Mathf.Max(entry.nearSpacing, .22f, (heightRange.x + heightRange.y) * .5f * .75f);
+
+        // One near-field plant, as RegionGrasslandCover builds the detail ring: three wide curtains sharing one wind direction.
+        private static void NearColony(RegionGrasslandCover.MeadowCurtainMesh colonies, Vector3 ground, Vector3 normal,
+            float growth, float size, float variant, float reach, RegionPackageGrassSettings entry, Vector2 heightRange, float spacing,
+            int ix, int iz, uint salt, float wind)
         {
-            float patch = Mathf.Lerp(.68f, 1.3f, Mathf.PerlinNoise(ground.x * .73f + 41f, ground.z * .69f + 3f));
-            float height = Mathf.Lerp(.22f, .44f, growth * .63f + variety * .37f) * patch * Mathf.Clamp(scale, .5f, 2f);
-            float width = Mathf.Lerp(.3f, .44f, variety) * Mathf.Lerp(.85f, 1.12f, patch - .68f) * Mathf.Lerp(.9f, 1.25f, Ramp(8f, nearReach, reach));
+            float patch = Mathf.Lerp(.9f, 1.12f, Mathf.PerlinNoise(ground.x * .73f + 41f, ground.z * .69f + 3f));
+            float height = Mathf.Lerp(heightRange.x, heightRange.y, .55f * growth + .45f * size) * patch;
+            float far = Ramp(8f, entry.nearReach, reach);
+            float width = spacing * Mathf.Lerp(2.2f, 2.8f, size) * Mathf.Lerp(1f, 1.2f, far);
             Vector2 slope = Slope(normal);
-            Color32 tint = Tint(growth, variety);
-            float yaw = Yaw(turn);
-            Vector3 foot = ground - Vector3.up * (.075f * height);
-            // The second curtain of each clump takes the pale tile only for the accent share (a spread of white heads, not every plant).
-            int accentTile = Mathf.Repeat(turn * 7.31f + variety * 3.7f, 1f) < accent ? 2 : 0;
-            clumps.Plant(foot, normal, slope, tint, yaw, width, height * .88f, variety > .6f ? 0 : 1, true, accentTile);
-            if (variety > .45f && reach < 16f)
-                clumps.PlantFineLeaves(foot, normal, slope, tint, yaw, width * .8f, height * 1.3f, 9);
+            Color32 tint = Tint(growth, size);
+            float jitter = (RegionNoise.Hash01(ix, iz, salt + 16) - .5f) * .24f;
+            Vector3 foot = ground - Vector3.up * (.065f * height);
+            // The pale dry-grass tile only in the accent share (a spread of pale heads, not every plant).
+            int accentTile = Mathf.Repeat(variant * 7.31f + size * 3.7f, 1f) < entry.accent ? 2 : 0;
+            int primaryTile = growth > .52f || variant > .58f ? 1 : 0;
+            colonies.PlantColony(foot, normal, slope, tint, wind + jitter, width, height, primaryTile, accentTile);
+            // Within the visitor's close range, curved 3D fine blades fuzz the sward instead of adding more crossing cards.
+            if (reach < 16f && RegionNoise.Hash01(ix, iz, salt + 17) < Mathf.Lerp(.55f, .12f, Ramp(3f, 16f, reach)))
+                colonies.PlantAccentBlades(foot, normal, slope, growth, 1f, size, wind, ix, iz, salt + 18, spacing,
+                    Mathf.Clamp(height / .74f, .1f, 1.6f));
         }
+
+        // The meadow's shared wind field at a package position (the seed only shifts which swell a package gets).
+        private static float WindAt(float x, float z, int seed) =>
+            RegionGrasslandCover.MeadowWindAngle(x + seed * 13.7f, z - seed * 5.3f);
 
         // Channels: growth, variety, blade mix, moisture (the grassland package's meadow).
         private static Color32 Tint(float growth, float variety) => new Color32((byte)(255 * growth), (byte)(255 * variety), 249, 46);
-        private static float Yaw(float turn) => .75f + (turn - .5f) * 2.75f;
         private static Vector2 Slope(Vector3 normal) => new Vector2(-normal.x, -normal.z) / Mathf.Max(.2f, normal.y);
         private static float Ramp(float from, float to, float value) => Mathf.Clamp01((value - from) / (to - from));
 

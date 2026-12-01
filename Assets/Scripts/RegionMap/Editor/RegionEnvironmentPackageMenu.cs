@@ -92,6 +92,13 @@ namespace Vastcore.RegionMap.Editor
             public float[] scaleXYZ = Array.Empty<float>();
             public float lod0ScreenHeight = 0.10f;
             public float rockTextureMetres = 0f;
+            /// <summary>
+            /// Close-range detail normal for single-UV scan rocks and large cliff modules (0: off). The project's shared rock normal is
+            /// composed in world space with a period of <see cref="detailNormalMetres"/> and fades out between 0.3x and 1x of <see cref="detailNormalFade"/> metres.
+            /// </summary>
+            public float detailNormalStrength = 0f;
+            public float detailNormalMetres = 0.5f;
+            public float detailNormalFade = 16f;
             public MaterialSlot[] materials = Array.Empty<MaterialSlot>();
             public MaterialSlot[] groundLayers;
             public string[] keepGroundSlots = Array.Empty<string>();
@@ -448,7 +455,8 @@ namespace Vastcore.RegionMap.Editor
                         if (slot != null)
                         {
                             bool foliage = part.foliageSlots?.Contains(name, StringComparer.OrdinalIgnoreCase) ?? false;
-                            slots[i] = PackageMaterial(folder, slot, materials, foliage, part.rockTextureMetres);
+                            slots[i] = PackageMaterial(folder, slot, materials, foliage, part.rockTextureMetres,
+                                new Vector3(part.detailNormalStrength, Mathf.Max(0.05f, part.detailNormalMetres), Mathf.Max(1f, part.detailNormalFade)));
                         }
                         else if (path.StartsWith(RegionPropAssets.ModelsRoot + "/", StringComparison.Ordinal))
                             slots[i] = PackageMaterial(folder, SharedSurface(name), materials);
@@ -651,12 +659,19 @@ namespace Vastcore.RegionMap.Editor
             return material;
         }
 
+        /// <summary>The project's shared cracked-rock normal (GL, 1K, tiling), reused as the close-range detail layer.</summary>
+        private const string SharedDetailNormal = "Assets/Resources/RegionMap3D/Surfaces/Cliff/rock_boulder_cracked_nor_gl_1k.jpg";
+
         private static Material PackageMaterial(string folder, MaterialSlot slot, Dictionary<string, Material> materials,
-            bool foliage = false, float rockTextureMetres = 0f)
+            bool foliage = false, float rockTextureMetres = 0f, Vector3 detailNormal = default)
         {
             string key = JsonUtility.ToJson(slot);
             if (foliage) key += ":foliage";
             if (rockTextureMetres > 0f) key += FormattableString.Invariant($":rock:{rockTextureMetres:R}");
+            // The detail normal composes in world space on UV-mapped surfaces; rock projection already does its own. Off adds nothing to the key,
+            // so existing packages keep their material files.
+            bool detail = !foliage && detailNormal.x > 0f && rockTextureMetres <= 0f;
+            if (detail) key += FormattableString.Invariant($":detail:{detailNormal.x:R}:{detailNormal.y:R}:{detailNormal.z:R}");
             if (materials.TryGetValue(key, out Material existing)) return existing;
             string name = new string(slot.slot.Select(ch => char.IsLetterOrDigit(ch) || ch == '_' ? ch : '_').ToArray()).Trim('_');
             if (name.Length == 0) name = "Surface";
@@ -694,6 +709,10 @@ namespace Vastcore.RegionMap.Editor
                 material.SetVector("_PropPhoto", rockTextureMetres > 0f ? new Vector4(rockTextureMetres, 0f, 0f, 0f) : Vector4.zero);
                 Bind("_NormalMap", slot.normal);
                 Bind("_RoughnessMap", slot.roughness);
+                material.SetVector("_DetailNormal", detail
+                    ? new Vector4(detailNormal.x, detailNormal.y, detailNormal.z * 0.3f, detailNormal.z)
+                    : new Vector4(0f, 0.5f, 5f, 16f));
+                Bind("_DetailNormalMap", detail ? SharedDetailNormal : "");
                 material.SetFloat("_UseRoughnessMap", string.IsNullOrEmpty(slot.roughness) ? 0f : 1f);
                 material.SetFloat("_PackedSurface", !string.IsNullOrEmpty(slot.roughness) && slot.packed ? 1f : 0f);
                 bool twoSided = cutout || transparent;

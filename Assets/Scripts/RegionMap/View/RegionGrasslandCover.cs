@@ -463,6 +463,28 @@ namespace Vastcore.RegionMap
                     _builder.AddWideCurtain(foot, root, color, groundNormal, slope, yaw, yaw + 1.56f, width * .80f, height * .91f, .29f, variant);
             }
 
+            /// <summary>
+            /// One plant of the continuous meadow, the same build as <c>BuildColonies</c> uses for the detail ring: three wide curtains
+            /// (primary, pale accent, upright) that share one wind direction, so neighbours overlap into a sward instead of crossing as boards.
+            /// <paramref name="windAngle"/> is the shared wind field plus a small per-plant jitter; <paramref name="width"/> should be
+            /// about 2.2-2.8x the planting spacing so no gap opens between plants.
+            /// </summary>
+            internal void PlantColony(Vector3 foot, Vector3 groundNormal, Vector2 slope, Color32 color,
+                float windAngle, float width, float height, int primaryTile, int accentTile)
+            {
+                var root = new Vector4(foot.x, foot.y, foot.z, DetailLayer);
+                _builder.AddWideCurtain(foot, root, color, groundNormal, slope, windAngle, windAngle - 0.80f, width, height, 0.24f, primaryTile);
+                _builder.AddWideCurtain(foot, root, color, groundNormal, slope, windAngle, windAngle + 0.12f, width * 0.96f, height * 0.92f, 0.28f, accentTile);
+                _builder.AddWideCurtain(foot, root, color, groundNormal, slope, windAngle, windAngle + 0.82f, width * 1.04f, height * 0.95f, 0.44f, 3);
+            }
+
+            /// <summary>Curved 3D fine blades around a foot (the near-camera fuzz of the short meadow), leaning along the wind.</summary>
+            internal void PlantAccentBlades(Vector3 foot, Vector3 groundNormal, Vector2 slope, float growth, float sun,
+                float size, float windAngle, int ix, int iz, uint salt, float spacing, float heightScale)
+            {
+                _builder.AddCloseAccentBlades(foot, groundNormal, slope, growth, sun, size, 0f, windAngle, ix, iz, salt, spacing, heightScale);
+            }
+
             internal void PlantFineLeaves(Vector3 foot, Vector3 groundNormal, Vector2 slope, Color32 color,
                 float yaw, float width, float height, int count = 20)
             {
@@ -1023,8 +1045,8 @@ namespace Vastcore.RegionMap
                 AddQuad(first + 2);
             }
 
-            private void AddCloseAccentBlades(Vector3 foot, Vector3 groundNormal, Vector2 slope, float growth, float sun,
-                float size, float trail, float windAngle, int ix, int iz, uint salt, float spacing)
+            internal void AddCloseAccentBlades(Vector3 foot, Vector3 groundNormal, Vector2 slope, float growth, float sun,
+                float size, float trail, float windAngle, int ix, int iz, uint salt, float spacing, float heightScale = 1f)
             {
                 float trailScale = 1f - trail * 0.58f;
                 var root = new Vector4(foot.x, foot.y, foot.z, ShortGrassLayer);
@@ -1040,7 +1062,7 @@ namespace Vastcore.RegionMap
                     var outward = new Vector3(ca, slope.x * ca + slope.y * sa, sa);
                     var side = new Vector3(-sa, 0f, ca) * (head ? 0.0045f : Mathf.Lerp(0.0055f, 0.0095f, v1));
                     float h = (head ? Mathf.Lerp(0.60f, 0.88f, v2) : Mathf.Lerp(0.32f, 0.66f, 0.5f * growth + 0.5f * v2))
-                        * Mathf.Lerp(0.82f, 1.18f, size) * trailScale;
+                        * Mathf.Lerp(0.82f, 1.18f, size) * trailScale * heightScale;
                     float arch = h * Mathf.Lerp(0.35f, 0.62f, v1);
                     Vector3 offset = new Vector3((v1 - 0.5f) * spacing * 0.72f, 0f, (v2 - 0.5f) * spacing * 0.72f);
                     offset.y = slope.x * offset.x + slope.y * offset.z;
@@ -1252,6 +1274,13 @@ namespace Vastcore.RegionMap
             }
             return false;
         }
+
+        /// <summary>
+        /// The meadow's shared wind field at a world position (m): the base flow direction plus a slow swell, exactly as the accepted
+        /// grassland uses for every plant. Packages plant with the same field so all blades lean one way and never cross as boards.
+        /// </summary>
+        internal static float MeadowWindAngle(float east, float south) =>
+            BaseWindAngle + (Noise(east / 28f + 11f, south / 23f - 7f) - 0.5f) * 0.42f;
 
         // Match RegionGrasslandHabitat.hlsl so the meadow colour and the blades describe the same patches.
         private static float Growth(float x, float z, float moisture, RegionGrasslandStyle style)

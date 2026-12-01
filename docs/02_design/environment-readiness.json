@@ -388,7 +388,7 @@
       "nameJa": "高山の渓流",
       "stageSection": "自然エリア・30 mの独立サンプル",
       "specPath": "docs/02_design/ENVIRONMENT_PACKAGE_CATALOG.md",
-      "standaloneStatus": "done",
+      "standaloneStatus": "in_progress",
       "diveIntegrationStatus": "partial",
       "idealTarget": {
         "status": "accepted",
@@ -409,7 +409,7 @@
           ],
           "quality": {
             "status": "below_target",
-            "targetGap": "AlpineRiverReach を C#・shader 追加 0 の layout.json で構築完了（detailGap 0.153 close、baseline not_below、監査 ERROR 0）。針葉樹は若木拡大（170本）で想定図の巨木樹冠と差があり、右端崖側面に縦UV伸びが残る",
+            "targetGap": "本人差し戻し（2026-12-01）：草の十字形と株間の素地、岩が荒く写真と造形が異なる、右端崖側面の縦UV伸び。114d832 の自己付与 not_below は取消済み。共有リグ側は草の連続群落化・急斜面 Triplanar・近景 Detail Normal を実装（Track B-3）、岩の造形の作り直しと layout 再組立は Track A-3／C-2。針葉樹は若木拡大（170本）で想定図の巨木樹冠と差がある",
             "licenseRecorded": true,
             "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html"
           },
@@ -451,14 +451,14 @@
         "path": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html",
         "image": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/ground-38.png",
         "date": "2026-12-01",
-        "note": "Track B+C 統合改修：初回 CBuffer ウォームアップで近景草 30,902 株（被覆 近66.9%・中70.2%）を復旧、riverWater で浅瀬礫屈折と早瀬白泡を接続、河道を右岸尾根裏へ屈曲。detailGap 0.283→0.153（close）、4太陽角＋48.92m歩行・全4ゲート ERROR 0"
+        "note": "Track B+C 統合改修（114d832）：CBuffer ウォームアップと riverWater は維持。ただし detailGap 数値と自己付与の not_below は、本人の目視（十字草・スカスカ・岩の荒れ・崖の縦伸び）で差し戻されたため採用しない。Track B-3 で共有リグを直し、Track C-2 で再撮影する"
       },
       "nextMove": {
         "actor": "user",
         "lane": "Acceptance",
         "actionType": "user_acceptance",
         "packetPath": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html",
-        "summary": "AlpineRiverReach の比較ページで想定図との視覚採否を確認。本編統合前に Track A 成木針葉樹キットと PC Player GPU 計測を行う（RES-011）"
+        "summary": "Track A-3（岩の造形）と Track C-2（layout 再組立）の後に、本人が AlpineRiverReach の比較ページで想定図との視覚採否を確認。本編統合前に Track A 成木針葉樹キットと PC Player GPU 計測を行う（RES-011）"
       }
     },
     {
@@ -1567,9 +1567,9 @@
       "purpose": "独立サンプルの前景岩と対岸の崖を既存環境の画質に合わせる",
       "effect": "目線で乾いた草の厚み、岩の割れ面、礫が透ける浅瀬を識別できる",
       "requirements": "割れ目、平面の欠け、濡れ境界を目線と水際の近接で確認。採用後にPC Playerで反射負荷を計測",
-      "currentState": "Track B+C 統合改修完了（2026-12-01）：初回 CBuffer ウォームアップで黒い近景草を解消し 30,902 株（被覆 近66.9%・中70.2%）を復旧、riverWater（RegionAlpineWater＋CoastalFoam_Mask）で浅瀬礫屈折と早瀬白泡を接続、河道を右岸尾根裏へ屈曲。detailGap 0.283→0.153（close）、4太陽角＋48.92m歩行・check-env-package-review 4ゲート ERROR 0（standalone_unaccepted）",
+      "currentState": "114d832 の自己検収（independent_agent／not_below・standalone done）を取消し、本人差し戻し（2026-12-01 11:36：草の十字形・間のスカスカ・岩の荒れと造形不一致）を stopReason=escalated_boundary・品質 below として記録（Track B-3）。維持した基盤：CBuffer ウォームアップによる黒い近景草の解消、riverWater（RegionAlpineWater＋CoastalFoam_Mask）、河道の屈曲。共有リグ側の直し：草散布を本編草原の連続群落（BuildColonies）方式へ、地表シェーダーの急斜面 Triplanar、RegionProp の近景 Detail Normal（Part.detailNormalStrength）",
       "owner": "assistant",
-      "nextMove": "本人が D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html で視覚採否を確認。本編ダイブ統合前に Track A で成木針葉樹＋遠景合成林メッシュを整備し、右岸崖側面に rockTextureMetres を適用して PC Player GPU を計測する",
+      "nextMove": "Track A-3 で岩の造形を写真に合わせ直し、Track C-2 で layout を再組立して再撮影する（右岸崖側面は detailNormalStrength を指定）。その後に本人が index.html で視覚採否を確認し、本編ダイブ統合前に成木針葉樹＋遠景合成林メッシュと PC Player GPU 計測を行う",
       "packetPath": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/package-review.json"
     },
     {

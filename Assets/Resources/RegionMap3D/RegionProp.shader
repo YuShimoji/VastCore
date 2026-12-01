@@ -25,6 +25,10 @@ Shader "Vastcore/RegionProp"
         [HideInInspector] _PropMossColor ("Moss color (display sRGB, not converted)", Vector) = (0.22, 0.34, 0.14, 1)
         [HideInInspector] _PropPhoto ("Rock projection metres, timber mapping", Vector) = (0,0,0,0)
         [HideInInspector] _PropTimberAxis ("Timber axis and photo strip", Vector) = (0,1,0,0.36)
+        // 単一 UV のスキャン岩・大型崖モジュール向けの近景微細法線。共有の岩法線を世界の実寸でトリプラナー合成する。
+        // _DetailNormal: x 強さ（0 で無効＝既定、都市・家具プロップは変わらない）、y 1周期の実寸 m、z・w 距離フェードの始点・終点 m。
+        [HideInInspector][Normal][NoScaleOffset] _DetailNormalMap ("Close-range detail normal (GL)", 2D) = "bump" {}
+        [HideInInspector] _DetailNormal ("Detail normal strength, metres per tile, fade start, fade end", Vector) = (0, 0.5, 5, 16)
         _Cutoff ("Alpha cutoff (with _ALPHATEST_ON)", Range(0, 1)) = 0.5
         [HideInInspector] _SrcBlend ("Source blend", Float) = 1
         [HideInInspector] _DstBlend ("Destination blend", Float) = 0
@@ -66,8 +70,10 @@ Shader "Vastcore/RegionProp"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_NormalMap); SAMPLER(sampler_NormalMap);
             TEXTURE2D(_RoughnessMap); SAMPLER(sampler_RoughnessMap);
+            TEXTURE2D(_DetailNormalMap); SAMPLER(sampler_DetailNormalMap);
 
             CBUFFER_START(UnityPerMaterial)
+                float4 _DetailNormal;
                 float4 _BaseMap_ST;
                 half4 _BaseColor;
                 half _NormalStrength;
@@ -203,6 +209,34 @@ Shader "Vastcore/RegionProp"
                         half luma = dot(albedo, half3(0.2126h, 0.7152h, 0.0722h));
                         albedo = lerp(albedo, luma * half3(1.09h, 1.01h, 0.89h), 0.76h);
                         roughness = lerp(0.67h, 0.94h, roughness);
+                    }
+                }
+
+                // 単一 2K UV のスキャンは、至近や大型の壁面で拡大ボケになる。世界の実寸（約0.5 m周期）と、その約3.7倍の周期の2段で
+                // 共有岩法線をトリプラナー合成し、距離で薄めて遠景の折り返しノイズも避ける。既定は無効（_DetailNormal.x = 0）。
+                [branch]
+                if (_PropPhoto.x <= 0.0 && _DetailNormal.x > 0.0)
+                {
+                    float viewDistance = distance(_WorldSpaceCameraPos, input.positionWS);
+                    half fade = 1.0h - saturate((viewDistance - _DetailNormal.z) / max(0.01, _DetailNormal.w - _DetailNormal.z));
+                    // 距離フェードは強さに掛けるだけ（分岐にしない: 画素ごとに変わる条件の中でテクスチャ微分を使わないため）。
+                    {
+                        half3 dw = pow(abs(geometricNormal), 4.0h);
+                        dw /= max(1e-3h, dot(dw, 1.0h));
+                        float3 fine = input.positionWS / max(0.05, _DetailNormal.y);
+                        float3 coarse = input.positionWS / max(0.05, _DetailNormal.y * 3.7) + float3(0.31, 0.77, 0.12);
+                        half3 relief = half3(0, 0, 0);
+                        half scaleFine = _DetailNormal.x * fade, scaleCoarse = _DetailNormal.x * fade * 0.55h;
+                        half3 fx = UnpackNormalScale(SAMPLE_TEXTURE2D(_DetailNormalMap, sampler_DetailNormalMap, fine.zy), scaleFine);
+                        half3 fy = UnpackNormalScale(SAMPLE_TEXTURE2D(_DetailNormalMap, sampler_DetailNormalMap, fine.xz), scaleFine);
+                        half3 fz = UnpackNormalScale(SAMPLE_TEXTURE2D(_DetailNormalMap, sampler_DetailNormalMap, fine.xy), scaleFine);
+                        half3 cx = UnpackNormalScale(SAMPLE_TEXTURE2D(_DetailNormalMap, sampler_DetailNormalMap, coarse.zy), scaleCoarse);
+                        half3 cy = UnpackNormalScale(SAMPLE_TEXTURE2D(_DetailNormalMap, sampler_DetailNormalMap, coarse.xz), scaleCoarse);
+                        half3 cz = UnpackNormalScale(SAMPLE_TEXTURE2D(_DetailNormalMap, sampler_DetailNormalMap, coarse.xy), scaleCoarse);
+                        relief = dw.x * half3(0, fx.y + cx.y, fx.x + cx.x)
+                            + dw.y * half3(fy.x + cy.x, 0, fy.y + cy.y)
+                            + dw.z * half3(fz.x + cz.x, fz.y + cz.y, 0);
+                        shade = normalize(shade + relief - shade * dot(shade, relief));
                     }
                 }
 
