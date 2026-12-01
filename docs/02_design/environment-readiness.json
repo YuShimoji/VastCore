@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1",
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "ownerSpec": "docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md",
   "stageSpec": "docs/02_design/REGION_MAP_EXPLORATION_SPEC.md",
   "workflowGates": [
@@ -400,22 +400,20 @@
           "status": "ready",
           "existing": [
             "Assets/Art/EnvironmentPackages/AlpineRiverReach/AlpineRiverReach.prefab",
-            "Assets/Art/Models/NAT/nat_scan_coast_rock",
+            "Assets/Art/Models/NAT/nat_granite_slab",
             "Assets/Art/Models/NAT/nat_scan_cliff_face",
             "Assets/Art/Models/NAT/nat_scan_boulder",
             "Assets/Art/Models/NAT/nat_river_pebble_patch",
-            "Assets/Art/Models/NAT/nat_riparian_fir",
+            "Assets/Art/Models/NAT/nat_alpine_conifer",
             "Assets/Art/Models/NAT/nat_coastal_shrub"
           ],
           "quality": {
             "status": "below_target",
-            "targetGap": "Track C-2（2巡上限・C#/Shader変更0件）で angular_rock_slab×3・low_waterline_slab・jointed_rock_wall×2・Detail Normal・右岸地形2.6 m引込・BuildColonies 64,217株（近景被覆 79.5%・中景 65.6%）へ再構成し全自動ゲート ERROR 0。自己検収禁止規約により below_target を維持し独立検収／本人判定待ち。残課題：z=45 m 崖継ぎ目の細い露出、手前スラブ明度差、成木針葉樹（TD-020）",
+            "targetGap": "Track C-3 で明灰色花崗岩3種、成木・中木・遠景群落5種と崖の接続岩を反映。地上38°比較では草縁の反復と斜面の樹冠の粗さが残る。独立検収待ち。",
             "licenseRecorded": true,
             "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html"
           },
-          "missing": [
-            "成木針葉樹（樹高20〜30m）FBX＋遠景用の低ポリゴン合成林メッシュ（TD-020）"
-          ]
+          "missing": []
         },
         "textures": {
           "status": "ready",
@@ -450,15 +448,15 @@
       "latestReview": {
         "path": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html",
         "image": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/ground-38.png",
-        "date": "2026-12-01",
-        "note": "Track C-2 再構築（2巡上限・C#/Shader 0件）：草 64,217 株（BuildColonies 連続群落）・angular_rock_slab×3・low_waterline_slab・jointed_rock_wall×2＋右岸地形 2.6 m 引込・Detail Normal 適用。detailGap 0.206・全自動ゲート ERROR 0、自己検収禁止のため independent_agent／本人検収待ち（stopReason=escalated_boundary）"
+        "date": "2026-12-02",
+        "note": "Track C-3：2巡・C#/Shader 0件。最終の detailGap 0.178、色調差 0.024。地上・俯瞰の太陽高度4条件と48.92 m歩行を確認。積雲の輪郭、草縁・林の残差により escalated_boundary で独立検収待ち。"
       },
       "nextMove": {
         "actor": "independent_agent / user",
         "lane": "Acceptance",
         "actionType": "user_acceptance",
         "packetPath": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html",
-        "summary": "Track C-2 再構築後の AlpineRiverReach 比較ページ・baseline-compare.jpg を独立検収／本人判定で確認する。本編統合前に z=45 m 継ぎ目・Track A 成木針葉樹キット（TD-020）・PC Player GPU 計測を行う（RES-011）"
+        "summary": "Track C-3 の地上38°・想定図・既存環境の比較で、積雲、草縁、斜面の林を独立検収する。本編反映の判断後にWindows PC Playerで反射のGPU負荷を測る（RES-011）。"
       }
     },
     {
@@ -1402,14 +1400,14 @@
       "runtimeCallable": true,
       "scope": "sample_only",
       "license": "Poly Haven / ambientCG CC0 + プロジェクト内地形FBX",
-      "notes": "新規 C#/shader ゼロ・layout.json 駆動（302部品・草64,217株・歩行48.92m・目線誤差0.0066m）。Track C-2 2巡再構築完了・全自動ゲート ERROR 0。独立検収と PC Player GPU 計測待ち",
+      "notes": "Track C-3 の layout.json 駆動（203部品、草64,396株、歩行48.92 m、目線誤差0.0065 m）。太陽方位45°、反射1面。独立検収とPC Player GPU計測待ち。",
       "reviewDir": "environment-packages/AlpineRiverReach",
       "quality": {
         "status": "below_target",
-        "targetGap": "escalated_boundary（2巡上限到達・独立検収待ち）。草の十字・素地穴と右岸地形突出は解消。z=45 m 崖継ぎ目の細い露出、手前スラブ色味差、成木針葉樹（TD-020）が残る",
+        "targetGap": "escalated_boundary（Track C-3 2巡）。右上で積雲が切れ、草縁の反復と斜面の林の粗さが残る。崖は接続部の色差と淡い樹冠反射を確認。",
         "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html",
         "lod": "lod",
-        "lod0Triangles": 5777941,
+        "lod0Triangles": 3719509,
         "licenseRecorded": true
       }
     }
@@ -2195,9 +2193,9 @@
       "purpose": "独立サンプルの前景岩と対岸の崖を既存環境の画質に合わせる",
       "effect": "目線で乾いた草の厚み、岩の割れ面、礫が透ける浅瀬を識別できる",
       "requirements": "割れ目、平面の欠け、濡れ境界を目線と水際の近接で確認。採用後にPC Playerで反射負荷を計測",
-      "currentState": "Track A-3（654a405：原本法線復旧・angular_rock_slab／low_waterline_slab／jointed_rock_wall）・Track B-3（6545173：BuildColonies 連続群落化・急斜面 Triplanar・Detail Normal）に続き、Track C-2 で build-alpine-river-reach.py の 2 巡再構築を完了（C#/Shader 変更 0 件、草 64,217 株・近景被覆 79.5%・中景 65.6%、4 太陽角＋48.92 m 歩行完走、stopReason=escalated_boundary で独立検収待ち）。",
+      "currentState": "Track C-3 で A-4 の花崗岩・モミ、B-4 の照明・反射・草を反映し z=44.8 m に接続岩を配置。2巡後の地上38°は detailGap 0.178、被覆は近72.6%・中59.7%。太陽高度4条件と48.92 m歩行完了。積雲・草縁・林の残差があり escalated_boundary。",
       "owner": "independent_agent / user",
-      "nextMove": "独立検収セッション／本人が D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html と baseline-compare.jpg で視覚採否を確認し、本編ダイブ統合前に z=45 m 継ぎ目・成木針葉樹（TD-020）・PC Player GPU 計測を行う",
+      "nextMove": "独立検収担当／本人が比較ページと baseline-compare.jpg で積雲、草縁、斜面の林の差を確認。検収後に共有空リグの検討先を決め、本編反映の判断後にPC Playerで反射のGPU負荷を測る。",
       "packetPath": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/package-review.json"
     },
     {
@@ -2647,6 +2645,15 @@
         "cross"
       ],
       "source": "D:/AI-Runs/VastCore/grass-nocross-20261201/"
+    },
+    {
+      "id": "TD-033",
+      "method": "Track C-3 の2試写で Track A-4 の花崗岩・モミを比較。第2巡は花崗岩の明度を抑え、モミをキット同様の両面 RegionProp カットアウトで NormalGL・ARM と接続し、遠景群落のLOD0を延長。照明・雲・植栽も併せて変更。",
+      "result": "第1巡で白く飛んだ岩と黒く見えた樹冠が第2巡で改善。detailGap 0.280→0.178、色調差 0.072→0.024。LOD0三角形は Track C-2 の 5,777,941→3,719,509。積雲・草縁・樹冠の残差は既存環境との比較に記録。",
+      "decision": "独立サンプルの提出版では第2巡の組み合わせを使用。中木と群落は Track A-4 の等倍を基準に配置。",
+      "revisit": "地上38°の積雲、草縁、谷斜面の樹冠の独立検収後。本編反映の判断後にPC Playerの負荷を確認。",
+      "tags": ["alpine", "foliage", "rock", "lod", "pbr"],
+      "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html"
     }
   ]
 }

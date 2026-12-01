@@ -1,7 +1,7 @@
 """Author the Alpine River Reach terrain and water meshes and its layout.json with Blender (Track C, no C#).
 
 blender -b -t 4 --python scripts/build-alpine-river-reach.py -- --output Assets/Art/EnvironmentPackages/AlpineRiverReach
-A 30 m eye-level view up a clear mountain river (target D:/AI-Runs/VastCore/environment-packages/AlpineRiver/target.png):
+A 30 m eye-level view up a clear mountain river (target D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/target.png):
 the left-bank trail and meadow, layered scan boulders at the water's edge, the shallow cobble margin seen through the
 water, the stacked scan cliff on the right bank with firs on top, and the valley curving behind wooded spurs to snow ridges.
 The script writes only the two VastCore meshes (valley terrain, river surface), the far ridge arc and layout.json;
@@ -11,6 +11,7 @@ common RegionEnvironmentPackageMenu (no package-specific C# or shader).
 
 import argparse
 import importlib.util
+import json
 import math
 from pathlib import Path
 import random
@@ -33,10 +34,17 @@ TURF = f"{TEX}/grassland_meadow_turf/Grass005_1K-JPG"
 COBBLE = f"{TEX}/ganges_river_pebbles/ganges_river_pebbles"
 MOUNTAIN = f"{TEX}/mountainside/mountainside"
 SNOW = "Assets/Art/Houses/Textures/Plaster001_1K-JPG"
-FIR = "Assets/Resources/RegionMap3D/AlpineFir"
 SEARSIA = f"{TEX}/searsia_lucida/searsia_lucida"
 ORIGINAL = "VastCore original mesh; Blender authoring in scripts/build-alpine-river-reach.py"
 SCAN = "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)"
+TARGET = "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/target.png"
+
+model_sources = json.loads((ROOT / "Assets/Art/Models/model-source.json").read_text(encoding="utf-8"))
+A4_PARTS = {
+    entry["layoutPart"]["name"]: entry["layoutPart"]
+    for entry in model_sources["files"]
+    if entry["fbx"].startswith(("NAT/nat_granite_slab/", "NAT/nat_alpine_conifer/")) and "layoutPart" in entry
+}
 
 
 # ---------------------------------------------------------------- the valley (Unity axes, metres)
@@ -358,12 +366,19 @@ ROCK_TINT = {
 
 
 def rock(name, kind, x, z, *, yaw, scale, sink, role="cluster", y=None, detail=(0.45, 0.45, 22.0)):
-    folder, slot, texture = ROCKS[kind]
-    stem = f"{NAT}/{folder}/{folder}__{kind}"
     base = height(x, z) if y is None else y
-    result = part(name, role, f"{stem}_lod0.fbx", lod1=f"{stem}_lod1.fbx", position=(x, base - sink, z), yaw=yaw,
-                  scale=scale, materials=[scan_surface(slot, texture, ROCK_TINT.get(texture, "#D2D0C8"), 0.22, 0.95)],
-                  source=SCAN, lod0_height=0.05)
+    if kind in A4_PARTS:
+        asset = A4_PARTS[kind]
+        material = dict(asset["materials"][0], tint="#999FA3", smoothness=0.22, normalStrength=0.95)
+        result = part(name, role, asset["asset"], lod1=asset["lod1"], position=(x, base - sink, z), yaw=yaw,
+                      scale=scale, materials=[material], lod0_height=0.05,
+                      source=f"{asset['source']} and ambientCG Rock046L (CC0); Track A-4")
+    else:
+        folder, slot, texture = ROCKS[kind]
+        stem = f"{NAT}/{folder}/{folder}__{kind}"
+        material = scan_surface(slot, texture, ROCK_TINT.get(texture, "#D2D0C8"), 0.22, 0.95)
+        result = part(name, role, f"{stem}_lod0.fbx", lod1=f"{stem}_lod1.fbx", position=(x, base - sink, z), yaw=yaw,
+                      scale=scale, materials=[material], source=SCAN, lod0_height=0.05)
     if detail and detail[0] > 0:
         result["detailNormalStrength"] = detail[0]
         result["detailNormalMetres"] = detail[1]
@@ -385,22 +400,26 @@ def pebbles(name, kind, x, z, yaw, scale, role="cluster", sink=0.03):
                 lod0_height=0.04)
 
 
-FIR_MATERIALS = [
-    surface("DS011_Baked_fir_sapling_medium_branches", "#968E80", f"{FIR}/FirBranches_Color.jpg",
-            f"{FIR}/FirBranches_NormalGL.jpg", "", 1.0, 0.16, 0.8),
-    dict(slot="DS011_Baked_fir_sapling_medium_twigs", tint="#8FA07A", color=f"{FIR}/FirTwigs_Color.png",
-         cutoff=0.40, smoothness=0.14),
-]
+def fir(name, kind, x, z, yaw, scale, *, ground=None, lod0_height=0.12):
+    asset = A4_PARTS[kind]
+    if ground is None:
+        ground = min(height(x + dx, z + dz) for dx, dz in ((0, 0), (0.8, 0), (-0.8, 0), (0, 0.8), (0, -0.8)))
+    # Use the kit's two-sided RegionProp cutout so the cards keep their baked NormalGL and ARM maps.
+    return part(name, "context", asset["asset"], lod1=asset["lod1"], position=(x, ground - 0.20, z),
+                yaw=yaw, scale=scale, materials=asset["materials"],
+                source=f"{asset['source']} (CC0); Track A-4", lod0_height=lod0_height)
 
 
-def fir(name, x, z, scale, yaw):
-    stem = f"{NAT}/nat_riparian_fir/nat_riparian_fir__alpine_fir"
-    ground = min(height(x + dx, z + dz) for dx, dz in ((0, 0), (0.8, 0), (-0.8, 0), (0, 0.8), (0, -0.8)))
-    return part(name, "context", f"{stem}_lod0.fbx", lod1=f"{stem}_lod1.fbx", position=(x, ground - 0.28, z),
-                yaw=yaw, scale=scale, materials=FIR_MATERIALS,
-                foliage=["DS011_Baked_fir_sapling_medium_twigs"],
-                source="Poly Haven Fir Sapling Medium (CC0) via Track A2 kit (9978082); uniform scale only",
-                lod0_height=0.12)
+def fir_grove(name, kind, x, z):
+    # The kit has level roots. Align its long axis with the contour and bury the roots on the downslope edge.
+    width, depth = (9.5, 8.0) if kind == "far_fir_stand_9" else (19.6, 5.3)
+    dx = height(x + 2, z) - height(x - 2, z)
+    dz = height(x, z + 2) - height(x, z - 2)
+    yaw = math.atan2(dx, dz)
+    c, s = math.cos(yaw), math.sin(yaw)
+    ground = min(height(x + u * c + v * s, z - u * s + v * c)
+                 for u in (-width, 0, width) for v in (-depth, 0, depth))
+    return fir(name, kind, x, z, math.degrees(yaw), 1.0, ground=ground, lod0_height=0.08)
 
 
 SEARSIA_BARK = surface(
@@ -461,15 +480,15 @@ def place(rng):
     parts = []
     # Hero angular grey-granite slabs overlapping at the left water's edge + broad low slab in the clear shallows (target foreground).
     hero_slabs = [
-        ("Hero slab, front", "angular_rock_slab", -0.55, 3.65, 18, 1.02, 0.26),
-        ("Hero slab, behind", "angular_rock_slab", 0.75, 5.45, -24, 1.34, 0.10),
-        ("Hero slab, shoulder", "angular_rock_slab", -1.42, 4.95, 68, 0.82, 0.30),
+        ("Hero slab, front", "granite_flat_block", -0.65, 3.50, 27, 1.04, 0.23),
+        ("Hero slab, behind", "granite_lichen_slab", 0.45, 5.30, -18, 1.28, 0.12),
+        ("Hero slab, shoulder", "granite_lichen_slab", -1.63, 4.92, 61, 0.80, 0.38),
     ]
     for name, kind, hx, hz, hyaw, hscale, hsink in hero_slabs:
         parts.append(rock(name, kind, hx, hz, yaw=hyaw, scale=hscale, sink=hsink, role="landmark",
-                          detail=(0.50, 0.40, 18.0)))
-    parts.append(rock("Flat rock in the shallows", "low_waterline_slab", 4.55, 5.85, yaw=48, scale=1.06, sink=0.62,
-                      role="landmark", y=level(5.85), detail=(0.45, 0.40, 18.0)))
+                          detail=(0.32, 0.40, 18.0)))
+    parts.append(rock("Flat rock in the shallows", "granite_waterline_slab", 4.55, 5.85, yaw=44, scale=1.12, sink=0.74,
+                      role="landmark", y=level(5.85), detail=(0.32, 0.40, 18.0)))
 
     # Continuous left-bank rock shelf upstream: mossy groups overlapped and rotated, never stretched.
     for i, (z, inset, yaw, scale) in enumerate(((12.5, 0.3, 96, 0.95), (18.0, 0.8, 81, 0.84), (24.5, 0.2, 104, 1.05),
@@ -485,16 +504,16 @@ def place(rng):
         parts.append(rock(f"Stream boulder {i + 1}", kind, x, z, yaw=rng.uniform(0, 360), scale=scale,
                           sink=0.18 if kind == "craggy_weathered_boulder" else 0.30, y=bed))
 
-    # Right bank: jointed grey-granite cliff walls backed by pulled-back terrain + low vegetated crest outcrops.
-    parts.append(rock("Right-bank cliff wall 1", "jointed_rock_wall", bank_point(28.0, 1, 2.5), 28.0,
-                      yaw=cliff_yaw(28.0) + 2.0, scale=0.82, sink=0.75, role="landmark", y=level(28.0),
+    # Overlap the modules and break up their exposed ends with an irregular buttress at the bend.
+    parts.append(rock("Right-bank cliff wall 1", "jointed_rock_wall", bank_point(28.7, 1, 2.5), 28.7,
+                      yaw=cliff_yaw(28.7) + 2.0, scale=0.82, sink=0.75, role="landmark", y=level(28.7),
                       detail=(0.42, 0.65, 34.0)))
-    parts.append(rock("Right-bank cliff wall 2", "jointed_rock_wall", bank_point(62.0, 1, 2.3), 62.0,
-                      yaw=cliff_yaw(62.0) - 3.0, scale=0.78, sink=0.75, role="landmark", y=level(62.0),
+    parts.append(rock("Right-bank cliff wall 2", "jointed_rock_wall", bank_point(60.4, 1, 2.3), 60.4,
+                      yaw=cliff_yaw(60.4) - 3.0, scale=0.78, sink=0.75, role="landmark", y=level(60.4),
                       detail=(0.42, 0.65, 34.0)))
     sequence = [
         ("mountainside_buttress", 0.88, 11.5, 0.2, 1.6),
-        ("mossy_layered_face", 0.94, 45.0, 0.2, 1.8),
+        ("mountainside_buttress", 0.73, 44.8, 0.1, 0.95),
         ("upright_sedimentary_wall", 0.86, 80.0, 0.1, 1.7),
         ("mountainside_buttress", 0.80, 91.0, 0.1, 1.7),
         ("mossy_layered_face", 0.82, 103.0, 0.1, 1.7),
@@ -559,29 +578,38 @@ def place(rng):
     for i, (x, z, s) in enumerate(shrub_spots):
         parts.append(scan_shrub(f"Riparian shrub {i + 1}", x, z, rng.uniform(0, 360), s))
 
-    # Firs: prominent left-foreground framing conifer + dense cliff-crest & mid-valley stands screening the river bend.
+    # Mature firs frame the near view. Mid-size trees fill gaps in front of the taller crowns and along the cliff lip.
     firs = [
-        (-10.8, 8.6, 3.05), (-14.0, 15.0, 3.00), (-17.8, 8.8, 2.75), (-10.6, 27.5, 2.65),
-        (-19.5, 23.0, 2.90), (-24.5, 37.0, 2.80), (-14.5, 45.0, 2.60), (-28.5, 17.5, 2.95),
+        ("mature_fir_a", -8.65, 12.1, 1.02), ("fir_b", -15.8, 16.0, 1.03),
+        ("mature_fir_a", -19.8, 21.5, 0.98), ("fir_c", -12.9, 23.2, 0.99),
+        ("fir_c", -14.7, 29.2, 0.99), ("fir_b", -19.0, 35.8, 1.02),
+        ("mature_fir_a", -26.8, 35.1, 1.08), ("fir_b", -22.8, 44.2, 0.97),
+        ("mature_fir_a", -24.0, 55.4, 1.08), ("fir_c", -18.4, 52.2, 0.98),
+        ("fir_b", -19.4, 64.0, 1.03), ("mature_fir_a", -28.0, 65.6, 1.12),
+        ("mature_fir_a", -37.0, 60.8, 1.04), ("fir_c", -34.3, 73.5, 1.01),
+        ("fir_b", -21.6, 79.9, 1.03), ("mature_fir_a", -14.0, 82.6, 0.92),
+        ("fir_c", -45.2, 75.1, 1.05), ("mature_fir_a", -41.2, 81.6, 1.04),
     ]
-    # Right cliff crest & slope forest (tight stands like target.png upper-right).
-    for _ in range(68):
-        z = rng.uniform(10, 165)
-        e = rng.uniform(3.8, 60)
-        firs.append((bank_point(z, 1, e), z, rng.uniform(2.35, 3.25)))
-    # Left meadow treeline & mid-valley hillside stands.
-    for _ in range(52):
-        z = rng.uniform(14, 160)
-        min_e = 18.0 if z < 55 else 8.5
-        e = rng.uniform(min_e, 88)
-        firs.append((bank_point(z, -1, e), z, rng.uniform(2.25, 3.15)))
-    # Valley bend & background spur forest screening z = 145-275 m.
-    for _ in range(48):
-        z = rng.uniform(145, 275)
-        x = rng.uniform(-65, 85)
-        firs.append((x, z, rng.uniform(2.4, 3.25)))
-    for i, (x, z, s) in enumerate(firs):
-        parts.append(fir(f"Fir {i + 1}", x, z, s, rng.uniform(0, 360)))
+    for i, z in enumerate((17, 23, 29, 35, 42, 48, 55, 61, 68, 74, 81, 88)):
+        edge_kind = "fir_b" if i % 2 == 0 else "fir_c"
+        firs.append((edge_kind, bank_point(z, 1, rng.uniform(6.5, 10.0)), z, rng.uniform(0.94, 1.05)))
+        firs.append(("mature_fir_a", bank_point(z, 1, rng.uniform(12.5, 19.0)), z + rng.uniform(-2.5, 2.5),
+                     rng.uniform(0.94, 1.12)))
+    for i, z in enumerate((30, 39, 47, 52, 60, 68, 76, 84, 91)):
+        kind = ("fir_c", "mature_fir_a", "fir_b")[i % 3]
+        firs.append((kind, bank_point(z, 1, rng.uniform(22.0, 28.0)), z, rng.uniform(0.95, 1.06)))
+    for i, (kind, x, z, scale) in enumerate(firs):
+        parts.append(fir(f"Fir {i + 1}", kind, x, z, rng.uniform(0, 360), scale))
+
+    # Use pre-combined stands in the middle distance and long crowns along the distant spurs.
+    stands = [(-37, 86), (-55, 101), (-26, 107), (-44, 111), (-37, 124),
+              (40, 88), (57, 108), (45, 126),
+              (-46, 130), (-15, 135), (-33, 150), (52, 148), (69, 172), (25, 178), (61, 210), (47, 239)]
+    ridges = [(-68, 119), (-63, 161), (-54, 196), (-37, 224), (-66, 232),
+              (73, 135), (72, 198), (22, 219), (9, 245), (65, 245)]
+    for kind, sites in (("far_fir_stand_9", stands), ("far_fir_ridge_14", ridges)):
+        for i, (x, z) in enumerate(sites, 1):
+            parts.append(fir_grove(f"{kind} {i}", kind, x, z))
     return parts
 
 
@@ -613,6 +641,7 @@ def build(folder):
         enabled=True,
         foam=f"{TEX}/coastal_water/CoastalFoam_Mask.png",
         clearShallows=True,
+        reflectionStrength=0.86,
     )
     parts = [
         part("Valley floor, trail, banks and wooded spurs", "terrain", "ValleyTerrain.fbx",
@@ -635,14 +664,16 @@ def build(folder):
             avoid=avoid,
             slots=["Meadow"],
             spacing=0.76,
-            nearSpacing=0.25,
+            nearSpacing=0.24,
             nearReach=32,
-            height=[0.18, 0.42],
+            height=[0.15, 0.38],
             coverage=[0.76, 0.98],
             minNormalY=0.62,
             routeClearance=0.48,
+            routeFeather=0.85,
+            patchContrast=0.38,
             accent=0.14,
-            tint="#A2B07E",
+            tint="#A6AD80",
             seed=11,
             source="RegionGrasslandCover meadow (wide curtains + near colonies & fine blades) via RegionPackageGrassScatter on the terrain's Meadow slot",
         )
@@ -656,17 +687,24 @@ def build(folder):
     ]
     layout = dict(
         label="高山渓流の河岸（Track C）",
-        reference="D:/AI-Runs/VastCore/environment-packages/AlpineRiver/target.png",
+        reference=TARGET,
         views=views,
         walk=[{"values": [round(x, 3), 0, round(z, 3)]} for x, z in walk],
         parts=parts,
         farClip=2600,
         atmosphere=dict(
-            sunIntensity=4.05,
-            ambientIntensity=1.26,
-            cloudCover=0.56,
+            sunIntensity=3.60,
+            sunAzimuth=45,
+            ambientIntensity=1.42,
+            skyIntensity=1.22,
+            horizonSharpness=3.4,
+            cloudBase=1200,
+            cloudTop=4200,
+            cloudBrightness=1.42,
+            cloudRelief=1.80,
+            cloudCover=0.74,
             cloudShadow=0.10,
-            cloudSeed=7,
+            cloudSeed=23,
             fogDensity=0.00038,
             fogFalloffMeters=380,
             zenith=[0.48, 0.70, 0.96],
