@@ -19,6 +19,8 @@ namespace Vastcore.RegionMap
         private const float ShortGrassRadius = 17f;
         private const int DetailLayer = 1;
         private const int ShortGrassLayer = 2;
+        // Short-grass blades that only close the sward where the near boards dissolve (shader: gone just past _SwardNear.y).
+        private const float NearSwardBladeLayer = 2.25f;
         private const int DistantLayer = 3;
         private const int MeadowRibbonLayer = 4;
         private const float DistantRadius = 306f;
@@ -449,8 +451,8 @@ namespace Vastcore.RegionMap
 
         /// <summary>
         /// Marks a meadow material as drawing near-parallel sward boards (<see cref="MeadowCurtainMesh"/>): the boards thin out over their
-        /// last part so no straight cut shows, and within <paramref name="nearBlades"/> metres of the camera the near boards dissolve
-        /// and the 3D fine blades carry the sward (0: boards all the way in). The accepted grassland's own material stays unmarked.
+        /// last part so no straight cut shows, and the near sward blades show only within about <paramref name="nearBlades"/> metres of
+        /// the camera (0: none). The boards stay up to the eye. The accepted grassland's own material stays unmarked.
         /// </summary>
         internal static void UseSwardCurtains(Material material, float nearBlades)
         {
@@ -521,9 +523,10 @@ namespace Vastcore.RegionMap
 
             /// <summary>Curved 3D fine blades around a foot (the near-camera fuzz of the short meadow), leaning along the wind.</summary>
             internal void PlantAccentBlades(Vector3 foot, Vector3 groundNormal, Vector2 slope, float growth, float sun,
-                float size, float windAngle, int ix, int iz, uint salt, float spacing, float heightScale)
+                float size, float windAngle, int ix, int iz, uint salt, float spacing, float heightScale, bool nearSwardOnly = false)
             {
-                _builder.AddCloseAccentBlades(foot, groundNormal, slope, growth, sun, size, 0f, windAngle, ix, iz, salt, spacing, heightScale);
+                _builder.AddCloseAccentBlades(foot, groundNormal, slope, growth, sun, size, 0f, windAngle, ix, iz, salt, spacing, heightScale,
+                    nearSwardOnly ? NearSwardBladeLayer : ShortGrassLayer);
             }
 
             internal void PlantFineLeaves(Vector3 foot, Vector3 groundNormal, Vector2 slope, Color32 color,
@@ -1087,10 +1090,11 @@ namespace Vastcore.RegionMap
             }
 
             internal void AddCloseAccentBlades(Vector3 foot, Vector3 groundNormal, Vector2 slope, float growth, float sun,
-                float size, float trail, float windAngle, int ix, int iz, uint salt, float spacing, float heightScale = 1f)
+                float size, float trail, float windAngle, int ix, int iz, uint salt, float spacing, float heightScale = 1f,
+                float layer = ShortGrassLayer)
             {
                 float trailScale = 1f - trail * 0.58f;
-                var root = new Vector4(foot.x, foot.y, foot.z, ShortGrassLayer);
+                var root = new Vector4(foot.x, foot.y, foot.z, layer);
                 for (int b = 0; b < 6; b++)
                 {
                     uint bs = salt + (uint)(29 + 11 * b);

@@ -1351,7 +1351,12 @@ namespace Vastcore.Tests.EditMode
                             starts.Add(v);
                             v += 5;
                         }
-                        else if (Mathf.Approximately(roots[v].w, 2f)) blades++;
+                        else if (Mathf.Abs(roots[v].w - 2.25f) < .01f)
+                        {
+                            // Near sward blades are drawn only near the eye; they must be planted only within nearBlades of a stand.
+                            blades++;
+                            Assert.Less(new Vector2(roots[v].x, roots[v].z).magnitude, entry.nearBlades + .5f, "Near blades planted outside nearBlades.");
+                        }
                     }
                     foreach (System.Collections.Generic.List<int> starts in boards.Values)
                     {

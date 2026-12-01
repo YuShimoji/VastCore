@@ -57,8 +57,8 @@ namespace Vastcore.RegionMap
         /// <summary>Near clumps grow within this distance of the walk and the ground view (0: curtains only).</summary>
         public float nearReach = 24f;
         /// <summary>
-        /// Within this distance of the camera the near boards dissolve and dense 3D fine blades carry the sward (0: boards all the way in).
-        /// Blades are planted this far from the walk and the ground view.
+        /// Within this distance of the camera dense 3D fine blades stand among the boards (0: none). They are planted this far from
+        /// the walk and the ground view and drawn only near the eye.
         /// </summary>
         public float nearBlades = 9f;
         /// <summary>Curtain height range (m) and the share of candidate points that grow, from sparse to lush patches.</summary>
@@ -378,20 +378,22 @@ namespace Vastcore.RegionMap
             int accentTile = Mathf.Repeat(variant * 7.31f + size * 3.7f, 1f) < entry.accent ? 2 : 0;
             int primaryTile = growth > .52f || variant > .58f ? 1 : 0;
             colonies.PlantColony(foot, normal, slope, tint, wind + jitter, width, height, primaryTile, accentTile);
+            // A few curved 3D fine blades fuzz the board tops.
+            if (reach < 16f && RegionNoise.Hash01(ix, iz, salt + 17) < Mathf.Lerp(.55f, .12f, Ramp(3f, 16f, reach)))
+                colonies.PlantAccentBlades(foot, normal, slope, growth, 1f, size, wind, ix, iz, salt + 18, spacing,
+                    Mathf.Clamp(height / .74f, .1f, 1.6f));
+            // Within nearBlades of the camera up to 18 more blades per plant (about 230 per square metre at 0.28 m spacing), as tall
+            // as the boards, give the sward 3D depth at the feet. They are planted along the whole walk but drawn only near the eye
+            // (shader). The boards stay: blades alone leave the turf bare, and dissolving the boards darkened the meadow by a third.
             float bladeReach = Mathf.Min(entry.nearBlades, entry.nearReach);
             if (reach < bladeReach)
             {
-                // The boards dissolve within this range of the camera, so the blades alone must close the sward: up to 18 blades
-                // per plant (about 230 per square metre at 0.28 m spacing), as tall as the boards they replace.
                 int passes = reach < bladeReach * .7f ? 3 : 2;
                 float scale = Mathf.Clamp(height / .52f, .1f, 1.8f);
                 for (int pass = 0; pass < passes; pass++)
-                    colonies.PlantAccentBlades(foot, normal, slope, growth, 1f, size, wind, ix, iz, salt + 18 + 97u * (uint)pass, spacing, scale);
+                    colonies.PlantAccentBlades(foot, normal, slope, growth, 1f, size, wind, ix, iz, salt + 18 + 97u * (uint)(pass + 1),
+                        spacing, scale, nearSwardOnly: true);
             }
-            // Beyond it, a few curved 3D fine blades fuzz the board tops.
-            else if (reach < 16f && RegionNoise.Hash01(ix, iz, salt + 17) < Mathf.Lerp(.55f, .12f, Ramp(3f, 16f, reach)))
-                colonies.PlantAccentBlades(foot, normal, slope, growth, 1f, size, wind, ix, iz, salt + 18, spacing,
-                    Mathf.Clamp(height / .74f, .1f, 1.6f));
         }
 
         // The meadow's shared wind field at a package position (the seed only shifts which swell a package gets).

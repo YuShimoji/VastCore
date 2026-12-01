@@ -139,10 +139,8 @@ Shader "Vastcore/RegionGrasslandCover"
                 {
                     fade = smoothstep(20.0, 32.0, eyeDistance) * (1.0 - smoothstep(108.0 * reach, 146.0 * reach, eyeDistance));
                 }
-                // Near-parallel sward boards (packages, river bank): close to the camera the near boards dissolve into the 3D fine blades.
-                if (_SwardCurtains > 0.5 && _SwardNear.y > 0.0 && layer > 0.5 && layer < 1.5)
-                    fade *= smoothstep(_SwardNear.x, _SwardNear.y, eyeDistance);
-
+                // Near-parallel sward boards stay up to the eye (TD-032). Dissolving them into the 3D blades darkened the near meadow
+                // by a third: a raised alpha cutoff keeps only the photo's dark root band, and shrunk boards leave the turf bare.
                 float3 groundNormal = normalize(TransformObjectToWorldNormal(input.normalOS));
                 float2 metres = GrasslandMetres(rootWS);
                 float3 stand = GrasslandColony(metres, rootWS.y, GrasslandTerrainSlope(groundNormal), input.plant.a);
@@ -343,10 +341,20 @@ Shader "Vastcore/RegionGrasslandCover"
                     leaf *= lerp(0.88h, 1.30h, smoothstep(0.12, 0.64, offset.y * fade));
                 #endif
                 half3 leafLinear = RegionDisplayToLinear(leaf);
+                // Near sward blades (packages) add 3D depth over the boards next to the eye only (gone by 1.33 x _SwardNear.y), in the
+                // boards' lit olive instead of the accent blades' dark bases, which sank the near meadow by a third.
+                bool swardBlade = _SwardCurtains > 0.5 && _SwardNear.y > 0.0 && layer > 2.125 && layer < 2.375;
+                float swardBladeFade = swardBlade ? 1.0 - smoothstep(_SwardNear.y, _SwardNear.y * 1.33, eyeDistance) : 1.0;
+                if (swardBlade && _GrasslandColonies < 0.5)
+                {
+                    o.positionWS = TransformObjectToWorld(root + offset * (fade * swardBladeFade));
+                    o.positionCS = TransformWorldToHClip(o.positionWS);
+                }
                 if (_GrasslandColonies > 0.5)
                 {
                     // Align close 3D accent blades with the calibrated dry-olive meadow curtain palette.
                     half hNorm = saturate(offset.y * 1.45h);
+                    if (swardBlade) hNorm = lerp(0.35h, 1.0h, hNorm);
                     half3 bladeBase = RegionDisplayToLinear(half3(0.18h, 0.21h, 0.10h));
                     half3 bladeMid = RegionDisplayToLinear(half3(0.34h, 0.37h, 0.17h));
                     half3 bladeTip = RegionDisplayToLinear(half3(0.45h, 0.45h, 0.22h));
@@ -356,10 +364,10 @@ Shader "Vastcore/RegionGrasslandCover"
                         : lerp(bladeMid, bladeTip, (hNorm - 0.45h) / 0.55h);
                     cBlade = lerp(cBlade, headCol, input.plant.a * smoothstep(0.25h, 0.75h, hNorm));
                     cBlade *= lerp(0.84h, 1.14h, input.plant.g);
-                    leafLinear = cBlade * lerp(0.56h, 1.04h, smoothstep(0.05h, 0.70h, hNorm));
+                    leafLinear = cBlade * lerp(swardBlade ? 0.84h : 0.56h, 1.04h, smoothstep(0.05h, 0.70h, hNorm));
                     if (layer > 1.5 && layer < 2.5)
                     {
-                        float accentFade = 1.0 - smoothstep(10.0, 16.5, eyeDistance);
+                        float accentFade = (1.0 - smoothstep(10.0, 16.5, eyeDistance)) * swardBladeFade;
                         float s = accentFade > 0.01 ? lerp(0.55, 1.0, accentFade) : 0.0;
                         o.positionWS = TransformObjectToWorld(root + offset * s);
                         o.positionCS = TransformWorldToHClip(o.positionWS);
