@@ -26,6 +26,42 @@ REQUIRED_RESIDUAL_FIELDS = ("purpose", "effect", "requirements", "currentState",
 # A part that only exists on disk is not progress: without an assessed quality it reads as "unassessed".
 QUALITY_LABELS = {"unassessed": "品質未評価", "below_target": "基準未達", "meets_target": "基準到達"}
 LOD_VALUES = ("none", "lod", "lod+billboard", "impostor", "unknown")
+# Production capability per object family (DS-015 §2.3). Maturity is evidence-based, never estimated.
+MATURITY_LABELS = {"proven": "実証済み", "prototype": "試作", "unverified": "未検証"}
+
+
+def validate_capabilities(caps: dict) -> list[str]:
+    errors: list[str] = []
+    method_ids = [m.get("id") for m in caps.get("methods", [])]
+    interface_ids = {i.get("id") for i in caps.get("interfaces", [])}
+    if len(method_ids) != len(set(method_ids)):
+        errors.append("productionCapabilities.methods has duplicate ids")
+    known = set(method_ids)
+    for fam in caps.get("families", []):
+        fid = fam.get("id", "<unknown>")
+        std = fam.get("standardRoute") or {}
+        routes = [std] + list(fam.get("alternateRoutes", []))
+        for route in routes:
+            for m in route.get("methods", []):
+                if m not in known:
+                    errors.append(f"productionCapabilities '{fid}' route uses unknown method: {m}")
+        if not std.get("methods") or std.get("interface") not in interface_ids:
+            errors.append(f"productionCapabilities '{fid}' standardRoute needs methods and a known interface")
+        for cap in fam.get("capabilities", []):
+            if cap.get("method") not in known:
+                errors.append(f"productionCapabilities '{fid}' capability uses unknown method: {cap.get('method')}")
+            if cap.get("maturity") not in MATURITY_LABELS:
+                errors.append(f"productionCapabilities '{fid}' maturity invalid: {cap.get('maturity')}")
+            evidence = cap.get("evidence", [])
+            if cap.get("maturity") == "proven" and not evidence:
+                errors.append(f"productionCapabilities '{fid}' {cap.get('method')} is proven without evidence")
+            for p in evidence:
+                if not (REPO_ROOT / p).exists():
+                    errors.append(f"productionCapabilities '{fid}' evidence does not exist in repo: {p}")
+        for meas in fam.get("measured", []):
+            if not str(meas.get("source", "")).strip():
+                errors.append(f"productionCapabilities '{fid}' measured value has no source: {meas.get('value')}")
+    return errors
 
 
 def quality_status(obj: dict) -> str:
@@ -115,6 +151,7 @@ def validate_readiness(data: dict) -> list[str]:
                 errors.append(f"testedDecisions '{td.get('id', '<unknown>')}' missing required field: {field}")
         if not isinstance(td.get("tags"), list):
             errors.append(f"testedDecisions '{td.get('id', '<unknown>')}' tags must be a list")
+    errors.extend(validate_capabilities(data.get("productionCapabilities", {})))
     return errors
 
 
@@ -150,7 +187,7 @@ def print_summary(data: dict) -> None:
     print_quality_summary(data)
 
     if delegate_items:
-        print("\n[3] 部品不足・別セッション委任推奨 (DS-015 §6.2)")
+        print("\n[3] 部品不足・別セッション委任推奨 (OPERATOR_WORKFLOW の Mission Packet)")
         for line in delegate_items:
             print(line)
 
@@ -171,6 +208,15 @@ def print_summary(data: dict) -> None:
     tags = sorted({t for td in tds for t in td.get("tags", [])})
     print(f"\n[6] 検証済みの判断 {len(tds)}件（同条件で繰り返さない）。着手前に "
           f"`python scripts/env_look_preflight.py round0 <review_dir> --keywords <tag>` で該当行を表示（tag: {', '.join(tags)}）")
+
+    caps = data.get("productionCapabilities", {})
+    if caps.get("families"):
+        print(f"\n[7] 物体群ごとの制作能力（方式の選び方は {caps.get('spec')}。方式=成熟度、標準経路）")
+        for fam in caps["families"]:
+            have = ", ".join(f"{c['method']}={MATURITY_LABELS.get(c.get('maturity'), c.get('maturity'))}"
+                             for c in fam.get("capabilities", []))
+            std = fam.get("standardRoute", {})
+            print(f"  - {fam.get('id')} ({fam.get('nameJa')}): 標準 {'+'.join(std.get('methods', []))} / {std.get('interface')} | {have}")
 
 
 def print_quality_summary(data: dict) -> None:

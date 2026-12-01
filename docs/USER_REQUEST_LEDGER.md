@@ -232,6 +232,13 @@
 
 - 2026-11-30（Voyage への NarrativeGen 動的会話ランタイム直結 — Grill-me 第2回 A3 選択）。きっかけ・本人原文：「あらかじめ組み込まれた固定化したストーリーではなく、動的にストーリーを生成したい」「今後の開発についてGrill-meで進めたいです。より推奨が自動適用できるならそれでも良いです」。第2回設問 A3 で推奨案（VastCore 本体の変更を許可し `ScreenFrameBuilder` をランタイム直結する）を選択。反映：`Packages/com.yushimoji.narrativegen` を組込み（`Packages/manifest.json` 非変更）、`Vastcore.Voyage` に純 C# 9.0 `VoyageNarrativeSession`／`VoyageNarrativeRuntime`・`DialogueRunner.BeginNarrative`・`VoyageFlow.BeginDynamicNarrative`（`"narrative"` アクション／`Resources/Voyage/Narrative/` 差替入口）・`guide.json` 入口を実装。既存の静的会話スクリプトと未コミット変更は保全（INVARIANTS 準拠）。
 
+- 2026-12-01（3Dアセットの制作方式の体系化と制作能力の継承）。本人原文（依頼の目的の節）：
+  > 現在、環境パッケージ制作では、ユーザーが複数の参考画像や自然言語によって目標景観を提示しています。この依頼方式は維持します。
+  > その背後で、Agentが構成資産の形態、要求品質、必要数量、将来的な再利用性に応じて適切な制作方式を選択し、確立した制作技術を次回以降へ継承できるよう、既存の制作規約と関連資料を改訂してください。
+  > 今回の主目的は、新しい3Dモデルを大量に作ることではなく、既存の制作能力を有効に活用し、将来的な生産能力の蓄積を促す制作体系を整備することです。
+
+  反映：[DS-015](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md) §2.3（方式と操作手段の分離、選び方、外部技術と外部依存の区別、制作ループと能力開発の境界）、[台帳](02_design/environment-readiness.json) の `productionCapabilities`（方式11・操作手段5・代表6物体群の既存技術・成熟度・実測・不足）、`scripts/build-work-hub.py` の検査と要約 [7]。push・merge は本人の許可待ち（同依頼の14節）。
+
 ## Standing Reporting Preferences
 
 - Use Japanese for normal project reports.

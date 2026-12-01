@@ -1414,6 +1414,618 @@
       }
     }
   ],
+  "productionCapabilities": {
+    "spec": "docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md#23-制作方式の選択と制作能力の蓄積",
+    "rule": "物体群ごとに、今ある制作能力（方式・成熟度・根拠・再生成手順・限界）を1件で持つ。全アセットへの遡及記入はしない。新しい生成手順を確立・比較したときだけ該当の物体群を書き換える。",
+    "maturity": "作れるかどうかの段階で、見た目の合否とは別（見た目は sharedComponents の quality）。proven＝成果物と再生成の入口がリポジトリにあり、生成・取り込みを実行した記録がある / prototype＝試作の成果物・記録だけ、保留中の経路、または別リポジトリにある / unverified＝候補で成果物なし",
+    "measuredRule": "measured には文書・JSON・commit に書かれた実測だけを source 付きで入れる。推定値・見込みは入れない",
+    "methods": [
+      {
+        "id": "M-REUSE",
+        "nameJa": "既存資産の再利用",
+        "en": "Asset Reuse",
+        "principle": "リポジトリ内の完成モデル・Prefab・共有部品をそのまま使う（§2 Tier 1）"
+      },
+      {
+        "id": "M-ACQUIRE",
+        "nameJa": "外部素材の取得",
+        "en": "External Asset Acquisition",
+        "principle": "CC0 等の許可が明記された素材を取得し、出所・許可・sha256 を model-source.json に残す（§2 Tier 2）"
+      },
+      {
+        "id": "M-DERIVE",
+        "nameJa": "既存メッシュの派生",
+        "en": "Mesh Derivation",
+        "principle": "既存・取得メッシュ（スキャン含む）を切り出し・破砕・変形・間引き・再ベイクして別の部品にする"
+      },
+      {
+        "id": "M-PROC",
+        "nameJa": "手続き生成",
+        "en": "Procedural Generation",
+        "principle": "成長・侵食・散布・空間植民法などの規則で形を作る"
+      },
+      {
+        "id": "M-PARAM",
+        "nameJa": "パラメトリック生成",
+        "en": "Parametric Generation",
+        "principle": "寸法・構造の引数と制約の検査から型の変種を作る"
+      },
+      {
+        "id": "M-MODULAR",
+        "nameJa": "モジュール組立",
+        "en": "Modular Assembly",
+        "principle": "共通の格子・部品を組んで構造物を作る"
+      },
+      {
+        "id": "M-GRAMMAR",
+        "nameJa": "形状文法",
+        "en": "Shape Grammar",
+        "principle": "階・柱間・開口などの階層的な分割・置換規則で組む"
+      },
+      {
+        "id": "M-IMGASSIST",
+        "nameJa": "画像補助造形",
+        "en": "Image-assisted Modeling",
+        "principle": "参照画像から比率・部品・引数を読む。シルエット・高さ・変位・投影で形や材質を作る（ローカル実行）"
+      },
+      {
+        "id": "M-IMGRECON",
+        "nameJa": "画像からの復元",
+        "en": "Image-based Reconstruction",
+        "principle": "多視点シルエットの Visual Hull・深度・ローカルの写真測量で形を復元する"
+      },
+      {
+        "id": "M-DIRECT",
+        "nameJa": "個別造形",
+        "en": "Direct Modeling",
+        "principle": "1点物を手作業または1点専用のスクリプトで造形する"
+      },
+      {
+        "id": "M-SUBST",
+        "nameJa": "表現の代替",
+        "en": "Representation Substitution",
+        "principle": "板・インポスター・ベイク・デカール・シェーダー（DS-016）で形の代わりをする"
+      }
+    ],
+    "hybridNote": "Hybrid Generation は単独の方式にせず、route.methods に複数の方式を順に並べて表す",
+    "interfaces": [
+      {
+        "id": "IF-MCP",
+        "nameJa": "BlenderMCP（対話）",
+        "use": "形・材質・取得候補の探索と目視（look）。commit する一式の正本にはしない"
+      },
+      {
+        "id": "IF-CLI",
+        "nameJa": "Blender CLI・Python（bpy・Geometry Nodes）",
+        "use": "確立した手順の一括実行と再生成。`blender -b --factory-startup -P scripts/blender/<script>.py`、`scripts/asset_kit_batch.py`"
+      },
+      {
+        "id": "IF-UNITY",
+        "nameJa": "Unity Editor API・メニュー・バッチ",
+        "use": "取り込み・Prefab 化・配置・撮影、Editor 時のメッシュ生成（ModernCity）"
+      },
+      {
+        "id": "IF-RUNTIME",
+        "nameJa": "実行時 C# 生成",
+        "use": "地形・散布・道路のように seed から作るもの（新規の近景部品は Track C で禁止）"
+      },
+      {
+        "id": "IF-GUI",
+        "nameJa": "人の GUI 操作",
+        "use": "本人または担当が手で編集する場合。手順は再生成できる形で残す"
+      }
+    ],
+    "families": [
+      {
+        "id": "rock",
+        "nameJa": "岩・岩塊・露頭・礫",
+        "standardRoute": {
+          "methods": [
+            "M-ACQUIRE",
+            "M-DERIVE"
+          ],
+          "interface": "IF-CLI",
+          "summary": "CC0 スキャンを asset_kit_batch.py の表に1行足して取得し、実寸・等方スケールで正規化・切り出し・LOD・法線を揃える。色だけ変えるときは scan の UV に再ベイクする"
+        },
+        "alternateRoutes": [
+          {
+            "methods": [
+              "M-IMGASSIST"
+            ],
+            "when": "礫の帯・敷石のような面状の部品。CC0 の変位画像を実寸の範囲で高さに使う"
+          },
+          {
+            "methods": [
+              "M-PROC",
+              "M-SUBST"
+            ],
+            "when": "崖錐・遠中景の量（RegionRockField の多面体、割れ岩の再照明インポスター）。近景の主役には使わない"
+          }
+        ],
+        "capabilities": [
+          {
+            "method": "M-ACQUIRE",
+            "maturity": "proven",
+            "evidence": [
+              "scripts/asset_kit_batch.py",
+              "Assets/Art/Models/NAT/nat_scan_boulder"
+            ],
+            "regenerate": "python scripts/asset_kit_batch.py（表の行が取得・.meta・出所記録まで作る）",
+            "handles": "実在の岩塊・崖面・露頭",
+            "limits": "スキャンにある形だけ。非一様な引き伸ばしは 1.25 倍まで（§6）"
+          },
+          {
+            "method": "M-DERIVE",
+            "maturity": "proven",
+            "evidence": [
+              "scripts/blender/build_asset_kit_rocks.py",
+              "scripts/blender/build_asset_kit_natural.py"
+            ],
+            "regenerate": "asset_kit_batch.py の rocks / track-a2 の手順",
+            "handles": "切り出し（crop_scan）・間引き・底面ピボット・LOD1・原本法線の保持",
+            "limits": "破砕・侵食の派生は未実装。Deform（com.beans.deform）は保留経路の試作で、環境 Props には未接続"
+          },
+          {
+            "method": "M-IMGASSIST",
+            "maturity": "proven",
+            "evidence": [
+              "scripts/blender/build_asset_kit_natural.py",
+              "Assets/Art/Models/NAT/nat_river_pebble_patch"
+            ],
+            "regenerate": "build_asset_kit_natural.py の pebble_relief（CC0 変位画像→実寸の高さ）",
+            "handles": "礫州・路面の礫の帯",
+            "limits": "高さ場で表せる面状の形だけ（張り出し・裏面なし）"
+          },
+          {
+            "method": "M-PROC",
+            "maturity": "proven",
+            "evidence": [
+              "Assets/Scripts/RegionMap/Core/RegionRocks.cs",
+              "Assets/Scripts/RegionMap/View/RegionFracturedRocks.cs"
+            ],
+            "regenerate": "seed から実行時に生成",
+            "handles": "崖錐・転石・遠中景の割れ岩",
+            "limits": "近景の写実の天井が低い。数式だけの近景の岩は §6 Track A で禁止"
+          }
+        ],
+        "measured": [
+          {
+            "value": "angular_rock_slab LOD0 8,994 / LOD1 2,698 三角形、jointed_rock_wall LOD0 24,000 / LOD1 9,600",
+            "source": "Assets/Art/Models/model-source.json（654a405）"
+          },
+          {
+            "value": "20 FBX の Blender preflight エラー0・警告0",
+            "source": "commit 654a405 の本文"
+          }
+        ],
+        "external": "Poly Haven・ambientCG（CC0）。外部サービスへの常時依存なし",
+        "gaps": [
+          "既存スキャンからの破砕・侵食による変種の派生",
+          "スキャンの無い地質（柱状節理・褶曲など）の近景"
+        ],
+        "rdCandidates": [
+          {
+            "what": "スキャンの破砕・侵食による派生（Blender の切断＋原本 UV の保持＋断面の再ベイク）",
+            "benefit": "1枚のスキャンから河岸・崖錐の変種を増やし、取得の行を増やさずに反復を減らす",
+            "spread": "AlpineRiverReach・RuralCoastal・洞窟"
+          }
+        ]
+      },
+      {
+        "id": "furniture",
+        "nameJa": "机・椅子・棚などの家具・什器",
+        "standardRoute": {
+          "methods": [
+            "M-REUSE",
+            "M-ACQUIRE"
+          ],
+          "interface": "IF-CLI",
+          "summary": "ModernCity の什器と DS-011 の作業台を先に使い、足りない1点物は CC0 モデルを build-ds011-props.py で FBX にする"
+        },
+        "alternateRoutes": [
+          {
+            "methods": [
+              "M-PARAM",
+              "M-MODULAR"
+            ],
+            "when": "同じ系統の家具を寸法違いで多数要るとき。GameProjects の家具レシピ（机1系統）を移入する能力開発として起票する"
+          },
+          {
+            "methods": [
+              "M-DIRECT"
+            ],
+            "when": "室内の街並みで ModernCity の寸法格子に合わせるとき（Editor 時の CityModel で1点ずつ造形）"
+          }
+        ],
+        "capabilities": [
+          {
+            "method": "M-DIRECT",
+            "maturity": "proven",
+            "evidence": [
+              "Assets/Art/ModernCity/Editor/CityKitAssets.cs",
+              "Assets/Art/ModernCity/Meshes/Props"
+            ],
+            "regenerate": "Vastcore > Modern City のメニュー（CityKitAssets.BakeMesh が .asset を再生成）",
+            "handles": "カフェの椅子・机・棚・照明・事務機器など 82 メッシュ",
+            "limits": "1点ずつの Editor C# 造形（寸法の引数なし）。箱・円柱主体で、写実の質は品質未評価（sharedComponents modern_city_kit）"
+          },
+          {
+            "method": "M-ACQUIRE",
+            "maturity": "proven",
+            "evidence": [
+              "scripts/build-ds011-props.py",
+              "Assets/Art/Models/SET/set_work_table_bench"
+            ],
+            "regenerate": "blender -b --factory-startup --python scripts/build-ds011-props.py -- <source> <output>",
+            "handles": "Poly Haven の家具（painted_wooden_table など）",
+            "limits": "CC0 にある形だけ"
+          }
+        ],
+        "externalEvidence": "GameProjects docs/MODEL_AUTHORING_SYSTEM.md・studio-slice/tools/furniture.py：机1系統（天板2・脚3・引出し）のレシピ→部品計画→検査→Blender→GLB/FBX。14版すべて technicalStatus verified・artStatus pending。部品は DrawerPull と FootPad の2点。LOD・Collider なし。成果物は元の端末のみ。VastCore への移入実績なし（prototype として扱う）",
+        "measured": [
+          {
+            "value": "GameProjects 家具 8版の三角形 2,256〜5,828、同じ規則・生成器で同じハッシュ、不正な依頼4件を拒否",
+            "source": "GameProjects evidence/furniture-checks.json（2026-12-01 読み取り）"
+          }
+        ],
+        "external": "Poly Haven（CC0）。GameProjects は参照のみで変更しない",
+        "gaps": [
+          "椅子・棚の系統の規則が GameProjects にも無い",
+          "家具の LOD・Collider の作り方が未確立"
+        ],
+        "rdCandidates": [
+          {
+            "what": "GameProjects 家具レシピの移入可否の比較（ModernCity の CityModel と同じ机を作り、三角形・見た目・作業量を並べる）",
+            "benefit": "室内・遺構・拠点の什器を寸法違いで量産できるかが分かる",
+            "spread": "Voyage の屋内、街の店舗、野営地"
+          }
+        ]
+      },
+      {
+        "id": "building",
+        "nameJa": "住宅・建物",
+        "standardRoute": {
+          "methods": [
+            "M-PARAM",
+            "M-MODULAR"
+          ],
+          "interface": "IF-CLI",
+          "summary": "戸建ては build_house.py の大きさの梯子（34 変種）を使い、足りない型は同じスクリプトに引数・屋根形・開口を足す。街路の店舗・業務棟は ModernCity の4 m 格子キット"
+        },
+        "alternateRoutes": [
+          {
+            "methods": [
+              "M-ACQUIRE",
+              "M-MODULAR"
+            ],
+            "when": "中層棟の外壁。Poly Haven の modular facade を部品として使えるか試す（SP-021 4.2 の残り）"
+          },
+          {
+            "methods": [
+              "M-SUBST"
+            ],
+            "when": "遠景の外壁・窓（ModernCity の遠景専用外壁、DS-016 T14 Interior Mapping・T15 Trim Sheet）"
+          }
+        ],
+        "capabilities": [
+          {
+            "method": "M-PARAM",
+            "maturity": "proven",
+            "evidence": [
+              "scripts/blender/build_house.py",
+              "Assets/Art/Houses/house_kit.fbx",
+              "Assets/Art/Houses/model-source.json"
+            ],
+            "regenerate": "blender -b --factory-startup -P scripts/blender/build_house.py -- <texture folder> <out folder>、Unity: Vastcore/Region Map/Stage 9 Base Parts/Rebuild Houses (Direction 2)",
+            "handles": "1〜2階・寄棟/切妻・開口・軒・雨樋の豪州型戸建て",
+            "limits": "中層棟・物置・店舗は無い。屋根・窓の様式は1系統"
+          },
+          {
+            "method": "M-MODULAR",
+            "maturity": "proven",
+            "evidence": [
+              "Assets/Art/ModernCity/Editor/CityBuildingKit.cs",
+              "Assets/Art/ModernCity/Meshes/Buildings"
+            ],
+            "regenerate": "Vastcore > Modern City のメニュー、CityReview.BuildCaptureAndPlayFromCommandLine",
+            "handles": "間口・奥行き・階数・外装・屋根・階用途の変種、階段で入れる建物",
+            "limits": "日本の混在街路の様式。写実の質は品質未評価"
+          },
+          {
+            "method": "M-PROC",
+            "maturity": "proven",
+            "evidence": [
+              "Assets/Scripts/RegionMap/Core/RegionTownSolids.cs"
+            ],
+            "regenerate": "seed から実行時に生成",
+            "handles": "鳥瞰・中景の街区ボリューム",
+            "limits": "箱のまま。近景の主役には不採用（2026-11-29 方式比較 C）"
+          },
+          {
+            "method": "M-MODULAR",
+            "maturity": "prototype",
+            "evidence": [
+              "Assets/Editor/StructureGenerator",
+              "Assets/Scripts/Generation/Map/ArchitecturalGenerator.cs"
+            ],
+            "regenerate": "Structure Generator ウィンドウ（Deform・CSG・ProBuilder 連携）",
+            "handles": "アーチ・橋・水道橋・大聖堂などのプリミティブ合成",
+            "limits": "保留中の経路（SP-017・SP-020）。Assets/Art に採用された成果物なし。再開は本人の判断"
+          },
+          {
+            "method": "M-GRAMMAR",
+            "maturity": "unverified",
+            "evidence": [],
+            "regenerate": "なし",
+            "handles": "（候補）階・柱間・開口の分割規則",
+            "limits": "VastCore にも GameProjects にも実装なし"
+          }
+        ],
+        "measured": [
+          {
+            "value": "戸建て LOD0 188〜1,388 / LOD1 40〜106 三角形、34 変種",
+            "source": "Assets/Art/Houses/model-source.json"
+          },
+          {
+            "value": "ModernCity 外周・屋根線の巡：別 URP の Play まで 33 分（見込み 35〜55 分）",
+            "source": "DS-011 §9.5"
+          }
+        ],
+        "external": "CC0 テクスチャ（derive-house-textures.py）。外部サービスなし",
+        "gaps": [
+          "中層棟・物置（SP-021 4.2 の 9-2 の残り）",
+          "build_house.py と ModernCity の2系統で部品・材質の共有が無い"
+        ],
+        "rdCandidates": [
+          {
+            "what": "build_house.py の壁・開口・屋根の関数を中層棟へ広げる（階の繰り返しと外壁の Trim Sheet）",
+            "benefit": "段9 の残りの部品を同じ手順で作れ、他の都市パッケージへ転用できる",
+            "spread": "UrbanMainStreet・UrbanIndustrialYard・郊外"
+          }
+        ]
+      },
+      {
+        "id": "fence_pipe",
+        "nameJa": "金網・柵・パイプ・ケーブル・ガードレール",
+        "standardRoute": {
+          "methods": [
+            "M-REUSE"
+          ],
+          "interface": "IF-UNITY",
+          "summary": "DS-011 の STR・MAC の FBX（木柵の区間と終端・電柱・直管）を layout.json の区間で並べる"
+        },
+        "alternateRoutes": [
+          {
+            "methods": [
+              "M-PROC"
+            ],
+            "when": "道路沿いの防護柵。RegionRoadView が道路の断面と同じ中心線で作る（地域マップの経路。Track C のパッケージに新規 C# は足さない）"
+          },
+          {
+            "methods": [
+              "M-SUBST"
+            ],
+            "when": "金網・網目・細い手すりの中遠景。透過の板かデカールで代える（形にすると三角形とちらつきが増える）"
+          },
+          {
+            "methods": [
+              "M-PROC"
+            ],
+            "when": "曲線に沿う区間を量産する場合（Blender の曲線＋断面、または導入済みの com.unity.splines 2.8.2。どちらも環境 Props 向けは未確立で能力開発として起票）"
+          }
+        ],
+        "capabilities": [
+          {
+            "method": "M-PROC",
+            "maturity": "proven",
+            "evidence": [
+              "Assets/Scripts/RegionMap/View/RegionRoadView.cs",
+              "Assets/Scripts/RegionMap/Core/RegionRoads.cs"
+            ],
+            "regenerate": "Vastcore > Region Map > Highway Corridor Preview",
+            "handles": "道路の中心線に沿う防護柵・支柱・舗装断面",
+            "limits": "道路専用。単独の柵・パイプには使えない"
+          },
+          {
+            "method": "M-PROC",
+            "maturity": "prototype",
+            "evidence": [
+              "Assets/Scripts/Voyage/Ship/ShipKit.cs"
+            ],
+            "regenerate": "Voyage の飛空艇生成",
+            "handles": "懸垂曲線の索（AddCatenaryCable）・翼形の押し出し",
+            "limits": "飛空艇の部品で、環境 Props の経路から呼べない"
+          },
+          {
+            "method": "M-REUSE",
+            "maturity": "proven",
+            "evidence": [
+              "Assets/Art/Models/STR/str_wooden_fence",
+              "Assets/Art/Models/STR/str_utility_pole",
+              "Assets/Art/Models/MAC/mac_pipe_module"
+            ],
+            "regenerate": "GameProjects modpack の GLB を glb-to-fbx.py で変換",
+            "handles": "木柵の区間・終端、電柱、配管の直管モジュール",
+            "limits": "金網・曲がる配管・手すりは無い"
+          }
+        ],
+        "measured": [
+          {
+            "value": "道路の EditMode 6件通過、道路179点と入口・敷地80点の前後計測一致",
+            "source": "DS-011 §6.1"
+          }
+        ],
+        "external": "なし",
+        "gaps": [
+          "金網（透過の板・デカール）",
+          "配管・パイプの曲線押し出しを環境 Props として出す経路"
+        ],
+        "rdCandidates": [
+          {
+            "what": "Blender の曲線＋断面押し出しで柵・パイプ・手すりの区間 FBX を作る小さな生成器（ShipKit の懸垂曲線の考え方を流用）",
+            "benefit": "工場・港・遺構で繰り返し要る線状の部品を区間単位で量産できる",
+            "spread": "UrbanIndustrialYard・HarborQuay・遺構"
+          }
+        ]
+      },
+      {
+        "id": "vegetation",
+        "nameJa": "樹木・低木・草",
+        "standardRoute": {
+          "methods": [
+            "M-ACQUIRE",
+            "M-DERIVE",
+            "M-SUBST"
+          ],
+          "interface": "IF-CLI",
+          "summary": "CC0 の密な樹木を取得し、葉を房・枝の板へ焼き、幹を間引いて LOD0〜2 を作る（build_card_tree.py・build_conifer_cards.py）。草は多方向ベイクのアトラス"
+        },
+        "alternateRoutes": [
+          {
+            "methods": [
+              "M-PROC",
+              "M-SUBST"
+            ],
+            "when": "CC0 に合う樹種が無いとき。空間植民法で骨格を育て、CC0 の葉を小枝の板に焼く（build_plane_tree.py）"
+          },
+          {
+            "methods": [
+              "M-PROC"
+            ],
+            "when": "林・草原の散布と被覆（RegionWoodlandGeometry・RegionGrasslandCover）"
+          }
+        ],
+        "capabilities": [
+          {
+            "method": "M-DERIVE",
+            "maturity": "proven",
+            "evidence": [
+              "scripts/blender/build_card_tree.py",
+              "Assets/Art/StreetTrees/Jacaranda"
+            ],
+            "regenerate": "blender -b --factory-startup -P scripts/blender/build_card_tree.py -- <src.fbx> <tex_dir> <out_dir> [height] [species]",
+            "handles": "密な CC0 樹木の LOD0〜2",
+            "limits": "元の樹種の疎密を超えられない（ジャカランダは疎）"
+          },
+          {
+            "method": "M-PROC",
+            "maturity": "proven",
+            "evidence": [
+              "scripts/blender/build_plane_tree.py",
+              "Assets/Art/StreetTrees/Plane"
+            ],
+            "regenerate": "blender -b --factory-startup -P scripts/blender/build_plane_tree.py -- <leafset010_dir> <bark_diff.png> <out_dir> [seed]",
+            "handles": "丸く密な樹冠の広葉樹",
+            "limits": "1樹種。針葉・ヤシは別の骨格が要る"
+          },
+          {
+            "method": "M-SUBST",
+            "maturity": "proven",
+            "evidence": [
+              "scripts/bake-meadow-tussocks.py",
+              "scripts/bake-woodland-foliage.py",
+              "Assets/Resources/RegionMap3D/MeadowTussocks.png"
+            ],
+            "regenerate": "python scripts/bake-meadow-tussocks.py・bake-woodland-foliage.py",
+            "handles": "草株・枝葉の多方向ベイクアトラス",
+            "limits": "遠景の木の板は72三角形の木で不採用、写実の木で再評価待ち（SP-021 4.2 の 9-3）"
+          }
+        ],
+        "measured": [
+          {
+            "value": "jacaranda LOD0 30,943 / LOD1 1,680 / LOD2 165 三角形、自作プラタナス LOD0 12,476 / LOD1 1,592 / LOD2 208",
+            "source": "D:/AI-Runs/VastCore/asset-pipeline/method-comparison.md"
+          },
+          {
+            "value": "街の木の約65%をプラタナスにして葉の画素 vista-sw 0.132→0.176・lake-nw 0.140→0.229・low-town 0.159→0.217、着地3回合格",
+            "source": "同上（2026-11-30）"
+          }
+        ],
+        "external": "Poly Haven・ambientCG（CC0）",
+        "gaps": [
+          "針葉樹（並行の Track A 作業で build_conifer_cards.py を試作中、未commit）",
+          "写実の木の遠景の板"
+        ],
+        "rdCandidates": [
+          {
+            "what": "空間植民法の骨格に樹種の引数（枝角・樹冠形・葉の板）を足し、針葉・低木を同じ生成器で出す",
+            "benefit": "CC0 に無い樹種・樹形を林・公園・街路へ足せる",
+            "spread": "林（DS-014）・自然公園・街路"
+          }
+        ]
+      },
+      {
+        "id": "special_equipment",
+        "nameJa": "特殊設備・装飾品・車両",
+        "standardRoute": {
+          "methods": [
+            "M-REUSE",
+            "M-ACQUIRE"
+          ],
+          "interface": "IF-CLI",
+          "summary": "DS-011 の MAC・EXP・SET と ModernCity の事務機器・照明を先に使い、無い1点物は CC0 モデルを build-ds011-props.py / build-ds011-field-props.py で FBX にする"
+        },
+        "alternateRoutes": [
+          {
+            "methods": [
+              "M-DIRECT",
+              "M-IMGASSIST"
+            ],
+            "when": "CC0 に無い主役の1点物。参照画像から比率と部品を読み、Blender スクリプトで1点を造形する"
+          },
+          {
+            "methods": [
+              "M-ACQUIRE",
+              "M-DERIVE"
+            ],
+            "when": "近い形の CC0 モデルを切り出し・組み替えて作れるとき"
+          }
+        ],
+        "capabilities": [
+          {
+            "method": "M-ACQUIRE",
+            "maturity": "proven",
+            "evidence": [
+              "scripts/build-ds011-field-props.py",
+              "scripts/glb-to-fbx.py",
+              "Assets/Art/Models/MAC"
+            ],
+            "regenerate": "Blender -b --factory-startup --python scripts/build-ds011-field-props.py -- <sources> <output>",
+            "handles": "遺構・作業場・電柱などの DS-011 Props",
+            "limits": "Grab3D 由来を含む。取得元ごとの許可を model-source.json の source・license で確かめる（license 欄の無い行は CC0 と仮定しない）"
+          },
+          {
+            "method": "M-DIRECT",
+            "maturity": "proven",
+            "evidence": [
+              "Assets/Art/ModernCity/Meshes/Props"
+            ],
+            "regenerate": "Vastcore > Modern City のメニュー",
+            "handles": "配電盤・エスプレッソ機・プリンタ・自転車・配送車など",
+            "limits": "箱・円柱主体。品質未評価"
+          }
+        ],
+        "measured": [
+          {
+            "value": "GameProjects の P0 GLB 71 個を FBX にして 12 MB（画像を除き共有材質へ）",
+            "source": "DS-011 §7"
+          }
+        ],
+        "external": "Poly Haven（CC0）ほか取得元は model-source.json の source・license。有料・クラウドの生成は標準経路にしない",
+        "gaps": [
+          "車（SP-021 4.2 の 9-2 の残り）",
+          "画像から1点物の比率・部品を読む手順の記録が無い"
+        ],
+        "rdCandidates": [
+          {
+            "what": "参照画像のシルエット2〜3面から Visual Hull で粗形を作り、Blender で整える試作（ローカル実行）",
+            "benefit": "CC0 に無い設備・装飾の1点物の初期形を短くできるかを測る",
+            "spread": "巨大構造物（段5）・遺構・Voyage"
+          }
+        ]
+      }
+    ]
+  },
   "efficiencyLessons": {
     "successFactors": [
       "1回の依頼を 1 パッケージ（1対象）に絞る",

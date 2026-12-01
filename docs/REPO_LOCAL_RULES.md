@@ -86,6 +86,8 @@ the same version, entry point, and conditions. Limit other reads to the relevant
   - **Track A (Asset Kit, zero Unity)**: batch-procure real CC0 scans/PBR/decals (`scripts/asset_kit_batch.py`)
     and pass `python scripts/env_asset_kit_preflight.py <dir> --render [--natural]` + `scripts/check-textures.ps1`
     before opening Unity. Do not sculpt natural rocks with math/Voronoi cubes or stretch scans anisotropically (>1.25x).
+    Pick each missing part's production method yourself from DS-015 §2.3 and `productionCapabilities` (summary [7]);
+    do not ask the user to choose a method per part.
   - **Track B (Shared Rig)**: upgrade only shared shaders and `RegionEnvironmentPackageMenu` (`ClearAfternoon`,
     HeightBlend, `decals[]`, `grassScatter[]`). Package-specific C# `new Mesh` builders and `URP/Unlit` photo
     backdrops are prohibited.

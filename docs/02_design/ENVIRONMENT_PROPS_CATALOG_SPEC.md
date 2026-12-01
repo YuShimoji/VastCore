@@ -205,7 +205,7 @@ VastCore の現行3D景観（砂岩・乾燥地）と今後の展開予定（古
 
 ## 7. 未決事項・本人の判断待ち
 
-- **制作手法の採否**: 本カタログの P0 Props を「Blender 等での手動/プロシージャル造形＋ベイク」で作るか、「既存所有アセット／CC0 スキャン素材（Poly Haven 等）の規格変換」で揃えるか。
+- **制作手法（決定済み）**: 2026-11-29 に本人が組合せ（CC0 の取得・加工が主、無い形は Blender スクリプトで生成）を採用。物体群ごとの方式の選び方は [DS-015 §2.3](ENVIRONMENT_PRODUCTION_PIPELINE.md#23-制作方式の選択と制作能力の蓄積)、既存技術と成熟度は [台帳](environment-readiness.json) の `productionCapabilities`。
 - **現代・未来（P2）の着手順**: SP-021 の現行優先（3D砂岩と鳥瞰図詳細化）に合わせ、本仕様では **P0（砂岩・探索拠点・基礎自然/遺構）を先、P1/P2 を後続**としている。
 - **モデルの取り込み経路（2026-11-27、本人の選択「A：FBX に変換」）**: GameProjects の主経路はハイブリッド（CC0 スキャン PBR＋構造・反復回避の生成＋近景の主役だけ手編集。GameProjects `docs/decision-log.md` 2026-11-27）。受け取った P0 の GLB 71 個（`D:\AI-Runs\GameProjects\operations\vastcore-handoff-staging-20261127\bundle-full`、175 MB。各ファイルが 2K の画像を埋め込む）は glTF の取り込み手段が無いので Unity で読めない。(A) Blender で形と材質の名前だけの FBX に変換する（`scripts/glb-to-fbx.py`。Packages は変えない。71 個で 12 MB、LFS。画像は 8節の共有の材質）と (B) glTFast を足して GLB を読む（依存の追加、画像がモデルごとに重複）から (A) を選んだ。FBX は `Assets/Art/Models/` に置き、GLB と FBX の sha256・三角形の数は `Assets/Art/Models/model-source.json`。GLB が更新されたら同じスクリプトで変換し直す。
 

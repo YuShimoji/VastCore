@@ -7,7 +7,7 @@
 1. 監修AIは `runtime-state`、owning artifact、および `docs/02_design/environment-readiness.json`
    （`python scripts/build-work-hub.py --summary`）を読み、今回変える差分だけを
    Mission Packet にする。重い部品（オブジェクト・テクスチャ・シェーダー）が不足している場合は、
-   景観実装を先走らせず DS-015 §6.2 の部品調達 Mission Packet へ切り分ける。過去経緯や全手順を Prompt に複製しない。
+   景観実装を先走らせず DS-015 §6 の Track A への部品調達 Mission Packet へ切り分ける（作り方は DS-015 §2.3）。過去経緯や全手順を Prompt に複製しない。
 2. 高コストなUI・ビジュアル・コンテンツ変更だけは、実装前に2〜3方向を
    比較し、ユーザーが選択または混合して design intent を固定する。
 3. 開発AIは一つの reviewable outcome までを coherent batch として実装し、
