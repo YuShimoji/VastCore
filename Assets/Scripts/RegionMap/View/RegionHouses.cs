@@ -25,8 +25,9 @@ namespace Vastcore.RegionMap
             public readonly bool TwoStorey, Gable;
             public readonly Color32 Roof;
             public readonly uint Key;
+            public readonly bool Shed;
 
-            public Placement(Vector3 root, float yaw, float width, float depth, bool twoStorey, bool gable, Color32 roof, uint key)
+            public Placement(Vector3 root, float yaw, float width, float depth, bool twoStorey, bool gable, Color32 roof, uint key, bool shed = false)
             {
                 Root = root;
                 Yaw = yaw;
@@ -36,7 +37,47 @@ namespace Vastcore.RegionMap
                 Gable = gable;
                 Roof = roof;
                 Key = key;
+                Shed = shed;
             }
+        }
+
+        // ---- 裏庭の物置：Blender Phase 01 の小屋（LOD0 8,890 三角形・LOD1 516）を地図の箱（3.2×3.6×2.4 m）の代わりに立てる ----
+        public const string ShedFolder = "RegionMap3D/Sheds";
+        public const string ShedPrefab = "shed_cabin_lod";
+        public const string ShedObjectName = "Shed cabin";
+        private static GameObject s_shed;
+
+        /// <summary>lod（既定：小屋の LODGroup）か box（起動引数 -shedMode box：従来の地図の箱。負荷の比較用）。</summary>
+        public static string ShedMode { get; private set; } = "lod";
+
+        /// <summary>立てた小屋の数（計測が出そろいを待つ）。</summary>
+        public static int ShedsSpawned { get; private set; }
+
+        private static void LoadShed()
+        {
+            ShedsSpawned = 0;
+            s_shed = null;
+            string[] args = Environment.GetCommandLineArgs();
+            int at = Array.IndexOf(args, "-shedMode");
+            ShedMode = at >= 0 && at + 1 < args.Length && args[at + 1] == "box" ? "box" : "lod";
+            if (ShedMode == "lod")
+            {
+                s_shed = Resources.Load<GameObject>(ShedFolder + "/" + ShedPrefab);
+                if (s_shed == null) ShedMode = "box";
+            }
+            RegionTownSolids.SeparateSheds = s_shed != null;
+        }
+
+        private static void SpawnShed(Transform parent, in Placement p)
+        {
+            GameObject shed = Object.Instantiate(s_shed, parent, false);
+            shed.name = ShedObjectName;
+            shed.hideFlags = HideFlags.DontSave;
+            shed.transform.localPosition = p.Root;
+            // 棟は小屋の x（長い辺）。地図の箱の U（長い辺）へ向け、戸の向きは置き場所から決める（実寸のまま、縮尺しない）
+            float flip = (p.Key & 1u) == 0u ? 0f : 180f;
+            shed.transform.localRotation = Quaternion.Euler(0f, p.Yaw + flip, 0f);
+            ShedsSpawned++;
         }
 
         private sealed class Variant
@@ -84,6 +125,7 @@ namespace Vastcore.RegionMap
             if (s_wall == null || s_roof == null || s_brick == null || s_render == null || s_clay == null || s_charcoal == null || s_metal == null)
                 s_variants.Clear();
             RegionTownSolids.SeparateHouses = Ready;
+            LoadShed();
         }
 
         /// <summary>Core の家（東・南の m）を、チャンクの左上を原点にした Unity の置き場所へ。ワーカーのスレッドで呼んでよい。</summary>
@@ -97,7 +139,7 @@ namespace Vastcore.RegionMap
                 // U（東・南の (Cos, Sin)）は Unity で (Cos, 0, -Sin)。Y 軸まわりの角度 yaw で +X をそこへ向ける
                 float yaw = Mathf.Atan2(h.Sin, h.Cos) * Mathf.Rad2Deg;
                 uint key = unchecked((uint)Mathf.FloorToInt(h.X * 3.1f) * 73856093u ^ (uint)Mathf.FloorToInt(h.Y * 2.7f) * 19349663u);
-                list.Add(new Placement(root, yaw, h.HalfU * 2f, h.HalfV * 2f, h.Height > 7f, h.Gable, new Color32(h.R, h.G, h.B, 255), key));
+                list.Add(new Placement(root, yaw, h.HalfU * 2f, h.HalfV * 2f, h.Height > 7f, h.Gable, new Color32(h.R, h.G, h.B, 255), key, h.Shed));
             }
             return list;
         }
@@ -105,7 +147,7 @@ namespace Vastcore.RegionMap
         /// <summary>家を立てる予約をする（近い家から、街路樹と同じフレームあたりの時間の上限の内で）。</summary>
         internal static void Attach(Transform parent, List<Placement> placements)
         {
-            if (!Ready || placements == null || placements.Count == 0) return;
+            if ((!Ready && s_shed == null) || placements == null || placements.Count == 0) return;
             var holder = new GameObject("Houses");
             holder.transform.SetParent(parent, false);
             holder.AddComponent<Spawner>().Pending = new List<Placement>(placements);
@@ -130,6 +172,11 @@ namespace Vastcore.RegionMap
 
         private static void Spawn(Transform parent, in Placement p)
         {
+            if (p.Shed)
+            {
+                if (s_shed != null) SpawnShed(parent, p);
+                return;
+            }
             Variant v = Pick(p);
             if (v == null) return;
             GameObject house = Object.Instantiate(v.Prefab, parent, false);

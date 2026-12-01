@@ -39,6 +39,8 @@ namespace Vastcore.RegionMap
         public bool Gable;
         public float Floor, Low;
         public byte R, G, B;
+        /// <summary>裏庭の物置（<see cref="RegionTownSolids.SeparateSheds"/> の時）。View は家ではなく小屋の部品を立てる。</summary>
+        public bool Shed;
     }
 
     /// <summary>
@@ -109,6 +111,12 @@ namespace Vastcore.RegionMap
         /// </summary>
         internal static volatile bool SeparateMidrise;
 
+        /// <summary>
+        /// 近景の裏庭の物置（地図の 3.2×3.6×2.4 m の平屋根の箱）を箱のメッシュに入れず、<see cref="RegionTownMesh.Houses"/> へ
+        /// <see cref="RegionTownHouse.Shed"/> 付きで出す。View（RegionHouses）が小屋の部品を読めた時だけ立つ。中景は箱のまま。
+        /// </summary>
+        internal static volatile bool SeparateSheds;
+
         internal static RegionTownMesh Build(RegionChunkData chunk)
         {
             RegionData data = chunk.TerrainData;
@@ -122,10 +130,16 @@ namespace Vastcore.RegionMap
             var mesh = new Builder(chunk);
             var houses = new List<RegionTownHouse>();
             var midrises = new List<RegionTownHouse>();
-            bool separate = SeparateHouses, separateMidrise = SeparateMidrise;
+            bool separate = SeparateHouses, separateMidrise = SeparateMidrise, sheds = SeparateSheds;
             foreach (RegionTownSolid solid in solids)
             {
                 if (separate && IsHouse(solid)) houses.Add(House(chunk, solid));
+                else if (sheds && IsShed(solid))
+                {
+                    RegionTownHouse shed = House(chunk, solid);
+                    shed.Shed = true;
+                    houses.Add(shed);
+                }
                 else if (separateMidrise && IsMidrise(solid)) midrises.Add(House(chunk, solid));
                 else mesh.Add(solid);
             }
@@ -191,6 +205,10 @@ namespace Vastcore.RegionMap
 
         private static bool IsHouse(RegionTownSolid s) =>
             (s.Roof == RegionTownRoof.Hip || s.Roof == RegionTownRoof.Gable) && s.Height < 10f;
+
+        /// <summary>裏庭の物置：平屋根で高さ 3 m 未満・各辺 4 m 以下（地図で物置だけがこの大きさ。屋上の設備は建物に入らない）。</summary>
+        private static bool IsShed(RegionTownSolid s) =>
+            !s.Apartment && s.Roof == RegionTownRoof.Flat && s.Height < 3f && s.HalfU <= 2f && s.HalfV <= 2f;
 
         /// <summary>中層棟の部品の対象：板状（Midrise が出した平屋根）で 2〜4 階（高さ = 階数 × 3 + 1.2 m）。</summary>
         private static bool IsMidrise(RegionTownSolid s)
