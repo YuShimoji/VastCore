@@ -520,7 +520,8 @@ namespace Vastcore.RegionMap
             if (!shared) throw new InvalidOperationException("The meadow grass shader is required for the riverbank.");
             Material material = Own(shared);
             material.SetVector("_MeadowLeafTint", new Vector4(.68f, .84f, .67f, 1f));
-            Transform meadow = Group(_cover.transform, "Crossed meadow grass");
+            RegionGrasslandCover.UseSwardCurtains(material, 0f);
+            Transform meadow = Group(_cover.transform, "Bank meadow grass");
             const int section = 28;
             for (int band = 0; band < 2; band++)
             {
@@ -550,7 +551,8 @@ namespace Vastcore.RegionMap
                         float variety = RegionNoise.Hash01(i, row, salt + 3);
                         float height = Mathf.Lerp(.22f, .54f, growth * .64f + moisture * .36f) * Mathf.Lerp(.57f, 1f, shoulder);
                         float width = spacing * Mathf.Lerp(1.25f, 1.91f, variety) * Mathf.Lerp(.70f, 1f, shoulder);
-                        float yaw = .75f + (RegionNoise.Hash01(i, row, salt + 4) - .5f) * 2.75f;
+                        // Near-parallel boards turned with the meadow's wind field: random turns cross neighbouring boards into X shapes.
+                        float yaw = RegionGrasslandCover.MeadowWindAngle(x, z) + (RegionNoise.Hash01(i, row, salt + 4) - .5f) * .5f;
                         var tint = new Color32((byte)(255 * growth), (byte)(255 * variety), 249, (byte)(255 * moisture));
                         int variant = moisture > .45f ? 1 : variety > .81f ? 3 : 0;
                         curtains.Plant(new Vector3(x, Height(x, z) - .25f * height, z), normal, slope, tint, yaw, width, height, variant, detail);

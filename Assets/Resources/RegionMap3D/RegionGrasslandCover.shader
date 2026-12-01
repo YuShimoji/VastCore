@@ -8,6 +8,8 @@ Shader "Vastcore/RegionGrasslandCover"
         [HideInInspector] _GrasslandTrail ("Trail origin and presence", Vector) = (0, 0, 0, 0)
         [HideInInspector] _GrasslandAlphaToMask ("Alpha to coverage", Float) = 0
         [HideInInspector] _MeadowLeafTint ("Meadow leaf tint", Vector) = (1, 1, 1, 1)
+        [HideInInspector] _SwardCurtains ("Parallel sward boards", Float) = 0
+        [HideInInspector] _SwardNear ("Near boards dissolve between these camera distances (m)", Vector) = (0, 0, 0, 0)
         [NoScaleOffset] _MeadowTussocks ("Meadow tussocks", 2D) = "white" {}
         [NoScaleOffset] _MeadowClumps ("Meadow clumps", 2D) = "white" {}
         [NoScaleOffset] _MeadowFarCanopy ("Meadow far canopy", 2D) = "white" {}
@@ -44,6 +46,8 @@ Shader "Vastcore/RegionGrasslandCover"
                 float4 _GrasslandOrigin;
                 float4 _GrasslandTrail;
                 float4 _MeadowLeafTint;
+                float _SwardCurtains;
+                float4 _SwardNear;
             CBUFFER_END
             #if defined(GRASSLAND_TUSSOCKS)
             TEXTURE2D(_MeadowTussocks);
@@ -135,6 +139,9 @@ Shader "Vastcore/RegionGrasslandCover"
                 {
                     fade = smoothstep(20.0, 32.0, eyeDistance) * (1.0 - smoothstep(108.0 * reach, 146.0 * reach, eyeDistance));
                 }
+                // Near-parallel sward boards (packages, river bank): close to the camera the near boards dissolve into the 3D fine blades.
+                if (_SwardCurtains > 0.5 && _SwardNear.y > 0.0 && layer > 0.5 && layer < 1.5)
+                    fade *= smoothstep(_SwardNear.x, _SwardNear.y, eyeDistance);
 
                 float3 groundNormal = normalize(TransformObjectToWorldNormal(input.normalOS));
                 float2 metres = GrasslandMetres(rootWS);
@@ -415,6 +422,15 @@ Shader "Vastcore/RegionGrasslandCover"
                     if (abs(trailOff.x) < 25.0 && abs(trailOff.y) < 18.0)
                         photo.a *= 1.0h - GrasslandTrailWear(trailOff);
                 }
+                if (_SwardCurtains > 0.5)
+                {
+                    // A sward board ends inside the sward: thin its blades over the last part (wider toward the tips) so the
+                    // straight cut of the atlas tile never shows as a card edge.
+                    half tileU = frac(i.atlasAndFade.x * 2.0);
+                    half tileRow = frac(i.atlasAndFade.y * 2.0);
+                    half endDistance = min(tileU, 1.0h - tileU);
+                    photo.a *= smoothstep(0.015h, lerp(0.10h, 0.28h, tileRow), endDistance);
+                }
                 half cutoff = lerp(0.96h, 0.34h, i.atlasAndFade.z);
                 half edge = max(fwidth(photo.a), 0.12h);
                 clip(photo.a - cutoff);
@@ -437,6 +453,8 @@ Shader "Vastcore/RegionGrasslandCover"
                 half overlookFactor = smoothstep(0.14, 0.36, viewDown) * smoothstep(10.0, 26.0, i.atlasAndFade.w);
                 half distLift = smoothstep(22.0, 78.0, i.atlasAndFade.w);
                 half rootLift = lerp(0.24h, 0.90h, max(overlookFactor, distLift));
+                // Sward boards face the eye more often than turned ones, so their dark root band would line up into hedge courses.
+                if (_SwardCurtains > 0.5) rootLift = max(rootLift, 0.62h);
                 half3 canopyRef = CalibrateMeadowOlive(half3(0.044h, 0.070h, 0.009h), 0.50h);
                 texLinear = lerp(texLinear, max(texLinear, canopyRef), (1.0h - smoothstep(0.0h, 0.62h, tileV)) * rootLift);
 

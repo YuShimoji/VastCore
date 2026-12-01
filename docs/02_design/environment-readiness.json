@@ -2005,6 +2005,20 @@
         "workflow"
       ],
       "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html"
+    },
+    {
+      "id": "TD-032",
+      "method": "草の板を1株で交差させる（6545173 の風向き揃え3枚扇 −46°/+7°/+47°・遠景2枚 72°、2026-11-29〜12-01）を、株内で向きの差14°以内の板を風を横切る方向へずらして並べ、近景9 m以内は板を溶かして立体の細葉（最大18枚/株）に替える（2026-12-01、RoadDrainage・AlpineRiverReach、ground と overview の 38°）",
+      "result": "見下ろしの×の網目と近景の X・V 字は両パッケージで消えた。被覆（0〜12 m）は RoadDrainage 0.795→0.769、AlpineRiverReach 0.845→0.776。AlpineRiverReach の目線の高さは板が正面を向く分、暗い根元の帯と平らな上端が見えて修正前より暗く粗い（根元の持ち上げ・高さのばらつきで3巡目も残る）。lod0 三角形 AlpineRiverReach 5.78M→6.34M、RoadDrainage 244k→365k",
+      "decision": "採用（十字の除去）。本人「案1+2で進めて」。AlpineRiverReach の目線の暗さ・粗さは本人の判定待ち。本編草原の BuildColonies（受入済み）は交差扇のまま変えない",
+      "revisit": "本編草原を見下ろしで使うとき、または目線の高さで平行板の暗さ・粗さが差し戻されたとき",
+      "tags": [
+        "grass",
+        "package",
+        "ground",
+        "cross"
+      ],
+      "source": "D:/AI-Runs/VastCore/grass-nocross-20261201/"
     }
   ]
 }

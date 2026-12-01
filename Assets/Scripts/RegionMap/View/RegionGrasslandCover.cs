@@ -447,35 +447,76 @@ namespace Vastcore.RegionMap
             return material;
         }
 
-        /// <summary>Emits the shared meadow projections on terrain that supplies its own planting positions.</summary>
+        /// <summary>
+        /// Marks a meadow material as drawing near-parallel sward boards (<see cref="MeadowCurtainMesh"/>): the boards thin out over their
+        /// last part so no straight cut shows, and within <paramref name="nearBlades"/> metres of the camera the near boards dissolve
+        /// and the 3D fine blades carry the sward (0: boards all the way in). The accepted grassland's own material stays unmarked.
+        /// </summary>
+        internal static void UseSwardCurtains(Material material, float nearBlades)
+        {
+            material.SetFloat("_SwardCurtains", 1f);
+            material.SetVector("_SwardNear", nearBlades > 0f ? new Vector4(nearBlades * .3f, nearBlades * .75f, 0f, 0f) : Vector4.zero);
+        }
+
+        /// <summary>
+        /// Emits the shared meadow projections on terrain that supplies its own planting positions. The boards of one plant run along
+        /// the wind within 14 degrees of each other, set apart across the wind and slid along it, so no two boards of a plant cross at
+        /// its root. Boards turned 45-90 degrees against each other at one root read as plus and X shapes on short grass and seen from
+        /// above (2026-12-01, the user's report of cross-shaped grass on AlpineRiverReach); a shared wind field does not remove that cross.
+        /// </summary>
         internal sealed class MeadowCurtainMesh
         {
+            private static readonly float[] Stagger = { .16f, -.13f, .05f };
+            private static readonly float[] Breadth = { 1f, .93f, 1.04f };
+            private static readonly float[] Rise = { 1f, .92f, .96f };
+
             private readonly TileBuilder _builder = new TileBuilder();
 
+            /// <summary>
+            /// One middle-distance plant: two (near ring: three) near-parallel boards along <paramref name="yaw"/>, which is the shared wind
+            /// field plus a small per-plant jitter.
+            /// </summary>
             internal void Plant(Vector3 foot, Vector3 groundNormal, Vector2 slope, Color32 color,
                 float yaw, float width, float height, int variant, bool detail, int accentTile = 2)
             {
                 var root = new Vector4(foot.x, foot.y, foot.z, detail ? DetailLayer : 0);
-                _builder.AddWideCurtain(foot, root, color, groundNormal, slope, yaw, yaw - .66f, width, height, .26f, variant);
                 // accentTile 2 は淡い枯れ草（白い穂先）を含む。本編の草原は既定の2のまま、環境パッケージは混入率で絞る。
-                _builder.AddWideCurtain(foot, root, color, groundNormal, slope, yaw, yaw + .60f, width * .91f, height * .94f, .36f, accentTile);
-                if (detail)
-                    _builder.AddWideCurtain(foot, root, color, groundNormal, slope, yaw, yaw + 1.56f, width * .80f, height * .91f, .29f, variant);
+                AddSward(foot, root, color, groundNormal, slope, yaw, width, height, detail ? 3 : 2, variant, accentTile, variant);
             }
 
             /// <summary>
-            /// One plant of the continuous meadow, the same build as <c>BuildColonies</c> uses for the detail ring: three wide curtains
-            /// (primary, pale accent, upright) that share one wind direction, so neighbours overlap into a sward instead of crossing as boards.
-            /// <paramref name="windAngle"/> is the shared wind field plus a small per-plant jitter; <paramref name="width"/> should be
-            /// about 2.2-2.8x the planting spacing so no gap opens between plants.
+            /// One near-field plant of the continuous meadow: three near-parallel boards (primary, pale accent, upright tile) along
+            /// <paramref name="windAngle"/>, the shared wind field plus a small per-plant jitter. <paramref name="width"/> should be
+            /// about 2.2-2.8x the planting spacing so the boards of neighbouring plants overlap into one sward.
             /// </summary>
             internal void PlantColony(Vector3 foot, Vector3 groundNormal, Vector2 slope, Color32 color,
                 float windAngle, float width, float height, int primaryTile, int accentTile)
             {
                 var root = new Vector4(foot.x, foot.y, foot.z, DetailLayer);
-                _builder.AddWideCurtain(foot, root, color, groundNormal, slope, windAngle, windAngle - 0.80f, width, height, 0.24f, primaryTile);
-                _builder.AddWideCurtain(foot, root, color, groundNormal, slope, windAngle, windAngle + 0.12f, width * 0.96f, height * 0.92f, 0.28f, accentTile);
-                _builder.AddWideCurtain(foot, root, color, groundNormal, slope, windAngle, windAngle + 0.82f, width * 1.04f, height * 0.95f, 0.44f, 3);
+                AddSward(foot, root, color, groundNormal, slope, windAngle, width, height, 3, primaryTile, accentTile, 3);
+            }
+
+            private void AddSward(Vector3 foot, Vector4 root, Color32 color, Vector3 groundNormal, Vector2 slope, float angle,
+                float width, float height, int boards, int tileA, int tileB, int tileC)
+            {
+                float cos = Mathf.Cos(angle), sin = Mathf.Sin(angle);
+                // Boards stand apart across the wind so a plant covers most of the planting spacing (width is about 2.5 spacings,
+                // and parallel boards on one line leave stripes of bare ground between rows), and each turns at most 14 degrees
+                // and slides along the wind on its own, so rows of plants never line up into brick courses.
+                float depth = width * (boards == 2 ? .26f : .16f);
+                int hx = Mathf.RoundToInt(foot.x * 53f), hz = Mathf.RoundToInt(foot.z * 53f);
+                for (int k = 0; k < boards; k++)
+                {
+                    float d = (k - (boards - 1) * .5f + (RegionNoise.Hash01(hx, hz, 7001u + (uint)k) - .5f) * .3f) * depth;
+                    float s = (Stagger[k] + (RegionNoise.Hash01(hx, hz, 7101u + (uint)k) - .5f) * .4f) * width;
+                    float turn = angle + (RegionNoise.Hash01(hx, hz, 7201u + (uint)k) - .5f) * .48f;
+                    // Uneven heights keep the tops of neighbouring boards from forming one flat hedge line.
+                    float rise = Rise[k] * Mathf.Lerp(.82f, 1.16f, RegionNoise.Hash01(hx, hz, 7301u + (uint)k));
+                    float dx = cos * s - sin * d, dz = sin * s + cos * d;
+                    var at = foot + new Vector3(dx, slope.x * dx + slope.y * dz, dz);
+                    int tile = k == 0 ? tileA : k == 1 ? tileB : tileC;
+                    _builder.AddWideCurtain(at, root, color, groundNormal, slope, angle, turn, width * Breadth[k], height * rise, .30f, tile);
+                }
             }
 
             /// <summary>Curved 3D fine blades around a foot (the near-camera fuzz of the short meadow), leaning along the wind.</summary>
@@ -1277,7 +1318,8 @@ namespace Vastcore.RegionMap
 
         /// <summary>
         /// The meadow's shared wind field at a world position (m): the base flow direction plus a slow swell, exactly as the accepted
-        /// grassland uses for every plant. Packages plant with the same field so all blades lean one way and never cross as boards.
+        /// grassland uses for every plant. Packages and the river bank turn their near-parallel boards (<see cref="MeadowCurtainMesh"/>) with
+        /// the same field so all blades lean one way. Aligning the wind alone does not stop boards that share a root from crossing.
         /// </summary>
         internal static float MeadowWindAngle(float east, float south) =>
             BaseWindAngle + (Noise(east / 28f + 11f, south / 23f - 7f) - 0.5f) * 0.42f;

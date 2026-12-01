@@ -1304,5 +1304,79 @@ namespace Vastcore.Tests.EditMode
                 Object.DestroyImmediate(texture);
             }
         }
+
+        // 2026-12-01 本人「草の十字形が思いっきりでていたり」。1つの根元で向きの違う板を立てると、風向きを揃えても十字・X字に見える。
+        // 環境パッケージの草は、同じ株の板どうしの向きの差が30°未満で、中心が重ならないこと。近景は立体の細葉が植わっていること。
+        [Test]
+        public void PackageGrass_BoardsOfOnePlantDoNotCross_AndNearFieldHasBlades()
+        {
+            Shader shader = Resources.Load<Shader>("RegionMap3D/RegionGrasslandCover");
+            Assume.That(shader && shader.isSupported, "The meadow grass shader needs a graphics device.");
+            var root = new GameObject("Package grass test");
+            try
+            {
+                GameObject plane = GameObject.CreatePrimitive(PrimitiveType.Plane);
+                plane.transform.SetParent(root.transform, false);
+                plane.transform.localScale = new Vector3(3f, 1f, 3f); // 30 m square
+                var grass = new GameObject("Grass").AddComponent<RegionPackageGrassScatter>();
+                grass.transform.SetParent(root.transform, false);
+                var entry = new RegionPackageGrassSettings
+                {
+                    name = "test", spacing = .9f, nearSpacing = .28f, nearReach = 10f, nearBlades = 6f,
+                    height = new[] { .2f, .5f }, coverage = new[] { .9f, 1f }, routeClearance = 0f,
+                };
+                grass.Configure(plane.transform, new[] { new Vector3(0f, 1.6f, 0f) }, new Vector3[0], new[] { entry },
+                    new RegionPackageGrassScatter.SlotNames[0]);
+                grass.Rebuild();
+                Assert.Greater(grass.Planted, 0);
+
+                int plants = 0, blades = 0;
+                foreach (MeshFilter filter in grass.GetComponentsInChildren<MeshFilter>())
+                {
+                    Assert.AreEqual(1f, filter.GetComponent<MeshRenderer>().sharedMaterial.GetFloat("_SwardCurtains"));
+                    Mesh mesh = filter.sharedMesh;
+                    var vertices = new System.Collections.Generic.List<Vector3>();
+                    var roots = new System.Collections.Generic.List<Vector4>();
+                    var atlas = new System.Collections.Generic.List<Vector3>();
+                    mesh.GetVertices(vertices);
+                    mesh.GetUVs(0, roots);
+                    mesh.GetUVs(1, atlas);
+                    var boards = new System.Collections.Generic.Dictionary<Vector3, System.Collections.Generic.List<int>>();
+                    for (int v = 0; v < vertices.Count; v++)
+                    {
+                        if (Mathf.Abs(atlas[v].z - 1.6f) < .01f)
+                        {
+                            // Wide boards are six vertices (three rows of two); the first pair is the foot line.
+                            if (!boards.TryGetValue(roots[v], out var starts)) boards.Add(roots[v], starts = new System.Collections.Generic.List<int>());
+                            starts.Add(v);
+                            v += 5;
+                        }
+                        else if (Mathf.Approximately(roots[v].w, 2f)) blades++;
+                    }
+                    foreach (System.Collections.Generic.List<int> starts in boards.Values)
+                    {
+                        plants++;
+                        for (int a = 0; a < starts.Count; a++)
+                        for (int b = a + 1; b < starts.Count; b++)
+                        {
+                            Vector3 alongA = vertices[starts[a] + 1] - vertices[starts[a]], alongB = vertices[starts[b] + 1] - vertices[starts[b]];
+                            var flatA = new Vector2(alongA.x, alongA.z).normalized;
+                            var flatB = new Vector2(alongB.x, alongB.z).normalized;
+                            float turn = Mathf.Abs(flatA.x * flatB.y - flatA.y * flatB.x);
+                            Assert.Less(turn, Mathf.Sin(30f * Mathf.Deg2Rad), "Boards of one plant are turned against each other (a plus or X).");
+                            Vector3 centreA = (vertices[starts[a]] + vertices[starts[a] + 1]) * .5f;
+                            Vector3 centreB = (vertices[starts[b]] + vertices[starts[b] + 1]) * .5f;
+                            Assert.Greater(Vector3.Distance(centreA, centreB), .08f * alongA.magnitude, "Boards of one plant share one centre.");
+                        }
+                    }
+                }
+                Assert.Greater(plants, 100);
+                Assert.Greater(blades, 1000, "The near field has no 3D fine blades.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
     }
 }
