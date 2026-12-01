@@ -122,9 +122,9 @@ CONIFERS = {
         "a": {"object": "fir_tree_01_a_LOD0", "variant": "mature_fir_a",
               "role": "mature fir, 18.9 m, dense layered crown (foreground framing, bank stands)"},
         "b": {"object": "fir_tree_01_b_LOD0", "variant": "fir_b",
-              "role": "fir, 14.0 m, narrow crown (stand filler, cliff crest)"},
+              "role": "mid-size fir, 14.0 m at scale 1.0, narrow crown (stand filler, stand edge in front of mature_fir_a, cliff crest; accepted as mid-size, the 18-26 m class is mature_fir_a)"},
         "c": {"object": "fir_tree_01_c_LOD0", "variant": "fir_c",
-              "role": "fir, 14.4 m, open crown (stand edge, cliff crest)"},
+              "role": "mid-size fir, 14.4 m at scale 1.0, open crown (stand edge in front of mature_fir_a, cliff crest; accepted as mid-size, the 18-26 m class is mature_fir_a)"},
     },
     "lods": [
         {"dz": 0.38, "arc": 0.8, "planes": 3, "segments": 3, "trunk": 2400, "wood": 0},

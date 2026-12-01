@@ -2034,7 +2034,7 @@
       "source": "https://polyhaven.com/a/fir_tree_01",
       "license": "CC0-1.0",
       "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
-      "reference": "fir, 14.0 m, narrow crown (stand filler, cliff crest); source object fir_tree_01_b_LOD0 (2,300,624 tris); height 14.06 m; isotropic scale 1.0; crown radius 2.76 m; 271 branch sectors; trunk and bark keep source UVs",
+      "reference": "mid-size fir, 14.0 m at scale 1.0, narrow crown (stand filler, stand edge in front of mature_fir_a, cliff crest; accepted as mid-size, the 18-26 m class is mature_fir_a); source object fir_tree_01_b_LOD0 (2,300,624 tris); height 14.06 m; isotropic scale 1.0; crown radius 2.76 m; 271 branch sectors; trunk and bark keep source UVs",
       "layoutPart": {
         "name": "fir_b",
         "role": "context",
@@ -2077,7 +2077,7 @@
       "source": "https://polyhaven.com/a/fir_tree_01",
       "license": "CC0-1.0",
       "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
-      "reference": "fir, 14.0 m, narrow crown (stand filler, cliff crest); source object fir_tree_01_b_LOD0 (2,300,624 tris); height 14.06 m; isotropic scale 1.0; crown radius 2.76 m; 132 branch sectors; trunk and bark keep source UVs"
+      "reference": "mid-size fir, 14.0 m at scale 1.0, narrow crown (stand filler, stand edge in front of mature_fir_a, cliff crest; accepted as mid-size, the 18-26 m class is mature_fir_a); source object fir_tree_01_b_LOD0 (2,300,624 tris); height 14.06 m; isotropic scale 1.0; crown radius 2.76 m; 132 branch sectors; trunk and bark keep source UVs"
     },
     {
       "fbx": "NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
@@ -2086,7 +2086,7 @@
       "source": "https://polyhaven.com/a/fir_tree_01",
       "license": "CC0-1.0",
       "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
-      "reference": "fir, 14.4 m, open crown (stand edge, cliff crest); source object fir_tree_01_c_LOD0 (505,494 tris); height 14.52 m; isotropic scale 1.0; crown radius 3.26 m; 163 branch sectors; trunk and bark keep source UVs",
+      "reference": "mid-size fir, 14.4 m at scale 1.0, open crown (stand edge in front of mature_fir_a, cliff crest; accepted as mid-size, the 18-26 m class is mature_fir_a); source object fir_tree_01_c_LOD0 (505,494 tris); height 14.52 m; isotropic scale 1.0; crown radius 3.26 m; 163 branch sectors; trunk and bark keep source UVs",
       "layoutPart": {
         "name": "fir_c",
         "role": "context",
@@ -2122,7 +2122,7 @@
       "source": "https://polyhaven.com/a/fir_tree_01",
       "license": "CC0-1.0",
       "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
-      "reference": "fir, 14.4 m, open crown (stand edge, cliff crest); source object fir_tree_01_c_LOD0 (505,494 tris); height 14.52 m; isotropic scale 1.0; crown radius 3.26 m; 90 branch sectors; trunk and bark keep source UVs"
+      "reference": "mid-size fir, 14.4 m at scale 1.0, open crown (stand edge in front of mature_fir_a, cliff crest; accepted as mid-size, the 18-26 m class is mature_fir_a); source object fir_tree_01_c_LOD0 (505,494 tris); height 14.52 m; isotropic scale 1.0; crown radius 3.26 m; 90 branch sectors; trunk and bark keep source UVs"
     },
     {
       "fbx": "NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod0.fbx",
