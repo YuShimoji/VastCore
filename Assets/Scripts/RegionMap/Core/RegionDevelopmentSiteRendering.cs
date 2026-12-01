@@ -87,6 +87,8 @@ namespace Vastcore.RegionMap
         // 集めるだけの写し（Collect）では、画素へ描かずに建物と樹木を記録する。持ち分は中心がこの範囲にある物
         private List<RegionTownSolid> _solids;
         private List<RegionTownTree> _trees;
+        // 中層棟（Midrise）が出している間だけ立てる。近景の中層棟の部品（View の RegionMidrise）が選ぶ印
+        private bool _apartment;
         private float _ownMinX, _ownMinY, _ownMaxX, _ownMaxY;
 
         // 1 本のスレッドが続けて描く行の数。帯が細いほどスレッドの手すきが減るが、物を並べる計算は帯ごとにやり直す
@@ -575,6 +577,7 @@ namespace Vastcore.RegionMap
             int bars = Math.Max(1, Math.Min(3, (int)((d + 12f) / 32f)));
             float depth = Math.Min(16f, d / bars - 2f);
             float pitch = bars > 1 ? (d - depth) / (bars - 1) : 0f;
+            _apartment = true;
             for (int k = 0; k < bars; k++)
             {
                 float b0 = bars > 1 ? v0 + pitch * k : v0 + (d - depth) * 0.5f;
@@ -597,6 +600,7 @@ namespace Vastcore.RegionMap
                     RoofUnits(f, u0, b0, u1, b0 + depth, height, barKey + 8u);
                 }
             }
+            _apartment = false;
         }
 
         private void Fence(Frame f, float ua, float va, float ub, float vb)
@@ -886,6 +890,7 @@ namespace Vastcore.RegionMap
                     Cos = longU ? f.Cos : -f.Sin,
                     Sin = longU ? f.Sin : f.Cos,
                     Height = height,
+                    Apartment = _apartment,
                     Roof = surface == Surface.GableRoof ? RegionTownRoof.Gable
                         : surface == Surface.HipRoof ? RegionTownRoof.Hip
                         : surface == Surface.RibbedRoof ? RegionTownRoof.Ribbed : RegionTownRoof.Flat,

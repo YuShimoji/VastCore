@@ -1,0 +1,16 @@
+{
+  "sets": [
+    {
+      "files": [
+        "midrise_kit_LOD0.fbx",
+        "midrise_kit_LOD1.fbx"
+      ],
+      "source": "scripts/blender/build_midrise.py",
+      "origin": "generated",
+      "license": "project",
+      "author": "VastCore (Blender 5.2 script)",
+      "retrieved": "2026-12-01",
+      "notes": "Original stage 9-2 mid-rise kit, direction 2: 2-4 storey flat-roof face-brick walk-up apartment block (Australian regional town / North American garden apartments). 30 variants = storeys 2,3,4 x depth 12,16 m x length 40,56,78,110,154 m (names midrise_<n>s_<D*10>x<W*10>_LOD0/LOD1; Unity picks the nearest and scales X/Z by at most about 20%, never Y). Floor to floor 3.0 m, parapet top = storeys*3+1.2 m, long axis X, balcony front faces -Y, origin at footprint centre on the floor, concrete plinth to z=-1.5. Bay module about 3.6 m, stair core (0.5 m recess, entry door and canopy, glazed strip with trim mullions) every 4 bays on the back, concrete slab-edge bands, cantilevered balconies with open metal railings and house_glass_blind infill panels, concrete window hoods on back and end walls, brick parapet with metal capping, roof hatches and condenser boxes. LOD0 2,840-19,418 triangles (about 55-142 per metre of length), LOD1 330-2,114 (10.9-11.6% of LOD0). Textures are reused from ../Textures (ambientCG CC0, see ../Textures/texture-source.json); Blender materials are preview only, Unity remaps the slots house_wall, house_roof, house_trim, house_glass, house_glass_blind, house_door, house_concrete by name. Shared primitives live in scripts/blender/building_parts.py (also used by build_house.py). Rebuild: blender -b --factory-startup -P scripts/blender/build_midrise.py -- Assets/Art/Houses/Textures Assets/Art/Houses/Midrise [<report folder for stats.json and previews>]."
+    }
+  ]
+}

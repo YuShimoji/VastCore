@@ -14,6 +14,8 @@ namespace Vastcore.RegionMap
         public float Height;
         public RegionTownRoof Roof;
         public byte R, G, B;
+        /// <summary>板状の中層棟（RegionDevelopmentSiteRendering.Midrise）が出した箱。</summary>
+        public bool Apartment;
     }
 
     /// <summary>地面の地図に描いた樹木 1 本（東・南の m）。Ground は幹の根元の地面の高さ（3D のチャンクで埋める）。</summary>
@@ -69,6 +71,8 @@ namespace Vastcore.RegionMap
         public RegionTownTree[] Trees;
         /// <summary>近景だけ：箱から外した戸建て（<see cref="RegionTownSolids.SeparateHouses"/> の時）。</summary>
         public RegionTownHouse[] Houses;
+        /// <summary>近景だけ：箱から外した中層棟（2〜4 階、<see cref="RegionTownSolids.SeparateMidrise"/> の時）。形は戸建てと同じ。Height は軒（パラペット）の高さ。</summary>
+        public RegionTownHouse[] Midrises;
         public int BuildingCount;
         /// <summary>中景だけ：この区画（近景のチャンクと同じ 512 m）の範囲。近景が来たら隠す。</summary>
         public double MinEastM, MinSouthM;
@@ -99,6 +103,12 @@ namespace Vastcore.RegionMap
         /// </summary>
         internal static volatile bool SeparateHouses;
 
+        /// <summary>
+        /// 近景の中層棟（平屋根の板状で 2〜4 階）を箱のメッシュに入れず <see cref="RegionTownMesh.Midrises"/> へ出す。
+        /// View（RegionMidrise）が部品を読めた時だけ立つ。5 階以上の板と中景は箱のまま。
+        /// </summary>
+        internal static volatile bool SeparateMidrise;
+
         internal static RegionTownMesh Build(RegionChunkData chunk)
         {
             RegionData data = chunk.TerrainData;
@@ -111,14 +121,17 @@ namespace Vastcore.RegionMap
 
             var mesh = new Builder(chunk);
             var houses = new List<RegionTownHouse>();
-            bool separate = SeparateHouses;
+            var midrises = new List<RegionTownHouse>();
+            bool separate = SeparateHouses, separateMidrise = SeparateMidrise;
             foreach (RegionTownSolid solid in solids)
             {
                 if (separate && IsHouse(solid)) houses.Add(House(chunk, solid));
+                else if (separateMidrise && IsMidrise(solid)) midrises.Add(House(chunk, solid));
                 else mesh.Add(solid);
             }
             RegionTownMesh town = mesh.ToMesh(Grounded(chunk, trees), solids.Count);
             town.Houses = houses.ToArray();
+            town.Midrises = midrises.ToArray();
             town.MinEastM = chunk.MinEastM;
             town.MinSouthM = chunk.MinSouthM;
             town.SizeMeters = chunk.SizeMeters;
@@ -178,6 +191,14 @@ namespace Vastcore.RegionMap
 
         private static bool IsHouse(RegionTownSolid s) =>
             (s.Roof == RegionTownRoof.Hip || s.Roof == RegionTownRoof.Gable) && s.Height < 10f;
+
+        /// <summary>中層棟の部品の対象：板状（Midrise が出した平屋根）で 2〜4 階（高さ = 階数 × 3 + 1.2 m）。</summary>
+        private static bool IsMidrise(RegionTownSolid s)
+        {
+            if (!s.Apartment || s.Roof != RegionTownRoof.Flat) return false;
+            int storeys = (int)Math.Round((s.Height - 1.2f) / 3f);
+            return storeys >= 2 && storeys <= 4;
+        }
 
         /// <summary>箱と同じ床の決め方（角と中心の地面の最も高い所）で戸建てを出す。</summary>
         private static RegionTownHouse House(RegionChunkData chunk, RegionTownSolid s)

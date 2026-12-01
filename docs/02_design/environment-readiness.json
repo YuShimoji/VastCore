@@ -1153,7 +1153,7 @@
       "notes": "2D開発地図と連動して近景・中景建物を生成。木の部分は既存部品へ統一中",
       "quality": {
         "status": "below_target",
-        "targetGap": "（2026-11-29）近景の戸建ては Blender 自作の基準部品（scripts/blender/build_house.py の34変種、LOD0 188〜1,388 / LOD1 40〜106 三角形、ambientCG CC0 の化粧煉瓦・瓦・波板・塗り壁）を RegionHouses が地図の箱に合わせて立てる。窓の抱き・枠・軒・雨樋まである。中景の家と店・倉庫・中層棟・物置・車は箱のまま。実写の参照との比較は未",
+        "targetGap": "（2026-11-29）近景の戸建ては Blender 自作の基準部品（scripts/blender/build_house.py の34変種、LOD0 188〜1,388 / LOD1 40〜106 三角形、ambientCG CC0 の化粧煉瓦・瓦・波板・塗り壁）を RegionHouses が地図の箱に合わせて立てる。窓の抱き・枠・軒・雨樋まである。（2026-12-01）近景の2〜4階の中層棟も Blender 自作の部品（build_midrise.py の30変種）を RegionMidrise が立てる（実写との比較 D:/AI-Runs/VastCore/stage9-midrise/index.html）。中景の家と店・倉庫・5〜8階の板・物置・車は箱のまま",
         "evidence": "D:/AI-Runs/VastCore/stage9-base-parts/landing/town-house-1/drone-look-1.png",
         "lod": "lod",
         "lod0Triangles": 1388,
@@ -1690,7 +1690,7 @@
             "M-MODULAR"
           ],
           "interface": "IF-CLI",
-          "summary": "戸建ては build_house.py の大きさの梯子（34 変種）を使い、足りない型は同じスクリプトに引数・屋根形・開口を足す。街路の店舗・業務棟は ModernCity の4 m 格子キット"
+          "summary": "戸建ては build_house.py（34 変種）、2〜4階の中層棟は build_midrise.py（30 変種）。壁・開口・基礎の関数は building_parts.py で共有し、足りない型はそこから新しいスクリプトを作る。街路の店舗・業務棟は ModernCity の4 m 格子キット"
         },
         "alternateRoutes": [
           {
@@ -1698,7 +1698,7 @@
               "M-ACQUIRE",
               "M-MODULAR"
             ],
-            "when": "中層棟の外壁。Poly Haven の modular facade を部品として使えるか試す（SP-021 4.2 の残り）"
+            "when": "欧州の塗り壁・装飾の外壁が要る時（Poly Haven modular_urban_apartments_facade、CC0）。中層棟では不採用（2026-12-01、取得せずプレビューと公開情報で比較）：参照写真の化粧煉瓦の walk-up と様式が合わず、外壁だけで LOD が無く、51.5×17 m で 118,215 三角形（78 m の3階の棟で約26万の見込み。M-PARAM は 6,786）"
           },
           {
             "methods": [
@@ -1713,12 +1713,15 @@
             "maturity": "proven",
             "evidence": [
               "scripts/blender/build_house.py",
+              "scripts/blender/build_midrise.py",
+              "scripts/blender/building_parts.py",
               "Assets/Art/Houses/house_kit.fbx",
-              "Assets/Art/Houses/model-source.json"
+              "Assets/Art/Houses/model-source.json",
+              "Assets/Art/Houses/Midrise/model-source.json"
             ],
-            "regenerate": "blender -b --factory-startup -P scripts/blender/build_house.py -- <texture folder> <out folder>、Unity: Vastcore/Region Map/Stage 9 Base Parts/Rebuild Houses (Direction 2)",
-            "handles": "1〜2階・寄棟/切妻・開口・軒・雨樋の豪州型戸建て",
-            "limits": "中層棟・物置・店舗は無い。屋根・窓の様式は1系統"
+            "regenerate": "blender -b --factory-startup -P scripts/blender/build_house.py（または build_midrise.py）-- Assets/Art/Houses/Textures <out folder>、Unity: Vastcore/Region Map/Stage 9 Base Parts/Rebuild Houses (Direction 2)・Rebuild Midrise (Direction 2)",
+            "handles": "1〜2階・寄棟/切妻・開口・軒・雨樋の豪州型戸建て。2〜4階・陸屋根・化粧煉瓦の中層棟（階の帯・バルコニーと手すり・ガラス張りの階段室・窓の庇）",
+            "limits": "5〜8階の板・物置・店舗は無い。材質は一様で汚れ・風化なし。屋根・窓の様式は1系統"
           },
           {
             "method": "M-MODULAR",
@@ -1767,18 +1770,27 @@
             "source": "Assets/Art/Houses/model-source.json"
           },
           {
+            "value": "中層棟 LOD0 2,840〜19,418 / LOD1 330〜2,114 三角形、30 変種。Blender の生成と FBX 書き出しは 2.1 秒",
+            "source": "Assets/Art/Houses/Midrise/model-source.json、D:/AI-Runs/VastCore/stage9-midrise/blender/stats.json"
+          },
+          {
+            "value": "中層棟を立てた街の着地（seed 9、板の街区 57.80,70.94）：後の6回の着地後2秒の最長 18.3〜33.3 ms（33 ms 以下は5回）、草 0.50〜0.79 秒。前の3回は 20.5〜25.8 ms",
+            "source": "D:/AI-Runs/VastCore/stage9-midrise/after/landing-kitblock-run1〜6/landing-summary.txt"
+          },
+          {
             "value": "ModernCity 外周・屋根線の巡：別 URP の Play まで 33 分（見込み 35〜55 分）",
             "source": "DS-011 §9.5"
           }
         ],
         "external": "CC0 テクスチャ（derive-house-textures.py）。外部サービスなし",
         "gaps": [
-          "中層棟・物置（SP-021 4.2 の 9-2 の残り）",
+          "物置と、5〜8階の板（中層棟の部品は2〜4階だけ。街の中心の4棟は箱のまま）",
+          "中層棟のクリームの煉瓦は橙の煉瓦画像を色の倍率 1.16〜1.38 で持ち上げており、日向が白く飛ぶ。バルコニーの面板と盲窓が同じ材質の枠（house_glass_blind）",
           "build_house.py と ModernCity の2系統で部品・材質の共有が無い"
         ],
         "rdCandidates": [
           {
-            "what": "build_house.py の壁・開口・屋根の関数を中層棟へ広げる（階の繰り返しと外壁の Trim Sheet）",
+            "what": "building_parts.py に階の繰り返しと外壁の Trim Sheet を足し、5〜8階の板・店舗へ広げる",
             "benefit": "段9 の残りの部品を同じ手順で作れ、他の都市パッケージへ転用できる",
             "spread": "UrbanMainStreet・UrbanIndustrialYard・郊外"
           }
@@ -2054,9 +2066,9 @@
       "purpose": "想定図に届く品質の部品（木2〜3種・戸建てと中層棟・路肩）を、着地の負荷の範囲で出す仕組みを作る",
       "effect": "ダイブ先の木と建物が粗いポリゴンから写実寄りへ上がり、林・水際・海岸へ同じ部品と手順で展開できる",
       "requirements": "方式は採用済み（D:/AI-Runs/VastCore/asset-pipeline/method-comparison.md）。部品ごとの実写の参照写真。CC0 の出所と許可の記録。着地後2秒の最長33 ms 以下・草2秒以内（街 seed 9・草原 seed 8）。3地点の想定図との比較ページ",
-      "currentState": "方式は本人が採用（2026-11-29）。街路樹は2種：jacaranda_tree（CC0）を build_card_tree.py で LOD0〜2 にしたものと、ambientCG LeafSet010（CC0、本人許可）の葉で build_plane_tree.py が育てた樹冠の密なプラタナス（2026-11-30、街の木の約65%）。戸建ては build_house.py（Blender 自作の34変種）と ambientCG CC0 の4素材を RegionHouseAssets でプレハブにし RegionHouses が近景に立てる。降下の最後の2割は生成待ちが0になって0.2秒たつまで遅く進める。3地点の比較（D:/AI-Runs/VastCore/stage9-base-parts/compare3/index.html）で木の葉の画素は想定図 0.21〜0.26 に対し 0.18〜0.23（ジャカランダだけでは 0.13〜0.16）。プラタナスを入れた街の着地3回合格（最長 16.4〜28.8 ms・草 0.55〜1.01 秒、3回目は別の Unity と重なり生成が時間切れで撮り直し）。物置・車は箱",
+      "currentState": "方式は本人が採用（2026-11-29）。街路樹は2種：jacaranda_tree（CC0）を build_card_tree.py で LOD0〜2 にしたものと、ambientCG LeafSet010（CC0、本人許可）の葉で build_plane_tree.py が育てた樹冠の密なプラタナス（2026-11-30、街の木の約65%）。戸建ては build_house.py（Blender 自作の34変種）と ambientCG CC0 の4素材を RegionHouseAssets でプレハブにし RegionHouses が近景に立てる。降下の最後の2割は生成待ちが0になって0.2秒たつまで遅く進める。3地点の比較（D:/AI-Runs/VastCore/stage9-base-parts/compare3/index.html）で木の葉の画素は想定図 0.21〜0.26 に対し 0.18〜0.23（ジャカランダだけでは 0.13〜0.16）。プラタナスを入れた街の着地3回合格（最長 16.4〜28.8 ms・草 0.55〜1.01 秒、3回目は別の Unity と重なり生成が時間切れで撮り直し）。2〜4階の中層棟は build_midrise.py（Blender 自作の30変種、build_house.py と building_parts.py を共有）を RegionMidriseAssets でプレハブにし RegionMidrise が近景に立てる（2026-12-01）。比較（D:/AI-Runs/VastCore/stage9-midrise/index.html）で地図の箱が煉瓦の色・階の帯・バルコニー・階段室を持つ棟に替わった。3地点の近景には2〜4階の板が無く前後同じ。板の街区（57.80,70.94）の着地は後の6回のうち5回合格・1回 33.3 ms（そのフレームのスクリプトは 7.4 ms）。見た目は本人の確認待ち。物置・車・5〜8階の板は箱",
       "owner": "assistant",
-      "nextMove": "開発担当：(1) スクリプト変更直後の初回の着地だけ重い（Editor のみか Player でも出るかは (3) で確かめる）。(2) 木の色と大きさ（プラタナスは想定図の木より明るく小さい。vista-sw の樹冠は 0.18 対 0.25）。(3) PC Player の GPU 計測（街の着地を Player で測る経路がまだ無い。既存の RegionFootpathBenchmark は小道だけ）。(4) 中層棟・物置・車。測り方（リポジトリのルートから）：./scripts/region-map.ps1 -Mode explore -ModernDevelopment -GrasslandGround -Seed 9 -LookCenter '59.30,68.41'",
+      "nextMove": "開発担当：(1) スクリプト変更直後の初回の着地だけ重い（Editor のみか Player でも出るかは (3) で確かめる）。(2) 木の色と大きさ（プラタナスは想定図の木より明るく小さい。vista-sw の樹冠は 0.18 対 0.25）。(3) PC Player の GPU 計測（街の着地を Player で測る経路がまだ無い。既存の RegionFootpathBenchmark は小道だけ）。(4) 物置・車、5〜8階の板（部品を足すか地図の板を4階までにするかは本人）、中層棟のクリームの煉瓦の白飛びと汚れ・風化。測り方（リポジトリのルートから）：./scripts/region-map.ps1 -Mode explore -ModernDevelopment -GrasslandGround -Seed 9 -LookCenter '59.30,68.41'",
       "packetPath": "D:/AI-Runs/VastCore/asset-pipeline/next-session-prompt.md"
     },
     {
