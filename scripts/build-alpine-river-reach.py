@@ -141,8 +141,14 @@ def height(x, z):
     else:
         e = max(0.0, d - half)
         k = cliff_weight(z)
+        e_cliff = max(0.0, e - 2.6)
         gentle = 0.65 * smooth(0, 5.5, e) + 0.065 * max(0.0, e - 5.0) + 0.0022 * max(0.0, e - 5.0) ** 2
-        steep = 8.2 * smooth(0, 3.8, e) + 0.17 * max(0.0, e - 4.0) + 0.0030 * max(0.0, e - 4.0) ** 2
+        steep = (
+            0.42 * smooth(0, 2.6, e)
+            + 6.6 * smooth(0, 4.2, e_cliff)
+            + 0.19 * max(0.0, e_cliff - 4.2)
+            + 0.0030 * max(0.0, e_cliff - 4.2) ** 2
+        )
         y = water + lerp(gentle, steep, k) + hummock * smooth(2, 10, e) * (1 + 0.03 * e)
 
     # Interlocking wooded spurs frame a low V-shaped alpine valley floor instead of a tall flat green wall.
@@ -171,12 +177,12 @@ def classify(x, z):
         return "Riverbed", (0.08, 0.0, 0.92, 0.84)
     if d < -half:
         e = -d - half
-        width = 0.98 * (1 - smooth(42, 76, z))
+        width = 0.84 * (1 - smooth(42, 76, z))
         if abs(x - trail(z)) < width:
             t = (1 - smooth(0.42 * width, width, abs(x - trail(z)))) * (1 - smooth(32, 76, z))
             return "Trail", (0.36 + 0.42 * t, 0.52 * (1 - t), 0.22 + 0.34 * t, 0.96)
-        if z < 165 and e < 2.9:
-            b = 1 - smooth(0.7, 2.9, e)
+        if z < 165 and e < 1.05:
+            b = 1 - smooth(0.20, 1.05, e)
             return "Bank", (0.28 + 0.12 * fine, 0.62 * (1 - b), 0.68 * b + 0.10, 0.96)
         forest = max(smooth(26, 48, e), 0.88 * smooth(115, 185, z)) * (
             0.62 + 0.38 * smooth(-0.2, 0.3, n2(x, z, 0.02, 9.1))
@@ -184,17 +190,17 @@ def classify(x, z):
         rock = smooth(0.68, 1.08, s)
         soil = 0.36 + 0.38 * smooth(-0.05, 0.48, patch) + 0.36 * rock
         cobble = 0.06 + 0.14 * smooth(0.25, 0.65, fine) * (1 - smooth(6.0, 22.0, e))
-        slot = "Meadow" if e < 76 and z < 145 and s < 0.66 else "Slope"
+        slot = "Meadow" if e < 76 and z < 145 and s < 0.72 else "Slope"
         return slot, (soil, max(0.08, 0.92 - soil * 0.55 - rock * 0.5), cobble, 1.0 - 0.72 * forest)
     e = max(0.0, d - half)
     k = cliff_weight(z)
-    if z < 165 and k > 0.35 and e < 4.6:
+    if z < 165 and k > 0.35 and e < 3.6:
         return "Bank", (0.46, 0.12, 0.62, 0.68)
-    forest = max(smooth(3.5, 14.0, e), 0.88 * smooth(105, 175, z)) * (
+    forest = max(smooth(3.2, 12.0, e), 0.88 * smooth(105, 175, z)) * (
         0.72 + 0.28 * smooth(-0.2, 0.3, n2(x, z, 0.02, 4.4))
     )
-    rock = smooth(0.72, 1.15, s)
-    return "Slope", (0.38 + 0.38 * rock, max(0.08, 0.88 - rock * 0.68), 0.08, 1.0 - 0.78 * forest)
+    rock = smooth(1.05, 1.65, s)
+    return "Slope", (0.24 + 0.32 * rock, max(0.22, 0.90 - rock * 0.60), 0.04, 1.0 - 0.76 * forest)
 
 
 def valley_terrain():
@@ -323,6 +329,9 @@ def scan_surface(slot, folder, tint="#D2D0C8", smoothness=0.2, strength=0.9):
 
 
 ROCKS = {
+    "angular_rock_slab": ("nat_scan_boulder", "DS011_Baked_rock_moss_set_01", "rock_moss_set_01"),
+    "low_waterline_slab": ("nat_scan_boulder", "DS011_Baked_rock_moss_set_01", "rock_moss_set_01"),
+    "jointed_rock_wall": ("nat_scan_cliff_face", "DS011_Baked_coastal_cliff_02", "coastal_cliff_02"),
     "lichen_granite_boulder": ("nat_scan_boulder", "DS011_Baked_namaqualand_boulder_04", "namaqualand_boulder_04"),
     "craggy_weathered_boulder": ("nat_scan_boulder", "DS011_Baked_boulder_01", "boulder_01"),
     "mossy_rock_group": ("nat_scan_boulder", "DS011_Baked_rock_moss_set_02", "rock_moss_set_02"),
@@ -334,25 +343,32 @@ ROCKS = {
     "granite_tor_outcrop": ("nat_scan_outcrop", "DS011_Baked_namaqualand_cliff_01", "namaqualand_cliff_01"),
 }
 ROCK_TINT = {
-    "coastal_cliff_01": "#A6AEB4",
-    "coast_rocks_05": "#AEB6BC",
-    "mountainside": "#BCC2C6",
+    "rock_moss_set_01": "#8E9EB2",
+    "coastal_cliff_02": "#CFD6DC",
+    "coastal_cliff_01": "#BCC4CA",
+    "coast_rocks_05": "#BCC4CA",
+    "mountainside": "#C8D0D8",
     "namaqualand_boulder_04": "#94A2AE",
-    "boulder_01": "#B2B8BC",
-    "namaqualand_cliff_01": "#A8B2B8",
-    "rock_face_01": "#B4BAC0",
-    "rock_face_02": "#B8BEBC",
-    "rock_moss_set_02": "#C0C6BE",
+    "boulder_01": "#BCC4C8",
+    "namaqualand_cliff_01": "#C0C8CE",
+    "rock_face_01": "#C6CED4",
+    "rock_face_02": "#C8D0CC",
+    "rock_moss_set_02": "#B4BEB6",
 }
 
 
-def rock(name, kind, x, z, *, yaw, scale, sink, role="cluster", y=None):
+def rock(name, kind, x, z, *, yaw, scale, sink, role="cluster", y=None, detail=(0.45, 0.45, 22.0)):
     folder, slot, texture = ROCKS[kind]
     stem = f"{NAT}/{folder}/{folder}__{kind}"
     base = height(x, z) if y is None else y
-    return part(name, role, f"{stem}_lod0.fbx", lod1=f"{stem}_lod1.fbx", position=(x, base - sink, z), yaw=yaw,
-                scale=scale, materials=[scan_surface(slot, texture, ROCK_TINT.get(texture, "#D2D0C8"))], source=SCAN,
-                lod0_height=0.05)
+    result = part(name, role, f"{stem}_lod0.fbx", lod1=f"{stem}_lod1.fbx", position=(x, base - sink, z), yaw=yaw,
+                  scale=scale, materials=[scan_surface(slot, texture, ROCK_TINT.get(texture, "#D2D0C8"), 0.22, 0.95)],
+                  source=SCAN, lod0_height=0.05)
+    if detail and detail[0] > 0:
+        result["detailNormalStrength"] = detail[0]
+        result["detailNormalMetres"] = detail[1]
+        result["detailNormalFade"] = detail[2]
+    return result
 
 
 PEBBLES = {
@@ -409,10 +425,10 @@ def scan_shrub(name, x, z, yaw, scale):
 
 
 GRASS_MATERIALS = [
-    dict(slot="Leaf", tint="#868B54", smoothness=0.22),
-    dict(slot="Stem", tint="#9C935C", smoothness=0.24),
-    dict(slot="Seed", tint="#B8A66C", smoothness=0.15),
-    dict(slot="*", tint="#828852", smoothness=0.21),
+    dict(slot="Leaf", tint="#7A8A4E", smoothness=0.22),
+    dict(slot="Stem", tint="#8C8B52", smoothness=0.24),
+    dict(slot="Seed", tint="#A49E64", smoothness=0.15),
+    dict(slot="*", tint="#78864C", smoothness=0.21),
 ]
 
 
@@ -443,15 +459,17 @@ def cliff_yaw(z):
 
 def place(rng):
     parts = []
-    # Hero angular grey-granite boulders at the left water's edge + flat rock in the clear shallows (target foreground).
-    parts.append(rock("Hero slab, front", "wave_cut_shore_rock", -0.35, 4.1, yaw=24, scale=1.16, sink=0.22,
-                      role="landmark"))
-    parts.append(rock("Hero slab, behind", "wave_cut_shore_rock", 0.75, 6.8, yaw=-18, scale=1.24, sink=0.16,
-                      role="landmark"))
-    parts.append(rock("Flat rock in the shallows", "wave_cut_shore_rock", 5.2, 6.4, yaw=76, scale=0.95, sink=0.38,
-                      role="landmark", y=level(6.4)))
-    parts.append(rock("Boulder beside the hero slabs", "craggy_weathered_boulder", 2.3, 2.5, yaw=142, scale=0.64,
-                      sink=0.22))
+    # Hero angular grey-granite slabs overlapping at the left water's edge + broad low slab in the clear shallows (target foreground).
+    hero_slabs = [
+        ("Hero slab, front", "angular_rock_slab", -0.55, 3.65, 18, 1.02, 0.26),
+        ("Hero slab, behind", "angular_rock_slab", 0.75, 5.45, -24, 1.34, 0.10),
+        ("Hero slab, shoulder", "angular_rock_slab", -1.42, 4.95, 68, 0.82, 0.30),
+    ]
+    for name, kind, hx, hz, hyaw, hscale, hsink in hero_slabs:
+        parts.append(rock(name, kind, hx, hz, yaw=hyaw, scale=hscale, sink=hsink, role="landmark",
+                          detail=(0.50, 0.40, 18.0)))
+    parts.append(rock("Flat rock in the shallows", "low_waterline_slab", 4.55, 5.85, yaw=48, scale=1.06, sink=0.62,
+                      role="landmark", y=level(5.85), detail=(0.45, 0.40, 18.0)))
 
     # Continuous left-bank rock shelf upstream: mossy groups overlapped and rotated, never stretched.
     for i, (z, inset, yaw, scale) in enumerate(((12.5, 0.3, 96, 0.95), (18.0, 0.8, 81, 0.84), (24.5, 0.2, 104, 1.05),
@@ -462,79 +480,81 @@ def place(rng):
 
     # Boulders in the stream and along the whitewater riffle steps.
     for i, (x, z, scale) in enumerate(STREAM_BOULDERS):
-        kind = "wave_cut_shore_rock" if i % 3 == 1 else "craggy_weathered_boulder"
+        kind = "angular_rock_slab" if i % 3 == 1 else "craggy_weathered_boulder"
         bed = height(x, z)
         parts.append(rock(f"Stream boulder {i + 1}", kind, x, z, yaw=rng.uniform(0, 360), scale=scale,
-                          sink=0.16 if kind == "craggy_weathered_boulder" else 0.32, y=bed))
+                          sink=0.18 if kind == "craggy_weathered_boulder" else 0.30, y=bed))
 
-    # Right bank: jointed 3D scan cliff buttresses and layered granite faces (no flat vertical retaining slabs in close view).
+    # Right bank: jointed grey-granite cliff walls backed by pulled-back terrain + low vegetated crest outcrops.
+    parts.append(rock("Right-bank cliff wall 1", "jointed_rock_wall", bank_point(28.0, 1, 2.5), 28.0,
+                      yaw=cliff_yaw(28.0) + 2.0, scale=0.82, sink=0.75, role="landmark", y=level(28.0),
+                      detail=(0.42, 0.65, 34.0)))
+    parts.append(rock("Right-bank cliff wall 2", "jointed_rock_wall", bank_point(62.0, 1, 2.3), 62.0,
+                      yaw=cliff_yaw(62.0) - 3.0, scale=0.78, sink=0.75, role="landmark", y=level(62.0),
+                      detail=(0.42, 0.65, 34.0)))
     sequence = [
-        ("mountainside_buttress", 0.94, 14, -0.1),
-        ("mountainside_buttress", 0.88, 22, 0.2),
-        ("mossy_layered_face", 0.92, 30, 0.0),
-        ("mountainside_buttress", 0.96, 38, -0.2),
-        ("mossy_layered_face", 0.94, 46, 0.1),
-        ("mountainside_buttress", 0.86, 54, -0.1),
-        ("mossy_layered_face", 0.90, 63, 0.1),
-        ("mountainside_buttress", 0.84, 72, -0.2),
-        ("upright_sedimentary_wall", 0.90, 81, 0.0),
-        ("mountainside_buttress", 0.80, 91, -0.1),
-        ("mountainside_buttress", 0.78, 102, -0.2),
-        ("mossy_layered_face", 0.84, 112, 0.0),
+        ("mountainside_buttress", 0.88, 11.5, 0.2, 1.6),
+        ("mossy_layered_face", 0.94, 45.0, 0.2, 1.8),
+        ("upright_sedimentary_wall", 0.86, 80.0, 0.1, 1.7),
+        ("mountainside_buttress", 0.80, 91.0, 0.1, 1.7),
+        ("mossy_layered_face", 0.82, 103.0, 0.1, 1.7),
     ]
-    for i, (kind, scale, z, drop) in enumerate(sequence):
-        x = bank_point(z, 1, 0.75)
-        yaw_offset = 18.0 if i == 1 else rng.uniform(-10, 10)
-        parts.append(rock(f"Right-bank cliff {i + 1}", kind, x, z, yaw=cliff_yaw(z) + yaw_offset,
-                          scale=scale, sink=0.8 + drop, role="landmark", y=level(z)))
+    for i, (kind, scale, z, drop, inset) in enumerate(sequence):
+        x = bank_point(z, 1, inset)
+        parts.append(rock(f"Right-bank cliff frame {i + 1}", kind, x, z, yaw=cliff_yaw(z) + rng.uniform(-8, 8),
+                          scale=scale, sink=0.85 + drop, role="landmark", y=level(z), detail=(0.40, 0.65, 30.0)))
     # Waterline rock ledges at the right cliff toe so cliff bases meet the cascade with broken boulders.
-    for i, (z, scale) in enumerate(((16, 1.05), (24, 1.15), (33, 1.0), (42, 1.10), (58, 0.95))):
-        x = bank_point(z, 1, -0.4)
-        parts.append(rock(f"Right-bank toe rock {i + 1}", "wave_cut_shore_rock", x, z,
+    for i, (z, scale) in enumerate(((16, 1.02), (24, 1.08), (33, 0.98), (42, 1.06), (58, 0.95))):
+        x = bank_point(z, 1, 0.15)
+        parts.append(rock(f"Right-bank toe rock {i + 1}", "angular_rock_slab", x, z,
                           yaw=cliff_yaw(z) + rng.uniform(-25, 25), scale=scale, sink=0.35, role="cluster", y=level(z)))
-    for i, (z, scale) in enumerate(((18, 0.82), (34, 0.78), (50, 0.86), (68, 0.75), (86, 0.80))):
-        x = bank_point(z, 1, 4.4)
-        parts.append(rock(f"Cliff second tier {i + 1}", "mountainside_buttress", x, z,
-                          yaw=cliff_yaw(z) + rng.uniform(-14, 14), scale=scale, sink=2.6, role="landmark",
-                          y=level(z) + 6.4))
-    for i, z in enumerate((26, 58, 90)):
-        x = bank_point(z, 1, 6.2)
-        foot = min(height(x + dx, z + dz) for dx, dz in ((0, 0), (1.2, 0), (-1.2, 0), (0, 1.2), (0, -1.2)))
-        parts.append(rock(f"Cliff-top tor {i + 1}", "granite_tor_outcrop", x, z, yaw=cliff_yaw(z) + 180, scale=0.88,
-                          sink=1.4, role="landmark", y=foot))
+    # Low recessed crest ledges tucked into the upper cliff rim so shrubs and firs crown the wall naturally.
+    for i, (kind, z, inset, scale) in enumerate((
+        ("mossy_layered_face", 18, 4.4, 0.78),
+        ("angular_rock_slab", 28, 4.2, 1.15),
+        ("mossy_layered_face", 39, 4.5, 0.82),
+        ("angular_rock_slab", 52, 4.2, 1.10),
+        ("mossy_layered_face", 66, 4.6, 0.76),
+    )):
+        x = bank_point(z, 1, inset)
+        parts.append(rock(f"Cliff crest ledge {i + 1}", kind, x, z,
+                          yaw=cliff_yaw(z) + rng.uniform(-18, 18), scale=scale, sink=0.85, role="cluster",
+                          y=height(x, z), detail=(0.35, 0.65, 32.0)))
 
-    # Cobbles along the dry shoreline AND submerged across the clear shallow margin (seen through RegionAlpineWater).
+    # Cobbles along the wet shoreline AND submerged across the clear shallow margin (kept clear of hero slab bases).
     cobble_idx = 0
-    for z in span(-5, 32, 1.55):
-        for band_offset in (rng.uniform(-1.3, 0.4), rng.uniform(0.6, 3.2)):
+    for z in span(-4, 32, 1.55):
+        for band_offset in (rng.uniform(0.15, 0.80), rng.uniform(1.05, 2.95)):
             if z > 20 and band_offset > 1.2:
                 continue
             x = bank_point(z, -1, -band_offset)
-            if abs(x + 0.35) < 1.5 and abs(z - 4.1) < 1.7:
+            if any(math.hypot(x - hx, z - hz) < 1.85 for _, _, hx, hz, _, _, _ in hero_slabs):
+                continue
+            if math.hypot(x - 4.55, z - 5.85) < 1.40:
                 continue
             cobble_idx += 1
             parts.append(pebbles(f"Waterline cobbles {cobble_idx}", "waterline_cobbles", x, z, rng.uniform(0, 360),
-                                 rng.uniform(0.88, 1.18), sink=0.02))
-    for i, z in enumerate(span(-8, 36, 1.85)):
-        x = trail(z) + rng.uniform(-0.55, 0.55)
+                                 rng.uniform(0.86, 1.12), sink=0.05))
+    for i, z in enumerate(span(-8, 36, 1.95)):
+        x = trail(z) + rng.uniform(-0.45, 0.45)
         parts.append(pebbles(f"Trail pebbles {i + 1}", "dry_trail_pebbles", x, z, rng.uniform(0, 360),
-                             rng.uniform(0.74, 0.98), sink=0.04))
+                             rng.uniform(0.68, 0.90), sink=0.055))
 
-    # Seeded grass tussocks hugging the foreground hero rocks and waterline (avoid right in front of the 1.5 m lens).
+    # Riparian sedge tufts tucked into the rock-water pocket (none on the open trail or meadow).
     tufts = [
-        (-1.6, 3.3), (0.8, 3.1), (-2.0, 5.4), (1.8, 5.1), (2.5, 6.8), (-0.9, 8.8), (1.9, 9.4), (3.0, 4.2),
-        (3.4, 11.2), (-1.1, 12.2), (3.2, 15.8), (1.1, 19.8), (-5.2, 4.2), (-5.8, 7.2),
+        (1.25, 3.85), (1.65, 4.75), (2.05, 5.70), (0.15, 4.55), (1.40, 6.55),
     ]
     for i, (x, z) in enumerate(tufts):
         kind = ("seeded_tall_grass", "lush_meadow_clump", "trailside_short_tuft")[i % 3]
-        parts.append(tussock(f"Bank tussock {i + 1}", kind, x, z, rng.uniform(0, 360), rng.uniform(0.70, 0.96)))
+        parts.append(tussock(f"Bank tussock {i + 1}", kind, x, z, rng.uniform(0, 360), rng.uniform(0.72, 0.92)))
 
-    # Poly Haven CC0 scan shrubs along the left bank and sunny right-cliff ledges (replaces flat star-card bushes).
+    # Poly Haven CC0 scan shrubs along the left bank and sunny right-cliff crest (replaces flat star-card bushes).
     shrub_spots = [
         (-2.8, 17.5, 1.45), (-0.8, 25.0, 1.30), (-6.2, 35.0, 1.55), (0.4, 41.0, 1.25),
         (-7.5, 52.0, 1.45), (2.2, 30.0, 1.15),
-        (bank_point(24, 1, 3.2), 24.0, 1.35), (bank_point(43, 1, 3.6), 43.0, 1.45),
-        (bank_point(66, 1, 3.4), 66.0, 1.30),
+        (bank_point(16, 1, 3.8), 16.0, 1.35), (bank_point(24, 1, 3.6), 24.0, 1.45),
+        (bank_point(33, 1, 4.0), 33.0, 1.40), (bank_point(43, 1, 3.8), 43.0, 1.50),
+        (bank_point(55, 1, 4.0), 55.0, 1.35), (bank_point(66, 1, 3.8), 66.0, 1.35),
     ]
     for i, (x, z, s) in enumerate(shrub_spots):
         parts.append(scan_shrub(f"Riparian shrub {i + 1}", x, z, rng.uniform(0, 360), s))
@@ -545,9 +565,9 @@ def place(rng):
         (-19.5, 23.0, 2.90), (-24.5, 37.0, 2.80), (-14.5, 45.0, 2.60), (-28.5, 17.5, 2.95),
     ]
     # Right cliff crest & slope forest (tight stands like target.png upper-right).
-    for _ in range(62):
+    for _ in range(68):
         z = rng.uniform(10, 165)
-        e = rng.uniform(4.8, 62)
+        e = rng.uniform(3.8, 60)
         firs.append((bank_point(z, 1, e), z, rng.uniform(2.35, 3.25)))
     # Left meadow treeline & mid-valley hillside stands.
     for _ in range(52):
@@ -578,10 +598,10 @@ def build(folder):
                    0.48, 0.24, 0.92),
     ]
     ridge_layers = [
-        rc.surface("Rock", "#868E98", f"{MOUNTAIN}_diff_2k.jpg", f"{MOUNTAIN}_nor_gl_2k.jpg",
+        rc.surface("Rock", "#96A0AC", f"{MOUNTAIN}_diff_2k.jpg", f"{MOUNTAIN}_nor_gl_2k.jpg",
                    f"{MOUNTAIN}_rough_2k.jpg", 0.016, 0.14, 0.95),
-        rc.ambient("Forest", TURF, "#384632", 0.02, smoothness=0.09, strength=0.5),
-        rc.surface("Snow", "#E6ECF2", f"{SNOW}_Color.jpg", f"{SNOW}_NormalGL.jpg", "", 0.03, 0.30, 0.35),
+        rc.ambient("Forest", TURF, "#3F4E38", 0.02, smoothness=0.09, strength=0.5),
+        rc.surface("Snow", "#F0F4F8", f"{SNOW}_Color.jpg", f"{SNOW}_NormalGL.jpg", "", 0.03, 0.30, 0.35),
     ]
     river_part = part(
         "Clear river with shallow cobble refraction and riffles",
@@ -596,7 +616,7 @@ def build(folder):
     )
     parts = [
         part("Valley floor, trail, banks and wooded spurs", "terrain", "ValleyTerrain.fbx",
-             materials=[rc.ambient("Meadow", TURF, "#918B5B", 0.55)], ground_layers=ground_layers),
+             materials=[rc.ambient("Meadow", TURF, "#848858", 0.55)], ground_layers=ground_layers),
         river_part,
         part("Far snow ridges", "context", "FarRidges.fbx", ground_layers=ridge_layers,
              source=ORIGINAL + " (distant 3D alpine peaks, no photo backdrop)"),
@@ -604,26 +624,27 @@ def build(folder):
     parts += place(rng)
 
     avoid = [
-        dict(points=[-2.2, 2.5, 1.9, 2.3, 2.3, 6.2, -2.0, 6.4]),
-        dict(points=[-1.2, 6.0, 3.2, 5.8, 3.2, 9.2, -1.2, 9.2]),
+        dict(points=[-1.2, 3.1, 0.2, 3.1, 0.2, 4.3, -1.2, 4.3]),
+        dict(points=[0.0, 4.8, 1.5, 4.8, 1.5, 6.2, 0.0, 6.2]),
+        dict(points=[-2.0, 4.4, -0.9, 4.4, -0.9, 5.5, -2.0, 5.5]),
     ]
     grass = [
         dict(
             name="Left-bank meadow",
-            area=[-82, -16, 2.4, -16, 2.2, 12, -0.4, 32, -4.5, 65, -18, 115, -82, 115],
+            area=[-82, -16, 4.0, -16, 3.6, 12, 1.4, 32, 2.4, 65, 3.8, 115, -82, 115],
             avoid=avoid,
             slots=["Meadow"],
-            spacing=0.88,
-            nearSpacing=0.28,
-            nearReach=26,
-            height=[0.20, 0.50],
-            coverage=[0.54, 0.95],
-            minNormalY=0.66,
-            routeClearance=0.58,
-            accent=0.20,
-            tint="#B8B880",
+            spacing=0.76,
+            nearSpacing=0.25,
+            nearReach=32,
+            height=[0.18, 0.42],
+            coverage=[0.76, 0.98],
+            minNormalY=0.62,
+            routeClearance=0.48,
+            accent=0.14,
+            tint="#A2B07E",
             seed=11,
-            source="RegionGrasslandCover meadow (wide curtains + near clumps & fine blades) via RegionPackageGrassScatter on the terrain's Meadow slot",
+            source="RegionGrasslandCover meadow (wide curtains + near colonies & fine blades) via RegionPackageGrassScatter on the terrain's Meadow slot",
         )
     ]
 
@@ -641,15 +662,15 @@ def build(folder):
         parts=parts,
         farClip=2600,
         atmosphere=dict(
-            sunIntensity=3.65,
-            ambientIntensity=1.14,
-            cloudCover=0.66,
-            cloudShadow=0.18,
+            sunIntensity=4.05,
+            ambientIntensity=1.26,
+            cloudCover=0.56,
+            cloudShadow=0.10,
             cloudSeed=7,
-            fogDensity=0.00055,
-            fogFalloffMeters=360,
-            zenith=[0.38, 0.60, 0.90],
-            fog=[0.76, 0.83, 0.92],
+            fogDensity=0.00038,
+            fogFalloffMeters=380,
+            zenith=[0.48, 0.70, 0.96],
+            fog=[0.78, 0.85, 0.94],
         ),
         grassScatter=grass,
     )

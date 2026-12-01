@@ -27,6 +27,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: cfa93c878a8608c43b0835442b0b0d5a, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _DetailNormalMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _NormalMap:
         m_Texture: {fileID: 2800000, guid: cb5a16a04edbd6f4c8d8523321f27813, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -50,6 +54,7 @@ Material:
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.5882353, g: 0.5568628, b: 0.5019608, a: 1}
+    - _DetailNormal: {r: 0, g: 0.5, b: 5, a: 16}
     - _PropGround: {r: 0, g: 0, b: 0, a: 0}
     - _PropGroundColor: {r: 0.72, g: 0.56, b: 0.4, a: 1}
     - _PropMossColor: {r: 0.22, g: 0.34, b: 0.14, a: 1}
