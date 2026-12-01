@@ -16,7 +16,7 @@
       "origin": "original",
       "author": "VastCore",
       "license": "project",
-      "notes": "VastCore original water surface; existing project CoastalRipples normal (as RiverGravelBar)"
+      "notes": "VastCore original water surface with (side, rapid) UVs; Vastcore/RegionAlpineWater + CC0 CoastalFoam_Mask"
     },
     {
       "files": [
@@ -25,7 +25,7 @@
       "origin": "original",
       "author": "VastCore",
       "license": "project",
-      "notes": "VastCore original mesh; Blender authoring in scripts/build-alpine-river-reach.py (distant ridge geometry, no photo backdrop)"
+      "notes": "VastCore original mesh; Blender authoring in scripts/build-alpine-river-reach.py (distant 3D alpine peaks, no photo backdrop)"
     }
   ]
 }

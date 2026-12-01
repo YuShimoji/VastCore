@@ -170,6 +170,11 @@ def audit_layouts(root: Path) -> list[dict]:
                     "severity": "ERROR", "rule": "NON_UNIFORM_SCAN_SCALE_DISTORTION", "file": rel,
                     "detail": f"{part.get('name')}: scaleXYZ {scale} stretches {ratio:.2f}x (limit {MAX_SCALE_RATIO}x). Assemble more modules instead.",
                 })
+        for part in layout.get("parts", []):
+            rw = part.get("riverWater") or {}
+            if rw.get("enabled") and rw.get("foam") and not asset(rw["foam"]).is_file():
+                findings.append({"severity": "ERROR", "rule": "LAYOUT_RIVER_FOAM_MISSING", "file": rel,
+                                 "detail": f"{part.get('name')}: riverWater.foam {rw['foam']} does not exist."})
         for decal in layout.get("decals", []):
             for key in ("baseMap", "normalMap"):
                 path = decal.get(key) or ""

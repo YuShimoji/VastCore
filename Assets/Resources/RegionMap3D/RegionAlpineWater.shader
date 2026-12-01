@@ -62,7 +62,8 @@ Shader "Vastcore/RegionAlpineWater"
                 Varyings output;
                 output.world = TransformObjectToWorld(input.position.xyz);
                 output.clip = TransformWorldToHClip(output.world);
-                output.local = input.position.xz;
+                float3 originWS = TransformObjectToWorld(float3(0.0, 0.0, 0.0));
+                output.local = output.world.xz - originWS.xz;
                 output.normal = TransformObjectToWorldNormal(input.normal);
                 output.river = input.river;
                 return output;
@@ -87,7 +88,7 @@ Shader "Vastcore/RegionAlpineWater"
                 waves += half2(0.014, 0.021) * sin(c) * (1.0 - smoothstep(0.6, 2.7, fwidth(c)));
                 waves *= lerp(0.74, 2.25, rapid);
                 waves += _VignetteWater * float2(sin(17.1 * flow.y + 4.0 * flow.x), sin(15.6 * flow.y - 2.1 * flow.x)) * 0.017;
-                half3 n = normalize(input.normal + TransformObjectToWorldDir(float3(waves.x, 0.0, waves.y), false));
+                half3 n = normalize(input.normal + half3(waves.x, 0.0h, waves.y));
 
                 float2 offset = mul((float3x3)UNITY_MATRIX_V, n - input.normal).xy * min(0.065, gap * 0.022);
                 float2 refracted = saturate(screen + offset);

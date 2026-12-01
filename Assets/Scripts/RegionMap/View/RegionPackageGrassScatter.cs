@@ -339,6 +339,8 @@ namespace Vastcore.RegionMap
             var renderer = node.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.lightProbeUsage = LightProbeUsage.Off;
+            renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
         }
 
         // One near-field clump: narrow crossed atlas cards at ground level, topped by a few upright fine leaves.

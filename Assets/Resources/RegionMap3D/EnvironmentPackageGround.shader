@@ -134,6 +134,15 @@ Shader "Vastcore/EnvironmentPackageGround"
                 half3 cover = _Tint1.rgb * lerp(coverRaw, SRGBToLinear(coverRaw), _Layer1.w);
                 half3 aggregate = _Tint2.rgb * lerp(aggRaw, SRGBToLinear(aggRaw), _Layer2.w);
 
+                // Multi-scale world-space patchiness breaks 1-2 m texture tiling on slopes into dry-olive and damp-moss colonies.
+                half macroPatch = (half)VastcoreNoise2D(p * 0.055 + float2(11.3, -7.1));
+                half mesoPatch = (half)VastcoreNoise2D(p * 0.23 + float2(-4.7, 19.2));
+                half finePatch = (half)VastcoreNoise2D(p * 0.85 + float2(23.1, 5.4));
+                half colony = saturate(macroPatch * 0.52h + mesoPatch * 0.34h + finePatch * 0.14h);
+                cover *= lerp(half3(1.13h, 0.99h, 0.78h), half3(0.84h, 0.98h, 0.84h), colony)
+                    * lerp(0.86h, 1.14h, mesoPatch);
+                soil *= lerp(0.91h, 1.09h, macroPatch * 0.6h + mesoPatch * 0.4h);
+
                 half3 n0 = UnpackNormalScale(SAMPLE_TEXTURE2D(_Normal0, sampler_Colour0, uv0), _Layer0.y);
                 half3 n1 = UnpackNormalScale(SAMPLE_TEXTURE2D(_Normal1, sampler_Colour0, uv1), _Layer1.y);
                 half3 n2 = UnpackNormalScale(SAMPLE_TEXTURE2D(_Normal2, sampler_Colour0, uv2), _Layer2.y);
@@ -141,7 +150,7 @@ Shader "Vastcore/EnvironmentPackageGround"
                 // Each layer's relief: the photo's own displacement when it has one, otherwise a guess from its colour.
                 // The bases and spans keep the old order (aggregate pokes through cover, cover through soil).
                 half d0 = dot(soilRaw, half3(0.33h, 0.34h, 0.33h));
-                half d1 = saturate(coverRaw.g * 0.7h + n1.z * 0.3h);
+                half d1 = saturate(coverRaw.g * 0.7h + n1.z * 0.3h + (mesoPatch - 0.5h) * 0.16h);
                 half d2 = saturate(dot(aggRaw, half3(0.33h, 0.34h, 0.33h)) * 0.65h + n2.z * 0.35h);
                 half3 layerRoughness = 1.0h - half3(_Layer0.z, _Layer1.z, _Layer2.z);
                 half3 layerOcclusion = half3(1.0h, 1.0h, 1.0h);

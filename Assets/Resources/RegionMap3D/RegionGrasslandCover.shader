@@ -442,7 +442,8 @@ Shader "Vastcore/RegionGrasslandCover"
 
                 half3 patchTint = lerp(half3(1.14h, 1.02h, 0.82h), half3(0.86h, 1.02h, 0.84h), wave)
                     * lerp(0.92h, 1.08h, variation) * lerp(0.84h, 1.16h, standWave);
-                half3 albedo = texLinear * patchTint * _MeadowLeafTint.rgb;
+                half3 leafTint = _MeadowLeafTint.w > 0.5h ? _MeadowLeafTint.rgb : half3(1.0h, 1.0h, 1.0h);
+                half3 albedo = texLinear * patchTint * leafTint;
 
                 half terrainSun = (RegionShadowsEnabled() && i.atlasAndFade.w < 120.0)
                     ? RegionSunVisibility(i.positionWS, normal, 0.25) : i.leaf.b;

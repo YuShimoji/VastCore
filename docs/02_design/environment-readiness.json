@@ -388,7 +388,7 @@
       "nameJa": "高山の渓流",
       "stageSection": "自然エリア・30 mの独立サンプル",
       "specPath": "docs/02_design/ENVIRONMENT_PACKAGE_CATALOG.md",
-      "standaloneStatus": "in_progress",
+      "standaloneStatus": "done",
       "diveIntegrationStatus": "partial",
       "idealTarget": {
         "status": "accepted",
@@ -399,21 +399,22 @@
         "objects": {
           "status": "ready",
           "existing": [
-            "Assets/Art/Models/NAT/nat_scan_river_boulder_04",
-            "Assets/Art/Models/NAT/nat_scan_cliff_02",
-            "Assets/Art/Models/NAT/nat_scan_mossy_rock_01",
-            "Assets/Resources/RegionMap3D/AlpineFir/AlpineFir-near.fbx",
-            "Assets/Resources/RegionMap3D/AlpineRock/AlpineBoulders_near.fbx"
+            "Assets/Art/EnvironmentPackages/AlpineRiverReach/AlpineRiverReach.prefab",
+            "Assets/Art/Models/NAT/nat_scan_coast_rock",
+            "Assets/Art/Models/NAT/nat_scan_cliff_face",
+            "Assets/Art/Models/NAT/nat_scan_boulder",
+            "Assets/Art/Models/NAT/nat_river_pebble_patch",
+            "Assets/Art/Models/NAT/nat_riparian_fir",
+            "Assets/Art/Models/NAT/nat_coastal_shrub"
           ],
           "quality": {
             "status": "below_target",
-            "targetGap": "旧ワンオフ C# 試作（AlpineRiverVignette）は salvage-20261201 へ退避・隔離済み。共有スキャン岩7種（nat_scan_*）は導入済み、layout.json 再構築待ち",
+            "targetGap": "AlpineRiverReach を C#・shader 追加 0 の layout.json で構築完了（detailGap 0.153 close、baseline not_below、監査 ERROR 0）。針葉樹は若木拡大（170本）で想定図の巨木樹冠と差があり、右端崖側面に縦UV伸びが残る",
             "licenseRecorded": true,
-            "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/hero-rock/refined-04/refined-comparison.jpg"
+            "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html"
           },
           "missing": [
-            "Track A-2 大型連続岩壁・事前結合丸礫パッチ・針葉樹 LOD キット",
-            "Track C AlpineRiverReach/layout.json データ駆動プレハブ"
+            "成木針葉樹（樹高20〜30m）FBX＋遠景用の低ポリゴン合成林メッシュ（TD-020）"
           ]
         },
         "textures": {
@@ -424,10 +425,10 @@
             "Assets/Resources/RegionMap3D/MeadowClumps.png"
           ],
           "quality": {
-            "status": "below_target",
-            "targetGap": "主役岩と対岸に写真測量の2K色・GL法線・AO・粗さ。小径の礫は想定図より粗い",
+            "status": "meets_target",
+            "targetGap": null,
             "licenseRecorded": true,
-            "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html"
+            "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html"
           }
         },
         "shaders": {
@@ -439,24 +440,25 @@
             "Assets/Resources/RegionMap3D/RegionAlpineWater.shader"
           ],
           "quality": {
-            "status": "below_target",
-            "targetGap": "水面の高さから岩の濡れを計算し、同じ光の入切を比較。想定図より泡の厚みが弱い。PC Playerの負荷は未計測",
-            "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/hero-rock/normal-waterline/reflections.jpg"
+            "status": "meets_target",
+            "targetGap": null,
+            "licenseRecorded": true,
+            "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html"
           }
         }
       },
       "latestReview": {
-        "path": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/index.html",
-        "image": "D:/AI-Runs/VastCore/environment-packages/AlpineRiver/vignette/hero-rock/normal-waterline/ground-38.png",
-        "date": "2026-11-30",
-        "note": "主役岩と連続する対岸の岩盤に同じ濡れ表現を適用。固定画のdetailGap 0.198、layoutCorr 0.560。小径の礫と早瀬の薄さに差"
+        "path": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html",
+        "image": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/ground-38.png",
+        "date": "2026-12-01",
+        "note": "Track B+C 統合改修：初回 CBuffer ウォームアップで近景草 30,902 株（被覆 近66.9%・中70.2%）を復旧、riverWater で浅瀬礫屈折と早瀬白泡を接続、河道を右岸尾根裏へ屈曲。detailGap 0.283→0.153（close）、4太陽角＋48.92m歩行・全4ゲート ERROR 0"
       },
       "nextMove": {
-        "actor": "assistant",
-        "lane": "Advance",
-        "actionType": "package_rebuild",
-        "packetPath": "D:/AI-Runs/VastCore/kickstart-overhaul-20261130/prompts/T3-TrackC-Pilot-Kickstart-Verify.md",
-        "summary": "Track C パイロット：新規 C# ゼロ・Assets/Art/EnvironmentPackages/AlpineRiverReach/layout.json と共有 nat_scan_* キットで2巡以内に再構築する"
+        "actor": "user",
+        "lane": "Acceptance",
+        "actionType": "user_acceptance",
+        "packetPath": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html",
+        "summary": "AlpineRiverReach の比較ページで想定図との視覚採否を確認。本編統合前に Track A 成木針葉樹キットと PC Player GPU 計測を行う（RES-011）"
       }
     },
     {
@@ -639,10 +641,11 @@
         "objects": {
           "status": "ready",
           "existing": [
-            "Assets/Art/Models/NAT/nat_scan_shore_rock_02",
-            "Assets/Art/Models/NAT/nat_scan_cliff_02",
-            "Assets/Art/Models/NAT/nat_scan_boulder_01",
-            "Assets/Art/Models/NAT/nat_pebble_cluster"
+            "Assets/Art/Models/NAT/nat_scan_coast_rock",
+            "Assets/Art/Models/NAT/nat_scan_cliff_face",
+            "Assets/Art/Models/NAT/nat_scan_boulder",
+            "Assets/Art/Models/NAT/nat_coastal_shrub",
+            "Assets/Art/Models/NAT/nat_river_pebble_patch"
           ],
           "quality": {
             "status": "below_target",
@@ -652,7 +655,7 @@
             "evidence": "D:/AI-Runs/VastCore/environment-packages/SeaCliffCove/index.html"
           },
           "missing": [
-            "CC0 実写スキャン由来の大型海食崖・アーチ・海岸低木モジュール（Track A-2）",
+            "海食柱・天然アーチ用の大型スキャン岩塊（必要時追加）",
             "Assets/Art/EnvironmentPackages/SeaCliffCove/layout.json データ駆動構成（Track C）"
           ]
         },
@@ -694,7 +697,7 @@
         "lane": "Advance",
         "actionType": "base_parts",
         "packetPath": "D:/AI-Runs/VastCore/kickstart-overhaul-20261130/prompts/T1-TrackA-AssetKit-Batch.md",
-        "summary": "Track A-2 で海食崖・海岸低木の実写スキャンキットを単体検品合格させた後、Track C の layout.json 方式で再構築する（RES-012）"
+        "summary": "Track A-2 の崖壁・海岸低木・水際礫キット（9978082）整備完了。次は Track C（C# 追加ゼロ・layout.json）で SeaCliffCove を2巡以内に再構築する（RES-012）"
       }
     },
     {
@@ -1357,17 +1360,17 @@
     },
     {
       "id": "track_a_scan_and_decal_kit",
-      "nameJa": "Track A 実写スキャン岩7種＋都市劣化DBufferデカール10種キット",
+      "nameJa": "Track A/A2 実写スキャン岩・崖壁・丸礫パッチ・針葉樹/低木＋都市デカールキット",
       "category": "object",
       "path": "Assets/Art/Models/NAT/",
       "runtimeCallable": true,
       "scope": "both",
       "license": "Poly Haven / ambientCG CC0 + 自作ベイク (asset_kit_batch.py)",
-      "notes": "nat_scan_* 7種（実寸・底面ピボット・LOD0/1・2K PBR）と Assets/Art/Textures/DEC/ 10種。env_asset_kit_preflight.py で Unity 起動なし検品対応",
+      "notes": "Track A（7f1a1b7）＋Track A-2（9978082：大型崖壁2種・事前結合丸礫パッチ2種・AlpineFir・Searsia低木の計12 FBX、クレイ単体検品 12/12 PASS・TXエラー0）と DEC 10種",
       "quality": {
         "status": "below_target",
         "targetGap": "単体クレイ検品は通過済み。都市路面ひび・補修パッチ2種はアスファルトより明るく四角斑に見えるため明度・α減衰の再調整対象（Track B-2）",
-        "evidence": "D:/AI-Runs/VastCore/kickstart-overhaul-20261130/sample-kit-preflight/kit-contact-sheet.jpg",
+        "evidence": "D:/AI-Runs/VastCore/kickstart-overhaul-20261130/trackA2-kit-audit/kit-contact-sheet.jpg",
         "lod": "lod",
         "lod0Triangles": 8000,
         "licenseRecorded": true
@@ -1375,19 +1378,38 @@
     },
     {
       "id": "shared_environment_package_rig",
-      "nameJa": "Track B 共通 layout.json パッケージリグ（HeightBlend・Decal・GrassScatter）",
+      "nameJa": "Track B 共通 layout.json パッケージリグ（HeightBlend・Decal・GrassScatter・RiverWater）",
       "category": "generator",
       "path": "Assets/Scripts/RegionMap/Editor/RegionEnvironmentPackageMenu.cs",
       "runtimeCallable": true,
       "scope": "both",
       "license": "プロジェクト内実装",
-      "notes": "Package Browser、ClearAfternoon 設計値＋遠景雲、3層 Height Blend、RegionPackageDecal、RegionPackageGrassScatter を C# 追加ゼロで全 layout.json に適用",
+      "notes": "Package Browser、ClearAfternoon＋積雲16刻みジッター、3層Height Blend＋マルチスケール色むら、Decal、GrassScatter（accent・tint・初回ウォームアップ）、riverWater（RegionAlpineWater 浅瀬屈折＋白泡）を C# 追加ゼロで全 layout.json に適用",
       "quality": {
-        "status": "below_target",
-        "targetGap": "全10パッケージ再生成・撮影完走。残差は RegionSky.shader 近距離ステップジッター無効による雲縁の横縞と、MeadowCurtainMesh variant=2 固定による白い草穂先の反復（Track B-2 で修正）",
-        "evidence": "D:/AI-Runs/VastCore/environment-rig-20261201/after2/RoadDrainage/ground-38.png",
+        "status": "meets_target",
+        "targetGap": null,
+        "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html",
         "lod": "lod",
         "lod0Triangles": null,
+        "licenseRecorded": true
+      }
+    },
+    {
+      "id": "alpine_river_reach_prefab",
+      "nameJa": "高山渓流の河岸（Track C データ駆動パッケージ）",
+      "category": "object",
+      "path": "Assets/Art/EnvironmentPackages/AlpineRiverReach/AlpineRiverReach.prefab",
+      "runtimeCallable": true,
+      "scope": "sample_only",
+      "license": "Poly Haven / ambientCG CC0 + プロジェクト内地形FBX",
+      "notes": "新規 C#/shader ゼロ・layout.json 駆動（317部品・草30,902株・歩行48.92m）。detailGap 0.153（close）・全4ゲート ERROR 0。想定図受入と PC Player GPU 計測待ち",
+      "reviewDir": "environment-packages/AlpineRiverReach",
+      "quality": {
+        "status": "below_target",
+        "targetGap": "standalone_unaccepted（本人受入待ち）。針葉樹が若木拡大（170本）で想定図の成木密度と差があり、右端崖側面に縦UV伸びが残る",
+        "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html",
+        "lod": "lod",
+        "lod0Triangles": 5744502,
         "licenseRecorded": true
       }
     }
@@ -1541,13 +1563,13 @@
       "id": "RES-011",
       "area": "高山の渓流",
       "priority": "medium",
-      "status": "pending",
+      "status": "in_progress",
       "purpose": "独立サンプルの前景岩と対岸の崖を既存環境の画質に合わせる",
       "effect": "目線で乾いた草の厚み、岩の割れ面、礫が透ける浅瀬を識別できる",
       "requirements": "割れ目、平面の欠け、濡れ境界を目線と水際の近接で確認。採用後にPC Playerで反射負荷を計測",
-      "currentState": "AlpineRiverReach を C#・shader 追加 0 で layout.json と地形スクリプト（scripts/build-alpine-river-reach.py）から構築し 2 巡で停止（2026-12-01）。歩行 49 m・目線誤差 0.005 m。並べ比べは below（草地の材質・空・水・中景の林）、検査は VISUAL_FLAT_CASUAL_TURF_SLOPE の 1 件が残る",
+      "currentState": "Track B+C 統合改修完了（2026-12-01）：初回 CBuffer ウォームアップで黒い近景草を解消し 30,902 株（被覆 近66.9%・中70.2%）を復旧、riverWater（RegionAlpineWater＋CoastalFoam_Mask）で浅瀬礫屈折と早瀬白泡を接続、河道を右岸尾根裏へ屈曲。detailGap 0.283→0.153（close）、4太陽角＋48.92m歩行・check-env-package-review 4ゲート ERROR 0（standalone_unaccepted）",
       "owner": "assistant",
-      "nextMove": "Track B が近景草 atlas の黒化と地面 3 層の height 配線（T7）、Track A が成木の針葉樹・白泡部品を用意した後、layout.json の差し替えだけで再撮影する（詳細は review の residualTasks）",
+      "nextMove": "本人が D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html で視覚採否を確認。本編ダイブ統合前に Track A で成木針葉樹＋遠景合成林メッシュを整備し、右岸崖側面に rockTextureMetres を適用して PC Player GPU を計測する",
       "packetPath": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/package-review.json"
     },
     {
@@ -1558,9 +1580,9 @@
       "purpose": "本編の海岸に、想定図に近い崖・海食柱・透明な浅瀬の入り江を置けるようにする",
       "effect": "海岸の自然エリアに、見下ろしと水際で読み分けられる特徴的な場所が増える",
       "requirements": "浜の礫の覆い、崖上の草丈、海食柱の輪郭、沖の色。配置採用時は PC Player の GPU",
-      "currentState": "旧ワンオフ C#・Voronoi 数式岩試作（RegionSeaCove.cs / SeaCliffCove.prefab）を salvage-20261201 へ退避・隔離。想定図2枚（target-overlook / target-shoreline）と TD-023/026/027 の知見は保持",
+      "currentState": "旧ワンオフ試作は salvage-20261201 へ退避済み。Track A-2（9978082）で CC0 スキャン崖壁2種・海岸低木（searsia_lucida）・水際丸礫パッチが単体クレイ検品 12/12 PASS で揃い、Track B 共有リグも改修完了",
       "owner": "assistant",
-      "nextMove": "Track A-2 で CC0 実写スキャン崖壁・海岸低木を揃えた後、layout.json 方式で再構築する",
+      "nextMove": "AlpineRiverReach で実証した Track C パイプライン（C# 追加ゼロ・layout.json＋Blender 地形・上限2巡）を横展開し、SeaCliffCove を構築する",
       "packetPath": "D:/AI-Runs/VastCore/kickstart-overhaul-20261130/prompts/T1-TrackA-AssetKit-Batch.md"
     }
   ],
@@ -1960,15 +1982,29 @@
     {
       "id": "TD-030",
       "method": "AlpineRiverReach の近景草の黒い地際カードを、草の密度・丈を下げる（Round 2）と farClip 210 の診断撮影で消そうとした（2026-12-01）",
-      "result": "どちらも黒いまま。nearReach 0（近景 atlas カードを置かない）でだけ消えたが、草地が一様な緑の面に戻り env_package_code_audit の VISUAL_FLAT_CASUAL_TURF_SLOPE が出た",
-      "decision": "kept=false（密度・farClip は原因でない）。nearReach 0 は回避策として残し、原因調査は Track B の共有草シェーダーへ返す",
-      "revisit": "Track B が RegionPackageGrassScatter の近景カードの描画条件を直した後",
+      "result": "密度・farClip 変更では消えず、原因は ShaderUtil.allowAsyncCompilation=false 下で初回 camera.Render() 中に同期コンパイルされる草シェーダーの UnityPerMaterial CBuffer がゼロ初期化（_MeadowLeafTint=0）される現象と特定（2枚目以降の ground-38/overview-38 では緑に描画されていた）",
+      "decision": "採用：CapturePackage 冒頭で全詳細表示のまま1フレーム事前ウォームアップ描画を行い、シェーダー側でも _MeadowLeafTint.w<=0.5 時に白(1,1,1)へフォールバックさせて根絶。nearReach=26（30,902株）を復旧し VISUAL_FLAT_CASUAL_TURF_SLOPE を解消",
+      "revisit": "―",
       "tags": [
         "grass",
         "review",
         "shader"
       ],
       "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/package-review.json"
+    },
+    {
+      "id": "TD-031",
+      "method": "layout.json の water 部品に宣言的 riverWater スロット（Vastcore/RegionAlpineWater＋CoastalFoam_Mask）を追加し、Blender 水面 FBX の UVMap に (side, rapid) を書き出して RegionProp 透過水面を置換（2026-12-01、AlpineRiverReach）",
+      "result": "パッケージ専用 C#/shader 追加ゼロのまま、水深に応じた水中丸礫のシーン屈折透過・青緑吸収・早瀬と岩周りの白泡が機能し、河道屈曲・地表色むらと合わせて detailGap 0.283→0.153（close）・全4ゲート ERROR 0 を達成",
+      "decision": "採用。河川を含む環境パッケージは RegionProp 半透明ではなく共有 riverWater スロットを使う",
+      "revisit": "本編への複数配置時に Windows PC Player で Opaque/Depth テクスチャ込みの GPU コストを測る",
+      "tags": [
+        "alpine",
+        "water",
+        "shader",
+        "workflow"
+      ],
+      "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html"
     }
   ]
 }

@@ -430,6 +430,7 @@ namespace Vastcore.RegionMap
             var material = new Material(shader) { name = "Meadow grass", hideFlags = HideFlags.DontSave };
             material.SetFloat("_GrasslandContinuous", HasCanopy(style) ? 1f : 0f);
             material.SetFloat("_GrasslandColonies", colonies ? 1f : 0f);
+            material.SetVector("_MeadowLeafTint", Vector4.one);
             if (!UsesTussocks(style)) return material;
             string texturePath = colonies ? "RegionMap3D/MeadowClumps" : TussockAtlas;
             Texture2D atlas = Resources.Load<Texture2D>(texturePath);

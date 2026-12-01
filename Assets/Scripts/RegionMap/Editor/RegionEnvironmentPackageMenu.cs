@@ -97,6 +97,7 @@ namespace Vastcore.RegionMap.Editor
             public string[] keepGroundSlots = Array.Empty<string>();
             public string[] foliageSlots = Array.Empty<string>();
             public CoastWaterSlot coastWater;
+            public RiverWaterSlot riverWater;
             public string source = "";
 
             public Vector3 Scale => scaleXYZ is { Length: 3 }
@@ -110,6 +111,14 @@ namespace Vastcore.RegionMap.Editor
             public string shore = "";
             public float extent = 0f;
             public bool pool = false;
+        }
+
+        [Serializable]
+        private sealed class RiverWaterSlot
+        {
+            public bool enabled = false;
+            public string foam = "";
+            public bool clearShallows = true;
         }
 
         [Serializable]
@@ -377,10 +386,15 @@ namespace Vastcore.RegionMap.Editor
             Material ground = part.groundLayers is { Length: > 0 }
                 ? PackageGroundMaterial(folder, part.groundLayers, materials)
                 : null;
-            // JsonUtility fills an absent coastWater with an empty instance, so only a slot that names its shore counts.
-            Material water = part.role == "water" && !string.IsNullOrEmpty(part.coastWater?.shore)
-                ? PackageCoastWater(folder, part.coastWater)
-                : null;
+            // JsonUtility fills absent water slots with empty instances, so only explicitly configured water slots count.
+            Material water = null;
+            if (part.role == "water")
+            {
+                if (!string.IsNullOrEmpty(part.coastWater?.shore))
+                    water = PackageCoastWater(folder, part.coastWater);
+                else if (part.riverWater is { enabled: true })
+                    water = PackageRiverWater(folder, part.riverWater, materials);
+            }
             GameObject near = AddModel(part.asset);
             if (!string.IsNullOrEmpty(part.lod1))
             {
@@ -496,6 +510,30 @@ namespace Vastcore.RegionMap.Editor
             material.SetFloat("_CoveMode", slot.pool ? 2f : 1f);
             material.SetFloat("_CoveReflectionStrength", slot.pool ? 0.45f : 0.15f);
             AssetDatabase.CreateAsset(material, path);
+            return material;
+        }
+
+        private static Material PackageRiverWater(string folder, RiverWaterSlot slot, Dictionary<string, Material> materials)
+        {
+            string key = "riverWater|" + JsonUtility.ToJson(slot);
+            if (materials.TryGetValue(key, out Material cached)) return cached;
+            var shader = Resources.Load<Shader>("RegionMap3D/RegionAlpineWater");
+            if (!shader) throw new InvalidOperationException("Alpine river water shader is missing.");
+            Texture2D foam = null;
+            if (!string.IsNullOrEmpty(slot.foam))
+            {
+                string foamPath = AssetPath(folder, slot.foam);
+                foam = AssetDatabase.LoadAssetAtPath<Texture2D>(foamPath);
+                if (!foam) throw new FileNotFoundException("Missing river foam texture", foamPath);
+            }
+            string path = folder + "/Materials/RiverWater-" + Hash(key) + ".mat";
+            Material material = SavedOrNew(path, shader, "River Water", out bool created);
+            material.SetTexture("_RiffleFoam", foam);
+            material.SetFloat("_VignetteWater", slot.clearShallows ? 1f : 0f);
+            material.SetFloat("_BankReflectionStrength", 0f);
+            material.SetFloat("_FixedTime", -1f);
+            Save(material, path, created);
+            materials.Add(key, material);
             return material;
         }
 

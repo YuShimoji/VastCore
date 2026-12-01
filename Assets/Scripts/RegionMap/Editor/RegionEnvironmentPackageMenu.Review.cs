@@ -114,6 +114,10 @@ namespace Vastcore.RegionMap.Editor
             int decals = package.transform.Find(Decals)?.childCount ?? 0;
             if (decals != (layout.decals?.Length ?? 0)) throw new InvalidOperationException("Decals were not all placed in " + id);
             CheckPreviewMenus(camera, sun, layout, folder);
+            // Warm up synchronous shader compilation and SRP Batcher CBuffers while all renderers are active.
+            SetView(camera, layout.views[0]);
+            SetPreviewSun(sun, quick ? 38 : Altitudes[0]);
+            RegionTerrainViewMenu.Capture(camera, folder, null);
 
             foreach (View view in layout.views)
             {

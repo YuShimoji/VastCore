@@ -243,9 +243,12 @@ namespace Vastcore.RegionMap
             DynamicGI.UpdateEnvironment();
 
             camera.allowHDR = true;
+            camera.depthTextureMode |= DepthTextureMode.Depth;
             UniversalAdditionalCameraData data = camera.GetUniversalAdditionalCameraData();
             data.renderPostProcessing = true;
             data.renderShadows = true;
+            data.requiresDepthTexture = true;
+            data.requiresColorTexture = true;
 
             var volumeObject = new GameObject("Region Atmosphere (" + Name + ")");
             var volume = volumeObject.AddComponent<Volume>();
