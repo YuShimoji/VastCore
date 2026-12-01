@@ -17,7 +17,9 @@ namespace Vastcore.RegionMap
     /// 裏庭の物置の計測（開発版の Player だけ）：Player を -measureShed &lt;出力&gt; で起動すると、seed 9 の街（地図 59.30,68.41）へ
     /// ダイブして着地し、裏庭の物置 1 棟の周りの決まった視点を撮り、同じ視点の描画時間（GPU の完了まで）・描画呼び出し・三角形を記録して終了する。
     /// -shedMode box（従来の箱）と既定（小屋の LOD）で同じ視点を比べる。視点の基準の物置は、最初の実行が target.json に残し、
-    /// 以後は -shedTarget でそれを渡す（box の時は小屋が無いので必須）。
+    /// 以後は -shedTarget でそれを渡す（box の時は小屋が無いので必須）。撮影の前に、画面のカメラで小屋の周りを 1 周した毎フレームの時間（spinMs）も取る。
+    /// 決まった視点の時間（passes）の 1 周目は、それまでの撮影の並びによって箱でも小屋でも 1 方位だけ 25〜35 ms になることがある（2026-12-01 の切り分け）。
+    /// 初めて見る方向の引っかかりは spinMs で見る。
     /// </summary>
     internal sealed class RegionShedBenchmark : MonoBehaviour
     {
@@ -38,6 +40,7 @@ namespace Vastcore.RegionMap
             public List<Pass> passes = new List<Pass>();
             public List<Probe> probes = new List<Probe>();
             public List<string> notes = new List<string>();
+            public double[] spinMs;
         }
 
         [Serializable] private sealed class Pass
@@ -203,6 +206,22 @@ namespace Vastcore.RegionMap
             Vector3 center = Local(coords, report.target);
             LODGroup group = FindTargetLod(center);
             if (group == null) report.notes.Add("no LODGroup at the target (mode " + report.mode + ")");
+
+            // 着地直後の見回し：撮影の前に、画面のカメラで小屋の周り（歩く高さ・14 m）を 6 秒で 1 周し、毎フレームの時間を記録する
+            View w = Views.First(v => v.Name.StartsWith("walk"));
+            var spin = new List<double>();
+            Place(center, report.target.yaw, w);
+            _camera.enabled = true;
+            yield return null;
+            float t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 6f)
+            {
+                Place(center, report.target.yaw, new View("spin", w.Azimuth + (Time.realtimeSinceStartup - t0) / 6f * 360f, w.Distance, w.Eye, w.LookHeight));
+                yield return null;
+                spin.Add(Time.unscaledDeltaTime * 1000d);
+            }
+            _camera.enabled = false;
+            report.spinMs = spin.ToArray();
 
             // 撮影：各視点（lod では LOD を自動・0・1 で）
             foreach (View v in Views)
