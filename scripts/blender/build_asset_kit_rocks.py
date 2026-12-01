@@ -1,16 +1,14 @@
-"""Normalize one CC0 photogrammetry rock scan into DS-011 LOD0/LOD1 FBX with a baked normal map.
+"""Normalize a CC0 photogrammetry rock scan into DS-011 LOD0/LOD1 FBX.
 
     blender -b --factory-startup --python scripts/blender/build_asset_kit_rocks.py -- <job.json>
 
 Called by scripts/asset_kit_batch.py (step "rocks"). The job names the glTF, the output folders and the targets.
 Rules (DS-011 3.1 / 3.3): the scan keeps its real size (isotropic scale 1.0, never stretched), the pivot sits at the
 XY centre and `pivot` x height above the lowest point, LOD0 is decimated to the triangle target and LOD1 to a share of
-LOD0. Fine relief lost by decimation is baked from the full scan (with its own normal map) onto LOD0 in Cycles, so the
-low mesh keeps the scan's surface. Textures are written to <work>/ and finished by the batch script.
+LOD0. Keep the scan's loop UVs for its published PBR maps. Bake only ambient occlusion when the supplier has no ARM.
 """
 
 import json
-import math
 import sys
 from pathlib import Path
 
@@ -29,12 +27,17 @@ def triangles(obj):
     return len(mesh.loop_triangles)
 
 
-def import_scan(path):
+def import_scan(path, object_name=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(path))
     meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    if object_name is not None:
+        for obj in meshes:
+            if obj.name != object_name:
+                bpy.data.objects.remove(obj, do_unlink=True)
+        meshes = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
     if not meshes:
-        raise ValueError(f"no mesh in {path}")
+        raise ValueError(f"no mesh {object_name or ''} in {path}")
     for obj in meshes:
         world = obj.matrix_world.copy()
         obj.parent = None
@@ -113,52 +116,29 @@ def cage_distance(high, low):
     return gaps[int(len(gaps) * 0.99)] if gaps else 0.01
 
 
-def bake_normal(high, low, material_name, res, out_png, ao_png=None):
+def bake_ao(high, low, material, res, out_png):
     scene = bpy.context.scene
-    try:
-        scene.render.engine = "CYCLES"
-    except TypeError as error:
-        raise RuntimeError(f"Cycles is required for the bake: {error}")
-    scene.cycles.samples = 4
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 64
     scene.cycles.device = "CPU"
-    image = bpy.data.images.new("BakedNormal", width=res, height=res, alpha=False, float_buffer=False)
+    image = bpy.data.images.new("BakedAO", width=res, height=res, alpha=False, float_buffer=False)
     image.colorspace_settings.name = "Non-Color"
-    image.generated_color = (0.5, 0.5, 1.0, 1.0)
 
-    mat = bpy.data.materials.new(material_name)
-    mat.use_nodes = True
-    nodes = mat.node_tree.nodes
+    material.use_nodes = True
+    nodes = material.node_tree.nodes
     target = nodes.new("ShaderNodeTexImage")
     target.image = image
     nodes.active = target
-    low.data.materials.clear()
-    low.data.materials.append(mat)
 
+    # The low mesh overlaps the scan and must not block its occlusion rays.
+    for flag in ("visible_diffuse", "visible_glossy", "visible_shadow", "visible_transmission"):
+        setattr(low, flag, False)
     gap = cage_distance(high, low)
-    bake_to(high, low, "NORMAL", gap, image, out_png)
-    if ao_png is not None:
-        # The scan ships no AO map: bake it from the full scan onto the same LOD0 layout. The low mesh overlaps
-        # the scan, so it must not block the occlusion rays.
-        scene.cycles.samples = 64
-        ao = bpy.data.images.new("BakedAO", width=res, height=res, alpha=False, float_buffer=False)
-        ao.colorspace_settings.name = "Non-Color"
-        target.image = ao
-        for flag in ("visible_diffuse", "visible_glossy", "visible_shadow", "visible_transmission"):
-            setattr(low, flag, False)
-        bake_to(high, low, "AO", gap, ao, ao_png)
-        target.image = image
-    return mat
-
-
-def bake_to(high, low, bake_type, gap, image, out_png):
-    scene = bpy.context.scene
     bake = scene.render.bake
     bake.use_selected_to_active = True
     bake.use_cage = False
     bake.cage_extrusion = gap * 1.25 + 0.002
     bake.max_ray_distance = gap * 2.5 + 0.01
-    bake.normal_space = "TANGENT"
-    bake.normal_r, bake.normal_g, bake.normal_b = "POS_X", "POS_Y", "POS_Z"
     bake.margin = 16
     bake.margin_type = "EXTEND"
     bake.target = "IMAGE_TEXTURES"
@@ -169,12 +149,12 @@ def bake_to(high, low, bake_type, gap, image, out_png):
     high.select_set(True)
     low.select_set(True)
     bpy.context.view_layer.objects.active = low
-    bpy.ops.object.bake(type=bake_type)
+    bpy.ops.object.bake(type="AO")
     image.filepath_raw = str(out_png)
     image.file_format = "PNG"
     image.save()
-    log("baked", bake_type, out_png.name, f"cage={bake.cage_extrusion:.3f} m", f"rays={bake.max_ray_distance:.3f} m")
-    return True
+    nodes.remove(target)
+    log("baked AO", out_png.name, f"cage={bake.cage_extrusion:.3f} m", f"rays={bake.max_ray_distance:.3f} m")
 
 
 def export_fbx(obj, path, *, export_tangents=True):
@@ -194,20 +174,21 @@ def main():
     job = json.loads(Path(sys.argv[sys.argv.index("--") + 1]).read_text(encoding="utf-8"))
     work = Path(job["work"])
     work.mkdir(parents=True, exist_ok=True)
-    res = {"1k": 1024, "2k": 2048, "4k": 4096}[job["res"]]
-
-    high = import_scan(job["gltf"])
+    high = import_scan(job["gltf"], job.get("object"))
     source_tris = triangles(high)
     size = normalize_pivot(high, job["pivot"])
     log(job["id"], f"scan {source_tris:,} tris", "size m", tuple(round(s, 3) for s in size))
 
     low0 = decimated_copy(high, "LOD0", job["lod0"])
+    # This slot name is used by the Unity layout bindings and the Blender contact sheet.
     material_name = "DS011_Baked_" + job["id"]
-    mat = bake_normal(high, low0, material_name, res, work / "nor_gl.png",
-                      work / "ao.png" if job.get("bakeAO") else None)
+    mat = bpy.data.materials.new(material_name)
+    low0.data.materials.clear()
+    low0.data.materials.append(mat)
+    if job.get("bakeAO"):
+        res = {"1k": 1024, "2k": 2048, "4k": 4096}[job["res"]]
+        bake_ao(high, low0, mat, res, work / "ao.png")
     low1 = decimated_copy(low0, "LOD1", max(300, int(triangles(low0) * job["lod1"])))
-    low1.data.materials.clear()
-    low1.data.materials.append(mat)
     bpy.data.objects.remove(high, do_unlink=True)
 
     model_dir = Path(job["modelDir"])
@@ -221,7 +202,7 @@ def main():
 
     report = {"id": job["id"], "sourceTriangles": source_tris, "sizeM": [round(s, 3) for s in size],
               "isotropicScale": 1.0, "pivotShare": job["pivot"], "lods": lods,
-              "material": material_name, "normalPng": str(work / "nor_gl.png")}
+              "material": material_name}
     (work / "build-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 
 

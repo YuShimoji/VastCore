@@ -3,7 +3,8 @@
     {
       "files": [
         "boulder_01_arm_2k.jpg",
-        "boulder_01_diff_2k.jpg"
+        "boulder_01_diff_2k.jpg",
+        "boulder_01_nor_gl_2k.jpg"
       ],
       "origin": "downloaded",
       "source": "https://polyhaven.com/a/boulder_01",
@@ -11,20 +12,7 @@
       "author": "Poly Haven",
       "retrieved": "2026-12-01",
       "tileMetres": 0,
-      "notes": "Unique UV scan texture as published. arm packs AO (R), roughness (G), metallic (B)."
-    },
-    {
-      "files": [
-        "boulder_01_nor_gl_2k.jpg"
-      ],
-      "origin": "generated",
-      "source": "https://polyhaven.com/a/boulder_01",
-      "license": "CC0-1.0",
-      "author": "Poly Haven",
-      "retrieved": "2026-12-01",
-      "tileMetres": 0,
-      "notes": "OpenGL tangent normal baked in Cycles from the full scan (with its own normal map) onto LOD0.",
-      "generator": "scripts/blender/build_asset_kit_rocks.py"
+      "notes": "Original Poly Haven textures on the scan UVs, copied byte-for-byte. ARM packs AO (R), roughness (G) and metallic (B)."
     },
     {
       "files": [

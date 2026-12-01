@@ -1,0 +1,32 @@
+{
+  "sets": [
+    {
+      "files": [
+        "coastal_cliff_02_arm_2k.jpg",
+        "coastal_cliff_02_diff_2k.jpg",
+        "coastal_cliff_02_nor_gl_2k.jpg"
+      ],
+      "origin": "downloaded",
+      "source": "https://polyhaven.com/a/coastal_cliff_02",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-01",
+      "tileMetres": 0,
+      "notes": "Original Poly Haven textures on the scan UVs, copied byte-for-byte. ARM packs AO (R), roughness (G) and metallic (B)."
+    },
+    {
+      "files": [
+        "coastal_cliff_02_ao_2k.jpg",
+        "coastal_cliff_02_rough_2k.jpg"
+      ],
+      "origin": "generated",
+      "source": "https://polyhaven.com/a/coastal_cliff_02",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-01",
+      "tileMetres": 0,
+      "notes": "Roughness (G) and AO (R) split from the downloaded arm map.",
+      "generator": "scripts/asset_kit_batch.py"
+    }
+  ]
+}

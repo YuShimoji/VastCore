@@ -3,9 +3,10 @@
 One table (ROCKS, DECALS) drives the whole batch, so a new kit is a new row and a rerun. No Unity is launched.
 
     python scripts/asset_kit_batch.py fetch              # Poly Haven glTF 2K + ambientCG 1K-PNG into the source cache
-    python scripts/asset_kit_batch.py rocks              # Blender: real-scale pivot, LOD0/LOD1, high->low normal bake, FBX
+    python scripts/asset_kit_batch.py rocks              # Blender: real-scale pivot, LOD0/LOD1, original Poly Haven normals
+    python scripts/asset_kit_batch.py rock-kit           # fetch and rebuild rock FBX, textures, source records and .meta only
     python scripts/asset_kit_batch.py decals             # ambientCG decals + Blender-baked generated decals (RGBA PBR)
-    python scripts/asset_kit_batch.py meta               # Unity .meta for new files (DS-012 import defaults), never overwrites
+    python scripts/asset_kit_batch.py meta               # Unity .meta and rock material bindings (DS-012 import defaults)
     python scripts/asset_kit_batch.py records            # model-source.json / texture-source.json rows
     python scripts/asset_kit_batch.py track-a2           # CC0 cliff, pebble and foliage pairs + layout parts
     python scripts/asset_kit_batch.py all                # rebuild the original rock and decal kit
@@ -56,6 +57,15 @@ ROCKS = [
      "local": ALPINE_SOURCES / "boulder_01"},
     {"id": "rock_moss_set_02", "catalog": "nat_scan_boulder", "variant": "mossy_rock_group", "lod0": 12000,
      "lod1": 0.3, "pivot": 0.12, "role": "six mossy rocks spread over 8.3 x 3.4 m (forest floor, stream bank)"},
+    {"id": "rock_moss_set_01", "catalog": "nat_scan_boulder", "variant": "angular_rock_slab",
+     "object": "rock_moss_set_01_rock06", "lod0": 9000, "lod1": 0.3, "pivot": 0.0, "layoutRole": "landmark",
+     "role": "individual forest rock with an inclined planar face and a sharp ridge (foreground bank)"},
+    {"id": "rock_moss_set_01", "catalog": "nat_scan_boulder", "variant": "low_waterline_slab",
+     "object": "rock_moss_set_01_rock03", "lod0": 5000, "lod1": 0.3, "pivot": 0.0, "layoutRole": "cover",
+     "role": "individual low slab with a broad top (shallow water, partially buried)"},
+    {"id": "coastal_cliff_02", "catalog": "nat_scan_cliff_face", "variant": "jointed_rock_wall",
+     "lod0": 24000, "lod1": 0.4, "pivot": 0.0, "layoutRole": "landmark",
+     "role": "continuous grey rock face with stepped blocks and deep vertical joints (right bank, open ends)"},
 ]
 ROCK_TEXTURE_RES = "2k"
 
@@ -131,8 +141,22 @@ def rock_source_dir(cache: Path, rock: dict) -> Path:
     return cache / "polyhaven" / rock["id"]
 
 
-def fetch(cache: Path) -> None:
-    for rock in ROCKS:
+def rock_texture(folder: Path, asset_id: str, kind: str) -> Path:
+    return folder / f"{asset_id}_{kind}_{ROCK_TEXTURE_RES}.jpg"
+
+
+def rock_work_dir(cache: Path, rock: dict) -> Path:
+    root = cache / "_work" / rock["id"]
+    return root / rock["variant"] if "object" in rock else root
+
+
+def rock_fbx(rock: dict, lod: int) -> Path:
+    catalog = rock["catalog"]
+    return MODELS / "NAT" / catalog / f"{catalog}__{rock['variant']}_lod{lod}.fbx"
+
+
+def fetch_rocks(cache: Path, selected: list[dict]) -> None:
+    for rock in {rock["id"]: rock for rock in selected}.values():
         folder = rock_source_dir(cache, rock)
         local = rock.get("local")
         files = fetch_json(f"https://api.polyhaven.com/files/{rock['id']}")
@@ -149,6 +173,13 @@ def fetch(cache: Path) -> None:
                 print(f"  reused {rel} from {local}")
                 continue
             fetch_url(item["url"], target)
+        # Some glTF packages have a roughness map only. Poly Haven publishes the packed AO/roughness separately.
+        arm = files.get("arm", {}).get(ROCK_TEXTURE_RES, {}).get("jpg")
+        if arm:
+            fetch_url(arm["url"], rock_texture(folder / "textures", rock["id"], "arm"))
+
+
+def fetch_decals(cache: Path) -> None:
     for group in DECALS:
         for item in group["items"]:
             if item["kind"] != "acg":
@@ -176,49 +207,54 @@ def run_blender(blender: Path, script: Path, args: list[str]) -> None:
         raise SystemExit(f"Blender failed: {script.name} {args}")
 
 
-def rocks(cache: Path, blender: Path, only: str) -> None:
+def rocks(cache: Path, blender: Path, selected: list[dict]) -> None:
     worker = REPO / "scripts/blender/build_asset_kit_rocks.py"
-    for rock in ROCKS:
-        if only and rock["id"] not in only.split(","):
-            continue
+    finished_textures = set()
+    for rock in selected:
+        asset_id = rock["id"]
         folder = rock_source_dir(cache, rock)
-        gltf = next(folder.glob("*.gltf"))
-        has_arm = any(folder.rglob(f"*_arm_{ROCK_TEXTURE_RES}.jpg"))
+        gltf = folder / f"{asset_id}_{ROCK_TEXTURE_RES}.gltf"
+        textures = folder / "textures"
+        has_arm = rock_texture(textures, asset_id, "arm").is_file()
+        surface = "arm" if has_arm or "object" in rock else "rough"
+        for path in (gltf, *(rock_texture(textures, asset_id, kind) for kind in ("diff", "nor_gl", surface))):
+            if not path.is_file():
+                raise FileNotFoundError(f"Missing Poly Haven source: {path}")
+        work = rock_work_dir(cache, rock)
         job = dict(rock)
         job.pop("local", None)
         job.update({
             "gltf": str(gltf),
-            "modelDir": str(MODELS / "NAT" / rock["catalog"]),
+            "modelDir": str(rock_fbx(rock, 0).parent),
             "res": ROCK_TEXTURE_RES,
-            "work": str(cache / "_work" / rock["id"]),
+            "work": str(work),
             "bakeAO": not has_arm,
         })
-        job_path = cache / "_work" / f"{rock['id']}.json"
-        job_path.parent.mkdir(parents=True, exist_ok=True)
+        work.mkdir(parents=True, exist_ok=True)
+        job_path = work / "job.json"
         job_path.write_text(json.dumps(job, indent=2), encoding="utf-8")
-        print(f"[rocks] {rock['id']}")
+        print(f"[rocks] {asset_id}: {rock['variant']}")
         run_blender(blender, worker, [str(job_path)])
-        finish_rock_textures(rock, folder, Path(job["work"]))
+        if asset_id not in finished_textures:
+            finish_rock_textures(asset_id, textures, cache / "_work" / asset_id)
+            finished_textures.add(asset_id)
 
 
-def finish_rock_textures(rock: dict, source: Path, work: Path) -> None:
-    """Write the full PBR set: diff + nor_gl (baked) + arm + rough + ao, and remember where each one came from."""
+def finish_rock_textures(rid: str, source: Path, work: Path) -> None:
+    """Keep the scan's diffuse and OpenGL normal JPEGs intact and complete the PBR set."""
     from PIL import Image
 
-    rid, res = rock["id"], ROCK_TEXTURE_RES
+    res = ROCK_TEXTURE_RES
     out = TEXTURES / "NAT" / rid
     out.mkdir(parents=True, exist_ok=True)
     origins = {}
 
-    def downloaded(kind: str) -> Path | None:
-        return next(iter(sorted(source.rglob(f"{rid}_{kind}_{res}.jpg"))), None)
-
-    shutil.copy2(downloaded("diff"), out / f"{rid}_diff_{res}.jpg")
-    origins[f"{rid}_diff_{res}.jpg"] = "downloaded"
-    Image.open(work / "nor_gl.png").convert("RGB").save(out / f"{rid}_nor_gl_{res}.jpg", quality=95, subsampling=0)
-    origins[f"{rid}_nor_gl_{res}.jpg"] = "baked-normal"
-    arm = downloaded("arm")
-    if arm:
+    for kind in ("diff", "nor_gl"):
+        original = rock_texture(source, rid, kind)
+        shutil.copy2(original, out / original.name)
+        origins[original.name] = "downloaded"
+    arm = rock_texture(source, rid, "arm")
+    if arm.is_file():
         shutil.copy2(arm, out / f"{rid}_arm_{res}.jpg")
         origins[f"{rid}_arm_{res}.jpg"] = "downloaded"
         r, g, _ = Image.open(arm).convert("RGB").split()
@@ -227,11 +263,12 @@ def finish_rock_textures(rock: dict, source: Path, work: Path) -> None:
         origins[f"{rid}_rough_{res}.jpg"] = "split-arm"
         origins[f"{rid}_ao_{res}.jpg"] = "split-arm"
     else:
-        rough = Image.open(downloaded("rough")).convert("L")
+        rough_source = rock_texture(source, rid, "rough")
+        rough = Image.open(rough_source).convert("L")
         ao = Image.open(work / "ao.png").convert("L")
         if ao.size != rough.size:
             ao = ao.resize(rough.size, Image.Resampling.LANCZOS)
-        shutil.copy2(downloaded("rough"), out / f"{rid}_rough_{res}.jpg")
+        shutil.copy2(rough_source, out / rough_source.name)
         origins[f"{rid}_rough_{res}.jpg"] = "downloaded"
         ao.save(out / f"{rid}_ao_{res}.jpg", quality=95)
         origins[f"{rid}_ao_{res}.jpg"] = "baked-ao"
@@ -554,13 +591,32 @@ def write_meta_tree(root: Path) -> int:
     return written
 
 
-def meta() -> None:
-    roots = {MODELS / "NAT" / rock["catalog"] for rock in ROCKS}
-    roots |= {TEXTURES / "NAT" / rock["id"] for rock in ROCKS}
-    roots.add(TEXTURES / "DEC")
+def rock_material(rock: dict) -> dict:
+    asset_id = rock["id"]
+    folder = (TEXTURES / "NAT" / asset_id).relative_to(REPO)
+    return {
+        "slot": "DS011_Baked_" + asset_id,
+        "color": rock_texture(folder, asset_id, "diff").as_posix(),
+        "normal": rock_texture(folder, asset_id, "nor_gl").as_posix(),
+        "roughness": rock_texture(folder, asset_id, "arm").as_posix(),
+        "packed": True,
+    }
+
+
+def rock_meta(selected: list[dict]) -> None:
+    roots = {rock_fbx(rock, 0).parent for rock in selected}
+    roots |= {TEXTURES / "NAT" / rock["id"] for rock in selected}
     for root in sorted(roots):
         if root.exists():
             write_meta_tree(root)
+
+    for rock in selected:
+        if "layoutRole" not in rock or not rock_fbx(rock, 0).is_file():
+            continue
+        material = rock_material(rock)
+        guid = write_natural_material(rock_fbx(rock, 0).parent, material)
+        for i in range(2):
+            write_natural_fbx_meta(rock_fbx(rock, i), {material["slot"]: guid})
 
 
 # ---- Source records ------------------------------------------------------------------------------------------------
@@ -569,35 +625,55 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def records(cache: Path) -> None:
+def rock_records(cache: Path, selected: list[dict]) -> None:
+    origins_by_id = {}
+    for asset_id in dict.fromkeys(rock["id"] for rock in selected):
+        origins_path = cache / "_work" / asset_id / "texture-origins.json"
+        origins = json.loads(origins_path.read_text(encoding="utf-8"))
+        normal = rock_texture(Path(), asset_id, "nor_gl").name
+        if origins.get(normal) != "downloaded":
+            raise ValueError(f"{asset_id} needs a rebuild with rock-kit to restore its source normal")
+        origins_by_id[asset_id] = origins
+
     model_source = MODELS / "model-source.json"
     data = json.loads(model_source.read_text(encoding="utf-8"))
-    rebuilt = {f"NAT/{r['catalog']}/{r['catalog']}__{r['variant']}_lod{i}.fbx" for r in ROCKS for i in range(2)}
-    rows = [row for row in data["files"] if row["fbx"] not in rebuilt]
-    for rock in ROCKS:
-        report = cache / "_work" / rock["id"] / "build-report.json"
+    updates = {}
+    for rock in selected:
+        report = rock_work_dir(cache, rock) / "build-report.json"
         built = json.loads(report.read_text(encoding="utf-8"))
-        for lod in built["lods"]:
+        source = f"https://polyhaven.com/a/{rock['id']}"
+        for i, lod in enumerate(built["lods"]):
             rel = f"NAT/{rock['catalog']}/{lod['file']}"
-            rows.append({
+            row = {
                 "fbx": rel,
                 "fbxSha256": sha256(MODELS / rel),
                 "triangles": lod["triangles"],
-                "source": f"https://polyhaven.com/a/{rock['id']}",
+                "source": source,
                 "license": "CC0-1.0",
                 "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py (Blender 5.2)",
-                "reference": f"photogrammetry scan; {rock['role']}; isotropic scale 1.0, normal baked from the "
-                             f"{built['sourceTriangles']:,}-triangle scan",
-            })
-    data["files"] = rows
+                "reference": f"photogrammetry scan; {rock['role']}; {built['sourceTriangles']:,} source tris; "
+                             f"isotropic scale {built['isotropicScale']:.1f}; original UVs and OpenGL normal map",
+            }
+            if "object" in rock:
+                row["reference"] += f"; source object {rock['object']}"
+            if i == 0 and "layoutRole" in rock:
+                row["layoutPart"] = {
+                    "name": rock["variant"],
+                    "role": rock["layoutRole"],
+                    "asset": rock_fbx(rock, 0).relative_to(REPO).as_posix(),
+                    "lod1": rock_fbx(rock, 1).relative_to(REPO).as_posix(),
+                    "materials": [rock_material(rock)],
+                    "source": source,
+                }
+            updates[rel] = row
+    data["files"] = [updates.pop(row["fbx"], row) for row in data["files"]] + list(updates.values())
     model_source.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"[records] model-source.json: {len(rows)} rows")
+    print(f"[records] model-source.json: {len(data['files'])} rows")
 
     notes = {
         "downloaded": ("downloaded", "scripts/asset_kit_batch.py",
-                       "Unique UV scan texture as published. arm packs AO (R), roughness (G), metallic (B)."),
-        "baked-normal": ("generated", "scripts/blender/build_asset_kit_rocks.py",
-                         "OpenGL tangent normal baked in Cycles from the full scan (with its own normal map) onto LOD0."),
+                       "Original Poly Haven textures on the scan UVs, copied byte-for-byte. ARM packs AO (R), "
+                       "roughness (G) and metallic (B)."),
         "baked-ao": ("generated", "scripts/blender/build_asset_kit_rocks.py",
                      "Ambient occlusion baked in Cycles from the full scan onto LOD0 (the scan ships no AO)."),
         "split-arm": ("generated", "scripts/asset_kit_batch.py",
@@ -605,15 +681,14 @@ def records(cache: Path) -> None:
         "packed-arm": ("generated", "scripts/asset_kit_batch.py",
                        "arm packed from the baked AO (R), downloaded roughness (G) and metallic 0 (B)."),
     }
-    for rock in ROCKS:
-        folder = TEXTURES / "NAT" / rock["id"]
-        origins = json.loads((cache / "_work" / rock["id"] / "texture-origins.json").read_text(encoding="utf-8"))
+    for asset_id, origins in origins_by_id.items():
+        folder = TEXTURES / "NAT" / asset_id
         sets = []
         for key, (origin, generator, note) in notes.items():
             files = sorted(f for f, o in origins.items() if o == key)
             if not files:
                 continue
-            row = {"files": files, "origin": origin, "source": f"https://polyhaven.com/a/{rock['id']}",
+            row = {"files": files, "origin": origin, "source": f"https://polyhaven.com/a/{asset_id}",
                    "license": "CC0-1.0", "author": "Poly Haven", "retrieved": RETRIEVED, "tileMetres": 0,
                    "notes": note}
             if origin == "generated":
@@ -621,6 +696,8 @@ def records(cache: Path) -> None:
             sets.append(row)
         write_texture_source(folder, sets)
 
+
+def decal_records(cache: Path) -> None:
     for group in DECALS:
         folder = TEXTURES / "DEC" / group["set"]
         sets = []
@@ -906,24 +983,40 @@ def track_a2(cache: Path, blender: Path, alpine: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("step", choices=("fetch", "rocks", "decals", "meta", "records", "track-a2", "all"))
+    parser.add_argument("step", choices=("fetch", "rocks", "rock-kit", "decals", "meta", "records", "track-a2", "all"))
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     parser.add_argument("--blender", type=Path, default=DEFAULT_BLENDER)
     parser.add_argument("--alpine-sources", type=Path, default=ALPINE_SOURCES, help="Track A2 AlpineRiver source-assets folder")
-    parser.add_argument("--only", default="", help="rocks: comma-separated Poly Haven ids")
+    parser.add_argument("--only", default="", help="Limit rock operations to these comma-separated Poly Haven ids")
     args = parser.parse_args()
-    steps = ("fetch", "rocks", "decals", "meta", "records") if args.step == "all" else (args.step,)
+    ids = {asset_id.strip() for asset_id in args.only.split(",")} if args.only else set()
+    unknown = ids - {rock["id"] for rock in ROCKS}
+    if unknown:
+        parser.error(f"unknown rock ID(s): {', '.join(sorted(unknown))}")
+    selected = [rock for rock in ROCKS if not ids or rock["id"] in ids]
+    if args.step == "rock-kit":
+        fetch_rocks(args.cache, selected)
+        rocks(args.cache, args.blender, selected)
+        rock_records(args.cache, selected)
+        rock_meta(selected)
+        return 0
+
+    steps = ("fetch", "rocks", "decals", "records", "meta") if args.step == "all" else (args.step,)
     for step in steps:
         if step == "fetch":
-            fetch(args.cache)
+            fetch_rocks(args.cache, selected)
+            fetch_decals(args.cache)
         elif step == "rocks":
-            rocks(args.cache, args.blender, args.only)
+            rocks(args.cache, args.blender, selected)
         elif step == "decals":
             decals(args.cache, args.blender)
         elif step == "meta":
-            meta()
+            rock_meta(selected)
+            if (TEXTURES / "DEC").is_dir():
+                write_meta_tree(TEXTURES / "DEC")
         elif step == "records":
-            records(args.cache)
+            rock_records(args.cache, selected)
+            decal_records(args.cache)
         elif step == "track-a2":
             track_a2(args.cache, args.blender, args.alpine_sources)
     return 0
