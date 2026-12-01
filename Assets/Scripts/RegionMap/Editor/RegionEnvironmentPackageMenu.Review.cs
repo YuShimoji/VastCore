@@ -88,6 +88,7 @@ namespace Vastcore.RegionMap.Editor
             OpenMenuFor(id);
             watch.Stop();
             Layout layout = ReadLayout(id);
+            float azimuth = SunAzimuth(layout);
             Camera camera = Camera.main;
             Light sun = RenderSettings.sun;
             GameObject package = GameObject.Find(PreviewRoot);
@@ -116,19 +117,19 @@ namespace Vastcore.RegionMap.Editor
             CheckPreviewMenus(camera, sun, layout, folder);
             // Warm up synchronous shader compilation and SRP Batcher CBuffers while all renderers are active.
             SetView(camera, layout.views[0]);
-            SetPreviewSun(sun, quick ? 38 : Altitudes[0]);
-            RegionTerrainViewMenu.Capture(camera, folder, null);
+            SetPreviewSun(sun, quick ? 38 : Altitudes[0], azimuth);
+            Shot(null);
 
             foreach (View view in layout.views)
             {
                 SetView(camera, view);
                 foreach (int altitude in quick ? new[] { 38 } : Altitudes)
                 {
-                    SetPreviewSun(sun, altitude);
+                    SetPreviewSun(sun, altitude, azimuth);
                     foreach (GameObject item in details) item.SetActive(false);
-                    RegionTerrainViewMenu.Capture(camera, folder, $"{view.id}-{altitude}-without-props.png");
+                    Shot($"{view.id}-{altitude}-without-props.png");
                     foreach (GameObject item in details) item.SetActive(true);
-                    RegionTerrainViewMenu.Capture(camera, folder, $"{view.id}-{altitude}.png");
+                    Shot($"{view.id}-{altitude}.png");
                     if (altitude != 38) continue;
                     if (water) water.gameObject.SetActive(false);
                     RegionGroundExposure.Append(folder, view.id,
@@ -136,12 +137,19 @@ namespace Vastcore.RegionMap.Editor
                     if (water) water.gameObject.SetActive(true);
                 }
             }
+            SetView(camera, layout.views.First(v => v.id == "ground"));
+            int reflected = RegionWaterBankReflection.RefreshAll(camera, 16f / 9f);
+            // How far the ground view's water lies from its mirror plane (the shader fades the mirror out 0.06-0.4 m off it).
+            RegionWaterBankReflection[] mirrors = package.GetComponentsInChildren<RegionWaterBankReflection>();
+            float planeRms = mirrors.Length > 0 ? mirrors.Max(m => m.PlaneRms) : 0f;
+            int planeSamples = mirrors.Sum(m => m.SampleCount);
+            if (mirrors.Length > 0 && mirrors[0].Reflection) SaveReflection(mirrors[0].Reflection, Path.Combine(folder, "ground-bank-reflection.png"));
             SetView(camera, layout.views.First(v => v.id == "overview"));
-            SetPreviewSun(sun, 38);
+            SetPreviewSun(sun, 38, azimuth);
             foreach (GameObject item in details) item.SetActive(false);
             if (water) water.gameObject.SetActive(false);
             CaptureUntexturedTerrain(terrain, camera, folder);
-            RegionTerrainViewMenu.Capture(camera, folder, "overview-38-ground-materials.png");
+            Shot("overview-38-ground-materials.png");
             foreach (GameObject item in details) item.SetActive(true);
             if (water) water.gameObject.SetActive(true);
 
@@ -150,8 +158,15 @@ namespace Vastcore.RegionMap.Editor
             long triangles = package.GetComponentsInChildren<MeshFilter>().Where(f => !lowerRenderers.Contains(f.GetComponent<Renderer>()))
                 .Sum(f => TriangleCount(f.sharedMesh));
             string result = FormattableString.Invariant(
-                $"menu={OpenSelectedMenu}\npackage={id}\nprefabBuildMs={prefabBuildMs:F1}\nopenMs={watch.Elapsed.TotalMilliseconds:F1}\nparts={layout.parts.Length}\nviews={layout.views.Length}\ndecals={decals}\ngrassPlanted={planted}\nlodGroups={groups.Length}\nlod0Triangles={triangles}");
+                $"menu={OpenSelectedMenu}\npackage={id}\nprefabBuildMs={prefabBuildMs:F1}\nopenMs={watch.Elapsed.TotalMilliseconds:F1}\nparts={layout.parts.Length}\nviews={layout.views.Length}\ndecals={decals}\ngrassPlanted={planted}\nlodGroups={groups.Length}\nlod0Triangles={triangles}\nsunAzimuth={azimuth:F1}\nbankReflections={package.GetComponentsInChildren<RegionWaterBankReflection>().Length}\nbankReflectionsShown={reflected}\nbankReflectionPlaneRmsMetres={planeRms:F3}\nbankReflectionSamples={planeSamples}");
             File.WriteAllText(Path.Combine(folder, "unity-metrics.txt"), result);
+
+            // Bank reflections render for the capture camera at the capture's 16:9 before each shot.
+            void Shot(string name)
+            {
+                RegionWaterBankReflection.RefreshAll(camera, 16f / 9f);
+                RegionTerrainViewMenu.Capture(camera, folder, name);
+            }
         }
 
         // Runs the Preview menu entries on the open package: every view through Next View, then each sun altitude.
@@ -181,6 +196,25 @@ namespace Vastcore.RegionMap.Editor
                 throw new InvalidOperationException("Preview could not return to the walk view");
             verified.Add("Walk");
             File.WriteAllLines(Path.Combine(folder, "preview-menu-result.txt"), verified);
+        }
+
+        // The reflected view as the water samples it (HDR clamped to 8 bits; linear, so it reads darker than the frame).
+        private static void SaveReflection(RenderTexture reflection, string path)
+        {
+            var image = new Texture2D(reflection.width, reflection.height, TextureFormat.RGB24, false);
+            RenderTexture previous = RenderTexture.active;
+            try
+            {
+                RenderTexture.active = reflection;
+                image.ReadPixels(new Rect(0, 0, reflection.width, reflection.height), 0, 0);
+                image.Apply();
+                File.WriteAllBytes(path, image.EncodeToPNG());
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                Object.DestroyImmediate(image);
+            }
         }
 
         private static void CaptureUntexturedTerrain(Transform terrain, Camera camera, string folder)
@@ -247,7 +281,7 @@ namespace Vastcore.RegionMap.Editor
                     walkingGround = GameObject.Find(PreviewRoot).transform.Find(Terrain).GetComponentsInChildren<MeshCollider>();
                     maxEyeError = 0f;
                     capturedMidpoint = false;
-                    RegionTerrainViewMenu.Capture(walker.GetComponent<Camera>(), folder, "play-start.png");
+                    CaptureWalk(folder, "play-start.png");
                     walker.StartWalking();
                     Time.timeScale = 6f;
                 }
@@ -256,11 +290,11 @@ namespace Vastcore.RegionMap.Editor
                 if (!capturedMidpoint && walker.Progress >= 0.45f)
                 {
                     capturedMidpoint = true;
-                    RegionTerrainViewMenu.Capture(walker.GetComponent<Camera>(), folder, "play-mid.png");
+                    CaptureWalk(folder, "play-mid.png");
                 }
                 if (walker.Progress < 1f) return;
                 if (maxEyeError > 0.06f) throw new InvalidOperationException($"Route left ground by {maxEyeError:F3} m.");
-                RegionTerrainViewMenu.Capture(walker.GetComponent<Camera>(), folder, "play-end.png");
+                CaptureWalk(folder, "play-end.png");
                 string result = FormattableString.Invariant($"menu={OpenSelectedMenu}\npackage={ids[index]}\nrouteMetres={walker.Length:F2}\nmaxEyeHeightErrorMetres={maxEyeError:F4}\nprogress={walker.Progress:F2}");
                 File.WriteAllText(Path.Combine(folder, "play-result.txt"), result);
                 Debug.Log("[Environment Packages] " + result);
@@ -274,6 +308,13 @@ namespace Vastcore.RegionMap.Editor
             {
                 Finish(error);
             }
+        }
+
+        private static void CaptureWalk(string folder, string name)
+        {
+            Camera camera = walker.GetComponent<Camera>();
+            RegionWaterBankReflection.RefreshAll(camera, 16f / 9f);
+            RegionTerrainViewMenu.Capture(camera, folder, name);
         }
 
         // Opens a package the way a person does: select its layout.json, then the common Open Selected Package menu.

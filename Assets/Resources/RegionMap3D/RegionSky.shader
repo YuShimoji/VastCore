@@ -16,6 +16,7 @@ Shader "Vastcore/RegionSky"
         [HideInInspector] _RegionCloudView ("Region cloud heights and distance", Vector) = (0, 0, 0, 0)
         [HideInInspector] _RegionCloudNoiseOffset ("Cloud noise origin", Vector) = (0, 0, 0, 0)
         [HideInInspector] _RegionCloudDrift ("Cloud layer drift", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _RegionCloudLook ("Cloud sunlit brightness, shading relief", Vector) = (1, 1, 0, 0)
     }
     SubShader
     {
@@ -47,6 +48,7 @@ Shader "Vastcore/RegionSky"
                 float4 _RegionCloudView;      // 低い雲の底・頂、高い雲の高さ、水平の描画距離（m）
                 float4 _RegionCloudNoiseOffset;
                 float4 _RegionCloudDrift;
+                float4 _RegionCloudLook;      // 日の当たる面の明るさの倍率、陰影の強さの倍率（既定 1, 1 は従来の見え方）
             CBUFFER_END
 
             float RegionCloudDensity(float2 position, float mipLevel, bool high)
@@ -110,7 +112,7 @@ Shader "Vastcore/RegionSky"
                 // 切っていたため、薄いスライスが雲の縁に水平の横縞として見えた。短い刻みでも 85% は残し、遠景（長い刻み）は従来どおり全開にする。
                 float jitter = lerp(0.85, 1.0, smoothstep(350.0, 1700.0, stepLength));
                 float offset = lerp(0.5, lerp(0.16, 0.84, dither), jitter);
-                float3 lightColor = lerp(float3(0.92, 0.96, 1.0), _SunGlowColor.rgb, 0.46);
+                float3 lightColor = lerp(float3(0.92, 0.96, 1.0), _SunGlowColor.rgb, 0.46) * _RegionCloudLook.x;
                 float3 shadeColor = lerp(float3(0.28, 0.34, 0.45), horizon, 0.25);
                 float forward = pow(saturate(dot(view, sun)), 8.0);
                 float3 color = 0.0;
@@ -142,6 +144,8 @@ Shader "Vastcore/RegionSky"
                     float opacity = (1.0 - exp(-density * stepLength * 0.0045)) * visibility;
                     float sunFootprint = RegionCloudDensity(p.xz + sun.xz * 620.0, mipLevel, false);
                     float lit = saturate(0.48 + height * 0.48 + (footprint - sunFootprint) * 1.10 - density * 0.22);
+                    // 陰影の強さ：1 より大きいと日の当たる頂と陰の底の差が開き、積雲の立体が出る
+                    lit = saturate(0.5 + (lit - 0.5) * _RegionCloudLook.y);
                     float3 sampleColor = lerp(shadeColor, lightColor, lit) + lightColor * forward * (0.22 + 0.30 * lit);
                     float air = max(RegionTransmittance(p), 0.45 * visibility);
                     color += transmission * opacity * lerp(horizon, sampleColor, air);

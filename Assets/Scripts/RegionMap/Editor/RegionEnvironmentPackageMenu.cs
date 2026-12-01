@@ -63,6 +63,23 @@ namespace Vastcore.RegionMap.Editor
             /// <summary>Cloud amount like the 2D map's cloud cover (0 clears the sky), cloud shadow strength 0-1, and the cloud pattern seed.</summary>
             public float cloudCover = float.NaN, cloudShadow = float.NaN;
             public int cloudSeed = 0;
+            /// <summary>
+            /// Heading (degrees, Unity yaw) the sunlight travels toward, as Quaternion.Euler(altitude, sunAzimuth, 0). Left out: the
+            /// preview keeps its -38 (light toward north-north-west, the sun in the south-south-east). Turn it so the faces the
+            /// reference photo shows lit face the sun, e.g. a cliff facing -X needs the light heading roughly +X (60 to 120).
+            /// </summary>
+            public float sunAzimuth = float.NaN;
+            /// <summary>Multiplies the zenith and haze colours (RegionAtmosphere.SkyIntensity, 1 by default) to raise a dark upper sky.</summary>
+            public float skyIntensity = float.NaN;
+            /// <summary>How tightly the pale horizon band hugs the horizon (Region Sky, 1-12, 4.5 by default). Lower spreads it higher.</summary>
+            public float horizonSharpness = float.NaN;
+            /// <summary>
+            /// Low cloud layer base and top above the package ground (m; 1500 and 2600 by default). A lower base and a taller top
+            /// turn the thin layer into towering cumulus with sunlit tops over shaded bases.
+            /// </summary>
+            public float cloudBase = float.NaN, cloudTop = float.NaN;
+            /// <summary>Brightness of the sunlit cloud tops and depth of their shaded bases (Region Sky, 1 and 1 by default).</summary>
+            public float cloudBrightness = float.NaN, cloudRelief = float.NaN;
         }
 
         [Serializable]
@@ -126,6 +143,23 @@ namespace Vastcore.RegionMap.Editor
             public bool enabled = false;
             public string foam = "";
             public bool clearShallows = true;
+            /// <summary>
+            /// 0-1: mirror the banks into the surface (RegionWaterBankReflection, a planar reflection at the fitted water plane, in
+            /// the preview, the captures and the play walk). 0 keeps the sky-only reflection.
+            /// </summary>
+            public float reflectionStrength = 0f;
+
+            /// <summary>Material key without the per-renderer reflection, so turning it on keeps the package's material file.</summary>
+            public string MaterialKey() => "riverWater|" + JsonUtility.ToJson(new RiverWaterMaterial
+                { enabled = enabled, foam = foam, clearShallows = clearShallows });
+        }
+
+        [Serializable]
+        private sealed class RiverWaterMaterial
+        {
+            public bool enabled;
+            public string foam = "";
+            public bool clearShallows;
         }
 
         [Serializable]
@@ -267,12 +301,22 @@ namespace Vastcore.RegionMap.Editor
         private static void SetPreviewSunFromMenu(int altitude)
         {
             if (!IsPreviewOpen()) return;
-            SetPreviewSun(RenderSettings.sun, altitude);
+            SetPreviewSun(RenderSettings.sun, altitude, SunAzimuth(ReadLayout(OpenPackage())));
             SceneView.RepaintAll();
             EditorApplication.QueuePlayerLoopUpdate();
         }
 
-        private static void SetPreviewSun(Light sun, float altitude) => sun.transform.rotation = Quaternion.Euler(altitude, -38f, 0f);
+        private const float DefaultSunAzimuth = -38f;
+
+        /// <summary>The layout's declared sun heading, or the preview's -38.</summary>
+        private static float SunAzimuth(Layout layout)
+        {
+            float azimuth = layout?.atmosphere?.sunAzimuth ?? float.NaN;
+            return float.IsNaN(azimuth) ? DefaultSunAzimuth : azimuth;
+        }
+
+        private static void SetPreviewSun(Light sun, float altitude, float azimuth) =>
+            sun.transform.rotation = Quaternion.Euler(altitude, azimuth, 0f);
 
         // ---- layout.json ----
 
@@ -295,6 +339,8 @@ namespace Vastcore.RegionMap.Editor
                 if (string.IsNullOrWhiteSpace(part.name) || string.IsNullOrWhiteSpace(part.asset) ||
                     string.IsNullOrWhiteSpace(part.source) || !Roles.Contains(part.role))
                     throw new InvalidDataException("Invalid part (name, role, asset or source): " + part.name + " in " + path);
+                if (part.riverWater != null && !(part.riverWater.reflectionStrength >= 0f && part.riverWater.reflectionStrength <= 1f))
+                    throw new InvalidDataException("riverWater reflectionStrength is within 0-1: " + part.name + " in " + path);
                 if (part.scaleXYZ is { Length: > 0 })
                 {
                     if (part.scaleXYZ.Length != 3 || part.scaleXYZ.Any(s => !(s > 0f)))
@@ -324,6 +370,22 @@ namespace Vastcore.RegionMap.Editor
             PackageAtmosphere air = layout.atmosphere;
             if (air != null && (air.zenith is { Length: > 0 and not 3 } || air.fog is { Length: > 0 and not 3 }))
                 throw new InvalidDataException("atmosphere zenith and fog are linear [r, g, b] in " + path);
+            if (air != null)
+            {
+                if (!float.IsNaN(air.sunAzimuth) && !(Mathf.Abs(air.sunAzimuth) <= 360f))
+                    throw new InvalidDataException("atmosphere sunAzimuth is degrees within -360 to 360 in " + path);
+                if (!float.IsNaN(air.skyIntensity) && !(air.skyIntensity > 0f && air.skyIntensity <= 4f))
+                    throw new InvalidDataException("atmosphere skyIntensity is within 0-4 in " + path);
+                if (!float.IsNaN(air.horizonSharpness) && !(air.horizonSharpness >= 1f && air.horizonSharpness <= 12f))
+                    throw new InvalidDataException("atmosphere horizonSharpness is within 1-12 in " + path);
+                float cloudBase = float.IsNaN(air.cloudBase) ? 1500f : air.cloudBase;
+                float cloudTop = float.IsNaN(air.cloudTop) ? 2600f : air.cloudTop;
+                if (!(cloudBase >= 200f) || !(cloudTop >= cloudBase + 200f) || cloudTop > 12000f)
+                    throw new InvalidDataException("atmosphere cloudBase is at least 200 m and cloudTop 200 m above it, at most 12000 m, in " + path);
+                if (!float.IsNaN(air.cloudBrightness) && !(air.cloudBrightness > 0f && air.cloudBrightness <= 3f) ||
+                    !float.IsNaN(air.cloudRelief) && !(air.cloudRelief >= 0f && air.cloudRelief <= 3f))
+                    throw new InvalidDataException("atmosphere cloudBrightness is within 0-3 and cloudRelief 0-3 in " + path);
+            }
             return layout;
         }
 
@@ -415,6 +477,9 @@ namespace Vastcore.RegionMap.Editor
                 });
                 group.RecalculateBounds();
             }
+            // After the models are in place: the reflection fits its mirror plane to the water meshes.
+            if (water && string.IsNullOrEmpty(part.coastWater?.shore) && part.riverWater is { enabled: true, reflectionStrength: > 0f })
+                instance.AddComponent<RegionWaterBankReflection>().Configure(part.riverWater.reflectionStrength);
             if (part.role == Terrain)
             {
                 foreach (MeshFilter filter in near.GetComponentsInChildren<MeshFilter>())
@@ -523,7 +588,7 @@ namespace Vastcore.RegionMap.Editor
 
         private static Material PackageRiverWater(string folder, RiverWaterSlot slot, Dictionary<string, Material> materials)
         {
-            string key = "riverWater|" + JsonUtility.ToJson(slot);
+            string key = slot.MaterialKey();
             if (materials.TryGetValue(key, out Material cached)) return cached;
             var shader = Resources.Load<Shader>("RegionMap3D/RegionAlpineWater");
             if (!shader) throw new InvalidOperationException("Alpine river water shader is missing.");
@@ -782,7 +847,11 @@ namespace Vastcore.RegionMap.Editor
             air.PrepareSun();
             Action<Object> keep = asset => asset.hideFlags &= ~HideFlags.DontSave;
             air.Apply(camera, sun, 0f, keep);
+            // Without a declared heading the preview keeps the atmosphere's north-west sun until a Sun menu turns it.
+            if (!float.IsNaN(layout.atmosphere?.sunAzimuth ?? float.NaN))
+                SetPreviewSun(sun, PreviewSunAltitude, SunAzimuth(layout));
             if (clouds != null) RegionAtmosphere.ApplyCloudLayer(clouds, 1f, 0f, keep);
+            ApplySkyShape(layout.atmosphere);
             MeshCollider[] ground = sample.transform.Find(Terrain).GetComponentsInChildren<MeshCollider>();
             camera.gameObject.AddComponent<RegionParkWalk>().Configure(GroundRoute(layout.WalkPoints, ground));
             SetView(camera, layout.views.First(v => v.id == "ground"));
@@ -816,6 +885,7 @@ namespace Vastcore.RegionMap.Editor
                 Override(ref air.Contrast, overrides.contrast);
                 Override(ref air.Saturation, overrides.saturation);
                 Override(ref air.CloudShadowStrength, overrides.cloudShadow);
+                Override(ref air.SkyIntensity, overrides.skyIntensity);
                 Override(ref cover, overrides.cloudCover);
                 if (overrides.zenith is { Length: 3 }) air.Zenith = new Color(overrides.zenith[0], overrides.zenith[1], overrides.zenith[2]);
                 if (overrides.fog is { Length: 3 }) air.Fog = new Color(overrides.fog[0], overrides.fog[1], overrides.fog[2]);
@@ -836,6 +906,31 @@ namespace Vastcore.RegionMap.Editor
             static void Override(ref float target, float value)
             {
                 if (!float.IsNaN(value)) target = value;
+            }
+        }
+
+        /// <summary>
+        /// The layout's sky shape on the Region Sky material ApplyCloudLayer just set up. Every value left out keeps the
+        /// material's own default, so packages without these keys render as before.
+        /// </summary>
+        private static void ApplySkyShape(PackageAtmosphere overrides)
+        {
+            Material sky = RenderSettings.skybox;
+            if (overrides == null || !sky) return;
+            if (!float.IsNaN(overrides.horizonSharpness) && sky.HasProperty("_HorizonSharpness"))
+                sky.SetFloat("_HorizonSharpness", overrides.horizonSharpness);
+            if (sky.HasProperty("_RegionCloudLook") && (!float.IsNaN(overrides.cloudBrightness) || !float.IsNaN(overrides.cloudRelief)))
+                sky.SetVector("_RegionCloudLook", new Vector4(
+                    float.IsNaN(overrides.cloudBrightness) ? 1f : overrides.cloudBrightness,
+                    float.IsNaN(overrides.cloudRelief) ? 1f : overrides.cloudRelief, 0f, 0f));
+            if ((!float.IsNaN(overrides.cloudBase) || !float.IsNaN(overrides.cloudTop)) && sky.HasProperty("_RegionCloudView"))
+            {
+                Vector4 view = sky.GetVector("_RegionCloudView");
+                // The package ground is at 0 (ApplyCloudLayer's groundHeight); the high streaks stay above the taller layer.
+                if (!float.IsNaN(overrides.cloudBase)) view.x = overrides.cloudBase;
+                if (!float.IsNaN(overrides.cloudTop)) view.y = overrides.cloudTop;
+                view.z = Mathf.Max(view.z, view.y + 1500f);
+                sky.SetVector("_RegionCloudView", view);
             }
         }
 

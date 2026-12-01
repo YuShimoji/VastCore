@@ -67,6 +67,18 @@ namespace Vastcore.RegionMap
         public float minNormalY = 0.7f;
         /// <summary>Metres kept clear on each side of the walking route.</summary>
         public float routeClearance = 0.75f;
+        /// <summary>
+        /// Metres over which the grass grows from short and sparse to its full height and cover at every edge of where it may
+        /// stand: beyond <see cref="routeClearance"/> of the walk, and inside the edges of the allowed <see cref="slots"/> (a path
+        /// painted in its own ground material), the avoid polygons, the area and slopes steeper than minNormalY. 0: hard edges,
+        /// as before; about 1.2 m softens a worn path margin.
+        /// </summary>
+        public float routeFeather = 0f;
+        /// <summary>
+        /// 0-1: how far broad patches (about 15-20 m) differ in height and cover, from a lush tall stand to a short thin one.
+        /// 0 keeps the even meadow of the height and coverage ranges alone.
+        /// </summary>
+        public float patchContrast = 0f;
         /// <summary>Share (0-1) of wide curtains that carry the pale dry-grass tile. It reads as a white fan head when every plant has it.</summary>
         public float accent = 0.12f;
         /// <summary>Leaf tint (#RRGGBB, multiplies the meadow atlas). Empty: the atlas colour.</summary>
@@ -96,6 +108,10 @@ namespace Vastcore.RegionMap
                 throw new ArgumentException("grassScatter " + name + ": coverage is [low, high] within 0-1 in " + where);
             if (!(nearBlades >= 0f) || nearBlades > 30f)
                 throw new ArgumentException("grassScatter " + name + ": nearBlades is metres within 0-30 in " + where);
+            if (!(routeFeather >= 0f) || routeFeather > 3f)
+                throw new ArgumentException("grassScatter " + name + ": routeFeather is metres within 0-3 in " + where);
+            if (!(patchContrast >= 0f) || patchContrast > 1f)
+                throw new ArgumentException("grassScatter " + name + ": patchContrast is a share within 0-1 in " + where);
             if (accent < 0f || accent > 1f)
                 throw new ArgumentException("grassScatter " + name + ": accent is a share within 0-1 in " + where);
             if (!string.IsNullOrEmpty(tint) && !ColorUtility.TryParseHtmlString(tint, out _))
@@ -222,6 +238,7 @@ namespace Vastcore.RegionMap
             var nearTiles = new Dictionary<Vector2Int, RegionGrasslandCover.MeadowCurtainMesh>();
             Vector2 heightRange = entry.Height, coverage = entry.Coverage;
             uint salt = 4211u + (uint)entry.seed * 7919u;
+            EdgeField edges = entry.routeFeather > 0f ? EdgeField.Build(this, entry, area, bounds, colliders, top, depth) : null;
 
             // Wide curtains over the whole area.
             int columns = Mathf.CeilToInt(bounds.width / entry.spacing), rows = Mathf.CeilToInt(bounds.height / entry.spacing);
@@ -232,10 +249,12 @@ namespace Vastcore.RegionMap
                 float z = bounds.yMin + (j + RegionNoise.Hash01(i, j, salt + 1)) * entry.spacing;
                 float growth = Mathf.PerlinNoise(x * .22f + 15f + entry.seed, z * .15f + 1f);
                 float keep = Mathf.Lerp(coverage.x, coverage.y, Ramp(.3f, .62f, growth));
+                Vector2 shape = Shape(entry, edges, x, z);
+                keep *= shape.y;
                 if (RegionNoise.Hash01(i, j, salt + 2) > keep || !Allowed(entry, area, x, z)) continue;
                 if (!Ground(colliders, entry, x, z, top, depth, out Vector3 foot, out Vector3 normal)) continue;
                 float variety = RegionNoise.Hash01(i, j, salt + 3);
-                float height = Mathf.Lerp(heightRange.x, heightRange.y, growth);
+                float height = Mathf.Lerp(heightRange.x, heightRange.y, growth) * shape.x;
                 // The boards of a plant run along the shared wind field within 14 degrees (a small per-plant jitter only). Boards turned against
                 // each other read as plus and X shapes on short grass, whether they cross at one root or between random neighbours.
                 float wind = WindAt(x, z, entry.seed) + (RegionNoise.Hash01(i, j, salt + 4) - .5f) * .56f;
@@ -263,10 +282,12 @@ namespace Vastcore.RegionMap
                     float growth = Mathf.PerlinNoise(x * .22f + 15f + entry.seed, z * .15f + 1f);
                     // Plants thin out only slightly with distance; the curtains widen instead, so the far edge stays closed.
                     float keep = Mathf.Lerp(.99f, .80f, Ramp(8f, entry.nearReach, reach)) * Mathf.Lerp(.9f, 1f, Ramp(.3f, .6f, growth));
+                    Vector2 shape = Shape(entry, edges, x, z);
+                    keep *= shape.y;
                     if (RegionNoise.Hash01(i, j, salt + 13) > keep || !Allowed(entry, area, x, z)) continue;
                     if (!Ground(colliders, entry, x, z, top, depth, out Vector3 foot, out Vector3 normal)) continue;
                     NearColony(Curtains(nearTiles, foot), foot, normal, growth, RegionNoise.Hash01(i, j, salt + 14),
-                        RegionNoise.Hash01(i, j, salt + 15), reach, entry, heightRange, spacing, i, j, salt, WindAt(x, z, entry.seed));
+                        RegionNoise.Hash01(i, j, salt + 15), reach, entry, heightRange * shape.x, spacing, i, j, salt, WindAt(x, z, entry.seed));
                     Planted++;
                 }
             }
@@ -277,13 +298,115 @@ namespace Vastcore.RegionMap
                 AddTile(mesh.ToMesh($"{entry.name} near {key.x},{key.y}"), material);
         }
 
+        /// <summary>
+        /// Height scale (x) and cover scale (y) at a point: the soft path margin of routeFeather and the broad patches of
+        /// patchContrast. Both off return (1, 1), so the meadow is planted exactly as without them.
+        /// </summary>
+        private Vector2 Shape(RegionPackageGrassSettings entry, EdgeField edges, float x, float z)
+        {
+            float height = 1f, cover = 1f;
+            if (entry.routeFeather > 0f)
+            {
+                // Metres inside the nearest edge: the walk's clearance, or the edge of the ground the grass may stand on.
+                float inside = edges?.Inside(x, z) ?? float.MaxValue;
+                if (route.Length >= 2) inside = Mathf.Min(inside, RouteDistance(x, z) - Mathf.Max(0f, entry.routeClearance));
+                float edge = Mathf.SmoothStep(0f, 1f, Ramp(0f, entry.routeFeather, inside));
+                // Trampled margin: short, still closed turf at the edge (thinning it shows single boards), rising into the full sward.
+                height *= Mathf.Lerp(.28f, 1f, edge);
+                cover *= Mathf.Lerp(.65f, 1f, edge);
+            }
+            if (entry.patchContrast > 0f)
+            {
+                float patch = Mathf.PerlinNoise(x * .057f + 31.7f + entry.seed * 2.3f, z * .051f + 7.9f);
+                float stand = Mathf.SmoothStep(0f, 1f, Ramp(.22f, .78f, patch));
+                height *= Mathf.Lerp(1f, Mathf.Lerp(.52f, 1.45f, stand), entry.patchContrast);
+                cover *= Mathf.Lerp(1f, Mathf.Lerp(.75f, 1.04f, stand), entry.patchContrast);
+            }
+            return new Vector2(height, cover);
+        }
+
         private bool Allowed(RegionPackageGrassSettings entry, RegionPackagePolygon area, float x, float z)
+        {
+            if (!InArea(entry, area, x, z)) return false;
+            return entry.routeClearance <= 0f || route.Length < 2 || RouteDistance(x, z) >= entry.routeClearance;
+        }
+
+        private static bool InArea(RegionPackageGrassSettings entry, RegionPackagePolygon area, float x, float z)
         {
             if (area.points.Length >= 6 && !area.Contains(x, z)) return false;
             if (entry.avoid != null)
                 foreach (RegionPackagePolygon polygon in entry.avoid)
                     if (polygon != null && polygon.Contains(x, z)) return false;
-            return entry.routeClearance <= 0f || route.Length < 2 || RouteDistance(x, z) >= entry.routeClearance;
+            return true;
+        }
+
+        /// <summary>
+        /// Distance (m) from each point to the nearest place the grass may not stand (outside the area, in an avoid polygon, off
+        /// the allowed slots or too steep), on a grid of about a third of routeFeather (0.25-0.5 m), by a two-pass chamfer transform.
+        /// </summary>
+        private sealed class EdgeField
+        {
+            private Rect _rect;
+            private float _cell;
+            private int _width, _height;
+            private float[] _distance;
+
+            public static EdgeField Build(RegionPackageGrassScatter owner, RegionPackageGrassSettings entry, RegionPackagePolygon area,
+                Rect bounds, MeshCollider[] colliders, float top, float depth)
+            {
+                float cell = Mathf.Clamp(entry.routeFeather / 3f, .25f, .5f);
+                var field = new EdgeField
+                {
+                    _rect = bounds, _cell = cell,
+                    _width = Mathf.Max(1, Mathf.CeilToInt(bounds.width / cell) + 1),
+                    _height = Mathf.Max(1, Mathf.CeilToInt(bounds.height / cell) + 1),
+                };
+                const float far = 1e6f;
+                var d = field._distance = new float[field._width * field._height];
+                for (int j = 0; j < field._height; j++)
+                for (int i = 0; i < field._width; i++)
+                {
+                    float x = bounds.xMin + i * cell, z = bounds.yMin + j * cell;
+                    bool open = InArea(entry, area, x, z) && owner.Ground(colliders, entry, x, z, top, depth, out _, out _);
+                    d[i + j * field._width] = open ? far : 0f;
+                }
+                float straight = cell, diagonal = cell * 1.41421356f;
+                int w = field._width, h = field._height;
+                for (int j = 0; j < h; j++)
+                for (int i = 0; i < w; i++)
+                {
+                    int k = i + j * w;
+                    if (i > 0) d[k] = Mathf.Min(d[k], d[k - 1] + straight);
+                    if (j > 0)
+                    {
+                        d[k] = Mathf.Min(d[k], d[k - w] + straight);
+                        if (i > 0) d[k] = Mathf.Min(d[k], d[k - w - 1] + diagonal);
+                        if (i < w - 1) d[k] = Mathf.Min(d[k], d[k - w + 1] + diagonal);
+                    }
+                }
+                for (int j = h - 1; j >= 0; j--)
+                for (int i = w - 1; i >= 0; i--)
+                {
+                    int k = i + j * w;
+                    if (i < w - 1) d[k] = Mathf.Min(d[k], d[k + 1] + straight);
+                    if (j < h - 1)
+                    {
+                        d[k] = Mathf.Min(d[k], d[k + w] + straight);
+                        if (i < w - 1) d[k] = Mathf.Min(d[k], d[k + w + 1] + diagonal);
+                        if (i > 0) d[k] = Mathf.Min(d[k], d[k + w - 1] + diagonal);
+                    }
+                }
+                return field;
+            }
+
+            /// <summary>Metres inside the nearest edge (0 at it); far from every edge, a large number.</summary>
+            public float Inside(float x, float z)
+            {
+                int i = Mathf.Clamp(Mathf.RoundToInt((x - _rect.xMin) / _cell), 0, _width - 1);
+                int j = Mathf.Clamp(Mathf.RoundToInt((z - _rect.yMin) / _cell), 0, _height - 1);
+                // The grid edge is the boundary of a blocked cell; half a cell lies on its open side.
+                return Mathf.Max(0f, _distance[i + j * _width] - _cell * .5f);
+            }
         }
 
         // Casts down onto the terrain; returns the foot and normal in this component's space.

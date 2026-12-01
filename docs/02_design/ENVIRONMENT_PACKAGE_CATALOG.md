@@ -69,6 +69,8 @@ FBX を組み合わせる区画の編集元は各フォルダの `layout.json`�
 
 C# を足さずに書ける追加の項目は、部品の `scaleXYZ`（非一様の拡大。最大と最小の比は1.35まで）、`decals[]`（URP DBuffer の `DecalProjector`。`baseMap` の α が不透明度、`position`・`size`・`yaw`/`pitch`）、`grassScatter[]`（草原の受入済みの草カーテンと近景の株。地形の元のスロット名 `slots`・`area`/`avoid` の多角形・密度・草丈で指定）、`farClip`、`atmosphere`（晴天午後の設計値からの差分。雲量 `cloudCover` と雲の影 `cloudShadow` を含む）。書き方の例は `RoadDrainage` の `grassScatter` と `UrbanMainStreet` の `decals`。
 
+2026-12-01 Track B-4 で足した任意の項目（書かなければ従来どおり）：`atmosphere.sunAzimuth`（光の進む向きの yaw 度。既定 -38。開く・Sun メニュー・撮影の全部に効く。-X 向きの崖と手前の岩の両方を照らすには 45 前後）、`skyIntensity`（天頂と霞の明るさの倍率）、`horizonSharpness`（1〜12、既定 4.5。下げると地平の白みが上まで広がる）、`cloudBase`/`cloudTop`（低い雲層の底と頂 m、既定 1500/2600）、`cloudBrightness`/`cloudRelief`（雲の日向の明るさ・陰影の強さ、既定 1/1）。水面 `riverWater.reflectionStrength`（0〜1。`RegionWaterBankReflection` が水面頂点を最大1024点保存し、視線の先の水面に平面を当て直して対岸を映す。撮影・Play 歩行でも働く）。`grassScatter[].routeFeather`（m。歩行の空き・`slots`・`avoid`・範囲・急斜面の縁から内側へ低く閉じた芝から全高へ漸増）と `patchContrast`（0〜1。15〜20 m のパッチごとの草丈・被覆の差）。試験値（`sunAzimuth` 45、`reflectionStrength` 0.9、`routeFeather` 1.2、`patchContrast` 0.55、空 1.35/2.6/900/3600/1.15/1.6）の撮影は [trackB4](<D:/AI-Runs/VastCore/environment-rig-20261201/trackB4/>)。
+
 地面の各層は色の画像の隣の Displacement・Roughness・AmbientOcclusion（Poly Haven は `_disp_`・`_rough_`・`_ao_`）を自動で読み、3層の高さブレンドに使う。
 
 地表の `groundLayers` は頂点の RGB で3種の材質の割合、Aで地表の暗さを指定する。`keepGroundSlots` で舗装面の材質を保ち、`foliageSlots` で草と葉に `Vastcore/RegionPlants` を使う。草の根元と礫は地形の三角形に合わせ、高さの違う草を岸・根返りの脇・法面に置く。歩行帯と流水・排水部は空ける。
