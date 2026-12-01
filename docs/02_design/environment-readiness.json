@@ -1959,7 +1959,7 @@
         ],
         "external": "Poly Haven・ambientCG（CC0）",
         "gaps": [
-          "針葉樹（並行の Track A 作業で build_conifer_cards.py を試作中、未commit）",
+          "針葉樹の樹形は build_conifer_cards.py の2段だけ（成木 18〜26 m の mature_fir_a、中木 14 m の fir_b・fir_c。20b9c896・7628b81 で本人受入）",
           "写実の木の遠景の板"
         ],
         "rdCandidates": [
