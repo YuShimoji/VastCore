@@ -1872,6 +1872,375 @@
       "license": "CC0-1.0",
       "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py (Blender 5.2)",
       "reference": "photogrammetry scan; continuous grey rock face with stepped blocks and deep vertical joints (right bank, open ends); 943,284 source tris; isotropic scale 1.0; original UVs and OpenGL normal map"
+    },
+    {
+      "fbx": "NAT/nat_granite_slab/nat_granite_slab__granite_lichen_slab_lod0.fbx",
+      "fbxSha256": "27fdf626d287f871910009b58624c47a7eb3c1349604659823392b80c661f8db",
+      "triangles": 8994,
+      "source": "https://polyhaven.com/a/rock_moss_set_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py granite (Blender 5.2)",
+      "reference": "photogrammetry scan; light grey granite slab with an inclined planar break, sharp ridge and white lichen (foreground bank); 8,994 source tris; isotropic scale 1.0; original UVs and OpenGL normal map; source object rock_moss_set_01_rock06; albedo rebaked from ambientCG Rock046L (CC0)",
+      "layoutPart": {
+        "name": "granite_lichen_slab",
+        "role": "landmark",
+        "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_lichen_slab_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_lichen_slab_lod1.fbx",
+        "materials": [
+          {
+            "slot": "DS011_Baked_rock_moss_set_01_granite",
+            "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+            "packed": true
+          }
+        ],
+        "source": "https://polyhaven.com/a/rock_moss_set_01"
+      }
+    },
+    {
+      "fbx": "NAT/nat_granite_slab/nat_granite_slab__granite_lichen_slab_lod1.fbx",
+      "fbxSha256": "9798812787bace3b17c7ff757c446ce73c4dc7892aba1276433af1331894e499",
+      "triangles": 2698,
+      "source": "https://polyhaven.com/a/rock_moss_set_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py granite (Blender 5.2)",
+      "reference": "photogrammetry scan; light grey granite slab with an inclined planar break, sharp ridge and white lichen (foreground bank); 8,994 source tris; isotropic scale 1.0; original UVs and OpenGL normal map; source object rock_moss_set_01_rock06; albedo rebaked from ambientCG Rock046L (CC0)"
+    },
+    {
+      "fbx": "NAT/nat_granite_slab/nat_granite_slab__granite_waterline_slab_lod0.fbx",
+      "fbxSha256": "339aad9a5a079787a6edbb3375b89af61c0f7bb18a40820658ff88e895c83d1e",
+      "triangles": 5000,
+      "source": "https://polyhaven.com/a/rock_moss_set_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py granite (Blender 5.2)",
+      "reference": "photogrammetry scan; low light grey granite slab with a broad top (shallow water, partially buried); 5,000 source tris; isotropic scale 1.0; original UVs and OpenGL normal map; source object rock_moss_set_01_rock03; albedo rebaked from ambientCG Rock046L (CC0)",
+      "layoutPart": {
+        "name": "granite_waterline_slab",
+        "role": "cover",
+        "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_waterline_slab_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_waterline_slab_lod1.fbx",
+        "materials": [
+          {
+            "slot": "DS011_Baked_rock_moss_set_01_granite",
+            "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+            "packed": true
+          }
+        ],
+        "source": "https://polyhaven.com/a/rock_moss_set_01"
+      }
+    },
+    {
+      "fbx": "NAT/nat_granite_slab/nat_granite_slab__granite_waterline_slab_lod1.fbx",
+      "fbxSha256": "e1158f52cd3f0dc7b08830c1acd048f700cb73e5a2d70a3b4e522d183ef73a7f",
+      "triangles": 1500,
+      "source": "https://polyhaven.com/a/rock_moss_set_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py granite (Blender 5.2)",
+      "reference": "photogrammetry scan; low light grey granite slab with a broad top (shallow water, partially buried); 5,000 source tris; isotropic scale 1.0; original UVs and OpenGL normal map; source object rock_moss_set_01_rock03; albedo rebaked from ambientCG Rock046L (CC0)"
+    },
+    {
+      "fbx": "NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "fbxSha256": "20a7aa6bb716bf0dfd53ecfc9828a1f7183290ed176bf95e0f547b44301393b1",
+      "triangles": 10000,
+      "source": "https://polyhaven.com/a/rock_moss_set_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py granite (Blender 5.2)",
+      "reference": "photogrammetry scan; flat-topped light grey granite block with jointed sides (bank edge, path side); 16,548 source tris; isotropic scale 1.0; original UVs and OpenGL normal map; source object rock_moss_set_01_rock05; albedo rebaked from ambientCG Rock046L (CC0)",
+      "layoutPart": {
+        "name": "granite_flat_block",
+        "role": "landmark",
+        "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+        "materials": [
+          {
+            "slot": "DS011_Baked_rock_moss_set_01_granite",
+            "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+            "packed": true
+          }
+        ],
+        "source": "https://polyhaven.com/a/rock_moss_set_01"
+      }
+    },
+    {
+      "fbx": "NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "fbxSha256": "9fdb70345fe7d6c324bb2accdd6a212018cdf99fd6e83fc6a217e88c339d868b",
+      "triangles": 3000,
+      "source": "https://polyhaven.com/a/rock_moss_set_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py granite (Blender 5.2)",
+      "reference": "photogrammetry scan; flat-topped light grey granite block with jointed sides (bank edge, path side); 16,548 source tris; isotropic scale 1.0; original UVs and OpenGL normal map; source object rock_moss_set_01_rock05; albedo rebaked from ambientCG Rock046L (CC0)"
+    },
+    {
+      "fbx": "NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "fbxSha256": "dc0c6173b6c013fc3a834c36af59751d6cdac300bda5da3e6595a21c706f0464",
+      "triangles": 11489,
+      "source": "https://polyhaven.com/a/fir_tree_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
+      "reference": "mature fir, 18.9 m, dense layered crown (foreground framing, bank stands); source object fir_tree_01_a_LOD0 (4,176,819 tris); height 18.93 m; isotropic scale 1.0; crown radius 3.03 m; 505 branch sectors; trunk and bark keep source UVs",
+      "layoutPart": {
+        "name": "mature_fir_a",
+        "role": "context",
+        "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+        "materials": [
+          {
+            "slot": "DS011_Baked_fir_tree_01_trunk_a",
+            "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+            "packed": true
+          },
+          {
+            "slot": "DS011_Baked_fir_tree_01_bark",
+            "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+            "packed": true
+          },
+          {
+            "slot": "DS011_Baked_fir_tree_01_cards",
+            "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+            "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+            "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+            "packed": true,
+            "cutoff": 0.5
+          }
+        ],
+        "foliage": [
+          "DS011_Baked_fir_tree_01_cards"
+        ],
+        "source": "https://polyhaven.com/a/fir_tree_01"
+      }
+    },
+    {
+      "fbx": "NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "fbxSha256": "1569800fdf673e0cb8c509db1e583363f956d244ea3cafff82e33f61cd3e865f",
+      "triangles": 1388,
+      "source": "https://polyhaven.com/a/fir_tree_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
+      "reference": "mature fir, 18.9 m, dense layered crown (foreground framing, bank stands); source object fir_tree_01_a_LOD0 (4,176,819 tris); height 18.93 m; isotropic scale 1.0; crown radius 3.03 m; 222 branch sectors; trunk and bark keep source UVs"
+    },
+    {
+      "fbx": "NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "fbxSha256": "30ee009c8bc7cc007a812f5e893c64c170b917f74b51000c13ffd4d1e49119e8",
+      "triangles": 7277,
+      "source": "https://polyhaven.com/a/fir_tree_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
+      "reference": "fir, 14.0 m, narrow crown (stand filler, cliff crest); source object fir_tree_01_b_LOD0 (2,300,624 tris); height 14.06 m; isotropic scale 1.0; crown radius 2.76 m; 271 branch sectors; trunk and bark keep source UVs",
+      "layoutPart": {
+        "name": "fir_b",
+        "role": "context",
+        "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+        "materials": [
+          {
+            "slot": "DS011_Baked_fir_tree_01_trunk_b",
+            "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+            "packed": true
+          },
+          {
+            "slot": "DS011_Baked_fir_tree_01_bark",
+            "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+            "packed": true
+          },
+          {
+            "slot": "DS011_Baked_fir_tree_01_cards",
+            "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+            "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+            "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+            "packed": true,
+            "cutoff": 0.5
+          }
+        ],
+        "foliage": [
+          "DS011_Baked_fir_tree_01_cards"
+        ],
+        "source": "https://polyhaven.com/a/fir_tree_01"
+      }
+    },
+    {
+      "fbx": "NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "fbxSha256": "33ea3c074f59a2ec9d7e3b29bfb078b705acf51a9870e6face82a580a01e7a84",
+      "triangles": 1027,
+      "source": "https://polyhaven.com/a/fir_tree_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
+      "reference": "fir, 14.0 m, narrow crown (stand filler, cliff crest); source object fir_tree_01_b_LOD0 (2,300,624 tris); height 14.06 m; isotropic scale 1.0; crown radius 2.76 m; 132 branch sectors; trunk and bark keep source UVs"
+    },
+    {
+      "fbx": "NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
+      "fbxSha256": "fd74056920d2b99f8e538303440dfb0c235cbc006561167ba01f038702ffa86a",
+      "triangles": 5334,
+      "source": "https://polyhaven.com/a/fir_tree_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
+      "reference": "fir, 14.4 m, open crown (stand edge, cliff crest); source object fir_tree_01_c_LOD0 (505,494 tris); height 14.52 m; isotropic scale 1.0; crown radius 3.26 m; 163 branch sectors; trunk and bark keep source UVs",
+      "layoutPart": {
+        "name": "fir_c",
+        "role": "context",
+        "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod1.fbx",
+        "materials": [
+          {
+            "slot": "DS011_Baked_fir_tree_01_bark",
+            "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+            "packed": true
+          },
+          {
+            "slot": "DS011_Baked_fir_tree_01_cards",
+            "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+            "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+            "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+            "packed": true,
+            "cutoff": 0.5
+          }
+        ],
+        "foliage": [
+          "DS011_Baked_fir_tree_01_cards"
+        ],
+        "source": "https://polyhaven.com/a/fir_tree_01"
+      }
+    },
+    {
+      "fbx": "NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod1.fbx",
+      "fbxSha256": "386ccb0fc60bd59432be6d28ebe6919c6b57fbcb49024d68588fb4ebca180d90",
+      "triangles": 860,
+      "source": "https://polyhaven.com/a/fir_tree_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
+      "reference": "fir, 14.4 m, open crown (stand edge, cliff crest); source object fir_tree_01_c_LOD0 (505,494 tris); height 14.52 m; isotropic scale 1.0; crown radius 3.26 m; 90 branch sectors; trunk and bark keep source UVs"
+    },
+    {
+      "fbx": "NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod0.fbx",
+      "fbxSha256": "6639f5704cb9a33ed9f37efe1419e14efc9ba4502400d28a976a56287c2e979b",
+      "triangles": 4304,
+      "source": "https://polyhaven.com/a/fir_tree_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
+      "reference": "nine firs on a 22 x 18 m patch (wooded slope 80-250 m); 9 firs a/b/c at source size (isotropic scale 1.0), coarse cards",
+      "layoutPart": {
+        "name": "far_fir_stand_9",
+        "role": "context",
+        "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod1.fbx",
+        "materials": [
+          {
+            "slot": "DS011_Baked_fir_tree_01_trunk_a",
+            "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+            "packed": true
+          },
+          {
+            "slot": "DS011_Baked_fir_tree_01_trunk_b",
+            "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+            "packed": true
+          },
+          {
+            "slot": "DS011_Baked_fir_tree_01_bark",
+            "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+            "packed": true
+          },
+          {
+            "slot": "DS011_Baked_fir_tree_01_cards",
+            "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+            "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+            "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+            "packed": true,
+            "cutoff": 0.5
+          }
+        ],
+        "foliage": [
+          "DS011_Baked_fir_tree_01_cards"
+        ],
+        "source": "https://polyhaven.com/a/fir_tree_01"
+      }
+    },
+    {
+      "fbx": "NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod1.fbx",
+      "fbxSha256": "56439640e520a6795de6bd27fda97c58f248737f349204e3270258f726a1a2ac",
+      "triangles": 1183,
+      "source": "https://polyhaven.com/a/fir_tree_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
+      "reference": "nine firs on a 22 x 18 m patch (wooded slope 80-250 m); 9 firs a/b/c at source size (isotropic scale 1.0), coarse cards"
+    },
+    {
+      "fbx": "NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "fbxSha256": "69580693a8ab75e7cb31229d82aa65e841ad7948bf94716d8be63fbaa8fe2aa2",
+      "triangles": 6868,
+      "source": "https://polyhaven.com/a/fir_tree_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
+      "reference": "fourteen firs in a 40 x 12 m band (ridge line, valley side 80-250 m); 14 firs a/b/c at source size (isotropic scale 1.0), coarse cards",
+      "layoutPart": {
+        "name": "far_fir_ridge_14",
+        "role": "context",
+        "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+        "materials": [
+          {
+            "slot": "DS011_Baked_fir_tree_01_trunk_a",
+            "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+            "packed": true
+          },
+          {
+            "slot": "DS011_Baked_fir_tree_01_trunk_b",
+            "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+            "packed": true
+          },
+          {
+            "slot": "DS011_Baked_fir_tree_01_bark",
+            "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+            "packed": true
+          },
+          {
+            "slot": "DS011_Baked_fir_tree_01_cards",
+            "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+            "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+            "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+            "packed": true,
+            "cutoff": 0.5
+          }
+        ],
+        "foliage": [
+          "DS011_Baked_fir_tree_01_cards"
+        ],
+        "source": "https://polyhaven.com/a/fir_tree_01"
+      }
+    },
+    {
+      "fbx": "NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "fbxSha256": "0c2d25a67a0c2161aabc80c7029feb97c9abe9cc801d7a3195598021cb3bed5d",
+      "triangles": 1880,
+      "source": "https://polyhaven.com/a/fir_tree_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
+      "reference": "fourteen firs in a 40 x 12 m band (ridge line, valley side 80-250 m); 14 firs a/b/c at source size (isotropic scale 1.0), coarse cards"
     }
   ]
 }

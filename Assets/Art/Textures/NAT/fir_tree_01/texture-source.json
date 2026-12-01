@@ -1,0 +1,39 @@
+{
+  "sets": [
+    {
+      "files": [
+        "fir_tree_01_bark_arm_2k.jpg",
+        "fir_tree_01_bark_diff_2k.jpg",
+        "fir_tree_01_bark_nor_gl_2k.jpg",
+        "fir_tree_01_trunk_a_arm_2k.jpg",
+        "fir_tree_01_trunk_a_diff_2k.jpg",
+        "fir_tree_01_trunk_a_nor_gl_2k.jpg",
+        "fir_tree_01_trunk_b_arm_2k.jpg",
+        "fir_tree_01_trunk_b_diff_2k.jpg",
+        "fir_tree_01_trunk_b_nor_gl_2k.jpg"
+      ],
+      "origin": "downloaded",
+      "source": "https://polyhaven.com/a/fir_tree_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-01",
+      "tileMetres": 0,
+      "notes": "Original 2K trunk and bark maps, byte-for-byte. glTF KHR_texture_transform of bark and trunk_c is baked into the model UVs, so Unity samples them without a transform. ARM = AO/roughness/metallic."
+    },
+    {
+      "files": [
+        "fir_tree_01_cards_Color.png",
+        "fir_tree_01_cards_NormalGL.png",
+        "fir_tree_01_cards_arm.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/build_conifer_cards.py",
+      "source": "https://polyhaven.com/a/fir_tree_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-01",
+      "tileMetres": 0,
+      "notes": "8 x 4 atlas of 1 x 2 branch tiles: orthographic, depth-darkened renders of 16 real branch sectors of tree a from above the branch plane (0-15) and edge-on (16-31), base at the bottom, tapering spray-outline trim, graded x(0.8, 0.84, 0.78) toward the reference crowns. Colour alpha = cutout; transparent texels dilated. Flat normal; ARM AO from spray density, roughness 0.82, metallic 0."
+    }
+  ]
+}

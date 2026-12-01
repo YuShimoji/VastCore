@@ -181,7 +181,7 @@ def main():
 
     low0 = decimated_copy(high, "LOD0", job["lod0"])
     # This slot name is used by the Unity layout bindings and the Blender contact sheet.
-    material_name = "DS011_Baked_" + job["id"]
+    material_name = job.get("material") or "DS011_Baked_" + job["id"]
     mat = bpy.data.materials.new(material_name)
     low0.data.materials.clear()
     low0.data.materials.append(mat)

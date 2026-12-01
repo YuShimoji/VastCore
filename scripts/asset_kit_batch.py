@@ -9,6 +9,8 @@ One table (ROCKS, DECALS) drives the whole batch, so a new kit is a new row and 
     python scripts/asset_kit_batch.py meta               # Unity .meta and rock material bindings (DS-012 import defaults)
     python scripts/asset_kit_batch.py records            # model-source.json / texture-source.json rows
     python scripts/asset_kit_batch.py track-a2           # CC0 cliff, pebble and foliage pairs + layout parts
+    python scripts/asset_kit_batch.py granite            # Track A-4: light grey granite slabs on scan UVs
+    python scripts/asset_kit_batch.py conifers           # Track A-4: mature fir card trees and far stand clusters
     python scripts/asset_kit_batch.py all                # rebuild the original rock and decal kit
 
 Sources stay outside git in --cache (default D:/AI-Runs/VastCore/asset-kit-sources). Assets are CC0 only.
@@ -91,6 +93,58 @@ NATURAL_KIT = (
      "budgets": (14000, 5700), "object": "searsia_lucida_e_LOD0", "role": "cover",
      "reference": "Poly Haven variant E, a low woody shrub for sheltered coastal banks, at source scale."},
 )
+
+# Track A-4 light grey granite: the rock_moss_set_01 scan shapes (angular joints, planar breaks) keep their geometry,
+# UVs, OpenGL normal map and ARM; only the albedo is rebaked from the ambientCG Rock046L granite/lichen photo,
+# box-projected at its published 2.0 m tile and multiplied by the scan's own luminance detail.
+GRANITE = {
+    "source": "rock_moss_set_01", "surface": "rock_moss_set_01_granite", "catalog": "nat_granite_slab",
+    "photo": "Rock046L", "tileM": 2.0, "gain": 1.0, "mossAmount": 0.35,
+    "variants": [
+        {"variant": "granite_lichen_slab", "object": "rock_moss_set_01_rock06", "lod0": 9000, "layoutRole": "landmark",
+         "role": "light grey granite slab with an inclined planar break, sharp ridge and white lichen (foreground bank)"},
+        {"variant": "granite_waterline_slab", "object": "rock_moss_set_01_rock03", "lod0": 5000, "layoutRole": "cover",
+         "role": "low light grey granite slab with a broad top (shallow water, partially buried)"},
+        {"variant": "granite_flat_block", "object": "rock_moss_set_01_rock05", "lod0": 10000, "layoutRole": "landmark",
+         "role": "flat-topped light grey granite block with jointed sides (bank edge, path side)"},
+    ],
+}
+
+# Track A-4 mature conifers (TD-020): Poly Haven fir_tree_01, three modelled firs at their source size (isotropic
+# scale 1.0). Foliage becomes branch-spray cards rendered from the real twig geometry; trunk and wood keep their UVs.
+# lods: branch sector height dz and arc width (m), cards per branch (rolled around its axis), card segments along
+# the branch, trunk / wood triangle budgets (decimated thin branch wood collapses into slabs, so cards carry it).
+# Clusters place coarse-card firs (x, y, yaw) into one mesh for the 80-250 m wooded slopes.
+CONIFERS = {
+    "id": "fir_tree_01", "catalog": "nat_alpine_conifer", "atlasTree": "a", "tilePx": 256,
+    "twigAlpha": False, "cardTint": (0.80, 0.84, 0.78),
+    "trees": {
+        "a": {"object": "fir_tree_01_a_LOD0", "variant": "mature_fir_a",
+              "role": "mature fir, 18.9 m, dense layered crown (foreground framing, bank stands)"},
+        "b": {"object": "fir_tree_01_b_LOD0", "variant": "fir_b",
+              "role": "fir, 14.0 m, narrow crown (stand filler, cliff crest)"},
+        "c": {"object": "fir_tree_01_c_LOD0", "variant": "fir_c",
+              "role": "fir, 14.4 m, open crown (stand edge, cliff crest)"},
+    },
+    "lods": [
+        {"dz": 0.38, "arc": 0.8, "planes": 3, "segments": 3, "trunk": 2400, "wood": 0},
+        {"dz": 0.6, "arc": 1.3, "planes": 2, "segments": 1, "trunk": 500, "wood": 0},
+    ],
+    "cluster": [{"dz": 0.75, "arc": 1.5, "planes": 1, "segments": 2, "trunk": 40},
+                {"dz": 1.2, "arc": 2.2, "planes": 1, "segments": 1, "trunk": 12}],
+    "clusters": [
+        {"variant": "far_fir_stand_9", "role": "nine firs on a 22 x 18 m patch (wooded slope 80-250 m)",
+         "members": [["a", 0, 0, 0], ["b", 5.2, 2.1, 70], ["c", -4.6, 3.0, 140], ["a", 1.5, 7.4, 210],
+                     ["b", -6.8, -3.4, 280], ["c", 6.6, -4.2, 30], ["b", -1.8, -6.9, 100], ["a", -8.4, 7.9, 320],
+                     ["c", 9.4, 6.5, 250]]},
+        {"variant": "far_fir_ridge_14", "role": "fourteen firs in a 40 x 12 m band (ridge line, valley side 80-250 m)",
+         "members": [[k, x, y, yaw] for k, x, y, yaw in (
+             ("a", -18.5, 0.5, 10), ("b", -14.6, 3.6, 95), ("c", -11.2, -1.8, 170), ("a", -7.4, 2.7, 250),
+             ("b", -3.9, -2.9, 330), ("a", 0.0, 1.2, 45), ("c", 3.6, 4.4, 120), ("b", 6.8, -1.5, 200),
+             ("a", 10.6, 2.0, 290), ("c", 13.9, -2.6, 15), ("b", 17.4, 1.7, 160), ("c", -16.2, -4.8, 220),
+             ("b", 2.0, -5.3, 300), ("a", 19.6, -4.4, 75))]},
+    ],
+}
 
 # Urban weathering decal kit (URP DBuffer decals). Each set folder lives in Assets/Art/Textures/DEC/<set>/.
 # kind "acg": ambientCG CC0 decal, "baked": generated by scripts/blender/bake_asset_kit_decals.py.
@@ -981,12 +1035,371 @@ def track_a2(cache: Path, blender: Path, alpine: Path) -> None:
     ledger.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+# ---- Track A-4: light grey granite slabs ---------------------------------------------------------------------------
+
+def fetch_acg_material(cache: Path, asset_id: str, res: str = "2K-JPG") -> Path:
+    zip_path = cache / "ambientcg" / f"{asset_id}_{res}.zip"
+    fetch_url(f"https://ambientcg.com/get?file={asset_id}_{res}.zip", zip_path)
+    out = zip_path.with_suffix("")
+    if not out.is_dir():
+        with zipfile.ZipFile(zip_path) as archive:
+            for member in archive.namelist():
+                if member.startswith(("/", "\\")) or ".." in Path(member).parts:
+                    raise ValueError(f"unsafe path in {zip_path}: {member}")
+            archive.extractall(out)
+    return out
+
+
+def granite_masks(scan_color: Path, work: Path) -> tuple[Path, Path]:
+    """Local luminance detail (cracks, joints, cavities) and the scan's own moss, both on the scan UVs."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    rgb = Image.open(scan_color).convert("RGB")
+    lum = np.asarray(rgb.convert("L"), dtype=np.float32) + 1.0
+    wide = np.asarray(rgb.convert("L").filter(ImageFilter.GaussianBlur(24)), dtype=np.float32) + 1.0
+    detail = np.clip((lum / wide) ** 0.6, 0.55, 1.35) * 0.5
+    detail_path = work / "granite_detail.png"
+    Image.fromarray((detail * 255).round().astype(np.uint8), "L").save(detail_path)
+    hue, sat, val = (np.asarray(c, dtype=np.float32) for c in rgb.convert("HSV").split())
+    green = (hue > 35) & (hue < 105) & (sat > 70) & (val > 30)
+    moss = Image.fromarray((green * 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(3))
+    moss_path = work / "granite_moss.png"
+    moss.save(moss_path)
+    return detail_path, moss_path
+
+
+def granite_material_spec() -> dict:
+    src, surf = GRANITE["source"], GRANITE["surface"]
+    return {
+        "slot": "DS011_Baked_" + surf,
+        "color": f"Assets/Art/Textures/NAT/{surf}/{surf}_diff_{ROCK_TEXTURE_RES}.jpg",
+        "normal": f"Assets/Art/Textures/NAT/{src}/{src}_nor_gl_{ROCK_TEXTURE_RES}.jpg",
+        "roughness": f"Assets/Art/Textures/NAT/{src}/{src}_arm_{ROCK_TEXTURE_RES}.jpg",
+        "packed": True,
+    }
+
+
+def granite(cache: Path, blender: Path) -> None:
+    from PIL import Image
+
+    src, surf, catalog = GRANITE["source"], GRANITE["surface"], GRANITE["catalog"]
+    fetch_rocks(cache, [{"id": src}])
+    photo = fetch_acg_material(cache, GRANITE["photo"])
+    folder = rock_source_dir(cache, {"id": src})
+    gltf = folder / f"{src}_{ROCK_TEXTURE_RES}.gltf"
+    scan_color = rock_texture(folder / "textures", src, "diff")
+    work = cache / "_work" / surf
+    work.mkdir(parents=True, exist_ok=True)
+    detail, moss = granite_masks(scan_color, work)
+    job = {"gltf": str(gltf), "graniteColor": str(photo / f"{GRANITE['photo']}_2K-JPG_Color.jpg"),
+           "scanColor": str(scan_color), "detail": str(detail), "moss": str(moss), "tileM": GRANITE["tileM"],
+           "gain": GRANITE["gain"], "mossAmount": GRANITE["mossAmount"], "res": 2048,
+           "out": str(work / "granite_albedo.png")}
+    job_path = work / "bake.json"
+    job_path.write_text(json.dumps(job, indent=2), encoding="utf-8")
+    print(f"[granite] bake {surf} from {GRANITE['photo']}")
+    run_blender(blender, REPO / "scripts/blender/bake_granite_scan.py", [str(job_path)])
+    tex_dir = TEXTURES / "NAT" / surf
+    tex_dir.mkdir(parents=True, exist_ok=True)
+    spec = granite_material_spec()
+    Image.open(work / "granite_albedo.png").convert("RGB").save(REPO / spec["color"], quality=95)
+
+    model_dir = MODELS / "NAT" / catalog
+    reports = {}
+    for row in GRANITE["variants"]:
+        rock = {"id": src, "catalog": catalog, "variant": row["variant"], "object": row["object"],
+                "lod0": row["lod0"], "lod1": 0.3, "pivot": 0.0}
+        rwork = work / row["variant"]
+        rwork.mkdir(parents=True, exist_ok=True)
+        rjob = dict(rock, gltf=str(gltf), modelDir=str(model_dir), res=ROCK_TEXTURE_RES, work=str(rwork),
+                    bakeAO=False, material=spec["slot"])
+        (rwork / "job.json").write_text(json.dumps(rjob, indent=2), encoding="utf-8")
+        print(f"[granite] {row['variant']} <- {row['object']}")
+        run_blender(blender, REPO / "scripts/blender/build_asset_kit_rocks.py", [str(rwork / "job.json")])
+        reports[row["variant"]] = json.loads((rwork / "build-report.json").read_text(encoding="utf-8"))
+
+    write_texture_source(tex_dir, [{
+        "files": [Path(spec["color"]).name], "origin": "generated", "generator": "scripts/blender/bake_granite_scan.py",
+        "source": f"https://ambientcg.com/view?id={GRANITE['photo']}", "license": "CC0-1.0", "author": "ambientCG",
+        "retrieved": RETRIEVED, "tileMetres": 0,
+        "notes": (f"Albedo baked onto the {src} scan UVs (https://polyhaven.com/a/{src}, CC0, Poly Haven): "
+                  f"{GRANITE['photo']} 2K color box-projected at {GRANITE['tileM']} m, x scan luminance detail, "
+                  f"{GRANITE['mossAmount']:.0%} of the scan moss kept. Normal and ARM stay the original "
+                  f"Assets/Art/Textures/NAT/{src} maps."),
+    }])
+    write_meta_tree(tex_dir)
+    write_meta_tree(model_dir)
+    guid = write_natural_material(model_dir, spec)
+    ledger = MODELS / "model-source.json"
+    data = json.loads(ledger.read_text(encoding="utf-8"))
+    rows = {}
+    for row in GRANITE["variants"]:
+        built = reports[row["variant"]]
+        rock = {"catalog": catalog, "variant": row["variant"]}
+        for i, lod in enumerate(built["lods"]):
+            fbx = rock_fbx(rock, i)
+            write_natural_fbx_meta(fbx, {spec["slot"]: guid})
+            rel = fbx.relative_to(MODELS).as_posix()
+            rows[rel] = {
+                "fbx": rel, "fbxSha256": sha256(fbx), "triangles": lod["triangles"],
+                "source": f"https://polyhaven.com/a/{src}", "license": "CC0-1.0",
+                "converter": "scripts/blender/build_asset_kit_rocks.py via scripts/asset_kit_batch.py granite (Blender 5.2)",
+                "reference": (f"photogrammetry scan; {row['role']}; {built['sourceTriangles']:,} source tris; isotropic "
+                              f"scale 1.0; original UVs and OpenGL normal map; source object {row['object']}; albedo "
+                              f"rebaked from ambientCG {GRANITE['photo']} (CC0)"),
+                **({"layoutPart": {"name": row["variant"], "role": row["layoutRole"],
+                                   "asset": fbx.relative_to(REPO).as_posix(),
+                                   "lod1": rock_fbx(rock, 1).relative_to(REPO).as_posix(),
+                                   "materials": [spec], "source": f"https://polyhaven.com/a/{src}"}} if i == 0 else {}),
+            }
+    data["files"] = [row for row in data["files"] if row["fbx"] not in rows] + list(rows.values())
+    ledger.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"[records] model-source.json: {len(data['files'])} rows")
+
+
+# ---- Track A-4: mature conifers ------------------------------------------------------------------------------------
+
+def conifer_sources(cache: Path) -> tuple[Path, dict]:
+    asset_id = CONIFERS["id"]
+    folder = rock_source_dir(cache, {"id": asset_id})
+    files = None
+    gltf = folder / f"{asset_id}_2k.gltf"
+    alpha = folder / "textures" / f"{asset_id}_twig_alpha_2k.png"
+    if not gltf.is_file() or not alpha.is_file():
+        files = fetch_json(f"https://api.polyhaven.com/files/{asset_id}")
+        package = files["gltf"]["2k"]["gltf"]
+        fetch_url(package["url"], gltf)
+        for rel, item in package["include"].items():
+            fetch_url(item["url"], folder / rel)
+        fetch_url(files["twig_alpha"]["2k"]["png"]["url"], alpha)
+    doc = json.loads(gltf.read_text(encoding="utf-8"))
+    transforms = {}
+    for material in doc["materials"]:
+        ext = material["pbrMetallicRoughness"]["baseColorTexture"].get("extensions", {}).get("KHR_texture_transform")
+        if ext:
+            if ext.get("rotation"):
+                raise ValueError(f"{material['name']}: rotated texture transform is not supported")
+            transforms[material["name"]] = {"offset": ext.get("offset", [0, 0]), "scale": ext.get("scale", [1, 1])}
+    return gltf, transforms
+
+
+def conifer_slots() -> dict:
+    """Source glTF material -> (part, FBX slot). trunk_c and dead branches use the bark images in the source."""
+    asset_id = CONIFERS["id"]
+    bark = f"DS011_Baked_{asset_id}_bark"
+    return {f"{asset_id}_trunk_a": ("trunk", f"DS011_Baked_{asset_id}_trunk_a"),
+            f"{asset_id}_trunk_b": ("trunk", f"DS011_Baked_{asset_id}_trunk_b"),
+            f"{asset_id}_trunk_c": ("trunk", bark),
+            f"{asset_id}_bark": ("wood", bark),
+            f"{asset_id}_dead_branches": ("wood", bark),
+            f"{asset_id}_twig": ("twig", f"DS011_Baked_{asset_id}_cards")}
+
+
+def conifer_material_specs() -> dict:
+    asset_id = CONIFERS["id"]
+    tex = f"Assets/Art/Textures/NAT/{asset_id}"
+    specs = {}
+    for name in ("trunk_a", "trunk_b", "bark"):
+        specs[f"DS011_Baked_{asset_id}_{name}"] = {
+            "slot": f"DS011_Baked_{asset_id}_{name}", "color": f"{tex}/{asset_id}_{name}_diff_2k.jpg",
+            "normal": f"{tex}/{asset_id}_{name}_nor_gl_2k.jpg", "roughness": f"{tex}/{asset_id}_{name}_arm_2k.jpg",
+            "packed": True}
+    specs[f"DS011_Baked_{asset_id}_cards"] = {
+        "slot": f"DS011_Baked_{asset_id}_cards", "color": f"{tex}/{asset_id}_cards_Color.png",
+        "normal": f"{tex}/{asset_id}_cards_NormalGL.png", "roughness": f"{tex}/{asset_id}_cards_arm.png",
+        "packed": True, "cutoff": 0.5}
+    return specs
+
+
+def dilate_rgba(image, rounds: int = 24):
+    """Fill transparent texels with the nearest leaf colour so mipmaps of a cutout never bleed black."""
+    import numpy as np
+    from PIL import Image
+
+    rgba = np.asarray(image.convert("RGBA"), dtype=np.float32)
+    color, alpha = rgba[..., :3].copy(), rgba[..., 3] / 255.0
+    known = alpha > 0.02
+    color[~known] = 0
+    for _ in range(rounds):
+        acc = np.zeros_like(color)
+        cnt = np.zeros(alpha.shape, dtype=np.float32)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            shifted = np.roll(np.roll(known, dy, 0), dx, 1)
+            acc += np.roll(np.roll(color, dy, 0), dx, 1) * shifted[..., None]
+            cnt += shifted
+        grow = (~known) & (cnt > 0)
+        color[grow] = acc[grow] / cnt[grow][:, None]
+        known = known | grow
+    fill = color[known].mean(axis=0) if known.any() else np.zeros(3)
+    color[~known] = fill
+    out = np.dstack([color, rgba[..., 3]]).clip(0, 255).astype(np.uint8)
+    return Image.fromarray(out, "RGBA")
+
+
+def ragged_edge(tile, seed: int):
+    """Trim a 1 x 2 branch tile to a fir spray outline: wide near the base, tapering to the tip, with an uneven edge.
+
+    The edge band is narrow, so the cutout follows the needles instead of drawing a soft oval."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    width, height = tile.size
+    rng = np.random.default_rng(seed)
+    noise = Image.fromarray((rng.random((height // 24, width // 24)) * 255).astype(np.uint8), "L")
+    noise = np.asarray(noise.resize((width, height), Image.Resampling.BICUBIC).filter(ImageFilter.GaussianBlur(2)),
+                       dtype=np.float32) / 255.0
+    along = 1.0 - (np.arange(height)[:, None] + 0.5) / height  # 0 at the base (bottom row), 1 at the tip
+    across = np.abs((np.arange(width)[None, :] + 0.5) / width - 0.5) * 2.0
+    half = (1.0 - 0.6 * along ** 1.4) * (0.86 + 0.28 * noise)
+    keep = np.clip((half - across) / 0.05, 0.0, 1.0) * np.clip((along - 0.02) / 0.04, 0.0, 1.0)
+    keep *= np.clip((0.99 - along) / 0.03, 0.0, 1.0)
+    alpha = np.asarray(tile.getchannel("A"), dtype=np.float32) * keep
+    tile = tile.copy()
+    tile.putalpha(Image.fromarray(alpha.round().astype(np.uint8), "L"))
+    return tile
+
+
+def compose_card_atlas(tiles_dir: Path, out_dir: Path, tile_px: int) -> None:
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    cols, rows = 8, 4  # 1 x 2 branch tiles: 0-15 top views, 16-31 side views
+    atlas = Image.new("RGBA", (cols * tile_px, rows * tile_px * 2), (0, 0, 0, 0))
+    for index in range(cols * rows):
+        tile = Image.open(tiles_dir / f"tile_{index:02d}.png").convert("RGBA")
+        tile = ragged_edge(tile.resize((tile_px, tile_px * 2), Image.Resampling.LANCZOS), index)
+        atlas.paste(tile, ((index % cols) * tile_px, (index // cols) * tile_px * 2))
+    # Grade the twig albedo toward the dark olive spruce crowns of the reference (median lit crown ~ sRGB 43,47,32).
+    r, g, b, a = atlas.split()
+    tint = CONIFERS["cardTint"]
+    atlas = Image.merge("RGBA", (*(ch.point(lambda v, k=k: round(v * k)) for ch, k in zip((r, g, b), tint)), a))
+    atlas = dilate_rgba(atlas)
+    name = CONIFERS["id"] + "_cards"
+    atlas.save(out_dir / f"{name}_Color.png", optimize=True)
+    size = atlas.size
+    Image.new("RGB", size, (128, 128, 255)).save(out_dir / f"{name}_NormalGL.png", optimize=True)
+    # Cards: AO from the spray's own density (thick centres darker), roughness 0.82, metallic 0.
+    alpha = np.asarray(atlas.getchannel("A").filter(ImageFilter.GaussianBlur(6)), dtype=np.float32) / 255.0
+    ao = (255 * (1.0 - 0.35 * alpha)).astype(np.uint8)
+    Image.merge("RGB", (Image.fromarray(ao, "L"), Image.new("L", size, 209), Image.new("L", size, 0))).save(
+        out_dir / f"{name}_arm.png", optimize=True)
+
+
+def conifers(cache: Path, blender: Path, tiles_only: bool = False) -> None:
+    asset_id, catalog = CONIFERS["id"], CONIFERS["catalog"]
+    gltf, transforms = conifer_sources(cache)
+    textures = gltf.parent / "textures"
+    work = cache / "_work" / asset_id
+    work.mkdir(parents=True, exist_ok=True)
+    model_dir = MODELS / "NAT" / catalog
+    model_dir.mkdir(parents=True, exist_ok=True)
+    job = {key: CONIFERS[key] for key in ("catalog", "atlasTree", "tilePx", "twigAlpha", "trees", "lods",
+                                          "cluster", "clusters")}
+    job.update({
+        "gltf": str(gltf), "work": str(work), "modelDir": str(model_dir), "uvTransforms": transforms,
+        "materials": conifer_slots(), "cardSlot": f"DS011_Baked_{asset_id}_cards", "tilesOnly": tiles_only,
+        "textures": {"twigDiff": str(textures / f"{asset_id}_twig_diff_2k.jpg"),
+                     "twigAlpha": str(textures / f"{asset_id}_twig_alpha_2k.png"),
+                     "barkDiff": str(textures / f"{asset_id}_bark_diff_2k.jpg")},
+    })
+    job_path = work / "job.json"
+    job_path.write_text(json.dumps(job, indent=2), encoding="utf-8")
+    print(f"[conifers] {asset_id} -> {catalog}")
+    run_blender(blender, REPO / "scripts/blender/build_conifer_cards.py", [str(job_path)])
+    tex_dir = TEXTURES / "NAT" / asset_id
+    tex_dir.mkdir(parents=True, exist_ok=True)
+    compose_card_atlas(work / "tiles", tex_dir, CONIFERS["tilePx"])
+    if tiles_only:
+        return
+
+    downloaded = []
+    for name in ("trunk_a", "trunk_b", "bark"):
+        for kind in ("diff", "nor_gl", "arm"):
+            file = f"{asset_id}_{name}_{kind}_2k.jpg"
+            shutil.copy2(textures / file, tex_dir / file)
+            downloaded.append(file)
+    cards = [f"{asset_id}_cards_{kind}" for kind in ("Color.png", "NormalGL.png", "arm.png")]
+    source = f"https://polyhaven.com/a/{asset_id}"
+    write_texture_source(tex_dir, [
+        {"files": sorted(downloaded), "origin": "downloaded", "source": source, "license": "CC0-1.0",
+         "author": "Poly Haven", "retrieved": RETRIEVED, "tileMetres": 0,
+         "notes": "Original 2K trunk and bark maps, byte-for-byte. glTF KHR_texture_transform of bark and trunk_c is "
+                  "baked into the model UVs, so Unity samples them without a transform. ARM = AO/roughness/metallic."},
+        {"files": sorted(cards), "origin": "generated", "generator": "scripts/blender/build_conifer_cards.py",
+         "source": source, "license": "CC0-1.0", "author": "Poly Haven", "retrieved": RETRIEVED, "tileMetres": 0,
+         "notes": (f"8 x 4 atlas of 1 x 2 branch tiles: orthographic, depth-darkened renders of 16 real branch "
+                   f"sectors of tree {CONIFERS['atlasTree']} from above the branch plane (0-15) and edge-on (16-31), "
+                   f"base at the bottom, tapering spray-outline trim, graded x{CONIFERS['cardTint']} toward the reference crowns. "
+                   "Colour alpha = cutout; transparent texels dilated. Flat normal; "
+                   "ARM AO from spray density, roughness 0.82, metallic 0.")},
+    ])
+    write_meta_tree(tex_dir)
+    # Cutout foliage keeps its alpha-tested coverage in the mip chain, so far crowns do not thin out.
+    card_meta = tex_dir / f"{asset_id}_cards_Color.png.meta"
+    card_meta.write_text(card_meta.read_text(encoding="utf-8").replace("mipMapsPreserveCoverage: 0",
+                                                                       "mipMapsPreserveCoverage: 1"),
+                         encoding="utf-8", newline="\n")
+    specs = conifer_material_specs()
+    guids = {slot: write_natural_material(model_dir, spec) for slot, spec in specs.items()}
+    report = json.loads((work / "build-report.json").read_text(encoding="utf-8"))
+    write_meta_tree(model_dir)
+
+    def materials_of(fbx: Path) -> list[dict]:
+        data = fbx.read_bytes()
+        return [spec for slot, spec in specs.items() if slot.encode() in data]
+
+    rows = {}
+    for key, tree in report["trees"].items():
+        spec = CONIFERS["trees"][key]
+        for i, lod in enumerate(tree["lods"]):
+            fbx = model_dir / lod["file"]
+            used = materials_of(fbx)
+            write_natural_fbx_meta(fbx, {m["slot"]: guids[m["slot"]] for m in used})
+            rel = fbx.relative_to(MODELS).as_posix()
+            rows[rel] = {
+                "fbx": rel, "fbxSha256": sha256(fbx), "triangles": lod["triangles"], "source": source,
+                "license": "CC0-1.0",
+                "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
+                "reference": (f"{spec['role']}; source object {tree['object']} ({tree['sourceTriangles']:,} tris); "
+                              f"height {tree['heightM']} m; isotropic scale {tree['isotropicScale']}; crown radius "
+                              f"{tree['crownRadiusM']} m; {lod['branchSectors']} branch sectors; trunk and bark keep source UVs"),
+                **({"layoutPart": {"name": spec["variant"], "role": "context", "asset": fbx.relative_to(REPO).as_posix(),
+                                   "lod1": (model_dir / tree["lods"][1]["file"]).relative_to(REPO).as_posix(),
+                                   "materials": used, "foliage": [f"DS011_Baked_{asset_id}_cards"],
+                                   "source": source}} if i == 0 else {}),
+            }
+    for variant, built in report["clusters"].items():
+        role = next(c["role"] for c in CONIFERS["clusters"] if c["variant"] == variant)
+        files = [model_dir / lod["file"] for lod in built["lods"]]
+        for i, (fbx, lod) in enumerate(zip(files, built["lods"])):
+            used = materials_of(fbx)
+            write_natural_fbx_meta(fbx, {m["slot"]: guids[m["slot"]] for m in used})
+            rel = fbx.relative_to(MODELS).as_posix()
+            rows[rel] = {
+                "fbx": rel, "fbxSha256": sha256(fbx), "triangles": lod["triangles"], "source": source,
+                "license": "CC0-1.0",
+                "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
+                "reference": f"{role}; {built['trees']} firs a/b/c at source size (isotropic scale 1.0), coarse cards",
+                **({"layoutPart": {"name": variant, "role": "context", "asset": fbx.relative_to(REPO).as_posix(),
+                                   "lod1": files[1].relative_to(REPO).as_posix(), "materials": used,
+                                   "foliage": [f"DS011_Baked_{asset_id}_cards"], "source": source}} if i == 0 else {}),
+            }
+    ledger = MODELS / "model-source.json"
+    data = json.loads(ledger.read_text(encoding="utf-8"))
+    data["files"] = [row for row in data["files"] if row["fbx"] not in rows] + list(rows.values())
+    ledger.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"[records] model-source.json: {len(data['files'])} rows")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("step", choices=("fetch", "rocks", "rock-kit", "decals", "meta", "records", "track-a2", "all"))
+    parser.add_argument("step", choices=("fetch", "rocks", "rock-kit", "decals", "meta", "records", "track-a2",
+                                         "granite", "conifers", "all"))
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     parser.add_argument("--blender", type=Path, default=DEFAULT_BLENDER)
     parser.add_argument("--alpine-sources", type=Path, default=ALPINE_SOURCES, help="Track A2 AlpineRiver source-assets folder")
+    parser.add_argument("--tiles-only", action="store_true", help="conifers: render the card atlas only")
     parser.add_argument("--only", default="", help="Limit rock operations to these comma-separated Poly Haven ids")
     args = parser.parse_args()
     ids = {asset_id.strip() for asset_id in args.only.split(",")} if args.only else set()
@@ -1019,6 +1432,10 @@ def main() -> int:
             decal_records(args.cache)
         elif step == "track-a2":
             track_a2(args.cache, args.blender, args.alpine_sources)
+        elif step == "granite":
+            granite(args.cache, args.blender)
+        elif step == "conifers":
+            conifers(args.cache, args.blender, args.tiles_only)
     return 0
 
 

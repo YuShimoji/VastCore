@@ -1,0 +1,17 @@
+{
+  "sets": [
+    {
+      "files": [
+        "rock_moss_set_01_granite_diff_2k.jpg"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/bake_granite_scan.py",
+      "source": "https://ambientcg.com/view?id=Rock046L",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "retrieved": "2026-12-01",
+      "tileMetres": 0,
+      "notes": "Albedo baked onto the rock_moss_set_01 scan UVs (https://polyhaven.com/a/rock_moss_set_01, CC0, Poly Haven): Rock046L 2K color box-projected at 2.0 m, x scan luminance detail, 35% of the scan moss kept. Normal and ARM stay the original Assets/Art/Textures/NAT/rock_moss_set_01 maps."
+    }
+  ]
+}
