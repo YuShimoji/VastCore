@@ -6,8 +6,8 @@ using Object = UnityEngine.Object;
 namespace Vastcore.RegionMap
 {
     /// <summary>
-    /// 段9-2 の方向2（豪州の地方都市）の中層棟（2〜4 階・平屋根・化粧煉瓦の板状の集合住宅）の基準部品を、近景の街の建物として立てる。
-    /// 部品は Blender の中層棟の寸法の段の変種（階数 × 奥行き × 長さ）で、Editor の RegionMidriseAssets が
+    /// 段9-2 の方向2（豪州の地方都市）の中層棟（2〜8 階・平屋根・化粧煉瓦の板状の集合住宅）の基準部品を、近景の街の建物として立てる。
+    /// 部品は Blender の中層棟の寸法の段の変種（階数 2〜8 × 奥行き × 長さ。70 個）で、Editor の RegionMidriseAssets が
     /// Resources/RegionMap3D/Midrise/ へプレハブにする。地図の板（RegionDevelopmentSiteRendering.Midrise）の箱に
     /// 階数が同じで最も近い変種を選び、長さと奥行きだけを地図に合わせて縮尺する（高さは縮尺しない）。
     /// 外壁の煉瓦の色・屋上の色・バルコニーの腰壁の色は棟ごとに差し替える。
@@ -50,7 +50,7 @@ namespace Vastcore.RegionMap
         private static Material s_wall, s_roof, s_infill;
         private static readonly Dictionary<int, Material> s_tinted = new Dictionary<int, Material>();
 
-        /// <summary>部品が読めたか。読めた時だけ Core が近景の中層棟（2〜4 階）を箱から外す。</summary>
+        /// <summary>部品が読めたか。読めた時だけ Core が近景の中層棟（2 階から読めた変種の最高階まで）を箱から外す。</summary>
         public static bool Ready => s_variants.Count > 0;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -72,6 +72,9 @@ namespace Vastcore.RegionMap
             s_roof = Resources.Load<Material>(ResourceFolder + "/Materials/midrise_roof");
             s_infill = Resources.Load<Material>(ResourceFolder + "/Materials/midrise_infill");
             if (s_wall == null || s_roof == null || s_infill == null) s_variants.Clear();
+            int maxStoreys = 0;
+            foreach (Variant v in s_variants) maxStoreys = Math.Max(maxStoreys, v.Storeys);
+            RegionTownSolids.MidriseMaxStoreys = maxStoreys;
             RegionTownSolids.SeparateMidrise = Ready;
         }
 

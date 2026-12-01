@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 namespace Vastcore.RegionMap.Editor
 {
     /// <summary>
-    /// 段9-2 の方向2の中層棟（2〜4 階・平屋根・化粧煉瓦の板状の集合住宅）の基準部品（LOD0 / LOD1 の FBX）を、
+    /// 段9-2 の方向2の中層棟（2〜8 階・平屋根・化粧煉瓦の板状の集合住宅）の基準部品（LOD0 / LOD1 の FBX）を、
     /// URP の材質と変種ごとの LODGroup 付きプレハブにして Resources へ置く。
     /// 実行時は <see cref="RegionMidrise"/> が読み、棟ごとに壁・屋上・腰壁の材質を差し替える。
     /// 戸建ての材質（窓・ドア・縁・コンクリート）は RegionHouseAssets が作る Houses/Materials を使う。
@@ -63,9 +63,9 @@ namespace Vastcore.RegionMap.Editor
             var lods = new Dictionary<string, Transform[]>();
             Collect(Lod0, 0, lods);
             Collect(Lod1, 1, lods);
-            foreach (string stale in Directory.GetFiles(Out, "midrise_*.prefab"))
-                AssetDatabase.DeleteAsset(stale.Replace('\\', '/'));
+            // 既存のプレハブは消さずに同じパスへ上書きする（消すと GUID が変わり、参照が切れる）
             int made = 0;
+            var produced = new HashSet<string>();
             long lod0Triangles = 0, lod1Triangles = 0;
             foreach (KeyValuePair<string, Transform[]> entry in lods)
             {
@@ -113,12 +113,19 @@ namespace Vastcore.RegionMap.Editor
                     Debug.Log("[RegionMidriseAssets] " + entry.Key + " size " + size.ToString("F1") + " m, LOD0 threshold " + h0.ToString("F3")
                         + " (stored " + back.GetLODs()[0].screenRelativeTransitionHeight.ToString("F3") + ", group size " + back.size.ToString("F1")
                         + "), LOD0 ends at " + end0.ToString("F0") + " m, bounds " + b.size);
+                    produced.Add(path);
                     made++;
                 }
                 finally
                 {
                     Object.DestroyImmediate(root);
                 }
+            }
+            // 今の FBX から作られなくなったプレハブだけを消す
+            foreach (string existing in Directory.GetFiles(Out, "midrise_*.prefab"))
+            {
+                string assetPath = existing.Replace('\\', '/');
+                if (!produced.Contains(assetPath)) AssetDatabase.DeleteAsset(assetPath);
             }
             AssetDatabase.SaveAssets();
             Debug.Log("[RegionMidriseAssets] Rebuilt " + made + " midrise prefabs in " + Out + " (triangles total LOD0 " + lod0Triangles + ", LOD1 " + lod1Triangles + ")");

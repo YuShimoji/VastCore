@@ -73,7 +73,7 @@ namespace Vastcore.RegionMap
         public RegionTownTree[] Trees;
         /// <summary>近景だけ：箱から外した戸建て（<see cref="RegionTownSolids.SeparateHouses"/> の時）。</summary>
         public RegionTownHouse[] Houses;
-        /// <summary>近景だけ：箱から外した中層棟（2〜4 階、<see cref="RegionTownSolids.SeparateMidrise"/> の時）。形は戸建てと同じ。Height は軒（パラペット）の高さ。</summary>
+        /// <summary>近景だけ：箱から外した中層棟（2 階から部品の最高階まで、<see cref="RegionTownSolids.SeparateMidrise"/> の時）。形は戸建てと同じ。Height は軒（パラペット）の高さ。</summary>
         public RegionTownHouse[] Midrises;
         public int BuildingCount;
         /// <summary>中景だけ：この区画（近景のチャンクと同じ 512 m）の範囲。近景が来たら隠す。</summary>
@@ -106,10 +106,17 @@ namespace Vastcore.RegionMap
         internal static volatile bool SeparateHouses;
 
         /// <summary>
-        /// 近景の中層棟（平屋根の板状で 2〜4 階）を箱のメッシュに入れず <see cref="RegionTownMesh.Midrises"/> へ出す。
-        /// View（RegionMidrise）が部品を読めた時だけ立つ。5 階以上の板と中景は箱のまま。
+        /// 近景の中層棟（平屋根の板状で、2 階から <see cref="MidriseMaxStoreys"/> 階まで）を箱のメッシュに入れず
+        /// <see cref="RegionTownMesh.Midrises"/> へ出す。View（RegionMidrise）が部品を読めた時だけ立つ。
+        /// 部品の最高階より高い板と中景は箱のまま。
         /// </summary>
         internal static volatile bool SeparateMidrise;
+
+        /// <summary>
+        /// 中層棟の部品がある最高の階数（RegionMidrise.Load が、読めた変種の最高階にする。読めていない時は 0）。
+        /// 地図の板がこれより高ければ部品に無い階数なので箱のまま残す。
+        /// </summary>
+        internal static volatile int MidriseMaxStoreys = 0;
 
         /// <summary>
         /// 近景の裏庭の物置（地図の 3.2×3.6×2.4 m の平屋根の箱）を箱のメッシュに入れず、<see cref="RegionTownMesh.Houses"/> へ
@@ -210,12 +217,12 @@ namespace Vastcore.RegionMap
         private static bool IsShed(RegionTownSolid s) =>
             !s.Apartment && s.Roof == RegionTownRoof.Flat && s.Height < 3f && s.HalfU <= 2f && s.HalfV <= 2f;
 
-        /// <summary>中層棟の部品の対象：板状（Midrise が出した平屋根）で 2〜4 階（高さ = 階数 × 3 + 1.2 m）。</summary>
+        /// <summary>中層棟の部品の対象：板状（Midrise が出した平屋根）で 2 階から部品の最高階（<see cref="MidriseMaxStoreys"/>）まで（高さ = 階数 × 3 + 1.2 m）。</summary>
         private static bool IsMidrise(RegionTownSolid s)
         {
             if (!s.Apartment || s.Roof != RegionTownRoof.Flat) return false;
             int storeys = (int)Math.Round((s.Height - 1.2f) / 3f);
-            return storeys >= 2 && storeys <= 4;
+            return storeys >= 2 && storeys <= MidriseMaxStoreys;
         }
 
         /// <summary>箱と同じ床の決め方（角と中心の地面の最も高い所）で戸建てを出す。</summary>

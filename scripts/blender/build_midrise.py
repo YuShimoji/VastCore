@@ -1,10 +1,12 @@
-"""Build the stage 9-2 mid-rise kit: 2-4 storey flat-roof face-brick walk-up apartment blocks.
+"""Build the stage 9-2 mid-rise kit: 2-8 storey flat-roof face-brick apartment blocks.
 
 blender -b --factory-startup -P scripts/blender/build_midrise.py -- <texture_dir> <out_dir> [<report_dir>]
 
-Direction 2 (Australian regional town / North American garden apartments, 1960s-90s walk-ups). One building
-type as a parametric size ladder: storeys {2, 3, 4} x depth D {12, 16} m x length W {40, 56, 78, 110, 154} m
-= 30 variants. Unity picks the nearest variant and scales X / Z by at most about 20 percent (never Y).
+Direction 2 (Australian regional town / North American garden apartments, 1960s-90s walk-ups; the 5-8 storey
+rungs are the same slab as taller town-centre blocks). One building type as a parametric size ladder: storeys
+{2, 3, 4, 5, 6, 7, 8} x depth D {12, 16} m x length W {40, 56, 78, 110, 154} m = 70 variants (the 2-4 storey
+rungs are unchanged from the first 30-variant kit; each variant seeds its own random generator from its id).
+Unity picks the nearest variant and scales X / Z by at most about 20 percent (never Y).
 Units are metres; the floor is z = 0, the long side runs along X, the front (balcony side) faces -Y, the origin
 is the footprint centre on the floor and a concrete plinth hangs to z = -1.5 to cover sloped ground. Floor to
 floor is 3.0 m, the roof deck is 0.35 m above the top ceiling line and the parapet top is storeys * 3 + 1.2 m.
@@ -448,7 +450,7 @@ MATS = {
 
 # ---------- variants ----------
 VARIANTS = []
-for storeys in (2, 3, 4):
+for storeys in (2, 3, 4, 5, 6, 7, 8):
     for D in (12, 16):
         for W in (40, 56, 78, 110, 154):
             VARIANTS.append({"id": f"{storeys}s_{D * 10}x{W * 10}", "W": float(W), "D": float(D), "storeys": storeys})
@@ -526,9 +528,11 @@ if REPORT:
         pl = plans[vid]
         cx = pl["cores"][min(1, len(pl["cores"]) - 1)] - v["W"] / 2
         top = FLOOR * v["storeys"]
-        views = (("street", (cx - 6.0, -hv - 25.0, 1.6), (cx, 0, top * 0.55)),
-                 ("high", (cx + 28.0, -hv - 36.0, 32.0), (cx, 0, 4.0)),
-                 ("back", (cx + 6.0, hv + 25.0, 1.6), (cx, 0, top * 0.55)),
+        hz = max(32.0, top + 8.0)   # tall rungs: camera above the roof so the whole block is in frame
+        sd = max(25.0, top * 1.7)   # street / back camera distance: tall rungs stand further off
+        views = (("street", (cx - 6.0, -hv - sd, 1.6), (cx, 0, top * 0.55)),
+                 ("high", (cx + 28.0, -hv - 36.0, hz), (cx, 0, 4.0 if top < 20 else top * 0.25)),
+                 ("back", (cx + 6.0, hv + sd, 1.6), (cx, 0, top * 0.55)),
                  ("end", (v["W"] / 2 + 25.0, -hv - 8.0, 1.6), (v["W"] / 2, 0, top * 0.55)),
                  ("closeback", (cx + 4.0, hv + 11.0, 1.6), (cx, hv, top * 0.5)),
                  ("closefront", (cx - 3.0, -hv - 11.0, 1.6), (cx, -hv, top * 0.55)))
