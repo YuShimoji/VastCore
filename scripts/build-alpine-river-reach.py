@@ -37,6 +37,8 @@ SNOW = "Assets/Art/Houses/Textures/Plaster001_1K-JPG"
 SEARSIA = f"{TEX}/searsia_lucida/searsia_lucida"
 ORIGINAL = "VastCore original mesh; Blender authoring in scripts/build-alpine-river-reach.py"
 SCAN = "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)"
+ANGULAR_GRAVEL = "Poly Haven rock_moss_set_01 and ambientCG Rock046L (CC0); Track A ground transition kit"
+GRAVEL_EDGE = "Assets/Art/Textures/DEC/ground_014_angular_gravel_edge/ground_014_angular_gravel_edge"
 TARGET = "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/target.png"
 
 model_sources = json.loads((ROOT / "Assets/Art/Models/model-source.json").read_text(encoding="utf-8"))
@@ -44,6 +46,11 @@ A4_PARTS = {
     entry["layoutPart"]["name"]: entry["layoutPart"]
     for entry in model_sources["files"]
     if entry["fbx"].startswith(("NAT/nat_granite_slab/", "NAT/nat_alpine_conifer/")) and "layoutPart" in entry
+}
+GROUND_KIT_PARTS = {
+    entry["layoutPart"]["name"]: entry["layoutPart"]
+    for entry in model_sources["files"]
+    if entry["fbx"].startswith("NAT/nat_angular_gravel/") and "layoutPart" in entry
 }
 
 
@@ -507,6 +514,14 @@ def cliff_yaw(z):
     return math.degrees(math.atan2(-tz, tx))
 
 
+def angular_gravel(name, variant, x, z, yaw, scale, sink):
+    asset = GROUND_KIT_PARTS[variant]
+    material = dict(asset["materials"][0], tint="#999FA3", smoothness=0.22, normalStrength=0.95)
+    return part(name, "cluster", asset["asset"], lod1=asset["lod1"],
+                position=(x, height(x, z) - sink, z), yaw=yaw, scale=scale, materials=[material],
+                source=ANGULAR_GRAVEL, lod0_height=0.018)
+
+
 def surface_deposits():
     """Use scan LOD pairs for stones above the texture grain; the trail and banks keep their colliders."""
     deposits = []
@@ -515,11 +530,14 @@ def surface_deposits():
     for index, (x, z, yaw, scale) in enumerate(slab_chips, 1):
         deposits.append(rock(f"Slab-foot angular fragment {index}", "granite_flat_block", x, z,
                              yaw=yaw, scale=scale, sink=0.20 * scale, detail=None))
-    dry_pockets = [(-1.90, 2.74, 38, 0.45), (-0.92, 2.16, 110, 0.40), (-0.12, 2.65, 181, 0.50),
-                   (-2.48, 4.62, -34, 0.44), (0.76, 2.98, 23, 0.42), (1.44, 4.00, 152, 0.48)]
-    for index, (x, z, yaw, scale) in enumerate(dry_pockets, 1):
-        deposits.append(pebbles(f"Dry sediment pocket {index}", "dry_trail_pebbles", x, z, yaw, scale,
-                                sink=0.027 * scale, tint="#ABB5C0"))
+    dry_pockets = [
+        ("rockfoot_sparse", -1.90, 2.74, 38, 1.03), ("rockfoot_dense", -0.92, 2.16, 110, 0.94),
+        ("rockfoot_sparse", -0.12, 2.65, 181, 1.12), ("rockfoot_dense", -2.48, 4.62, -34, 1.01),
+        ("rockfoot_dense", 0.76, 2.98, 23, 0.98), ("rockfoot_sparse", 1.44, 4.00, 152, 1.08),
+    ]
+    for index, (variant, x, z, yaw, scale) in enumerate(dry_pockets, 1):
+        deposits.append(angular_gravel(f"Rock-foot fine angular gravel {index}", variant, x, z, yaw,
+                                       scale, sink=0))
     for index, (z, radius) in enumerate(CLIFF_DEPOSITS, 1):
         crestward = bank_point(z, 1, 0.74)
         yaw = cliff_yaw(z)
@@ -530,13 +548,40 @@ def surface_deposits():
         deposits.append(pebbles(f"Cliff-foot rounded cobbles {index}", "waterline_cobbles",
                                 bank_point(pebble_z, 1, 0.43), pebble_z, yaw - 21, 0.70 + 0.10 * radius,
                                 sink=0.035))
+        if index in (1, 3, 4, 5):
+            talus_z = z + 0.26 * radius
+            deposits.append(angular_gravel(f"Cliff-foot mixed talus {index}", "cliff_foot_talus",
+                                           bank_point(talus_z, 1, 0.95), talus_z, yaw - 7 + 4 * index,
+                                           0.68 + 0.12 * radius, sink=0.024))
     return deposits
+
+
+def sediment_decals():
+    # Keep the three Height Blend layers, including Ganges pebbles in the riverbed.
+    # A shallow projection adds Ground014 only over the dry apron and the trail edge.
+    sites = [(-1.13, 2.67, 23, 1.70, 0.56), (0.84, 3.14, -52, 1.60, 0.52),
+             (-2.02, 4.30, 107, 1.65, 0.46)]
+    sites += [(trail(z) + verge, z, yaw, size, opacity) for z, verge, yaw, size, opacity in
+              [(0.3, 0.77, 84, 1.44, 0.31), (2.0, 0.81, -104, 1.62, 0.37),
+               (4.2, 0.73, 77, 1.70, 0.40), (6.4, 0.78, 95, 1.46, 0.34),
+               (8.1, 0.83, -67, 1.52, 0.28)]]
+    return [
+        dict(name=f"Dry angular gravel transition {index}", baseMap=f"{GRAVEL_EDGE}_Color.png",
+             normalMap=f"{GRAVEL_EDGE}_NormalGL.png", normalBlend=0.24,
+             position=[round(x, 4), round(height(x, z) - 0.025, 4), z],
+             size=[size, size, 0.18], yaw=yaw, pitch=90, opacity=opacity, drawDistance=24,
+             source="ambientCG Ground014 (CC0); Track A feathered ground transition decal")
+        for index, (x, z, yaw, size, opacity) in enumerate(sites, 1)
+    ]
 
 
 def apply_surface_deposits(layout):
     additions = surface_deposits()
-    groups = ("Slab-foot angular fragment ", "Dry sediment pocket ", "Cliff-foot angular block ", "Cliff-foot rounded cobbles ")
+    groups = ("Slab-foot angular fragment ", "Dry sediment pocket ", "Rock-foot fine angular gravel ",
+              "Cliff-foot angular block ", "Cliff-foot rounded cobbles ", "Cliff-foot mixed talus ")
     layout["parts"] = [item for item in layout["parts"] if not item["name"].startswith(groups)] + additions
+    layout["decals"] = [decal for decal in layout.get("decals", [])
+                        if not decal["name"].startswith("Dry angular gravel transition ")] + sediment_decals()
     terrain = next(item for item in layout["parts"] if item["asset"] == "ValleyTerrain.fbx")
     terrain["source"] = ORIGINAL
 
@@ -799,10 +844,17 @@ def rebuild_ground_surface(folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--ground-surface-only", action="store_true", help="Update the valley ground and deposits in the existing layout")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--ground-surface-only", action="store_true", help="Update the valley ground and deposits in the existing layout")
+    scope.add_argument("--ground-layout-only", action="store_true", help="Update only the ground deposits and decals in the existing layout")
     options = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     options.output.mkdir(parents=True, exist_ok=True)
-    if options.ground_surface_only:
+    if options.ground_layout_only:
+        layout_path = options.output / "layout.json"
+        layout = json.loads(layout_path.read_text(encoding="utf-8-sig"))
+        apply_surface_deposits(layout)
+        write_json(layout_path, layout)
+    elif options.ground_surface_only:
         rebuild_ground_surface(options.output)
     else:
         build(options.output)

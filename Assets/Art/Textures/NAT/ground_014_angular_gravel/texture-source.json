@@ -1,0 +1,20 @@
+{
+  "sets": [
+    {
+      "files": [
+        "ground_014_angular_gravel_Color.jpg",
+        "ground_014_angular_gravel_NormalGL.jpg",
+        "ground_014_angular_gravel_Roughness.jpg",
+        "ground_014_angular_gravel_AmbientOcclusion.jpg",
+        "ground_014_angular_gravel_Displacement.jpg"
+      ],
+      "origin": "downloaded",
+      "source": "https://ambientcg.com/view?id=Ground014",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "retrieved": "2026-12-03",
+      "tileMetres": 1.7,
+      "notes": "Unmodified 2K-JPG surface photogrammetry maps; grey angular gravel in a sandy ground matrix."
+    }
+  ]
+}

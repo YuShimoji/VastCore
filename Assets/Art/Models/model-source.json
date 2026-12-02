@@ -2241,6 +2241,108 @@
       "license": "CC0-1.0",
       "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
       "reference": "fourteen firs in a 40 x 12 m band (ridge line, valley side 80-250 m); 14 firs a/b/c at source size (isotropic scale 1.0), coarse cards"
+    },
+    {
+      "fbx": "NAT/nat_angular_gravel/nat_angular_gravel__rockfoot_sparse_lod0.fbx",
+      "fbxSha256": "0793cf5b587bdc3b2a90535a238394b7b4bfa957af4dcf40aea5aa953bdcc547",
+      "triangles": 3593,
+      "source": "https://polyhaven.com/a/rock_moss_set_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/build-ground-transition-kit.py (Blender 5.2)",
+      "reference": "25 independently rotated and isotropically resized CC0 scan chips; long-axis source sizes [0.015, 0.044] m before rotation, XZ-centred nominal ground origin; bases buried by 18% of each chip's height. Uses the Track A4 granite colour and original scan NormalGL/ARM, with preserved UVs.",
+      "layoutPart": {
+        "name": "rockfoot_sparse",
+        "role": "cluster",
+        "asset": "Assets/Art/Models/NAT/nat_angular_gravel/nat_angular_gravel__rockfoot_sparse_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_angular_gravel/nat_angular_gravel__rockfoot_sparse_lod1.fbx",
+        "materials": [
+          {
+            "slot": "DS011_Baked_rock_moss_set_01_granite",
+            "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+            "packed": true
+          }
+        ],
+        "source": "https://polyhaven.com/a/rock_moss_set_01"
+      }
+    },
+    {
+      "fbx": "NAT/nat_angular_gravel/nat_angular_gravel__rockfoot_sparse_lod1.fbx",
+      "fbxSha256": "71739afbe6b80d013f58f838b8b8eda22d8832f6dc63114f8725575eba5f5890",
+      "triangles": 1409,
+      "source": "https://polyhaven.com/a/rock_moss_set_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/build-ground-transition-kit.py (Blender 5.2)",
+      "reference": "25 independently rotated and isotropically resized CC0 scan chips; long-axis source sizes [0.015, 0.044] m before rotation, XZ-centred nominal ground origin; bases buried by 18% of each chip's height. Uses the Track A4 granite colour and original scan NormalGL/ARM, with preserved UVs."
+    },
+    {
+      "fbx": "NAT/nat_angular_gravel/nat_angular_gravel__rockfoot_dense_lod0.fbx",
+      "fbxSha256": "79c2e184c37fbabf391367b4eee993aa52710dbac3896c0d5ac9dec816a3d462",
+      "triangles": 7537,
+      "source": "https://polyhaven.com/a/rock_moss_set_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/build-ground-transition-kit.py (Blender 5.2)",
+      "reference": "49 independently rotated and isotropically resized CC0 scan chips; long-axis source sizes [0.012, 0.043] m before rotation, XZ-centred nominal ground origin; bases buried by 18% of each chip's height. Uses the Track A4 granite colour and original scan NormalGL/ARM, with preserved UVs.",
+      "layoutPart": {
+        "name": "rockfoot_dense",
+        "role": "cluster",
+        "asset": "Assets/Art/Models/NAT/nat_angular_gravel/nat_angular_gravel__rockfoot_dense_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_angular_gravel/nat_angular_gravel__rockfoot_dense_lod1.fbx",
+        "materials": [
+          {
+            "slot": "DS011_Baked_rock_moss_set_01_granite",
+            "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+            "packed": true
+          }
+        ],
+        "source": "https://polyhaven.com/a/rock_moss_set_01"
+      }
+    },
+    {
+      "fbx": "NAT/nat_angular_gravel/nat_angular_gravel__rockfoot_dense_lod1.fbx",
+      "fbxSha256": "6cf0ea66ddf56b2d4c7feb1ab3e25464d06443626f9366177e86ed4e0bacb24b",
+      "triangles": 4001,
+      "source": "https://polyhaven.com/a/rock_moss_set_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/build-ground-transition-kit.py (Blender 5.2)",
+      "reference": "49 independently rotated and isotropically resized CC0 scan chips; long-axis source sizes [0.012, 0.043] m before rotation, XZ-centred nominal ground origin; bases buried by 18% of each chip's height. Uses the Track A4 granite colour and original scan NormalGL/ARM, with preserved UVs."
+    },
+    {
+      "fbx": "NAT/nat_angular_gravel/nat_angular_gravel__cliff_foot_talus_lod0.fbx",
+      "fbxSha256": "44b5359d9addb146662e8b7167e71c26fe2823de9d2d4d2ded8d32cd78cc1615",
+      "triangles": 9600,
+      "source": "https://polyhaven.com/a/rock_moss_set_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/build-ground-transition-kit.py (Blender 5.2)",
+      "reference": "63 independently rotated and isotropically resized CC0 scan chips; long-axis source sizes [0.035, 0.198] m before rotation, XZ-centred nominal ground origin; bases buried by 18% of each chip's height. Uses the Track A4 granite colour and original scan NormalGL/ARM, with preserved UVs.",
+      "layoutPart": {
+        "name": "cliff_foot_talus",
+        "role": "cluster",
+        "asset": "Assets/Art/Models/NAT/nat_angular_gravel/nat_angular_gravel__cliff_foot_talus_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_angular_gravel/nat_angular_gravel__cliff_foot_talus_lod1.fbx",
+        "materials": [
+          {
+            "slot": "DS011_Baked_rock_moss_set_01_granite",
+            "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+            "packed": true
+          }
+        ],
+        "source": "https://polyhaven.com/a/rock_moss_set_01"
+      }
+    },
+    {
+      "fbx": "NAT/nat_angular_gravel/nat_angular_gravel__cliff_foot_talus_lod1.fbx",
+      "fbxSha256": "c6b5fee94306e078f37869e8b3c9abd6b5847bcdb8da5ac100f146283bd28e1a",
+      "triangles": 4932,
+      "source": "https://polyhaven.com/a/rock_moss_set_01",
+      "license": "CC0-1.0",
+      "converter": "scripts/build-ground-transition-kit.py (Blender 5.2)",
+      "reference": "63 independently rotated and isotropically resized CC0 scan chips; long-axis source sizes [0.035, 0.198] m before rotation, XZ-centred nominal ground origin; bases buried by 18% of each chip's height. Uses the Track A4 granite colour and original scan NormalGL/ARM, with preserved UVs."
     }
   ]
 }

@@ -1401,14 +1401,14 @@
       "runtimeCallable": true,
       "scope": "sample_only",
       "license": "Poly Haven / ambientCG CC0 + プロジェクト内地形FBX",
-      "notes": "承認済みの地表案を layout.json に反映。根元と崖下に既存の岩片・礫LODを24部品追加し、小道の縁を地表材でつないだ。48.92 mの歩行を同じ経路で完走。太陽方位45°、反射1面。",
-      "reviewDir": "environment-packages/ground-surface-mission-01/natural",
+      "notes": "c58e1012 の地表を基に、別担当の灰色角礫LODで岩裾の6組を入れ替え、対岸にタラス4組、岩裾と小道に Ground014 の局所投影8枚を追加。通常入口で48.92 m完走。地形、河床の丸礫、草・水のレイアウトは維持。",
+      "reviewDir": "environment-packages/ground-surface-mission-01/supplemental/review",
       "quality": {
         "status": "below_target",
-        "targetGap": "地表は同視点の前後比較済み。岩の根元は細かい角礫と砂が不足し、対岸の粒径差は歩行目線から弱い。積雲、草縁、斜面林の独立検収はRES-011。",
-        "evidence": "D:/AI-Runs/VastCore/environment-packages/ground-surface-mission-01/natural/index.html",
+        "targetGap": "追加資産は技術検証済み。岩裾に旧丸礫模様、小道に一部青灰色の投影域が残り、対岸の粒径差は標準目線で弱い。美術採択待ち。積雲、草縁、斜面林の独立検収はRES-011。",
+        "evidence": "D:/AI-Runs/VastCore/environment-packages/ground-surface-mission-01/supplemental/review/index.html",
         "lod": "lod",
-        "lod0Triangles": 3963743,
+        "lod0Triangles": 3963539,
         "licenseRecorded": true
       }
     }
@@ -2210,7 +2210,7 @@
       "purpose": "独立サンプルの前景岩と対岸の崖を既存環境の画質に合わせる",
       "effect": "目線で乾いた草の厚み、岩の割れ面、礫が透ける浅瀬を識別できる",
       "requirements": "割れ目、平面の欠け、濡れ境界を目線と水際の近接で確認。採用後にPC Playerで反射負荷を計測",
-      "currentState": "Track C-3 の積雲・草縁・林は独立検収待ち。Ground & Surface Fidelity の地表改修は部品227、同視点で被覆は近72.6→63.1%・中59.7→59.8%、48.92 m完走。細礫・砂の素材差は新しいAlpineRiverReach比較ページに記載。",
+      "currentState": "Track C-3 の積雲・草縁・林は独立検収待ち。Ground & Surface Fidelity の追加候補は Track A の角礫・タラス・Ground014 を統合し、部品231、同視点で被覆は近63.1→60.6%・中59.8→59.8%、48.92 m完走。地表の残差と性能は alpine_river_reach_prefab の比較ページで検収。",
       "owner": "independent_agent / user",
       "nextMove": "独立検収担当／本人が比較ページと baseline-compare.jpg で積雲、草縁、斜面の林の差を確認。検収後に共有空リグの検討先を決め、本編反映の判断後にPC Playerで反射のGPU負荷を測る。",
       "packetPath": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/package-review.json"
