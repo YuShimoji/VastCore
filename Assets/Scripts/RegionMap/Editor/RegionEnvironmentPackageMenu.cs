@@ -391,9 +391,10 @@ namespace Vastcore.RegionMap.Editor
 
         // ---- Prefab ----
 
-        private static GameObject Rebuild(string id)
+        private static GameObject Rebuild(string id, Action<Layout> configureReview = null)
         {
             Layout layout = ReadLayout(id);
+            configureReview?.Invoke(layout);
             string folder = Root + id;
             if (!AssetDatabase.IsValidFolder(folder + "/Materials"))
                 AssetDatabase.CreateFolder(folder, "Materials");

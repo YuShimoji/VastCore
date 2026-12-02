@@ -10,6 +10,7 @@ Shader "Vastcore/RegionGrasslandCover"
         [HideInInspector] _MeadowLeafTint ("Meadow leaf tint", Vector) = (1, 1, 1, 1)
         [HideInInspector] _SwardCurtains ("Parallel sward boards", Float) = 0
         [HideInInspector] _SwardNear ("Near boards dissolve between these camera distances (m)", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _SwardReviewLayer ("Grass layer diagnostic", Float) = 0
         [NoScaleOffset] _MeadowTussocks ("Meadow tussocks", 2D) = "white" {}
         [NoScaleOffset] _MeadowClumps ("Meadow clumps", 2D) = "white" {}
         [NoScaleOffset] _MeadowFarCanopy ("Meadow far canopy", 2D) = "white" {}
@@ -34,6 +35,8 @@ Shader "Vastcore/RegionGrasslandCover"
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_local _ GRASSLAND_TUSSOCKS
             #pragma multi_compile_local_fragment _ GRASSLAND_COVERAGE_MASK
+            #pragma multi_compile_local_fragment _ SWARD_ROOT_STEMS
+            #pragma shader_feature_local_vertex _ SWARD_LAYER_REVIEW
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "RegionAtmosphere.hlsl"
@@ -48,6 +51,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 float4 _MeadowLeafTint;
                 float _SwardCurtains;
                 float4 _SwardNear;
+                float _SwardReviewLayer;
             CBUFFER_END
             #if defined(GRASSLAND_TUSSOCKS)
             TEXTURE2D(_MeadowTussocks);
@@ -184,6 +188,18 @@ Shader "Vastcore/RegionGrasslandCover"
                 if (layer > 2.5) fade *= smoothstep(40.0, 94.0, eyeDistance);
                 Varyings o;
                 #if defined(GRASSLAND_TUSSOCKS)
+                #if defined(SWARD_LAYER_REVIEW)
+                {
+                    bool card = input.tussock.z > 1.55 && input.tussock.z < 1.85;
+                    bool nearBlade = layer > 2.125 && layer < 2.375;
+                    if (_SwardReviewLayer < 1.5 ? !card : !nearBlade)
+                    {
+                        Varyings hidden = (Varyings)0;
+                        hidden.positionCS = float4(0, 0, 0, 1);
+                        return hidden;
+                    }
+                }
+                #endif
                 if (input.tussock.z > 2.5) return VertColony(input, rootWS, eyeDistance);
                 if (input.tussock.z > 1.55 && input.tussock.z < 1.85)
                     return VertWideCurtain(input, root, offset, rootWS, eyeDistance, layer);
@@ -438,6 +454,21 @@ Shader "Vastcore/RegionGrasslandCover"
                     half tileRow = frac(i.atlasAndFade.y * 2.0);
                     half endDistance = min(tileU, 1.0h - tileU);
                     photo.a *= smoothstep(0.015h, lerp(0.10h, 0.28h, tileRow), endDistance);
+                    #if defined(SWARD_ROOT_STEMS)
+                    half rootAmount = i.leaf.b * (1.0h - smoothstep(8.0h, 16.0h, i.atlasAndFade.w));
+                    [branch]
+                    if (rootAmount > 0.0h && tileRow < 0.39h)
+                    {
+                        // Break only the lower opaque band into groups of stems. Their spacing and the height
+                        // of the open gaps vary in world space, so the cut does not leave a second straight edge.
+                        float stemPhase = tileU * lerp(23.0, 32.0, i.leaf.g);
+                        half space = GrasslandNoise(i.positionWS.xz * 21.0);
+                        half width = lerp(0.07h, 0.18h, space);
+                        half stems = 1.0h - smoothstep(width, width + 0.09h, abs(frac(stemPhase) - 0.5h));
+                        half blade = smoothstep(0.05h + 0.21h * space, 0.18h + 0.21h * space, tileRow);
+                        photo.a *= lerp(1.0h, max(stems, blade), rootAmount);
+                    }
+                    #endif
                 }
                 half cutoff = lerp(0.96h, 0.34h, i.atlasAndFade.z);
                 half edge = max(fwidth(photo.a), 0.12h);
@@ -471,8 +502,12 @@ Shader "Vastcore/RegionGrasslandCover"
                 half3 leafTint = _MeadowLeafTint.w > 0.5h ? _MeadowLeafTint.rgb : half3(1.0h, 1.0h, 1.0h);
                 half3 albedo = texLinear * patchTint * leafTint;
 
+                half bakedSun = i.leaf.b;
+                #if defined(SWARD_ROOT_STEMS)
+                bakedSun = 249.0h / 255.0h;
+                #endif
                 half terrainSun = (RegionShadowsEnabled() && i.atlasAndFade.w < 120.0)
-                    ? RegionSunVisibility(i.positionWS, normal, 0.25) : i.leaf.b;
+                    ? RegionSunVisibility(i.positionWS, normal, 0.25) : bakedSun;
                 half sunlit = min(sun.shadowAttenuation, terrainSun) * RegionCloudShadow(i.positionWS);
                 half facing = saturate(dot(normal, sun.direction) * 0.78h + 0.22h);
                 half ao = lerp(lerp(0.84h, 0.98h, overlookFactor), 1.06h, smoothstep(0.06h, 0.56h, tileV));

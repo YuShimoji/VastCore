@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -40,7 +41,7 @@ namespace Vastcore.RegionMap
     /// <summary>
     /// One <c>grassScatter</c> entry of an environment package's layout.json. The grass uses the grassland package's meadow atlas
     /// as wide near-parallel boards (RegionGrasslandCover.MeadowCurtainMesh: the boards of a plant turn at most 14 degrees and never cross at its root, and neighbours
-    /// turn only with one shared wind field), and close to the camera curved 3D fine blades instead of boards.
+    /// turn only with one shared wind field), with curved 3D fine blades among the boards close to the camera.
     /// </summary>
     [Serializable]
     public sealed class RegionPackageGrassSettings
@@ -74,6 +75,8 @@ namespace Vastcore.RegionMap
         /// as before; about 1.2 m softens a worn path margin.
         /// </summary>
         public float routeFeather = 0f;
+        /// <summary>Share (0-1) of thin stems retained along the curtain base in the feathered margin.</summary>
+        public float edgeRootBreakup = 0f;
         /// <summary>
         /// 0-1: how far broad patches (about 15-20 m) differ in height and cover, from a lush tall stand to a short thin one.
         /// 0 keeps the even meadow of the height and coverage ranges alone.
@@ -110,6 +113,8 @@ namespace Vastcore.RegionMap
                 throw new ArgumentException("grassScatter " + name + ": nearBlades is metres within 0-30 in " + where);
             if (!(routeFeather >= 0f) || routeFeather > 3f)
                 throw new ArgumentException("grassScatter " + name + ": routeFeather is metres within 0-3 in " + where);
+            if (!(edgeRootBreakup >= 0f && edgeRootBreakup <= 1f))
+                throw new ArgumentException("grassScatter " + name + ": edgeRootBreakup is a share within 0-1 in " + where);
             if (!(patchContrast >= 0f) || patchContrast > 1f)
                 throw new ArgumentException("grassScatter " + name + ": patchContrast is a share within 0-1 in " + where);
             if (accent < 0f || accent > 1f)
@@ -147,6 +152,7 @@ namespace Vastcore.RegionMap
 
         /// <summary>Number of curtains and near clumps planted by the last build (for review metrics).</summary>
         public int Planted { get; private set; }
+        public double BuildMilliseconds { get; private set; }
 
         public void Configure(Transform terrain, Vector3[] standPoints, Vector3[] walkRoute, RegionPackageGrassSettings[] entries,
             SlotNames[] authoredSlots)
@@ -187,15 +193,18 @@ namespace Vastcore.RegionMap
         private void Build()
         {
             Planted = 0;
+            BuildMilliseconds = 0d;
             if (!ground || scatters == null || scatters.Length == 0) return;
             MeshCollider[] colliders = ground.GetComponentsInChildren<MeshCollider>();
             if (colliders.Length == 0) return;
+            var timer = Stopwatch.StartNew();
             Physics.SyncTransforms();
             Material shared = RegionGrasslandCover.CreateMaterial(RegionGrasslandStyle.Colonies);
             if (!shared) throw new InvalidOperationException("The meadow grass shader is required for grassScatter.");
             _owned.Add(shared);
             foreach (RegionPackageGrassSettings entry in scatters)
                 Plant(entry, colliders, shared);
+            BuildMilliseconds = timer.Elapsed.TotalMilliseconds;
         }
 
         // Takes over tiles planted before a script reload or a deactivation, so they are released with this component.
@@ -229,6 +238,8 @@ namespace Vastcore.RegionMap
                 material.SetVector("_MeadowLeafTint", new Vector4(tint.r, tint.g, tint.b, 1f));
             float bladeReach = entry.nearReach > 0f && stands.Length > 0 ? Mathf.Min(entry.nearBlades, entry.nearReach) : 0f;
             RegionGrasslandCover.UseSwardCurtains(material, bladeReach);
+            bool rootBreakup = entry.routeFeather > 0f && entry.edgeRootBreakup > 0f;
+            if (rootBreakup) material.EnableKeyword("SWARD_ROOT_STEMS");
 
             RegionPackagePolygon area = entry.Area;
             Rect bounds = area.points.Length >= 6 ? area.Bounds() : LocalBounds(colliders);
@@ -249,7 +260,7 @@ namespace Vastcore.RegionMap
                 float z = bounds.yMin + (j + RegionNoise.Hash01(i, j, salt + 1)) * entry.spacing;
                 float growth = Mathf.PerlinNoise(x * .22f + 15f + entry.seed, z * .15f + 1f);
                 float keep = Mathf.Lerp(coverage.x, coverage.y, Ramp(.3f, .62f, growth));
-                Vector2 shape = Shape(entry, edges, x, z);
+                Vector3 shape = Shape(entry, edges, x, z);
                 keep *= shape.y;
                 if (RegionNoise.Hash01(i, j, salt + 2) > keep || !Allowed(entry, area, x, z)) continue;
                 if (!Ground(colliders, entry, x, z, top, depth, out Vector3 foot, out Vector3 normal)) continue;
@@ -258,15 +269,15 @@ namespace Vastcore.RegionMap
                 // The boards of a plant run along the shared wind field within 14 degrees (a small per-plant jitter only). Boards turned against
                 // each other read as plus and X shapes on short grass, whether they cross at one root or between random neighbours.
                 float wind = WindAt(x, z, entry.seed) + (RegionNoise.Hash01(i, j, salt + 4) - .5f) * .56f;
-                Curtains(tiles, foot).Plant(foot - Vector3.up * (.25f * height), normal, Slope(normal), Tint(growth, variety),
+                Curtains(tiles, foot).Plant(foot - Vector3.up * (.25f * height), normal, Slope(normal), Tint(growth, variety, rootBreakup, shape.z),
                     wind, entry.spacing * Mathf.Lerp(1.25f, 1.91f, variety), height,
                     variety > .81f ? 3 : 0, false, RegionNoise.Hash01(i, j, salt + 5) < entry.accent ? 2 : 0);
                 Planted++;
             }
 
             // Near a visitor: three near-parallel boards per plant, about 2.2-2.8 times the planting spacing across and turned with the shared
-            // wind field, so neighbours overlap into one sward. Within nearBlades of the camera the boards dissolve (shader) and dense
-            // curved 3D fine blades, planted within nearBlades of the walk and the ground view, carry the sward instead.
+            // wind field, so neighbours overlap into one sward. Curved 3D fine blades among the cards are planted near the walk and
+            // the ground view and fade out with camera distance.
             if (entry.nearReach > 0f && stands.Length > 0)
             {
                 float spacing = NearSpacing(entry, heightRange);
@@ -282,12 +293,13 @@ namespace Vastcore.RegionMap
                     float growth = Mathf.PerlinNoise(x * .22f + 15f + entry.seed, z * .15f + 1f);
                     // Plants thin out only slightly with distance; the curtains widen instead, so the far edge stays closed.
                     float keep = Mathf.Lerp(.99f, .80f, Ramp(8f, entry.nearReach, reach)) * Mathf.Lerp(.9f, 1f, Ramp(.3f, .6f, growth));
-                    Vector2 shape = Shape(entry, edges, x, z);
+                    Vector3 shape = Shape(entry, edges, x, z);
                     keep *= shape.y;
                     if (RegionNoise.Hash01(i, j, salt + 13) > keep || !Allowed(entry, area, x, z)) continue;
                     if (!Ground(colliders, entry, x, z, top, depth, out Vector3 foot, out Vector3 normal)) continue;
                     NearColony(Curtains(nearTiles, foot), foot, normal, growth, RegionNoise.Hash01(i, j, salt + 14),
-                        RegionNoise.Hash01(i, j, salt + 15), reach, entry, heightRange * shape.x, spacing, i, j, salt, WindAt(x, z, entry.seed));
+                        RegionNoise.Hash01(i, j, salt + 15), reach, entry, heightRange * shape.x, spacing,
+                        rootBreakup, shape.z, i, j, salt, WindAt(x, z, entry.seed));
                     Planted++;
                 }
             }
@@ -299,18 +311,18 @@ namespace Vastcore.RegionMap
         }
 
         /// <summary>
-        /// Height scale (x) and cover scale (y) at a point: the soft path margin of routeFeather and the broad patches of
-        /// patchContrast. Both off return (1, 1), so the meadow is planted exactly as without them.
+        /// Height (x), cover (y) and root breakup (z). Root breakup affects only the feathered margin.
         /// </summary>
-        private Vector2 Shape(RegionPackageGrassSettings entry, EdgeField edges, float x, float z)
+        private Vector3 Shape(RegionPackageGrassSettings entry, EdgeField edges, float x, float z)
         {
-            float height = 1f, cover = 1f;
+            float height = 1f, cover = 1f, root = 0f;
             if (entry.routeFeather > 0f)
             {
                 // Metres inside the nearest edge: the walk's clearance, or the edge of the ground the grass may stand on.
                 float inside = edges?.Inside(x, z) ?? float.MaxValue;
                 if (route.Length >= 2) inside = Mathf.Min(inside, RouteDistance(x, z) - Mathf.Max(0f, entry.routeClearance));
                 float edge = Mathf.SmoothStep(0f, 1f, Ramp(0f, entry.routeFeather, inside));
+                root = (1f - edge) * entry.edgeRootBreakup;
                 // Trampled margin: short, still closed turf at the edge (thinning it shows single boards), rising into the full sward.
                 height *= Mathf.Lerp(.28f, 1f, edge);
                 cover *= Mathf.Lerp(.65f, 1f, edge);
@@ -322,7 +334,7 @@ namespace Vastcore.RegionMap
                 height *= Mathf.Lerp(1f, Mathf.Lerp(.52f, 1.45f, stand), entry.patchContrast);
                 cover *= Mathf.Lerp(1f, Mathf.Lerp(.75f, 1.04f, stand), entry.patchContrast);
             }
-            return new Vector2(height, cover);
+            return new Vector3(height, cover, root);
         }
 
         private bool Allowed(RegionPackageGrassSettings entry, RegionPackagePolygon area, float x, float z)
@@ -487,14 +499,14 @@ namespace Vastcore.RegionMap
         // One near-field plant: three near-parallel wide boards along the wind, and close to the walk and the ground view dense 3D blades.
         private static void NearColony(RegionGrasslandCover.MeadowCurtainMesh colonies, Vector3 ground, Vector3 normal,
             float growth, float size, float variant, float reach, RegionPackageGrassSettings entry, Vector2 heightRange, float spacing,
-            int ix, int iz, uint salt, float wind)
+            bool rootBreakup, float rootAmount, int ix, int iz, uint salt, float wind)
         {
             float patch = Mathf.Lerp(.9f, 1.12f, Mathf.PerlinNoise(ground.x * .73f + 41f, ground.z * .69f + 3f));
             float height = Mathf.Lerp(heightRange.x, heightRange.y, .55f * growth + .45f * size) * patch;
             float far = Ramp(8f, entry.nearReach, reach);
             float width = spacing * Mathf.Lerp(2.2f, 2.8f, size) * Mathf.Lerp(1f, 1.2f, far);
             Vector2 slope = Slope(normal);
-            Color32 tint = Tint(growth, size);
+            Color32 tint = Tint(growth, size, rootBreakup, rootAmount);
             float jitter = (RegionNoise.Hash01(ix, iz, salt + 16) - .5f) * .5f;
             Vector3 foot = ground - Vector3.up * (.065f * height);
             // The pale dry-grass tile only in the accent share (a spread of pale heads, not every plant).
@@ -523,8 +535,9 @@ namespace Vastcore.RegionMap
         private static float WindAt(float x, float z, int seed) =>
             RegionGrasslandCover.MeadowWindAngle(x + seed * 13.7f, z - seed * 5.3f);
 
-        // Channels: growth, variety, blade mix, moisture (the grassland package's meadow).
-        private static Color32 Tint(float growth, float variety) => new Color32((byte)(255 * growth), (byte)(255 * variety), 249, 46);
+        // Margin stems use the spare per-card baked sun channel; the shader restores this package's constant sun value.
+        private static Color32 Tint(float growth, float variety, bool rootBreakup, float rootAmount) =>
+            new Color32((byte)(255 * growth), (byte)(255 * variety), rootBreakup ? (byte)(255 * rootAmount) : (byte)249, 46);
         private static Vector2 Slope(Vector3 normal) => new Vector2(-normal.x, -normal.z) / Mathf.Max(.2f, normal.y);
         private static float Ramp(float from, float to, float value) => Mathf.Clamp01((value - from) / (to - from));
 

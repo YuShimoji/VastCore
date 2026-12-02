@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -55,10 +56,11 @@ namespace Vastcore.RegionMap.Editor
                 RegionTerrainViewMenu.UseBuildQuality();
                 string[] ids = RequestedPackages(RegionMapMenu.Argument("-environmentPackage", "all"));
                 bool quick = RegionMapMenu.Argument("-environmentQuickReview", "false") == "true";
+                Action<Layout> grassReview = GrassReviewSettings();
                 foreach (string id in ids)
                 {
                     var buildWatch = Stopwatch.StartNew();
-                    Rebuild(id);
+                    Rebuild(id, grassReview);
                     buildWatch.Stop();
                     CapturePackage(id, quick, buildWatch.Elapsed.TotalMilliseconds);
                 }
@@ -138,6 +140,8 @@ namespace Vastcore.RegionMap.Editor
                 }
             }
             SetView(camera, layout.views.First(v => v.id == "ground"));
+            if (grass && RegionMapMenu.Argument("-environmentGrassReview", "false") == "true")
+                CaptureGrassDetails(camera, sun, azimuth, grass, terrain, package.transform, folder, Shot);
             int reflected = RegionWaterBankReflection.RefreshAll(camera, 16f / 9f);
             // How far the ground view's water lies from its mirror plane (the shader fades the mirror out 0.06-0.4 m off it).
             RegionWaterBankReflection[] mirrors = package.GetComponentsInChildren<RegionWaterBankReflection>();
@@ -158,7 +162,7 @@ namespace Vastcore.RegionMap.Editor
             long triangles = package.GetComponentsInChildren<MeshFilter>().Where(f => !lowerRenderers.Contains(f.GetComponent<Renderer>()))
                 .Sum(f => TriangleCount(f.sharedMesh));
             string result = FormattableString.Invariant(
-                $"menu={OpenSelectedMenu}\npackage={id}\nprefabBuildMs={prefabBuildMs:F1}\nopenMs={watch.Elapsed.TotalMilliseconds:F1}\nparts={layout.parts.Length}\nviews={layout.views.Length}\ndecals={decals}\ngrassPlanted={planted}\nlodGroups={groups.Length}\nlod0Triangles={triangles}\nsunAzimuth={azimuth:F1}\nbankReflections={package.GetComponentsInChildren<RegionWaterBankReflection>().Length}\nbankReflectionsShown={reflected}\nbankReflectionPlaneRmsMetres={planeRms:F3}\nbankReflectionSamples={planeSamples}");
+                $"menu={OpenSelectedMenu}\npackage={id}\nprefabBuildMs={prefabBuildMs:F1}\nopenMs={watch.Elapsed.TotalMilliseconds:F1}\nparts={layout.parts.Length}\nviews={layout.views.Length}\ndecals={decals}\ngrassPlanted={planted}\ngrassBuildMs={(grass ? grass.BuildMilliseconds : 0):F1}\ngrassMeshCount={(grass ? grass.GetComponentsInChildren<MeshRenderer>().Length : 0)}\ngrassTriangles={(grass ? grass.GetComponentsInChildren<MeshFilter>().Sum(f => TriangleCount(f.sharedMesh)) : 0)}\nlodGroups={groups.Length}\nlod0Triangles={triangles}\nsunAzimuth={azimuth:F1}\nbankReflections={package.GetComponentsInChildren<RegionWaterBankReflection>().Length}\nbankReflectionsShown={reflected}\nbankReflectionPlaneRmsMetres={planeRms:F3}\nbankReflectionSamples={planeSamples}");
             File.WriteAllText(Path.Combine(folder, "unity-metrics.txt"), result);
 
             // Bank reflections render for the capture camera at the capture's 16:9 before each shot.
@@ -166,6 +170,110 @@ namespace Vastcore.RegionMap.Editor
             {
                 RegionWaterBankReflection.RefreshAll(camera, 16f / 9f);
                 RegionTerrainViewMenu.Capture(camera, folder, name);
+            }
+        }
+
+        private static Action<Layout> GrassReviewSettings()
+        {
+            const string option = "-environmentGrassEdgeRootBreakup";
+            string text = RegionMapMenu.Argument(option, "");
+            if (text.Length == 0) return null;
+            if (!float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float value) || !(value >= 0f && value <= 1f))
+                throw new ArgumentException(option + " requires a number between 0 and 1.");
+            return layout =>
+            {
+                foreach (RegionPackageGrassSettings entry in layout.grassScatter ?? Array.Empty<RegionPackageGrassSettings>())
+                {
+                    entry.edgeRootBreakup = value;
+                    Debug.Log(FormattableString.Invariant(
+                        $"[Environment Packages] {entry.name}: edgeRootBreakup={entry.edgeRootBreakup:F2}"));
+                }
+            };
+        }
+
+        private static Vector2? ReviewPair(string option)
+        {
+            string value = RegionMapMenu.Argument(option, "");
+            if (value.Length == 0) return null;
+            string[] parts = value.Split(',');
+            if (parts.Length != 2
+                || !float.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float x)
+                || !float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float y)
+                || !float.IsFinite(x) || !float.IsFinite(y))
+                throw new ArgumentException(option + " requires two comma-separated finite numbers.");
+            return new Vector2(x, y);
+        }
+
+        private static void CaptureGrassDetails(Camera camera, Light sun, float azimuth, RegionPackageGrassScatter grass,
+            Transform terrain, Transform package, string folder, Action<string> shot)
+        {
+            Vector3 savedEye = camera.transform.position;
+            Quaternion savedLook = camera.transform.rotation;
+            float savedFov = camera.fieldOfView;
+            Vector3 forward = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up).normalized;
+            MeshCollider[] colliders = terrain.GetComponentsInChildren<MeshCollider>();
+            var settings = new List<string> { "view,eye_x,eye_y,eye_z,target_x,target_y,target_z,fov,sun_altitude,sun_azimuth" };
+            Material[] grassMaterials = grass.GetComponentsInChildren<Renderer>().Select(r => r.sharedMaterial).Distinct().ToArray();
+            GameObject[] otherGroups = package.Cast<Transform>().Where(t => t != terrain && t.gameObject.activeSelf)
+                .Select(t => t.gameObject).ToArray();
+            SetPreviewSun(sun, 38, azimuth);
+            try
+            {
+                Vector2? patch = ReviewPair("-environmentGrassPatch");
+                Vector3 sample = patch.HasValue ? new Vector3(patch.Value.x, 0f, patch.Value.y) : savedEye + forward * 6f;
+                Vector3 routeEdge = GroundPoint(colliders, sample);
+                PlaceFrame("grass-route", routeEdge, 5f, 1.5f, 52f);
+                foreach (GameObject group in otherGroups) group.SetActive(false);
+                shot("grass-route-terrain-only.png");
+                foreach (GameObject group in otherGroups) group.SetActive(true);
+                SetLayer(1);
+                shot("grass-route-wide-curtain.png");
+                SetLayer(2);
+                shot("grass-route-near-blades.png");
+                SetLayer(0);
+                PlaceFrame("grass-root", routeEdge, 1.8f, .4f, 46f);
+                SetLayer(1);
+                shot("grass-root-wide-curtain.png");
+                SetLayer(2);
+                shot("grass-root-near-blades.png");
+                SetLayer(0);
+                grass.gameObject.SetActive(false);
+                shot("grass-root-no-grass.png");
+                grass.gameObject.SetActive(true);
+                Vector2? slope = ReviewPair("-environmentGrassSlope");
+                if (slope.HasValue)
+                    PlaceFrame("grass-slope", GroundPoint(colliders, new Vector3(slope.Value.x, 0f, slope.Value.y)), 4f, 1.4f, 52f);
+                PlaceFrame("grass-lod-7m", routeEdge, 7f, 1.5f, 52f);
+                PlaceFrame("grass-lod-10m", routeEdge, 10f, 1.5f, 52f);
+                File.WriteAllLines(Path.Combine(folder, "grass-views.csv"), settings);
+            }
+            finally
+            {
+                camera.transform.SetPositionAndRotation(savedEye, savedLook);
+                camera.fieldOfView = savedFov;
+                SetLayer(0);
+                foreach (GameObject group in otherGroups) group.SetActive(true);
+            }
+
+            void SetLayer(float layer)
+            {
+                foreach (Material material in grassMaterials)
+                {
+                    material.SetFloat("_SwardReviewLayer", layer);
+                    if (layer > 0f) material.EnableKeyword("SWARD_LAYER_REVIEW");
+                    else material.DisableKeyword("SWARD_LAYER_REVIEW");
+                }
+            }
+
+            void PlaceFrame(string name, Vector3 groundPoint, float distance, float height, float fov)
+            {
+                Vector3 eye = GroundPoint(colliders, groundPoint - forward * distance) + Vector3.up * height;
+                Vector3 look = groundPoint + Vector3.up * .03f;
+                camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look - eye));
+                camera.fieldOfView = fov;
+                shot(name + ".png");
+                settings.Add(FormattableString.Invariant(
+                    $"{name},{eye.x:F3},{eye.y:F3},{eye.z:F3},{look.x:F3},{look.y:F3},{look.z:F3},{fov:F1},38,{azimuth:F1}"));
             }
         }
 
@@ -281,9 +389,10 @@ namespace Vastcore.RegionMap.Editor
                     walkingGround = GameObject.Find(PreviewRoot).transform.Find(Terrain).GetComponentsInChildren<MeshCollider>();
                     maxEyeError = 0f;
                     capturedMidpoint = false;
+                    bool grassReview = RegionMapMenu.Argument("-environmentGrassReview", "false") == "true";
                     CaptureWalk(folder, "play-start.png");
                     walker.StartWalking();
-                    Time.timeScale = 6f;
+                    Time.timeScale = grassReview ? 1f : 6f;
                 }
                 Vector3 feet = walker.transform.position - Vector3.up * RegionParkWalk.EyeHeight;
                 maxEyeError = Mathf.Max(maxEyeError, Mathf.Abs(feet.y - GroundPoint(walkingGround, feet).y));
@@ -382,28 +491,35 @@ namespace Vastcore.RegionMap.Editor
                 {
                     foreach (string id in ids)
                     {
+                        Action<Layout> grassReview = GrassReviewSettings();
+                        if (grassReview != null) Rebuild(id, grassReview);
                         OpenMenuFor(id);
                         active = Camera.main;
                         active.aspect = (float)target.width / target.height;
-                        var rows = new List<string> { "view,sample,gpu_ms" };
-                        foreach (View view in ReadLayout(id).views)
+                        var rows = new List<string> { "view,sample,gpu_ms,cpu_submit_ms,editor_draw_calls" };
+                        Layout layout = ReadLayout(id);
+                        if (RegionMapMenu.Argument("-environmentGrassReview", "false") == "true")
+                            SetPreviewSun(RenderSettings.sun, 38, SunAzimuth(layout));
+                        foreach (View view in layout.views)
                         {
                             SetView(active, view);
                             var samples = new List<double>(16);
                             for (int frame = 0; frame < 64 && samples.Count < 16; frame++)
                             {
                                 submitting = true;
+                                var cpuTimer = Stopwatch.StartNew();
                                 try { RenderPipeline.SubmitRenderRequest(active, request); }
                                 finally { submitting = false; }
+                                cpuTimer.Stop();
                                 yield return null;
                                 long nanoseconds = recorder.gpuElapsedNanoseconds;
                                 if (frame < 8 || recorder.gpuSampleBlockCount != 1 || nanoseconds <= 0) continue;
+                                rows.Add(FormattableString.Invariant(
+                                    $"{view.id},{samples.Count},{nanoseconds / 1000000.0:F4},{cpuTimer.Elapsed.TotalMilliseconds:F4},{UnityStats.drawCalls}"));
                                 samples.Add(nanoseconds / 1000000.0);
                             }
                             if (samples.Count != 16)
                                 throw new InvalidOperationException($"GPU Recorder produced {samples.Count}/16 single-camera samples for {id}/{view.id}.");
-                            for (int i = 0; i < samples.Count; i++)
-                                rows.Add(FormattableString.Invariant($"{view.id},{i},{samples[i]:F4}"));
                             double median = samples.OrderBy(value => value).Skip(7).Take(2).Average();
                             Debug.Log(FormattableString.Invariant($"{id}/{view.id}: GPU median {median:F3} ms, 16 samples"));
                         }
