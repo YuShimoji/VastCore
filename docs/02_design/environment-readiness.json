@@ -2236,10 +2236,10 @@
       "purpose": "固有建築、立体回遊、湖岸への接続、内装操作を4つの独立した環境パッケージで確かめる",
       "effect": "通常の Package Browser から建築の内部と外部を歩き、建具・収納・座席を操作できる試作を比較できる",
       "requirements": "通常の Play Mode で階段・渡り廊下・桟橋の歩行と代表操作を検証。比較画像と映像を確認し、本人が美術を採択",
-      "currentState": "Phase I-B継続で図書館のガラス・前庭・閲覧区画灯、オフィスの発光面と室内配光、代表住戸の窓辺、桟橋金物を改修。通常Play Modeの4経路、CharacterControllerの代表区間、オフィスの扉・収納・ペンケースの保存復元を確認。DS-015機械検査4件通過、図書館とオフィスに構造見直し警告。4件とも美術採択待ち。手動入力とWindows Playerは未確認",
+      "currentState": "Phase I-B部材試作で図書館の上階西側書架1区画と棚下照明、オフィスの執務室器具1台と配光、住宅の代表住戸の窓辺、湖畔の縦樋下の石製排水受けを実装。Unity 6000.3.6f1の通常入口で4件の自動歩行・代表区間のCharacterController・オフィスの扉、収納、ペンケースの保存復元を確認。DS-015機械検査4件通過。図書館とオフィスに構造見直し警告。4件とも美術採択待ち。手動入力、Windows Playerの負荷と再起動後の保存復元は未確認。",
       "owner": "assistant / user",
-      "nextMove": "本人は通常画面と38°の比較・映像をレビューする。制作担当は図書館の植栽反射と閲覧区画の密度、オフィスの眺望と配光を次の部材試作に絞る。住宅の橋屋根と湖畔の共有工程・雨水設備は既存の判断条件に従う",
-      "packetPath": "D:/AI-Runs/VastCore/environment-packages/architectural-phase-I/phase-I-B/continuation/next-mission.txt"
+      "nextMove": "本人は比較ページと通常Unity画面で採否を判断。開発担当は図書館のガラス反射と閲覧階全体、オフィスの窓外と配光均一性を次の区画に絞る。住宅の橋屋根は本人判断、花材・外部雨水タンクは権利確認、湖畔の草・対岸林は共有工程。住宅の地上GPUは同一セッションで再測定して増分を切り分ける。",
+      "packetPath": "D:/AI-Runs/VastCore/environment-packages/architectural-phase-I/phase-I-B/component-trials/next-mission.txt"
     }
   ],
   "qualityRule": {
@@ -2684,6 +2684,20 @@
       "revisit": "地上38°の積雲、草縁、谷斜面の樹冠の独立検収後。本編反映の判断後にPC Playerの負荷を確認。",
       "tags": ["alpine", "foliage", "rock", "lod", "pbr"],
       "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html"
+    },
+    {
+      "id": "TD-034",
+      "method": "図書館の床上2.03 mの書架1区画に棚下器具を置き、同じ38°近景で発光面と下向き光源を個別入切。オフィスは線状器具1台を同じ設置面で2灯化。",
+      "result": "図書館は一灯で中央に集中し、左右2灯で上段の離れた背表紙まで届いた。上段の入切差は平均8.50/255。オフィスの代表器具の入切で執務室の壁・机付近に平均4.28/255の差。光源と発光面を別条件で撮影。",
+      "decision": "代表部材だけ候補に残した。閲覧階全体への展開とオフィス配光の均一性は保留。",
+      "revisit": "複数区画への展開時は同一照射面と同一セッションのGPUを測る。",
+      "tags": [
+        "architecture",
+        "library",
+        "office",
+        "lighting"
+      ],
+      "source": "D:/AI-Runs/VastCore/environment-packages/architectural-phase-I/phase-I-B/component-trials/index.html"
     }
   ]
 }

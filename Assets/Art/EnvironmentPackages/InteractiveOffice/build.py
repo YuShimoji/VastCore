@@ -371,7 +371,13 @@ def fixtures():
         f.action(seat, f"執務椅子 {index}", use=3, anchor=eye)
 
     for index, (x, z) in enumerate(CEILING_LIGHTS, start=1):
-        f.light(f"Ceiling fill {index}", (x, 2.76, z), (1, 0.965, 0.923), 3.4, 3.55, 104)
+        if (x, z) == office_models.WORKROOM_LUMINAIRE:
+            # Two weaker, overlapping lobes follow the length of the diffuser.
+            for side, offset in (("west", -0.42), ("east", 0.42)):
+                f.light(f"Workroom luminaire {side}", (x + offset, 2.765, z),
+                        (1, 0.965, 0.923), 1.7, 3.55, 104)
+        else:
+            f.light(f"Ceiling fill {index}", (x, 2.76, z), (1, 0.965, 0.923), 3.4, 3.55, 104)
     f.light("Kitchen counter fill", (-0.62, 2.48, 5.94), (1, 0.972, 0.925), 1.4, 2.15, 84)
     f.save()
 
@@ -445,6 +451,13 @@ def layout():
         entry["surfaceLighting"] = [dict(slot=s["slot"], localLights=True) for s in entry["materials"]
                                     if s["slot"] not in ("SiteGround", "EntryPaving", "ExteriorCladding", "Ceiling", TRIM)]
     parts[4]["surfaceLighting"] = [dict(slot="LightDiffuser", emission=2.3)]
+    x, z = office_models.WORKROOM_LUMINAIRE
+    luminaire = part("Workroom linear luminaire", "landmark", "OfficeLinearLuminaire_lod0.fbx",
+                     lod1="OfficeLinearLuminaire_lod1.fbx", position=(x, 2.864, z), source=SOURCE,
+                     materials=[s for s in parts[4]["materials"]
+                                if s["slot"] in (TRIM, "LightDiffuser", "SinkSteel")])
+    luminaire["surfaceLighting"] = parts[4]["surfaceLighting"]
+    parts.append(luminaire)
 
     def prop(name, x, y, z, yaw=0):
         parts.append(part(name, "cluster", f"Assets/Art/ModernCity/Prefabs/Props/{name}.prefab",
@@ -538,7 +551,8 @@ def metadata():
     write_meta(OUTPUT / "layout.json", "TextScriptImporter:\n  externalObjects: {}\n")
     write_meta(OUTPUT / "OfficeFixtures.prefab", "PrefabImporter:\n  externalObjects: {}\n")
     for name in ("OfficeFloor", "OfficeShell", "OfficeGlazing", "OfficeTrimAndPantry",
-                 "OfficeInteriorDetails", *office_models.MOVING_MATERIALS):
+                 "OfficeInteriorDetails", "OfficeLinearLuminaire_lod0", "OfficeLinearLuminaire_lod1",
+                 *office_models.MOVING_MATERIALS):
         write_meta(OUTPUT / f"{name}.fbx")
 
 

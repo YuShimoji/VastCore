@@ -16,6 +16,7 @@ PULL = "Brushed brass"
 METAL = "Galvanized metal"
 PAPER = "Porcelain"
 CASE = "Safety amber"
+WORKROOM_LUMINAIRE = (-7.1, -4.6)
 
 # Imported model variants each render in the existing hinged/sliding item's local frame.
 MOVING_MATERIALS = {
@@ -367,6 +368,8 @@ def ceiling(g, box, mesh, light_centers):
                               for a, b in ((-0.5, -0.5), (0.5, -0.5), (0.5, 0.5), (-0.5, 0.5))],
                        "AcousticTile", (0, -1, 0))
     for x, z in light_centers:
+        if (x, z) == WORKROOM_LUMINAIRE:
+            continue
         long_x = abs(z) > 2
         width, length = (1.48, 0.114) if long_x else (0.115, 0.934)
         panel(mesh, (x, 2.84, z), (width + 0.045, length + 0.041, 0.048), 0.018, INK)
@@ -376,6 +379,25 @@ def ceiling(g, box, mesh, light_centers):
                 bar(box, mesh, x + offset, 2.819, z, 0.011, 0.012, length + 0.010, STEEL)
             else:
                 bar(box, mesh, x, 2.819, z + offset, width + 0.010, 0.012, 0.011, STEEL)
+
+
+def linear_luminaire(g, box, output):
+    """Local origin is the centre of the ceiling mount, metres below it are negative Y."""
+    for near in (True, False):
+        mesh = g.Mesh()
+        if near:
+            for x in (-0.49, 0.49):
+                panel(mesh, (x, -0.009, 0), (0.106, 0.104, 0.018), 0.009, STEEL)
+        panel(mesh, (0, -0.029, 0), (1.48, 0.120, 0.029), 0.017, INK, rim=0.006)
+        # The lens sits between the visible end caps and drops below the dark sidewall.
+        panel(mesh, (0, -0.052, 0), (1.396, 0.092, 0.028), 0.019, "LightDiffuser", rim=0.008)
+        if near:
+            for x in (-0.714, 0.714):
+                panel(mesh, (x, -0.049, 0), (0.041, 0.112, 0.019), 0.012, INK)
+                for z in (-0.046, 0.046):
+                    g.tube(mesh, [(x, -0.059, z), (x, -0.061, z)], 0.003, 8,
+                           STEEL, (True, True))
+        mesh.export(output, "OfficeLinearLuminaire_lod0" if near else "OfficeLinearLuminaire_lod1")
 
 
 def workroom(g, box, mesh):
@@ -407,4 +429,5 @@ def fit_out(g, box, details, trim, doors, light_centers, output):
     ceiling(g, box, details, light_centers)
     workroom(g, box, details)
     details.export(output, "OfficeInteriorDetails")
+    linear_luminaire(g, box, output)
     moving_models(g, box, output)

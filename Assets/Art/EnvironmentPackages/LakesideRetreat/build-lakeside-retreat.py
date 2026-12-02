@@ -158,6 +158,24 @@ def foundation():
     return mesh
 
 
+def splash_block(mesh, x, inlet_z, outlet_y):
+    """Open stone channel under the bank-side downpipe; earth supports both ends."""
+    rings = []
+    for z, half_width, floor_y, lip in (
+            (inlet_z, .16, outlet_y - .075, .033),
+            (inlet_z + .40, .12, min(outlet_y - .086, height(-(inlet_z + .40), COTTAGE_Z + x) - COTTAGE_Y + .026), .014)):
+        profile = ((-half_width, -.075), (half_width, -.075), (half_width, lip - .012),
+                   (half_width - .014, lip), (half_width - .047, 0), (-half_width + .047, 0),
+                   (-half_width + .014, lip), (-half_width, lip - .012))
+        rings.append([mesh.vertex((x + dx, floor_y + dy, z)) for dx, dy in profile])
+    inlet, runoff = rings
+    mesh.face(inlet[::-1], "StoneWarm")
+    mesh.face(runoff, "StoneWarm")
+    for i in range(len(inlet)):
+        j = (i + 1) % len(inlet)
+        mesh.face((inlet[i], inlet[j], runoff[j], runoff[i]), "StoneWarm")
+
+
 def roof_drainage(mesh, fine):
     """Wrap the hipped eave with an open folded gutter and drain to the bank-facing skirt."""
     profile = ((.008, .012), (.008, -.064), (.038, -.109), (.121, -.109), (.156, -.073),
@@ -184,6 +202,8 @@ def roof_drainage(mesh, fine):
                  (x, 2.43, out), (x, 2.34, out), (x, y_outlet + .15, out),
                  (x, y_outlet + .052, out + side * .052), (x, y_outlet, out + side * .17))
         cylinder(mesh, sweep, (.038,) * len(sweep), 10 if fine else 6, "Iron")
+        if side == 1:
+            splash_block(mesh, x, out + .11, y_outlet)
         if fine:
             for y in (.48, 1.58, 2.27):
                 block(mesh, x - .055, y - .018, min(wall, out), x + .055,
@@ -479,6 +499,7 @@ def build_layout(output):
                          view("terrace", (6.55, 2.86, 6.0), (53, .35, 28), 53),
                          view("entry", (6.9, 2.83, 7.23), (2.3, 2.3, 8.12), 57),
                          view("window", (1.8, 2.81, 5.72), (25.5, 1.65, 5.71), 53),
+                         view("downspout", (-6.12, 1.87, 13.02), (-4.48, 1.13, 12.22), 50),
                          view("pier", (22.48, 2.24, 9.85), (3.7, 2.2, 7.9), 58),
                          view("seat-view", (BENCH_X + .105, PIER_Y + 1.20, BENCH_Z), (62, 1.80, BENCH_Z), 53)],
                   walk=[dict(values=[round(x, 4), round(y, 4), round(z, 4)]) for x, y, z in walk],

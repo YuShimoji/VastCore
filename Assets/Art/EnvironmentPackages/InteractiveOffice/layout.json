@@ -819,6 +819,62 @@
       "source": "VastCore original; InteractiveOffice/build.py"
     },
     {
+      "name": "Workroom linear luminaire",
+      "role": "landmark",
+      "asset": "OfficeLinearLuminaire_lod0.fbx",
+      "lod1": "OfficeLinearLuminaire_lod1.fbx",
+      "x": -7.1,
+      "y": 2.864,
+      "z": -4.6,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "InkAluminium",
+          "tint": "#2C363A",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.38,
+          "normalStrength": 0.72,
+          "metallic": 0.22,
+          "opacity": 1.0
+        },
+        {
+          "slot": "LightDiffuser",
+          "tint": "#F4F1E1",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.27,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SinkSteel",
+          "tint": "#B4BDBC",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.56,
+          "normalStrength": 0.72,
+          "metallic": 0.68,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original; InteractiveOffice/build.py",
+      "surfaceLighting": [
+        {
+          "slot": "LightDiffuser",
+          "emission": 2.3
+        }
+      ]
+    },
+    {
       "name": "Office sign",
       "role": "cluster",
       "asset": "Assets/Art/ModernCity/Prefabs/Props/Office sign.prefab",

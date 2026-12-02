@@ -256,16 +256,23 @@ def dwelling():
     bevel_slab(mesh, -23.86, -23.51, y + 0.92, 0.055, -7.14, -4.86, 0.015, "Oak veneer")
     for z in (-7.14, -4.92):
         box(mesh, -23.85, -23.62, y + 0.92, y + 2.46, z, z + 0.055, "Oak veneer")
-    box(mesh, -23.79, -23.48, y + 2.56, y + 2.60, -7.30, -4.70, "Painted steel")
+    # A slim track carries two drawn linen panels. Their folds open toward the hem.
+    box(mesh, -23.47, -23.385, y + 2.61, y + 2.635, -7.30, -4.70, "Painted steel")
     for offset in (-1.31, 0.66):
-        for index in range(19):
-            t0, t1 = index / 19, (index + 1) / 19
-            for x in (-23.58, -23.57):
-                cloth = []
-                for t, height in ((t0, 0.45), (t1, 0.45), (t1, 2.58), (t0, 2.58)):
-                    cloth.append(mesh.vertex((x + 0.043 * sin(tau * t * 4), y + height,
-                                              -6 + offset + t * 0.62)))
-                mesh.face(cloth if x > -23.575 else cloth[::-1], "Natural linen", shaded=True)
+        for index in range(32):
+            t0, t1 = index / 32, (index + 1) / 32
+            for low, high in ((0.43, 0.49), (0.49, 1.42), (1.42, 2.57), (2.57, 2.603)):
+                for side in (-1, 1):
+                    cloth = []
+                    for t, level in ((t0, low), (t1, low), (t1, high), (t0, high)):
+                        depth = 0.023 + 0.028 * (1 - level / 2.61)
+                        thickness = 0.003 if level <= 0.43 or level >= 2.603 else 0.0015
+                        cloth.append(mesh.vertex((-23.43 + side * thickness + depth * sin(tau * t * 5),
+                                                  y + level, -6 + offset + t * 0.62)))
+                    mesh.face(cloth if side > 0 else cloth[::-1], "Natural linen", shaded=True)
+        for hook in range(6):
+            z = -6 + offset + 0.62 * hook / 5
+            box(mesh, -23.443, -23.417, y + 2.60, y + 2.617, z - 0.009, z + 0.009, "Painted steel")
     return mesh
 
 

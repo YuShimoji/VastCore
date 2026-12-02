@@ -378,6 +378,118 @@
       ]
     },
     {
+      "name": "Upper west reading bay",
+      "role": "landmark",
+      "asset": "ReadingBay_lod0.fbx",
+      "lod1": "ReadingBay_lod1.fbx",
+      "x": -7.45,
+      "y": 7.3,
+      "z": 2.84,
+      "collidable": true,
+      "source": "VastCore original; GeometricLibrary/build_library.py",
+      "materials": [
+        {
+          "slot": "Bronze",
+          "tint": "#A87344",
+          "metallic": 0.73,
+          "smoothness": 0.57
+        },
+        {
+          "slot": "Graphite",
+          "tint": "#353333",
+          "metallic": 0.69,
+          "smoothness": 0.43
+        },
+        {
+          "slot": "Oak",
+          "tint": "#D9B483",
+          "smoothness": 0.34,
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.62,
+          "normalStrength": 0.37
+        },
+        {
+          "slot": "Diffuser",
+          "tint": "#FFF3DD",
+          "smoothness": 0.53
+        },
+        {
+          "slot": "Gasket",
+          "tint": "#2B302E",
+          "smoothness": 0.14
+        },
+        {
+          "slot": "Pages",
+          "tint": "#BFB7A3",
+          "smoothness": 0.16
+        },
+        {
+          "slot": "Cream",
+          "tint": "#C6B082",
+          "smoothness": 0.32
+        },
+        {
+          "slot": "Blue",
+          "tint": "#396A7A",
+          "smoothness": 0.32
+        },
+        {
+          "slot": "Rust",
+          "tint": "#A44835",
+          "smoothness": 0.32
+        },
+        {
+          "slot": "Green",
+          "tint": "#5C6846",
+          "smoothness": 0.32
+        }
+      ],
+      "surfaceLighting": [
+        {
+          "slot": "Bronze",
+          "localLights": true
+        },
+        {
+          "slot": "Graphite",
+          "localLights": true
+        },
+        {
+          "slot": "Oak",
+          "localLights": true
+        },
+        {
+          "slot": "Gasket",
+          "localLights": true
+        },
+        {
+          "slot": "Pages",
+          "localLights": true
+        },
+        {
+          "slot": "Cream",
+          "localLights": true
+        },
+        {
+          "slot": "Blue",
+          "localLights": true
+        },
+        {
+          "slot": "Rust",
+          "localLights": true
+        },
+        {
+          "slot": "Green",
+          "localLights": true
+        },
+        {
+          "slot": "Diffuser",
+          "emission": 0.85
+        }
+      ]
+    },
+    {
       "name": "Court tree 1",
       "role": "cluster",
       "asset": "Assets/Art/ModernCity/Prefabs/Props/Courtyard tree.prefab",
@@ -1557,6 +1669,30 @@
       "intensity": 3.2,
       "range": 4.2,
       "angle": 108
+    },
+    {
+      "name": "Upper west reading bay strip south",
+      "at": [
+        -7.186,
+        9.242,
+        2.55
+      ],
+      "kelvin": 3900,
+      "intensity": 0.145,
+      "range": 0.83,
+      "angle": 111
+    },
+    {
+      "name": "Upper west reading bay strip north",
+      "at": [
+        -7.186,
+        9.242,
+        3.13
+      ],
+      "kelvin": 3900,
+      "intensity": 0.145,
+      "range": 0.83,
+      "angle": 111
     }
   ]
 }

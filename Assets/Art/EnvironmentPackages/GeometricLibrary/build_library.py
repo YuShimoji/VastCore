@@ -8,7 +8,7 @@ north bridge frame the central volume.
 """
 
 from collections import defaultdict
-from math import ceil, hypot
+from math import ceil, cos, hypot, pi, sin
 from pathlib import Path
 from random import Random
 
@@ -206,6 +206,52 @@ def strip_light(x, z0, z1, ceiling):
     box("Diffuser", x - 0.025, x + 0.025, z0 + 0.024, z1 - 0.024, ceiling - 0.061, ceiling - 0.051)
 
 
+def reading_bay(near):
+    """One 1.48 m bay, with its origin at the centre of the floor contact."""
+    box("Gasket", -0.21, 0.21, -0.69, 0.69, 0.0, 0.075)
+    box("Oak", -0.25, -0.218, -0.74, 0.74, 0.075, 2.03)
+    for start, end in ((-0.74, -0.705), (0.705, 0.74)):
+        box("Oak", -0.22, 0.25, start, end, 0.075, 2.03)
+    box("Oak", -0.218, 0.25, -0.705, 0.705, 1.99, 2.03)
+    # The hood hides the source from eye level; the lens faces the shelf below.
+    box("Graphite", 0.207, 0.249, -0.60, 0.60, 1.963, 1.99)
+    box("Diffuser", 0.210, 0.238, -0.57, 0.57, 1.960, 1.964)
+    rng = Random(7106)
+    for row, y in enumerate((0.12, 0.50, 0.88, 1.24, 1.59)):
+        box("Oak", -0.218, 0.25, -0.705, 0.705, y, y + 0.033)
+        box("Bronze", 0.237, 0.25, -0.68, 0.68, y + 0.006, y + 0.019)
+        base = y + 0.033
+        for group, (left, color) in enumerate(((-0.652, "Blue"), (-0.26, "Cream"), (0.24, "Green"))):
+            offset = left + (0.045 if (row + group) % 3 == 1 else 0.0)
+            end = offset + (0.30 if (row + group) % 3 == 2 else 0.37)
+            while offset + 0.054 < end:
+                width = min(rng.uniform(0.026, 0.065), end - offset)
+                height = rng.uniform(0.19, 0.30)
+                front = rng.uniform(0.150, 0.183)
+                back = front - rng.uniform(0.13, 0.20)
+                spine = color if rng.random() > 0.27 else rng.choice(("Rust", "Gasket"))
+                if near:
+                    # A rounded bound spine wraps around the page block and cover boards.
+                    depth = min(width * 0.52, 0.023)
+                    centre = offset + width * 0.5
+                    arc = [(front + depth * cos(i * pi / 6), centre + width * 0.5 * sin(i * pi / 6))
+                           for i in range(-3, 4)]
+                    slab(spine, [(front - 0.009, offset), *arc, (front - 0.009, offset + width)],
+                         base + height, height)
+                    box("Pages", back + 0.006, front - 0.004, offset + 0.004, offset + width - 0.004,
+                        base + 0.004, base + height - 0.005)
+                    for side in (offset, offset + width - 0.003):
+                        box(spine, back, front, side, side + 0.003, base, base + height)
+                    if (row + group) % 2 == 0:
+                        slab("Pages", [(x + 0.001, z) for x, z in arc[2:5]] + [(front + 0.001, arc[4][1]),
+                                                                            (front + 0.001, arc[2][1])],
+                             base + 0.065, 0.012)
+                else:
+                    box(spine, back, front + min(width * 0.52, 0.023), offset, offset + width,
+                        base, base + height)
+                offset += width + 0.006
+
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
 for name, color in MATERIALS.items():
     material = bpy.data.materials.new(name)
@@ -292,6 +338,8 @@ for floor in [3.70, 7.30]:
             strip_light(x, z0, z0 + 3.3, floor - 0.31)
     for x in [-11.9, -9.8, -7.7, 13.8]:
         for i, z in enumerate([0.0, 2.1, 4.2, 6.3, 8.4]):
+            if (x, z, floor) == (-7.7, 2.1, 7.30):
+                continue  # Replaced by the local-pivot bay in layout.json.
             shelves(x, z, floor, i)
 for x in [-12.7, -10.5, -8.3, 12.8]:
     for i, z in enumerate([-6.2, -3.8, -1.4, 1.0, 3.4]):
@@ -313,3 +361,6 @@ for z in [-9.1, -2.2, 4.7, 11.6]:
     span("Graphite", (-3.85, 9.47, z), (3.85, 9.47, z), 0.078, 0.064)
     span("Diffuser", (-3.78, 9.407, z), (3.78, 9.407, z), 0.051, 0.009)
 export("Library.fbx")
+for near in (True, False):
+    reading_bay(near)
+    export("ReadingBay_lod0.fbx" if near else "ReadingBay_lod1.fbx")
