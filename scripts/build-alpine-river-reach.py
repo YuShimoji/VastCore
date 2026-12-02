@@ -93,6 +93,9 @@ STREAM_BOULDERS = [
     (9.8, 86.0, 0.82), (13.2, 93.0, 0.88),
 ]
 
+# The deposits widen where the cliff ribs and toe rocks interrupt the flow.
+CLIFF_DEPOSITS = [(12.3, 2.7), (17.2, 1.8), (24.0, 3.0), (32.8, 2.5), (42.8, 3.3), (58.4, 3.2)]
+
 
 def bell(delta, radius):
     t = delta / radius
@@ -174,8 +177,8 @@ def slope(x, z, step=0.6):
     return math.sqrt(dx * dx + dz * dz)
 
 
-def classify(x, z):
-    """Authored material slot of the ground (grassScatter picks Meadow) and the RGB(+exposure) paint."""
+def base_ground(x, z):
+    """The valley's material slots and paint before local sediment."""
     centre, half = channel(z)
     d = x - centre
     s = slope(x, z)
@@ -209,6 +212,34 @@ def classify(x, z):
     )
     rock = smooth(1.05, 1.65, s)
     return "Slope", (0.24 + 0.32 * rock, max(0.22, 0.90 - rock * 0.60), 0.04, 1.0 - 0.76 * forest)
+
+
+def classify(x, z):
+    """Preserve the valley grid and feather sediment through its existing Height Blend layers."""
+    slot, paint = base_ground(x, z)
+    if slot in ("Meadow", "Trail", "Bank") and -5.2 < x < 3.5 and -2.0 < z < 11.0:
+        # Interlocking pockets at the slab feet leave grass between the rocks and the trail.
+        apron = max(bell(x + 0.76, 2.03) * bell(z - 3.40, 2.20),
+                    bell(x + 1.78, 1.23) * bell(z - 4.92, 1.4),
+                    0.88 * bell(x - 0.77, 1.27) * bell(z - 5.1, 2.02))
+        apron = smooth(0.13, 0.78, apron + 0.13 * n2(x, z, 1.2, 4.2))
+        trail_edge = 0.52 * bell(x - trail(z) - 0.87, 0.42) * bell(z - 4.4, 4.0)
+        sediment = max(apron, trail_edge)
+        if sediment > 0:
+            stone = lerp(0.32, 0.73, apron) + 0.14 * n2(x, z, 2.9, 4.4)
+            deposit = (1.0 - stone, 0.0, stone, lerp(0.98, 0.91, apron))
+            # Grass still uses the original scatter and seed. Only the slab apron is a non-meadow surface.
+            if slot == "Meadow" and apron > 0.54:
+                slot = "RockApron"
+            paint = tuple(lerp(a, b, sediment) for a, b in zip(paint, deposit))
+    elif slot == "Bank" and 6.0 < z < 65.0:
+        shore = bank_point(z, 1, 0)
+        if shore < x < shore + 3.6:
+            pockets = max(bell(z - center, radius) for center, radius in CLIFF_DEPOSITS)
+            toe = bell(x - shore - 1.02, 0.96) * pockets
+            amount = toe * (0.74 + 0.24 * n2(x, z, 1.0, 6.4))
+            paint = tuple(lerp(a, b, amount) for a, b in zip(paint, (0.27, 0.04, 0.80, 0.87)))
+    return slot, paint
 
 
 def valley_terrain():
@@ -392,11 +423,11 @@ PEBBLES = {
 }
 
 
-def pebbles(name, kind, x, z, yaw, scale, role="cluster", sink=0.03):
-    slot, texture, tint = PEBBLES[kind]
+def pebbles(name, kind, x, z, yaw, scale, role="cluster", sink=0.03, tint=None):
+    slot, texture, default_tint = PEBBLES[kind]
     stem = f"{NAT}/nat_river_pebble_patch/nat_river_pebble_patch__{kind}"
     return part(name, role, f"{stem}_lod0.fbx", lod1=f"{stem}_lod1.fbx", position=(x, height(x, z) - sink, z),
-                yaw=yaw, scale=scale, materials=[scan_surface(slot, texture, tint, 0.26, 0.9)], source=SCAN,
+                yaw=yaw, scale=scale, materials=[scan_surface(slot, texture, tint or default_tint, 0.26, 0.9)], source=SCAN,
                 lod0_height=0.04)
 
 
@@ -474,6 +505,40 @@ def cliff_yaw(z):
     length = math.hypot(tx, tz)
     tx, tz = tx / length, tz / length
     return math.degrees(math.atan2(-tz, tx))
+
+
+def surface_deposits():
+    """Use scan LOD pairs for stones above the texture grain; the trail and banks keep their colliders."""
+    deposits = []
+    slab_chips = [(-1.51, 2.54, 28, 0.18), (-0.81, 2.12, -13, 0.11), (-0.20, 2.31, 84, 0.125),
+                  (-2.32, 4.24, -39, 0.17), (0.88, 3.15, 139, 0.145), (1.28, 4.19, 214, 0.11)]
+    for index, (x, z, yaw, scale) in enumerate(slab_chips, 1):
+        deposits.append(rock(f"Slab-foot angular fragment {index}", "granite_flat_block", x, z,
+                             yaw=yaw, scale=scale, sink=0.20 * scale, detail=None))
+    dry_pockets = [(-1.90, 2.74, 38, 0.45), (-0.92, 2.16, 110, 0.40), (-0.12, 2.65, 181, 0.50),
+                   (-2.48, 4.62, -34, 0.44), (0.76, 2.98, 23, 0.42), (1.44, 4.00, 152, 0.48)]
+    for index, (x, z, yaw, scale) in enumerate(dry_pockets, 1):
+        deposits.append(pebbles(f"Dry sediment pocket {index}", "dry_trail_pebbles", x, z, yaw, scale,
+                                sink=0.027 * scale, tint="#ABB5C0"))
+    for index, (z, radius) in enumerate(CLIFF_DEPOSITS, 1):
+        crestward = bank_point(z, 1, 0.74)
+        yaw = cliff_yaw(z)
+        scale = 0.22 + 0.035 * radius
+        deposits.append(rock(f"Cliff-foot angular block {index}", "angular_rock_slab", crestward, z,
+                             yaw=yaw + 9, scale=scale, sink=0.26 * scale, detail=None))
+        pebble_z = z + 0.52 * radius
+        deposits.append(pebbles(f"Cliff-foot rounded cobbles {index}", "waterline_cobbles",
+                                bank_point(pebble_z, 1, 0.43), pebble_z, yaw - 21, 0.70 + 0.10 * radius,
+                                sink=0.035))
+    return deposits
+
+
+def apply_surface_deposits(layout):
+    additions = surface_deposits()
+    groups = ("Slab-foot angular fragment ", "Dry sediment pocket ", "Cliff-foot angular block ", "Cliff-foot rounded cobbles ")
+    layout["parts"] = [item for item in layout["parts"] if not item["name"].startswith(groups)] + additions
+    terrain = next(item for item in layout["parts"] if item["asset"] == "ValleyTerrain.fbx")
+    terrain["source"] = ORIGINAL
 
 
 def place(rng):
@@ -712,16 +777,35 @@ def build(folder):
         ),
         grassScatter=grass,
     )
+    apply_surface_deposits(layout)
     write_json(folder / "layout.json", layout)
-    source_manifests(folder, parts)
+    source_manifests(folder, layout["parts"])
+
+
+def rebuild_ground_surface(folder):
+    """Refresh only the valley and deposits in an already assembled package."""
+    layout_path = folder / "layout.json"
+    layout = json.loads(layout_path.read_text(encoding="utf-8-sig"))
+    apply_surface_deposits(layout)
+    sources_path = folder / "model-source.json"
+    sources = json.loads(sources_path.read_text(encoding="utf-8-sig"))
+    valley = next(item for item in sources["models"] if "ValleyTerrain.fbx" in item["files"])
+    valley["notes"] = ORIGINAL
+    valley_terrain().export(folder, "ValleyTerrain")
+    write_json(layout_path, layout)
+    write_json(sources_path, sources)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--ground-surface-only", action="store_true", help="Update the valley ground and deposits in the existing layout")
     options = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     options.output.mkdir(parents=True, exist_ok=True)
-    build(options.output)
+    if options.ground_surface_only:
+        rebuild_ground_surface(options.output)
+    else:
+        build(options.output)
 
 
 if __name__ == "__main__":

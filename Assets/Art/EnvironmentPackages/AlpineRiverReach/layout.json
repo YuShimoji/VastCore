@@ -149,7 +149,7 @@
           "opacity": 1.0
         }
       ],
-      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "source": "VastCore original mesh; Blender authoring in scripts/build-alpine-river-reach.py",
       "groundLayers": [
         {
           "slot": "Soil",
@@ -6912,6 +6912,660 @@
       ],
       "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
       "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Slab-foot angular fragment 1",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": -1.51,
+      "y": 0.5551,
+      "z": 2.54,
+      "yaw": 28,
+      "scale": 0.18,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Slab-foot angular fragment 2",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": -0.81,
+      "y": 0.549,
+      "z": 2.12,
+      "yaw": -13,
+      "scale": 0.11,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Slab-foot angular fragment 3",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": -0.2,
+      "y": 0.4762,
+      "z": 2.31,
+      "yaw": 84,
+      "scale": 0.125,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Slab-foot angular fragment 4",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": -2.32,
+      "y": 0.6114,
+      "z": 4.24,
+      "yaw": -39,
+      "scale": 0.17,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Slab-foot angular fragment 5",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": 0.88,
+      "y": 0.2659,
+      "z": 3.15,
+      "yaw": 139,
+      "scale": 0.145,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Slab-foot angular fragment 6",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": 1.28,
+      "y": 0.1902,
+      "z": 4.19,
+      "yaw": 214,
+      "scale": 0.11,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Dry sediment pocket 1",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__dry_trail_pebbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__dry_trail_pebbles_lod1.fbx",
+      "x": -1.9,
+      "y": 0.5821,
+      "z": 2.74,
+      "yaw": 38,
+      "scale": 0.45,
+      "materials": [
+        {
+          "slot": "DS011_Baked_dry_river_pebbles",
+          "tint": "#ABB5C0",
+          "color": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.9,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Dry sediment pocket 2",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__dry_trail_pebbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__dry_trail_pebbles_lod1.fbx",
+      "x": -0.92,
+      "y": 0.5676,
+      "z": 2.16,
+      "yaw": 110,
+      "scale": 0.4,
+      "materials": [
+        {
+          "slot": "DS011_Baked_dry_river_pebbles",
+          "tint": "#ABB5C0",
+          "color": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.9,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Dry sediment pocket 3",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__dry_trail_pebbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__dry_trail_pebbles_lod1.fbx",
+      "x": -0.12,
+      "y": 0.4767,
+      "z": 2.65,
+      "yaw": 181,
+      "scale": 0.5,
+      "materials": [
+        {
+          "slot": "DS011_Baked_dry_river_pebbles",
+          "tint": "#ABB5C0",
+          "color": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.9,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Dry sediment pocket 4",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__dry_trail_pebbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__dry_trail_pebbles_lod1.fbx",
+      "x": -2.48,
+      "y": 0.6472,
+      "z": 4.62,
+      "yaw": -34,
+      "scale": 0.44,
+      "materials": [
+        {
+          "slot": "DS011_Baked_dry_river_pebbles",
+          "tint": "#ABB5C0",
+          "color": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.9,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Dry sediment pocket 5",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__dry_trail_pebbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__dry_trail_pebbles_lod1.fbx",
+      "x": 0.76,
+      "y": 0.3088,
+      "z": 2.98,
+      "yaw": 23,
+      "scale": 0.42,
+      "materials": [
+        {
+          "slot": "DS011_Baked_dry_river_pebbles",
+          "tint": "#ABB5C0",
+          "color": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.9,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Dry sediment pocket 6",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__dry_trail_pebbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__dry_trail_pebbles_lod1.fbx",
+      "x": 1.44,
+      "y": 0.1676,
+      "z": 4.0,
+      "yaw": 152,
+      "scale": 0.48,
+      "materials": [
+        {
+          "slot": "DS011_Baked_dry_river_pebbles",
+          "tint": "#ABB5C0",
+          "color": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/dry_river_pebbles/dry_river_pebbles_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.9,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Cliff-foot angular block 1",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod1.fbx",
+      "x": 28.1333,
+      "y": -0.0174,
+      "z": 12.3,
+      "yaw": -90.64,
+      "scale": 0.3145,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01",
+          "tint": "#8E9EB2",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Cliff-foot rounded cobbles 1",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": 27.5938,
+      "y": -0.0087,
+      "z": 13.704,
+      "yaw": -120.64,
+      "scale": 0.97,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#C2BEB0",
+          "color": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.9,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Cliff-foot angular block 2",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod1.fbx",
+      "x": 27.4679,
+      "y": 0.0086,
+      "z": 17.2,
+      "yaw": -85.92,
+      "scale": 0.283,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01",
+          "tint": "#8E9EB2",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Cliff-foot rounded cobbles 2",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": 27.0887,
+      "y": -0.0043,
+      "z": 18.136,
+      "yaw": -115.92,
+      "scale": 0.88,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#C2BEB0",
+          "color": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.9,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Cliff-foot angular block 3",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod1.fbx",
+      "x": 26.9352,
+      "y": -0.0018,
+      "z": 24.0,
+      "yaw": -91.73,
+      "scale": 0.325,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01",
+          "tint": "#8E9EB2",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Cliff-foot rounded cobbles 3",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": 26.2843,
+      "y": 0.0044,
+      "z": 25.56,
+      "yaw": -121.73,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#C2BEB0",
+          "color": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.9,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Cliff-foot angular block 4",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod1.fbx",
+      "x": 24.2838,
+      "y": 0.1687,
+      "z": 32.8,
+      "yaw": -100.45,
+      "scale": 0.3075,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01",
+          "tint": "#8E9EB2",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Cliff-foot rounded cobbles 4",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": 23.5167,
+      "y": 0.1877,
+      "z": 34.1,
+      "yaw": -130.45,
+      "scale": 0.95,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#C2BEB0",
+          "color": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.9,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Cliff-foot angular block 5",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod1.fbx",
+      "x": 21.569,
+      "y": 0.2155,
+      "z": 42.8,
+      "yaw": -87.44,
+      "scale": 0.3355,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01",
+          "tint": "#8E9EB2",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Cliff-foot rounded cobbles 5",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": 21.1365,
+      "y": 0.2157,
+      "z": 44.516,
+      "yaw": -117.44,
+      "scale": 1.03,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#C2BEB0",
+          "color": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.9,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Cliff-foot angular block 6",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod1.fbx",
+      "x": 20.2211,
+      "y": 0.5651,
+      "z": 58.4,
+      "yaw": -89.15,
+      "scale": 0.332,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01",
+          "tint": "#8E9EB2",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Cliff-foot rounded cobbles 6",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": 19.6707,
+      "y": 0.6217,
+      "z": 60.064,
+      "yaw": -119.15,
+      "scale": 1.02,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#C2BEB0",
+          "color": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.9,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.04
     }
   ],
   "farClip": 2600,

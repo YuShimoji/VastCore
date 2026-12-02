@@ -1401,14 +1401,14 @@
       "runtimeCallable": true,
       "scope": "sample_only",
       "license": "Poly Haven / ambientCG CC0 + プロジェクト内地形FBX",
-      "notes": "Track C-3 の layout.json 駆動（203部品、草64,396株、歩行48.92 m、目線誤差0.0065 m）。太陽方位45°、反射1面。独立検収とPC Player GPU計測待ち。",
-      "reviewDir": "environment-packages/AlpineRiverReach",
+      "notes": "承認済みの地表案を layout.json に反映。根元と崖下に既存の岩片・礫LODを24部品追加し、小道の縁を地表材でつないだ。48.92 mの歩行を同じ経路で完走。太陽方位45°、反射1面。",
+      "reviewDir": "environment-packages/ground-surface-mission-01/natural",
       "quality": {
         "status": "below_target",
-        "targetGap": "escalated_boundary（Track C-3 2巡）。右上で積雲が切れ、草縁の反復と斜面の林の粗さが残る。崖は接続部の色差と淡い樹冠反射を確認。",
-        "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html",
+        "targetGap": "地表は同視点の前後比較済み。岩の根元は細かい角礫と砂が不足し、対岸の粒径差は歩行目線から弱い。積雲、草縁、斜面林の独立検収はRES-011。",
+        "evidence": "D:/AI-Runs/VastCore/environment-packages/ground-surface-mission-01/natural/index.html",
         "lod": "lod",
-        "lod0Triangles": 3719509,
+        "lod0Triangles": 3963743,
         "licenseRecorded": true
       }
     }
@@ -2210,7 +2210,7 @@
       "purpose": "独立サンプルの前景岩と対岸の崖を既存環境の画質に合わせる",
       "effect": "目線で乾いた草の厚み、岩の割れ面、礫が透ける浅瀬を識別できる",
       "requirements": "割れ目、平面の欠け、濡れ境界を目線と水際の近接で確認。採用後にPC Playerで反射負荷を計測",
-      "currentState": "Track C-3 で A-4 の花崗岩・モミ、B-4 の照明・反射・草を反映し z=44.8 m に接続岩を配置。2巡後の地上38°は detailGap 0.178、被覆は近72.6%・中59.7%。太陽高度4条件と48.92 m歩行完了。積雲・草縁・林の残差があり escalated_boundary。",
+      "currentState": "Track C-3 の積雲・草縁・林は独立検収待ち。Ground & Surface Fidelity の地表改修は部品227、同視点で被覆は近72.6→63.1%・中59.7→59.8%、48.92 m完走。細礫・砂の素材差は新しいAlpineRiverReach比較ページに記載。",
       "owner": "independent_agent / user",
       "nextMove": "独立検収担当／本人が比較ページと baseline-compare.jpg で積雲、草縁、斜面の林の差を確認。検収後に共有空リグの検討先を決め、本編反映の判断後にPC Playerで反射のGPU負荷を測る。",
       "packetPath": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/package-review.json"
