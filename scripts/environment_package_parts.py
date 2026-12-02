@@ -16,6 +16,10 @@ ENVIRONMENT_PACKAGES = {
     "UrbanMainStreet": ("地方都市の目抜き通り・店舗前と裏道", "urban_road", "STR"),
     "UrbanSuburbanResidential": ("郊外の住宅街・前庭と公園", "urban_road", "STR"),
     "UrbanIndustrialYard": ("地方都市周縁の倉庫・作業ヤードと幹線道路の境界", "urban_road", "STR"),
+    "GeometricLibrary": ("幾何学的図書館", "urban_road", "STR"),
+    "ConnectedResidentialQuarter": ("立体複合住宅街区", "urban_road", "STR"),
+    "LakesideRetreat": ("湖畔のロッジ", "coast_water", "STR"),
+    "InteractiveOffice": ("内部探索型オフィス", "urban_road", "STR"),
 }
 
 PACKAGE_ROOT = "Assets/Art/EnvironmentPackages"

@@ -779,6 +779,18 @@
           "normalStrength": 0.48,
           "metallic": 0.6,
           "opacity": 1.0
+        },
+        {
+          "slot": "Recess",
+          "tint": "#49443C",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.69,
+          "smoothness": 0.12,
+          "normalStrength": 0.45,
+          "metallic": 0.0,
+          "opacity": 1.0
         }
       ],
       "source": "VastCore; Blender source Assets/Art/EnvironmentPackages/LakesideRetreat/build-lakeside-retreat.py"
@@ -4152,6 +4164,318 @@
       "z": 31.2,
       "yaw": 307.40193746888514,
       "scale": 0.67,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.32,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 18.0
+    },
+    {
+      "name": "Path and terrace fringe shrub 1",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": -3.75,
+      "y": 0.7519,
+      "z": -6.23,
+      "yaw": 93.92262953215756,
+      "scale": 0.47,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Path and terrace fringe shrub 2",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 2.38,
+      "y": 0.4892,
+      "z": -4.1,
+      "yaw": 255.26452135730764,
+      "scale": 0.43,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Path and terrace fringe shrub 3",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 5.12,
+      "y": 0.3799,
+      "z": 0.31,
+      "yaw": 18.550484279553842,
+      "scale": 0.51,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Path and terrace fringe shrub 4",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 7.93,
+      "y": 0.2982,
+      "z": 1.17,
+      "yaw": 121.11411232859214,
+      "scale": 0.43,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Path and terrace fringe shrub 5",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 8.74,
+      "y": 0.3753,
+      "z": 12.94,
+      "yaw": 69.86070161796137,
+      "scale": 0.46,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Path and terrace fringe shrub 6",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 10.17,
+      "y": 0.2055,
+      "z": 13.18,
+      "yaw": 25.791476706293416,
+      "scale": 0.49,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Pier approach shoreline stone 1",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": 10.29,
+      "y": -0.0226,
+      "z": 8.37,
+      "yaw": 263.2075502686817,
+      "scale": 0.34,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.32,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 18.0
+    },
+    {
+      "name": "Pier approach shoreline stone 2",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": 11.61,
+      "y": -0.0804,
+      "z": 12.06,
+      "yaw": 235.93280117091157,
+      "scale": 0.39,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.32,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 18.0
+    },
+    {
+      "name": "Pier approach shoreline stone 3",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": 10.7,
+      "y": 0.0332,
+      "z": 12.7,
+      "yaw": 347.5064133995542,
+      "scale": 0.28,
       "materials": [
         {
           "slot": "DS011_Baked_rock_moss_set_01_granite",

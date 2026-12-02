@@ -109,6 +109,20 @@
         -14.1
       ],
       "fov": 53
+    },
+    {
+      "id": "shelves-detail",
+      "eye": [
+        -5.75,
+        8.94,
+        2.55
+      ],
+      "look": [
+        -7.25,
+        8.8,
+        2.85
+      ],
+      "fov": 54
     }
   ],
   "walk": [
@@ -222,6 +236,14 @@
           "slot": "Stone",
           "tint": "#59564D",
           "smoothness": 0.24
+        },
+        {
+          "slot": "PlantingSoil",
+          "color": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Roughness.jpg",
+          "tint": "#827259",
+          "tile": 2.5
         }
       ]
     },
@@ -265,10 +287,51 @@
         },
         {
           "slot": "Glass",
-          "tint": "#BDD2CA",
-          "smoothness": 0.91,
-          "metallic": 0.08,
-          "opacity": 0.057
+          "tint": "#B5C9BE",
+          "smoothness": 0.82,
+          "metallic": 0.02,
+          "opacity": 0.04
+        },
+        {
+          "slot": "ReadingFloor",
+          "tint": "#DDBF98",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.72,
+          "normalStrength": 0.25
+        },
+        {
+          "slot": "CanopyTimber",
+          "tint": "#BA9A72",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.84,
+          "normalStrength": 0.25
+        },
+        {
+          "slot": "Soffit",
+          "tint": "#D2C5B0",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "tile": 1.2,
+          "normalStrength": 0.18,
+          "smoothness": 0.16
+        },
+        {
+          "slot": "Diffuser",
+          "tint": "#FFF3DD",
+          "smoothness": 0.53
+        },
+        {
+          "slot": "Gasket",
+          "tint": "#2B302E",
+          "smoothness": 0.14
+        },
+        {
+          "slot": "Pages",
+          "tint": "#BFB7A3",
+          "smoothness": 0.16
         },
         {
           "slot": "Cream",
@@ -786,6 +849,310 @@
       "role": "context",
       "name": "Reading lamp west",
       "z": 8.48
+    },
+    {
+      "name": "Entrance bed shrub 1",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": -11.9,
+      "y": 0.19,
+      "z": -31.1,
+      "yaw": 41,
+      "scale": 0.6,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Entrance bed shrub 2",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": -10.4,
+      "y": 0.19,
+      "z": -29.8,
+      "yaw": 112,
+      "scale": 0.54,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Entrance bed shrub 3",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 10.74,
+      "y": 0.19,
+      "z": -31.0,
+      "yaw": 179,
+      "scale": 0.62,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Entrance bed shrub 4",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 11.8,
+      "y": 0.19,
+      "z": -29.5,
+      "yaw": 255,
+      "scale": 0.65,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Entrance bed shrub 5",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": -11.63,
+      "y": 0.19,
+      "z": -22.85,
+      "yaw": 62,
+      "scale": 0.65,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Entrance bed shrub 6",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": -10.33,
+      "y": 0.19,
+      "z": -21.56,
+      "yaw": 130,
+      "scale": 0.55,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Entrance bed shrub 7",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 10.6,
+      "y": 0.19,
+      "z": -23.4,
+      "yaw": 222,
+      "scale": 0.56,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Entrance bed shrub 8",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 11.76,
+      "y": 0.19,
+      "z": -21.5,
+      "yaw": 352,
+      "scale": 0.66,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
     }
   ]
 }

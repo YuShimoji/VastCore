@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -10,19 +12,30 @@ namespace Vastcore.RegionMap
         private const float Reach = 2.35f;
         private const float Speed = 2.6f;
         [SerializeField] private Vector3 entry;
+        [SerializeField] private Transform fixtures;
+        [SerializeField] private string fixtureSaveKey;
 
         private CharacterController capsule;
         private Transform grip, seatEye;
         private Vector3 heldPosition, beforeSeat;
-        private Quaternion heldRotation, beforeSeatLook;
+        private Quaternion heldRotation, beforeSeatLook, entryLook;
         private Transform heldParent;
         private float yaw, pitch, verticalSpeed, blockedUntil;
         private GUIStyle promptStyle;
+        private Dictionary<string, RegionBuildingInteractable> fixtureIds;
+        private string saveFeedback;
+        private float saveFeedbackUntil;
 
         public RegionBuildingInteractable Held { get; private set; }
         public RegionBuildingInteractable Seated { get; private set; }
 
         public void Configure(Vector3 feet) => entry = feet;
+
+        public void ConfigureFixtureSave(Transform root, string packageId)
+        {
+            fixtures = root;
+            fixtureSaveKey = "Vastcore.EnvironmentPackages.Fixtures.v1." + packageId;
+        }
 
         private void OnEnable()
         {
@@ -41,7 +54,9 @@ namespace Vastcore.RegionMap
             grip = new GameObject("Hand").transform;
             grip.SetParent(transform, false);
             grip.localPosition = new Vector3(0.24f, -0.23f, 0.55f);
-            PlaceAt(entry, transform.rotation);
+            entryLook = transform.rotation;
+            PlaceAt(entry, entryLook);
+            if (fixtures) IndexFixtures();
             if (!Application.isBatchMode) LockCursor();
         }
 
@@ -105,6 +120,112 @@ namespace Vastcore.RegionMap
             if ((keys?.eKey.wasPressedThisFrame == true || pad?.buttonWest.wasPressedThisFrame == true) &&
                 (LookTarget() || Seated) && !TryInteract())
                 blockedUntil = Time.unscaledTime + 1.5f;
+            if (fixtureIds == null || keys == null) return;
+            if (keys.f5Key.wasPressedThisFrame) SaveFixtures();
+            if (keys.f9Key.wasPressedThisFrame) LoadFixtures();
+        }
+
+        [Serializable]
+        private sealed class FixtureSave
+        {
+            public List<FixtureState> states = new List<FixtureState>();
+        }
+
+        [Serializable]
+        private sealed class FixtureState
+        {
+            public string name;
+            public bool open;
+            public string onSurface;
+        }
+
+        private void IndexFixtures()
+        {
+            var index = new Dictionary<string, RegionBuildingInteractable>(StringComparer.Ordinal);
+            foreach (RegionBuildingInteractable fixture in fixtures.GetComponentsInChildren<RegionBuildingInteractable>())
+            {
+                if (fixture.Action == RegionBuildingInteractable.Use.Sit) continue;
+                if (!index.TryAdd(fixture.name, fixture)) return;
+            }
+            if (index.Count > 0) fixtureIds = index;
+        }
+
+        private void SaveFixtures()
+        {
+            string json = CaptureFixtureState();
+            if (json == null)
+            {
+                ShowSaveFeedback("手に持った物を先に置く");
+                return;
+            }
+            PlayerPrefs.SetString(fixtureSaveKey, json);
+            PlayerPrefs.Save();
+            ShowSaveFeedback("設備の状態を保存しました");
+        }
+
+        private void LoadFixtures()
+        {
+            if (!PlayerPrefs.HasKey(fixtureSaveKey))
+            {
+                ShowSaveFeedback("保存した状態がありません");
+                return;
+            }
+            ShowSaveFeedback(RestoreFixtureState(PlayerPrefs.GetString(fixtureSaveKey))
+                ? "設備の状態を復元しました" : "復元できませんでした。手に持った物を置き、立ってからお試しください");
+        }
+
+        private string CaptureFixtureState()
+        {
+            if (Held || fixtureIds == null) return null;
+            var save = new FixtureSave();
+            foreach (RegionBuildingInteractable fixture in fixtureIds.Values)
+            {
+                if (fixture.Action == RegionBuildingInteractable.Use.Place) continue;
+                save.states.Add(new FixtureState { name = fixture.name, open = fixture.IsOpen,
+                    onSurface = fixture.Support ? fixture.Support.name : "" });
+            }
+            return JsonUtility.ToJson(save);
+        }
+
+        private bool RestoreFixtureState(string json)
+        {
+            if (Held || Seated || fixtureIds == null || string.IsNullOrEmpty(json)) return false;
+            FixtureSave save;
+            try { save = JsonUtility.FromJson<FixtureSave>(json); }
+            catch (ArgumentException) { return false; }
+            if (save?.states == null || save.states.Count == 0) return false;
+            var visited = new HashSet<string>(StringComparer.Ordinal);
+            var occupied = new HashSet<string>(StringComparer.Ordinal);
+            foreach (FixtureState state in save.states)
+            {
+                if (state == null || string.IsNullOrEmpty(state.name) || !visited.Add(state.name) ||
+                    !fixtureIds.TryGetValue(state.name, out var fixture) ||
+                    fixture.Action == RegionBuildingInteractable.Use.Place) return false;
+                if (!string.IsNullOrEmpty(state.onSurface) && (fixture.Action != RegionBuildingInteractable.Use.PickUp ||
+                    !fixtureIds.TryGetValue(state.onSurface, out var surface) ||
+                    surface.Action != RegionBuildingInteractable.Use.Place || !occupied.Add(state.onSurface))) return false;
+            }
+            // The entry is clear of the saved doors and drawers, even when they reopen.
+            PlaceAt(entry, entryLook);
+            foreach (RegionBuildingInteractable fixture in fixtureIds.Values)
+            {
+                if (fixture.Action == RegionBuildingInteractable.Use.PickUp) fixture.RestoreInitialPlacement();
+                if (fixture.Action == RegionBuildingInteractable.Use.Open) fixture.RestoreOpen(false);
+            }
+            foreach (FixtureState state in save.states)
+            {
+                RegionBuildingInteractable fixture = fixtureIds[state.name];
+                if (fixture.Action == RegionBuildingInteractable.Use.Open) fixture.RestoreOpen(state.open);
+                if (!string.IsNullOrEmpty(state.onSurface)) fixture.ReleaseOnto(fixtureIds[state.onSurface]);
+            }
+            Physics.SyncTransforms();
+            return true;
+        }
+
+        private void ShowSaveFeedback(string feedback)
+        {
+            saveFeedback = feedback;
+            saveFeedbackUntil = Time.unscaledTime + 3f;
         }
 
         private void SetLook(Quaternion rotation)
@@ -207,6 +328,11 @@ namespace Vastcore.RegionMap
             {
                 GUI.Box(new Rect(center - 190f, height + 20f, 380f, 33f), "");
                 GUI.Label(new Rect(center - 190f, height + 20f, 380f, 33f), info, promptStyle);
+            }
+            if (fixtureIds != null)
+            {
+                string hint = Time.unscaledTime < saveFeedbackUntil ? saveFeedback : "[F5] 設備を保存    [F9] 入口へ戻り復元";
+                GUI.Label(new Rect(center - 270f, Screen.height - 42f, 540f, 24f), hint, promptStyle);
             }
         }
     }

@@ -5,6 +5,7 @@ The shared Environment Packages browser builds the Unity prefab from layout.json
 Coordinates below are Unity metres. The source recipes own the FBX axis conversion.
 """
 
+import argparse
 from copy import deepcopy
 import json
 import math
@@ -27,6 +28,7 @@ block, cylinder, quad = (SUBURBAN[name] for name in ("block", "cylinder", "quad"
 noise = COMMON["noise_at"]
 TEX = "Assets/Art/Textures"
 WOOD = f"{TEX}/CNT/weathered_pine_timber/raw_plank_wall"
+WOOD_TILE = .68
 STONE = "Assets/Art/ModernCity/Textures/Storefront/Limestone_Mottled_Color.jpg"
 PEBBLE = f"{TEX}/NAT/ganges_river_pebbles/ganges_river_pebbles"
 
@@ -35,6 +37,13 @@ DECK_Y, PIER_Y = 1.20, .60
 PIER_Z = 10.32
 BENCH_X, BENCH_Z, BENCH_YAW = 21.94, 11.79, -90
 PATH = [(-8.4, -7.0), (-3.3, -5.0), (1.3, -3.3), (4.9, -1.4), (6.65, .4), (6.65, 1.65)]
+# Interior texel bounds of individual boards in raw_plank_wall_diff_2k.jpg and its paired maps.
+WOOD_STRIPS = ((44, 65, 1196, 145), (150, 171, 1390, 250), (348, 275, 1578, 355),
+               (680, 384, 1912, 475), (127, 495, 1438, 586), (20, 615, 1037, 704),
+               (256, 735, 1509, 807), (1075, 830, 1970, 910), (20, 940, 980, 1014),
+               (10, 1147, 973, 1223), (34, 1254, 1426, 1329), (16, 1361, 959, 1440),
+               (42, 1480, 1622, 1554), (22, 1574, 1470, 1652), (715, 1684, 1849, 1753),
+               (270, 1785, 1421, 1858))
 
 
 def read_parts(folder):
@@ -114,26 +123,72 @@ def lake():
 
 
 def foundation():
-    """Three exposed faces of the stepped plinth, tied into the hillside at the back."""
+    """Coursed masonry follows the grade under the weatherboard sill."""
     mesh = Mesh()
     rng = random.Random(248)
-    for course in range(3):
-        top = .851 - course * .196
-        bottom = top - .202
-        block(mesh, -4.10, bottom - .05, 3.44, 4.12, top - .025, 12.56, "MortarBed")
-        for side in (3.41, 12.59):
-            x = -3.85 - course % 2 * .27
-            while x < 4.18:
-                end = min(4.24, x + rng.uniform(.47, .93))
-                block(mesh, x, bottom, side - .16, end, top, side + .16,
-                      rng.choice(("StoneWarm", "StoneCool", "StoneWarm")), .017)
-                x = end + .012
-        z = 3.46 + (course % 2) * .19
-        while z < 12.53:
-            end = min(12.62, z + rng.uniform(.52, .90))
-            block(mesh, 3.94, bottom, z, 4.24, top, end, rng.choice(("StoneWarm", "StoneCool")), .018)
-            z = end + .011
+    block(mesh, -4.14, .20, 3.39, 4.14, 1.29, 12.61, "MortarBed")
+    for course, (bottom, top) in enumerate(((1.03, 1.274), (.81, 1.022), (.59, .802), (.36, .582), (.18, .352))):
+        for z in (3.395, 12.605):
+            x = -4.20
+            while x < 4.16:
+                width = rng.uniform(.46, .88) - (.22 if x < -4 and course % 2 else 0)
+                end = min(4.20, x + width)
+                if min(height(x, z), height(end, z)) < top + .022:
+                    reveal = rng.uniform(.081, .121)
+                    block(mesh, x, bottom, z - reveal, end, top, z + reveal,
+                          rng.choice(("StoneWarm", "StoneCool", "StoneWarm")), .009)
+                x = end + rng.uniform(.008, .014)
+        for x in (-4.175, 4.175):
+            z = 3.51
+            while z < 12.45:
+                width = rng.uniform(.45, .91) - (.20 if z < 3.6 and not course % 2 else 0)
+                end = min(12.49, z + width)
+                if min(height(x, z), height(x, end)) < top + .022:
+                    reveal = rng.uniform(.066, .105)
+                    block(mesh, x - reveal, bottom, z, x + reveal, top, end,
+                          rng.choice(("StoneWarm", "StoneCool", "StoneWarm")), .009)
+                z = end + rng.uniform(.008, .014)
+    # A recessed mortar joint lets the thin coping cast a shadow below the cedar.
+    block(mesh, -4.25, 1.271, 3.31, 4.25, 1.315, 12.69, "StoneCool", .006)
+    block(mesh, -4.15, 1.312, 3.36, 4.15, 1.34, 12.64, "MortarBed", .003)
+    for z in (5.01, 10.84):
+        block(mesh, 4.24, 1.113, z - .153, 4.293, 1.24, z + .153, "Recess", .006)
+        for y in (1.134, 1.165, 1.196, 1.224):
+            block(mesh, 4.293, y, z - .137, 4.311, y + .011, z + .137, "Hardware", .002)
     return mesh
+
+
+def roof_drainage(mesh, fine):
+    """Wrap the hipped eave with an open folded gutter and drain to the bank-facing skirt."""
+    profile = ((.008, .012), (.008, -.064), (.038, -.109), (.121, -.109), (.156, -.073),
+               (.161, .019), (.144, .019), (.139, -.065), (.113, -.092), (.047, -.092),
+               (.025, -.058), (.025, .012))
+    if not fine:
+        profile = ((.008, .012), (.008, -.08), (.044, -.109), (.121, -.109), (.161, .019),
+                   (.144, .019), (.113, -.092), (.025, -.079), (.025, .012))
+    rings = []
+    for reach, level in profile:
+        x = 5.09 + reach
+        near, far = -4.65 - reach, 4.64 + reach
+        rings.append([mesh.vertex((a, 2.85 + level, z)) for a, z in ((-x, near), (x, near), (x, far), (-x, far))])
+    for inside, outside in zip(rings, rings[1:] + rings[:1]):
+        for i in range(4):
+            j = (i + 1) % 4
+            mesh.face((inside[i], outside[i], outside[j], inside[j]), "Iron")
+
+    for x, side in ((-4.23, -1), (4.19, -1), (4.22, 1)):
+        wall = side * 4.15
+        out = side * 4.23
+        y_outlet = max(-.62, height(-out, COTTAGE_Z + x) - COTTAGE_Y + .11)
+        sweep = ((x, 2.766, side * 4.729), (x, 2.65, side * 4.729), (x, 2.57, side * 4.66),
+                 (x, 2.43, out), (x, 2.34, out), (x, y_outlet + .15, out),
+                 (x, y_outlet + .052, out + side * .052), (x, y_outlet, out + side * .17))
+        cylinder(mesh, sweep, (.038,) * len(sweep), 10 if fine else 6, "Iron")
+        if fine:
+            for y in (.48, 1.58, 2.27):
+                block(mesh, x - .055, y - .018, min(wall, out), x + .055,
+                      y + .018, max(wall, out), "Iron", .003)
+                cylinder(mesh, ((x, y - .010, out), (x, y + .010, out)), (.047, .047), 10, "Iron")
 
 
 def cottage(fine):
@@ -145,7 +200,9 @@ def cottage(fine):
         pts = [source.points[index] for index in face]
         door = (slot in {"DarkWood", "GlassLit", "Porcelain", "Cedar"}
                 and all(-.435 <= x <= .515 and -4.005 < z < -3.94 for x, _, z in pts))
-        if door or slot == "GlassLit":
+        base = slot == "Porch" and all(y <= .29 for _, y, _ in pts) and any(abs(x) > 4.5 for x, _, _ in pts)
+        porch_gutter = all(abs(x) < 2 and y < 2.64 and z < -3.5 for x, y, z in pts)
+        if door or base or slot == "GlassLit" or (slot == "RoofSlate" and not porch_gutter):
             continue
         mesh.face(face, slot, uv, shaded)
         if slot == "Siding" and all(y > .285 for _, y, _ in pts):
@@ -162,9 +219,7 @@ def cottage(fine):
     block(mesh, -.46, .32, -4.10, -.39, 2.37, -3.225, "DoorCedar", .013)
     block(mesh, -.395, 1.13, -3.34, -.36, 1.17, -3.26, "Iron", .006)
     block(mesh, -4.45, 2.78, -4.0, 4.45, 2.88, 4.0, "InteriorLining", .015)
-    if fine:
-        for z in (-4.66, 4.66):
-            block(mesh, -4.93, 2.74, z - .075, 4.93, 2.84, z + .075, "RoofSlate", .015)
+    roof_drainage(mesh, fine)
     return mesh
 
 
@@ -179,33 +234,81 @@ def floor():
     return mesh
 
 
-def board_run(mesh, x0, x1, z0, z1, top, along_x, start_index=0):
-    length = x1 - x0 if along_x else z1 - z0
-    count = math.ceil(length / .24)
+def plank(mesh, x0, y0, z0, x1, y1, z1, slot, strip):
+    """Give a single timber plank its own grain and a millimetre-scale edge break."""
+    first = len(mesh.faces)
+    b = .003
+    lower = [mesh.vertex(p) for p in ((x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1))]
+    shoulder = [mesh.vertex((x, y1 - b, z)) for x, _, z in (mesh.points[i] for i in lower)]
+    top = [mesh.vertex(p) for p in ((x0 + b, y1, z0 + b), (x1 - b, y1, z0 + b),
+                                     (x1 - b, y1, z1 - b), (x0 + b, y1, z1 - b))]
+    for i in range(4):
+        j = (i + 1) % 4
+        mesh.face((lower[i], shoulder[i], shoulder[j], lower[j]), slot)
+        mesh.face((shoulder[i], top[i], top[j], shoulder[j]), slot)
+    mesh.face(top[::-1], slot)
+    mesh.face(lower, slot)
+
+    u0, v0, u1, v1 = (p / 2048 for p in strip)
+    grain, cross = (0, 2) if x1 - x0 > z1 - z0 else (2, 0)
+    lo, hi = (x0, y0, z0), (x1, y1, z1)
+    for index in range(first, len(mesh.faces)):
+        face = [mesh.points[i] for i in mesh.faces[index]]
+        axes = [max(p[a] for p in face) - min(p[a] for p in face) for a in range(3)]
+        u_axis = grain if axes[grain] > .01 else 1
+        v_axis = cross if axes[cross] > .01 else 1
+        mesh.texcoords[index] = [((u0 + (u1 - u0) * (p[u_axis] - lo[u_axis]) / (hi[u_axis] - lo[u_axis])) / WOOD_TILE,
+                                  (1 - v0 - (v1 - v0) * (p[v_axis] - lo[v_axis]) / (hi[v_axis] - lo[v_axis])) / WOOD_TILE)
+                                 for p in face]
+
+
+def board_run(mesh, x0, x1, z0, z1, top, across_x, seed):
+    length = x1 - x0 if across_x else z1 - z0
+    count = math.ceil(length / .21)
+    rng = random.Random(seed)
     for i in range(count):
         lo = length * i / count
-        hi = length * (i + 1) / count
-        # Hairline joints hold the plank rhythm. The lower boards back the joints for ray hits.
-        slot = ("DeckSilvery", "DeckCedar", "DeckCedar", "DeckWeathered", "DeckCedar")[(start_index + i * 13) % 5]
-        if along_x:
-            block(mesh, x0 + lo, top - .069, z0, x0 + hi - .003, top, z1, slot, .002)
+        hi = length * (i + 1) / count - .005
+        slot = rng.choice(("DeckSilvery", "DeckCedar", "DeckCedar", "DeckCedar", "DeckWeathered"))
+        strip = rng.choice(WOOD_STRIPS)
+        if across_x:
+            plank(mesh, x0 + lo, top - .069, z0, x0 + hi, top, z1, slot, strip)
         else:
-            block(mesh, x0, top - .069, z0 + lo, x1, top, z0 + hi - .003, slot, .002)
+            plank(mesh, x0, top - .069, z0 + lo, x1, top, z0 + hi, slot, strip)
+    # Continuous lower boards preserve floor hits through the drainage joints.
     block(mesh, x0, top - .074, z0, x1, top - .015, z1, "Joist")
 
 
 def deck():
     mesh = Mesh()
-    board_run(mesh, 5.47, 8.44, 3.20, 12.9, DECK_Y, False)
+    board_run(mesh, 5.47, 8.44, 3.20, 12.9, DECK_Y, False, 522)
     for i, top in enumerate((.51, .68, .85, 1.03, DECK_Y)):
         z = 1.60 + i * .32
-        block(mesh, 5.91, top - .25, z, 7.39, top, z + .325, "DeckCedar", .007)
+        plank(mesh, 5.91, top - .25, z, 7.39, top, z + .325, "DeckCedar", WOOD_STRIPS[i])
     for i, top in enumerate((1.05, .90, .75, PIER_Y)):
         x = 8.438 + i * .405
-        block(mesh, x, top - .24, 9.19, x + .410, top, 11.45, "DeckWeathered", .007)
-    board_run(mesh, 10.053, 20.76, 9.19, 11.45, PIER_Y, True, 2)
-    board_run(mesh, 20.76, 23.58, 8.0, 12.82, PIER_Y, True, 3)
+        plank(mesh, x, top - .24, 9.19, x + .410, top, 11.45, "DeckWeathered", WOOD_STRIPS[i + 5])
+    board_run(mesh, 10.053, 20.76, 9.19, 11.45, PIER_Y, True, 331)
+    board_run(mesh, 20.76, 23.58, 8.0, 12.82, PIER_Y, True, 233)
     return mesh
+
+
+def transverse_brace(mesh, x, y0, z0, y1, z1):
+    """A rectangular timber brace through-bolted to a pair of piles."""
+    dy, dz = y1 - y0, z1 - z0
+    length = math.hypot(dy, dz)
+    ny, nz = dz * .075 / length, -dy * .075 / length
+    profile = ((y0 - ny, z0 - nz), (y1 - ny, z1 - nz), (y1 + ny, z1 + nz), (y0 + ny, z0 + nz))
+    left = [mesh.vertex((x - .041, y, z)) for y, z in profile]
+    right = [mesh.vertex((x + .041, y, z)) for y, z in profile]
+    mesh.face(left, "WaterlineTimber")
+    mesh.face(right[::-1], "WaterlineTimber")
+    for i in range(4):
+        j = (i + 1) % 4
+        mesh.face((left[i], right[i], right[j], left[j]), "WaterlineTimber")
+    for y, z in ((y0, z0), (y1, z1)):
+        cylinder(mesh, ((x + .038, y, z), (x + .051, y, z)), (.035, .035), 10, "Hardware")
+        cylinder(mesh, ((x + .049, y, z), (x + .065, y, z)), (.017, .017), 6, "Hardware")
 
 
 def deck_frame():
@@ -216,6 +319,9 @@ def deck_frame():
             ground = height(x, z)
             block(mesh, x - .18, ground - .16, z - .18, x + .18, ground + .13, z + .18, "StoneWarm", .026)
             block(mesh, x - .095, ground + .07, z - .095, x + .095, 1.10, z + .095, "Joist", .016)
+            block(mesh, x - .106, ground + .108, z - .106, x + .106, ground + .151, z + .106, "Hardware", .004)
+    plank(mesh, 8.225, 1.036, 3.21, 8.443, 1.166, 9.162, "DeckWeathered", WOOD_STRIPS[10])
+    plank(mesh, 8.225, 1.036, 11.47, 8.443, 1.166, 12.90, "DeckWeathered", WOOD_STRIPS[11])
     for z in (9.29, 11.35):
         block(mesh, 10.15, .29, z - .11, 23.52, .538, z + .11, "Joist", .013)
     for x in (10.28, 12.88, 15.49, 18.11, 20.70, 23.43):
@@ -224,6 +330,17 @@ def deck_frame():
             bottom = min(-.25, height(x, z) - .35)
             block(mesh, x - .122, bottom, z - .122, x + .122, -.035, z + .122, "WaterlineTimber", .012)
             block(mesh, x - .122, -.04, z - .122, x + .122, .76, z + .122, "Joist", .012)
+            outward = -1 if z < PIER_Z else 1
+            face = z + outward * .123
+            for y in (.29, .452):
+                cylinder(mesh, ((x, y, face), (x, y, face + outward * .014)), (.032, .032), 10, "Hardware")
+                cylinder(mesh, ((x, y, face + outward * .011), (x, y, face + outward * .029)), (.017, .017), 6,
+                         "Hardware")
+            block(mesh, x - .127, .752, z - .127, x + .127, .778, z + .127, "Hardware", .005)
+    for i, x in enumerate((10.28, 12.88, 15.49, 18.11, 20.70, 23.43)):
+        low, high = -.23, .39
+        first, second = (low, high) if i % 2 == 0 else (high, low)
+        transverse_brace(mesh, x + .149, first, 9.32, second, 11.36)
     for z in (3.36, 4.68, 6.0, 7.34, 8.72, 11.59, 12.76):
         block(mesh, 8.27, 1.15, z - .068, 8.405, 2.07, z + .068, "Joist", .011)
     for z0, z1 in ((3.36, 8.72), (11.59, 12.76)):
@@ -235,6 +352,13 @@ def deck_frame():
     for x, z in ((20.95, 8.18), (23.15, 8.18), (23.15, 12.57)):
         block(mesh, x - .073, .49, z - .073, x + .073, .94, z + .073, "Joist", .012)
         cylinder(mesh, ((x, .82, z - .11), (x, .82, z + .11)), (.044, .044), 12, "Hardware")
+        block(mesh, x - .079, .924, z - .079, x + .079, .954, z + .079, "Hardware", .004)
+    for x, z in ((13.27, 9.28), (17.80, 11.34), (22.24, 8.17)):
+        block(mesh, x - .154, .598, z - .047, x + .154, .619, z + .047, "Hardware", .004)
+        for dx in (-.062, .062):
+            cylinder(mesh, ((x + dx, .615, z), (x + dx, .681, z)), (.018, .023), 8, "Hardware")
+        cylinder(mesh, ((x - .145, .692, z), (x - .097, .679, z), (x + .097, .679, z), (x + .145, .692, z)),
+                 (.012, .027, .027, .012), 8, "Hardware")
     return mesh
 
 
@@ -243,7 +367,7 @@ def materials():
         "DeckCedar": "#AF9575", "DeckSilvery": "#C3AF96", "DeckWeathered": "#9F8A72", "Joist": "#78654F",
         "WaterlineTimber": "#554E39", "IndoorFloor": "#BC9A70", "InteriorLining": "#DFBFA0", "DoorCedar": "#896A44",
     }
-    wood = [polyhaven(name, WOOD, "2k", tint, .68, .22, .59) for name, tint in shades.items()]
+    wood = [polyhaven(name, WOOD, "2k", tint, WOOD_TILE, .22, .59) for name, tint in shades.items()]
     concrete = SUBURBAN["COLOURS"]["Porch"]
     masonry = [surface(name, tint, STONE, concrete["normal"], tile=1.2, strength=.42)
                for name, tint in (("StoneWarm", "#9F9680"), ("StoneCool", "#8C9088"), ("MortarBed", "#666052"))]
@@ -295,10 +419,17 @@ def furnished_parts(rng):
         x = west_bank(z) - shift
         parts.append(reuse(alpine, "AlpineRiverReach", "Hero slab, front" if i % 3 else "Left-bank mossy shelf 1",
                            f"Shore scan {i + 1}", x, z, scale, y=height(x, z) - .19))
+    for i, (x, z, scale) in enumerate(((-3.75, -6.23, .47), (2.38, -4.10, .43), (5.12, .31, .51),
+                                      (7.93, 1.17, .43), (8.74, 12.94, .46), (10.17, 13.18, .49))):
+        parts.append(reuse(alpine, "AlpineRiverReach", "Riparian shrub 1", f"Path and terrace fringe shrub {i + 1}",
+                           x, z, scale, y=height(x, z) - .035))
+    for i, (x, z, scale) in enumerate(((10.29, 8.37, .34), (11.61, 12.06, .39), (10.70, 12.70, .28))):
+        parts.append(reuse(alpine, "AlpineRiverReach", "Hero slab, front", f"Pier approach shoreline stone {i + 1}",
+                           x, z, scale, y=height(x, z) - .115))
     return parts
 
 
-def build_layout():
+def build_layout(output):
     wood_and_stone = materials()
     cottage_slots = deepcopy(SUBURBAN["COLOURS"])
     cottage_slots["Siding"]["tint"] = "#A0A890"
@@ -317,7 +448,8 @@ def build_layout():
                   position=(COTTAGE_X, COTTAGE_Y, COTTAGE_Z), yaw=-90, lod0_height=.14,
                   materials=[cottage_slots[s] for s in sorted(used)] + wood_and_stone,
                   source=SOURCE + "; adapted from scripts/build-urban-suburban-residential.py WeatherboardCottage"),
-             part("Sloped masonry plinth", "context", "StonePlinth.fbx", materials=wood_and_stone, source=SOURCE),
+             part("Sloped masonry plinth", "context", "StonePlinth.fbx", source=SOURCE,
+                  materials=wood_and_stone + [cottage_slots["Recess"]]),
              part("Porch landing, threshold and lodge floor", "terrain", "EntryFloor.fbx", materials=wood_and_stone, source=SOURCE),
              part("Terrace steps, boardwalk and pier", "terrain", "WalkDeck.fbx", materials=wood_and_stone, source=SOURCE),
              part("Footings, joists, handrails and mooring piles", "context", "DeckFrame.fbx", materials=wood_and_stone, source=SOURCE)]
@@ -352,15 +484,19 @@ def build_layout():
                   atmosphere=dict(sunAzimuth=-32, sunIntensity=3.32, ambientIntensity=1.33, skyIntensity=1.12,
                                   fogDensity=.00175, fogFalloffMeters=200, cloudSeed=51, cloudCover=.55,
                                   fog=[.79, .86, .93], zenith=[.44, .67, .90]))
-    COMMON["write_json"](OUT / "layout.json", layout)
-    COMMON["source_manifests"](OUT, parts)
+    COMMON["write_json"](output / "layout.json", layout)
+    COMMON["source_manifests"](output, parts)
 
 
 if __name__ == "__main__":
-    options = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    if "--layout-only" not in options:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-directory", type=Path, default=OUT)
+    parser.add_argument("--layout-only", action="store_true")
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
+    args.output_directory.mkdir(parents=True, exist_ok=True)
+    if not args.layout_only:
         for name, mesh in (("ShoreTerrain", terrain()), ("LakeSurface", lake()), ("StonePlinth", foundation()),
                            ("Cottage_lod0", cottage(True)), ("Cottage_lod1", cottage(False)), ("EntryFloor", floor()),
                            ("WalkDeck", deck()), ("DeckFrame", deck_frame())):
-            mesh.export(OUT, name)
-    build_layout()
+            mesh.export(args.output_directory, name)
+    build_layout(args.output_directory)

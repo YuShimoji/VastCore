@@ -19,14 +19,18 @@ namespace Vastcore.RegionMap
         private Collider[] heldColliders;
         private RegionBuildingInteractable support;
         private RegionBuildingInteractable occupant;
+        private Transform initialParent;
 
         public string Label => string.IsNullOrWhiteSpace(label) ? gameObject.name : label;
         public bool IsOpen { get; private set; }
         public RegionBuildingInteractable Occupant => occupant;
+        internal Use Action => use;
+        internal RegionBuildingInteractable Support => support;
         private Transform Pose => anchor ? anchor : transform;
 
         private void Awake()
         {
+            initialParent = transform.parent;
             closedPosition = Pose.localPosition;
             closedRotation = Pose.localRotation;
             colliders = Pose.GetComponentsInChildren<Collider>();
@@ -100,6 +104,7 @@ namespace Vastcore.RegionMap
 
         internal void ReleaseOnto(RegionBuildingInteractable surface)
         {
+            if (support) support.occupant = null;
             support = surface;
             surface.occupant = this;
             transform.SetParent(surface.Pose, true);
@@ -117,12 +122,28 @@ namespace Vastcore.RegionMap
 
         private void RestoreColliders()
         {
-            foreach (Collider collider in heldColliders)
+            if (heldColliders != null)
             {
-                if (collider) collider.enabled = true;
+                foreach (Collider collider in heldColliders)
+                {
+                    if (collider) collider.enabled = true;
+                }
+                heldColliders = null;
             }
-            heldColliders = null;
             Physics.SyncTransforms();
+        }
+
+        internal void RestoreOpen(bool open)
+        {
+            SetOpenPose(open);
+            IsOpen = open;
+        }
+
+        internal void RestoreInitialPlacement()
+        {
+            if (support) support.occupant = null;
+            support = null;
+            ReleaseAt(initialParent, closedPosition, closedRotation);
         }
     }
 }

@@ -3,7 +3,9 @@
     {
       "files": [
         "QuarterGround.fbx",
-        "QuarterStructure.fbx"
+        "QuarterStructure.fbx",
+        "QuarterEnvelope.fbx",
+        "QuarterDwelling.fbx"
       ],
       "origin": "original",
       "author": "VastCore",

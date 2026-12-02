@@ -45,6 +45,7 @@ namespace Vastcore.RegionMap.Editor
             public RoutePoint[] walk = Array.Empty<RoutePoint>();
             public bool authoredWalk;
             public bool freeWalk;
+            public bool saveFixtures;
             /// <summary>Preview camera far clip (m). 0: 210 m.</summary>
             public float farClip = 0f;
             public PackageAtmosphere atmosphere;
@@ -864,7 +865,11 @@ namespace Vastcore.RegionMap.Editor
             rail.enabled = !layout.freeWalk;
             SetView(camera, layout.views.First(v => v.id == "ground"));
             if (layout.freeWalk)
-                camera.gameObject.AddComponent<RegionBuildingWalk>().Configure(route[0]);
+            {
+                var visitor = camera.gameObject.AddComponent<RegionBuildingWalk>();
+                visitor.Configure(route[0]);
+                if (layout.saveFixtures) visitor.ConfigureFixtureSave(sample.transform, id);
+            }
             SceneView.lastActiveSceneView?.AlignViewToObject(camera.transform);
             string controls = layout.freeWalk ? "WASD/mouse, E interact, Esc releases cursor." :
                 "W/S walk, A/D look, Space walks automatically, Home resets.";

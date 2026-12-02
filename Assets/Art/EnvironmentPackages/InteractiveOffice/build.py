@@ -7,15 +7,22 @@ In Unity, select layout.json and run Environment Packages > Rebuild Selected Pac
 import hashlib
 import importlib.util
 import math
+import os
 from pathlib import Path
 import re
 import sys
 
 sys.dont_write_bytecode = True
-PACKAGE = Path(__file__).resolve().parent
-ROOT = PACKAGE.parents[3]
+SOURCE_DIR = Path(__file__).resolve().parent
+ROOT = Path(os.environ.get("VASTCORE_OFFICE_CHECKOUT", SOURCE_DIR.parents[3]))
+PACKAGE = ROOT / "Assets/Art/EnvironmentPackages/InteractiveOffice"
+OUTPUT = Path(os.environ.get("VASTCORE_OFFICE_OUTPUT", PACKAGE))
 MODERN = ROOT / "Assets/Art/ModernCity"
 YARD = PACKAGE.parent / "UrbanIndustrialYard"
+
+sys.path.insert(0, str(SOURCE_DIR))
+import office_models
+
 spec = importlib.util.spec_from_file_location("office_geometry", ROOT / "scripts/build-urban-industrial-yard.py")
 geometry = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(geometry)
@@ -36,6 +43,9 @@ OPENING = 0.57
 WALL_TOP = 3.02
 DOOR_TOP = 2.20
 TRIM = "InkAluminium"
+CEILING_LIGHTS = [(-8.4, 0), (-3.4, 0), (1.8, 0), (7.4, 0),
+                  (-7.1, -4.6), (-2.2, -4.8), (0.1, -4.6), (6.7, -4.45),
+                  (-7.5, 4.8), (-0.9, 4.8), (6.4, 4.9)]
 
 
 def box(mesh, center, dimensions, material):
@@ -55,7 +65,7 @@ def shell():
         (2.5, 11, 1.25, 7, "StorageFloor"),
     ]:
         block(floor, x0, x1, -0.21, 0, z0, z1, material)
-    floor.export(PACKAGE, "OfficeFloor")
+    floor.export(OUTPUT, "OfficeFloor")
 
     walls = Mesh()
     for z, finish in [(1.25, "WarmPlaster"), (-1.25, "CoolPlaster")]:
@@ -86,41 +96,16 @@ def shell():
         box(walls, (0, 2.51, z), (22, 0.045, 0.27), TRIM)
     block(walls, -11.25, 11.25, 2.9, 3.15, -7.25, 7.25, "Ceiling")
     block(walls, -12.65, -10.88, 2.53, 2.72, -1.8, 1.8, TRIM)
-    walls.export(PACKAGE, "OfficeShell")
+    walls.export(OUTPUT, "OfficeShell")
 
     glazing = Mesh()
     for z in (-7, 7):
         box(glazing, (0, 1.74, z), (21.86, 1.54, 0.02), "Glazing")
-    glazing.export(PACKAGE, "OfficeGlazing")
+    glazing.export(OUTPUT, "OfficeGlazing")
 
-    interior = Mesh()
-    for z in (-6.85, 6.85):
-        for x, widths in [(-7.7, 4.0), (-1.3, 3.5), (6.7, 4.0)]:
-            box(interior, (x, 2.47, z), (widths, 0.09, 0.12), TRIM)
-            for i in range(15):
-                box(interior, (x, 2.39 - 0.047*i, z), (widths, 0.021, 0.080), "BlindSlats")
-    for x, z in [(-7.2, 1.148), (-0.55, 1.148), (6.5, 1.148), (-4.8, -1.148), (6.5, -1.148)]:
-        # Enamel signs mark each room entrance without requiring a text asset.
-        box(interior, (x-0.76, 1.63, z), (0.19, 0.19, 0.025), "SignEnamel")
-        box(interior, (x-0.76, 1.63, z*0.987), (0.105, 0.018, 0.009), "BlindSlats")
-    for z in (-1.13, 1.13):
-        for x in (-10.1, -8.8, -6.1, -3.5, -2.3, 0.9, 2.9, 4.5, 7.8, 9.7):
-            box(interior, (x, 0.055, z), (0.78, 0.11, 0.05), TRIM)
-    # Pantry casework, refrigerator, basin and faucet are low-detail functional-layout fittings.
-    box(interior, (-1, 0.46, 6.46), (3.18, 0.92, 0.86), "CabinetEnamel")
-    box(interior, (-1, 0.92, 6.4), (3.22, 0.055, 0.96), "CorridorStone")
-    for x in (-2.25, -1.62, -1, -0.38, 0.24):
-        box(interior, (x, 0.77, 6.014), (0.20, 0.035, 0.025), TRIM)
-    box(interior, (0.12, 0.954, 6.42), (0.54, 0.025, 0.49), "SinkSteel")
-    box(interior, (0.12, 0.969, 6.42), (0.43, 0.006, 0.35), TRIM)
-    geometry.tube(interior, [(0.12, 0.96, 6.68), (0.12, 1.18, 6.68), (0.12, 1.23, 6.63),
-                             (0.12, 1.23, 6.54), (0.12, 1.17, 6.50)], 0.015, 12, "SinkSteel", (True, True))
-    box(interior, (1.55, 0.89, 6.43), (0.70, 1.78, 0.74), "FridgeWhite")
-    box(interior, (1.55, 1.45, 6.045), (0.68, 0.58, 0.04), "FridgeWhite")
-    box(interior, (1.55, 0.59, 6.045), (0.68, 1.08, 0.04), "FridgeWhite")
-    for y in (0.92, 1.33):
-        box(interior, (1.32, y, 5.998), (0.04, 0.21, 0.04), TRIM)
-    interior.export(PACKAGE, "OfficeTrimAndPantry")
+    trim = Mesh()
+    office_models.fit_out(geometry, box, Mesh(), trim, DOORS, CEILING_LIGHTS, OUTPUT)
+    trim.export(OUTPUT, "OfficeTrimAndPantry")
 
 
 def guid(path):
@@ -141,6 +126,11 @@ def asset_ref(id_, meta):
 
 def material(name):
     return asset_ref(2100000, MODERN / "Materials" / (name + ".mat.meta"))
+
+
+def stable_guid(filename):
+    qualified = (PACKAGE / filename).relative_to(ROOT)
+    return hashlib.sha256(qualified.as_posix().encode()).hexdigest()[:32]
 
 
 class Prefab:
@@ -200,12 +190,36 @@ class Prefab:
   m_ReceiveGI: 1
 """)
 
-    def cube(self, name, parent, at, size, mat, physical=False):
+    def cube(self, name, parent, at, size, mat, physical=False, *, visible=True):
         go = self.node(name, parent, at, scale=size)
-        self.render(go, "{fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}", [material(mat)])
+        if visible:
+            self.render(go, "{fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}", [material(mat)])
         if physical:
             self.collide(go, (1, 1, 1))
         return go
+
+    def model(self, name, parent):
+        # The ModelImporter root and main asset IDs are shared by the single-mesh FBXs.
+        # Keep the model instance's imported transform, units and remapped materials.
+        guid = stable_guid(f"{name}.fbx")
+        source_transform = f"{{fileID: -8679921383154817045, guid: {guid}, type: 3}}"
+        instance = self.record(1001, "PrefabInstance", f"""  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {ref(parent['tid'])}
+    m_Modifications: []
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {{fileID: 100100000, guid: {guid}, type: 3}}
+""")
+        child = self.record(4, "Transform stripped", f"""  m_CorrespondingSourceObject: {source_transform}
+  m_PrefabInstance: {ref(instance)}
+  m_PrefabAsset: {{fileID: 0}}
+""")
+        parent["transform"]["children"].append(child)
 
     def prop(self, name, parent, at, prop_name, yaw=0):
         go = self.node(name, parent, at, yaw)
@@ -262,9 +276,15 @@ class Prefab:
                     f"  m_LocalRotation: {unity_vector(t['rotation'])}\n  m_LocalPosition: {unity_vector(t['at'])}\n"
                     f"  m_LocalScale: {unity_vector(t['scale'])}\n  m_Children:{children}  m_Father: {ref(t['parent'])}\n")
 
-        with (PACKAGE / "OfficeFixtures.prefab").open("w", encoding="utf-8", newline="\n") as stream:
+        with (OUTPUT / "OfficeFixtures.prefab").open("w", encoding="utf-8", newline="\n") as stream:
             stream.write("%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n")
             for class_id, id_, name, body in self.records:
+                if name == "PrefabInstance":
+                    stream.write(f"--- !u!{class_id} &{id_}\nPrefabInstance:\n{body}")
+                    continue
+                if name == "Transform stripped":
+                    stream.write(f"--- !u!{class_id} &{id_} stripped\nTransform:\n{body}")
+                    continue
                 stream.write(f"--- !u!{class_id} &{id_}\n{name}:\n  m_ObjectHideFlags: 0\n"
                              "  m_CorrespondingSourceObject: {fileID: 0}\n  m_PrefabInstance: {fileID: 0}\n"
                              "  m_PrefabAsset: {fileID: 0}\n")
@@ -299,32 +319,30 @@ def fixtures():
         for y in (0.09, 0.87, 1.94):
             f.cube("Compartment shelf", locker, (x, y, 0.0), (0.65, 0.038, 0.62), "Galvanized metal", True)
         pivot = f.node(f"Locker {index+1}", locker, (x-0.308, 0.112, 0.326))
-        f.cube("Vented locker leaf", pivot, (0.308, 0.906, 0), (0.616, 1.812, 0.042), "Slate blue", True)
-        for y in (1.58, 1.64, 1.70):
-            f.cube("Vent", pivot, (0.308, y, 0.023), (0.240, 0.015, 0.006), "Charcoal")
-        f.cube("Locker pull", pivot, (0.50, 0.91, 0.05), (0.048, 0.14, 0.055), "Brushed brass")
+        f.cube("Vented locker leaf", pivot, (0.308, 0.906, 0), (0.616, 1.812, 0.042), "Slate blue", True,
+               visible=False)
+        f.model("OfficeLockerLeaf", pivot)
         f.action(pivot, f"ロッカー {index+1}", rotation=(0, -95, 0))
-    f.prop("Visible locker binders", locker, (0, 0.889, 0.01), "Document binders")
-    f.cube("Locker safety box", locker, (0.67, 0.99, -0.05), (0.27, 0.19, 0.25), "Safety amber")
 
     cabinet = f.node("Filing cabinet carcass", f.root, (-8.25, 0, -3.48))
     for x in (-0.283, 0.283):
         f.cube("Pedestal side", cabinet, (x, 0.41, 0), (0.035, 0.82, 0.59), "Slate blue", True)
-    f.cube("Pedestal top", cabinet, (0, 0.813, 0), (0.59, 0.034, 0.60), "Slate blue", True)
+    f.cube("Pedestal top", cabinet, (0, 0.813, 0), (0.59, 0.034, 0.60), "Slate blue", True, visible=False)
     f.cube("Pedestal back", cabinet, (0, 0.41, -0.275), (0.55, 0.82, 0.055), "Slate blue", True)
     for y in (0.17, 0.415):
-        f.cube("Fixed lower drawer", cabinet, (0, y, 0.276), (0.52, 0.24, 0.048), "Slate blue", True)
-        f.cube("Lower drawer pull", cabinet, (0, y, 0.325), (0.13, 0.027, 0.07), "Brushed brass")
+        f.cube("Fixed lower drawer", cabinet, (0, y, 0.276), (0.52, 0.24, 0.048), "Slate blue", True,
+               visible=False)
     drawer = f.node("File drawer", cabinet, (0, 0.645, 0))
     f.action(drawer, "書類棚の引き出し", offset=(0, 0, 0.385))
-    f.cube("Drawer front", drawer, (0, 0.009, 0.284), (0.52, 0.22, 0.045), "Slate blue", True)
-    f.cube("Drawer pull", drawer, (0, 0.020, 0.326), (0.14, 0.026, 0.045), "Brushed brass")
-    f.cube("Drawer tray", drawer, (0, -0.087, 0.06), (0.51, 0.03, 0.48), "Galvanized metal", True)
+    f.cube("Drawer front", drawer, (0, 0.009, 0.284), (0.52, 0.22, 0.045), "Slate blue", True, visible=False)
+    f.cube("Drawer tray", drawer, (0, -0.087, 0.06), (0.51, 0.03, 0.48), "Galvanized metal", True, visible=False)
     for x in (-0.248, 0.248):
-        f.cube("Drawer tray side", drawer, (x, -0.036, 0.06), (0.025, 0.1, 0.48), "Galvanized metal", True)
+        f.cube("Drawer tray side", drawer, (x, -0.036, 0.06), (0.025, 0.1, 0.48), "Galvanized metal", True,
+               visible=False)
+    f.model("OfficeFileDrawer", drawer)
     item = f.node("Stationery case", drawer, (-0.064, -0.071, 0.14))
-    f.cube("Pencil case body", item, (0, 0.028, 0), (0.20, 0.056, 0.104), "Safety amber", True)
-    f.cube("Zipper", item, (0, 0.052, 0.044), (0.17, 0.009, 0.014), "Charcoal")
+    f.cube("Pencil case body", item, (0, 0.028, 0), (0.20, 0.056, 0.104), "Safety amber", True, visible=False)
+    f.model("OfficeStationeryCase", item)
     f.action(item, "ペンケース", use=1)
 
     def tray(name, label, at):
@@ -351,10 +369,9 @@ def fixtures():
         eye = f.node("Seated eye", seat, (0, 1.20, 0.06))
         f.action(seat, f"執務椅子 {index}", use=3, anchor=eye)
 
-    for index, (x, z) in enumerate([(-8.4, 0), (-3.4, 0), (1.8, 0), (7.4, 0),
-                                    (-7.1, -4.6), (-2.2, -4.8), (0.1, -4.6), (6.7, -4.45),
-                                    (-7.5, 4.8), (-0.9, 4.8), (6.4, 4.9)], start=1):
-        f.light(f"Ceiling fill {index}", (x, 2.65, z), (1, 0.95, 0.875), 2.4, 4.7)
+    for index, (x, z) in enumerate(CEILING_LIGHTS, start=1):
+        f.light(f"Ceiling fill {index}", (x, 2.65, z), (1, 0.965, 0.923), 2.4, 4.7)
+    f.light("Kitchen counter fill", (-0.62, 2.48, 5.94), (1, 0.972, 0.925), 1.4, 2.9)
     f.save()
 
 
@@ -363,8 +380,9 @@ def layout():
     concrete_source = "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG"
     asphalt_source = "Assets/Resources/MapGenerator/Textures/Asphalt010_1K-JPG/Asphalt010_1K-JPG"
 
-    def textured(slot, tint, source, tile=0.65, smoothness=0.2):
-        return surface(slot, tint, source + "_Color.jpg", source + "_NormalGL.jpg", tile=tile, smoothness=smoothness)
+    def textured(slot, tint, source, tile=0.65, smoothness=0.2, strength=0.72):
+        return surface(slot, tint, source + "_Color.jpg", source + "_NormalGL.jpg",
+                       tile=tile, smoothness=smoothness, strength=strength)
 
     def authored(name, role, asset, materials=(), collidable=False):
         entry = part(name, role, asset, materials=materials, source=SOURCE)
@@ -377,30 +395,49 @@ def layout():
             textured("SiteGround", "#8E9798", asphalt_source, 0.40),
             textured("EntryPaving", "#C0BCA8", concrete_source),
             textured("CorridorStone", "#D5CEBB", concrete_source, 0.75, 0.38),
-            textured("WorkroomFloor", "#788886", plaster_source, 2.5, 0.12),
+            textured("WorkroomFloor", "#788886", plaster_source, 1.4, 0.14, 0.28),
             textured("MeetingFloor", "#9F836E", concrete_source, 1.8),
             textured("ServiceTile", "#9EA8A2", concrete_source, 1.7),
             textured("KitchenTile", "#C4CECC", concrete_source, 1.7, 0.35),
             textured("StorageFloor", "#A19683", concrete_source, 1.5),
         ]),
         authored("Walls and roof with door openings", "landmark", "OfficeShell.fbx", [
-            textured("WarmPlaster", "#E5DACB", plaster_source),
-            textured("CoolPlaster", "#D9DEDB", plaster_source),
+            textured("WarmPlaster", "#EEE6D9", plaster_source, 0.8, 0.19, 0.19),
+            textured("CoolPlaster", "#E4E9E6", plaster_source, 0.8, 0.19, 0.19),
             textured("ExteriorCladding", "#C5BDB0", concrete_source),
-            textured("Ceiling", "#E8E1D5", plaster_source, 1.15),
+            surface("Ceiling", "#B1B2A6", smoothness=0.16),
             surface(TRIM, "#303D44", metallic=0.22, smoothness=0.41),
         ], True),
         authored("North and south glazing", "landmark", "OfficeGlazing.fbx",
                  [surface("Glazing", "#A8C3CF", smoothness=0.7, opacity=0.17)], True),
         authored("Blinds, trim and pantry fixtures", "landmark", "OfficeTrimAndPantry.fbx", [
             surface(TRIM, "#2C363A", metallic=0.22, smoothness=0.38),
-            surface("BlindSlats", "#B7B2A2", smoothness=0.27),
-            surface("SignEnamel", "#2E666D", smoothness=0.48),
-            surface("CabinetEnamel", "#6A9390", smoothness=0.4),
-            surface("FridgeWhite", "#C8D3CF", metallic=0.11, smoothness=0.42),
-            surface("SinkSteel", "#A1ABA9", metallic=0.55, smoothness=0.52),
-            textured("CorridorStone", "#D5CEBB", concrete_source, 0.75, 0.38),
+            surface("BlindSlats", "#CEC8B4", smoothness=0.34),
+            surface("BlindTape", "#AAA79E", smoothness=0.13),
+            surface("SignEnamel", "#2F6669", smoothness=0.49),
+            surface("CabinetEnamel", "#6D9994", smoothness=0.43),
+            surface("FridgeWhite", "#D7DED8", metallic=0.04, smoothness=0.46),
+            surface("SinkSteel", "#B4BDBC", metallic=0.68, smoothness=0.56),
+            textured("CounterLaminate", "#BAB49F", concrete_source, 0.39, 0.49, 0.16),
         ], True),
+        authored("Stationery, ceiling tiles, storage stock and wayfinding", "landmark", "OfficeInteriorDetails.fbx", [
+            surface(TRIM, "#2C363A", metallic=0.22, smoothness=0.38),
+            surface("SignEnamel", "#286969", smoothness=0.42),
+            surface("SignLettering", "#F6E9D3", smoothness=0.22),
+            surface("TowelIvory", "#DAD2B5", smoothness=0.12),
+            surface("TowelMuted", "#687969", smoothness=0.13),
+            surface("OakLaminate", "#9B7651", smoothness=0.31),
+            surface("LockerEnamel", "#48677A", smoothness=0.46),
+            surface("AcousticTile", "#E0E0D5", smoothness=0.13),
+            surface("LightDiffuser", "#F4F1E1", smoothness=0.27),
+            surface("SinkSteel", "#B4BDBC", metallic=0.68, smoothness=0.56),
+            surface("DeskRubber", "#536A69", smoothness=0.15),
+            surface("Galvanized metal", "#9BA4A0", metallic=0.62, smoothness=0.42),
+            surface("Safety amber", "#BA7831", smoothness=0.34),
+            surface("Porcelain", "#EBE6D2", smoothness=0.19),
+            surface("Brushed brass", "#AF8956", metallic=0.54, smoothness=0.45),
+            surface("Charcoal", "#282D2D", smoothness=0.28),
+        ]),
         authored("Operable furniture and interior light rig", "landmark", "OfficeFixtures.prefab"),
     ]
 
@@ -427,12 +464,12 @@ def layout():
     for x in (5.72, 6.55, 7.38):
         prop("Visitor chair", x, 0, -5.48)
         prop("Visitor chair", x, 0, -3.47, 180)
-    prop("Whiteboard", 6.55, 1.06, -6.87)
-    prop("Wall clock", 8.45, 2.04, -6.86)
+    prop("Whiteboard", 10.80, 0.95, -4.51, -90)
+    prop("Wall clock", 10.81, 2.28, -4.51, -90)
     prop("Sideboard", 9.8, 0, -4.46, -90)
     prop("Document binders", 9.8, 0.815, -4.46, -90)
     prop("Street bench", -9.65, 0, 4.1, 90)
-    prop("Wall clock", -6.2, 2.05, 6.86, 180)
+    prop("Wall clock", -10.79, 2.13, 4.2, 90)
     prop("Espresso machine", -2.03, 0.95, 6.43, 180)
     prop("Cup stack", -1.54, 0.95, 6.38, 180)
     prop("Water cooler", 1.86, 0, 3.06, -90)
@@ -445,10 +482,6 @@ def layout():
     prop("Shipping carton", 3.75, 0, 6.26)
     prop("Shipping carton", 9.93, 0, 6.4, 22)
     prop("Hand truck", 9.7, 0, 2.0, 180)
-    for x, z in [(-8.4, 0), (-3.4, 0), (1.8, 0), (7.4, 0), (-7.1, -4.6), (-2.2, -4.8),
-                 (0.1, -4.6), (6.7, -4.45), (-7.5, 4.8), (-0.9, 4.8), (6.4, 4.9)]:
-        prop("Linear ceiling light", x, 2.89, z)
-
     views = [
         view("ground", (-13.7, 1.64, 0), (-11.02, 1.54, 0), 53),
         view("overview", (-29, 14.5, -19), (0, 1.2, 0), 44),
@@ -457,13 +490,14 @@ def layout():
         view("conference", (6.5, 1.64, -2.3), (6.55, 1.15, -4.55), 58),
         view("changing", (-7.25, 1.64, 3.52), (-8.15, 1.06, 5.65), 54),
         view("kitchenette", (-0.66, 1.64, 2.12), (-0.32, 1.16, 6.4), 56),
+        view("kitchen-sink", (0.67, 1.62, 5.22), (0.12, 1.04, 6.49), 48),
         view("storage", (6.5, 1.64, 2.25), (7.6, 1.15, 5.8), 56),
         view("drawer", (-8.25, 1.64, -2.45), (-8.25, 0.65, -3.17), 54),
         view("seat", (-7.1, 1.64, -3.11), (-7.1, 0.56, -4.05), 54),
     ]
-    geometry.write_json(PACKAGE / "layout.json", {
+    geometry.write_json(OUTPUT / "layout.json", {
         "label": "Interactive Office — ARC-P04", "reference": "VastCore ARC-P04 original office floor plan",
-        "authoredWalk": True, "freeWalk": True, "farClip": 140,
+        "authoredWalk": True, "freeWalk": True, "saveFixtures": True, "farClip": 140,
         "atmosphere": {"ambientIntensity": 1.25, "sunIntensity": 1.2, "fogDensity": 0.0018,
                        "cloudCover": 0.10, "vignetteIntensity": 0.09},
         "views": views,
@@ -478,22 +512,32 @@ def metadata():
 
     def write_meta(path, contents=None):
         # Stable deterministic GUIDs allow rebuilding without replacing Unity references.
-        stable_id = hashlib.sha256(path.relative_to(ROOT).as_posix().encode()).hexdigest()[:32]
+        stable_id = stable_guid("." if path == OUTPUT else path.name)
         if contents is None:
             contents = re.sub(r"^guid: .+$", "guid: " + stable_id, template, count=1, flags=re.M)
+            if path.stem in office_models.MOVING_MATERIALS:
+                remaps = "".join(f"  - first:\n      type: UnityEngine:Material\n"
+                                 f"      assembly: UnityEngine.CoreModule\n      name: {name}\n"
+                                 f"    second: {material(name)}\n"
+                                 for name in office_models.MOVING_MATERIALS[path.stem])
+                contents = contents.replace("  externalObjects: {}\n", "  externalObjects:\n" + remaps)
         else:
             contents = "fileFormatVersion: 2\nguid: " + stable_id + "\n" + contents
         path.with_name(path.name + ".meta").write_text(contents, encoding="utf-8", newline="\n")
 
-    write_meta(PACKAGE, "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n")
-    write_meta(PACKAGE / "build.py", "DefaultImporter:\n  externalObjects: {}\n")
-    write_meta(PACKAGE / "layout.json", "TextScriptImporter:\n  externalObjects: {}\n")
-    write_meta(PACKAGE / "OfficeFixtures.prefab", "PrefabImporter:\n  externalObjects: {}\n")
-    for name in ("OfficeFloor", "OfficeShell", "OfficeGlazing", "OfficeTrimAndPantry"):
-        write_meta(PACKAGE / f"{name}.fbx")
+    if OUTPUT == PACKAGE:
+        write_meta(OUTPUT, "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n")
+    for filename in ("build.py", "office_models.py"):
+        write_meta(OUTPUT / filename, "DefaultImporter:\n  externalObjects: {}\n")
+    write_meta(OUTPUT / "layout.json", "TextScriptImporter:\n  externalObjects: {}\n")
+    write_meta(OUTPUT / "OfficeFixtures.prefab", "PrefabImporter:\n  externalObjects: {}\n")
+    for name in ("OfficeFloor", "OfficeShell", "OfficeGlazing", "OfficeTrimAndPantry",
+                 "OfficeInteriorDetails", *office_models.MOVING_MATERIALS):
+        write_meta(OUTPUT / f"{name}.fbx")
 
 
 if __name__ == "__main__":
+    OUTPUT.mkdir(parents=True, exist_ok=True)
     shell()
     fixtures()
     layout()
