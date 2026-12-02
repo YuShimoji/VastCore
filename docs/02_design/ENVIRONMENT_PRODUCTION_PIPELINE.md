@@ -54,8 +54,9 @@
 Tier は「どこから持ってくるか」、本節は不足した部品を「どう作るか」を決める。方式の語彙（`M-*`）・操作手段（`IF-*`）・物体群ごとの既存技術と成熟度・実測・再生成手順の正本は [`environment-readiness.json`](environment-readiness.json) の `productionCapabilities`（`build-work-hub.py --summary` の [7]）。複数方式の組合せは方式を並べて表す。
 
 - **依頼の受け方**: 本人は参考画像と言葉で景観を依頼する。部品の抽出、距離帯の要求品質（§3.1）、既存資産・既存技術との照合、方式と操作手段の選択はエージェントが行い、部品ごとの方式を本人に選ばせない。`realizationMap` の実現手段に Tier と方式 ID を書く。
-- **方式と操作手段を分ける**: MCP・CLI・Unity Editor API・GUI は方式ではない。BlenderMCP は探索と目視に使い、2回以上使う手順と commit する一式は `scripts/blender/` の CLI スクリプトにして、出所記録の `converter` から再生成できるようにする。
-- **選び方**: 一点物・少数は再利用→取得（必要なら派生）で済ませ、生成への投資をしない。同系統を多数、または2パッケージ以上で要るものは既存の生成スクリプトに引数・変種を足す。新規造形より既存メッシュの派生を先に試す。形が読めない距離帯と大量配置は表現の代替（§3.1・DS-016）を先にする。自然岩はスキャン由来の派生までで、数式だけの造形の禁止（§6）は変えない。判断には台帳の `standardRoute`・`limits`・`gaps` と実測を使い、測っていない時間・品質は「未計測」と書く。
+- **方式と操作手段を分ける**: 造形原理と MCP・CLI・Python API・GUI 等の操作手段を分ける。再利用する技術は、編集・再生成・派生ができるよう、Python、Geometry Nodes、編集可能な `.blend`、Modifier Stack、部品ライブラリ、構造化レシピ、Unity Editor Tool など用途に合う形で保存し、出所記録から辿れるようにする。
+- **選び方**: 一点物・少数は再利用→取得（必要なら派生）を先に検討する。既存技術で要求品質を満たし、加工・統合までの総費用を抑えられる場合は、少数でも独自生成や部品組立を選べる。同系統を多数、または2パッケージ以上で要るものは既存の生成技術に引数・変種を足す。形が読めない距離帯と大量配置は表現の代替（§3.1・DS-016）を先にする。判断には台帳の `standardRoute`・`limits`・`gaps` と実測を使い、測っていない時間・品質は「未計測」と書く。
+- **自然岩の試作**: 製品の近景には §6 の実写スキャン規制を適用し、低品質な数式造形で代用しない。独立した能力開発・比較ではプロシージャル生成、破砕、侵食、画像補助造形を試作できる。製品採用は実物の品質比較に基づき判断する。
 - **外部技術と外部依存**: ローカルで動くライブラリ・アルゴリズム・CC0 素材は使ってよい。有料・クラウドの生成（Image-to-3D、BlenderMCP の `generate_3d` 等）は標準経路にせず、§2.2 と同じく本人の指示がある場合だけ使う。画像はシルエット・高さ・変位・投影・比率の読み取り（画像補助造形）と、Visual Hull・深度・写真測量（画像からの復元）を分けて扱う。
 - **制作ループと能力開発の境界**: 既存スクリプトへの引数・変種・取得の行・取り込み設定の追加は制作ループ（§4・§6）の中で済ませる。新しい生成スクリプト・部品ライブラリ・方式比較が要る不足は、`residualBacklog` に1件起票して能力開発として分け、制作は台帳の代替経路で続ける。能力開発を終えたら該当の物体群だけを書き換える（全資産の遡及記入・再監査はしない）。
 
@@ -245,7 +246,7 @@ Codex・Claude・Antigravity のいずれが環境パッケージを提出する
 - **モデル・トークン上限**: 作業担当のモデル上限は Claude `claude-sonnet-5-5`（effort `high`、走査・集計は `haiku`）または Codex `high` とし、150k〜200k トークンで分割する（Opus 5.5 による多巡撮影ループは禁止）。
 - **Track A（共有 Asset Kit 工場・Unity 起動禁止）**:
   - Blender 5.2 と Python（`scripts/asset_kit_batch.py`）のみで `Assets/Art/Models/`・`Assets/Art/Textures/` に実寸等方スケール・底面ピボット・LOD0/1・PBR 4枚（Albedo/NormalGL/Roughness/AO）を一括整備する。
-  - 自然岩・露頭は **100% CC0 実写スキャン由来** とし、`primitive_cube_add` × `voronoi` 等の数式造形を禁止する。
+  - 製品向けの自然岩・露頭は **100% CC0 実写スキャン由来** とし、`primitive_cube_add` × `voronoi` 等の数式造形による代用を禁止する（比較試作は §2.3）。
   - 納品前に必ず `python scripts/env_asset_kit_preflight.py <dir> --render [--natural]`（1.70 m 基準棒付きクレイ検品シート・軸整列率検査）と `scripts/check-textures.ps1` をエラー 0 で通す。`Assets/Scripts/` と `.shader` は触らない。
 - **Track B（共有 Look & Scatter Rig）**:
   - 共通の `RegionEnvironmentPackageMenu`、`RegionPackageDecal`、`RegionPackageGrassScatter`、および共有シェーダー（Forward+ `_CLUSTER_LIGHT_LOOP` 必須、3層 Height Blend、`ClearAfternoon` 設計値＋遠景雲）のみを整備する。`Assets/Art/Models/` は触らず Track A と並列実行する。
