@@ -29,6 +29,48 @@
         5.5
       ],
       "fov": 52
+    },
+    {
+      "id": "asphalt-close",
+      "eye": [
+        40.4,
+        0.95,
+        -3.4
+      ],
+      "look": [
+        36.7,
+        0.03,
+        -1.9
+      ],
+      "fov": 48
+    },
+    {
+      "id": "kerb-close",
+      "eye": [
+        39.3,
+        0.57,
+        -0.83
+      ],
+      "look": [
+        37.35,
+        0.015,
+        -0.1
+      ],
+      "fov": 48
+    },
+    {
+      "id": "verge-close",
+      "eye": [
+        38.9,
+        0.87,
+        2.6
+      ],
+      "look": [
+        37.0,
+        0.14,
+        5.35
+      ],
+      "fov": 48
     }
   ],
   "walk": [
@@ -123,18 +165,6 @@
       "scale": 1,
       "materials": [
         {
-          "slot": "AsphaltRoad",
-          "tint": "#E2DFD6",
-          "color": "Assets/Resources/MapGenerator/Textures/Asphalt010_1K-JPG/Asphalt010_1K-JPG_Color.jpg",
-          "normal": "Assets/Resources/MapGenerator/Textures/Asphalt010_1K-JPG/Asphalt010_1K-JPG_NormalGL.jpg",
-          "roughness": "Assets/Resources/MapGenerator/Textures/Asphalt010_1K-JPG/Asphalt010_1K-JPG_Roughness.jpg",
-          "tile": 0.25,
-          "smoothness": 0.2,
-          "normalStrength": 0.68,
-          "metallic": 0.0,
-          "opacity": 1.0
-        },
-        {
           "slot": "ConcreteCurb",
           "tint": "#D4CFC4",
           "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
@@ -211,11 +241,62 @@
         }
       ],
       "keepGroundSlots": [
-        "AsphaltRoad",
         "ConcreteCurb",
         "SidewalkPaving",
         "BrickEdge"
       ]
+    },
+    {
+      "name": "Asphalt carriageway",
+      "role": "terrain",
+      "asset": "UrbanPavement.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py",
+      "groundLayers": [
+        {
+          "slot": "Asphalt",
+          "tint": "#F2EFE9",
+          "color": "Assets/Art/Textures/STR/urban_asphalt/Asphalt010_1K-JPG_Color.png",
+          "normal": "Assets/Art/Textures/STR/urban_asphalt/Asphalt010_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/STR/urban_asphalt/Asphalt010_1K-JPG_Roughness.jpg",
+          "tile": 0.25,
+          "smoothness": 0.22,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Weathered asphalt",
+          "tint": "#DED8D1",
+          "color": "Assets/Art/Textures/STR/urban_asphalt/Asphalt010_1K-JPG_Color.png",
+          "normal": "Assets/Art/Textures/STR/urban_asphalt/Asphalt010_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/STR/urban_asphalt/Asphalt010_1K-JPG_Roughness.jpg",
+          "tile": 0.31,
+          "smoothness": 0.22,
+          "normalStrength": 0.7,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Exposed aggregate",
+          "tint": "#8B8175",
+          "color": "Assets/Resources/RegionMap3D/Surfaces/Wash/Ground007_1K-JPG_Color.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Surfaces/Wash/Ground007_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Surfaces/Wash/Ground007_1K-JPG_Roughness.jpg",
+          "tile": 1.5,
+          "smoothness": 0.22,
+          "normalStrength": 0.62,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "keepGroundSlots": []
     },
     {
       "name": "Road lane markings",

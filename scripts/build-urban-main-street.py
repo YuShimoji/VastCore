@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MODELS = "Assets/Art/Models"
 ORIGINAL = "VastCore original mesh; Blender authoring in scripts/build-urban-main-street.py"
 
-ASPHALT = "Assets/Resources/MapGenerator/Textures/Asphalt010_1K-JPG/Asphalt010_1K-JPG"
+ASPHALT = "Assets/Art/Textures/STR/urban_asphalt/Asphalt010_1K-JPG"
+ASPHALT_SCAN = "Assets/Resources/MapGenerator/Textures/Asphalt010_1K-JPG/Asphalt010_1K-JPG_Color.jpg"
 BRICK = "Assets/Art/Houses/Textures/Bricks105_1K-JPG"
 PLASTER = "Assets/Art/Houses/Textures/Plaster001_1K-JPG"
 CORRUGATED_COL = "Assets/Art/Houses/Textures/CorrugatedSteel005_Paint_Color.jpg"
@@ -256,11 +257,30 @@ PIT_HALF = 0.62
 
 LANE_X0 = 28.0
 LANE_X1 = 34.5
+CHIP_X = 37.4
+CHIP_Z = -0.17
 
 
 def road_height(z):
     t = (z - (ROAD_Z0 + ROAD_Z1) * 0.5) / ((ROAD_Z1 - ROAD_Z0) * 0.5)
     return 0.04 * (1.0 - min(1.0, t * t))
+
+
+def pavement_point(x, z, damage):
+    height = road_height(z)
+    weathering = 0.50 + 0.25 * noise_at(x, z, 0.19, 4.1)
+    gravel = 0.0
+    if damage:
+        # The chip sits clear of the road marking and the curb, with a physical depression in the road collider.
+        chip = math.hypot((x - CHIP_X) / 0.55, (z - CHIP_Z) / 0.15)
+        chip += noise_at(x, z, 7.0, 3.4) * 0.22
+        floor = 1.0 - smooth(0.18, 1.0, chip)
+        height -= 0.028 * floor
+        gutter = (1.0 - smooth(0.04, 0.26, -z)) * smooth(27.0, 32.0, x) * (1.0 - smooth(39.0, 43.0, x))
+        gravel = max(0.89 * floor, gutter * (0.32 + 0.28 * noise_at(x, z, 1.1, 5.2)))
+        # A thin deposit up against the kerb fades down to the intact asphalt.
+        height += 0.008 * gutter * (1.0 - floor) * smooth(0.0, 0.035, -z)
+    return (x, height, z), ((1.0 - gravel) * weathering, (1.0 - gravel) * (1.0 - weathering), gravel, 1.0)
 
 
 def hill_height(x, z):
@@ -276,13 +296,17 @@ def hill_height(x, z):
     return t * corridor * (7.2 * undulation + 1.6)
 
 
-def build_urban_terrain(folder):
+def build_urban_terrain(folder, damage=True, ground_only=False):
     mesh = Mesh()
+    pavement = Mesh()
 
     x_breaks = [-46.0, -38.0, -27.5]
     for px in NORTH_TREE_PITS + SOUTH_TREE_PITS:
         x_breaks.extend([px - PIT_HALF - 0.14, px - PIT_HALF, px + PIT_HALF, px + PIT_HALF + 0.14])
     x_breaks.extend([24.4, 25.6, LANE_X0, LANE_X0 + 0.6, LANE_X1 - 0.6, LANE_X1, 42.0, 52.0])
+    if damage:
+        x_breaks.extend(CHIP_X + i * 0.11 for i in range(-6, 7))
+        x_breaks.extend([36.0, 40.0, 44.0])
     x_breaks = sorted(set(round(v, 3) for v in x_breaks))
     x_vals = []
     for a, b in zip(x_breaks, x_breaks[1:]):
@@ -307,6 +331,11 @@ def build_urban_terrain(folder):
         (17.00, 25.50, "Ground", (0.12, 0.08, 0.80, 0.88)),
         (25.50, 28.00, "Ground", (0.20, 0.65, 0.15, 0.92)),
     ]
+    if damage:
+        verge_band = next(i for i, band in enumerate(z_bands) if band[0] == NORTH_SW_Z1)
+        start, end, slot, paint = z_bands[verge_band]
+        verge_edges = [start, 4.8, 5.25, 6.1, end]
+        z_bands[verge_band:verge_band + 1] = [(a, b, slot, paint) for a, b in zip(verge_edges, verge_edges[1:])]
 
     def cell_surface_and_heights(x0, x1, z0, z1, default_surf, default_paint):
         xm = 0.5 * (x0 + x1)
@@ -357,6 +386,16 @@ def build_urban_terrain(folder):
         x0, x1 = x_vals[i], x_vals[i + 1]
         for z0, z1, surf_def, paint_def in z_bands:
             surf, y0, y1, pt = cell_surface_and_heights(x0, x1, z0, z1, surf_def, paint_def)
+            if surf == "AsphaltRoad":
+                bands = [z0, z1]
+                if z1 == ROAD_Z1 and damage:
+                    bands[1:1] = [-0.43, -0.32, -0.26, -0.21, -0.17, -0.12, -0.07, -0.035]
+                for a, b in zip(bands, bands[1:]):
+                    corners = [(x0, a), (x0, b), (x1, b), (x1, a)]
+                    points, paint = zip(*(pavement_point(x, z, damage) for x, z in corners))
+                    pavement.quad(*points, surf, uv=corners)
+                    pavement.paint.extend(paint)
+                continue
             if surf == "ConcreteCurb" and abs(y1 - y0) > 0.08:
                 if z0 >= 0:
                     va = mesh.vertex((x0, 0.0, z0))
@@ -379,16 +418,21 @@ def build_urban_terrain(folder):
                     mesh.face((va, vb, vc, vd), "ConcreteCurb", [(x0, z0), (x0, z1), (x1, z1), (x1, z0)])
                     mesh.face((vb, ve, vf, vc), "ConcreteCurb", [(x0, 0), (x0, 0.16), (x1, 0.16), (x1, 0)])
             else:
-                v0 = mesh.vertex((x0, y0, z0))
-                v1 = mesh.vertex((x0, y1, z1))
-                v2 = mesh.vertex((x1, y1, z1))
-                v3 = mesh.vertex((x1, y0, z0))
-                mesh.paint.extend([pt, pt, pt, pt])
+                positions = [(x0, y0, z0), (x0, y1, z1), (x1, y1, z1), (x1, y0, z0)]
+                ids = []
+                for x, y, z in positions:
+                    edge = 0.0
+                    if damage and surf == "Ground" and NORTH_SW_Z1 <= z0 < 6.1:
+                        # Blend dust and grit into the service-lane verge and meet the sidewalk without a ledge.
+                        edge = (1.0 - smooth(4.50, 6.10, z)) * smooth(34.5, 36.0, x) * (1.0 - smooth(40.0, 44.0, x))
+                    grit = 0.63 + 0.25 * noise_at(x, z, 0.5, 6.6) if edge else 0.0
+                    ids.append(mesh.vertex((x, lerp(y, 0.16, edge), z)))
+                    mesh.paint.append(tuple(lerp(a, b, edge) for a, b in zip(pt, (1.0 - grit, 0.0, grit, 0.93))))
                 uv = [(x0, z0 * 2.0), (x0, z1 * 2.0), (x1, z1 * 2.0), (x1, z0 * 2.0)] if surf == "BrickEdge" else [(x0, z0), (x0, z1), (x1, z1), (x1, z0)]
-                mesh.face((v0, v1, v2, v3), surf, uv, shaded=False)
+                mesh.face(ids, surf, uv, shaded=False)
 
     outer_x = [-135, -105, -75, -58, -46.0, -25, 0, 28, 52.0, 68, 95, 135]
-    outer_z = [-135, -105, -75, -50, -32, -13.8, -9.5, 0.0, 4.5, 17.0, 28.0, 45, 70, 100, 135]
+    outer_z = [-135, -105, -75, -50, -32, -13.8, -9.5, -4.75, 0.0, 4.5, 17.0, 28.0, 45, 70, 100, 135]
     grid = {}
     for j, z in enumerate(outer_z):
         for i, x in enumerate(outer_x):
@@ -416,11 +460,18 @@ def build_urban_terrain(folder):
             if (-46.0 <= xm <= 52.0) and (-13.8 <= zm <= 28.0):
                 continue
             on_road = (-9.5 <= zm <= 0.0)
-            surf = "AsphaltRoad" if on_road else "Ground"
             uv = [(x0, z0), (x0, z1), (x1, z1), (x1, z0)]
-            mesh.face((grid[(i, j)], grid[(i, j + 1)], grid[(i + 1, j + 1)], grid[(i + 1, j)]), surf, uv, shaded=True)
+            if on_road:
+                points, paint = zip(*(pavement_point(x, z, False) for x, z in uv))
+                pavement.quad(*points, "AsphaltRoad", uv=uv)
+                pavement.paint.extend(paint)
+            else:
+                mesh.face((grid[(i, j)], grid[(i, j + 1)], grid[(i + 1, j + 1)], grid[(i + 1, j)]), "Ground", uv, shaded=True)
 
-    tris = mesh.export(folder, "UrbanTerrain")
+    mesh.export(folder, "UrbanTerrain")
+    pavement.export(folder, "UrbanPavement")
+    if ground_only:
+        return
 
     marks = Mesh()
     for x in range(-44, 52, 6):
@@ -428,8 +479,7 @@ def build_urban_terrain(folder):
     for x in range(-44, 52, 8):
         marks.box(x + 3.5, 0.012, -0.35, 7.6, 0.006, 0.10, "TrafficPaint")
         marks.box(x + 3.5, 0.012, -9.15, 7.6, 0.006, 0.10, "TrafficPaint")
-    marks_tris = marks.export(folder, "RoadMarkings")
-    return tris, marks_tris
+    marks.export(folder, "RoadMarkings")
 
 
 # ---------------------------------------------------------------------------
@@ -1040,16 +1090,80 @@ def build_service_fence(folder):
     return make(False).export(folder, "ServiceFence_lod0"), make(True).export(folder, "ServiceFence_lod1")
 
 
+def update_pavement_layout(layout):
+    terrain = next(item for item in layout["parts"] if item["asset"] == "UrbanTerrain.fbx")
+    terrain["materials"] = [slot for slot in terrain["materials"] if slot["slot"] != "AsphaltRoad"]
+    terrain["keepGroundSlots"] = [slot for slot in terrain["keepGroundSlots"] if slot != "AsphaltRoad"]
+    asphalt_colour = ASPHALT + "_Color.png"
+    road = part("Asphalt carriageway", "terrain", "UrbanPavement.fbx", ground_layers=[
+        surface("Asphalt", "#F2EFE9", asphalt_colour, ASPHALT + "_NormalGL.jpg", ASPHALT + "_Roughness.jpg",
+                tile=0.25, strength=0.85),
+        surface("Weathered asphalt", "#DED8D1", asphalt_colour, ASPHALT + "_NormalGL.jpg", ASPHALT + "_Roughness.jpg",
+                tile=0.31, strength=0.70),
+        ambient("Exposed aggregate", GRAVEL, "#8B8175", tile=1.50, strength=0.62),
+    ])
+    layout["parts"] = [item for item in layout["parts"] if item["asset"] != road["asset"]]
+    layout["parts"].insert(1, road)
+
+    detail_views = [
+        dict(id="asphalt-close", eye=[40.4, 0.95, -3.4], look=[36.7, 0.03, -1.9], fov=48),
+        dict(id="kerb-close", eye=[39.3, 0.57, -0.83], look=[37.35, 0.015, -0.10], fov=48),
+        dict(id="verge-close", eye=[38.9, 0.87, 2.6], look=[37.0, 0.14, 5.35], fov=48),
+    ]
+    detail_ids = {view["id"] for view in detail_views}
+    layout["views"] = [view for view in layout["views"] if view["id"] not in detail_ids] + detail_views
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def prepare_pavement_colour():
+    import numpy as np
+
+    photo = bpy.data.images.load(str(ROOT / ASPHALT_SCAN))
+    photo.colorspace_settings.name = "Non-Color"
+    width, height = photo.size
+    pixels = np.array(photo.pixels[:], dtype=np.float32).reshape(height, width, 4)
+    rgb = pixels[:, :, :3]
+    middle = float(np.median(rgb))
+    # Calibrate the scan for the shared ground shader while retaining its aggregate and colour variation.
+    rgb[:] = np.clip(1.48 * middle + 1.28 * (rgb - middle), 0, 1)
+    output = bpy.data.images.new("Urban asphalt colour", width, height, alpha=False)
+    output.colorspace_settings.name = "Non-Color"
+    output.pixels.foreach_set(pixels.reshape(-1))
+    output.file_format = "PNG"
+    output.filepath_raw = str(ROOT / (ASPHALT + "_Color.png"))
+    output.save()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", default="Assets/Art/EnvironmentPackages/UrbanMainStreet")
+    parser.add_argument("--ground-only", action="store_true", help="Re-export only the two ground meshes and update an existing layout")
+    parser.add_argument("--material-only", action="store_true", help="Use the pavement material without the physical recess or deposits")
+    parser.add_argument("--prepare-pavement-colour", action="store_true", help="Calibrate the existing asphalt scan for the shared ground shader")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
+    if args.prepare_pavement_colour:
+        prepare_pavement_colour()
+        return
     folder = ROOT / args.output
     folder.mkdir(parents=True, exist_ok=True)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
-    build_urban_terrain(folder)
+    damage = not args.material_only
+    build_urban_terrain(folder, damage, args.ground_only)
+    if args.ground_only:
+        layout_path = folder / "layout.json"
+        layout = json.loads(layout_path.read_text(encoding="utf-8-sig"))
+        update_pavement_layout(layout)
+        write_json(layout_path, layout)
+        sources_path = folder / "model-source.json"
+        sources = json.loads(sources_path.read_text(encoding="utf-8-sig"))
+        terrain_source = next(item for item in sources["models"] if "UrbanTerrain.fbx" in item["files"])
+        terrain_source["files"] = sorted(set(terrain_source["files"]) | {"UrbanPavement.fbx"})
+        write_json(sources_path, sources)
+        return
     build_brick_verandah_building(folder)
     build_stucco_balcony_building(folder)
     build_corner_service_building(folder)
@@ -1069,7 +1183,6 @@ def main():
         ambient("Gravel", GRAVEL, "#ACA79B", tile=0.72, smoothness=0.20, strength=0.72),
     ]
     terrain_mats = [
-        ambient("AsphaltRoad", ASPHALT, "#E2DFD6", tile=0.25, smoothness=0.20, strength=0.68),
         surface("ConcreteCurb", "#D4CFC4", f"{CONCRETE_SF}_Color.jpg", f"{CONCRETE_SF}_NormalGL.jpg",
                 tile=0.78, smoothness=0.24, strength=0.62),
         ambient("SidewalkPaving", PAVING, "#E7D5BA", tile=0.45, smoothness=0.22, strength=0.62),
@@ -1109,7 +1222,7 @@ def main():
     parts = [
         part("Main street road, curbs, sidewalks, service lane and hills", "terrain", "UrbanTerrain.fbx",
              materials=terrain_mats, ground_layers=ground_layers,
-             keep_ground=("AsphaltRoad", "ConcreteCurb", "SidewalkPaving", "BrickEdge")),
+             keep_ground=("ConcreteCurb", "SidewalkPaving", "BrickEdge")),
         part("Road lane markings", "context", "RoadMarkings.fbx",
              materials=[surface("TrafficPaint", "#E5E0D0", f"{CONCRETE_SF}_Color.jpg", f"{CONCRETE_SF}_NormalGL.jpg",
                                 tile=0.8, smoothness=0.28, strength=0.28)]),
@@ -1295,10 +1408,11 @@ def main():
         walk=walk,
         parts=parts,
     )
-    (folder / "layout.json").write_text(json.dumps(layout_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    update_pavement_layout(layout_data)
+    write_json(folder / "layout.json", layout_data)
 
     models = {}
-    for item in parts:
+    for item in layout_data["parts"]:
         if item["asset"].startswith("Assets/"):
             continue
         for f in (item["asset"], item.get("lod1", "")):

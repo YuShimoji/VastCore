@@ -1,0 +1,41 @@
+{
+  "sets": [
+    {
+      "files": [
+        "Asphalt010_1K-JPG_NormalGL.jpg",
+        "Asphalt010_1K-JPG_Roughness.jpg",
+        "Asphalt010_1K-JPG_Displacement.jpg"
+      ],
+      "origin": "downloaded",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Asphalt010",
+      "tileMetres": 4.0,
+      "notes": "Reused the original CC0 files from the VastCore MapGenerator library. 4 m is the authored reference repeat of the UrbanMainStreet road."
+    },
+    {
+      "files": [
+        "Asphalt010_1K-JPG_AmbientOcclusion.png"
+      ],
+      "origin": "generated",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Asphalt010",
+      "generator": "scripts/asset_kit_batch.py",
+      "tileMetres": 4.0,
+      "notes": "Cavity AO derived from Asphalt010 displacement using cavity_ao."
+    },
+    {
+      "files": [
+        "Asphalt010_1K-JPG_Color.png"
+      ],
+      "origin": "generated",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Asphalt010",
+      "generator": "scripts/build-urban-main-street.py",
+      "tileMetres": 4.0,
+      "notes": "Existing Asphalt010 scan calibrated for the shared ground shader; original aggregate retained."
+    }
+  ]
+}

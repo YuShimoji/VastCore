@@ -1038,14 +1038,14 @@
       "runtimeCallable": true,
       "scope": "sample_only",
       "license": "プロジェクト内制作 + CC0 素材",
-      "notes": "店舗の並ぶ表通り・歩道の縁石・裏道。共通メニュー（Package Browser・Open Selected Package）で開く。路面のマンホール・側溝・タイヤ痕・油染みは layout.json の decals（素材集 DEC）。3巡で切妻の開口と背面の空白壁を修正。",
-      "reviewDir": "urban-benchmark/UrbanMainStreet",
+      "notes": "店舗の並ぶ表通り・歩道の縁石・裏道。Package Browser・Open Selected Package で開く。本人が舗装改修の方向を承認。舗装の3層 Height Blend、縁石際の実メッシュの浅い欠け、土への砂礫の遷移を追加し、既存5デカールで80.75 mの歩行を確認。",
+      "reviewDir": "environment-packages/ground-surface-mission-01",
       "quality": {
         "status": "below_target",
-        "targetGap": "想定図は未受入（standalone_unaccepted）。素材集 DEC の路面ひび・補修の当て板は、不透明部が枠の68〜87%で道路より明るく、四角い斑に見えるため不採用。",
-        "evidence": "D:/AI-Runs/VastCore/urban-benchmark/UrbanMainStreet/index.html",
+        "targetGap": "亀裂は白い矩形、補修跡は均一な輪郭、礫は橙色が目立つため試写版から除外。欠けの縁の粒と土の境界の細部が不足（escalated_boundary）。比較の package-review.json に透明境界の亀裂・補修、灰色骨材の制作条件を記載。",
+        "evidence": "D:/AI-Runs/VastCore/environment-packages/ground-surface-mission-01/index.html",
         "lod": "lod",
-        "lod0Triangles": 721849,
+        "lod0Triangles": 955799,
         "licenseRecorded": true
       }
     },
