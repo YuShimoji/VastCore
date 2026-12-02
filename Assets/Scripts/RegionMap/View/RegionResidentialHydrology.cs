@@ -16,6 +16,7 @@ namespace Vastcore.RegionMap
         private const float BucketFloor = .035f, BucketRim = .356f, BucketBaseRadius = .160f, BucketRimRadius = .209f;
         private const double BucketDrainRate = .018, BasinDryLoss = .005, BasinDrainRate = .065;
         private const float Tick = .1f;
+        private static readonly Vector3 TapVelocity = Vector3.forward * .22f;
         private static readonly int FilmId = Shader.PropertyToID("_Film");
         private static readonly int GeometryWaterId = Shader.PropertyToID("_GeometryWater");
 
@@ -30,12 +31,13 @@ namespace Vastcore.RegionMap
         private Reservoir pond;
         private ResidentialDepression depression;
         private Material water;
-        private Mesh groundMesh, bucketMesh, bucketWaterMesh;
-        private Renderer groundSurface, bucketSurface;
+        private Mesh groundMesh, bucketMesh, bucketWaterMesh, runoffFilmMesh, runoffPoolMesh;
+        private Renderer groundSurface, bucketSurface, runoffFilm, runoffPool;
         private LineRenderer tankOverflow, tankDrain, bucketOverflow;
         private MaterialPropertyBlock film;
         private int station;
         private float elapsed, remaining, lastPondY = float.NegativeInfinity;
+        private float lastRunoffY = float.NegativeInfinity;
         private double rainExposure, stepSeconds, drainSeconds, simulatedSeconds;
         private Vector3 walkPosition;
         private Quaternion walkRotation;
@@ -48,6 +50,7 @@ namespace Vastcore.RegionMap
         public Reservoir Tank => tank;
         public Reservoir Bucket => cup;
         public Reservoir Pond => pond;
+        public ResidentialTapRunoff TapRunoff { get; private set; }
         public double TankWaterDepth => tank.Litres / tank.Capacity * TankDepth;
         public float BucketWaterDepth { get; private set; }
         public float PondElevation { get; private set; }
@@ -94,6 +97,23 @@ namespace Vastcore.RegionMap
             {
                 Debug.LogException(error, this);
             }
+            try
+            {
+                runoffFilmMesh = new Mesh { name = "Water film along the residential tap runoff route" };
+                runoffFilmMesh.MarkDynamic();
+                runoffPoolMesh = new Mesh { name = "Water clipped to the residential plot depression", indexFormat = IndexFormat.UInt32 };
+                runoffPoolMesh.MarkDynamic();
+                Vector3 landing = ResidentialDepression.SampleGround(ground, tap);
+                for (int i = 0; i < 3; i++)
+                    landing = ResidentialDepression.SampleGround(ground, tap + TapVelocity * FallTime(tap, landing.y));
+                TapRunoff = new ResidentialTapRunoff(ground, landing, runoffFilmMesh);
+                runoffFilm = MakeSurface("Tap runoff film", runoffFilmMesh);
+                runoffPool = MakeSurface("Tap receiving depression", runoffPoolMesh);
+            }
+            catch (InvalidOperationException error)
+            {
+                Debug.LogException(error, this);
+            }
             ShowStation(1);
         }
 
@@ -121,6 +141,7 @@ namespace Vastcore.RegionMap
             double rainfallMillimetres = rainExposure / 3600d;
             simulatedSeconds += duration;
             tank.Advance(rainfallMillimetres * RoofArea * CollectionEfficiency, TankTapRate * drainSeconds, duration);
+            TapRunoff?.Advance(tank.LastOutflow, duration);
             double opening = Math.PI * BucketRimRadius * BucketRimRadius;
             cup.Advance(rainfallMillimetres * opening, BucketDrainRate * drainSeconds, duration);
             pond?.Advance(rainfallMillimetres * depression.FullArea,
@@ -170,7 +191,8 @@ namespace Vastcore.RegionMap
 
         public void SetWaterVisible(bool visible)
         {
-            foreach (Renderer renderer in new Renderer[] { groundSurface, bucketSurface, tankOverflow, tankDrain, bucketOverflow })
+            foreach (Renderer renderer in new Renderer[] { groundSurface, bucketSurface, tankOverflow, tankDrain, bucketOverflow,
+                runoffFilm, runoffPool })
                 if (renderer) renderer.forceRenderingOff = !visible;
         }
 
@@ -204,22 +226,50 @@ namespace Vastcore.RegionMap
                 groundSurface.SetPropertyBlock(film);
                 film.SetFloat(GeometryWaterId, 1f);
             }
+            if (TapRunoff != null)
+            {
+                float runoffY = TapRunoff.WaterY;
+                runoffFilm.enabled = TapRunoff.DrawFilm();
+                runoffPool.enabled = TapRunoff.Receiver.Litres > .001d;
+                if (runoffPool.enabled && Mathf.Abs(lastRunoffY - runoffY) >= .00002f)
+                {
+                    TapRunoff.DrawReceiver(runoffPoolMesh, runoffY);
+                    lastRunoffY = runoffY;
+                }
+                if (!runoffPool.enabled)
+                {
+                    TapRunoff.ClearReceiverArea();
+                    lastRunoffY = float.NegativeInfinity;
+                }
+                film.SetFloat(GeometryWaterId, 3f);
+                runoffFilm.SetPropertyBlock(film);
+                film.SetFloat(GeometryWaterId, 2f);
+                runoffPool.SetPropertyBlock(film);
+                film.SetFloat(GeometryWaterId, 1f);
+            }
             DrawStream(tankOverflow, overflow, Vector3.zero, tank.OverflowRate);
-            DrawStream(tankDrain, tap, Vector3.forward * .22f, tank.OutflowRate);
+            DrawStream(tankDrain, tap, TapVelocity, tank.OutflowRate, TapRunoff?.Landing.y);
             Vector3 bucketStart = bucket.TransformPoint(new Vector3(0f, BucketRim, BucketRimRadius + .006f));
             DrawStream(bucketOverflow, bucketStart, Vector3.forward * .23f, cup.OverflowRate);
         }
 
-        private void DrawStream(LineRenderer stream, Vector3 start, Vector3 velocity, double litresPerSecond)
+        private static float FallTime(Vector3 start, float groundY) =>
+            Mathf.Sqrt(2f * Mathf.Max(0f, start.y - groundY) / 9.81f);
+
+        private void DrawStream(LineRenderer stream, Vector3 start, Vector3 velocity, double litresPerSecond, float? landingY = null)
         {
             stream.enabled = litresPerSecond > .00005d;
             if (!stream.enabled) return;
             stream.SetPropertyBlock(film);
             float groundY = start.y - 1.5f;
-            var ray = new Ray(start + velocity * .20f + Vector3.up * .10f, Vector3.down);
-            foreach (MeshCollider surface in ground)
-                if (surface.Raycast(ray, out RaycastHit hit, 2f)) groundY = Mathf.Max(groundY, hit.point.y);
-            float fallTime = Mathf.Sqrt(2f * Mathf.Max(0f, start.y - groundY) / 9.81f);
+            if (landingY.HasValue) groundY = landingY.Value;
+            else
+            {
+                var ray = new Ray(start + velocity * .20f + Vector3.up * .10f, Vector3.down);
+                foreach (MeshCollider surface in ground)
+                    if (surface.Raycast(ray, out RaycastHit hit, 2f)) groundY = Mathf.Max(groundY, hit.point.y);
+            }
+            float fallTime = FallTime(start, groundY);
             for (int i = 0; i < stream.positionCount; i++)
             {
                 float time = fallTime * i / (stream.positionCount - 1);
@@ -324,10 +374,12 @@ namespace Vastcore.RegionMap
             if (!water) return;
             string pondStatus = pond == null ? "Road depression unavailable" :
                 $"Puddle {pond.Litres:F1} L   {PondArea:F2} m²   {(PondElevation - depression.Bottom.y) * 1000f:F1} mm deep";
-            GUI.Box(new Rect(12, 40, 466, 64),
+            string runoffStatus = TapRunoff == null ? "Tap runoff unavailable" :
+                $"Tap runoff {TapRunoff.StoredFilm:F1} L · Plot pool {TapRunoff.Receiver.Litres:F1} L · Off plot {TapRunoff.Exported:F1} L";
+            GUI.Box(new Rect(12, 40, 466, 82),
                 $"C View · H Water time {TestSpeed}× · J Drain {(Draining ? "open" : "closed")}\n" +
                 $"Tank {tank.Litres:F1} / {tank.Capacity:F0} L · Bucket {cup.Litres:F1} / {cup.Capacity:F1} L\n" +
-                pondStatus);
+                pondStatus + "\n" + runoffStatus);
         }
 
         private void OnDestroy()
@@ -335,6 +387,8 @@ namespace Vastcore.RegionMap
             if (bucketMesh) Destroy(bucketMesh);
             if (bucketWaterMesh) Destroy(bucketWaterMesh);
             if (groundMesh) Destroy(groundMesh);
+            if (runoffFilmMesh) Destroy(runoffFilmMesh);
+            if (runoffPoolMesh) Destroy(runoffPoolMesh);
             if (water) Destroy(water);
         }
 
@@ -348,6 +402,7 @@ namespace Vastcore.RegionMap
             public double InflowRate { get; private set; }
             public double OutflowRate { get; private set; }
             public double OverflowRate { get; private set; }
+            internal double LastOutflow { get; private set; }
             public double BalanceError => Input - Litres - Outflow - Overflow;
 
             public Reservoir(double capacity) => Capacity = capacity;
@@ -360,6 +415,7 @@ namespace Vastcore.RegionMap
                 Litres = available - outflow - overflow;
                 Input += input;
                 Outflow += outflow;
+                LastOutflow = outflow;
                 Overflow += overflow;
                 InflowRate = input / seconds;
                 OutflowRate = outflow / seconds;

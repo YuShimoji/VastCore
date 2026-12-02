@@ -44,6 +44,13 @@ Shader "Vastcore/Residential Rain Film"
                 float edge = dot(centred, centred) + variation * .44;
                 float amount = _GeometryWater > 0.5 ? 1.0 : 1.0 - smoothstep(.44, .91, edge / (.35 + _Film.x * .65));
                 if (_GeometryWater > 1.5) amount = smoothstep(0.0, .004, input.uv.x);
+                float streamTexture = 0.0;
+                if (_GeometryWater > 2.5)
+                {
+                    streamTexture = VastcoreNoise2D(float2((input.uv.x - _Film.z * .45) * 5.0, input.uv.y * 2.8));
+                    float across = 1.0 - abs(input.uv.y * 2.0 - 1.0);
+                    amount = smoothstep(.13, .84, across + (streamTexture - .5) * .23);
+                }
                 clip(amount - .01);
                 float2 ripple = VastcoreRainRippleSlope(p, _Film.z, _Film.y);
                 float3 normal = normalize(float3(ripple.x * .48, 1.0, ripple.y * .48));
@@ -53,6 +60,7 @@ Shader "Vastcore/Residential Rain Film"
                 float glint = saturate(dot(ripple, ripple) * 3.4);
                 sky += glint * float3(.19, .22, .25);
                 float alpha = _GeometryWater > 0.5 ? amount * (.56 + grazing * .34) : amount * saturate(_Film.x * .85) * (.32 + grazing * .44);
+                if (_GeometryWater > 2.5) alpha *= .53 + streamTexture * .34;
                 return half4(sky, alpha);
             }
             ENDHLSL

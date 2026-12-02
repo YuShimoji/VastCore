@@ -100,3 +100,10 @@ Unity 6000.3.6f1、URP 17.3。`Vastcore > Water > Open Coastal Water Sample` ま
 - 側溝は実際の路面コライダーを 0.075 m 間隔でサンプリング。低点から連結する地表が計測範囲の外周へ達する高さで容量を決め、三角形を水位で切って容量と水面面積を求める。降雨量は上限水面の水平面積に換算する。タンクの越流・蛇口排水は敷地地表に放流し、離れた側溝はその区画の降雨で増水する。
 - 水量を 0.1 秒程度ごとに L で積算し、排水・越流も L および L/s で記録する。降雨描画・路面湿潤と別に蓄え、波紋は水面位置で描く。池や湖にも容量と水位の関係は適用できる。流域からの流入量、貯留区画間の流量と伝達時間、河道断面や広域の氾濫は追加の処理を要する。
 - PC Editor Play Mode でタンク 1,130 L、容器 33.38 L の満水・越流、側溝 72.35 L・13.52 m²・最大水深 19.7 mm、降雨停止後の残水と排水後のゼロを確認。再現は `Vastcore.RegionMap.Editor.RegionEnvironmentPackageMenu.ReviewResidentialHydrologyFromCommandLine`。美術採択は本人が行う。[状態比較](<D:/AI-Runs/VastCore/hydrology-mission-02/final/ResidentialHydrology/state-comparison.jpg>)・[水収支 CSV](<D:/AI-Runs/VastCore/hydrology-mission-02/final/ResidentialHydrology/water-balance.csv>)
+
+## Hydrology Mission 03
+
+- 同じ住宅 Pilot で Play。C でタンク・容器・側溝に続いて流下経路の俯瞰と凹地を表示する。タンクを集水して雨を止め、J で蛇口を開く。H の倍率は水量計算に適用し、画面と記録に表示する。
+- 蛇口の着水点は `(-18.672, 0.561, 13.812)` m。地表を 0.125 m 間隔で調べ、既存の柵の開口（Z = 11 m）を通って歩道脇の凹地へ至る 18.41 m の経路を採用。幅 0.19 m の中心・両端がタンク台座と柵のメッシュに当たらないことを確認した。凹地は 0.025 m 格子で測り、未検出点を通過不可とした。底の標高は 0.13628 m、歩道側の越流点は約 `(-7.40, 0.16409, 6.40)` m。Mission 02 の離れた側溝の降雨貯留とタンク越流口は従来どおり。
+- 蛇口の排水量を斜面の水膜へ渡し、8区間の一時保持と伝達、浸透、凹地の残水、歩道側への越流を積算する。流下速度 0.45 m/s、区間の浸透 0.001 L/s/m、凹地の浸透 0.035 L/s は試験用の仮定。この凹地の収支には蛇口由来の水を計上し、歩道を越えた先の流下は試験範囲外。
+- Unity 6000.3.6f1 / Direct3D11 の Play Mode で、乾燥・降雨終了後の放流・到達・越流・閉栓後の残水・減水を確認。蛇口 81.84 L、最大貯留 46.58 L（4.31 m²）、最終浸透 68.32 L、歩道側への累計 13.52 L。再現は `Vastcore.RegionMap.Editor.RegionEnvironmentPackageMenu.ReviewResidentialRunoffFromCommandLine`、地表計測は `SurveyResidentialRunoffFromCommandLine`。[映像](<D:/AI-Runs/VastCore/hydrology-mission-03/verified/ResidentialHydrology/residential-tap-runoff.mp4>)・[平面図](<D:/AI-Runs/VastCore/hydrology-mission-03/verified/ResidentialHydrology/tap-route-plan.png>)・[水収支 CSV](<D:/AI-Runs/VastCore/hydrology-mission-03/verified/ResidentialHydrology/water-balance.csv>)

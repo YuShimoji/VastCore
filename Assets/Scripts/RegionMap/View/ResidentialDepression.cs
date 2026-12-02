@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Vastcore.RegionMap
 {
-    // One sampled depression in the residential road mesh. All elevations are world Y in metres.
+    // One sampled depression in the residential ground mesh. All elevations are world Y in metres.
     internal sealed class ResidentialDepression
     {
         private const int CurveSteps = 64;
@@ -20,7 +20,7 @@ namespace Vastcore.RegionMap
         public double CapacityLitres => volumes[CurveSteps];
         public double FullArea { get; }
 
-        public ResidentialDepression(MeshCollider[] surfaces, Rect patch, Rect seedArea, float spacing)
+        public ResidentialDepression(MeshCollider[] surfaces, Rect patch, Rect seedArea, float spacing, bool requireContinuousGround = true)
         {
             int width = Mathf.CeilToInt(patch.width / spacing) + 1;
             int length = Mathf.CeilToInt(patch.height / spacing) + 1;
@@ -33,15 +33,18 @@ namespace Vastcore.RegionMap
             for (int x = 0; x < width; x++)
             {
                 int index = z * width + x;
-                var ray = new Ray(new Vector3(patch.xMin + x * spacing, 12f, patch.yMin + z * spacing), Vector3.down);
-                float height = float.NegativeInfinity;
-                foreach (MeshCollider surface in surfaces)
-                    if (surface.Raycast(ray, out RaycastHit hit, 24f)) height = Mathf.Max(height, hit.point.y);
-                if (float.IsNegativeInfinity(height))
-                    throw new InvalidOperationException($"Residential depression sample missed the ground at {ray.origin}.");
-                points[index] = new Vector3(ray.origin.x, height, ray.origin.z);
+                var point = new Vector3(patch.xMin + x * spacing, 0f, patch.yMin + z * spacing);
+                if (!TrySampleGround(surfaces, ref point))
+                {
+                    if (requireContinuousGround) throw new InvalidOperationException($"Residential sample missed the ground at {point}.");
+                    // An uncovered mesh seam cannot carry water or support a water triangle.
+                    points[index] = new Vector3(point.x, float.PositiveInfinity, point.z);
+                    continue;
+                }
+                points[index] = point;
+                float height = points[index].y;
                 highest = Mathf.Max(highest, height);
-                if (seedArea.Contains(new Vector2(ray.origin.x, ray.origin.z)) && (seed < 0 || height < points[seed].y))
+                if (seedArea.Contains(new Vector2(point.x, point.z)) && (seed < 0 || height < points[seed].y))
                     seed = index;
             }
 
@@ -75,7 +78,9 @@ namespace Vastcore.RegionMap
 
             void AddTriangle(int a, int b, int c)
             {
-                if (connected[a] || connected[b] || connected[c]) triangles.Add((points[a], points[b], points[c]));
+                if ((connected[a] || connected[b] || connected[c]) && !float.IsPositiveInfinity(points[a].y) &&
+                    !float.IsPositiveInfinity(points[b].y) && !float.IsPositiveInfinity(points[c].y))
+                    triangles.Add((points[a], points[b], points[c]));
             }
 
             bool ReachesBoundary(float elevation)
@@ -105,6 +110,24 @@ namespace Vastcore.RegionMap
                     queue.Enqueue(index);
                 }
             }
+        }
+
+        internal static Vector3 SampleGround(MeshCollider[] surfaces, Vector3 point)
+        {
+            if (!TrySampleGround(surfaces, ref point))
+                throw new InvalidOperationException($"Residential sample missed the ground at {point}.");
+            return point;
+        }
+
+        private static bool TrySampleGround(MeshCollider[] surfaces, ref Vector3 point)
+        {
+            var ray = new Ray(new Vector3(point.x, 12f, point.z), Vector3.down);
+            float height = float.NegativeInfinity;
+            foreach (MeshCollider surface in surfaces)
+                if (surface.Raycast(ray, out RaycastHit hit, 24f)) height = Mathf.Max(height, hit.point.y);
+            if (float.IsNegativeInfinity(height)) return false;
+            point.y = height;
+            return true;
         }
 
         private float LevelAt(int step) => Mathf.Lerp(Bottom.y, SpillElevation, step / (float)CurveSteps);
