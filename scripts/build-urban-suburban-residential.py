@@ -327,6 +327,41 @@ def house(kind, fine):
     return mesh
 
 
+def rain_pilot_cottage(output):
+    """Open one existing cottage for the residential rain walk."""
+    shell = house("WeatherboardCottage", True)
+    faces = list(zip(shell.faces, shell.surfaces, shell.texcoords, shell.shaded))
+    shell.faces, shell.surfaces, shell.texcoords, shell.shaded = [], [], [], []
+    leaf = Mesh()
+    for face, slot, uv, shaded in faces:
+        points = [shell.points[index] for index in face]
+        if (slot in {"DarkWood", "GlassLit", "Porcelain", "Cedar"}
+                and all(-.431 <= x <= .511 and -4.02 <= z <= -3.954 for x, _, z in points)):
+            leaf.face([leaf.vertex((x + .43, y, z + 3.985)) for x, y, z in points], slot, uv, shaded)
+            continue
+        shell.face(face, slot, uv, shaded)
+        if slot in {"Glass", "GlassLit", "Trim", "Recess"} and all(.28 <= y <= 2.93 for _, y, _ in points):
+            lining = [(x * .997, y, z * .997) for x, y, z in points]
+            shell.face([shell.vertex(p) for p in reversed(lining)], slot, uv[::-1] if uv else None, shaded)
+
+    # The external lap siding is shaped course by course. Use the same facade's
+    # planar LOD for the inner lining so joints do not open into the garden.
+    lining_source = house("WeatherboardCottage", False)
+    for face, slot, uv in zip(lining_source.faces, lining_source.surfaces, lining_source.texcoords):
+        points = [lining_source.points[index] for index in face]
+        if slot == "Siding" and all(.29 <= y <= 2.92 for _, y, _ in points):
+            lining = [(x * .985, y, z * .985) for x, y, z in points]
+            shell.face([shell.vertex(p) for p in reversed(lining)], slot, uv[::-1] if uv else None)
+
+    block(leaf, .006, .307, .004, .934, 2.383, .051, "DarkWood", .009)
+    quad(shell, ((-4.57, .306, -4.11), (4.57, .306, -4.11),
+                 (4.57, .306, 4.11), (-4.57, .306, 4.11)), "PaleWood", upward=True)
+    block(shell, -4.57, 2.77, -4.11, 4.57, 2.87, 4.11, "Trim", .008)
+    output.mkdir(parents=True, exist_ok=True)
+    shell.export(output, "RainPilotCottage")
+    leaf.export(output, "RainPilotCottageDoor")
+
+
 def carport(fine):
     mesh=Mesh()
     for x in (-1.74,1.74):
@@ -1012,8 +1047,12 @@ def build(output):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,default=PACKAGE)
+    parser.add_argument("--rain-pilot-cottage", action="store_true")
     args=parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
-    build(args.output)
+    if args.rain_pilot_cottage:
+        rain_pilot_cottage(args.output)
+    else:
+        build(args.output)
 
 
 if __name__=="__main__":

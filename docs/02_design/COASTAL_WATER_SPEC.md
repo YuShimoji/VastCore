@@ -86,7 +86,9 @@ Unity 6000.3.6f1、URP 17.3。`Vastcore > Water > Open Coastal Water Sample` ま
 ## Hydrology Mission 01
 
 - **海岸**は `Vastcore > Water > Open Coastal Water Sample` で Play。目の高さでは WASD で岸沿いを歩き、Q/E で見回し、C で視点を切り替える。沖の既存3波にうねりの群れと方向の交差を加え、岸の位相に戻す。`SeaState` の吸収・濁度・粗さを調整できる。水深と推定光路長を分け、URP の深度・不透明色は浅瀬の海底を透かすために使う。カメラの深度・不透明色の要求はサンプルのカメラに設定する。
-- **住宅**は `Vastcore > Region Map > Environment Packages > Open Residential Rain Pilot` で Play。1〜5 が晴天・小雨・雨・豪雨・雨上がり、T が乾燥の試験倍率。W/S で歩行、A/D で見回し、Space でカーポートを経由する経路を自動歩行する。雨幕は `WeatherField`、近くの雨粒と着弾はワールド座標の Particle System。路面と主要材質の湿り、側溝の水膜は別の値で乾燥する。遮蔽の検証対象は既存のカーポート。閉じた室内、動的な集水、住宅地向けの雨音が残る。
-- 同条件比較と録画は [Hydrology Mission 01](<D:/AI-Runs/VastCore/hydrology-mission-01/>)。海岸と住宅は PC / Direct3D11 を検証対象とした。製品の探索経路への統合、Mobile、GPU 単独の負荷、美術採択は未確認。
+- **住宅**は `Vastcore > Region Map > Environment Packages > Open Residential Rain Pilot` で Play。1〜5 が晴天・小雨・雨・豪雨・雨上がり、T が乾燥の試験倍率。W/S で歩行、A/D で見回し、Space で自動歩行の開始・停止、Home で出発点へ戻る。経路は側溝からカーポート、玄関、閉じた室内を通って屋外に戻る。玄関扉は近づくと開き、敷居から離れると閉じる。
+- 雨幕は `WeatherField`、近くの雨粒と着弾はワールド座標の Particle System。路面と主要材質の湿り、側溝の水膜は別の値で乾燥する。導入済み Weather Maker の豪雨音を強度に合わせ、軒下と閉じた室内で順に音量と高域を下げる。[素材の出所と利用条件](../../Assets/Audio/SOURCES.md)
+- 旧版の比較と録画は [Hydrology Mission 01](<D:/AI-Runs/VastCore/hydrology-mission-01/>)。住宅の PC / Direct3D11 Play Mode で、屋外の着弾と側溝の波紋、カーポートの遮蔽、玄関が閉じた室内、雨粒が消えても残る路面の湿りを確認した。[音声付き連続映像](<D:/AI-Runs/VastCore/hydrology-mission-01/residential-rain-interior.mp4>)・[比較画像](<D:/AI-Runs/VastCore/hydrology-mission-01/residential-rain-interior-comparison.png>)
+- 再確認は `Vastcore.RegionMap.Editor.RegionEnvironmentPackageMenu.ReviewResidentialRainFromCommandLine`。同じ経路に `-rainReviewMode capture` で映像・音声を収録し、`-rainReviewMode gpu` で画像読戻しと音声収録を外して、カメラ描画の GPU 時間を GPU Recorder で測る。CPU 側の描画投入にかかった時間も別列に記録する。美術採択は本人が行う。[計測 CSV](<D:/AI-Runs/VastCore/hydrology-mission-01/rain-interior-gpu/UrbanSuburbanResidential/frame-timings.csv>)
 
 完成想定図に対し、沖には揃いすぎた大きな波峰の列、浅い角度に細い筋が残る。浜礫の輪郭も角張る。法面の岩肌の割れ目と草の群生、遠い尾根の植生の塊はさらに実寸の差が必要。条件を変える次の地点では遠景の輪郭と接地を別々に検証し、泡や細波の反復は静止画に加えて動きで照合する。

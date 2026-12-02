@@ -24,9 +24,14 @@ namespace Vastcore.RegionMap
         private const string WeatherParamsGlobal = "_VastcoreWeatherParams";
 
         public enum Weather { Clear, LightRain, Rain, HeavyRain, AfterRain }
+        public enum Exposure { Outdoors, UnderRoof, Indoors }
 
         [SerializeField] private Camera eye;
         [SerializeField] private Transform shelter;
+        [SerializeField] private Transform door;
+        [SerializeField] private BoxCollider room;
+        [SerializeField] private BoxCollider porchRoof;
+        [SerializeField] private AudioClip rainLoop;
         [SerializeField] private Light sun;
         [SerializeField] private MeshCollider[] ground;
         [SerializeField] private Vector3[] puddles;
@@ -44,11 +49,14 @@ namespace Vastcore.RegionMap
         private Renderer[] films;
         private WeatherField distantRain;
         private WeatherPreset weatherProfile;
+        private AudioSource rainAudio;
+        private AudioLowPassFilter muffle;
         private Material sky;
         private Vector4 baseFog, baseFogColor, baseWetness, baseWeatherParams;
         private Vector4 baseZenith, baseCloudLook;
         private float baseSun, baseGlow;
         private float clock, rate, wetness, pooled, emitCarry, nextSurfaceUpdate;
+        private float doorAngle, enclosure;
         private Vector3 previousEye;
         private bool initialized;
 
@@ -57,17 +65,25 @@ namespace Vastcore.RegionMap
         public float Wetness => wetness;
         public float Pooled => pooled;
         public int DropCount => rain ? rain.particleCount : 0;
-        public bool Sheltered => shelter && RoofAbove(eye.transform.position);
+        public Exposure CurrentExposure { get; private set; }
+        public bool Sheltered => CurrentExposure != Exposure.Outdoors;
+        public bool DoorClosed => doorAngle < 2f;
+        public bool HasRainAudio => rainLoop;
         public bool FastDrying { get; set; }
         public Vector2 Wind { get => windMetresPerSecond; set => windMetresPerSecond = value; }
 
-        public void Configure(Camera camera, Transform roof, Light light, MeshCollider[] terrain, Vector3[] filmCentres)
+        public void Configure(Camera camera, Transform roof, Light light, MeshCollider[] terrain, Vector3[] filmCentres,
+            BoxCollider cottageRoom, Transform frontDoor, BoxCollider porchCover, AudioClip loop)
         {
             eye = camera;
             shelter = roof;
             sun = light;
             ground = terrain;
             puddles = filmCentres;
+            room = cottageRoom;
+            door = frontDoor;
+            porchRoof = porchCover;
+            rainLoop = loop;
         }
 
         private void Start()
@@ -120,6 +136,17 @@ namespace Vastcore.RegionMap
             rainMaterial.renderQueue = (int)RenderQueue.Transparent + 10;
             rain = CreateParticles("Rain streaks", 1800, ParticleSystemRenderMode.Stretch, 3.6f);
             splash = CreateParticles("Rain impacts", 500, ParticleSystemRenderMode.Billboard, 0f);
+            if (Application.isPlaying && rainLoop)
+            {
+                var bed = new GameObject("Residential rain audio");
+                bed.transform.SetParent(transform, false);
+                rainAudio = bed.AddComponent<AudioSource>();
+                muffle = bed.AddComponent<AudioLowPassFilter>();
+                rainAudio.clip = rainLoop;
+                rainAudio.loop = true;
+                rainAudio.volume = 0f;
+                rainAudio.Play();
+            }
             MakeRoofVisibleFromBelow();
             films = new Renderer[puddles.Length];
             filmMaterial = new Material(Shader.Find("Vastcore/Residential Rain Film"));
@@ -278,7 +305,9 @@ namespace Vastcore.RegionMap
             clock += seconds;
             float targetRate = Rates[(int)Target];
             rate = Mathf.Lerp(rate, targetRate, 1f - Mathf.Exp(-1.35f * seconds));
-            float intensity = Mathf.Pow(rate / 50f, .43f);
+            float intensity = rate < .05f ? 0f : Mathf.Pow(rate / 50f, .43f);
+            Vector3 position = eye.transform.position;
+            UpdateExposure(position, seconds, intensity);
             float dry = FastDrying ? 10f : 1f;
             wetness = Mathf.Clamp01(wetness + (intensity * .27f - .008f * dry * (1f - intensity)) * seconds);
             pooled = Mathf.Clamp01(pooled + (Mathf.Max(0f, intensity - .23f) * .21f - .015f * dry * (1f - intensity)) * seconds);
@@ -305,7 +334,6 @@ namespace Vastcore.RegionMap
                 impacts.RemoveAt(impacts.Count - 1);
             }
 
-            Vector3 position = eye.transform.position;
             if ((position - previousEye).sqrMagnitude > 30f * 30f)
             {
                 rain.Clear(false);
@@ -345,6 +373,17 @@ namespace Vastcore.RegionMap
                 / (localDirection.y - RoofSlope * localDirection.z);
             bool hitsRoof = roofTravel > 0f && roofTravel < travel && InsideRoof(localStart + localDirection * roofTravel);
             if (hitsRoof) travel = roofTravel;
+            var ray = new Ray(start, direction);
+            if (room && room.Raycast(ray, out RaycastHit roomHit, travel))
+            {
+                travel = roomHit.distance;
+                hitsRoof = true;
+            }
+            if (porchRoof && porchRoof.Raycast(ray, out RaycastHit porchHit, travel))
+            {
+                travel = porchHit.distance;
+                hitsRoof = true;
+            }
             float life = travel / velocity.magnitude;
             Emit(rain, start, velocity, life, near ? Range(.015f, .025f) : Range(.019f, .034f), near ? .52f : .33f);
             if (near && !hitsRoof && travel < reach && random.NextDouble() < .4)
@@ -405,7 +444,34 @@ namespace Vastcore.RegionMap
         private bool RoofAbove(Vector3 location)
         {
             Vector3 local = shelter.InverseTransformPoint(location);
-            return local.y < RoofHeight + RoofSlope * local.z && InsideRoof(local);
+            if (local.y < RoofHeight + RoofSlope * local.z && InsideRoof(local)) return true;
+            if (!porchRoof) return false;
+            Vector3 porchLocal = porchRoof.transform.InverseTransformPoint(location) - porchRoof.center;
+            return porchLocal.y < 0f && Mathf.Abs(porchLocal.x) < porchRoof.size.x * .5f &&
+                Mathf.Abs(porchLocal.z) < porchRoof.size.z * .5f;
+        }
+
+        private void UpdateExposure(Vector3 position, float seconds, float intensity)
+        {
+            bool indoors = false;
+            if (room)
+            {
+                Vector3 local = room.transform.InverseTransformPoint(position) - room.center;
+                Vector3 half = room.size * .5f;
+                indoors = Mathf.Abs(local.x) < half.x && Mathf.Abs(local.y) < half.y && Mathf.Abs(local.z) < half.z;
+                Vector3 approach = door.parent.InverseTransformPoint(position) - door.localPosition;
+                bool atDoor = Mathf.Abs(approach.z) < 1.12f && Mathf.Abs(approach.x - .46f) < .83f;
+                doorAngle = Mathf.MoveTowards(doorAngle, atDoor ? 105f : 0f, 300f * seconds);
+                door.localRotation = Quaternion.Euler(0f, -doorAngle, 0f);
+            }
+
+            CurrentExposure = indoors ? Exposure.Indoors : RoofAbove(position) ? Exposure.UnderRoof : Exposure.Outdoors;
+            if (!rainAudio) return;
+            float target = indoors ? Mathf.Lerp(1f, .65f, doorAngle / 105f)
+                : CurrentExposure == Exposure.UnderRoof ? .43f : 0f;
+            enclosure = Mathf.Lerp(enclosure, target, 1f - Mathf.Exp(-5f * seconds));
+            rainAudio.volume = intensity * .68f * Mathf.Lerp(1f, .37f, enclosure);
+            muffle.cutoffFrequency = Mathf.Lerp(13000f, 560f, Mathf.Sqrt(enclosure));
         }
 
         private static bool InsideRoof(Vector3 local) => Mathf.Abs(local.x) < 1.97f && Mathf.Abs(local.z) < 3.15f;

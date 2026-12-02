@@ -14,6 +14,8 @@ namespace Vastcore.RegionMap
 
         [SerializeField] private Vector3[] groundPoints = Array.Empty<Vector3>();
         [SerializeField] private float[] distances = Array.Empty<float>();
+        [SerializeField] private float lookAhead = 5f;
+        [SerializeField] private float lookDown = .09f;
         private float distance, yaw, initialYaw;
         private bool walking;
 
@@ -25,6 +27,8 @@ namespace Vastcore.RegionMap
             if (distance >= Length - 0.01f) ResetWalk();
             walking = true;
         }
+
+        public void PauseWalking() => walking = false;
 
         public static Vector3[] BuildRoute(RegionLookScene scene, RegionWoodlandLayout layout)
         {
@@ -62,10 +66,12 @@ namespace Vastcore.RegionMap
             return points.GetRange(bestStart, bestCount).ToArray();
         }
 
-        public void Configure(Vector3[] points, float facingOffset = 0f)
+        public void Configure(Vector3[] points, float facingOffset = 0f, float tangentReach = 5f, float downSlope = .09f)
         {
             groundPoints = points;
             initialYaw = facingOffset;
+            lookAhead = tangentReach;
+            lookDown = downSlope;
             distances = new float[points.Length];
             for (int i = 1; i < points.Length; i++)
                 distances[i] = distances[i - 1] + Vector3.Distance(points[i - 1], points[i]);
@@ -115,8 +121,8 @@ namespace Vastcore.RegionMap
         {
             distance = Mathf.Clamp(metres, 0f, Length);
             Vector3 ground = GroundAt(distance);
-            Vector3 tangent = GroundAt(Mathf.Min(distance + 5f, Length)) - GroundAt(Mathf.Max(distance - 5f, 0f));
-            tangent.y = tangent.y * 0.63f - 0.09f * new Vector2(tangent.x, tangent.z).magnitude;
+            Vector3 tangent = GroundAt(Mathf.Min(distance + lookAhead, Length)) - GroundAt(Mathf.Max(distance - lookAhead, 0f));
+            tangent.y = tangent.y * 0.63f - lookDown * new Vector2(tangent.x, tangent.z).magnitude;
             Quaternion gaze = Quaternion.AngleAxis(yaw, Vector3.up) * Quaternion.LookRotation(tangent);
             transform.SetPositionAndRotation(ground + Vector3.up * EyeHeight, gaze);
         }

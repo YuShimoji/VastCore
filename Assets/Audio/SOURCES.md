@@ -3,6 +3,8 @@
 `Resources/GameAudio/<cue>.ogg` と `<cue>_01..16.ogg` を `VoyageAudio` が名前で引く。
 `Local/`（gitignore）は所有・Pixabay 素材で、出所は `Local/SOURCES.md`。同名の cue は Local が優先される。
 
+住宅の降雨パイロットは、導入済みの DJ Digital Ruby (Jeff Johnson) [Weather Maker](https://assetstore.unity.com/packages/tools/particles-effects/weather-maker-volumetric-clouds-and-weather-system-for-unity-60955) のローカルクリップ `WeatherMakerRainHeavy.ogg` を参照する。[Unity Asset Store 標準 EULA](https://unity.com/legal/as-terms) の素材で、クリップ本体は管理対象外の `Assets/WeatherMaker/` に置く。素材が未導入の端末では雨の映像と操作を利用でき、雨音は鳴らない。
+
 ## CC0/（CC0 1.0。取得日 2026-11-28。ffmpeg/numpy で 44.1kHz ogg 化、単発は無音を切りピーク正規化、ループは終わりを頭へ等電力で重ねて継ぎ目を消した）
 
 | cue | 元のファイル | 取得元 |
