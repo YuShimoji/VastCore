@@ -32,7 +32,7 @@ namespace Vastcore.RegionMap
         /// 舗装・屋根・敷地は 1、芝・庭木・道の植え込みは 0。3D の地面で草の被覆を抑える所に使う。
         /// </summary>
         /// <param name="siteDetail">true なら画素の大きさによらず街区の中身まで展開する（3D の地面の各リングで色をそろえる）。</param>
-        internal static byte[] Draw(RegionData data, byte[] hard, bool siteDetail)
+        internal static byte[] Draw(RegionData data, byte[] hard, bool siteDetail, bool skipParkedCarPaint = false)
         {
             RegionDevelopment plan = data.Development;
             if (plan == null) return null;
@@ -49,7 +49,7 @@ namespace Vastcore.RegionMap
                     layer.DrawFeature(feature);
                 }
                 byte[] siteHard = hard != null ? new byte[hard.Length] : null;
-                byte[] site = RegionDevelopmentSiteRendering.Draw(data, siteHard);
+                byte[] site = RegionDevelopmentSiteRendering.Draw(data, siteHard, skipParkedCarPaint);
                 for (int p = 0; p < site.Length; p += 4)
                 {
                     int keep = 255 - site[p + 3];

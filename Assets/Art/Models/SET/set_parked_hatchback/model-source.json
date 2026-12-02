@@ -1,0 +1,19 @@
+{
+  "sets": [
+    {
+      "files": ["parked_hatchback_lod0.fbx", "parked_hatchback_lod1.fbx", "parked_hatchback_lod2.fbx"],
+      "source": "https://tevy.dev/models/hatchback",
+      "origin": "downloaded",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "tevy",
+      "retrieved": "2026-12-02",
+      "inputs": [
+        { "url": "https://tevy.dev/models/hatchback/v1/lod1.glb", "sha256": "51816627382232b5d7f0582e2aaff6c5f63c482bd6c859e05022fa129ebdfce0" },
+        { "url": "https://tevy.dev/models/hatchback/v1/lod2.glb", "sha256": "a313acc6600f7b0085875695ee477c39bbf8fa78c9c2d5127759a5ffc3252600" }
+      ],
+      "converter": "scripts/blender/convert_parked_hatchback.py",
+      "notes": "Stage 9-2 Direction 2. Save the pinned inputs as tevy-hatchback-v1-lod1.glb and tevy-hatchback-v1-lod2.glb in SOURCE_DIR. Run Blender 5.2 with -b --factory-startup --python-exit-code 1 -P scripts/blender/convert_parked_hatchback.py -- SOURCE_DIR REPO_ROOT, then Vastcore > Region Map > Rebuild Parked Hatchback. Approx. 4.10 m long × 2.03 m wide over mirrors × 1.46 m high with a ground-centred origin and Unity +Z forward. Static exterior, opaque tinted glass and the shared URP Lit PBR palette. KTX2 body AO, tyre tread normal and brake calipers were omitted. Tyres, lamps and mirrors remain modelled. The lowest LOD uses the decimated source LOD2 and has shadow casting off. The prefab has two BoxColliders for the body and cabin."
+    }
+  ]
+}

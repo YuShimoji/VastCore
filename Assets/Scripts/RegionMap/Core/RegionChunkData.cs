@@ -115,11 +115,12 @@ namespace Vastcore.RegionMap
 
             byte[] albedo = null;
             int albedoSize = 0;
+            bool drawParkedCarModels = id.Ring == RegionChunkRing.Near && RegionTownSolids.DrawParkedCarModels;
             if (renderAlbedo)
             {
                 // アルファは自然の地面の割合。街の舗装・屋根の所で、地面の草の質感と草の被覆を抑える
                 var plain = new RegionRenderOptions { CloudCover = 0f, Exaggeration = 0f, CastShadow = 0f,
-                    GroundShareInAlpha = true, DevelopmentSiteDetail = true };
+                    GroundShareInAlpha = true, DevelopmentSiteDetail = true, SkipParkedCarPaint = drawParkedCarModels };
                 albedo = RegionMapRenderer.Render(terrainData, plain, id.X * (n - 1), id.Z * (n - 1), sampleOutside);
                 albedoSize = terrainData.Resolution;
                 CopyPavedShare(terrainData, albedo);
@@ -143,7 +144,7 @@ namespace Vastcore.RegionMap
             };
             // 地図の屋根と同じ場所へ建物を立てる。近景は建物と木、中景は建物だけ（遠景は地図の色だけ）
             if (id.Ring == RegionChunkRing.Near && region.Development != null)
-                chunk.Town = RegionTownSolids.Build(chunk);
+                chunk.Town = RegionTownSolids.Build(chunk, drawParkedCarModels);
             else if (id.Ring == RegionChunkRing.Mid && region.Development != null)
                 chunk.TownCells = RegionTownSolids.BuildCells(chunk);
             return chunk;

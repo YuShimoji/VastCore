@@ -1,0 +1,13 @@
+{
+  "sets": [
+    {
+      "files": ["parked_hatchback_Color.png", "parked_hatchback_Metallic.png"],
+      "origin": "generated",
+      "generator": "scripts/blender/convert_parked_hatchback.py",
+      "source": "https://tevy.dev/models/hatchback",
+      "author": "tevy; VastCore palette adaptation",
+      "license": "CC0-1.0",
+      "notes": "Material swatches derived from the v1 glTF values. Color is sRGB. In the linear Metallic image, R stores metalness and alpha stores smoothness for URP Lit. Four paint colours use the same swatches for glazing, trim, tyres and lamps."
+    }
+  ]
+}

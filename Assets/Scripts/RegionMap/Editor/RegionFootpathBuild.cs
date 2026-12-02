@@ -59,7 +59,7 @@ namespace Vastcore.RegionMap.Editor
             }
         }
 
-        private static void BuildWindowsPlayer(string defaultOutput, BuildOptions options)
+        internal static void BuildWindowsPlayer(string defaultOutput, BuildOptions options)
         {
             string output = Path.GetFullPath(RegionMapMenu.Argument("-regionOut", defaultOutput));
             Directory.CreateDirectory(output);

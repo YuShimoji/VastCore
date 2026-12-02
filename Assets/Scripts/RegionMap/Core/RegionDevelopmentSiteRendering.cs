@@ -84,9 +84,11 @@ namespace Vastcore.RegionMap
         private readonly int _rowMin;
         private readonly int _rowMax;
         private float _maxHeight;
-        // 集めるだけの写し（Collect）では、画素へ描かずに建物と樹木を記録する。持ち分は中心がこの範囲にある物
+        // 集めるだけの写し（Collect）では、画素へ描かずに配置を記録する。持ち分は中心がこの範囲にある物
         private List<RegionTownSolid> _solids;
         private List<RegionTownTree> _trees;
+        private List<RegionTownParkedCar> _parkedCars;
+        private bool _skipParkedCarPaint;
         // 中層棟（Midrise）が出している間だけ立てる。近景の中層棟の部品（View の RegionMidrise）が選ぶ印
         private bool _apartment;
         private float _ownMinX, _ownMinY, _ownMaxX, _ownMaxY;
@@ -115,6 +117,7 @@ namespace Vastcore.RegionMap
             _k = whole._k;
             _roads = whole._roads;
             _water = whole._water;
+            _skipParkedCarPaint = whole._skipParkedCarPaint;
             _rowMin = rowMin;
             _rowMax = rowMax;
         }
@@ -149,10 +152,10 @@ namespace Vastcore.RegionMap
         }
 
         /// <summary>hard があれば、画素ごとの「草が生えない面の割合」（0〜255）も書く。</summary>
-        internal static byte[] Draw(RegionData data, byte[] hard)
+        internal static byte[] Draw(RegionData data, byte[] hard, bool skipParkedCarPaint = false)
         {
             RegionDevelopment plan = data.Development;
-            var site = new RegionDevelopmentSiteRendering(data);
+            var site = new RegionDevelopmentSiteRendering(data) { _skipParkedCarPaint = skipParkedCarPaint };
             site.CollectRoads(plan);
             // 街の外の窓（近くに街区も道も無い）は何も描かない
             if (site._roads.Count == 0 && !site.AnyBlockNear(plan)) return new byte[site._n * site._n * 4];
@@ -171,11 +174,11 @@ namespace Vastcore.RegionMap
         }
 
         /// <summary>
-        /// 描く時と同じ展開で、建物（屋根の付いた面と高さ）と樹木を集める。画素へは描かない。
+        /// 描く時と同じ展開で、建物・樹木・駐車車両を集める。画素へは描かない。
         /// 中心が [minX, maxX) × [minY, maxY)（東・南の m）にある物だけを入れるので、隣の窓と重複しない。
         /// </summary>
         internal static void Collect(RegionData data, float minX, float minY, float maxX, float maxY,
-            List<RegionTownSolid> solids, List<RegionTownTree> trees)
+            List<RegionTownSolid> solids, List<RegionTownTree> trees, List<RegionTownParkedCar> parkedCars = null)
         {
             RegionDevelopment plan = data.Development;
             if (plan == null) return;
@@ -183,6 +186,7 @@ namespace Vastcore.RegionMap
             {
                 _solids = solids,
                 _trees = trees,
+                _parkedCars = parkedCars,
                 _ownMinX = minX, _ownMinY = minY, _ownMaxX = maxX, _ownMaxY = maxY,
             };
             // 並木も 3D に立てる（地図には描いてあるのに、1巡目は街区の中の木だけを集めていた）
@@ -864,6 +868,13 @@ namespace Vastcore.RegionMap
             f.Oy = wy;
             f.Cos = acrossFrame ? -alongY : alongX;
             f.Sin = acrossFrame ? alongX : alongY;
+            if (_solids != null)
+            {
+                if (acrossFrame && _parkedCars != null && Owns(wx, wy))
+                    _parkedCars.Add(new RegionTownParkedCar { X = wx, Y = wy, Cos = f.Cos, Sin = f.Sin, Key = key });
+                return;
+            }
+            if (acrossFrame && _skipParkedCarPaint) return;
             Pick(CarColors, key, 2, out float r, out float g, out float b);
             Rect(f, -2.2f, -0.95f, 2.2f, 0.95f, Surface.Plain, r, g, b, 1.4f);
             Rect(f, -1.1f, -0.78f, 0.9f, 0.78f, Surface.Plain, 36f, 41f, 50f, 1.5f);

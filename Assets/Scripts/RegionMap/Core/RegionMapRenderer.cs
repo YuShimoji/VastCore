@@ -43,6 +43,7 @@ namespace Vastcore.RegionMap
 
         /// <summary>true なら、画素が粗くても街区の中身（敷地・建物・芝・樹木）まで描く。3D の地面の各リングで街の色をそろえる。</summary>
         public bool DevelopmentSiteDetail;
+        internal bool SkipParkedCarPaint;
     }
 
     /// <summary>
@@ -97,7 +98,7 @@ namespace Vastcore.RegionMap
             float[] river = detailWater != null ? detailWater : (satellite && options.Rivers ? BuildRiverCoverage(data, riverThreshold) : null);
             float[] structure = data.StructureCoverage;
             byte[] hard = options.GroundShareInAlpha && data.Development != null ? new byte[count] : null;
-            byte[] development = RegionDevelopmentRendering.Draw(data, hard, options.DevelopmentSiteDetail);
+            byte[] development = RegionDevelopmentRendering.Draw(data, hard, options.DevelopmentSiteDetail, options.SkipParkedCarPaint);
             float castStrength = Math.Min(1f, options.CastShadow * 2.2f);
 
             // 行ごとに独立なので並列に描く

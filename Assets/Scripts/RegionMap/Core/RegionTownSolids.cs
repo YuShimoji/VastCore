@@ -26,6 +26,13 @@ namespace Vastcore.RegionMap
         public float Ground;
     }
 
+    /// <summary>地図の車室・車寄せから集めた駐車車両（東・南の m、車の長手方向）。</summary>
+    public struct RegionTownParkedCar
+    {
+        public float X, Y, Cos, Sin;
+        public uint Key;
+    }
+
     /// <summary>
     /// 近景の戸建て 1 棟（東・南の m）。家の部品（View の RegionHouses）が立つ時は、建物の箱のメッシュから外してここへ出す。
     /// U が長い辺で棟は U に沿う。Floor は角と中心の地面の最も高い所（床の高さ）、Low は最も低い所。R・G・B は地図の屋根の色。
@@ -71,6 +78,7 @@ namespace Vastcore.RegionMap
         public float[] Surface;
         public int[] Indices;
         public RegionTownTree[] Trees;
+        public RegionTownParkedCar[] ParkedCars;
         /// <summary>近景だけ：箱から外した戸建て（<see cref="RegionTownSolids.SeparateHouses"/> の時）。</summary>
         public RegionTownHouse[] Houses;
         /// <summary>近景だけ：箱から外した中層棟（2 階から部品の最高階まで、<see cref="RegionTownSolids.SeparateMidrise"/> の時）。形は戸建てと同じ。Height は軒（パラペット）の高さ。</summary>
@@ -123,16 +131,18 @@ namespace Vastcore.RegionMap
         /// <see cref="RegionTownHouse.Shed"/> 付きで出す。View（RegionHouses）が小屋の部品を読めた時だけ立つ。中景は箱のまま。
         /// </summary>
         internal static volatile bool SeparateSheds;
+        internal static volatile bool DrawParkedCarModels;
 
-        internal static RegionTownMesh Build(RegionChunkData chunk)
+        internal static RegionTownMesh Build(RegionChunkData chunk, bool drawParkedCarModels)
         {
             RegionData data = chunk.TerrainData;
             if (data == null || data.Development == null) return null;
             var solids = new List<RegionTownSolid>();
             var trees = new List<RegionTownTree>();
+            var cars = drawParkedCarModels ? new List<RegionTownParkedCar>() : null;
             float minX = (float)chunk.MinEastM, minY = (float)chunk.MinSouthM;
-            RegionDevelopmentSiteRendering.Collect(data, minX, minY, minX + chunk.SizeMeters, minY + chunk.SizeMeters, solids, trees);
-            if (solids.Count == 0 && trees.Count == 0) return null;
+            RegionDevelopmentSiteRendering.Collect(data, minX, minY, minX + chunk.SizeMeters, minY + chunk.SizeMeters, solids, trees, cars);
+            if (solids.Count == 0 && trees.Count == 0 && (cars == null || cars.Count == 0)) return null;
 
             var mesh = new Builder(chunk);
             var houses = new List<RegionTownHouse>();
@@ -153,6 +163,7 @@ namespace Vastcore.RegionMap
             RegionTownMesh town = mesh.ToMesh(Grounded(chunk, trees), solids.Count);
             town.Houses = houses.ToArray();
             town.Midrises = midrises.ToArray();
+            town.ParkedCars = cars?.ToArray();
             town.MinEastM = chunk.MinEastM;
             town.MinSouthM = chunk.MinSouthM;
             town.SizeMeters = chunk.SizeMeters;

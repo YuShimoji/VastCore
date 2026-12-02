@@ -50,6 +50,7 @@ namespace Vastcore.RegionMap
             public List<RegionTownTrees.Tile> Trees;
             public List<RegionHouses.Placement> Houses;
             public List<RegionMidrise.Placement> Midrises;
+            public List<RegionParkedCars.Placement> ParkedCars;
             public Vector3[] Positions, Normals;
             public Color32[] Colors;
             public Vector2[] Uv;
@@ -176,6 +177,7 @@ namespace Vastcore.RegionMap
                 Trees = RegionTownTrees.Build(town.Trees, chunk.MinEastM, chunk.MinSouthM, near),
                 Houses = RegionHouses.Build(town.Houses, chunk.MinEastM, chunk.MinSouthM),
                 Midrises = RegionMidrise.Build(town.Midrises, chunk.MinEastM, chunk.MinSouthM),
+                ParkedCars = RegionParkedCars.Build(town.ParkedCars, chunk),
                 Positions = new Vector3[count],
                 Normals = new Vector3[count],
                 Colors = new Color32[count],
@@ -282,12 +284,15 @@ namespace Vastcore.RegionMap
 
         private void AttachTown(TownParts town, bool near)
         {
-            if (town == null || (town.Indices.Length == 0 && (town.Trees == null || town.Trees.Count == 0) && (town.Houses == null || town.Houses.Count == 0) && (town.Midrises == null || town.Midrises.Count == 0))) return;
+            if (town == null || (town.Indices.Length == 0 && (town.Trees == null || town.Trees.Count == 0) &&
+                (town.Houses == null || town.Houses.Count == 0) && (town.Midrises == null || town.Midrises.Count == 0) &&
+                (town.ParkedCars == null || town.ParkedCars.Count == 0))) return;
             var go = new GameObject(near ? "Town" : "Town cell");
             go.transform.SetParent(Root.transform, false);
             RegionTownTrees.Attach(go.transform, town.Trees, near, _townMeshes);
             RegionHouses.Attach(go.transform, town.Houses);
             RegionMidrise.Attach(go.transform, town.Midrises);
+            RegionParkedCars.Attach(go.transform, town.ParkedCars);
             if (!near)
                 _townCells.Add((go, town.MinEastM + town.SizeMeters * 0.5, town.MinSouthM + town.SizeMeters * 0.5));
             if (town.Indices.Length == 0) return;

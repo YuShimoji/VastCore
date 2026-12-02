@@ -243,6 +243,7 @@
             "Assets/Scripts/RegionMap/View/RegionRoadVergeDetail.cs",
             "Assets/Scripts/RegionMap/View/RegionRoadLandscape.cs",
             "Assets/Prefabs/CoastalVerge/nat_coastal_verge.prefab",
+            "Assets/Resources/RegionMap3D/ParkedCars/parked_hatchback.prefab",
             "Assets/Art/ModernCity/Prefabs (サンプル用。固定サイズ)"
           ],
           "missing": [
@@ -253,7 +254,7 @@
           "delegateRecommended": true,
           "quality": {
             "status": "below_target",
-            "targetGap": "（2026-11-29）近景の街の木は jacaranda_tree（Poly Haven CC0）の LOD0〜2（43,025 / 1,680 / 165 三角形）。地上の葉は房を外周寄りに 30% 残し、日向の白飛びを材質で解消（D:/AI-Runs/VastCore/stage9-base-parts/landing/town-jacaranda-r6/grassland-ground.png）。近景の家は方向2の戸建ての基準部品。中景の木は共通部品の樹冠、中景の家・店・物置・車は箱。実写の参照・想定図との比較は未",
+            "targetGap": "（2026-11-29）近景の街の木は jacaranda_tree（Poly Haven CC0）の LOD0〜2（43,025 / 1,680 / 165 三角形）。地上の葉は房を外周寄りに 30% 残し、日向の白飛びを材質で解消（D:/AI-Runs/VastCore/stage9-base-parts/landing/town-jacaranda-r6/grassland-ground.png）。近景の家は方向2の戸建ての基準部品。中景の木は共通部品の樹冠、中景の家・店・物置は箱。近景の駐車車両は CC0 部品に差替え（RES-009）、車の美術採択は本人待ち",
             "evidence": "D:/AI-Runs/VastCore/stage9-base-parts/landing/town-house-2/grassland-ground.png"
           }
         },
@@ -304,7 +305,7 @@
         "lane": "Advance",
         "actionType": "base_parts",
         "packetPath": "D:/AI-Runs/VastCore/mission-packets/genre-packs/G2-urban-architecture-trim-pack.md",
-        "summary": "段9-2 / ジャンル2：中層棟・店舗・物置・駐車車両モデルと 2K 建築共有 Trim Sheet・路面 DBuffer デカールを整備（SP-021 4.2）"
+        "summary": "段9-2 の駐車車両は個別美術採択待ち。ジャンル2 の店舗・建築共有 2K Trim Sheet・路面 DBuffer デカールは別工程（SP-021 4.2）"
       }
     },
     {
@@ -1151,7 +1152,7 @@
       "notes": "2D開発地図と連動して近景・中景建物を生成。木の部分は既存部品へ統一中",
       "quality": {
         "status": "below_target",
-        "targetGap": "（2026-11-29）近景の戸建ては Blender 自作の基準部品（scripts/blender/build_house.py の34変種、LOD0 188〜1,388 / LOD1 40〜106 三角形、ambientCG CC0 の化粧煉瓦・瓦・波板・塗り壁）を RegionHouses が地図の箱に合わせて立てる。窓の抱き・枠・軒・雨樋まである。（2026-12-01）近景の2〜8階の中層棟も Blender 自作の部品（build_midrise.py の70変種）を RegionMidrise が立てる（実写との比較 D:/AI-Runs/VastCore/stage9-midrise/index.html）。中景の家と店・倉庫・9〜10階の板・物置・車は箱のまま",
+        "targetGap": "（2026-11-29）近景の戸建ては Blender 自作の基準部品（scripts/blender/build_house.py の34変種、LOD0 188〜1,388 / LOD1 40〜106 三角形、ambientCG CC0 の化粧煉瓦・瓦・波板・塗り壁）を RegionHouses が地図の箱に合わせて立てる。窓の抱き・枠・軒・雨樋まである。（2026-12-01）近景の2〜8階の中層棟も Blender 自作の部品（build_midrise.py の70変種）を RegionMidrise が立てる（実写との比較 D:/AI-Runs/VastCore/stage9-midrise/index.html）。中景の家と店・倉庫・9〜10階の板・中景の物置は箱。近景の駐車車両は RegionParkedCars が CC0 FBX を置く（RES-009）。車の美術採択は本人待ち",
         "evidence": "D:/AI-Runs/VastCore/stage9-base-parts/landing/town-house-1/drone-look-1.png",
         "lod": "lod",
         "lod0Triangles": 1388,
@@ -2017,17 +2018,33 @@
             "regenerate": "Vastcore > Modern City のメニュー",
             "handles": "配電盤・エスプレッソ機・プリンタ・自転車・配送車など",
             "limits": "箱・円柱主体。品質未評価"
+          },
+          {
+            "method": "M-DERIVE",
+            "maturity": "proven",
+            "evidence": [
+              "Assets/Art/Models/SET/set_parked_hatchback/model-source.json",
+              "scripts/blender/convert_parked_hatchback.py",
+              "Assets/Resources/RegionMap3D/ParkedCars/parked_hatchback.prefab"
+            ],
+            "regenerate": "model-source.json の固定版 GLB 2本を SHA-256 照合し、Blender 5.2 で convert_parked_hatchback.py、Unity の Vastcore > Region Map > Rebuild Parked Hatchback を実行",
+            "handles": "M-ACQUIRE と併用。外装を結合した実寸の駐車車両、URP Lit の塗装4色、LOD0〜2 と車体・キャビンの Collider",
+            "limits": "tevy CC0 v1 の5ドア車専用。車内・元の AO とタイヤ法線を省略。URP Lit のため地域専用の大気表現の経路外。採択は実機比較（D:/AI-Runs/VastCore/stage9-car/index.html）。既存 ModernCity Sedan は箱と平面主体、別の Innerscene CC0 車は公開ファイルに LOD がなく、車の自作・部品組立より現モデルの加工が少ない"
           }
         ],
         "measured": [
           {
             "value": "GameProjects の P0 GLB 71 個を FBX にして 12 MB（画像を除き共有材質へ）",
             "source": "DS-011 §7"
+          },
+          {
+            "value": "初回GLB取得0.95秒、最終Blender変換2.017秒。Unityのインポート後LODは9,688 / 3,966 / 1,506三角形",
+            "source": "D:/AI-Runs/VastCore/stage9-car/index.html"
           }
         ],
         "external": "Poly Haven（CC0）ほか取得元は model-source.json の source・license。有料・クラウドの生成は標準経路にしない",
         "gaps": [
-          "車（SP-021 4.2 の 9-2 の残り）",
+          "近景用駐車車両の個別美術採択（SP-021 4.2・RES-009）",
           "画像から1点物の比率・部品を読む手順の記録が無い"
         ],
         "rdCandidates": [
@@ -2065,12 +2082,12 @@
       "area": "段9・素材の工程（写実寄り）",
       "priority": "high",
       "status": "in_progress",
-      "purpose": "想定図に届く品質の部品（木2〜3種・戸建てと中層棟・路肩）を、着地の負荷の範囲で出す仕組みを作る",
-      "effect": "ダイブ先の木と建物が粗いポリゴンから写実寄りへ上がり、林・水際・海岸へ同じ部品と手順で展開できる",
+      "purpose": "想定図に届く品質の部品（木2〜3種・戸建てと中層棟・路肩・駐車車両）を、着地の負荷の範囲で出す仕組みを作る",
+      "effect": "ダイブ先の木・建物・駐車車両が写実寄りになり、林・水際・海岸へ同じ部品と手順で展開できる",
       "requirements": "方式は採用済み（D:/AI-Runs/VastCore/asset-pipeline/method-comparison.md）。部品ごとの実写の参照写真。CC0 の出所と許可の記録。着地後2秒の最長33 ms 以下・草2秒以内（街 seed 9・草原 seed 8）。3地点の想定図との比較ページ",
-      "currentState": "方式は本人が採用（2026-11-29）。街路樹は2種：jacaranda_tree（CC0）を build_card_tree.py で LOD0〜2 にしたものと、ambientCG LeafSet010（CC0、本人許可）の葉で build_plane_tree.py が育てた樹冠の密なプラタナス（2026-11-30、街の木の約65%）。戸建ては build_house.py（Blender 自作の34変種）と ambientCG CC0 の4素材を RegionHouseAssets でプレハブにし RegionHouses が近景に立てる。降下の最後の2割は生成待ちが0になって0.2秒たつまで遅く進める。3地点の比較（D:/AI-Runs/VastCore/stage9-base-parts/compare3/index.html）で木の葉の画素は想定図 0.21〜0.26 に対し 0.18〜0.23（ジャカランダだけでは 0.13〜0.16）。プラタナスを入れた街の着地3回合格（最長 16.4〜28.8 ms・草 0.55〜1.01 秒、3回目は別の Unity と重なり生成が時間切れで撮り直し）。2〜8階の中層棟は build_midrise.py（Blender 自作の70変種、build_house.py と building_parts.py を共有）を RegionMidriseAssets でプレハブにし RegionMidrise が近景に立てる（2026-12-01）。比較（D:/AI-Runs/VastCore/stage9-midrise/index.html）で地図の箱が煉瓦の色・階の帯・バルコニー・階段室を持つ棟に替わった。3地点の近景には2〜4階の板が無く前後同じ。板の街区（57.80,70.94）の着地は後の6回のうち5回合格・1回 33.3 ms（そのフレームのスクリプトは 7.4 ms）。2〜4階の見た目は本人が受入（2026-12-01）。5〜8階は本人の判断で足し（同日、実写の写し refs/ は保持）、街の中心の板4棟が部品になり着地3回合格（最長 19.5〜22.0 ms）、見た目も本人が受入（同日）。車は箱、9〜10階の板は本人の判断で箱のまま",
+      "currentState": "方式は本人が採用（2026-11-29）。街路樹は2種：jacaranda_tree（CC0）を build_card_tree.py で LOD0〜2 にしたものと、ambientCG LeafSet010（CC0、本人許可）の葉で build_plane_tree.py が育てた樹冠の密なプラタナス（2026-11-30、街の木の約65%）。戸建ては build_house.py（Blender 自作の34変種）と ambientCG CC0 の4素材を RegionHouseAssets でプレハブにし RegionHouses が近景に立てる。降下の最後の2割は生成待ちが0になって0.2秒たつまで遅く進める。3地点の比較（D:/AI-Runs/VastCore/stage9-base-parts/compare3/index.html）で木の葉の画素は想定図 0.21〜0.26 に対し 0.18〜0.23（ジャカランダだけでは 0.13〜0.16）。プラタナスを入れた街の着地3回合格（最長 16.4〜28.8 ms・草 0.55〜1.01 秒、3回目は別の Unity と重なり生成が時間切れで撮り直し）。2〜8階の中層棟は build_midrise.py（Blender 自作の70変種、build_house.py と building_parts.py を共有）を RegionMidriseAssets でプレハブにし RegionMidrise が近景に立てる（2026-12-01）。比較（D:/AI-Runs/VastCore/stage9-midrise/index.html）で地図の箱が煉瓦の色・階の帯・バルコニー・階段室を持つ棟に替わった。3地点の近景には2〜4階の板が無く前後同じ。板の街区（57.80,70.94）の着地は後の6回のうち5回合格・1回 33.3 ms（そのフレームのスクリプトは 7.4 ms）。2〜4階の見た目は本人が受入（2026-12-01）。5〜8階は本人の判断で足し（同日、実写の写し refs/ は保持）、街の中心の板4棟が部品になり着地3回合格（最長 19.5〜22.0 ms）、見た目も本人が受入（同日）。9〜10階の板は本人の判断で箱のまま。近景の車室・車寄せに tevy CC0 の5ドア車を配置（2026-12-02、4.10×2.03×1.46 m、LOD0〜2 と Collider 2個）。カメラの水平88 m以内から順次実体化し、PC 品質では約75 mまで描く。Windows Player・D3D12・1600×900、seed 9 の 59.30,68.41 で3回ずつ測定。車ありは着地最長15.4〜20.9 ms・草0.847〜1.238秒で3回とも合格（従来の地面描画は16.2〜23.7 ms・0.911〜1.195秒）。見回しのGPU完了までの描画中央値は車あり8.36〜9.59 ms、従来8.13〜9.41 ms。中心街の駐車場通路（58.0485,70.9350、車28台）は車あり2回合格（着地最長21.01〜21.02 ms・草1.144〜1.147秒）。車室中央（58.0518,70.9309）の参考試験は最初のフレーム36.991 msで未達、その描画は9.612 ms。GPU単独値は取得できず。車の個別美術採択は本人待ち（D:/AI-Runs/VastCore/stage9-car/index.html）",
       "owner": "assistant",
-      "nextMove": "開発担当：(1) スクリプト変更直後の初回の着地だけ重い（Editor のみか Player でも出るかは (3) で確かめる）。(2) 木の色と大きさ（プラタナスは想定図の木より明るく小さい。vista-sw の樹冠は 0.18 対 0.25）。(3) PC Player の GPU 計測（街の着地を Player で測る経路がまだ無い。既存の RegionFootpathBenchmark は小道だけ）。(4) 車、中層棟のクリームの煉瓦の白飛びと汚れ・風化。測り方（リポジトリのルートから）：./scripts/region-map.ps1 -Mode explore -ModernDevelopment -GrasslandGround -Seed 9 -LookCenter '59.30,68.41'",
+      "nextMove": "本人：実機比較で駐車車両の個別美術採択（D:/AI-Runs/VastCore/stage9-car/index.html）。開発担当：9-3 で写実の街路樹の LOD と遠景の板を再評価。プラタナスの色と大きさ（vista-sw の樹冠 0.18 対 0.25）と中層棟のクリーム煉瓦の白飛び・風化は関連の不足。中心街の車室直上に着地したときの初回フレームの超過は条件と値を比較ページに保存。通常の再確認は ./scripts/region-map.ps1 -Mode explore -ModernDevelopment -GrasslandGround -Seed 9 -LookCenter '59.30,68.41'",
       "packetPath": "D:/AI-Runs/VastCore/asset-pipeline/next-session-prompt.md"
     },
     {

@@ -83,8 +83,11 @@ namespace Vastcore.RegionMap
         private RegionGrasslandCover _grassland;
         private RegionFracturedRocks _fracturedRocks;
 
+        internal Camera GroundCamera { get; private set; }
+
         internal void BindGroundCamera(Camera camera, Func<bool> onGround)
         {
+            GroundCamera = camera;
             _grassland = RegionGrasslandCover.AddTo(transform, camera, this);
             _fracturedRocks = RegionFracturedRocks.Bind(transform, camera, onGround);
         }
