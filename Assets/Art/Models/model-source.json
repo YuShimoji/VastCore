@@ -276,6 +276,26 @@
       "converter": "scripts/glb-to-fbx.py (Blender 5.2.0 LTS)"
     },
     {
+      "fbx": "NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "fbxSha256": "179280b3506d627613b203a2941302812cd3711da126b8c825f8737258387e47",
+      "triangles": 288,
+      "origin": "generated",
+      "source": "VastCore original basal and lodged leaves derived from the shared curved grass blade recipe",
+      "license": "project",
+      "converter": "python scripts/blender/build_grass_tussocks.py --basal",
+      "notes": "Bottom pivot, 0.341 m by 0.327 m footprint, 0.082 m tall. UV0.y is blade root to tip. Mat_Grass_Basal uses two-sided shading and the geometry provides the silhouette."
+    },
+    {
+      "fbx": "NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "fbxSha256": "fb27b5366a0fe69510cc851f2b83550e095478c802a287e6f0f55f50917a81b8",
+      "triangles": 144,
+      "origin": "generated",
+      "source": "VastCore original basal and lodged leaves derived from the shared curved grass blade recipe",
+      "license": "project",
+      "converter": "python scripts/blender/build_grass_tussocks.py --basal",
+      "notes": "Same bottom pivot, footprint and UV contract as LOD0. 0.078 m tall with a shared subset of the original blades."
+    },
+    {
       "fbx": "NAT/nat_grassland_outcrop/nat_grassland_outcrop__moss_capped_boulder_lod0.fbx",
       "glb": "NAT/nat_grassland_outcrop/nat_grassland_outcrop__moss_capped_boulder_lod0.glb",
       "glbSha256": "ad9ce2c7f0371e4eda3c61a47388bceae12c1b5d296274efe91eb8ab3d6a531f",
