@@ -1943,6 +1943,18 @@
             "regenerate": "python scripts/bake-meadow-tussocks.py・bake-woodland-foliage.py",
             "handles": "草株・枝葉の多方向ベイクアトラス",
             "limits": "遠景の木の板は72三角形の木で不採用、写実の木で再評価待ち（SP-021 4.2 の 9-3）"
+          },
+          {
+            "method": "M-PROC",
+            "maturity": "proven",
+            "evidence": [
+              "scripts/blender/build_grass_tussocks.py",
+              "Assets/Art/Models/model-source.json",
+              "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx"
+            ],
+            "regenerate": "python scripts/blender/build_grass_tussocks.py --basal",
+            "handles": "地表に沿う短い曲葉。底面原点、実寸34.1×32.7 cm、LOD0/1の高さ8.2/7.8 cm。UV0.yは根元0→葉先1。",
+            "limits": "Blender再取込とAlpineRiverReachの小径約9 mで確認。短草を多数置くための共通バッチ配置は未検証。"
           }
         ],
         "measured": [
@@ -1953,12 +1965,17 @@
           {
             "value": "街の木の約65%をプラタナスにして葉の画素 vista-sw 0.132→0.176・lake-nw 0.140→0.229・low-town 0.159→0.217、着地3回合格",
             "source": "同上（2026-11-30）"
+          },
+          {
+            "value": "短草LOD0/1は288/144三角形、FBX計48,824 B、追加テクスチャ0 B。Blender生成＋6面撮影42.83秒、単体検品2 PASS。",
+            "source": "D:/AI-Runs/VastCore/grassland-basal-assets/preflight/kit-preflight-report.json"
           }
         ],
         "external": "Poly Haven・ambientCG（CC0）",
         "gaps": [
           "針葉樹の樹形は build_conifer_cards.py の2段だけ（成木 18〜26 m の mature_fir_a、中木 14 m の fir_b・fir_c。20b9c896・7628b81 で本人受入）",
-          "写実の木の遠景の板"
+          "写実の木の遠景の板",
+          "AlpineRiverReachの接写に暗い板面が残る。短草30個別Propsの比較版は地上480→585ドロー。基部の形状と描画の一括化を再評価する。"
         ],
         "rdCandidates": [
           {
@@ -2210,6 +2227,19 @@
       "owner": "assistant",
       "nextMove": "AlpineRiverReach で実証した Track C パイプライン（C# 追加ゼロ・layout.json＋Blender 地形・上限2巡）を横展開し、SeaCliffCove を構築する",
       "packetPath": "D:/AI-Runs/VastCore/kickstart-overhaul-20261130/prompts/T1-TrackA-AssetKit-Batch.md"
+    },
+    {
+      "id": "RES-013",
+      "area": "草原の小径際",
+      "priority": "medium",
+      "status": "pending",
+      "purpose": "近接で見える主草カードの暗い側面を地表に沿った葉へつなげる",
+      "effect": "小径の裸地から短草、主草へ見え方が移り、近景の板の列が目立ちにくくなる",
+      "requirements": "同じ根元1.8 m、歩行視点、7/10 mのカメラ。道の幅、被覆、描画回数とフレーム時間を比較",
+      "currentState": "AlpineRiverReachのC 2巡と共有描画の追加試験を実施。短草素材を受領して局所統合。V4は板面の残差と測定負荷で比較候補として保存。",
+      "owner": "Track B / Track A",
+      "nextMove": "既存routeFeatherの最外縁だけで、同じ散布バッチの短い形状へ一部を引き継ぐ候補を比較。近景被覆と描画費用を再計測。",
+      "packetPath": "D:/AI-Runs/VastCore/grassland-vegetation-integration/package-review.json"
     }
   ],
   "qualityRule": {
@@ -2652,8 +2682,29 @@
       "result": "第1巡で白く飛んだ岩と黒く見えた樹冠が第2巡で改善。detailGap 0.280→0.178、色調差 0.072→0.024。LOD0三角形は Track C-2 の 5,777,941→3,719,509。積雲・草縁・樹冠の残差は既存環境との比較に記録。",
       "decision": "独立サンプルの提出版では第2巡の組み合わせを使用。中木と群落は Track A-4 の等倍を基準に配置。",
       "revisit": "地上38°の積雲、草縁、谷斜面の樹冠の独立検収後。本編反映の判断後にPC Playerの負荷を確認。",
-      "tags": ["alpine", "foliage", "rock", "lod", "pbr"],
+      "tags": [
+        "alpine",
+        "foliage",
+        "rock",
+        "lod",
+        "pbr"
+      ],
       "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html"
+    },
+    {
+      "id": "TD-034",
+      "method": "AlpineRiverReach C-3から同一カメラ・38°で地表、Wide Curtain、Near Bladesを分離。色と根元α、カード幅、最下段幅、短草を個別比較。",
+      "result": "暗い板はWide Curtainだけでも残る。edgeRootBreakup:1.0は下端を分断し近景72.6→72.2%、中景59.7%。V4は短葉が地表を埋めたが、暗い面が残って地上480→585ドロー、Editor GPU中央値5.294→8.363 ms（別起動）。最下段18%幅も暗い面が残り、近景71.9%。",
+      "decision": "短草LOD0/1を検品済み共有素材として保存。根元処理はオプトインの比較用。V4の30個別Propsは本採用保留。色混合、全幅・最下段の絞りを見送り。",
+      "revisit": "小径の最外縁だけを短い形状に置き換える候補を、同じカメラ・被覆・描画回数とPC Playerで比較。",
+      "tags": [
+        "alpine",
+        "grass",
+        "foliage",
+        "silhouette",
+        "lod"
+      ],
+      "source": "D:/AI-Runs/VastCore/grassland-vegetation-integration/index.html"
     }
   ]
 }
