@@ -75,6 +75,8 @@ namespace Vastcore.RegionMap
         /// as before; about 1.2 m softens a worn path margin.
         /// </summary>
         public float routeFeather = 0f;
+        /// <summary>Width (m) of the outer, route-facing part of routeFeather where short leaves take over from cards.</summary>
+        public float routeEdgeLeaves = 0f;
         /// <summary>Share (0-1) of thin stems retained along the curtain base in the feathered margin.</summary>
         public float edgeRootBreakup = 0f;
         /// <summary>
@@ -113,6 +115,8 @@ namespace Vastcore.RegionMap
                 throw new ArgumentException("grassScatter " + name + ": nearBlades is metres within 0-30 in " + where);
             if (!(routeFeather >= 0f) || routeFeather > 3f)
                 throw new ArgumentException("grassScatter " + name + ": routeFeather is metres within 0-3 in " + where);
+            if (!(routeEdgeLeaves >= 0f && routeEdgeLeaves <= routeFeather))
+                throw new ArgumentException("grassScatter " + name + ": routeEdgeLeaves is metres within routeFeather in " + where);
             if (!(edgeRootBreakup >= 0f && edgeRootBreakup <= 1f))
                 throw new ArgumentException("grassScatter " + name + ": edgeRootBreakup is a share within 0-1 in " + where);
             if (!(patchContrast >= 0f) || patchContrast > 1f)
@@ -152,6 +156,7 @@ namespace Vastcore.RegionMap
 
         /// <summary>Number of curtains and near clumps planted by the last build (for review metrics).</summary>
         public int Planted { get; private set; }
+        public int RouteEdgeLeafPlants { get; private set; }
         public double BuildMilliseconds { get; private set; }
 
         public void Configure(Transform terrain, Vector3[] standPoints, Vector3[] walkRoute, RegionPackageGrassSettings[] entries,
@@ -193,6 +198,7 @@ namespace Vastcore.RegionMap
         private void Build()
         {
             Planted = 0;
+            RouteEdgeLeafPlants = 0;
             BuildMilliseconds = 0d;
             if (!ground || scatters == null || scatters.Length == 0) return;
             MeshCollider[] colliders = ground.GetComponentsInChildren<MeshCollider>();
@@ -228,6 +234,7 @@ namespace Vastcore.RegionMap
             foreach (UnityEngine.Object item in _owned.Distinct().ToArray()) Release(item);
             _owned.Clear();
             Planted = 0;
+            RouteEdgeLeafPlants = 0;
         }
 
         private void Plant(RegionPackageGrassSettings entry, MeshCollider[] colliders, Material shared)
@@ -260,18 +267,23 @@ namespace Vastcore.RegionMap
                 float z = bounds.yMin + (j + RegionNoise.Hash01(i, j, salt + 1)) * entry.spacing;
                 float growth = Mathf.PerlinNoise(x * .22f + 15f + entry.seed, z * .15f + 1f);
                 float keep = Mathf.Lerp(coverage.x, coverage.y, Ramp(.3f, .62f, growth));
-                Vector3 shape = Shape(entry, edges, x, z);
+                float margin = RouteMargin(entry, x, z);
+                Vector3 shape = Shape(entry, edges, x, z, margin, out float leafShare);
                 keep *= shape.y;
-                if (RegionNoise.Hash01(i, j, salt + 2) > keep || !Allowed(entry, area, x, z)) continue;
+                if (RegionNoise.Hash01(i, j, salt + 2) > keep || margin < 0f || !InArea(entry, area, x, z)) continue;
                 if (!Ground(colliders, entry, x, z, top, depth, out Vector3 foot, out Vector3 normal)) continue;
                 float variety = RegionNoise.Hash01(i, j, salt + 3);
                 float height = Mathf.Lerp(heightRange.x, heightRange.y, growth) * shape.x;
                 // The boards of a plant run along the shared wind field within 14 degrees (a small per-plant jitter only). Boards turned against
                 // each other read as plus and X shapes on short grass, whether they cross at one root or between random neighbours.
                 float wind = WindAt(x, z, entry.seed) + (RegionNoise.Hash01(i, j, salt + 4) - .5f) * .56f;
-                Curtains(tiles, foot).Plant(foot - Vector3.up * (.25f * height), normal, Slope(normal), Tint(growth, variety, rootBreakup, shape.z),
-                    wind, entry.spacing * Mathf.Lerp(1.25f, 1.91f, variety), height,
-                    variety > .81f ? 3 : 0, false, RegionNoise.Hash01(i, j, salt + 5) < entry.accent ? 2 : 0);
+                var tile = Curtains(tiles, foot);
+                if (leafShare > 0f && RegionNoise.Hash01(i, j, salt + 6) < leafShare)
+                    PlantRouteEdgeLeaves(tile, foot, normal, growth, variety, wind, entry.spacing, height, margin);
+                else
+                    tile.Plant(foot - Vector3.up * (.25f * height), normal, Slope(normal), Tint(growth, variety, rootBreakup, shape.z),
+                        wind, entry.spacing * Mathf.Lerp(1.25f, 1.91f, variety), height,
+                        variety > .81f ? 3 : 0, false, RegionNoise.Hash01(i, j, salt + 5) < entry.accent ? 2 : 0);
                 Planted++;
             }
 
@@ -293,13 +305,20 @@ namespace Vastcore.RegionMap
                     float growth = Mathf.PerlinNoise(x * .22f + 15f + entry.seed, z * .15f + 1f);
                     // Plants thin out only slightly with distance; the curtains widen instead, so the far edge stays closed.
                     float keep = Mathf.Lerp(.99f, .80f, Ramp(8f, entry.nearReach, reach)) * Mathf.Lerp(.9f, 1f, Ramp(.3f, .6f, growth));
-                    Vector3 shape = Shape(entry, edges, x, z);
+                    float margin = RouteMargin(entry, x, z);
+                    Vector3 shape = Shape(entry, edges, x, z, margin, out float leafShare);
                     keep *= shape.y;
-                    if (RegionNoise.Hash01(i, j, salt + 13) > keep || !Allowed(entry, area, x, z)) continue;
+                    if (RegionNoise.Hash01(i, j, salt + 13) > keep || margin < 0f || !InArea(entry, area, x, z)) continue;
                     if (!Ground(colliders, entry, x, z, top, depth, out Vector3 foot, out Vector3 normal)) continue;
-                    NearColony(Curtains(nearTiles, foot), foot, normal, growth, RegionNoise.Hash01(i, j, salt + 14),
-                        RegionNoise.Hash01(i, j, salt + 15), reach, entry, heightRange * shape.x, spacing,
-                        rootBreakup, shape.z, i, j, salt, WindAt(x, z, entry.seed));
+                    float size = RegionNoise.Hash01(i, j, salt + 14);
+                    float wind = WindAt(x, z, entry.seed);
+                    var tile = Curtains(nearTiles, foot);
+                    if (leafShare > 0f && RegionNoise.Hash01(i, j, salt + 19) < leafShare)
+                        PlantRouteEdgeLeaves(tile, foot, normal, growth, size, wind, spacing,
+                            Mathf.Lerp(heightRange.x, heightRange.y, .55f * growth + .45f * size) * shape.x, margin);
+                    else
+                        NearColony(tile, foot, normal, growth, size, RegionNoise.Hash01(i, j, salt + 15),
+                            reach, entry, heightRange * shape.x, spacing, rootBreakup, shape.z, i, j, salt, wind);
                     Planted++;
                 }
             }
@@ -313,16 +332,21 @@ namespace Vastcore.RegionMap
         /// <summary>
         /// Height (x), cover (y) and root breakup (z). Root breakup affects only the feathered margin.
         /// </summary>
-        private Vector3 Shape(RegionPackageGrassSettings entry, EdgeField edges, float x, float z)
+        private static Vector3 Shape(RegionPackageGrassSettings entry, EdgeField edges, float x, float z,
+            float routeMargin, out float leafShare)
         {
             float height = 1f, cover = 1f, root = 0f;
+            leafShare = 0f;
             if (entry.routeFeather > 0f)
             {
                 // Metres inside the nearest edge: the walk's clearance, or the edge of the ground the grass may stand on.
-                float inside = edges?.Inside(x, z) ?? float.MaxValue;
-                if (route.Length >= 2) inside = Mathf.Min(inside, RouteDistance(x, z) - Mathf.Max(0f, entry.routeClearance));
+                float inside = Mathf.Min(edges.Inside(x, z), routeMargin);
                 float edge = Mathf.SmoothStep(0f, 1f, Ramp(0f, entry.routeFeather, inside));
                 root = (1f - edge) * entry.edgeRootBreakup;
+                // Only the band along the route participates, including where the painted trail edge sets the feather.
+                // Thin the substitutions towards the meadow to avoid a hard edge between the two silhouettes.
+                if (entry.routeEdgeLeaves > 0f && routeMargin < entry.routeFeather)
+                    leafShare = 1f - Mathf.SmoothStep(0f, 1f, Ramp(entry.routeEdgeLeaves * .35f, entry.routeEdgeLeaves, inside));
                 // Trampled margin: short, still closed turf at the edge (thinning it shows single boards), rising into the full sward.
                 height *= Mathf.Lerp(.28f, 1f, edge);
                 cover *= Mathf.Lerp(.65f, 1f, edge);
@@ -337,10 +361,21 @@ namespace Vastcore.RegionMap
             return new Vector3(height, cover, root);
         }
 
-        private bool Allowed(RegionPackageGrassSettings entry, RegionPackagePolygon area, float x, float z)
+        private float RouteMargin(RegionPackageGrassSettings entry, float x, float z)
         {
-            if (!InArea(entry, area, x, z)) return false;
-            return entry.routeClearance <= 0f || route.Length < 2 || RouteDistance(x, z) >= entry.routeClearance;
+            if (route.Length < 2 || (entry.routeClearance <= 0f && entry.routeFeather <= 0f)) return float.MaxValue;
+            return RouteDistance(x, z) - Mathf.Max(0f, entry.routeClearance);
+        }
+
+        private void PlantRouteEdgeLeaves(RegionGrasslandCover.MeadowCurtainMesh tile, Vector3 ground, Vector3 normal,
+            float growth, float variety, float wind, float spacing, float height, float routeMargin)
+        {
+            // Spread short leaves across the cell, leaving room for the leaf tips beside the walk.
+            float width = Mathf.Min(spacing * 1.65f, Mathf.Max(0f, routeMargin - .01f));
+            float rise = Mathf.Min(height * 1.18f, .18f);
+            tile.PlantRouteEdgeLeaves(ground - Vector3.up * .009f, normal, Slope(normal), Tint(growth, variety, false, 0f),
+                wind, width, rise);
+            RouteEdgeLeafPlants++;
         }
 
         private static bool InArea(RegionPackageGrassSettings entry, RegionPackagePolygon area, float x, float z)

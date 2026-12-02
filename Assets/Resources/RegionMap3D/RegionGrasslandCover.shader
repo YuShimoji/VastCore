@@ -174,6 +174,11 @@ Shader "Vastcore/RegionGrasslandCover"
                 float3 rootWS = TransformObjectToWorld(root);
                 float eyeDistance = distance(rootWS, _WorldSpaceCameraPos);
                 float layer = input.rootAndLayer.w;
+                #if defined(GRASSLAND_TUSSOCKS)
+                bool routeEdgeLeaf = input.tussock.z == 0.375;
+                #else
+                const bool routeEdgeLeaf = false;
+                #endif
                 float2 band = layer > 1.5 ? float2(8.0, 16.0) : layer > 0.5 ? float2(18.0, 33.0) : float2(38.0, 86.0);
                 float reach = lerp(0.74, 1.0, input.plant.g);
                 if (_GrasslandContinuous > 0.5)
@@ -191,7 +196,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 #if defined(SWARD_LAYER_REVIEW)
                 {
                     bool card = input.tussock.z > 1.55 && input.tussock.z < 1.85;
-                    bool nearBlade = layer > 2.125 && layer < 2.375;
+                    bool nearBlade = routeEdgeLeaf || (layer > 2.125 && layer < 2.375);
                     if (_SwardReviewLayer < 1.5 ? !card : !nearBlade)
                     {
                         Varyings hidden = (Varyings)0;
@@ -370,7 +375,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 {
                     // Align close 3D accent blades with the calibrated dry-olive meadow curtain palette.
                     half hNorm = saturate(offset.y * 1.45h);
-                    if (swardBlade) hNorm = lerp(0.35h, 1.0h, hNorm);
+                    if (swardBlade || routeEdgeLeaf) hNorm = lerp(0.35h, 1.0h, hNorm);
                     half3 bladeBase = RegionDisplayToLinear(half3(0.18h, 0.21h, 0.10h));
                     half3 bladeMid = RegionDisplayToLinear(half3(0.34h, 0.37h, 0.17h));
                     half3 bladeTip = RegionDisplayToLinear(half3(0.45h, 0.45h, 0.22h));
@@ -380,7 +385,7 @@ Shader "Vastcore/RegionGrasslandCover"
                         : lerp(bladeMid, bladeTip, (hNorm - 0.45h) / 0.55h);
                     cBlade = lerp(cBlade, headCol, input.plant.a * smoothstep(0.25h, 0.75h, hNorm));
                     cBlade *= lerp(0.84h, 1.14h, input.plant.g);
-                    leafLinear = cBlade * lerp(swardBlade ? 0.84h : 0.56h, 1.04h, smoothstep(0.05h, 0.70h, hNorm));
+                    leafLinear = cBlade * lerp(swardBlade || routeEdgeLeaf ? 0.84h : 0.56h, 1.04h, smoothstep(0.05h, 0.70h, hNorm));
                     if (layer > 1.5 && layer < 2.5)
                     {
                         float accentFade = (1.0 - smoothstep(10.0, 16.5, eyeDistance)) * swardBladeFade;

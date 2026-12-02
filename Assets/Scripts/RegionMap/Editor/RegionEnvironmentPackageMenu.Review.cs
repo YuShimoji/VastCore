@@ -163,6 +163,8 @@ namespace Vastcore.RegionMap.Editor
                 .Sum(f => TriangleCount(f.sharedMesh));
             string result = FormattableString.Invariant(
                 $"menu={OpenSelectedMenu}\npackage={id}\nprefabBuildMs={prefabBuildMs:F1}\nopenMs={watch.Elapsed.TotalMilliseconds:F1}\nparts={layout.parts.Length}\nviews={layout.views.Length}\ndecals={decals}\ngrassPlanted={planted}\ngrassBuildMs={(grass ? grass.BuildMilliseconds : 0):F1}\ngrassMeshCount={(grass ? grass.GetComponentsInChildren<MeshRenderer>().Length : 0)}\ngrassTriangles={(grass ? grass.GetComponentsInChildren<MeshFilter>().Sum(f => TriangleCount(f.sharedMesh)) : 0)}\nlodGroups={groups.Length}\nlod0Triangles={triangles}\nsunAzimuth={azimuth:F1}\nbankReflections={package.GetComponentsInChildren<RegionWaterBankReflection>().Length}\nbankReflectionsShown={reflected}\nbankReflectionPlaneRmsMetres={planeRms:F3}\nbankReflectionSamples={planeSamples}");
+            if (grass)
+                result += FormattableString.Invariant($"\nrouteEdgeLeafPlants={grass.RouteEdgeLeafPlants}");
             File.WriteAllText(Path.Combine(folder, "unity-metrics.txt"), result);
 
             // Bank reflections render for the capture camera at the capture's 16:9 before each shot.

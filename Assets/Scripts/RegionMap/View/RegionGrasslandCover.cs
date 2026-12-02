@@ -29,6 +29,7 @@ namespace Vastcore.RegionMap
         private const float UnderstoryProjection = 2.25f;
         private const float InclinedCrownProjection = 2.4f;
         private const float MeadowRibbon = 0.25f;
+        private const float RouteEdgeLeaf = 0.375f;
         private const float CrownWithRibbons = 2.0625f;
         private const float MeadowSideProjection = 1.4375f;
         private const float MeadowBodyProjection = 1.46875f;
@@ -529,13 +530,14 @@ namespace Vastcore.RegionMap
                     nearSwardOnly ? NearSwardBladeLayer : ShortGrassLayer);
             }
 
-            internal void PlantFineLeaves(Vector3 foot, Vector3 groundNormal, Vector2 slope, Color32 color,
-                float yaw, float width, float height, int count = 20)
+            internal void PlantRouteEdgeLeaves(Vector3 foot, Vector3 groundNormal, Vector2 slope, Color32 color,
+                float yaw, float width, float height)
             {
+                // The regular detail layer keeps these leaves through the near-sward blade transition.
                 var root = new Vector4(foot.x, foot.y, foot.z, DetailLayer);
                 int first = _builder._vertices.Count;
-                _builder.AddFineLeaves(foot, root, color, slope, false, width, height, count, yaw,
-                    Mathf.RoundToInt(foot.x * 81f), Mathf.RoundToInt(foot.z * 81f), 25231u);
+                _builder.AddFineLeaves(foot, root, color, slope, false, width, height, 24, yaw,
+                    Mathf.RoundToInt(foot.x * 81f), Mathf.RoundToInt(foot.z * 81f), 25231u, routeEdge: true);
                 for (int i = first; i < _builder._vertices.Count; i++)
                     _builder._surfaceNormals.Add(groundNormal);
             }
@@ -1180,10 +1182,11 @@ namespace Vastcore.RegionMap
             }
 
             internal void AddFineLeaves(Vector3 foot, Vector4 root, Color32 light, Vector2 slope, bool low,
-                float width, float height, int leaves, float yaw, int ix, int iz, uint salt, bool meadow = false)
+                float width, float height, int leaves, float yaw, int ix, int iz, uint salt, bool meadow = false,
+                bool routeEdge = false)
             {
                 var rake = new Vector3(Mathf.Cos(yaw), 0f, Mathf.Sin(yaw)) * (width * 0.16f);
-                Vector3 projection = meadow ? new Vector3(0, 0, MeadowRibbon) : Vector3.zero;
+                Vector3 projection = new Vector3(0, 0, routeEdge ? RouteEdgeLeaf : meadow ? MeadowRibbon : 0f);
                 for (int blade = 0; blade < leaves; blade++)
                 {
                     float len = RegionNoise.Hash01(ix, iz, salt + (uint)(21 + 8 * blade));
@@ -1196,6 +1199,12 @@ namespace Vastcore.RegionMap
                     float spread = width * Mathf.Lerp(0.21f, 0.47f, 1f - len);
                     Vector3 start = foot + outward * (width * (0.020f + 0.073f * jitter));
                     Vector3 curve = outward * spread + rake * len;
+                    if (routeEdge)
+                    {
+                        // Give the short leaves individual roots across the cell and a low canopy of leaning blades.
+                        start += outward * (width * .22f * len);
+                        side *= 1.3f;
+                    }
                     if (meadow)
                     {
                         // Layers in the same clump share their root area, with open curves below tall sparse stems.
