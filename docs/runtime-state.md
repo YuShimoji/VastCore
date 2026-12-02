@@ -69,7 +69,7 @@ Last Updated: 2026-12-02
   - 音・機体・屋内・会話：①環境音（機関音3重鳴り解消・5点バイオーム/昼夜/AGL風/洞窟残響/移動音連動）、②SE（実`.ogg`橋渡し、`Pick()`偏り・クールダウン・カスタム減衰・`forceToMono`）、③飛空艇（ロフト気嚢・NACA尾翼・カテナリー索・ナセル＋CNT PBR）、④屋内（部屋別Flush・陰影5灯・ReflectionProbe 4基・動的室内光・ラグコライダ・建具トリム）、⑤会話・UI（NonAlloc視線・対話カメラ・ロボ回避・JSONキャッシュ・UIプーリング・`cook`分岐、`Packages/com.yushimoji.narrativegen`＋`VoyageNarrativeSession`で`ScreenFrameBuilder`直結、2026-12-01 `D:\vcv\VastCore` Unity 6000.3.6f1 EditMode `VoyageNarrativeTests` 5/5 PASS）。
   - 探索・洞窟・移動：⑥移動・探索（3レイ壁滑り/コヨーテ/しゃがみ/バギー安定・衝突音/手動ドローン・240mスキャン/建物コライダ）、⑦洞窟（`layered-cave`統合＋物体空間PBR＋Near崖口・実ダイブ進入）、⑧2D地図（`RegionDungeons`表示）、⑨ファストトラベル統一（`FastTravelRegistry`・発見カード・永続化）。`RegionMapPreview` 0エラー、`D:\vcv-gp\VastCore` コンパイル通、EditMode 751/759（新規4/4・関連27/27全通、失敗8件は既存/非グラフィック固有。`CaveMouth` TXエラー0）。未確認：`Voyage.unity`再保存、実機目視/試聴。
 
-- Hydrology Mission 01 は住宅の屋外・カーポート・扉を閉じた室内・雨停止後を PC Play Mode の音声付き連続映像で確認し、GPU を別計測した。通常入口と証拠は [DS-013](02_design/COASTAL_WATER_SPEC.md#hydrology-mission-01)。残りは本人の美術採否。
+- Hydrology は [Mission 01](02_design/COASTAL_WATER_SPEC.md#hydrology-mission-01) の雨天・音響・GPU 計測を保持。[Mission 02](02_design/COASTAL_WATER_SPEC.md#hydrology-mission-02) の集水・越流・排水、側溝の水位と範囲の変化を PC Play Mode で確認。本人の美術採否待ち。
 
 ## External Pulse And Remote Resume
 

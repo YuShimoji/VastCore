@@ -1,6 +1,10 @@
 Shader "Vastcore/Residential Rain Film"
 {
-    Properties { _Film("Water level, rain intensity, seconds", Vector) = (0,0,0,0) }
+    Properties
+    {
+        _Film("Water level, rain intensity, seconds", Vector) = (0,0,0,0)
+        _GeometryWater("Water surface already clipped to shoreline", Float) = 0
+    }
     SubShader
     {
         Tags { "RenderType" = "Transparent" "Queue" = "Transparent-25" "RenderPipeline" = "UniversalPipeline" }
@@ -17,6 +21,7 @@ Shader "Vastcore/Residential Rain Film"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _Film;
+                float _GeometryWater;
             CBUFFER_END
 
             struct Attributes { float3 positionOS : POSITION; float2 uv : TEXCOORD0; };
@@ -37,7 +42,8 @@ Shader "Vastcore/Residential Rain Film"
                 float2 p = input.positionWS.xz;
                 float variation = VastcoreNoise2D(p * float2(4.1, 2.6));
                 float edge = dot(centred, centred) + variation * .44;
-                float amount = 1.0 - smoothstep(.44, .91, edge / (.35 + _Film.x * .65));
+                float amount = _GeometryWater > 0.5 ? 1.0 : 1.0 - smoothstep(.44, .91, edge / (.35 + _Film.x * .65));
+                if (_GeometryWater > 1.5) amount = smoothstep(0.0, .004, input.uv.x);
                 clip(amount - .01);
                 float2 ripple = VastcoreRainRippleSlope(p, _Film.z, _Film.y);
                 float3 normal = normalize(float3(ripple.x * .48, 1.0, ripple.y * .48));
@@ -46,7 +52,8 @@ Shader "Vastcore/Residential Rain Film"
                 float3 sky = lerp(float3(.24, .30, .35), float3(.55, .62, .69), grazing);
                 float glint = saturate(dot(ripple, ripple) * 3.4);
                 sky += glint * float3(.19, .22, .25);
-                return half4(sky, amount * saturate(_Film.x * .85) * (.32 + grazing * .44));
+                float alpha = _GeometryWater > 0.5 ? amount * (.56 + grazing * .34) : amount * saturate(_Film.x * .85) * (.32 + grazing * .44);
+                return half4(sky, alpha);
             }
             ENDHLSL
         }

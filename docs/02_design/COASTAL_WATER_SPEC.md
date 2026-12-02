@@ -92,3 +92,11 @@ Unity 6000.3.6f1、URP 17.3。`Vastcore > Water > Open Coastal Water Sample` ま
 - 再確認は `Vastcore.RegionMap.Editor.RegionEnvironmentPackageMenu.ReviewResidentialRainFromCommandLine`。同じ経路に `-rainReviewMode capture` で映像・音声を収録し、`-rainReviewMode gpu` で画像読戻しと音声収録を外して、カメラ描画の GPU 時間を GPU Recorder で測る。CPU 側の描画投入にかかった時間も別列に記録する。美術採択は本人が行う。[計測 CSV](<D:/AI-Runs/VastCore/hydrology-mission-01/rain-interior-gpu/UrbanSuburbanResidential/frame-timings.csv>)
 
 完成想定図に対し、沖には揃いすぎた大きな波峰の列、浅い角度に細い筋が残る。浜礫の輪郭も角張る。法面の岩肌の割れ目と草の群生、遠い尾根の植生の塊はさらに実寸の差が必要。条件を変える次の地点では遠景の輪郭と接地を別々に検証し、泡や細波の反復は静止画に加えて動きで照合する。
+
+## Hydrology Mission 02
+
+- `Vastcore > Region Map > Environment Packages > Open Residential Dynamic Hydrology Pilot` で Play。C でタンク・容器・側溝・歩行を切替、1〜5 が Mission 01 と同じ気象操作。H は水量計算の時間のみ 1→60→1200 倍に切替、J で排水。雨停止後も残水は減水を続ける。
+- BrickBungalow の片側の軒樋が受ける水平投影は約 52.44 m²、集水効率 90%、密閉タンク 1,130 L・有効水深 0.88 m は試験用の仮定。タンクと Supplemental Asset Order 01 の接続管を、検収時の取り付け位置と同期 LOD で利用する。容器には既存 Mop bucket のシーン内複製を開口して使い、内形に沿う水面を描く。[Phase 02 接続管の実機検収](<D:/AI-Runs/VastCore/blender-phase02-pilot/rainwater-connector-acceptance/index.html>)
+- 側溝は実際の路面コライダーを 0.075 m 間隔でサンプリング。低点から連結する地表が計測範囲の外周へ達する高さで容量を決め、三角形を水位で切って容量と水面面積を求める。降雨量は上限水面の水平面積に換算する。タンクの越流・蛇口排水は敷地地表に放流し、離れた側溝はその区画の降雨で増水する。
+- 水量を 0.1 秒程度ごとに L で積算し、排水・越流も L および L/s で記録する。降雨描画・路面湿潤と別に蓄え、波紋は水面位置で描く。池や湖にも容量と水位の関係は適用できる。流域からの流入量、貯留区画間の流量と伝達時間、河道断面や広域の氾濫は追加の処理を要する。
+- PC Editor Play Mode でタンク 1,130 L、容器 33.38 L の満水・越流、側溝 72.35 L・13.52 m²・最大水深 19.7 mm、降雨停止後の残水と排水後のゼロを確認。再現は `Vastcore.RegionMap.Editor.RegionEnvironmentPackageMenu.ReviewResidentialHydrologyFromCommandLine`。美術採択は本人が行う。[状態比較](<D:/AI-Runs/VastCore/hydrology-mission-02/final/ResidentialHydrology/state-comparison.jpg>)・[水収支 CSV](<D:/AI-Runs/VastCore/hydrology-mission-02/final/ResidentialHydrology/water-balance.csv>)
