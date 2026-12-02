@@ -55,10 +55,14 @@ namespace Vastcore.RegionMap.Editor
                 RegionTerrainViewMenu.UseBuildQuality();
                 string[] ids = RequestedPackages(RegionMapMenu.Argument("-environmentPackage", "all"));
                 bool quick = RegionMapMenu.Argument("-environmentQuickReview", "false") == "true";
+                bool existingPrefab = RegionMapMenu.Argument("-environmentExistingPrefab", "false") == "true";
                 foreach (string id in ids)
                 {
                     var buildWatch = Stopwatch.StartNew();
-                    Rebuild(id);
+                    if (!existingPrefab)
+                        Rebuild(id);
+                    else if (!AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(id)))
+                        throw new FileNotFoundException("No existing environment prefab", PrefabPath(id));
                     buildWatch.Stop();
                     CapturePackage(id, quick, buildWatch.Elapsed.TotalMilliseconds);
                 }

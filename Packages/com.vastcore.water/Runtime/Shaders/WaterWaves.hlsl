@@ -14,6 +14,8 @@ CBUFFER_START(UnityPerMaterial)
     float4 _DeepWater;
     float4 _ShallowWater;
     float4 _BedTint;
+    float4 _Absorption; // RGB extinction per metre, suspended material
+    float _WaterRoughness;
     float4 _Breaking;  // curl, spray
     float _FilmFoam;
     float4 _SwashShape; // active footprint count, deflection strength
@@ -83,19 +85,38 @@ float SeaAmplitude(float2 p, float distance)
     return _Wave.x * detail * lerp(beach, 1.0, _Bank.x);
 }
 
-float3 WavePhases(float2 p)
+// Keep the shore's prescribed arrival phase. Waves farther out travel in groups with slowly changing crest lengths.
+float OffshoreBlend(float distance)
+{
+    return 1.0 - smoothstep(-46.0, -max(9.0, _Shore.w + 5.0), distance);
+}
+
+float3 WavePhases(float2 p, float distance)
 {
     float2 second = normalize(float2(_Motion.x + 0.15, _Motion.y - 0.47));
     float2 third = normalize(float2(_Motion.x, _Motion.y + 0.81));
-    return float3(MainWavePhase(p),
-        dot(second, p) * (_Wave.y * 1.89) - _WaterTime * _Wave.z * 1.47 + 1.3,
-        dot(third, p) * (_Wave.y * 4.35) - _WaterTime * _Wave.z * 1.95);
+    float offset = OffshoreBlend(distance);
+    float group = sin(dot(p, float2(0.036, 0.084)) - _WaterTime * 0.35);
+    float crossing = sin(dot(p, float2(0.074, -0.106)) - _WaterTime * 0.22 + 1.7);
+    return float3(MainWavePhase(p) + offset * (1.18 * group + 0.68 * crossing),
+        dot(second, p) * (_Wave.y * 1.89) - _WaterTime * _Wave.z * 1.47 + 1.3 + offset * 0.9 * crossing,
+        dot(third, p) * (_Wave.y * 4.35) - _WaterTime * _Wave.z * 1.95 + offset * 0.7 * group);
+}
+
+float3 WaveWeights(float2 p, float distance)
+{
+    float offset = OffshoreBlend(distance);
+    float group = cos(dot(p, float2(0.061, -0.041)) - _WaterTime * 0.29);
+    float interference = sin(dot(p, float2(0.025, 0.118)) - _WaterTime * 0.31);
+    return float3(0.84 - offset * (0.24 + 0.16 * group),
+        (0.25 + offset * (0.09 + 0.09 * group)) * _Motion.z,
+        (0.065 + offset * (0.03 + 0.025 * interference)) * _Motion.z);
 }
 
 float SeaHeight(float2 p, float distance)
 {
-    float3 phase = WavePhases(p);
-    float height = SeaAmplitude(p, distance) * dot(cos(phase), float3(0.84, 0.25 * _Motion.z, 0.065 * _Motion.z));
+    float3 phase = WavePhases(p, distance);
+    float height = SeaAmplitude(p, distance) * dot(cos(phase), WaveWeights(p, distance));
     height -= BarrierCrestLowering(distance, p.y, phase.x, height);
     if (_Bank.x < 0.5 && distance > -21.0)
         height = max(height, distance * _Bank.y + 0.034);
@@ -108,12 +129,13 @@ float3 SeaDisplacement(float2 p, float distance, out float3 normal)
     float3 dx = float3(1, 0, 0);
     float3 dz = float3(0, 0, 1);
     float amplitude = SeaAmplitude(p, distance);
-    float3 phase = WavePhases(p);
-    AddWave(_Motion.xy, phase.x, _Wave.y, amplitude * 0.84, _Wave.w * 0.75, move, dx, dz);
+    float3 phase = WavePhases(p, distance);
+    float3 weights = WaveWeights(p, distance);
+    AddWave(_Motion.xy, phase.x, _Wave.y, amplitude * weights.x, _Wave.w * 0.75, move, dx, dz);
     AddWave(normalize(float2(_Motion.x + 0.15, _Motion.y - 0.47)), phase.y, _Wave.y * 1.89,
-        amplitude * 0.25 * _Motion.z, _Wave.w * 0.17, move, dx, dz);
+        amplitude * weights.y, _Wave.w * 0.17, move, dx, dz);
     AddWave(normalize(float2(_Motion.x, _Motion.y + 0.81)), phase.z, _Wave.y * 4.35,
-        amplitude * 0.065 * _Motion.z, _Wave.w * 0.08, move, dx, dz);
+        amplitude * weights.z, _Wave.w * 0.08, move, dx, dz);
     move.xz *= smoothstep(0.0, 6.0, -distance);
     normal = normalize(cross(dz, dx));
     if (_Bank.x > 0.5 && distance >= -7.2)

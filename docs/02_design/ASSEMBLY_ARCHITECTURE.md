@@ -237,11 +237,11 @@ Heightmap integration is injected through `IHeightmapFieldFactory` to avoid cycl
 
 ## 7. 2026-11-21 Addendum (RegionMap Assembly)
 
-地域鳥瞰図と探索（SP-021）のためのアセンブリ。既存のどのアセンブリにも依存せず、既存のどのランタイムアセンブリからも参照されない（依存グラフの独立した島）。
+地域鳥瞰図と探索（SP-021）のためのアセンブリ。住宅の降雨試作は共有 `Vastcore.Weather` の雨幕を使用する。探索を利用する側からは `Vastcore.Voyage` が参照する。
 
 | Assembly | Directory | rootNamespace | autoReferenced | References |
 |----------|-----------|---------------|----------------|------------|
-| `Vastcore.RegionMap` | `Assets/Scripts/RegionMap/` | `Vastcore.RegionMap` | false | `UnityEngine.UI`, `Unity.InputSystem`, `Unity.RenderPipelines.Core.Runtime`, `Unity.RenderPipelines.Universal.Runtime` |
+| `Vastcore.RegionMap` | `Assets/Scripts/RegionMap/` | `Vastcore.RegionMap` | false | `Vastcore.Weather`, `UnityEngine.UI`, `Unity.InputSystem`, `Unity.RenderPipelines.Core.Runtime`, `Unity.RenderPipelines.Universal.Runtime` |
 | `Vastcore.RegionMap.Editor` (Editor only) | `Assets/Scripts/RegionMap/Editor/` | `Vastcore.RegionMap.Editor` | false | `Vastcore.RegionMap` |
 
 - `Vastcore.Tests.EditMode` に `Vastcore.RegionMap` への参照を追加した（`RegionMapTests.cs` のため）。
@@ -265,7 +265,7 @@ Heightmap integration is injected through `IHeightmapFieldFactory` to avoid cycl
 | Assembly | Directory | autoReferenced | References |
 |----------|-----------|----------------|------------|
 | `Vastcore.Water` | `Packages/com.vastcore.water/Runtime/` | false | UnityEngine。シェーダーは URP 17.3 の HLSL を使用 |
-| `Vastcore.CoastalWater` | `Assets/Environments/CoastalWater/` | false | `Vastcore.Water`, `Unity.InputSystem` |
+| `Vastcore.CoastalWater` | `Assets/Environments/CoastalWater/` | false | `Vastcore.Water`, `Unity.InputSystem`, `Unity.RenderPipelines.Universal.Runtime` |
 | `Vastcore.CoastalWater.Editor` | `Assets/Environments/CoastalWater/Editor/` | false | `Vastcore.Water`, `Vastcore.CoastalWater`, `Unity.RenderPipelines.Core.Runtime`, `Unity.RenderPipelines.Universal.Runtime` |
 
 岸の断面と海況は水パッケージへ渡す。浜・道路・撮影は上位の環境サンプルが持つ。地域探索への接続点も上位に置く。

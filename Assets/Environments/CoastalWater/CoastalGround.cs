@@ -131,7 +131,7 @@ namespace Vastcore.CoastalWater
             material.SetVector("_Landscape", landscape);
         }
 
-        private float Elevation(float d, float z)
+        internal float Elevation(float d, float z)
         {
             if (!barrier && d <= landscapeStart) return shore.ReceivingY(d);
             float inland = Mathf.Max(0f, d - landscapeStart);

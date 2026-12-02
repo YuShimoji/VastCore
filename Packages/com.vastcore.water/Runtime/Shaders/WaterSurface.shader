@@ -5,6 +5,8 @@ Shader "Vastcore/Water/Surface"
         _DeepWater("Deep Water", Color) = (0.10, 0.24, 0.28, 1)
         _ShallowWater("Shallow Water", Color) = (0.24, 0.44, 0.41, 1)
         _BedTint("Shallow Bed", Color) = (0.33, 0.27, 0.21, 1)
+        [HideInInspector] _Absorption("Absorption", Vector) = (1.05, 0.34, 0.22, 0.18)
+        [HideInInspector] _WaterRoughness("Water Roughness", Float) = 0.12
         [NoScaleOffset] _RippleNormal("Ripple Normal", 2D) = "bump" {}
         [NoScaleOffset] _FoamMask("Foam Mask", 2D) = "gray" {}
     }
@@ -24,8 +26,11 @@ Shader "Vastcore/Water/Surface"
             #pragma fragment Frag
             // The PC renderer is Forward+; without this keyword the main light can lose its strength (TD-023).
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_local_fragment _ COASTAL_SCENE_REFRACTION
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
             #include "WaterLighting.hlsl"
             #include "WaterWaves.hlsl"
 
@@ -72,6 +77,25 @@ Shader "Vastcore/Water/Surface"
                 return RotateRipple(normal, float2(axes.x, -axes.y)) * visible;
             }
 
+            #if defined(COASTAL_SCENE_REFRACTION)
+            bool SubmergedHit(float2 uv, float3 surface, out float3 hit)
+            {
+                float depth = SampleSceneDepth(uv);
+                #if UNITY_REVERSED_Z
+                bool hasGeometry = depth > 0.0001;
+                #else
+                bool hasGeometry = depth < 0.9999;
+                depth = lerp(UNITY_NEAR_CLIP_VALUE, 1.0, depth);
+                #endif
+                hit = surface;
+                if (!hasGeometry) return false;
+                hit = ComputeWorldSpacePosition(uv, depth, UNITY_MATRIX_I_VP);
+                float3 cameraRay = surface - GetCameraPositionWS();
+                // Reject foreground silhouettes or geometry protruding through the surface at the offset UV.
+                return hit.y < surface.y - 0.012 && dot(hit - surface, cameraRay) > 0.02;
+            }
+            #endif
+
             half4 Frag(Varyings input) : SV_Target
             {
                 float3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
@@ -103,21 +127,44 @@ Shader "Vastcore/Water/Surface"
 
                 float2 shoreDrift = p - _Motion.xy * time * 0.43;
                 float scatter = WaterNoise(shoreDrift * float2(0.3, 0.37));
-                float depth = max(0.01, ShoreDepth(d) + (1.0 - _Bank.x) * input.elevation);
-                float attenuation = 1.0 - exp2(-depth * 0.43);
-                float3 body = lerp(_ShallowWater.rgb, _DeepWater.rgb, attenuation);
-                float seeBed = (1.0 - _Bank.x) * exp2(-depth * 5.4) * 0.84;
-                body = lerp(body, _BedTint.rgb, seeBed);
-                float thinCrest = saturate(input.elevation / max(0.05, _Wave.x)) * (1.0 - attenuation * 0.78);
-                body = body * (0.68 + 0.32 * saturate(n.y) + 0.18 * scatter)
-                    + thinCrest * float3(0.018, 0.083, 0.070);
+                float waterDepth = max(0.01, ShoreDepth(d) + (1.0 - _Bank.x) * input.elevation);
+                float3 refracted = refract(-view, n, 0.750);
+                float opticalPath = waterDepth / max(0.48, -refracted.y);
+                float3 bottom = _BedTint.rgb;
+                #if defined(COASTAL_SCENE_REFRACTION)
+                [branch]
+                if (waterDepth < 4.8)
+                {
+                    float2 uv = GetNormalizedScreenSpaceUV(input.positionCS);
+                    float3 hit;
+                    if (SubmergedHit(uv, input.positionWS, hit))
+                    {
+                        float2 normalVS = TransformWorldToViewDir(n - float3(0, 1, 0), false).xy;
+                        float2 shiftedUV = clamp(uv + normalVS * min(0.017, waterDepth * 0.014), 0.001, 0.999);
+                        float3 shiftedHit;
+                        if (!SubmergedHit(shiftedUV, input.positionWS, shiftedHit)) shiftedUV = uv;
+                        opticalPath = max(0.01, input.positionWS.y - hit.y) / max(0.48, -refracted.y);
+                        bottom = SampleSceneColor(shiftedUV);
+                    }
+                }
+                #endif
 
-                float3 reflected = reflect(-view, n);
-                float3 sky = WaterSky(reflected);
-                float fresnel = 0.025 + 0.70 * pow(1.0 - saturate(dot(view, n)), 5.4);
+                float3 transmittance = exp(-opticalPath * (_Absorption.rgb + _Absorption.a * 0.55));
+                float3 scatterColor = lerp(_ShallowWater.rgb, _DeepWater.rgb, 1.0 - exp(-waterDepth * 0.24));
+                float3 body = lerp(scatterColor * (0.81 + 0.19 * saturate(n.y) + 0.14 * scatter), bottom, transmittance);
+                float thinCrest = saturate(input.elevation / max(0.05, _Wave.x)) * exp(-waterDepth * 0.19);
+                body += thinCrest * float3(0.014, 0.055, 0.046);
+
+                // When one pixel spans metres of the ocean, integrate some of the distant crest slopes into its reflection.
+                float distantReflection = smoothstep(0.38, 2.8, footprint) * 0.62;
+                float3 reflectionNormal = normalize(lerp(n, float3(0, 1, 0), distantReflection));
+                float3 reflected = reflect(-view, reflectionNormal);
+                float3 sky = WaterSky(normalize(lerp(reflected, float3(0, 1, 0), _WaterRoughness * 0.38)));
+                float fresnel = 0.0204 + 0.9796 * pow(1.0 - saturate(dot(view, reflectionNormal)), 5.0);
                 float3 color = lerp(body, sky * 0.86, fresnel);
                 Light sun = GetMainLight();
-                float spec = pow(saturate(dot(n, SafeNormalize(view + sun.direction))), 65.0);
+                float rough = max(_WaterRoughness, footprint * 0.12);
+                float spec = pow(saturate(dot(reflectionNormal, SafeNormalize(view + sun.direction))), clamp(1.0 / (rough * rough), 12.0, 280.0));
                 color += sun.color * spec * (0.024 + fresnel * 0.057);
 
                 float steep = saturate(input.elevation / max(0.08, _Wave.x) + 0.33 * (1.0 - n.y));

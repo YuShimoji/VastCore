@@ -20,6 +20,10 @@ namespace Vastcore.Water
         public float Spray = 0.65f;
         public Color DeepWater = new Color(0.10f, 0.24f, 0.28f);
         public Color ShallowWater = new Color(0.24f, 0.44f, 0.41f);
+        [Tooltip("Red, green and blue light extinction coefficients per metre.")]
+        public Vector3 Absorption = new Vector3(1.05f, 0.34f, 0.22f);
+        [Range(0f, 1f)] public float Turbidity = 0.18f;
+        [Range(0.02f, 0.4f)] public float Roughness = 0.12f;
         public Texture2D RippleNormal;
         public Texture2D FoamMask;
 

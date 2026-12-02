@@ -1,6 +1,6 @@
 {
   "name": "Vastcore.CoastalWater",
   "rootNamespace": "Vastcore.CoastalWater",
-  "references": ["Vastcore.Water", "Unity.InputSystem"],
+  "references": ["Vastcore.Water", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime"],
   "autoReferenced": false
 }

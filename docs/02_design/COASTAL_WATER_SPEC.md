@@ -83,4 +83,10 @@ Unity 6000.3.6f1、URP 17.3。`Vastcore > Water > Open Coastal Water Sample` ま
 - 自然海岸担当の [潮間帯の岩棚](../../Assets/Art/Models/NAT/nat_stratified_slab/Intertidal%20rock%20shelf.prefab) は4.86×9.25 m、露出1.09 m、埋没0.25 m。浜では遡上帯を空け、両道路では護岸脚へ埋める。道路担当の [砂利と短草のPrefab](../../Assets/Prefabs/CoastalVerge/nat_coastal_verge.prefab) は0.881×1.322 m、草丈0.155〜0.195 m。両方とも既存素材を組んだ2 LOD。岸の接線、舗装端からの離隔、支持面を合わせてから配置の間隔と向きを変える。
 - `Landscape Seed` は地形と配置、`Headlands` は背後の起伏、`Shoreline.Offset` は岸の曲線、`ReceivingY` は接地と受け側の高さ、`Sea State` は海況。通常 Play で三地点の移動、海況切替、近中遠、平面水、時計の停止と再開を確認し、天端比較は時刻固定のUnity撮影で行った。1600×900の引きで配置物の負荷は、Unity Editor の描画と同期読み戻しの中央値で+0.81〜0.94 ms。PC PlayerのGPU単独時間は未計測。
 
+## Hydrology Mission 01
+
+- **海岸**は `Vastcore > Water > Open Coastal Water Sample` で Play。目の高さでは WASD で岸沿いを歩き、Q/E で見回し、C で視点を切り替える。沖の既存3波にうねりの群れと方向の交差を加え、岸の位相に戻す。`SeaState` の吸収・濁度・粗さを調整できる。水深と推定光路長を分け、URP の深度・不透明色は浅瀬の海底を透かすために使う。カメラの深度・不透明色の要求はサンプルのカメラに設定する。
+- **住宅**は `Vastcore > Region Map > Environment Packages > Open Residential Rain Pilot` で Play。1〜5 が晴天・小雨・雨・豪雨・雨上がり、T が乾燥の試験倍率。W/S で歩行、A/D で見回し、Space でカーポートを経由する経路を自動歩行する。雨幕は `WeatherField`、近くの雨粒と着弾はワールド座標の Particle System。路面と主要材質の湿り、側溝の水膜は別の値で乾燥する。遮蔽の検証対象は既存のカーポート。閉じた室内、動的な集水、住宅地向けの雨音が残る。
+- 同条件比較と録画は [Hydrology Mission 01](<D:/AI-Runs/VastCore/hydrology-mission-01/>)。海岸と住宅は PC / Direct3D11 を検証対象とした。製品の探索経路への統合、Mobile、GPU 単独の負荷、美術採択は未確認。
+
 完成想定図に対し、沖には揃いすぎた大きな波峰の列、浅い角度に細い筋が残る。浜礫の輪郭も角張る。法面の岩肌の割れ目と草の群生、遠い尾根の植生の塊はさらに実寸の差が必要。条件を変える次の地点では遠景の輪郭と接地を別々に検証し、泡や細波の反復は静止画に加えて動きで照合する。

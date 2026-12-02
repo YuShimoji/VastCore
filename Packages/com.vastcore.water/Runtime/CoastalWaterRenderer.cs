@@ -18,6 +18,8 @@ namespace Vastcore.Water
         private static readonly int DeepId = Shader.PropertyToID("_DeepWater");
         private static readonly int ShallowId = Shader.PropertyToID("_ShallowWater");
         private static readonly int BedTintId = Shader.PropertyToID("_BedTint");
+        private static readonly int AbsorptionId = Shader.PropertyToID("_Absorption");
+        private static readonly int RoughnessId = Shader.PropertyToID("_WaterRoughness");
         private static readonly int RippleId = Shader.PropertyToID("_RippleNormal");
         private static readonly int FoamMaskId = Shader.PropertyToID("_FoamMask");
         private static readonly int BreakingId = Shader.PropertyToID("_Breaking");
@@ -42,7 +44,7 @@ namespace Vastcore.Water
         }
 
         public CoastalWaterRenderer(Transform parent, Shoreline shore, Shader surface, Shader contact, Material receivingSurface,
-            IReadOnlyList<SwashObstacle> swashObstacles = null)
+            IReadOnlyList<SwashObstacle> swashObstacles = null, bool sceneRefraction = false)
         {
             if (shore == null || shore.EndZ <= shore.StartZ) throw new ArgumentException("Shoreline needs a positive length.", nameof(shore));
             if (!surface || !contact) throw new ArgumentException("Assign both VastCore water shaders.");
@@ -51,6 +53,12 @@ namespace Vastcore.Water
             root = new GameObject("Water");
             root.transform.SetParent(parent, false);
             waterMaterial = new Material(surface) { name = "Sea surface (instance)" };
+            if (sceneRefraction)
+            {
+                // The camera's opaque colour and depth copies must precede water, and shoreline spray must follow it.
+                waterMaterial.renderQueue = (int)RenderQueue.Transparent - 100;
+                waterMaterial.EnableKeyword("COASTAL_SCENE_REFRACTION");
+            }
             contactMaterial = new Material(contact) { name = "Shore contact (instance)" };
             if (shore.Bank == BankType.Barrier) contactMaterial.EnableKeyword("COASTAL_BARRIER");
 
@@ -103,6 +111,10 @@ namespace Vastcore.Water
                 flat ? 0f : Mathf.Clamp01(state.Foam));
             Apply(waterMaterial, state, wave, motion, seconds);
             Apply(contactMaterial, state, wave, motion, seconds);
+            Vector3 absorption = Vector3.Max(Vector3.one * 0.001f, state.Absorption);
+            waterMaterial.SetVector(AbsorptionId, new Vector4(absorption.x, absorption.y, absorption.z,
+                Mathf.Clamp01(state.Turbidity)));
+            waterMaterial.SetFloat(RoughnessId, Mathf.Clamp(state.Roughness, 0.02f, 0.4f));
             contactMaterial.SetVector(BreakingId, new Vector4(Mathf.Clamp01(state.BreakerCurl), Mathf.Clamp01(state.Spray), 0f, 0f));
             if (receivingSurface) ApplyClock(receivingSurface, wave, motion, seconds);
             bool showContacts = amplitude > 0.001f;

@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
 using Vastcore.Water;
 
 namespace Vastcore.CoastalWater
@@ -84,6 +85,9 @@ namespace Vastcore.CoastalWater
         {
             if (Sites == null || Sites.Length == 0 || SeaStates == null || SeaStates.Length == 0) return;
             if (!sampleCamera) sampleCamera = GetComponent<Camera>();
+            var cameraData = sampleCamera.GetUniversalAdditionalCameraData();
+            cameraData.requiresColorTexture = true;
+            cameraData.requiresDepthTexture = true;
             if (!sky && !TryGetComponent(out sky)) sky = gameObject.AddComponent<Skybox>();
             if (!skyMaterial && SkyShader) skyMaterial = new Material(SkyShader);
             sky.material = skyMaterial;
@@ -98,7 +102,7 @@ namespace Vastcore.CoastalWater
                 if (crestOverride.HasValue) shore.CrestHeight = crestOverride.Value;
                 ground = new CoastalGround(gameObject.scene, site, this);
                 water = new CoastalWaterRenderer(ground.Transform, shore, OceanShader, ShoreShader,
-                    ground.ReceivingSurface, ground.SwashObstacles);
+                    ground.ReceivingSurface, ground.SwashObstacles, sceneRefraction: true);
             }
             finally
             {
@@ -167,9 +171,30 @@ namespace Vastcore.CoastalWater
                 if (key.cKey.wasPressedThisFrame) PlaceCamera(viewIndex + 1);
                 if (key.bKey.wasPressedThisFrame) flat = !flat;
                 if (key.spaceKey.wasPressedThisFrame) paused = !paused;
+                if (viewIndex == 0) Walk(key);
             }
             if (!paused) time += Time.deltaTime;
             SetFrame(seaIndex, time, flat);
+        }
+
+        private void Walk(Keyboard key)
+        {
+            float side = (key.dKey.isPressed ? 1f : 0f) - (key.aKey.isPressed ? 1f : 0f);
+            float ahead = (key.wKey.isPressed ? 1f : 0f) - (key.sKey.isPressed ? 1f : 0f);
+            float turn = (key.eKey.isPressed ? 1f : 0f) - (key.qKey.isPressed ? 1f : 0f);
+            if (turn != 0f) transform.rotation = Quaternion.AngleAxis(turn * 64f * Time.deltaTime, Vector3.up) * transform.rotation;
+            if (side == 0f && ahead == 0f) return;
+            Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+            Vector3 movement = Vector3.ClampMagnitude(forward * ahead + Vector3.Cross(Vector3.up, forward) * side, 1f);
+            Shoreline shore = Sites[siteIndex].Shore;
+            Vector3 position = transform.position + movement * (2.3f * Time.deltaTime);
+            position.z = Mathf.Clamp(position.z, shore.StartZ + 2f, shore.EndZ - 2f);
+            float minimum = shore.Bank == BankType.Barrier ? shore.BarrierWidth + 0.4f : 0.6f;
+            float maximum = Mathf.Max(minimum, shore.ReceivingWidth - 0.4f);
+            float distance = Mathf.Clamp(position.x - shore.X(0f, position.z), minimum, maximum);
+            position.x = shore.X(distance, position.z);
+            position.y = ground.Elevation(distance, position.z) + 1.68f;
+            transform.position = position;
         }
 
         private void OnGUI()
@@ -182,7 +207,7 @@ namespace Vastcore.CoastalWater
             var rect = new Rect(12, Screen.height - 60, Mathf.Min(670, Screen.width - 24), 48);
             GUILayout.BeginArea(rect, GUI.skin.box);
             GUILayout.Label(title);
-            GUILayout.Label("1–3 / N Coast   Tab Sea state   C Camera   B Flat comparison   Space Pause");
+            GUILayout.Label("1–3 / N Coast   Tab Sea state   C Camera   B Flat   Space Pause   WASD Walk   Q/E Look");
             GUILayout.EndArea();
         }
 

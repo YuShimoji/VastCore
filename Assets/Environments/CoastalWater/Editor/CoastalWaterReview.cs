@@ -16,6 +16,7 @@ namespace Vastcore.CoastalWater.Editor
     {
         private const string Folder = "Assets/Environments/CoastalWater";
         private const string ScenePath = Folder + "/CoastalWater.unity";
+        private const string PlayOutputKey = "Vastcore.CoastalWater.PlayReviewOutput";
 
         [MenuItem("Vastcore/Water/Open Coastal Water Sample")]
         public static void OpenSample()
@@ -44,6 +45,45 @@ namespace Vastcore.CoastalWater.Editor
             {
                 ShaderUtil.allowAsyncCompilation = previous;
             }
+            if (args.Contains("-coastalPlayReview"))
+            {
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                OpenSample();
+                SessionState.SetString(PlayOutputKey, Path.GetFullPath(args[output + 1]));
+                EditorApplication.EnterPlaymode();
+            }
+        }
+
+        [InitializeOnLoadMethod]
+        private static void RegisterPlayReview() => EditorApplication.playModeStateChanged += ReviewInPlayMode;
+
+        private static void ReviewInPlayMode(PlayModeStateChange state)
+        {
+            if (state != PlayModeStateChange.EnteredPlayMode) return;
+            string output = SessionState.GetString(PlayOutputKey, string.Empty);
+            if (string.IsNullOrEmpty(output)) return;
+            SessionState.EraseString(PlayOutputKey);
+            EditorApplication.delayCall += () =>
+            {
+                try
+                {
+                    Camera camera = Camera.main;
+                    if (!camera || !camera.TryGetComponent(out CoastalWaterSample sample) || !GameObject.Find("Sea surface"))
+                        throw new InvalidOperationException("The coastal surface did not start in Play Mode.");
+                    camera.aspect = 16f / 9f;
+                    using var capture = new FrameCapture(camera, 1280, 720);
+                    capture.Save(Path.Combine(output, "play-eye.png"));
+                    sample.PlaceCamera(2);
+                    capture.Save(Path.Combine(output, "play-overview.png"));
+                    File.WriteAllText(Path.Combine(output, "play-result.txt"), "CoastalWater.unity / Play Mode / eye and overview rendered");
+                    EditorApplication.Exit(0);
+                }
+                catch (Exception error)
+                {
+                    UnityEngine.Debug.LogException(error);
+                    EditorApplication.Exit(1);
+                }
+            };
         }
 
         private static void CaptureContactStudy(string output, bool roadOnly, bool frames)
