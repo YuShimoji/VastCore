@@ -86,6 +86,20 @@ namespace Vastcore.RegionMap
         public float patchContrast = 0f;
         /// <summary>Share (0-1) of wide curtains that carry the pale dry-grass tile. It reads as a white fan head when every plant has it.</summary>
         public float accent = 0.12f;
+        /// <summary>
+        /// RES-013 candidate B, comparison pilot (default off, so layouts without it plant exactly as before, with the shared shader
+        /// path, textures and meshes unchanged). On: inside the slice of <see cref="mainCanopyZ"/> and <see cref="mainCanopyMargin"/> the main
+        /// wide boards of both tiers (the 1 m planting grid and the near tier) are replaced by real leaf geometry read from
+        /// Resources/RegionMap3D/Res013BladeGeometry (the build fails without a valid one). The slice, the plants chosen and their
+        /// seeds, positions, heights, wind and tint are the same as candidate A's, so the same plant sites are replaced; the route-edge
+        /// short leaves, the root breakup and the near accent blades are untouched, and boards stay outside the slice. The leaves go
+        /// into the same tile meshes and draw batches as the boards.
+        /// </summary>
+        public bool mainBladeGeometryPilot = false;
+        /// <summary>Package z range [from, to] (m) of the pilot slice. The AlpineRiverReach walk's first 20 m by default.</summary>
+        public float[] mainCanopyZ = { -4f, 16f };
+        /// <summary>The pilot covers plants whose route margin (distance from the walk less routeClearance) is within this many metres.</summary>
+        public float mainCanopyMargin = 2.85f;
         /// <summary>Leaf tint (#RRGGBB, multiplies the meadow atlas). Empty: the atlas colour.</summary>
         public string tint = "";
         public int seed = 1;
@@ -95,6 +109,8 @@ namespace Vastcore.RegionMap
         public Vector2 Coverage => coverage is { Length: 2 } ? new Vector2(coverage[0], coverage[1]) : new Vector2(0.42f, 0.95f);
 
         public RegionPackagePolygon Area => new RegionPackagePolygon { points = area ?? Array.Empty<float>() };
+
+        public Vector2 MainCanopyZ => mainCanopyZ is { Length: 2 } ? new Vector2(mainCanopyZ[0], mainCanopyZ[1]) : new Vector2(-4f, 16f);
 
         /// <summary>Throws when the entry cannot be planted (bad polygon, ranges or spacing).</summary>
         public void Validate(string where)
@@ -123,6 +139,10 @@ namespace Vastcore.RegionMap
                 throw new ArgumentException("grassScatter " + name + ": patchContrast is a share within 0-1 in " + where);
             if (accent < 0f || accent > 1f)
                 throw new ArgumentException("grassScatter " + name + ": accent is a share within 0-1 in " + where);
+            if (mainCanopyZ is { Length: > 0 } && (mainCanopyZ.Length != 2 || !(mainCanopyZ[1] > mainCanopyZ[0])))
+                throw new ArgumentException("grassScatter " + name + ": mainCanopyZ is [from, to] with to above from in " + where);
+            if (!(mainCanopyMargin >= 0f) || mainCanopyMargin > 10f)
+                throw new ArgumentException("grassScatter " + name + ": mainCanopyMargin is metres within 0-10 in " + where);
             if (!string.IsNullOrEmpty(tint) && !ColorUtility.TryParseHtmlString(tint, out _))
                 throw new ArgumentException("grassScatter " + name + ": tint is not a colour in " + where);
         }
@@ -137,6 +157,17 @@ namespace Vastcore.RegionMap
     {
         private const float TileMetres = 24f;
         private const int DetailVariantSplit = 60;
+        // Main blade geometry pilot (candidate B): metres over which the slice edge hands over from leaves to boards (plants take either by a
+        // stable hash, with the leaf share rising from 0 at the edge to 1: candidate A's rule, so the same plants are chosen), the most
+        // triangles one entry's leaves may add (past it, plants keep their boards, never bare ground; set above the expected total so it
+        // does not change the plant count), the spread of a plant's turn about the wind (radians, either side), and the runtime radius
+        // and height each template is scaled by (the 1 m tier: half the curtain width and 0.8 of the plant height; the near tier: half
+        // the colony width and 0.9 of its height, as candidate A sized its cards).
+        private const float MainCanopyBlend = 1.2f;
+        private const int MainBladeTriangleCap = 600000;
+        private const float MainBladeYawSpread = 1.2f;
+        private const float MainBladeWideHeight = .8f;
+        private const float MainBladeNearHeight = .9f;
 
         /// <summary>The terrain renderer's material slot names as authored in the model, before the package's ground material replaced them.</summary>
         [Serializable]
@@ -157,6 +188,9 @@ namespace Vastcore.RegionMap
         /// <summary>Number of curtains and near clumps planted by the last build (for review metrics).</summary>
         public int Planted { get; private set; }
         public int RouteEdgeLeafPlants { get; private set; }
+        /// <summary>Plants drawn as pilot leaf geometry instead of boards, and the triangles of that geometry (for review metrics).</summary>
+        public int MainCanopyPilotPlants { get; private set; }
+        public int MainCanopyPilotTriangles { get; private set; }
         public double BuildMilliseconds { get; private set; }
 
         public void Configure(Transform terrain, Vector3[] standPoints, Vector3[] walkRoute, RegionPackageGrassSettings[] entries,
@@ -199,6 +233,8 @@ namespace Vastcore.RegionMap
         {
             Planted = 0;
             RouteEdgeLeafPlants = 0;
+            MainCanopyPilotPlants = 0;
+            MainCanopyPilotTriangles = 0;
             BuildMilliseconds = 0d;
             if (!ground || scatters == null || scatters.Length == 0) return;
             MeshCollider[] colliders = ground.GetComponentsInChildren<MeshCollider>();
@@ -235,6 +271,8 @@ namespace Vastcore.RegionMap
             _owned.Clear();
             Planted = 0;
             RouteEdgeLeafPlants = 0;
+            MainCanopyPilotPlants = 0;
+            MainCanopyPilotTriangles = 0;
         }
 
         private void Plant(RegionPackageGrassSettings entry, MeshCollider[] colliders, Material shared)
@@ -247,6 +285,8 @@ namespace Vastcore.RegionMap
             RegionGrasslandCover.UseSwardCurtains(material, bladeReach);
             bool rootBreakup = entry.routeFeather > 0f && entry.edgeRootBreakup > 0f;
             if (rootBreakup) material.EnableKeyword("SWARD_ROOT_STEMS");
+            // Candidate B reads and checks its leaf templates before anything is planted; a bad asset throws here, not mid-scene.
+            RegionGrasslandCover.BladeGeometry blades = entry.mainBladeGeometryPilot ? RegionGrasslandCover.LoadBladeGeometry() : null;
 
             RegionPackagePolygon area = entry.Area;
             Rect bounds = area.points.Length >= 6 ? area.Bounds() : LocalBounds(colliders);
@@ -257,6 +297,7 @@ namespace Vastcore.RegionMap
             Vector2 heightRange = entry.Height, coverage = entry.Coverage;
             uint salt = 4211u + (uint)entry.seed * 7919u;
             EdgeField edges = entry.routeFeather > 0f ? EdgeField.Build(this, entry, area, bounds, colliders, top, depth) : null;
+            int pilotTriangles = 0;
 
             // Wide curtains over the whole area.
             int columns = Mathf.CeilToInt(bounds.width / entry.spacing), rows = Mathf.CeilToInt(bounds.height / entry.spacing);
@@ -280,6 +321,15 @@ namespace Vastcore.RegionMap
                 var tile = Curtains(tiles, foot);
                 if (leafShare > 0f && RegionNoise.Hash01(i, j, salt + 6) < leafShare)
                     PlantRouteEdgeLeaves(tile, foot, normal, growth, variety, wind, entry.spacing, height, margin);
+                else if (blades != null && InMainCanopyPilot(entry, x, z, margin, RegionNoise.Hash01(i, j, salt + 31), pilotTriangles,
+                             blades.Wide.TriangleCount))
+                {
+                    // The wide tier is drawn from the shader's wide band, so its leaves spread over the whole 1 m cell like the board they replace.
+                    float radius = entry.spacing * Mathf.Lerp(1.25f, 1.91f, variety) * .5f;
+                    pilotTriangles += PlantBladeGeometry(tile, blades.Wide, foot - Vector3.up * .02f, normal, Tint(growth, variety, false, 0f),
+                        wind, radius, height * MainBladeWideHeight, true, i, j, salt + 9001u);
+                    MainCanopyPilotPlants++;
+                }
                 else
                     tile.Plant(foot - Vector3.up * (.25f * height), normal, Slope(normal), Tint(growth, variety, rootBreakup, shape.z),
                         wind, entry.spacing * Mathf.Lerp(1.25f, 1.91f, variety), height,
@@ -317,12 +367,20 @@ namespace Vastcore.RegionMap
                         PlantRouteEdgeLeaves(tile, foot, normal, growth, size, wind, spacing,
                             Mathf.Lerp(heightRange.x, heightRange.y, .55f * growth + .45f * size) * shape.x, margin);
                     else
-                        NearColony(tile, foot, normal, growth, size, RegionNoise.Hash01(i, j, salt + 15),
-                            reach, entry, heightRange * shape.x, spacing, rootBreakup, shape.z, i, j, salt, wind);
+                    {
+                        bool leaves = blades != null && InMainCanopyPilot(entry, x, z, margin, RegionNoise.Hash01(i, j, salt + 32),
+                            pilotTriangles, blades.Near.TriangleCount);
+                        int added = NearColony(tile, foot, normal, growth, size, RegionNoise.Hash01(i, j, salt + 15),
+                            reach, entry, heightRange * shape.x, spacing, rootBreakup, shape.z, i, j, salt, wind,
+                            leaves ? blades.Near : null);
+                        pilotTriangles += added;
+                        if (added > 0) MainCanopyPilotPlants++;
+                    }
                     Planted++;
                 }
             }
 
+            MainCanopyPilotTriangles += pilotTriangles;
             foreach (var (key, mesh) in tiles.Select(p => (p.Key, p.Value)))
                 AddTile(mesh.ToMesh($"{entry.name} curtains {key.x},{key.y}"), material);
             foreach (var (key, mesh) in nearTiles.Select(p => (p.Key, p.Value)))
@@ -532,9 +590,11 @@ namespace Vastcore.RegionMap
             Mathf.Max(entry.nearSpacing, .22f, (heightRange.x + heightRange.y) * .5f * .75f);
 
         // One near-field plant: three near-parallel wide boards along the wind, and close to the walk and the ground view dense 3D blades.
-        private static void NearColony(RegionGrasslandCover.MeadowCurtainMesh colonies, Vector3 ground, Vector3 normal,
+        // leafTemplate != null (main blade geometry pilot) swaps only the three boards for that leaf geometry; the accent blades and the
+        // near sward passes below stay. Returns the pilot triangles added.
+        private static int NearColony(RegionGrasslandCover.MeadowCurtainMesh colonies, Vector3 ground, Vector3 normal,
             float growth, float size, float variant, float reach, RegionPackageGrassSettings entry, Vector2 heightRange, float spacing,
-            bool rootBreakup, float rootAmount, int ix, int iz, uint salt, float wind)
+            bool rootBreakup, float rootAmount, int ix, int iz, uint salt, float wind, RegionGrasslandCover.BladeTemplate leafTemplate = null)
         {
             float patch = Mathf.Lerp(.9f, 1.12f, Mathf.PerlinNoise(ground.x * .73f + 41f, ground.z * .69f + 3f));
             float height = Mathf.Lerp(heightRange.x, heightRange.y, .55f * growth + .45f * size) * patch;
@@ -547,7 +607,12 @@ namespace Vastcore.RegionMap
             // The pale dry-grass tile only in the accent share (a spread of pale heads, not every plant).
             int accentTile = Mathf.Repeat(variant * 7.31f + size * 3.7f, 1f) < entry.accent ? 2 : 0;
             int primaryTile = growth > .52f || variant > .58f ? 1 : 0;
-            colonies.PlantColony(foot, normal, slope, tint, wind + jitter, width, height, primaryTile, accentTile);
+            int pilotTriangles = 0;
+            if (leafTemplate != null)
+                pilotTriangles = PlantBladeGeometry(colonies, leafTemplate, ground - Vector3.up * .02f, normal, Tint(growth, size, false, 0f),
+                    wind, width * .5f, height * MainBladeNearHeight, false, ix, iz, salt + 9002u);
+            else
+                colonies.PlantColony(foot, normal, slope, tint, wind + jitter, width, height, primaryTile, accentTile);
             // A few curved 3D fine blades fuzz the board tops.
             if (reach < 16f && RegionNoise.Hash01(ix, iz, salt + 17) < Mathf.Lerp(.55f, .12f, Ramp(3f, 16f, reach)))
                 colonies.PlantAccentBlades(foot, normal, slope, growth, 1f, size, wind, ix, iz, salt + 18, spacing,
@@ -564,6 +629,37 @@ namespace Vastcore.RegionMap
                     colonies.PlantAccentBlades(foot, normal, slope, growth, 1f, size, wind, ix, iz, salt + 18 + 97u * (uint)(pass + 1),
                         spacing, scale, nearSwardOnly: true);
             }
+            return pilotTriangles;
+        }
+
+        /// <summary>
+        /// One plant of main blade geometry: the template turned by the plant's wind plus a bounded stable spread, flipped for half of the
+        /// plants, scaled by a small stable jitter on radius (+-8%) and height (+-6%). Every draw is a hash of the plant's grid cell, so
+        /// it never changes the plants the placement rule chose. Returns the triangles added.
+        /// </summary>
+        private static int PlantBladeGeometry(RegionGrasslandCover.MeadowCurtainMesh tile, RegionGrasslandCover.BladeTemplate template,
+            Vector3 foot, Vector3 normal, Color32 tint, float wind, float radius, float height, bool wideTier, int ix, int iz, uint salt)
+        {
+            float spread = (RegionNoise.Hash01(ix, iz, salt + 1u) - .5f) * 2f * MainBladeYawSpread;
+            bool mirror = RegionNoise.Hash01(ix, iz, salt + 2u) > .5f;
+            float radiusJitter = Mathf.Lerp(.92f, 1.08f, RegionNoise.Hash01(ix, iz, salt + 3u));
+            float heightJitter = Mathf.Lerp(.94f, 1.06f, RegionNoise.Hash01(ix, iz, salt + 4u));
+            return tile.PlantBladeGeometry(template, foot, normal, Slope(normal), tint, wind, spread, radius * radiusJitter,
+                height * heightJitter, mirror, wideTier);
+        }
+
+        /// <summary>
+        /// Whether a plant of the main blade geometry pilot takes leaves: inside the slice (package z range and route margin), by a stable
+        /// hash that rises from 0 at the slice edge to 1 over <see cref="MainCanopyBlend"/> metres, and while the entry's leaf triangles
+        /// stay under <see cref="MainBladeTriangleCap"/>. The hashes and the slice are candidate A's, so the same plant sites are chosen.
+        /// </summary>
+        private static bool InMainCanopyPilot(RegionPackageGrassSettings entry, float x, float z, float margin, float pick,
+            int triangles, int plantTriangles)
+        {
+            if (triangles + plantTriangles > MainBladeTriangleCap) return false;
+            Vector2 range = entry.MainCanopyZ;
+            float inside = Mathf.Min(Mathf.Min(z - range.x, range.y - z), entry.mainCanopyMargin - margin);
+            return inside > 0f && pick < Mathf.SmoothStep(0f, 1f, Ramp(0f, MainCanopyBlend, inside));
         }
 
         // The meadow's shared wind field at a package position (the seed only shifts which swell a package gets).

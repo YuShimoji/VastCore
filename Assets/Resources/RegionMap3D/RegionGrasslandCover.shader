@@ -143,6 +143,20 @@ Shader "Vastcore/RegionGrasslandCover"
                 {
                     fade = smoothstep(20.0, 32.0, eyeDistance) * (1.0 - smoothstep(108.0 * reach, 146.0 * reach, eyeDistance));
                 }
+                if (input.tussock.z > 1.75)
+                {
+                    // RES-013 candidate B leaf geometry (opt-in kind 1.80; boards never reach this). The two tiers hand over by coverage, not by
+                    // the boards' overlapping bands: the near leaves thin out over 24-36 m, and the 1 m tier takes exactly the share that keeps
+                    // the combined cover at one tier's own (c = 0.80: the asset's measured front-view cover, near 0.78 and wide 0.87,
+                    // Res013BladeCoverage.json). With independent leaf cover c, n near and w wide: 1 - (1 - c n)(1 - c w) = c, so
+                    // w = (1 - (1 - c) / (1 - c n)) / c. That leaves no gap where ground shows through and no double-drawn band (a plain
+                    // n + w = 1 crossfade dips to 0.64 cover at the middle). The far fade is the boards'.
+                    float nearWeight = 1.0 - smoothstep(24.0, 36.0, eyeDistance);
+                    const float swardCover = 0.80;
+                    float wideWeight = saturate((1.0 - (1.0 - swardCover) / (1.0 - swardCover * nearWeight)) / swardCover);
+                    fade = layer > 0.5 ? nearWeight
+                        : wideWeight * (1.0 - smoothstep(108.0 * reach, 146.0 * reach, eyeDistance));
+                }
                 // Near-parallel sward boards stay up to the eye (TD-032). Dissolving them into the 3D blades darkened the near meadow
                 // by a third: a raised alpha cutoff keeps only the photo's dark root band, and shrunk boards leave the turf bare.
                 float3 groundNormal = normalize(TransformObjectToWorldNormal(input.normalOS));
@@ -443,7 +457,26 @@ Shader "Vastcore/RegionGrasslandCover"
 
             half4 ShadeWideCurtain(Varyings i)
             {
-                half4 photo = SAMPLE_TEXTURE2D(_MeadowClumps, sampler_MeadowClumps, i.atlasAndFade.xy);
+                // RES-013 candidate B (kind 1.80): a leaf drawn from its vertex data. UV x is the template's tone, y the root-to-tip height
+                // share; no board atlas is sampled. The colour ramp is the near 3D blades' calibrated dry-olive palette, so the leaves sit in
+                // the same family as the blades and boards around them; the lighting below is the boards' own.
+                bool leafGeometry = i.crown.w > 1.75h;
+                // The board fetch keeps the pixel's own derivatives, so it may sit inside the branch.
+                float2 photoUv = i.atlasAndFade.xy;
+                float2 photoDx = ddx(photoUv), photoDy = ddy(photoUv);
+                half4 photo;
+                if (leafGeometry)
+                {
+                    half hNorm = saturate(i.atlasAndFade.y);
+                    half3 bladeBase = RegionDisplayToLinear(half3(0.18h, 0.21h, 0.10h));
+                    half3 bladeMid = RegionDisplayToLinear(half3(0.34h, 0.37h, 0.17h));
+                    half3 bladeTip = RegionDisplayToLinear(half3(0.45h, 0.45h, 0.22h));
+                    half3 leafLinear = hNorm < 0.45h ? lerp(bladeBase, bladeMid, hNorm / 0.45h)
+                        : lerp(bladeMid, bladeTip, (hNorm - 0.45h) / 0.55h);
+                    photo = half4(leafLinear * i.atlasAndFade.x, 1.0h);
+                }
+                else
+                    photo = SAMPLE_TEXTURE2D_GRAD(_MeadowClumps, sampler_MeadowClumps, photoUv, photoDx, photoDy);
                 if (_GrasslandTrail.z > 0.5)
                 {
                     float2 trailOff = GrasslandMetres(i.positionWS) - _GrasslandTrail.xy;
@@ -451,7 +484,7 @@ Shader "Vastcore/RegionGrasslandCover"
                     if (abs(trailOff.x) < 25.0 && abs(trailOff.y) < 18.0)
                         photo.a *= 1.0h - GrasslandTrailWear(trailOff);
                 }
-                if (_SwardCurtains > 0.5)
+                if (_SwardCurtains > 0.5 && !leafGeometry)
                 {
                     // A sward board ends inside the sward: thin its blades over the last part (wider toward the tips) so the
                     // straight cut of the atlas tile never shows as a card edge.
@@ -477,8 +510,18 @@ Shader "Vastcore/RegionGrasslandCover"
                 }
                 half cutoff = lerp(0.96h, 0.34h, i.atlasAndFade.z);
                 half edge = max(fwidth(photo.a), 0.12h);
-                clip(photo.a - cutoff);
-                half alpha = saturate(0.38h + (photo.a - cutoff) / edge);
+                half alpha;
+                if (leafGeometry)
+                {
+                    // Opaque leaves dissolve by coverage with their distance weight (alpha to coverage), not by an atlas cutoff.
+                    clip(photo.a * i.atlasAndFade.z - 0.02h);
+                    alpha = saturate(photo.a * i.atlasAndFade.z);
+                }
+                else
+                {
+                    clip(photo.a - cutoff);
+                    alpha = saturate(0.38h + (photo.a - cutoff) / edge);
+                }
 
                 Light sun = GetMainLight();
                 [branch]
@@ -486,13 +529,13 @@ Shader "Vastcore/RegionGrasslandCover"
                     sun.shadowAttenuation = MainLightRealtimeShadow(TransformWorldToShadowCoord(i.positionWS));
                 AmbientOcclusionFactor ssao = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.positionCS));
 
-                half tileV = frac(i.atlasAndFade.y * 2.0h);
+                half tileV = leafGeometry ? saturate(i.atlasAndFade.y) : frac(i.atlasAndFade.y * 2.0h);
                 half growth = i.leaf.r;
                 half variation = i.leaf.g;
                 half standWave = i.leaf.a;
                 half3 normal = normalize(i.crown.xyz);
                 half wave = lerp(growth, standWave, smoothstep(14.0, 54.0, i.atlasAndFade.w));
-                half3 texLinear = CalibrateMeadowOlive(RegionToLinear(photo.rgb) * 1.06h, tileV);
+                half3 texLinear = leafGeometry ? photo.rgb : CalibrateMeadowOlive(RegionToLinear(photo.rgb) * 1.06h, tileV);
                 float viewDown = (_WorldSpaceCameraPos.y - i.positionWS.y) / max(1.0, i.atlasAndFade.w);
                 half overlookFactor = smoothstep(0.14, 0.36, viewDown) * smoothstep(10.0, 26.0, i.atlasAndFade.w);
                 half distLift = smoothstep(22.0, 78.0, i.atlasAndFade.w);

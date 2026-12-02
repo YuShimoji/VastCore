@@ -34,6 +34,11 @@ namespace Vastcore.RegionMap
         private const float MeadowSideProjection = 1.4375f;
         private const float MeadowBodyProjection = 1.46875f;
         private const float WideCurtainProjection = 1.60f;
+        // RES-013 candidate B: real leaf geometry (Resources/RegionMap3D/Res013BladeGeometry). The kind sits inside the shader's wide-curtain
+        // window (1.55-1.85), so it takes VertWideCurtain's vertex path and ShadeWideCurtain's lighting, and above 1.75 the fragment
+        // draws a vertex-coloured leaf instead of sampling the board atlas. Its UV carries tone (x) and root-to-tip height share (y).
+        private const float BladeGeometryProjection = 1.80f;
+        private const string BladeGeometryResource = "RegionMap3D/Res013BladeGeometry";
         private const float ColonyMaxHeight = 2f;
         private const float BaseWindAngle = -0.94f; // Flows toward screen-right in grassland-trail (+east, +south).
         // Streamed ground: main-thread time for turning finished tiles into meshes, and worker builds at once.
@@ -461,6 +466,112 @@ namespace Vastcore.RegionMap
             material.SetVector("_SwardNear", nearBlades > 0f ? new Vector4(nearBlades * .3f, nearBlades * .75f, 0f, 0f) : Vector4.zero);
         }
 
+        /// <summary>One checked leaf-geometry template: vertices as x, y, z (multiples of the plant radius, height, radius) and tone.</summary>
+        internal sealed class BladeTemplate
+        {
+            internal Vector4[] Vertices;
+            internal int[] Triangles;
+            /// <summary>Highest vertex y, to turn a vertex height into a root-to-tip share.</summary>
+            internal float MaxY;
+            internal int TriangleCount => Triangles.Length / 3;
+        }
+
+        /// <summary>The two templates of RES-013 candidate B: <see cref="Near"/> for the near tier, <see cref="Wide"/> for the 1 m tier.</summary>
+        internal sealed class BladeGeometry
+        {
+            internal BladeTemplate Near, Wide;
+        }
+
+        [Serializable]
+        internal sealed class BladeMeshJson
+        {
+            public float[] vertices;
+            public int[] triangles;
+        }
+
+        [Serializable]
+        internal sealed class BladeGeometryJson
+        {
+            public BladeMeshJson near;
+            public BladeMeshJson wide;
+        }
+
+        // Bounds of a plausible template. They only catch a wrong unit or a broken export; the leaf shapes are the asset's.
+        private const int BladeMaxTriangles = 6000;
+        private const float BladeMaxExtent = 3f;
+        private const float BladeMaxHeight = 2.5f;
+        private const float BladeMinTone = 0.5f;
+        private const float BladeMaxTone = 1.5f;
+
+        /// <summary>
+        /// RES-013 candidate B: reads and checks Resources/RegionMap3D/Res013BladeGeometry (a TextAsset of
+        /// {"near":{"vertices":[x,y,z,tone,...],"triangles":[i,j,k,...]},"wide":{...}}). Throws on anything wrong, so a pilot never silently
+        /// plants boards, flat cards or garbage: missing asset, short or ragged arrays, non-finite or out-of-range values, indices off the
+        /// vertex list, degenerate triangles, a template with nothing at its base, or a surface made twice (same three points, either
+        /// order, whether by shared or by separate vertices).
+        /// </summary>
+        internal static BladeGeometry LoadBladeGeometry()
+        {
+            var asset = Resources.Load<TextAsset>(BladeGeometryResource);
+            if (!asset)
+                throw new InvalidOperationException("Missing RES-013 blade geometry: Assets/Resources/" + BladeGeometryResource + ".json (mainBladeGeometryPilot needs it)");
+            BladeGeometryJson json;
+            try { json = JsonUtility.FromJson<BladeGeometryJson>(asset.text); }
+            catch (Exception e) { throw new InvalidOperationException("RES-013 blade geometry is not valid JSON: " + e.Message); }
+            if (json == null) throw new InvalidOperationException("RES-013 blade geometry is empty");
+            return new BladeGeometry { Near = CheckBladeTemplate("near", json.near), Wide = CheckBladeTemplate("wide", json.wide) };
+        }
+
+        private static BladeTemplate CheckBladeTemplate(string name, BladeMeshJson mesh)
+        {
+            string where = "RES-013 blade geometry '" + name + "': ";
+            if (mesh == null || mesh.vertices == null || mesh.triangles == null)
+                throw new InvalidOperationException(where + "vertices and triangles are required");
+            if (mesh.vertices.Length < 12 || mesh.vertices.Length % 4 != 0)
+                throw new InvalidOperationException(where + "vertices must be x, y, z, tone for at least three points (" + mesh.vertices.Length + " floats)");
+            if (mesh.triangles.Length < 3 || mesh.triangles.Length % 3 != 0 || mesh.triangles.Length / 3 > BladeMaxTriangles)
+                throw new InvalidOperationException(where + "triangles must be a multiple of 3 indices, at most " + BladeMaxTriangles + " triangles (" + mesh.triangles.Length + " indices)");
+            int count = mesh.vertices.Length / 4;
+            var vertices = new Vector4[count];
+            var keys = new long[count];
+            float minY = float.MaxValue, maxY = 0f;
+            for (int v = 0; v < count; v++)
+            {
+                float x = mesh.vertices[v * 4], y = mesh.vertices[v * 4 + 1], z = mesh.vertices[v * 4 + 2], tone = mesh.vertices[v * 4 + 3];
+                if (float.IsNaN(x + y + z + tone) || float.IsInfinity(x + y + z + tone))
+                    throw new InvalidOperationException(where + "vertex " + v + " is not finite");
+                if (Mathf.Abs(x) > BladeMaxExtent || Mathf.Abs(z) > BladeMaxExtent || y < -0.02f || y > BladeMaxHeight)
+                    throw new InvalidOperationException(where + "vertex " + v + " (" + x + ", " + y + ", " + z + ") is outside radius x" + BladeMaxExtent + ", height 0-x" + BladeMaxHeight);
+                if (tone < BladeMinTone || tone > BladeMaxTone)
+                    throw new InvalidOperationException(where + "vertex " + v + " tone " + tone + " is outside " + BladeMinTone + "-" + BladeMaxTone);
+                vertices[v] = new Vector4(x, y, z, tone);
+                // 1/4000 grid: two vertices at the same place share a key, so a second surface on separate vertices is still found.
+                keys[v] = ((long)Mathf.RoundToInt(x * 4000f) & 0x1FFFFF) | (((long)Mathf.RoundToInt(y * 4000f) & 0x1FFFFF) << 21)
+                    | (((long)Mathf.RoundToInt(z * 4000f) & 0x1FFFFF) << 42);
+                minY = Mathf.Min(minY, y);
+                maxY = Mathf.Max(maxY, y);
+            }
+            if (minY > 0.05f) throw new InvalidOperationException(where + "nothing stands at the base (lowest y " + minY + "); y is up from a base origin");
+            if (maxY < 0.3f) throw new InvalidOperationException(where + "tallest y is " + maxY + "; y is a multiple of the plant height");
+            var seen = new HashSet<(long, long, long)>();
+            for (int t = 0; t < mesh.triangles.Length; t += 3)
+            {
+                int a = mesh.triangles[t], b = mesh.triangles[t + 1], c = mesh.triangles[t + 2];
+                if (a < 0 || b < 0 || c < 0 || a >= count || b >= count || c >= count)
+                    throw new InvalidOperationException(where + "triangle " + t / 3 + " indexes outside the " + count + " vertices");
+                Vector3 pa = vertices[a], pb = vertices[b], pc = vertices[c];
+                if (Vector3.Cross(pb - pa, pc - pa).sqrMagnitude < 1e-12f)
+                    throw new InvalidOperationException(where + "triangle " + t / 3 + " has no area");
+                long ka = keys[a], kb = keys[b], kc = keys[c];
+                if (ka > kb) (ka, kb) = (kb, ka);
+                if (kb > kc) (kb, kc) = (kc, kb);
+                if (ka > kb) (ka, kb) = (kb, ka);
+                if (!seen.Add((ka, kb, kc)))
+                    throw new InvalidOperationException(where + "triangle " + t / 3 + " repeats a surface already built (a double-sided copy is not needed: the material draws both sides)");
+            }
+            return new BladeTemplate { Vertices = vertices, Triangles = mesh.triangles, MaxY = maxY };
+        }
+
         /// <summary>
         /// Emits the shared meadow projections on terrain that supplies its own planting positions. The boards of one plant run along
         /// the wind within 14 degrees of each other, set apart across the wind and slid along it, so no two boards of a plant cross at
@@ -529,6 +640,15 @@ namespace Vastcore.RegionMap
                 _builder.AddCloseAccentBlades(foot, groundNormal, slope, growth, sun, size, 0f, windAngle, ix, iz, salt, spacing, heightScale,
                     nearSwardOnly ? NearSwardBladeLayer : ShortGrassLayer);
             }
+
+            /// <summary>
+            /// RES-013 candidate B: one plant of leaf geometry (see <see cref="TileBuilder.AddBladeGeometry"/>). <paramref name="wideTier"/>
+            /// picks the root layer 0 (the 1 m planting grid, drawn from the shader's wide band) rather than the near layer 1.
+            /// Returns the triangles added.
+            /// </summary>
+            internal int PlantBladeGeometry(BladeTemplate template, Vector3 foot, Vector3 groundNormal, Vector2 slope, Color32 color,
+                float windAngle, float yawSpread, float radius, float height, bool mirror, bool wideTier) =>
+                _builder.AddBladeGeometry(template, foot, groundNormal, slope, color, windAngle, yawSpread, radius, height, mirror, wideTier);
 
             internal void PlantRouteEdgeLeaves(Vector3 foot, Vector3 groundNormal, Vector2 slope, Color32 color,
                 float yaw, float width, float height)
@@ -1089,6 +1209,43 @@ namespace Vastcore.RegionMap
                 }
                 AddQuad(first);
                 AddQuad(first + 2);
+            }
+
+            /// <summary>
+            /// RES-013 candidate B: one plant of real leaf geometry from a checked <see cref="BladeTemplate"/>, in place of its wide boards.
+            /// Template x and z scale with <paramref name="radius"/>, y with <paramref name="height"/>. The plant turns about Y by the shared
+            /// wind direction plus a bounded per-plant spread (so the leaves of neighbours do not repeat one azimuth, and the template's
+            /// lean stays within the wind's family), and flips across its own axis for half of the plants. Each vertex sits on the
+            /// ground plane of its own x, z (slope), is lit by the ground normal like the boards, and carries tone (UV x) and its
+            /// height share (UV y) for the fragment. Returns the triangles added.
+            /// </summary>
+            internal int AddBladeGeometry(BladeTemplate template, Vector3 foot, Vector3 groundNormal, Vector2 slope, Color32 light,
+                float windAngle, float yawSpread, float radius, float height, bool mirror, bool wideTier)
+            {
+                var root = new Vector4(foot.x, foot.y, foot.z, wideTier ? 0f : DetailLayer);
+                float yaw = windAngle + yawSpread;
+                float cos = Mathf.Cos(yaw), sin = Mathf.Sin(yaw);
+                int first = _vertices.Count;
+                Vector4[] source = template.Vertices;
+                float invMax = 1f / Mathf.Max(0.0001f, template.MaxY);
+                for (int v = 0; v < source.Length; v++)
+                {
+                    float lx = source[v].x * radius, lz = (mirror ? -source[v].z : source[v].z) * radius;
+                    float x = cos * lx - sin * lz, z = sin * lx + cos * lz;
+                    var position = new Vector3(foot.x + x, foot.y + slope.x * x + slope.y * z + source[v].y * height, foot.z + z);
+                    AddTussockVertex(position, root, light,
+                        new Vector3(source[v].w, Mathf.Clamp01(source[v].y * invMax), BladeGeometryProjection));
+                    _surfaceNormals.Add(groundNormal);
+                }
+                int[] triangles = template.Triangles;
+                for (int t = 0; t < triangles.Length; t += 3)
+                {
+                    _indices.Add(first + triangles[t]);
+                    // The mirror flips the handedness; swapping two corners keeps the winding of the asset.
+                    _indices.Add(first + triangles[t + (mirror ? 2 : 1)]);
+                    _indices.Add(first + triangles[t + (mirror ? 1 : 2)]);
+                }
+                return triangles.Length / 3;
             }
 
             internal void AddCloseAccentBlades(Vector3 foot, Vector3 groundNormal, Vector2 slope, float growth, float sun,
