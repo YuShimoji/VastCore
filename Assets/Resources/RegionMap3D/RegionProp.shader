@@ -18,6 +18,8 @@ Shader "Vastcore/RegionProp"
         [Toggle] _UseRoughnessMap ("Use roughness map", Float) = 0
         [HideInInspector] _PackedSurface ("Roughness map is AO/roughness/metallic", Float) = 0
         _Metallic ("Metallic", Range(0, 1)) = 0
+        _EmissionStrength ("Emission strength", Float) = 0
+        _ReflectionStrength ("Transparent reflection strength", Range(0, 1)) = 1
         _UvScale ("UV scale", Float) = 1
         [HideInInspector] _PropGround ("Ground plane and skirt (per instance)", Vector) = (0, 0, 0, 0)
         [HideInInspector] _PropParams ("Dust, value, warmth, moss (per instance)", Vector) = (0, 1, 0, 0)
@@ -54,12 +56,14 @@ Shader "Vastcore/RegionProp"
             // The PC renderer is Forward+. Without this keyword URP takes the sun strength from per-object
             // light data that Forward+ does not fill, so the sun can come out as zero in some runs (TD-023).
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fragment _ _DBUFFER_MRT1 _DBUFFER_MRT2 _DBUFFER_MRT3
             #pragma shader_feature_local_fragment _ALPHATEST_ON
             #pragma shader_feature_local_fragment _SURFACE_TYPE_TRANSPARENT
+            #pragma shader_feature_local_fragment _REGION_LOCAL_LIGHTS
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -81,6 +85,8 @@ Shader "Vastcore/RegionProp"
                 half _UseRoughnessMap;
                 half _PackedSurface;
                 half _Metallic;
+                half _EmissionStrength;
+                half _ReflectionStrength;
                 float _UvScale;
                 float4 _PropGround;
                 float4 _PropParams;
@@ -311,10 +317,22 @@ Shader "Vastcore/RegionProp"
                 half3 indirectDiffuse = RegionIndirectDiffuse(shade, light.direction, sunlit, 1.0h)
                     * RegionMultiBounceAO(indirectAO, albedo);
                 half3 diffuseColor = albedo * (1.0 - metallic);
-                half3 color = diffuseColor * (light.color * direct + indirectDiffuse);
+                half3 color = diffuseColor * (light.color * direct + indirectDiffuse) + albedo * _EmissionStrength;
 
                 float3 viewDirection = SafeNormalize(_WorldSpaceCameraPos - input.positionWS);
                 float2 screenUV = GetNormalizedScreenSpaceUV(input.positionCS);
+                #if defined(_REGION_LOCAL_LIGHTS) && defined(_ADDITIONAL_LIGHTS)
+                    InputData inputData = (InputData)0;
+                    inputData.positionWS = input.positionWS;
+                    inputData.normalizedScreenSpaceUV = screenUV;
+                    uint lightCount = GetAdditionalLightsCount();
+                    LIGHT_LOOP_BEGIN(lightCount)
+                        Light localLight = GetAdditionalLight(lightIndex, input.positionWS);
+                        color += diffuseColor * localLight.color * localLight.distanceAttenuation
+                            * saturate(dot(shade, localLight.direction));
+                    LIGHT_LOOP_END
+                #endif
+
                 half3 f0 = lerp(half3(0.04h, 0.04h, 0.04h), albedo, metallic);
                 half3 specular = RegionDirectSpecular(shade, (half3)viewDirection, light.direction, light.color, direct, roughness, f0);
                 specular += RegionIndirectSpecular(shade, (half3)viewDirection, light.direction, light.color,
@@ -324,7 +342,7 @@ Shader "Vastcore/RegionProp"
                     // Premultiplied: the body fades with alpha, reflections stay (glass, still water). Blend One OneMinusSrcAlpha.
                     // Haze over a premultiplied surface: what lies behind keeps (1 - alpha), so only alpha of the haze is added here.
                     half3 hazeOnly = RegionApplyAir(half3(0.0h, 0.0h, 0.0h), input.positionWS);
-                    color = (color * alpha + specular) * RegionTransmittance(input.positionWS) + hazeOnly * alpha;
+                    color = (color * alpha + specular * _ReflectionStrength) * RegionTransmittance(input.positionWS) + hazeOnly * alpha;
                     return RegionOutput(color, alpha);
                 #else
                     color = RegionApplyAir(color + specular, input.positionWS);

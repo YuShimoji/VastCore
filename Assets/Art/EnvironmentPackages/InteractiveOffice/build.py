@@ -242,16 +242,17 @@ class Prefab:
   openRotation: {unity_vector(rotation)}
 """)
 
-    def light(self, name, at, color, intensity, radius):
-        go = self.node(name, self.root, at, yaw=0)
+    def light(self, name, at, color, intensity, radius, angle):
+        go = self.node(name, self.root, at)
+        go["transform"]["rotation"] = (math.sqrt(0.5), 0, 0, math.sqrt(0.5))
         self.add(go, 108, "Light", f"""  m_Enabled: 1
   serializedVersion: 12
-  m_Type: 2
+  m_Type: 0
   m_Color: {{r: {color[0]}, g: {color[1]}, b: {color[2]}, a: 1}}
   m_Intensity: {intensity}
   m_Range: {radius}
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.8
+  m_SpotAngle: {angle}
+  m_InnerSpotAngle: {angle * 0.65:.2f}
   m_Shadows:
     m_Type: 0
   m_CullingMask:
@@ -370,8 +371,8 @@ def fixtures():
         f.action(seat, f"執務椅子 {index}", use=3, anchor=eye)
 
     for index, (x, z) in enumerate(CEILING_LIGHTS, start=1):
-        f.light(f"Ceiling fill {index}", (x, 2.65, z), (1, 0.965, 0.923), 2.4, 4.7)
-    f.light("Kitchen counter fill", (-0.62, 2.48, 5.94), (1, 0.972, 0.925), 1.4, 2.9)
+        f.light(f"Ceiling fill {index}", (x, 2.76, z), (1, 0.965, 0.923), 3.4, 3.55, 104)
+    f.light("Kitchen counter fill", (-0.62, 2.48, 5.94), (1, 0.972, 0.925), 1.4, 2.15, 84)
     f.save()
 
 
@@ -440,6 +441,10 @@ def layout():
         ]),
         authored("Operable furniture and interior light rig", "landmark", "OfficeFixtures.prefab"),
     ]
+    for entry in parts[:2]:
+        entry["surfaceLighting"] = [dict(slot=s["slot"], localLights=True) for s in entry["materials"]
+                                    if s["slot"] not in ("SiteGround", "EntryPaving", "ExteriorCladding", "Ceiling", TRIM)]
+    parts[4]["surfaceLighting"] = [dict(slot="LightDiffuser", emission=2.3)]
 
     def prop(name, x, y, z, yaw=0):
         parts.append(part(name, "cluster", f"Assets/Art/ModernCity/Prefabs/Props/{name}.prefab",
@@ -487,6 +492,7 @@ def layout():
         view("overview", (-29, 14.5, -19), (0, 1.2, 0), 44),
         view("corridor", (-9.45, 1.64, 0.0), (1, 1.44, 0.08), 61),
         view("workroom", (-4.81, 1.64, -2.14), (-7.10, 1.22, -4.76), 60),
+        view("ceiling-fixture", (-5.81, 1.64, -3.4), (-7.10, 2.81, -4.60), 52),
         view("conference", (6.5, 1.64, -2.3), (6.55, 1.15, -4.55), 58),
         view("changing", (-7.25, 1.64, 3.52), (-8.15, 1.06, 5.65), 54),
         view("kitchenette", (-0.66, 1.64, 2.12), (-0.32, 1.16, 6.4), 56),

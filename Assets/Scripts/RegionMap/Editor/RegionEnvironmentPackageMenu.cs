@@ -49,8 +49,17 @@ namespace Vastcore.RegionMap.Editor
             /// <summary>Preview camera far clip (m). 0: 210 m.</summary>
             public float farClip = 0f;
             public PackageAtmosphere atmosphere;
+            public Downlight[] downlights = Array.Empty<Downlight>();
             public RegionPackageDecalSettings[] decals = Array.Empty<RegionPackageDecalSettings>();
             public RegionPackageGrassSettings[] grassScatter = Array.Empty<RegionPackageGrassSettings>();
+        }
+
+        [Serializable]
+        private sealed class Downlight
+        {
+            public string name = "Downlight";
+            public float[] at = Array.Empty<float>();
+            public float kelvin = 3500f, intensity = 3f, range = 4f, angle = 96f;
         }
 
         /// <summary>
@@ -121,6 +130,7 @@ namespace Vastcore.RegionMap.Editor
             public float detailNormalMetres = 0.5f;
             public float detailNormalFade = 16f;
             public MaterialSlot[] materials = Array.Empty<MaterialSlot>();
+            public SurfaceLighting[] surfaceLighting = Array.Empty<SurfaceLighting>();
             public MaterialSlot[] groundLayers;
             public string[] keepGroundSlots = Array.Empty<string>();
             public string[] foliageSlots = Array.Empty<string>();
@@ -173,6 +183,14 @@ namespace Vastcore.RegionMap.Editor
             public string color = "", normal = "", roughness = "", tint = "";
             public float smoothness = 0.2f, metallic = 0f, tile = 1f, cutoff = 0f, opacity = 1f, normalStrength = 1f;
             public bool packed = false;
+        }
+
+        [Serializable]
+        private sealed class SurfaceLighting
+        {
+            public string slot = "";
+            public float emission = 0f, reflection = 1f;
+            public bool localLights, cullBackfaces;
         }
 
         // ---- Package discovery and the common entry points ----
@@ -419,6 +437,28 @@ namespace Vastcore.RegionMap.Editor
                     foreach (Part part in parts)
                         AddPart(group.transform, part, folder, materials, terrainSlots);
                 }
+                if (layout.downlights is { Length: > 0 })
+                {
+                    var group = new GameObject("Downlights");
+                    group.transform.SetParent(root.transform, false);
+                    foreach (Downlight settings in layout.downlights)
+                    {
+                        if (settings.at is not { Length: 3 } || settings.intensity <= 0f || settings.range <= 0f
+                            || settings.angle <= 0f || settings.angle >= 180f || settings.kelvin < 1000f || settings.kelvin > 20000f)
+                            throw new InvalidDataException("Invalid downlight " + settings.name + " in " + id);
+                        var node = new GameObject(settings.name);
+                        node.transform.SetParent(group.transform, false);
+                        node.transform.SetLocalPositionAndRotation(Point(settings.at), Quaternion.Euler(90f, 0f, 0f));
+                        var light = node.AddComponent<Light>();
+                        light.type = LightType.Spot;
+                        light.color = Mathf.CorrelatedColorTemperatureToRGB(settings.kelvin);
+                        light.intensity = settings.intensity;
+                        light.range = settings.range;
+                        light.spotAngle = settings.angle;
+                        light.innerSpotAngle = settings.angle * 0.65f;
+                        light.shadows = LightShadows.None;
+                    }
+                }
                 if (layout.decals is { Length: > 0 })
                 {
                     var group = new GameObject(Decals);
@@ -527,7 +567,9 @@ namespace Vastcore.RegionMap.Editor
                         {
                             bool foliage = part.foliageSlots?.Contains(name, StringComparer.OrdinalIgnoreCase) ?? false;
                             slots[i] = PackageMaterial(folder, slot, materials, foliage, part.rockTextureMetres,
-                                new Vector3(part.detailNormalStrength, Mathf.Max(0.05f, part.detailNormalMetres), Mathf.Max(1f, part.detailNormalFade)));
+                                new Vector3(part.detailNormalStrength, Mathf.Max(0.05f, part.detailNormalMetres), Mathf.Max(1f, part.detailNormalFade)),
+                                part.surfaceLighting?.FirstOrDefault(lighting => string.Equals(lighting.slot, name,
+                                    StringComparison.OrdinalIgnoreCase)));
                         }
                         else if (path.StartsWith(RegionPropAssets.ModelsRoot + "/", StringComparison.Ordinal))
                             slots[i] = PackageMaterial(folder, SharedSurface(name), materials);
@@ -734,7 +776,8 @@ namespace Vastcore.RegionMap.Editor
         private const string SharedDetailNormal = "Assets/Resources/RegionMap3D/Surfaces/Cliff/rock_boulder_cracked_nor_gl_1k.jpg";
 
         private static Material PackageMaterial(string folder, MaterialSlot slot, Dictionary<string, Material> materials,
-            bool foliage = false, float rockTextureMetres = 0f, Vector3 detailNormal = default)
+            bool foliage = false, float rockTextureMetres = 0f, Vector3 detailNormal = default,
+            SurfaceLighting lighting = null)
         {
             string key = JsonUtility.ToJson(slot);
             if (foliage) key += ":foliage";
@@ -743,6 +786,7 @@ namespace Vastcore.RegionMap.Editor
             // so existing packages keep their material files.
             bool detail = !foliage && detailNormal.x > 0f && rockTextureMetres <= 0f;
             if (detail) key += FormattableString.Invariant($":detail:{detailNormal.x:R}:{detailNormal.y:R}:{detailNormal.z:R}");
+            if (lighting != null && !foliage) key += ":lighting:" + JsonUtility.ToJson(lighting);
             if (materials.TryGetValue(key, out Material existing)) return existing;
             string name = new string(slot.slot.Select(ch => char.IsLetterOrDigit(ch) || ch == '_' ? ch : '_').ToArray()).Trim('_');
             if (name.Length == 0) name = "Surface";
@@ -774,6 +818,12 @@ namespace Vastcore.RegionMap.Editor
             }
             else
             {
+                if (lighting != null)
+                {
+                    material.SetFloat("_EmissionStrength", lighting.emission);
+                    material.SetFloat("_ReflectionStrength", lighting.reflection);
+                    if (lighting.localLights) material.EnableKeyword("_REGION_LOCAL_LIGHTS");
+                }
                 material.SetFloat("_Metallic", slot.metallic);
                 material.SetFloat("_Roughness", 1f - slot.smoothness);
                 material.SetFloat("_NormalStrength", normalStrength);
@@ -791,7 +841,9 @@ namespace Vastcore.RegionMap.Editor
                 // tile there; solid surfaces keep the shader's own UV scale.
                 material.SetTextureScale("_BaseMap", Vector2.one * (twoSided ? tile : 1f));
                 material.SetFloat("_UvScale", twoSided ? 1f : tile);
-                material.SetFloat("_Cull", (float)(twoSided ? CullMode.Off : CullMode.Back));
+                // A closed glass pane uses a single visible face while retaining its full collider.
+                bool cullBackfaces = transparent && lighting?.cullBackfaces == true;
+                material.SetFloat("_Cull", (float)(twoSided && !cullBackfaces ? CullMode.Off : CullMode.Back));
                 material.SetFloat("_SrcBlend", (float)BlendMode.One);
                 material.SetFloat("_DstBlend", (float)BlendMode.Zero);
                 material.SetFloat("_ZWrite", 1f);

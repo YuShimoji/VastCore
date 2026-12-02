@@ -252,8 +252,12 @@ def dwelling():
             height = y + 0.918 + row * 0.134
             box(mesh, x, x + 0.153, height, height + 0.128, -3.826, -3.798, "Glazed tile")
 
-    # Folded fabric panel beside the street window with UVs across the folds.
-    for offset in (-0.92, 0.30):
+    # The interior sill projects past the masonry and the curtains stack at the jambs.
+    bevel_slab(mesh, -23.86, -23.51, y + 0.92, 0.055, -7.14, -4.86, 0.015, "Oak veneer")
+    for z in (-7.14, -4.92):
+        box(mesh, -23.85, -23.62, y + 0.92, y + 2.46, z, z + 0.055, "Oak veneer")
+    box(mesh, -23.79, -23.48, y + 2.56, y + 2.60, -7.30, -4.70, "Painted steel")
+    for offset in (-1.31, 0.66):
         for index in range(19):
             t0, t1 = index / 19, (index + 1) / 19
             for x in (-23.58, -23.57):

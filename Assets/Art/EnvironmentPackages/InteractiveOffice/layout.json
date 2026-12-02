@@ -70,6 +70,20 @@
       "fov": 60
     },
     {
+      "id": "ceiling-fixture",
+      "eye": [
+        -5.81,
+        1.64,
+        -3.4
+      ],
+      "look": [
+        -7.1,
+        2.81,
+        -4.6
+      ],
+      "fov": 52
+    },
+    {
       "id": "conference",
       "eye": [
         6.5,
@@ -328,7 +342,33 @@
           "opacity": 1.0
         }
       ],
-      "source": "VastCore original; InteractiveOffice/build.py"
+      "source": "VastCore original; InteractiveOffice/build.py",
+      "surfaceLighting": [
+        {
+          "slot": "CorridorStone",
+          "localLights": true
+        },
+        {
+          "slot": "WorkroomFloor",
+          "localLights": true
+        },
+        {
+          "slot": "MeetingFloor",
+          "localLights": true
+        },
+        {
+          "slot": "ServiceTile",
+          "localLights": true
+        },
+        {
+          "slot": "KitchenTile",
+          "localLights": true
+        },
+        {
+          "slot": "StorageFloor",
+          "localLights": true
+        }
+      ]
     },
     {
       "name": "Walls and roof with door openings",
@@ -403,7 +443,17 @@
         }
       ],
       "source": "VastCore original; InteractiveOffice/build.py",
-      "collidable": true
+      "collidable": true,
+      "surfaceLighting": [
+        {
+          "slot": "WarmPlaster",
+          "localLights": true
+        },
+        {
+          "slot": "CoolPlaster",
+          "localLights": true
+        }
+      ]
     },
     {
       "name": "North and south glazing",
@@ -747,7 +797,13 @@
           "opacity": 1.0
         }
       ],
-      "source": "VastCore original; InteractiveOffice/build.py"
+      "source": "VastCore original; InteractiveOffice/build.py",
+      "surfaceLighting": [
+        {
+          "slot": "LightDiffuser",
+          "emission": 2.3
+        }
+      ]
     },
     {
       "name": "Operable furniture and interior light rig",

@@ -2236,10 +2236,10 @@
       "purpose": "固有建築、立体回遊、湖岸への接続、内装操作を4つの独立した環境パッケージで確かめる",
       "effect": "通常の Package Browser から建築の内部と外部を歩き、建具・収納・座席を操作できる試作を比較できる",
       "requirements": "通常の Play Mode で階段・渡り廊下・桟橋の歩行と代表操作を検証。比較画像と映像を確認し、本人が美術を採択",
-      "currentState": "Phase I-Bで図書館の庇・書架、住宅街区の開口・代表住戸、湖畔の基礎・桟橋、オフィスの設備・収納を改修。通常メニューのPlay Modeで4経路と物理移動、代表操作、オフィスの扉・収納・置き物の保存復元を確認。DS-015機械検査4件通過。図書館の反射とオフィス照明に品質差が残る。4件とも美術未採択、Player未計測",
+      "currentState": "Phase I-B継続で図書館のガラス・前庭・閲覧区画灯、オフィスの発光面と室内配光、代表住戸の窓辺、桟橋金物を改修。通常Play Modeの4経路、CharacterControllerの代表区間、オフィスの扉・収納・ペンケースの保存復元を確認。DS-015機械検査4件通過、図書館とオフィスに構造見直し警告。4件とも美術採択待ち。手動入力とWindows Playerは未確認",
       "owner": "assistant / user",
-      "nextMove": "次の制作担当は図書館のサッシ反射とオフィス照明を部品単位で試作し、同じ38°視点を比較。本人は通常画面と実画像・映像で各候補をレビューする",
-      "packetPath": "D:/AI-Runs/VastCore/environment-packages/architectural-phase-I/phase-I-B/next-mission.txt"
+      "nextMove": "本人は通常画面と38°の比較・映像をレビューする。制作担当は図書館の植栽反射と閲覧区画の密度、オフィスの眺望と配光を次の部材試作に絞る。住宅の橋屋根と湖畔の共有工程・雨水設備は既存の判断条件に従う",
+      "packetPath": "D:/AI-Runs/VastCore/environment-packages/architectural-phase-I/phase-I-B/continuation/next-mission.txt"
     }
   ],
   "qualityRule": {

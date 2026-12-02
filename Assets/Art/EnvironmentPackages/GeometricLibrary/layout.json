@@ -253,6 +253,29 @@
       "asset": "Library.fbx",
       "source": "ARC-P01 original Blender build (build_library.py); Seattle Public Library as spatial reference",
       "collidable": true,
+      "surfaceLighting": [
+        {
+          "slot": "Glass",
+          "reflection": 0.58,
+          "cullBackfaces": true
+        },
+        {
+          "slot": "Diffuser",
+          "emission": 1.2
+        },
+        {
+          "slot": "Oak",
+          "localLights": true
+        },
+        {
+          "slot": "ReadingFloor",
+          "localLights": true
+        },
+        {
+          "slot": "Concrete",
+          "localLights": true
+        }
+      ],
       "materials": [
         {
           "slot": "Concrete",
@@ -288,9 +311,8 @@
         {
           "slot": "Glass",
           "tint": "#B5C9BE",
-          "smoothness": 0.82,
-          "metallic": 0.02,
-          "opacity": 0.04
+          "smoothness": 0.75,
+          "opacity": 0.055
         },
         {
           "slot": "ReadingFloor",
@@ -1153,6 +1175,388 @@
         "DS011_Baked_searsia_lucida_cutout"
       ],
       "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Front court shrub 1",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": -5.53,
+      "y": 0.205,
+      "z": -29.12,
+      "yaw": 51,
+      "scale": 0.67,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Front court shrub 2",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": -4.27,
+      "y": 0.205,
+      "z": -28.15,
+      "yaw": 102,
+      "scale": 0.7,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Front court shrub 3",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": -4.82,
+      "y": 0.205,
+      "z": -27.25,
+      "yaw": 153,
+      "scale": 0.55,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Front court shrub 4",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 4.62,
+      "y": 0.205,
+      "z": -29.27,
+      "yaw": 204,
+      "scale": 0.61,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Front court shrub 5",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 5.69,
+      "y": 0.205,
+      "z": -28.76,
+      "yaw": 255,
+      "scale": 0.72,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Front court shrub 6",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 5.32,
+      "y": 0.205,
+      "z": -27.35,
+      "yaw": 306,
+      "scale": 0.6,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Front court granite 1",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": -5.52,
+      "y": 0.201,
+      "z": -27.95,
+      "yaw": 37,
+      "scale": 0.47,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.32,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 18.0
+    },
+    {
+      "name": "Front court granite 2",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": 5.95,
+      "y": 0.201,
+      "z": -29.77,
+      "yaw": 126,
+      "scale": 0.53,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.32,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 18.0
+    }
+  ],
+  "downlights": [
+    {
+      "name": "Reading level 1 west beam 1",
+      "at": [
+        -6.25,
+        3.31,
+        -10.0
+      ],
+      "kelvin": 3650,
+      "intensity": 3.2,
+      "range": 4.2,
+      "angle": 108
+    },
+    {
+      "name": "Reading level 1 west beam 2",
+      "at": [
+        -6.25,
+        3.31,
+        -6.2
+      ],
+      "kelvin": 3650,
+      "intensity": 3.2,
+      "range": 4.2,
+      "angle": 108
+    },
+    {
+      "name": "Reading level 1 east beam 1",
+      "at": [
+        6.3,
+        3.31,
+        -10.0
+      ],
+      "kelvin": 3650,
+      "intensity": 3.2,
+      "range": 4.2,
+      "angle": 108
+    },
+    {
+      "name": "Reading level 1 east beam 2",
+      "at": [
+        6.3,
+        3.31,
+        -6.2
+      ],
+      "kelvin": 3650,
+      "intensity": 3.2,
+      "range": 4.2,
+      "angle": 108
+    },
+    {
+      "name": "Reading level 2 west beam 1",
+      "at": [
+        -6.25,
+        6.91,
+        -10.0
+      ],
+      "kelvin": 3650,
+      "intensity": 3.2,
+      "range": 4.2,
+      "angle": 108
+    },
+    {
+      "name": "Reading level 2 west beam 2",
+      "at": [
+        -6.25,
+        6.91,
+        -6.2
+      ],
+      "kelvin": 3650,
+      "intensity": 3.2,
+      "range": 4.2,
+      "angle": 108
+    },
+    {
+      "name": "Reading level 2 east beam 1",
+      "at": [
+        6.3,
+        6.91,
+        -10.0
+      ],
+      "kelvin": 3650,
+      "intensity": 3.2,
+      "range": 4.2,
+      "angle": 108
+    },
+    {
+      "name": "Reading level 2 east beam 2",
+      "at": [
+        6.3,
+        6.91,
+        -6.2
+      ],
+      "kelvin": 3650,
+      "intensity": 3.2,
+      "range": 4.2,
+      "angle": 108
     }
   ]
 }

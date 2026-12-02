@@ -131,6 +131,12 @@ def facade(a, b, top_a, top_b, count, entrance=False):
             sill = 3.34 if door else 0.25
             span("Gasket", (xa, sill, za), (xb, sill, zb), 0.086, 0.045)
             span("Bronze", (xa, sill - 0.04, za), (xb, sill - 0.04, zb), 0.125, 0.045)
+            if entrance and not door:
+                inset = 0.16
+                span("Graphite", (xa, sill, za + inset), (xb, sill, zb + inset), 0.22, 0.11)
+                box("Graphite", xa - 0.043, xa + 0.043, za + 0.075, za + 0.28, 0.11, ya)
+                if i == count // 2 - 2:
+                    box("Graphite", xb - 0.043, xb + 0.043, zb + 0.075, zb + 0.28, 0.11, yb)
     for y in [3.70, 7.30]:
         span("Bronze", (x0, y, z0), (x1, y, z1), 0.138, 0.084)
         span("Gasket", (x0, y - 0.08, z0), (x1, y - 0.08, z1), 0.092, 0.026)
@@ -213,13 +219,13 @@ for x in [-13.6, -10.0, -6.4, -2.8, 2.8, 6.4, 10.0, 13.6]:
     box("Stone", x, x + 0.018, -36, -14.7, 0.10, 0.113)
 for z in range(-35, -14, 2):
     box("Stone", -14, 14, z, z + 0.016, 0.10, 0.113)
-for x in [-12.8, 9.8]:
-    for z0, z1 in [(-32, -28.5), (-24.2, -20.5)]:
-        box("PlantingSoil", x, x + 3.0, z0, z1, 0.09, 0.21)
-        for edge in (x, x + 2.9):
-            box("Stone", edge, edge + 0.10, z0, z1, 0.10, 0.29)
-        for edge in (z0, z1 - 0.10):
-            box("Stone", x + 0.10, x + 2.90, edge, edge + 0.10, 0.10, 0.29)
+outer_beds = [(x, z0, z1) for x in (-12.8, 9.8) for z0, z1 in ((-32, -28.5), (-24.2, -20.5))]
+for x, z0, z1 in outer_beds + [(-6.35, -30.4, -26.7), (3.75, -30.9, -26.7)]:
+    box("PlantingSoil", x, x + 3.0, z0, z1, 0.09, 0.21)
+    for edge in (x, x + 2.9):
+        box("Stone", edge, edge + 0.10, z0, z1, 0.10, 0.29)
+    for edge in (z0, z1 - 0.10):
+        box("Stone", x + 0.10, x + 2.90, edge, edge + 0.10, 0.10, 0.29)
 export("Forecourt.fbx")
 
 south = [(-15.2, -18), (-6.0, -20), (-4.2, -14.7), (4.2, -14.7), (7.0, -18.1), (14.8, -17)]

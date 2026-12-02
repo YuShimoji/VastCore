@@ -337,6 +337,8 @@ def deck_frame():
                 cylinder(mesh, ((x, y, face + outward * .011), (x, y, face + outward * .029)), (.017, .017), 6,
                          "Hardware")
             block(mesh, x - .127, .752, z - .127, x + .127, .778, z + .127, "Hardware", .005)
+            for dx, dz in ((-.079, -.079), (.079, .079)):
+                cylinder(mesh, ((x + dx, .776, z + dz), (x + dx, .793, z + dz)), (.022, .019), 8, "Hardware")
     for i, x in enumerate((10.28, 12.88, 15.49, 18.11, 20.70, 23.43)):
         low, high = -.23, .39
         first, second = (low, high) if i % 2 == 0 else (high, low)

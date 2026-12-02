@@ -369,13 +369,13 @@ def ceiling(g, box, mesh, light_centers):
     for x, z in light_centers:
         long_x = abs(z) > 2
         width, length = (1.48, 0.114) if long_x else (0.115, 0.934)
-        panel(mesh, (x, 2.823, z), (width + 0.045, length + 0.041, 0.081), 0.018, INK)
-        panel(mesh, (x, 2.781, z), (width, length, 0.018), 0.015, "LightDiffuser")
+        panel(mesh, (x, 2.84, z), (width + 0.045, length + 0.041, 0.048), 0.018, INK)
+        panel(mesh, (x, 2.804, z), (width, length, 0.023), 0.015, "LightDiffuser")
         for offset in (-0.30, 0.30):
             if long_x:
-                bar(box, mesh, x + offset, 2.788, z, 0.011, 0.014, length + 0.010, STEEL)
+                bar(box, mesh, x + offset, 2.819, z, 0.011, 0.012, length + 0.010, STEEL)
             else:
-                bar(box, mesh, x, 2.788, z + offset, width + 0.010, 0.014, 0.011, STEEL)
+                bar(box, mesh, x, 2.819, z + offset, width + 0.010, 0.012, 0.011, STEEL)
 
 
 def workroom(g, box, mesh):
