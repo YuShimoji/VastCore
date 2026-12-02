@@ -39,6 +39,12 @@ namespace Vastcore.RegionMap
         // draws a vertex-coloured leaf instead of sampling the board atlas. Its UV carries tone (x) and root-to-tip height share (y).
         private const float BladeGeometryProjection = 1.80f;
         private const string BladeGeometryResource = "RegionMap3D/Res013BladeGeometry";
+        // RES-013 hybrid pilot (mainBakedMidPilot): one camera-facing cut-out card per near plant, drawn from a baked multi-direction atlas of the
+        // same plant, in the wide-curtain window below the leaf kind (1.75). The vertex stage picks the azimuth / elevation cell and packs the
+        // blend toward the next azimuth cell into crown.w (1.65 + 0.09 x blend); the fragment decodes it. Boards stay 1.60, leaves 1.80.
+        private const float BakedMidProjection = 1.70f;
+        private const string BakedMidAtlasResource = "RegionMap3D/Res013MidBakeAtlas";
+        private const string BakedMidMetaResource = "RegionMap3D/Res013MidBake";
         private const float ColonyMaxHeight = 2f;
         private const float BaseWindAngle = -0.94f; // Flows toward screen-right in grassland-trail (+east, +south).
         // Streamed ground: main-thread time for turning finished tiles into meshes, and worker builds at once.
@@ -496,6 +502,84 @@ namespace Vastcore.RegionMap
             public BladeMeshJson wide;
         }
 
+        /// <summary>
+        /// The baked mid-distance atlas. Columns are equally spaced camera-to-plant azimuths in template coordinates.
+        /// The three elevation rows are packed top to bottom and keep their individual UV and projected metre bounds.
+        /// </summary>
+        internal sealed class BakedMid
+        {
+            internal Texture2D Atlas;
+            internal BakedMidJson Layout;
+        }
+
+        [Serializable]
+        internal sealed class BakedMidJson
+        {
+            public int columns;
+            public float referenceRadius;
+            public float referenceHeight;
+            public float halfWidth;
+            public BakedMidRow[] rows;
+        }
+
+        [Serializable]
+        internal sealed class BakedMidRow
+        {
+            public float elevation, uvBottom, uvTop, bottom, top;
+
+            internal Vector4 Bounds => new Vector4(uvBottom, uvTop, bottom, top);
+        }
+
+        /// <summary>
+        /// RES-013 hybrid: reads and checks Resources/RegionMap3D/Res013MidBake.json (a <see cref="BakedMidJson"/>) and the atlas
+        /// Resources/RegionMap3D/Res013MidBakeAtlas. Throws on anything missing or out of range, so the pilot never draws a wrong or empty card.
+        /// </summary>
+        internal static BakedMid LoadBakedMid()
+        {
+            var meta = Resources.Load<TextAsset>(BakedMidMetaResource);
+            var atlas = Resources.Load<Texture2D>(BakedMidAtlasResource);
+            if (!meta || !atlas)
+                throw new InvalidOperationException("Missing RES-013 baked mid atlas: Assets/Resources/" + BakedMidMetaResource + ".json and "
+                    + BakedMidAtlasResource + " (mainBakedMidPilot needs both)");
+            BakedMidJson json;
+            try { json = JsonUtility.FromJson<BakedMidJson>(meta.text); }
+            catch (Exception e) { throw new InvalidOperationException("RES-013 baked mid atlas json is not valid: " + e.Message); }
+            string where = "RES-013 baked mid atlas: ";
+            if (json == null || json.columns < 4 || json.columns > 16 || atlas.width % json.columns != 0
+                || json.rows == null || json.rows.Length != 3 || !(json.referenceRadius > 0f && json.referenceRadius <= 1f)
+                || !(json.referenceHeight > 0f && json.referenceHeight <= 1f) || !(json.halfWidth > 0f && json.halfWidth <= 1f))
+                throw new InvalidOperationException(where + "expected three elevation rows and valid atlas and reference dimensions");
+            float previousElevation = -1f;
+            float previousRowBottom = 1f;
+            foreach (BakedMidRow row in json.rows)
+            {
+                if (row == null || !(row.elevation > previousElevation && row.elevation < 90f)
+                    || !(row.uvBottom >= 0f && row.uvBottom < row.uvTop && row.uvTop <= previousRowBottom)
+                    || !(row.bottom >= -1f && row.bottom <= 0f && row.top > 0f && row.top <= 1f))
+                    throw new InvalidOperationException(where + "invalid elevation or row bounds");
+                previousElevation = row.elevation;
+                previousRowBottom = row.uvBottom;
+            }
+            return new BakedMid { Atlas = atlas, Layout = json };
+        }
+
+        /// <summary>
+        /// Marks a meadow material as drawing the baked mid cards: binds the atlas and its layout, and sets the camera distances (m) between
+        /// which each plant hands over from its 32 leaves to its card. Each plant takes its own distance in [from, to] by its fixed hash
+        /// (the plant's variety channel, the same on its leaves and its card), so the handover never lines up as a ring.
+        /// </summary>
+        internal static void UseBakedMid(Material material, BakedMid mid, float from, float to)
+        {
+            material.SetTexture("_MeadowMidBake", mid.Atlas);
+            BakedMidJson layout = mid.Layout;
+            material.SetVector("_MeadowMidAtlas", new Vector4(layout.columns, layout.referenceRadius, layout.referenceHeight, layout.halfWidth));
+            material.SetVector("_MeadowMidElevations", new Vector4(layout.rows[0].elevation, layout.rows[1].elevation, layout.rows[2].elevation, 0f));
+            material.SetVector("_MeadowMidRow0", layout.rows[0].Bounds);
+            material.SetVector("_MeadowMidRow1", layout.rows[1].Bounds);
+            material.SetVector("_MeadowMidRow2", layout.rows[2].Bounds);
+            material.SetVector("_MeadowMid", new Vector4(1f, from, to, 0f));
+        }
+
         // Bounds of a plausible template. They only catch a wrong unit or a broken export; the leaf shapes are the asset's.
         private const int BladeMaxTriangles = 6000;
         private const float BladeMaxExtent = 3f;
@@ -649,6 +733,10 @@ namespace Vastcore.RegionMap
             internal int PlantBladeGeometry(BladeTemplate template, Vector3 foot, Vector3 groundNormal, Vector2 slope, Color32 color,
                 float windAngle, float yawSpread, float radius, float height, bool mirror, bool wideTier) =>
                 _builder.AddBladeGeometry(template, foot, groundNormal, slope, color, windAngle, yawSpread, radius, height, mirror, wideTier);
+
+            /// <summary>RES-013 hybrid: the baked mid card of one near plant (see <see cref="TileBuilder.AddBakedMidCard"/>). Two triangles.</summary>
+            internal int PlantBakedMid(Vector3 foot, Vector3 groundNormal, Color32 color, float yaw, bool mirror, float radius, float height) =>
+                _builder.AddBakedMidCard(foot, groundNormal, color, yaw, mirror, radius, height);
 
             internal void PlantRouteEdgeLeaves(Vector3 foot, Vector3 groundNormal, Vector2 slope, Color32 color,
                 float yaw, float width, float height)
@@ -1246,6 +1334,28 @@ namespace Vastcore.RegionMap
                     _indices.Add(first + triangles[t + (mirror ? 1 : 2)]);
                 }
                 return triangles.Length / 3;
+            }
+
+            /// <summary>
+            /// RES-013 hybrid: one camera-facing card for a near plant, on the near layer. It carries only the corners: position = foot + (+-radius,
+            /// +-height, 0) (the sign of x picks the side, the sign of y bottom or top, the magnitude is the plant's own scale), tussock.x the plant's
+            /// yaw (wind + spread, as its leaves), tussock.y -1 when its leaves are mirrored (else 1), tussock.z BakedMidProjection.
+            /// The vertex stage turns the card to the camera, scales it by the atlas cell and picks the cell. Returns the triangles added.
+            /// </summary>
+            internal int AddBakedMidCard(Vector3 foot, Vector3 groundNormal, Color32 light, float yaw, bool mirror, float radius, float height)
+            {
+                var root = new Vector4(foot.x, foot.y, foot.z, DetailLayer);
+                int first = _vertices.Count;
+                float side = mirror ? -1f : 1f;
+                for (int corner = 0; corner < 4; corner++)
+                {
+                    float x = (corner % 2 == 0 ? -1f : 1f) * radius; // strip order for AddQuad: bottom-left, bottom-right, top-left, top-right
+                    float y = (corner < 2 ? -1f : 1f) * height;
+                    AddTussockVertex(foot + new Vector3(x, y, 0f), root, light, new Vector3(yaw, side, BakedMidProjection));
+                    _surfaceNormals.Add(groundNormal);
+                }
+                AddQuad(first);
+                return 2;
             }
 
             internal void AddCloseAccentBlades(Vector3 foot, Vector3 groundNormal, Vector2 slope, float growth, float sun,

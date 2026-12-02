@@ -1,0 +1,29 @@
+{
+  "columns": 8,
+  "referenceRadius": 0.3,
+  "referenceHeight": 0.24,
+  "halfWidth": 0.45,
+  "rows": [
+    {
+      "elevation": 8,
+      "uvBottom": 0.8046875,
+      "uvTop": 1.0,
+      "bottom": -0.066797,
+      "top": 0.284766
+    },
+    {
+      "elevation": 25,
+      "uvBottom": 0.5390625,
+      "uvTop": 0.8046875,
+      "bottom": -0.16875,
+      "top": 0.309375
+    },
+    {
+      "elevation": 50,
+      "uvBottom": 0.1171875,
+      "uvTop": 0.5390625,
+      "bottom": -0.341016,
+      "top": 0.418359
+    }
+  ]
+}

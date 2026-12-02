@@ -96,6 +96,13 @@ namespace Vastcore.RegionMap
         /// into the same tile meshes and draw batches as the boards.
         /// </summary>
         public bool mainBladeGeometryPilot = false;
+        /// <summary>
+        /// RES-013 hybrid pilot (default off; needs <see cref="mainBladeGeometryPilot"/>). Inside the same slice every near-tier plant that takes
+        /// the 32 leaves also gets one camera-facing card baked from that same plant in many directions (Resources/RegionMap3D/Res013MidBake +
+        /// Res013MidBakeAtlas; the build fails without a valid one). The leaves are drawn up to a per-plant distance between 5 and 9 m, the card
+        /// from there on until the existing wide curtains take over across 20-32 m. The card goes into the same near tile mesh and draw batch.
+        /// </summary>
+        public bool mainBakedMidPilot = false;
         /// <summary>Package z range [from, to] (m) of the pilot slice. The AlpineRiverReach walk's first 20 m by default.</summary>
         public float[] mainCanopyZ = { -4f, 16f };
         /// <summary>The pilot covers plants whose route margin (distance from the walk less routeClearance) is within this many metres.</summary>
@@ -127,6 +134,8 @@ namespace Vastcore.RegionMap
                 throw new ArgumentException("grassScatter " + name + ": height is [low, high] metres within 0-2 in " + where);
             if (coverage is { Length: > 0 } && (coverage.Length != 2 || coverage[0] < 0f || coverage[1] > 1f || coverage[1] < coverage[0]))
                 throw new ArgumentException("grassScatter " + name + ": coverage is [low, high] within 0-1 in " + where);
+            if (mainBakedMidPilot && !mainBladeGeometryPilot)
+                throw new ArgumentException("grassScatter " + name + ": mainBakedMidPilot needs mainBladeGeometryPilot in " + where);
             if (!(nearBlades >= 0f) || nearBlades > 30f)
                 throw new ArgumentException("grassScatter " + name + ": nearBlades is metres within 0-30 in " + where);
             if (!(routeFeather >= 0f) || routeFeather > 3f)
@@ -168,6 +177,9 @@ namespace Vastcore.RegionMap
         private const float MainBladeYawSpread = 1.2f;
         private const float MainBladeWideHeight = .8f;
         private const float MainBladeNearHeight = .9f;
+        // RES-013 hybrid: camera distances (m) between which each near plant hands over from its leaves to its baked card.
+        private const float MainBakedMidFrom = 5f;
+        private const float MainBakedMidTo = 9f;
 
         /// <summary>The terrain renderer's material slot names as authored in the model, before the package's ground material replaced them.</summary>
         [Serializable]
@@ -191,6 +203,8 @@ namespace Vastcore.RegionMap
         /// <summary>Plants drawn as pilot leaf geometry instead of boards, and the triangles of that geometry (for review metrics).</summary>
         public int MainCanopyPilotPlants { get; private set; }
         public int MainCanopyPilotTriangles { get; private set; }
+        /// <summary>Baked mid cards planted by the last build (RES-013 hybrid; one per near plant that took the 32 leaves).</summary>
+        public int MainBakedMidCards { get; private set; }
         public double BuildMilliseconds { get; private set; }
 
         public void Configure(Transform terrain, Vector3[] standPoints, Vector3[] walkRoute, RegionPackageGrassSettings[] entries,
@@ -235,6 +249,7 @@ namespace Vastcore.RegionMap
             RouteEdgeLeafPlants = 0;
             MainCanopyPilotPlants = 0;
             MainCanopyPilotTriangles = 0;
+            MainBakedMidCards = 0;
             BuildMilliseconds = 0d;
             if (!ground || scatters == null || scatters.Length == 0) return;
             MeshCollider[] colliders = ground.GetComponentsInChildren<MeshCollider>();
@@ -273,6 +288,7 @@ namespace Vastcore.RegionMap
             RouteEdgeLeafPlants = 0;
             MainCanopyPilotPlants = 0;
             MainCanopyPilotTriangles = 0;
+            MainBakedMidCards = 0;
         }
 
         private void Plant(RegionPackageGrassSettings entry, MeshCollider[] colliders, Material shared)
@@ -287,6 +303,9 @@ namespace Vastcore.RegionMap
             if (rootBreakup) material.EnableKeyword("SWARD_ROOT_STEMS");
             // Candidate B reads and checks its leaf templates before anything is planted; a bad asset throws here, not mid-scene.
             RegionGrasslandCover.BladeGeometry blades = entry.mainBladeGeometryPilot ? RegionGrasslandCover.LoadBladeGeometry() : null;
+            // The hybrid's baked atlas is read and checked the same way, then bound to this entry's own material only.
+            RegionGrasslandCover.BakedMid bakedMid = entry.mainBakedMidPilot ? RegionGrasslandCover.LoadBakedMid() : null;
+            if (bakedMid != null) RegionGrasslandCover.UseBakedMid(material, bakedMid, MainBakedMidFrom, MainBakedMidTo);
 
             RegionPackagePolygon area = entry.Area;
             Rect bounds = area.points.Length >= 6 ? area.Bounds() : LocalBounds(colliders);
@@ -321,19 +340,20 @@ namespace Vastcore.RegionMap
                 var tile = Curtains(tiles, foot);
                 if (leafShare > 0f && RegionNoise.Hash01(i, j, salt + 6) < leafShare)
                     PlantRouteEdgeLeaves(tile, foot, normal, growth, variety, wind, entry.spacing, height, margin);
-                else if (blades != null && InMainCanopyPilot(entry, x, z, margin, RegionNoise.Hash01(i, j, salt + 31), pilotTriangles,
-                             blades.Wide.TriangleCount))
-                {
-                    // The wide tier is drawn from the shader's wide band, so its leaves spread over the whole 1 m cell like the board they replace.
-                    float radius = entry.spacing * Mathf.Lerp(1.25f, 1.91f, variety) * .5f;
-                    pilotTriangles += PlantBladeGeometry(tile, blades.Wide, foot - Vector3.up * .02f, normal, Tint(growth, variety, false, 0f),
-                        wind, radius, height * MainBladeWideHeight, true, i, j, salt + 9001u);
-                    MainCanopyPilotPlants++;
-                }
                 else
-                    tile.Plant(foot - Vector3.up * (.25f * height), normal, Slope(normal), Tint(growth, variety, rootBreakup, shape.z),
-                        wind, entry.spacing * Mathf.Lerp(1.25f, 1.91f, variety), height,
-                        variety > .81f ? 3 : 0, false, RegionNoise.Hash01(i, j, salt + 5) < entry.accent ? 2 : 0);
+                {
+                    bool pilot = blades != null && InMainCanopyPilot(entry, x, z, margin, RegionNoise.Hash01(i, j, salt + 31),
+                        pilotTriangles, blades.Wide.TriangleCount);
+                    float width = entry.spacing * Mathf.Lerp(1.25f, 1.91f, variety);
+                    if (pilot && bakedMid == null)
+                        pilotTriangles += PlantBladeGeometry(tile, blades.Wide, foot - Vector3.up * .02f, normal, Tint(growth, variety, false, 0f),
+                            wind, width * .5f, height * MainBladeWideHeight, true, i, j, salt + 9001u);
+                    else
+                        tile.Plant(foot - Vector3.up * (.25f * height), normal, Slope(normal), Tint(growth, variety, rootBreakup, shape.z),
+                            wind, width, height, variety > .81f ? 3 : 0, false,
+                            RegionNoise.Hash01(i, j, salt + 5) < entry.accent ? 2 : 0);
+                    if (pilot) MainCanopyPilotPlants++;
+                }
                 Planted++;
             }
 
@@ -372,9 +392,10 @@ namespace Vastcore.RegionMap
                             pilotTriangles, blades.Near.TriangleCount);
                         int added = NearColony(tile, foot, normal, growth, size, RegionNoise.Hash01(i, j, salt + 15),
                             reach, entry, heightRange * shape.x, spacing, rootBreakup, shape.z, i, j, salt, wind,
-                            leaves ? blades.Near : null);
+                            leaves ? blades.Near : null, bakedMid);
                         pilotTriangles += added;
                         if (added > 0) MainCanopyPilotPlants++;
+                        if (added > 0 && bakedMid != null) MainBakedMidCards++;
                     }
                     Planted++;
                 }
@@ -594,7 +615,8 @@ namespace Vastcore.RegionMap
         // near sward passes below stay. Returns the pilot triangles added.
         private static int NearColony(RegionGrasslandCover.MeadowCurtainMesh colonies, Vector3 ground, Vector3 normal,
             float growth, float size, float variant, float reach, RegionPackageGrassSettings entry, Vector2 heightRange, float spacing,
-            bool rootBreakup, float rootAmount, int ix, int iz, uint salt, float wind, RegionGrasslandCover.BladeTemplate leafTemplate = null)
+            bool rootBreakup, float rootAmount, int ix, int iz, uint salt, float wind, RegionGrasslandCover.BladeTemplate leafTemplate = null,
+            RegionGrasslandCover.BakedMid bakedMid = null)
         {
             float patch = Mathf.Lerp(.9f, 1.12f, Mathf.PerlinNoise(ground.x * .73f + 41f, ground.z * .69f + 3f));
             float height = Mathf.Lerp(heightRange.x, heightRange.y, .55f * growth + .45f * size) * patch;
@@ -610,7 +632,7 @@ namespace Vastcore.RegionMap
             int pilotTriangles = 0;
             if (leafTemplate != null)
                 pilotTriangles = PlantBladeGeometry(colonies, leafTemplate, ground - Vector3.up * .02f, normal, Tint(growth, size, false, 0f),
-                    wind, width * .5f, height * MainBladeNearHeight, false, ix, iz, salt + 9002u);
+                    wind, width * .5f, height * MainBladeNearHeight, false, ix, iz, salt + 9002u, bakedMid != null);
             else
                 colonies.PlantColony(foot, normal, slope, tint, wind + jitter, width, height, primaryTile, accentTile);
             // A few curved 3D fine blades fuzz the board tops.
@@ -638,14 +660,20 @@ namespace Vastcore.RegionMap
         /// it never changes the plants the placement rule chose. Returns the triangles added.
         /// </summary>
         private static int PlantBladeGeometry(RegionGrasslandCover.MeadowCurtainMesh tile, RegionGrasslandCover.BladeTemplate template,
-            Vector3 foot, Vector3 normal, Color32 tint, float wind, float radius, float height, bool wideTier, int ix, int iz, uint salt)
+            Vector3 foot, Vector3 normal, Color32 tint, float wind, float radius, float height, bool wideTier, int ix, int iz, uint salt,
+            bool withBakedMid = false)
         {
             float spread = (RegionNoise.Hash01(ix, iz, salt + 1u) - .5f) * 2f * MainBladeYawSpread;
             bool mirror = RegionNoise.Hash01(ix, iz, salt + 2u) > .5f;
             float radiusJitter = Mathf.Lerp(.92f, 1.08f, RegionNoise.Hash01(ix, iz, salt + 3u));
             float heightJitter = Mathf.Lerp(.94f, 1.06f, RegionNoise.Hash01(ix, iz, salt + 4u));
-            return tile.PlantBladeGeometry(template, foot, normal, Slope(normal), tint, wind, spread, radius * radiusJitter,
+            int triangles = tile.PlantBladeGeometry(template, foot, normal, Slope(normal), tint, wind, spread, radius * radiusJitter,
                 height * heightJitter, mirror, wideTier);
+            // RES-013 hybrid: the card of the same plant, with its leaves' yaw, mirror, radius and height (the same jitter draws), so the two
+            // read as one plant on either side of the handover. Its triangles are not counted with the leaves (cap and metrics stay the leaves').
+            if (withBakedMid)
+                tile.PlantBakedMid(foot, normal, tint, wind + spread, mirror, radius * radiusJitter, height * heightJitter);
+            return triangles;
         }
 
         /// <summary>

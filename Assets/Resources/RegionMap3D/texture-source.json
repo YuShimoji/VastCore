@@ -34,6 +34,14 @@
       "notes": "2048x2048 2x2 Cycles-baked flowing tall-grass curtains (dense meadow, seed-head rich, thick under-canopy, elevated overlook) with RGB bleed dilation and mipMapsPreserveCoverage at cutoff 0.35. Bake with python scripts/bake-meadow-clump.py Assets/Resources/RegionMap3D/MeadowClumps.png --far-canopy Assets/Resources/RegionMap3D/MeadowFarCanopy.png"
     },
     {
+      "files": ["Res013MidBakeAtlas.png"],
+      "origin": "generated",
+      "generator": "scripts/bake-res013-mid-grass.py",
+      "license": "project",
+      "tileMetres": 0,
+      "notes": "RES-013 orthographic cutouts from Res013BladeGeometry.json (near) with the shared grass shader's blade albedo. The alpha channel holds supersampled leaf coverage."
+    },
+    {
       "files": ["MeadowFarCanopy.png"],
       "origin": "generated",
       "generator": "scripts/bake-meadow-clump.py",

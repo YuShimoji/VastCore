@@ -14,6 +14,13 @@ Shader "Vastcore/RegionGrasslandCover"
         [NoScaleOffset] _MeadowTussocks ("Meadow tussocks", 2D) = "white" {}
         [NoScaleOffset] _MeadowClumps ("Meadow clumps", 2D) = "white" {}
         [NoScaleOffset] _MeadowFarCanopy ("Meadow far canopy", 2D) = "white" {}
+        [NoScaleOffset] _MeadowMidBake ("RES-013 baked mid atlas (azimuth columns, elevation rows)", 2D) = "white" {}
+        [HideInInspector] _MeadowMid ("Baked mid cards: on, leaf-to-card handover from and to (m)", Vector) = (0, 5, 9, 0)
+        [HideInInspector] _MeadowMidAtlas ("Baked mid atlas: columns, reference radius, height and image half width", Vector) = (8, 0.3, 0.24, 0.45)
+        [HideInInspector] _MeadowMidElevations ("Baked mid elevation rows (deg)", Vector) = (8, 25, 50, 0)
+        [HideInInspector] _MeadowMidRow0 ("Baked mid row 0: bottom/top UV, bottom/top metres", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _MeadowMidRow1 ("Baked mid row 1: bottom/top UV, bottom/top metres", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _MeadowMidRow2 ("Baked mid row 2: bottom/top UV, bottom/top metres", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -52,12 +59,20 @@ Shader "Vastcore/RegionGrasslandCover"
                 float _SwardCurtains;
                 float4 _SwardNear;
                 float _SwardReviewLayer;
+                float4 _MeadowMid;
+                float4 _MeadowMidAtlas;
+                float4 _MeadowMidElevations;
+                float4 _MeadowMidRow0;
+                float4 _MeadowMidRow1;
+                float4 _MeadowMidRow2;
             CBUFFER_END
             #if defined(GRASSLAND_TUSSOCKS)
             TEXTURE2D(_MeadowTussocks);
             SAMPLER(sampler_MeadowTussocks);
             TEXTURE2D(_MeadowClumps);
             SAMPLER(sampler_MeadowClumps);
+            TEXTURE2D(_MeadowMidBake);
+            SAMPLER(sampler_MeadowMidBake);
             #endif
 
             struct Attributes
@@ -127,6 +142,61 @@ Shader "Vastcore/RegionGrasslandCover"
                 return o;
             }
 
+            // RES-013 hybrid (kind 1.70): one card per near plant, turned square to the viewer and cut from the plant's baked atlas. The mesh
+            // carries only corners: offset.x = +-plant radius, offset.y = +-plant height (the signs pick the side and bottom or top),
+            // tussock.x the plant's yaw, tussock.y -1 when its leaves are mirrored. The card lies in the image plane of the bake (its up is
+            // the world up tilted back by the viewer's elevation, so a bake at that elevation keeps its proportions), spans the cell
+            // the selected row's projected bounds and reads the camera-to-plant azimuth in the template frame, blending toward the next column (packed
+            // into crown.w as 1.65 + 0.09 x blend) and the nearest elevation row. The card takes over where the plant's leaves end.
+            Varyings VertBakedMid(Attributes input, float3 root, float3 offset, float3 rootWS, float eyeDistance)
+            {
+                float handover = lerp(_MeadowMid.y, _MeadowMid.z, input.plant.g);
+                float nearWeight = 1.0 - smoothstep(20.0, 32.0, eyeDistance);
+                float fade = _MeadowMid.x > 0.5 ? smoothstep(handover - 0.5, handover + 0.5, eyeDistance) * nearWeight : 0.0;
+                float3 groundNormal = normalize(TransformObjectToWorldNormal(input.normalOS));
+                float2 metres = GrasslandMetres(rootWS);
+                float3 stand = GrasslandColony(metres, rootWS.y, GrasslandTerrainSlope(groundNormal), input.plant.a);
+
+                float3 toEye = _WorldSpaceCameraPos - rootWS;
+                float flatLength = max(length(toEye.xz), 0.001);
+                float2 toward = toEye.xz / flatLength;
+                float elevation = atan2(toEye.y, flatLength);
+                float columns = _MeadowMidAtlas.x;
+                float azimuth = (atan2(-toward.y, -toward.x) - input.tussock.x) * input.tussock.y;
+                float position = azimuth * (0.15915494 * columns);
+                position -= floor(position / columns) * columns;
+                float column = min(floor(position), columns - 1.0);
+                float blend = saturate(position - column);
+                float side = offset.x >= 0.0 ? 1.0 : -1.0;
+                float top = offset.y >= 0.0 ? 1.0 : 0.0;
+                float radiusScale = abs(offset.x) / _MeadowMidAtlas.y;
+                float heightScale = abs(offset.y) / _MeadowMidAtlas.z;
+                float sine, cosine;
+                sincos(elevation, sine, cosine);
+                // Match the projected elevation of the reference mesh after its radius and height are scaled independently.
+                float2 projectedScale = float2(sine * radiusScale, cosine * heightScale);
+                float bakeElevation = degrees(atan2(projectedScale.x, projectedScale.y));
+                float4 row = bakeElevation < 0.5 * (_MeadowMidElevations.x + _MeadowMidElevations.y) ? _MeadowMidRow0
+                    : bakeElevation < 0.5 * (_MeadowMidElevations.y + _MeadowMidElevations.z) ? _MeadowMidRow1 : _MeadowMidRow2;
+                float3 right = float3(toward.y, 0.0, -toward.x);
+                float3 up = float3(-sine * toward.x, cosine, -sine * toward.y);
+                float scale = fade > 0.01 ? lerp(0.86, 1.0, fade) : 0.0;
+                float3 cardOffset = right * (side * radiusScale * _MeadowMidAtlas.w)
+                    + up * (lerp(row.z, row.w, top) * length(projectedScale));
+
+                Varyings o;
+                o.positionWS = rootWS + cardOffset * scale;
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                // A mirrored plant is seen flipped, so its cell is read from the other side. A small inset keeps the bilinear taps in the cell.
+                float localU = lerp(0.004, 0.996, input.tussock.y > 0.0 ? (side + 1.0) * 0.5 : (1.0 - side) * 0.5);
+                float localV = lerp(0.004, 0.996, top);
+                o.atlasAndFade = float4((column + localU) / columns, lerp(row.x, row.y, localV), fade, eyeDistance);
+                half3 lightNormal = normalize(lerp(groundNormal, half3(0.0h, 1.0h, 0.0h), 0.28h));
+                o.crown = half4(lightNormal, 1.65h + 0.09h * (half)blend);
+                o.leaf = half4(input.plant.r, input.plant.g, input.plant.b, stand.x);
+                return o;
+            }
+
             Varyings VertWideCurtain(Attributes input, float3 root, float3 offset, float3 rootWS, float eyeDistance, float layer)
             {
                 float reach = lerp(0.90, 1.0, input.plant.g);
@@ -152,9 +222,17 @@ Shader "Vastcore/RegionGrasslandCover"
                     // w = (1 - (1 - c) / (1 - c n)) / c. That leaves no gap where ground shows through and no double-drawn band (a plain
                     // n + w = 1 crossfade dips to 0.64 cover at the middle). The far fade is the boards'.
                     float nearWeight = 1.0 - smoothstep(24.0, 36.0, eyeDistance);
+                    // RES-013 hybrid (_MeadowMid.x): each near plant's leaves end at its own distance in [from, to] by its fixed hash (the
+                    // variety channel, the same on its card), where the baked card (VertBakedMid) takes over: complementary, no ring.
+                    float nearLeaves = nearWeight;
+                    if (_MeadowMid.x > 0.5)
+                    {
+                        float handover = lerp(_MeadowMid.y, _MeadowMid.z, input.plant.g);
+                        nearLeaves = 1.0 - smoothstep(handover - 0.5, handover + 0.5, eyeDistance);
+                    }
                     const float swardCover = 0.80;
                     float wideWeight = saturate((1.0 - (1.0 - swardCover) / (1.0 - swardCover * nearWeight)) / swardCover);
-                    fade = layer > 0.5 ? nearWeight
+                    fade = layer > 0.5 ? nearLeaves
                         : wideWeight * (1.0 - smoothstep(108.0 * reach, 146.0 * reach, eyeDistance));
                 }
                 // Near-parallel sward boards stay up to the eye (TD-032). Dissolving them into the 3D blades darkened the near meadow
@@ -220,6 +298,8 @@ Shader "Vastcore/RegionGrasslandCover"
                 }
                 #endif
                 if (input.tussock.z > 2.5) return VertColony(input, rootWS, eyeDistance);
+                if (abs(input.tussock.z - 1.70) < 0.01)
+                    return VertBakedMid(input, root, offset, rootWS, eyeDistance);
                 if (input.tussock.z > 1.55 && input.tussock.z < 1.85)
                     return VertWideCurtain(input, root, offset, rootWS, eyeDistance, layer);
                 bool understory = input.tussock.z > 2.125;
@@ -461,6 +541,9 @@ Shader "Vastcore/RegionGrasslandCover"
                 // share; no board atlas is sampled. The colour ramp is the near 3D blades' calibrated dry-olive palette, so the leaves sit in
                 // the same family as the blades and boards around them; the lighting below is the boards' own.
                 bool leafGeometry = i.crown.w > 1.75h;
+                // RES-013 hybrid card (kind 1.70, packed as 1.65 + 0.09 x blend toward the next azimuth column): colour and cover from the
+                // plant's baked atlas, two columns blended; no board atlas, no board end thinning.
+                bool bakedMid = i.crown.w > 1.63h && i.crown.w < 1.745h;
                 // The board fetch keeps the pixel's own derivatives, so it may sit inside the branch.
                 float2 photoUv = i.atlasAndFade.xy;
                 float2 photoDx = ddx(photoUv), photoDy = ddy(photoUv);
@@ -475,6 +558,14 @@ Shader "Vastcore/RegionGrasslandCover"
                         : lerp(bladeMid, bladeTip, (hNorm - 0.45h) / 0.55h);
                     photo = half4(leafLinear * i.atlasAndFade.x, 1.0h);
                 }
+                else if (bakedMid)
+                {
+                    half midBlend = saturate((i.crown.w - 1.65h) * (1.0h / 0.09h));
+                    float nextU = photoUv.x + 1.0 / _MeadowMidAtlas.x;
+                    nextU -= nextU > 1.0001 ? 1.0 : 0.0;
+                    photo = lerp(SAMPLE_TEXTURE2D_GRAD(_MeadowMidBake, sampler_MeadowMidBake, photoUv, photoDx, photoDy),
+                        SAMPLE_TEXTURE2D_GRAD(_MeadowMidBake, sampler_MeadowMidBake, float2(nextU, photoUv.y), photoDx, photoDy), midBlend);
+                }
                 else
                     photo = SAMPLE_TEXTURE2D_GRAD(_MeadowClumps, sampler_MeadowClumps, photoUv, photoDx, photoDy);
                 if (_GrasslandTrail.z > 0.5)
@@ -484,7 +575,7 @@ Shader "Vastcore/RegionGrasslandCover"
                     if (abs(trailOff.x) < 25.0 && abs(trailOff.y) < 18.0)
                         photo.a *= 1.0h - GrasslandTrailWear(trailOff);
                 }
-                if (_SwardCurtains > 0.5 && !leafGeometry)
+                if (_SwardCurtains > 0.5 && !leafGeometry && !bakedMid)
                 {
                     // A sward board ends inside the sward: thin its blades over the last part (wider toward the tips) so the
                     // straight cut of the atlas tile never shows as a card edge.
@@ -517,6 +608,13 @@ Shader "Vastcore/RegionGrasslandCover"
                     clip(photo.a * i.atlasAndFade.z - 0.02h);
                     alpha = saturate(photo.a * i.atlasAndFade.z);
                 }
+                else if (bakedMid)
+                {
+                    // Preserve visible gaps with single-sample rendering as well as alpha-to-coverage.
+                    half cardCutoff = lerp(0.96h, 0.35h, i.atlasAndFade.z);
+                    clip(photo.a - cardCutoff);
+                    alpha = saturate(0.5h + (photo.a - cardCutoff) / edge);
+                }
                 else
                 {
                     clip(photo.a - cutoff);
@@ -530,12 +628,19 @@ Shader "Vastcore/RegionGrasslandCover"
                 AmbientOcclusionFactor ssao = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.positionCS));
 
                 half tileV = leafGeometry ? saturate(i.atlasAndFade.y) : frac(i.atlasAndFade.y * 2.0h);
+                if (bakedMid)
+                {
+                    float v = i.atlasAndFade.y;
+                    float4 row = v >= _MeadowMidRow0.x ? _MeadowMidRow0 : v >= _MeadowMidRow1.x ? _MeadowMidRow1 : _MeadowMidRow2;
+                    float localV = saturate((v - row.x) / (row.y - row.x));
+                    tileV = (half)saturate(lerp(row.z, row.w, localV) / _MeadowMidAtlas.z);
+                }
                 half growth = i.leaf.r;
                 half variation = i.leaf.g;
                 half standWave = i.leaf.a;
                 half3 normal = normalize(i.crown.xyz);
                 half wave = lerp(growth, standWave, smoothstep(14.0, 54.0, i.atlasAndFade.w));
-                half3 texLinear = leafGeometry ? photo.rgb : CalibrateMeadowOlive(RegionToLinear(photo.rgb) * 1.06h, tileV);
+                half3 texLinear = (leafGeometry || bakedMid) ? photo.rgb : CalibrateMeadowOlive(RegionToLinear(photo.rgb) * 1.06h, tileV);
                 float viewDown = (_WorldSpaceCameraPos.y - i.positionWS.y) / max(1.0, i.atlasAndFade.w);
                 half overlookFactor = smoothstep(0.14, 0.36, viewDown) * smoothstep(10.0, 26.0, i.atlasAndFade.w);
                 half distLift = smoothstep(22.0, 78.0, i.atlasAndFade.w);
