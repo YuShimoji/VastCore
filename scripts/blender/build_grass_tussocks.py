@@ -1,7 +1,8 @@
-"""Rebuild the three nat_grass_tussock FBX variants (LOD0 and LOD1) with dense curved blades and natural seed heads.
+"""Rebuild the nat_grass_tussock FBX variants (LOD0 and LOD1).
 
 Usage:
     python scripts/blender/build_grass_tussocks.py [--preview-dir <dir>]
+    python scripts/blender/build_grass_tussocks.py --basal [--preview-dir <dir>]
 """
 
 import argparse
@@ -13,7 +14,7 @@ import sys
 DEFAULT_BLENDER = Path(r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe")
 
 
-def _blender_worker(out_dir: Path, preview_dir: str) -> None:
+def _blender_worker(out_dir: Path, preview_dir: str, basal_only: bool) -> None:
     import bpy
     import math
     import numpy as np
@@ -28,12 +29,30 @@ def _blender_worker(out_dir: Path, preview_dir: str) -> None:
             bsdf.inputs["Roughness"].default_value = 0.74
         return mat
 
-    def build_variant(variant_name, seed, n_blades, n_heads, radius_xy, h_range, w_range, arch_range, lod1=False):
+    def basal_blades(rng, count, radius_xy, h_range, w_range, arch_range):
+        for _ in range(count):
+            angle = rng.uniform(0.0, math.tau)
+            radius = rng.random() ** 0.90 * radius_xy
+            height = rng.uniform(*h_range)
+            reach = rng.uniform(*arch_range)
+            # Low outer leaves bridge the dry ground. Short upright leaves fill the center.
+            if rng.random() < 0.36:
+                height *= 0.57
+                reach *= 1.23
+            yield (radius * math.cos(angle), radius * math.sin(angle), 0.0, height,
+                   rng.uniform(*w_range), reach, angle + rng.normal(0.0, 0.52),
+                   rng.uniform(-0.90, 0.90), False)
+
+    def build_variant(variant_name, seed, n_blades, n_heads, radius_xy, h_range, w_range, arch_range,
+                      lod1=False, basal=False):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         rng = np.random.default_rng(seed)
 
-        mat_blade = ensure_material("Mat_Grass_LushBlade", (0.28, 0.37, 0.14))
-        mat_ochre = ensure_material("Mat_Grass_SeededOchre", (0.64, 0.56, 0.27))
+        if basal:
+            mat_blade = ensure_material("Mat_Grass_Basal", (0.43, 0.48, 0.25))
+        else:
+            mat_blade = ensure_material("Mat_Grass_LushBlade", (0.28, 0.37, 0.14))
+            mat_ochre = ensure_material("Mat_Grass_SeededOchre", (0.64, 0.56, 0.27))
 
         def create_blade_mesh(mesh_name, blades_spec, mat):
             verts = []
@@ -44,21 +63,27 @@ def _blender_worker(out_dir: Path, preview_dir: str) -> None:
                 ca, sa = math.cos(azim), math.sin(azim)
                 fwd = Vector((ca, sa, 0.0))
                 side = Vector((-sa, ca, 0.0))
-                segs = 4 if lod1 else (6 if is_head else 6)
-                for face_side in (1.0, -1.0):
+                segs = (3 if lod1 else 4) if basal else (4 if lod1 else 6)
+                lodged = basal and height < 0.040
+                for face_side in ((1.0,) if basal else (1.0, -1.0)):
                     start_idx = len(verts)
                     for j in range(segs + 1):
                         t = j / segs
-                        z = rz + height * (t if is_head else t * (1.44 - 0.46 * t))
-                        bend = arch_len * (t ** 1.55)
-                        pos = Vector((rx, ry, z)) + fwd * bend
-                        if is_head:
-                            # Smooth swell in the panicle region rather than chunky separate diamonds.
-                            panicle = math.exp(-((t - 0.87) / 0.11) ** 2)
-                            w = base_w * (0.55 + 1.35 * panicle) * (1.0 - 0.88 * max(0.0, t - 0.92) / 0.08)
+                        if basal:
+                            # A slim root opens into a curved blade and tapers to its tip.
+                            z = rz + height * t * ((2.72 - 2.42 * t) if lodged else (2.48 - 1.51 * t))
+                            w = base_w * (0.30 + 0.70 * math.sin(t * math.pi)) * (1.0 - 0.92 * t ** 1.7)
                         else:
-                            w = base_w * math.sin(max(0.05, 1.0 - t * 0.94) * math.pi * 0.52)
-                        twist = roll + 0.30 * t
+                            z = rz + height * (t if is_head else t * (1.44 - 0.46 * t))
+                            if is_head:
+                                # Smooth swell in the panicle region rather than chunky separate diamonds.
+                                panicle = math.exp(-((t - 0.87) / 0.11) ** 2)
+                                w = base_w * (0.55 + 1.35 * panicle) * (1.0 - 0.88 * max(0.0, t - 0.92) / 0.08)
+                            else:
+                                w = base_w * math.sin(max(0.05, 1.0 - t * 0.94) * math.pi * 0.52)
+                        bend = arch_len * t ** (1.20 if lodged else 1.55)
+                        pos = Vector((rx, ry, z)) + fwd * bend
+                        twist = roll * t + 0.85 * t * t if basal else roll + 0.30 * t
                         local_side = (side * math.cos(twist) + Vector((0.0, 0.0, 0.30)) * math.sin(twist)).normalized()
                         p_l = pos - local_side * w
                         p_r = pos + local_side * w
@@ -120,7 +145,7 @@ def _blender_worker(out_dir: Path, preview_dir: str) -> None:
 
         blade_specs = []
         head_specs = []
-        for i in range(n_blades):
+        for i in range(0 if basal else n_blades):
             ang = rng.uniform(0.0, 2.0 * math.pi)
             # Bias roots toward center for a thick continuous core.
             rad = (rng.random() ** 0.75) * radius_xy
@@ -145,7 +170,11 @@ def _blender_worker(out_dir: Path, preview_dir: str) -> None:
             roll = rng.uniform(-0.4, 0.4)
             head_specs.append((rx, ry, rz, h, bw, arch, azim, roll, True))
 
-        if "seeded" in variant_name:
+        if basal:
+            # Keep the same roots and leaf directions in both LODs.
+            blade_specs = list(basal_blades(rng, n_blades, radius_xy, h_range, w_range, arch_range))
+            create_blade_mesh(f"GrassBlades_{variant_name}", blade_specs[:24] if lod1 else blade_specs, mat_blade)
+        elif "seeded" in variant_name:
             split = len(blade_specs) // 2
             create_blade_mesh(f"GrassBlades_{variant_name}", blade_specs[:split], mat_blade)
             create_blade_mesh(f"SeedHeads_{variant_name}", blade_specs[split:] + head_specs, mat_ochre)
@@ -172,7 +201,9 @@ def _blender_worker(out_dir: Path, preview_dir: str) -> None:
             embed_textures=False,
         )
 
-        if preview_dir and not lod1:
+        if preview_dir and basal:
+            render_basal_preview(Path(preview_dir), mat_blade, suffix)
+        elif preview_dir and not lod1:
             pdir = Path(preview_dir)
             pdir.mkdir(parents=True, exist_ok=True)
             scene = bpy.context.scene
@@ -201,6 +232,67 @@ def _blender_worker(out_dir: Path, preview_dir: str) -> None:
             scene.render.filepath = str(pdir / f"tussock_{variant_name}_preview.png")
             bpy.ops.render.render(write_still=True)
 
+    def render_basal_preview(pdir, mat_blade, suffix):
+        pdir.mkdir(parents=True, exist_ok=True)
+        scene = bpy.context.scene
+        scene.render.engine = "CYCLES"
+        scene.cycles.device = "CPU"
+        scene.cycles.samples = 24
+        scene.cycles.use_denoising = True
+        scene.render.resolution_x = 900
+        scene.render.resolution_y = 600
+        scene.view_settings.view_transform = "Standard"
+
+        # The FBX carries the blade UVs. Preview a longitudinal color gradient
+        # with this single material to show the shape under neutral light.
+        tree = mat_blade.node_tree
+        uv = tree.nodes.new("ShaderNodeTexCoord")
+        split = tree.nodes.new("ShaderNodeSeparateXYZ")
+        ramp = tree.nodes.new("ShaderNodeValToRGB")
+        for entry, tint in zip(ramp.color_ramp.elements, ((0.38, 0.41, 0.23), (0.61, 0.64, 0.39))):
+            entry.color = (*[channel ** 2.2 for channel in tint], 1.0)
+        tree.links.new(uv.outputs["UV"], split.inputs[0])
+        tree.links.new(split.outputs["Y"], ramp.inputs["Fac"])
+        tree.links.new(ramp.outputs["Color"], tree.nodes["Principled BSDF"].inputs["Base Color"])
+
+        bpy.ops.mesh.primitive_plane_add(size=30.0)
+        bpy.context.object.data.materials.append(ensure_material("PreviewTurf", (0.39, 0.35, 0.27)))
+        world = bpy.data.worlds.new("PreviewWorld")
+        scene.world = world
+        world.use_nodes = True
+        world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.37, 0.42, 0.51, 1.0)
+
+        sun_data = bpy.data.lights.new("Sun", type="SUN")
+        sun_data.energy = 2.0
+        sun_data.angle = math.radians(12)
+        sun = bpy.data.objects.new("Sun", sun_data)
+        scene.collection.objects.link(sun)
+        sun.rotation_euler = (math.radians(38), math.radians(-21), math.radians(-30))
+
+        cam_data = bpy.data.cameras.new("Cam")
+        cam = bpy.data.objects.new("Cam", cam_data)
+        scene.collection.objects.link(cam)
+        scene.camera = cam
+        cam_data.type = "ORTHO"
+        focus = Vector((0.0, 0.0, 0.022))
+        for name, location, scale in (
+            ("close", (0.30, -0.55, 0.23), 0.54),
+            ("side", (0.0, -0.55, 0.10), 0.54),
+            ("overhead", (0.0, 0.0, 0.57), 0.66),
+        ):
+            cam_data.ortho_scale = scale
+            cam.location = location
+            cam.rotation_euler = (focus - cam.location).to_track_quat("-Z", "Y").to_euler()
+            scene.render.filepath = str(pdir / f"basal_fringe_{suffix}_{name}.png")
+            bpy.ops.render.render(write_still=True)
+
+    if basal_only:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        config = ("basal_fringe", 7404, 36, 0, 0.049, (0.036, 0.082), (0.0022, 0.0052), (0.059, 0.141))
+        build_variant(*config, basal=True)
+        build_variant(*config, lod1=True, basal=True)
+        return
+
     configs = [
         ("lush_meadow_clump", 7101, 110, 8, 0.36, (0.34, 0.66), (0.0065, 0.0110), (0.20, 0.42)),
         ("seeded_tall_grass", 7202, 95, 16, 0.35, (0.44, 0.80), (0.0055, 0.0098), (0.22, 0.46)),
@@ -214,13 +306,14 @@ def _blender_worker(out_dir: Path, preview_dir: str) -> None:
 def main():
     if "--" in sys.argv:
         args = sys.argv[sys.argv.index("--") + 1:]
-        _blender_worker(Path(args[0]), args[1] if len(args) > 1 else "")
+        _blender_worker(Path(args[0]), args[1] if len(args) > 1 else "", "--basal" in args[2:])
         return
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out-dir", type=Path, default=Path("Assets/Art/Models/NAT/nat_grass_tussock"))
     parser.add_argument("--preview-dir", type=Path, default=None)
     parser.add_argument("--blender", type=Path, default=DEFAULT_BLENDER)
+    parser.add_argument("--basal", action="store_true", help="Build only the low basal fringe variant")
     args = parser.parse_args()
 
     cmd = [
@@ -228,6 +321,8 @@ def main():
         "--python-exit-code", "2", "--python", str(Path(__file__).resolve()),
         "--", str(args.out_dir.resolve()), str(args.preview_dir.resolve()) if args.preview_dir else "",
     ]
+    if args.basal:
+        cmd.append("--basal")
     subprocess.run(cmd, check=True)
 
 
