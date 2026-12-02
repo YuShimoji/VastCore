@@ -1,0 +1,45 @@
+{
+  "models": [
+    {
+      "files": [
+        "DeckFrame.fbx",
+        "EntryFloor.fbx",
+        "ShoreTerrain.fbx",
+        "StonePlinth.fbx",
+        "WalkDeck.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore; Blender source Assets/Art/EnvironmentPackages/LakesideRetreat/build-lakeside-retreat.py"
+    },
+    {
+      "files": [
+        "LakeSurface.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore; Blender source Assets/Art/EnvironmentPackages/LakesideRetreat/build-lakeside-retreat.py; shared Vastcore/RegionAlpineWater"
+    },
+    {
+      "files": [
+        "Cottage_lod0.fbx",
+        "Cottage_lod1.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore; Blender source Assets/Art/EnvironmentPackages/LakesideRetreat/build-lakeside-retreat.py; adapted from scripts/build-urban-suburban-residential.py WeatherboardCottage"
+    },
+    {
+      "files": [
+        "PierBenchSeat.prefab"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore; RegionBuildingInteractable on the pier bench with the seat eye anchor"
+    }
+  ]
+}

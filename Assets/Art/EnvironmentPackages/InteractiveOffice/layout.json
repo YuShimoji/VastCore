@@ -1,0 +1,1313 @@
+{
+  "label": "Interactive Office — ARC-P04",
+  "reference": "VastCore ARC-P04 original office floor plan",
+  "authoredWalk": true,
+  "freeWalk": true,
+  "farClip": 140,
+  "atmosphere": {
+    "ambientIntensity": 1.25,
+    "sunIntensity": 1.2,
+    "fogDensity": 0.0018,
+    "cloudCover": 0.1,
+    "vignetteIntensity": 0.09
+  },
+  "views": [
+    {
+      "id": "ground",
+      "eye": [
+        -13.7,
+        1.64,
+        0
+      ],
+      "look": [
+        -11.02,
+        1.54,
+        0
+      ],
+      "fov": 53
+    },
+    {
+      "id": "overview",
+      "eye": [
+        -29,
+        14.5,
+        -19
+      ],
+      "look": [
+        0,
+        1.2,
+        0
+      ],
+      "fov": 44
+    },
+    {
+      "id": "corridor",
+      "eye": [
+        -9.45,
+        1.64,
+        0.0
+      ],
+      "look": [
+        1,
+        1.44,
+        0.08
+      ],
+      "fov": 61
+    },
+    {
+      "id": "workroom",
+      "eye": [
+        -4.81,
+        1.64,
+        -2.14
+      ],
+      "look": [
+        -7.1,
+        1.22,
+        -4.76
+      ],
+      "fov": 60
+    },
+    {
+      "id": "conference",
+      "eye": [
+        6.5,
+        1.64,
+        -2.3
+      ],
+      "look": [
+        6.55,
+        1.15,
+        -4.55
+      ],
+      "fov": 58
+    },
+    {
+      "id": "changing",
+      "eye": [
+        -7.25,
+        1.64,
+        3.52
+      ],
+      "look": [
+        -8.15,
+        1.06,
+        5.65
+      ],
+      "fov": 54
+    },
+    {
+      "id": "kitchenette",
+      "eye": [
+        -0.66,
+        1.64,
+        2.12
+      ],
+      "look": [
+        -0.32,
+        1.16,
+        6.4
+      ],
+      "fov": 56
+    },
+    {
+      "id": "storage",
+      "eye": [
+        6.5,
+        1.64,
+        2.25
+      ],
+      "look": [
+        7.6,
+        1.15,
+        5.8
+      ],
+      "fov": 56
+    },
+    {
+      "id": "drawer",
+      "eye": [
+        -8.25,
+        1.64,
+        -2.45
+      ],
+      "look": [
+        -8.25,
+        0.65,
+        -3.17
+      ],
+      "fov": 54
+    },
+    {
+      "id": "seat",
+      "eye": [
+        -7.1,
+        1.64,
+        -3.11
+      ],
+      "look": [
+        -7.1,
+        0.56,
+        -4.05
+      ],
+      "fov": 54
+    }
+  ],
+  "walk": [
+    {
+      "values": [
+        -13.7,
+        0.025,
+        0
+      ]
+    },
+    {
+      "values": [
+        -11.9,
+        0.025,
+        0
+      ]
+    },
+    {
+      "values": [
+        -9.5,
+        0.025,
+        0
+      ]
+    },
+    {
+      "values": [
+        -4.9,
+        0.025,
+        0
+      ]
+    },
+    {
+      "values": [
+        0,
+        0.025,
+        0
+      ]
+    },
+    {
+      "values": [
+        5.6,
+        0.025,
+        0
+      ]
+    },
+    {
+      "values": [
+        8.9,
+        0.025,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "Walkable office floors and forecourt",
+      "role": "terrain",
+      "asset": "OfficeFloor.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "SiteGround",
+          "tint": "#8E9798",
+          "color": "Assets/Resources/MapGenerator/Textures/Asphalt010_1K-JPG/Asphalt010_1K-JPG_Color.jpg",
+          "normal": "Assets/Resources/MapGenerator/Textures/Asphalt010_1K-JPG/Asphalt010_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.4,
+          "smoothness": 0.2,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "EntryPaving",
+          "tint": "#C0BCA8",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.65,
+          "smoothness": 0.2,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "CorridorStone",
+          "tint": "#D5CEBB",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.75,
+          "smoothness": 0.38,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "WorkroomFloor",
+          "tint": "#788886",
+          "color": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 2.5,
+          "smoothness": 0.12,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MeetingFloor",
+          "tint": "#9F836E",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.8,
+          "smoothness": 0.2,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ServiceTile",
+          "tint": "#9EA8A2",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.7,
+          "smoothness": 0.2,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "KitchenTile",
+          "tint": "#C4CECC",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.7,
+          "smoothness": 0.35,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "StorageFloor",
+          "tint": "#A19683",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.5,
+          "smoothness": 0.2,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original; InteractiveOffice/build.py"
+    },
+    {
+      "name": "Walls and roof with door openings",
+      "role": "landmark",
+      "asset": "OfficeShell.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "WarmPlaster",
+          "tint": "#E5DACB",
+          "color": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.65,
+          "smoothness": 0.2,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "CoolPlaster",
+          "tint": "#D9DEDB",
+          "color": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.65,
+          "smoothness": 0.2,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ExteriorCladding",
+          "tint": "#C5BDB0",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.65,
+          "smoothness": 0.2,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Ceiling",
+          "tint": "#E8E1D5",
+          "color": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Houses/Textures/Plaster001_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.15,
+          "smoothness": 0.2,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "InkAluminium",
+          "tint": "#303D44",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.41,
+          "normalStrength": 0.72,
+          "metallic": 0.22,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original; InteractiveOffice/build.py",
+      "collidable": true
+    },
+    {
+      "name": "North and south glazing",
+      "role": "landmark",
+      "asset": "OfficeGlazing.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "Glazing",
+          "tint": "#A8C3CF",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.7,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 0.17
+        }
+      ],
+      "source": "VastCore original; InteractiveOffice/build.py",
+      "collidable": true
+    },
+    {
+      "name": "Blinds, trim and pantry fixtures",
+      "role": "landmark",
+      "asset": "OfficeTrimAndPantry.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "InkAluminium",
+          "tint": "#2C363A",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.38,
+          "normalStrength": 0.72,
+          "metallic": 0.22,
+          "opacity": 1.0
+        },
+        {
+          "slot": "BlindSlats",
+          "tint": "#B7B2A2",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.27,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SignEnamel",
+          "tint": "#2E666D",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "CabinetEnamel",
+          "tint": "#6A9390",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.4,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FridgeWhite",
+          "tint": "#C8D3CF",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.42,
+          "normalStrength": 0.72,
+          "metallic": 0.11,
+          "opacity": 1.0
+        },
+        {
+          "slot": "SinkSteel",
+          "tint": "#A1ABA9",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.52,
+          "normalStrength": 0.72,
+          "metallic": 0.55,
+          "opacity": 1.0
+        },
+        {
+          "slot": "CorridorStone",
+          "tint": "#D5CEBB",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.75,
+          "smoothness": 0.38,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original; InteractiveOffice/build.py",
+      "collidable": true
+    },
+    {
+      "name": "Operable furniture and interior light rig",
+      "role": "landmark",
+      "asset": "OfficeFixtures.prefab",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore original; InteractiveOffice/build.py"
+    },
+    {
+      "name": "Office sign",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Office sign.prefab",
+      "lod1": "",
+      "x": -11.18,
+      "y": 1.84,
+      "z": -1.1,
+      "yaw": -90,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Floor mat",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Floor mat.prefab",
+      "lod1": "",
+      "x": -10.25,
+      "y": 0.0,
+      "z": 0,
+      "yaw": 90,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Lobby directory",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Lobby directory.prefab",
+      "lod1": "",
+      "x": -9.7,
+      "y": 0,
+      "z": 1.03,
+      "yaw": 180,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Desk plant",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Desk plant.prefab",
+      "lod1": "",
+      "x": -9.8,
+      "y": 0.0,
+      "z": -0.92,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Office desk",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Office desk.prefab",
+      "lod1": "",
+      "x": -7.1,
+      "y": 0,
+      "z": -5.0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Monitor",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Monitor.prefab",
+      "lod1": "",
+      "x": -7.03,
+      "y": 0.74,
+      "z": -5.16,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Keyboard",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Keyboard.prefab",
+      "lod1": "",
+      "x": -7.0,
+      "y": 0.74,
+      "z": -4.91,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Computer tower",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Computer tower.prefab",
+      "lod1": "",
+      "x": -6.67,
+      "y": 0,
+      "z": -4.77,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Desk lamp",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Desk lamp.prefab",
+      "lod1": "",
+      "x": -7.57,
+      "y": 0.74,
+      "z": -5.18,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Office desk",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Office desk.prefab",
+      "lod1": "",
+      "x": -3.4,
+      "y": 0,
+      "z": -5.0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Monitor",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Monitor.prefab",
+      "lod1": "",
+      "x": -3.33,
+      "y": 0.74,
+      "z": -5.16,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Keyboard",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Keyboard.prefab",
+      "lod1": "",
+      "x": -3.3,
+      "y": 0.74,
+      "z": -4.91,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Computer tower",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Computer tower.prefab",
+      "lod1": "",
+      "x": -2.97,
+      "y": 0,
+      "z": -4.77,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Desk lamp",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Desk lamp.prefab",
+      "lod1": "",
+      "x": -3.87,
+      "y": 0.74,
+      "z": -5.18,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Office desk",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Office desk.prefab",
+      "lod1": "",
+      "x": 0.3,
+      "y": 0,
+      "z": -5.0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Monitor",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Monitor.prefab",
+      "lod1": "",
+      "x": 0.37,
+      "y": 0.74,
+      "z": -5.16,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Keyboard",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Keyboard.prefab",
+      "lod1": "",
+      "x": 0.4,
+      "y": 0.74,
+      "z": -4.91,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Computer tower",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Computer tower.prefab",
+      "lod1": "",
+      "x": 0.73,
+      "y": 0,
+      "z": -4.77,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Desk lamp",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Desk lamp.prefab",
+      "lod1": "",
+      "x": -0.17,
+      "y": 0.74,
+      "z": -5.18,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Document binders",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Document binders.prefab",
+      "lod1": "",
+      "x": -3.85,
+      "y": 0.74,
+      "z": -4.93,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Desk plant",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Desk plant.prefab",
+      "lod1": "",
+      "x": 0.77,
+      "y": 0.74,
+      "z": -5.11,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Stocked timber cabinet",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Stocked timber cabinet.prefab",
+      "lod1": "",
+      "x": 1.77,
+      "y": 0,
+      "z": -1.55,
+      "yaw": 180,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Sideboard",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Sideboard.prefab",
+      "lod1": "",
+      "x": -9.8,
+      "y": 0,
+      "z": -6.65,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Laser printer",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Laser printer.prefab",
+      "lod1": "",
+      "x": -9.8,
+      "y": 0.81,
+      "z": -6.65,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Meeting table",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Meeting table.prefab",
+      "lod1": "",
+      "x": 6.55,
+      "y": 0,
+      "z": -4.45,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Visitor chair",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Visitor chair.prefab",
+      "lod1": "",
+      "x": 5.72,
+      "y": 0,
+      "z": -5.48,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Visitor chair",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Visitor chair.prefab",
+      "lod1": "",
+      "x": 5.72,
+      "y": 0,
+      "z": -3.47,
+      "yaw": 180,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Visitor chair",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Visitor chair.prefab",
+      "lod1": "",
+      "x": 6.55,
+      "y": 0,
+      "z": -5.48,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Visitor chair",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Visitor chair.prefab",
+      "lod1": "",
+      "x": 6.55,
+      "y": 0,
+      "z": -3.47,
+      "yaw": 180,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Visitor chair",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Visitor chair.prefab",
+      "lod1": "",
+      "x": 7.38,
+      "y": 0,
+      "z": -5.48,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Visitor chair",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Visitor chair.prefab",
+      "lod1": "",
+      "x": 7.38,
+      "y": 0,
+      "z": -3.47,
+      "yaw": 180,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Whiteboard",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Whiteboard.prefab",
+      "lod1": "",
+      "x": 6.55,
+      "y": 1.06,
+      "z": -6.87,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Wall clock",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Wall clock.prefab",
+      "lod1": "",
+      "x": 8.45,
+      "y": 2.04,
+      "z": -6.86,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Sideboard",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Sideboard.prefab",
+      "lod1": "",
+      "x": 9.8,
+      "y": 0,
+      "z": -4.46,
+      "yaw": -90,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Document binders",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Document binders.prefab",
+      "lod1": "",
+      "x": 9.8,
+      "y": 0.815,
+      "z": -4.46,
+      "yaw": -90,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Street bench",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Street bench.prefab",
+      "lod1": "",
+      "x": -9.65,
+      "y": 0,
+      "z": 4.1,
+      "yaw": 90,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Wall clock",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Wall clock.prefab",
+      "lod1": "",
+      "x": -6.2,
+      "y": 2.05,
+      "z": 6.86,
+      "yaw": 180,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Espresso machine",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Espresso machine.prefab",
+      "lod1": "",
+      "x": -2.03,
+      "y": 0.95,
+      "z": 6.43,
+      "yaw": 180,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Cup stack",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Cup stack.prefab",
+      "lod1": "",
+      "x": -1.54,
+      "y": 0.95,
+      "z": 6.38,
+      "yaw": 180,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Water cooler",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Water cooler.prefab",
+      "lod1": "",
+      "x": 1.86,
+      "y": 0,
+      "z": 3.06,
+      "yaw": -90,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Litter bin",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Litter bin.prefab",
+      "lod1": "",
+      "x": 1.88,
+      "y": 0,
+      "z": 4.13,
+      "yaw": -90,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Beveled cafe table",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Beveled cafe table.prefab",
+      "lod1": "",
+      "x": -2.25,
+      "y": 0,
+      "z": 3.14,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Bentwood cafe chair",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "lod1": "",
+      "x": -3.05,
+      "y": 0,
+      "z": 3.14,
+      "yaw": 90,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Bentwood cafe chair",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "lod1": "",
+      "x": -2.23,
+      "y": 0,
+      "z": 3.95,
+      "yaw": 180,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Spare storage rack",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Spare storage rack.prefab",
+      "lod1": "",
+      "x": 3.18,
+      "y": 0,
+      "z": 5.48,
+      "yaw": 90,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Spare storage rack",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Spare storage rack.prefab",
+      "lod1": "",
+      "x": 9.92,
+      "y": 0,
+      "z": 5.03,
+      "yaw": -90,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Shipping carton",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Shipping carton.prefab",
+      "lod1": "",
+      "x": 3.75,
+      "y": 0,
+      "z": 6.26,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Shipping carton",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Shipping carton.prefab",
+      "lod1": "",
+      "x": 9.93,
+      "y": 0,
+      "z": 6.4,
+      "yaw": 22,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Hand truck",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Hand truck.prefab",
+      "lod1": "",
+      "x": 9.7,
+      "y": 0,
+      "z": 2.0,
+      "yaw": 180,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Linear ceiling light",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Linear ceiling light.prefab",
+      "lod1": "",
+      "x": -8.4,
+      "y": 2.89,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Linear ceiling light",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Linear ceiling light.prefab",
+      "lod1": "",
+      "x": -3.4,
+      "y": 2.89,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Linear ceiling light",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Linear ceiling light.prefab",
+      "lod1": "",
+      "x": 1.8,
+      "y": 2.89,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Linear ceiling light",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Linear ceiling light.prefab",
+      "lod1": "",
+      "x": 7.4,
+      "y": 2.89,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Linear ceiling light",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Linear ceiling light.prefab",
+      "lod1": "",
+      "x": -7.1,
+      "y": 2.89,
+      "z": -4.6,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Linear ceiling light",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Linear ceiling light.prefab",
+      "lod1": "",
+      "x": -2.2,
+      "y": 2.89,
+      "z": -4.8,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Linear ceiling light",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Linear ceiling light.prefab",
+      "lod1": "",
+      "x": 0.1,
+      "y": 2.89,
+      "z": -4.6,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Linear ceiling light",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Linear ceiling light.prefab",
+      "lod1": "",
+      "x": 6.7,
+      "y": 2.89,
+      "z": -4.45,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Linear ceiling light",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Linear ceiling light.prefab",
+      "lod1": "",
+      "x": -7.5,
+      "y": 2.89,
+      "z": 4.8,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Linear ceiling light",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Linear ceiling light.prefab",
+      "lod1": "",
+      "x": -0.9,
+      "y": 2.89,
+      "z": 4.8,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    },
+    {
+      "name": "Linear ceiling light",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Linear ceiling light.prefab",
+      "lod1": "",
+      "x": 6.4,
+      "y": 2.89,
+      "z": 4.9,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore ModernCity prop kit"
+    }
+  ]
+}

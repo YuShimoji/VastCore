@@ -1,0 +1,4272 @@
+{
+  "label": "Lakeside Retreat / 湖畔のロッジ",
+  "reference": "ARC-P03 Phase I brief, provisional assembly",
+  "views": [
+    {
+      "id": "ground",
+      "eye": [
+        6.85,
+        2.42,
+        -5.1
+      ],
+      "look": [
+        5.8,
+        1.98,
+        10.0
+      ],
+      "fov": 60
+    },
+    {
+      "id": "overview",
+      "eye": [
+        30,
+        21.5,
+        -19
+      ],
+      "look": [
+        4.6,
+        1.0,
+        9.1
+      ],
+      "fov": 52
+    },
+    {
+      "id": "terrace",
+      "eye": [
+        6.55,
+        2.86,
+        6.0
+      ],
+      "look": [
+        53,
+        0.35,
+        28
+      ],
+      "fov": 53
+    },
+    {
+      "id": "entry",
+      "eye": [
+        6.9,
+        2.83,
+        7.23
+      ],
+      "look": [
+        2.3,
+        2.3,
+        8.12
+      ],
+      "fov": 57
+    },
+    {
+      "id": "window",
+      "eye": [
+        1.8,
+        2.81,
+        5.72
+      ],
+      "look": [
+        25.5,
+        1.65,
+        5.71
+      ],
+      "fov": 53
+    },
+    {
+      "id": "pier",
+      "eye": [
+        22.48,
+        2.24,
+        9.85
+      ],
+      "look": [
+        3.7,
+        2.2,
+        7.9
+      ],
+      "fov": 58
+    },
+    {
+      "id": "seat-view",
+      "eye": [
+        22.045,
+        1.8,
+        11.79
+      ],
+      "look": [
+        62,
+        1.8,
+        11.79
+      ],
+      "fov": 53
+    }
+  ],
+  "walk": [
+    {
+      "values": [
+        -8.4,
+        1.1331,
+        -7.0
+      ]
+    },
+    {
+      "values": [
+        -3.3,
+        0.7806,
+        -5.0
+      ]
+    },
+    {
+      "values": [
+        1.3,
+        0.5904,
+        -3.3
+      ]
+    },
+    {
+      "values": [
+        4.9,
+        0.428,
+        -1.4
+      ]
+    },
+    {
+      "values": [
+        6.65,
+        0.3606,
+        0.4
+      ]
+    },
+    {
+      "values": [
+        6.65,
+        0.3675,
+        1.65
+      ]
+    },
+    {
+      "values": [
+        6.65,
+        1.2,
+        3.38
+      ]
+    },
+    {
+      "values": [
+        6.65,
+        1.2,
+        7.28
+      ]
+    },
+    {
+      "values": [
+        6.4,
+        1.2,
+        8.04
+      ]
+    },
+    {
+      "values": [
+        4.64,
+        1.353,
+        8.04
+      ]
+    },
+    {
+      "values": [
+        3.29,
+        1.371,
+        8.04
+      ]
+    },
+    {
+      "values": [
+        2.26,
+        1.371,
+        8.29
+      ]
+    },
+    {
+      "values": [
+        3.29,
+        1.371,
+        8.04
+      ]
+    },
+    {
+      "values": [
+        4.64,
+        1.353,
+        8.04
+      ]
+    },
+    {
+      "values": [
+        6.56,
+        1.2,
+        8.04
+      ]
+    },
+    {
+      "values": [
+        7.05,
+        1.2,
+        9.84
+      ]
+    },
+    {
+      "values": [
+        7.84,
+        1.2,
+        10.32
+      ]
+    },
+    {
+      "values": [
+        10.36,
+        0.6,
+        10.32
+      ]
+    },
+    {
+      "values": [
+        17.4,
+        0.6,
+        10.32
+      ]
+    },
+    {
+      "values": [
+        21.2,
+        0.6,
+        10.32
+      ]
+    },
+    {
+      "values": [
+        22.63,
+        0.6,
+        10.05
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "Curved lake basin, wooded slopes and gravel path",
+      "role": "terrain",
+      "asset": "ShoreTerrain.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore; Blender source Assets/Art/EnvironmentPackages/LakesideRetreat/build-lakeside-retreat.py",
+      "groundLayers": [
+        {
+          "slot": "Loam",
+          "tint": "#8E8163",
+          "color": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Roughness.jpg",
+          "tile": 0.7,
+          "smoothness": 0.18,
+          "normalStrength": 0.68,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Turf",
+          "tint": "#A1A56F",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 0.58,
+          "smoothness": 0.18,
+          "normalStrength": 0.68,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Gravel and shallow cobbles",
+          "tint": "#B9B3A4",
+          "color": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_Roughness.png",
+          "tile": 0.76,
+          "smoothness": 0.19,
+          "normalStrength": 0.78,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "keepGroundSlots": []
+    },
+    {
+      "name": "Sheltered lake and reflections",
+      "role": "water",
+      "asset": "LakeSurface.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore; Blender source Assets/Art/EnvironmentPackages/LakesideRetreat/build-lakeside-retreat.py; shared Vastcore/RegionAlpineWater",
+      "riverWater": {
+        "enabled": true,
+        "clearShallows": true,
+        "reflectionStrength": 0.78
+      }
+    },
+    {
+      "name": "Weatherboard lodge and open front door",
+      "role": "landmark",
+      "asset": "Cottage_lod0.fbx",
+      "lod1": "Cottage_lod1.fbx",
+      "x": 0.0,
+      "y": 1.05,
+      "z": 8.0,
+      "yaw": -90,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "Glass",
+          "tint": "#537985",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.68,
+          "normalStrength": 0.72,
+          "metallic": 0.04,
+          "opacity": 0.23
+        },
+        {
+          "slot": "Iron",
+          "tint": "#70746C",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 0.8,
+          "smoothness": 0.33,
+          "normalStrength": 0.48,
+          "metallic": 0.6,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Porcelain",
+          "tint": "#E6D5A6",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Porch",
+          "tint": "#B6AA94",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.55,
+          "smoothness": 0.17,
+          "normalStrength": 0.62,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Recess",
+          "tint": "#49443C",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.69,
+          "smoothness": 0.12,
+          "normalStrength": 0.45,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "RoofSlate",
+          "tint": "#585954",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.89,
+          "smoothness": 0.31,
+          "normalStrength": 0.26,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "RoofSteel",
+          "tint": "#575E57",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.89,
+          "smoothness": 0.35,
+          "normalStrength": 0.22,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Siding",
+          "tint": "#A0A890",
+          "color": "Assets/Art/ModernCity/Textures/Portable/RawPlankWall_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Portable/RawPlankWall_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.5,
+          "smoothness": 0.28,
+          "normalStrength": 0.34,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Trim",
+          "tint": "#E7DBBC",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.7,
+          "smoothness": 0.27,
+          "normalStrength": 0.25,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "WarmBrick",
+          "tint": "#B78369",
+          "color": "Assets/Art/ModernCity/Textures/Portable/Bricks102_Color.jpg",
+          "normal": "",
+          "roughness": "",
+          "tile": 0.53,
+          "smoothness": 0.13,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DeckCedar",
+          "tint": "#AF9575",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DeckSilvery",
+          "tint": "#C3AF96",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DeckWeathered",
+          "tint": "#9F8A72",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Joist",
+          "tint": "#78654F",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "WaterlineTimber",
+          "tint": "#554E39",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "IndoorFloor",
+          "tint": "#BC9A70",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "InteriorLining",
+          "tint": "#DFBFA0",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DoorCedar",
+          "tint": "#896A44",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "StoneWarm",
+          "tint": "#9F9680",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Limestone_Mottled_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.2,
+          "smoothness": 0.24,
+          "normalStrength": 0.42,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "StoneCool",
+          "tint": "#8C9088",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Limestone_Mottled_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.2,
+          "smoothness": 0.24,
+          "normalStrength": 0.42,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MortarBed",
+          "tint": "#666052",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Limestone_Mottled_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.2,
+          "smoothness": 0.24,
+          "normalStrength": 0.42,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PorchCap",
+          "tint": "#B6AA94",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.55,
+          "smoothness": 0.17,
+          "normalStrength": 0.62,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Hardware",
+          "tint": "#70746C",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 0.8,
+          "smoothness": 0.33,
+          "normalStrength": 0.48,
+          "metallic": 0.6,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore; Blender source Assets/Art/EnvironmentPackages/LakesideRetreat/build-lakeside-retreat.py; adapted from scripts/build-urban-suburban-residential.py WeatherboardCottage",
+      "lod0ScreenHeight": 0.14,
+      "collidable": true
+    },
+    {
+      "name": "Sloped masonry plinth",
+      "role": "context",
+      "asset": "StonePlinth.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "DeckCedar",
+          "tint": "#AF9575",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DeckSilvery",
+          "tint": "#C3AF96",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DeckWeathered",
+          "tint": "#9F8A72",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Joist",
+          "tint": "#78654F",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "WaterlineTimber",
+          "tint": "#554E39",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "IndoorFloor",
+          "tint": "#BC9A70",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "InteriorLining",
+          "tint": "#DFBFA0",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DoorCedar",
+          "tint": "#896A44",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "StoneWarm",
+          "tint": "#9F9680",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Limestone_Mottled_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.2,
+          "smoothness": 0.24,
+          "normalStrength": 0.42,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "StoneCool",
+          "tint": "#8C9088",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Limestone_Mottled_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.2,
+          "smoothness": 0.24,
+          "normalStrength": 0.42,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MortarBed",
+          "tint": "#666052",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Limestone_Mottled_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.2,
+          "smoothness": 0.24,
+          "normalStrength": 0.42,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PorchCap",
+          "tint": "#B6AA94",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.55,
+          "smoothness": 0.17,
+          "normalStrength": 0.62,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Hardware",
+          "tint": "#70746C",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 0.8,
+          "smoothness": 0.33,
+          "normalStrength": 0.48,
+          "metallic": 0.6,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore; Blender source Assets/Art/EnvironmentPackages/LakesideRetreat/build-lakeside-retreat.py"
+    },
+    {
+      "name": "Porch landing, threshold and lodge floor",
+      "role": "terrain",
+      "asset": "EntryFloor.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "DeckCedar",
+          "tint": "#AF9575",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DeckSilvery",
+          "tint": "#C3AF96",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DeckWeathered",
+          "tint": "#9F8A72",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Joist",
+          "tint": "#78654F",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "WaterlineTimber",
+          "tint": "#554E39",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "IndoorFloor",
+          "tint": "#BC9A70",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "InteriorLining",
+          "tint": "#DFBFA0",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DoorCedar",
+          "tint": "#896A44",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "StoneWarm",
+          "tint": "#9F9680",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Limestone_Mottled_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.2,
+          "smoothness": 0.24,
+          "normalStrength": 0.42,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "StoneCool",
+          "tint": "#8C9088",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Limestone_Mottled_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.2,
+          "smoothness": 0.24,
+          "normalStrength": 0.42,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MortarBed",
+          "tint": "#666052",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Limestone_Mottled_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.2,
+          "smoothness": 0.24,
+          "normalStrength": 0.42,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PorchCap",
+          "tint": "#B6AA94",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.55,
+          "smoothness": 0.17,
+          "normalStrength": 0.62,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Hardware",
+          "tint": "#70746C",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 0.8,
+          "smoothness": 0.33,
+          "normalStrength": 0.48,
+          "metallic": 0.6,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore; Blender source Assets/Art/EnvironmentPackages/LakesideRetreat/build-lakeside-retreat.py"
+    },
+    {
+      "name": "Terrace steps, boardwalk and pier",
+      "role": "terrain",
+      "asset": "WalkDeck.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "DeckCedar",
+          "tint": "#AF9575",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DeckSilvery",
+          "tint": "#C3AF96",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DeckWeathered",
+          "tint": "#9F8A72",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Joist",
+          "tint": "#78654F",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "WaterlineTimber",
+          "tint": "#554E39",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "IndoorFloor",
+          "tint": "#BC9A70",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "InteriorLining",
+          "tint": "#DFBFA0",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DoorCedar",
+          "tint": "#896A44",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "StoneWarm",
+          "tint": "#9F9680",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Limestone_Mottled_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.2,
+          "smoothness": 0.24,
+          "normalStrength": 0.42,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "StoneCool",
+          "tint": "#8C9088",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Limestone_Mottled_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.2,
+          "smoothness": 0.24,
+          "normalStrength": 0.42,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MortarBed",
+          "tint": "#666052",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Limestone_Mottled_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.2,
+          "smoothness": 0.24,
+          "normalStrength": 0.42,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PorchCap",
+          "tint": "#B6AA94",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.55,
+          "smoothness": 0.17,
+          "normalStrength": 0.62,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Hardware",
+          "tint": "#70746C",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 0.8,
+          "smoothness": 0.33,
+          "normalStrength": 0.48,
+          "metallic": 0.6,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore; Blender source Assets/Art/EnvironmentPackages/LakesideRetreat/build-lakeside-retreat.py"
+    },
+    {
+      "name": "Footings, joists, handrails and mooring piles",
+      "role": "context",
+      "asset": "DeckFrame.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "DeckCedar",
+          "tint": "#AF9575",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DeckSilvery",
+          "tint": "#C3AF96",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DeckWeathered",
+          "tint": "#9F8A72",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Joist",
+          "tint": "#78654F",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "WaterlineTimber",
+          "tint": "#554E39",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "IndoorFloor",
+          "tint": "#BC9A70",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "InteriorLining",
+          "tint": "#DFBFA0",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "DoorCedar",
+          "tint": "#896A44",
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.68,
+          "smoothness": 0.22,
+          "normalStrength": 0.59,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "StoneWarm",
+          "tint": "#9F9680",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Limestone_Mottled_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.2,
+          "smoothness": 0.24,
+          "normalStrength": 0.42,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "StoneCool",
+          "tint": "#8C9088",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Limestone_Mottled_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.2,
+          "smoothness": 0.24,
+          "normalStrength": 0.42,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "MortarBed",
+          "tint": "#666052",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Limestone_Mottled_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 1.2,
+          "smoothness": 0.24,
+          "normalStrength": 0.42,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "PorchCap",
+          "tint": "#B6AA94",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.55,
+          "smoothness": 0.17,
+          "normalStrength": 0.62,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Hardware",
+          "tint": "#70746C",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 0.8,
+          "smoothness": 0.33,
+          "normalStrength": 0.48,
+          "metallic": 0.6,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore; Blender source Assets/Art/EnvironmentPackages/LakesideRetreat/build-lakeside-retreat.py",
+      "collidable": true
+    },
+    {
+      "name": "Bench facing the lake",
+      "role": "landmark",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/ParkBench_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/ParkBench_lod1.fbx",
+      "x": 21.94,
+      "y": 0.6,
+      "z": 11.79,
+      "yaw": -90,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "Iron",
+          "tint": "#70746C",
+          "color": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_diff_1k.jpg",
+          "normal": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_nor_gl_1k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/forged_weathered_iron/forged_weathered_iron_rough_1k.jpg",
+          "tile": 0.8,
+          "smoothness": 0.33,
+          "normalStrength": 0.48,
+          "metallic": 0.6,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Cedar",
+          "tint": "#9D8B77",
+          "color": "Assets/Art/ModernCity/Textures/Portable/RawPlankWall_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Portable/RawPlankWall_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.52,
+          "smoothness": 0.22,
+          "normalStrength": 0.57,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Bench seat interaction",
+      "role": "landmark",
+      "asset": "PierBenchSeat.prefab",
+      "lod1": "",
+      "x": 21.94,
+      "y": 0.6,
+      "z": 11.79,
+      "yaw": -90,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore; RegionBuildingInteractable on the pier bench with the seat eye anchor"
+    },
+    {
+      "name": "Shore woodland fir 1",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "x": -9,
+      "y": 0.926,
+      "z": -3,
+      "yaw": 295.53939543900253,
+      "scale": 0.95,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 2",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "x": -8,
+      "y": 1.0018,
+      "z": 4.0,
+      "yaw": 229.72502732447697,
+      "scale": 1.04,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 3",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod1.fbx",
+      "x": -9.8,
+      "y": 1.1557,
+      "z": 10.4,
+      "yaw": 168.4976502167048,
+      "scale": 1.08,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 4",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "x": -7.4,
+      "y": 1.1427,
+      "z": 17.4,
+      "yaw": 29.153628630685727,
+      "scale": 1.12,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 5",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "x": 1.8,
+      "y": 0.7562,
+      "z": 17.8,
+      "yaw": 254.52915986313462,
+      "scale": 0.95,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 6",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod1.fbx",
+      "x": -3.4,
+      "y": 0.9157,
+      "z": 15.2,
+      "yaw": 105.33324527512858,
+      "scale": 0.91,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 7",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "x": 7.4,
+      "y": 0.4883,
+      "z": 20.3,
+      "yaw": 236.46061124126527,
+      "scale": 0.87,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 8",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "x": -12,
+      "y": 1.7135,
+      "z": 17,
+      "yaw": 50.643097540201595,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 9",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod1.fbx",
+      "x": -13.2,
+      "y": 1.2321,
+      "z": 4.0,
+      "yaw": 284.53095972717307,
+      "scale": 1.05,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 10",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "x": -18.1,
+      "y": 2.8513,
+      "z": 2.0,
+      "yaw": 100.02478061626572,
+      "scale": 0.99,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 11",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "x": -18.7,
+      "y": 3.9113,
+      "z": 12.8,
+      "yaw": 192.49350285164215,
+      "scale": 1.02,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 12",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod1.fbx",
+      "x": -20.5,
+      "y": 8.2577,
+      "z": 21.9,
+      "yaw": 90.5403398509293,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 13",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "x": -8.1,
+      "y": 3.225,
+      "z": 24.5,
+      "yaw": 288.63639149763503,
+      "scale": 0.99,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 14",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "x": 5.8,
+      "y": 1.0853,
+      "z": 25.3,
+      "yaw": 206.47180738330925,
+      "scale": 0.93,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 15",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod1.fbx",
+      "x": 1.7,
+      "y": 2.6742,
+      "z": 29.3,
+      "yaw": 174.07817806698432,
+      "scale": 0.93,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 16",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "x": -12.6,
+      "y": 3.1055,
+      "z": -10.2,
+      "yaw": 339.94496696710956,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 17",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "x": -17.3,
+      "y": 6.7286,
+      "z": -13.6,
+      "yaw": 69.021689236567,
+      "scale": 1.14,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 18",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod1.fbx",
+      "x": 3.1,
+      "y": 0.3968,
+      "z": -10.2,
+      "yaw": 100.00739076374401,
+      "scale": 0.89,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 19",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "x": 9.0,
+      "y": 0.046,
+      "z": -13.2,
+      "yaw": 108.37537227428743,
+      "scale": 1.04,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 20",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "x": 5.7,
+      "y": 0.2507,
+      "z": -19.0,
+      "yaw": 52.056097438071994,
+      "scale": 1.1,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Shore woodland fir 21",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod1.fbx",
+      "x": -7.2,
+      "y": 4.5584,
+      "z": -21.8,
+      "yaw": 114.10837812897739,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "Wooded background 1",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod1.fbx",
+      "x": -27,
+      "y": 11.2059,
+      "z": 25,
+      "yaw": 115.25555380934901,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 2",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod1.fbx",
+      "x": -45,
+      "y": 12.9412,
+      "z": 59,
+      "yaw": 30.832986280601297,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 3",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod1.fbx",
+      "x": -23,
+      "y": 10.6706,
+      "z": 53,
+      "yaw": 122.74859884154579,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 4",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod1.fbx",
+      "x": -16,
+      "y": 9.5652,
+      "z": 38,
+      "yaw": 117.66970172353093,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 5",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod1.fbx",
+      "x": -32,
+      "y": 7.9273,
+      "z": -24,
+      "yaw": 356.9715925044957,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 6",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod1.fbx",
+      "x": -16,
+      "y": 5.5312,
+      "z": -39,
+      "yaw": 311.13850222502913,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 7",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod1.fbx",
+      "x": 6,
+      "y": 0.0309,
+      "z": -38,
+      "yaw": 88.2641648214095,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 8",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod1.fbx",
+      "x": -3,
+      "y": 3.2598,
+      "z": -55,
+      "yaw": 279.9857243675184,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 9",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod1.fbx",
+      "x": 9,
+      "y": -0.4805,
+      "z": 55,
+      "yaw": 171.91696636222756,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 10",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod1.fbx",
+      "x": 10,
+      "y": -0.1298,
+      "z": 75,
+      "yaw": 20.149770579477853,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 11",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9_lod1.fbx",
+      "x": 27,
+      "y": 1.06,
+      "z": 109,
+      "yaw": 287.0739415589828,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 12",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 44,
+      "y": 4.3009,
+      "z": 112,
+      "yaw": 119.16682644181174,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 13",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 68,
+      "y": 9.5137,
+      "z": 118,
+      "yaw": 335.9532641412199,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 14",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 80,
+      "y": 8.4467,
+      "z": 119,
+      "yaw": 334.2636184283119,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 15",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 98,
+      "y": 15.3719,
+      "z": 127,
+      "yaw": 228.05145775291894,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 16",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 120,
+      "y": 5.145,
+      "z": 106,
+      "yaw": 178.88151515831873,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 17",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 132,
+      "y": 9.5204,
+      "z": 78,
+      "yaw": 308.37417844700724,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 18",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 135,
+      "y": 17.0349,
+      "z": 51,
+      "yaw": 242.53095878552438,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 19",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 146,
+      "y": 8.2078,
+      "z": 26,
+      "yaw": 186.8016720625642,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 20",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 145,
+      "y": 6.736,
+      "z": -1,
+      "yaw": 160.43109213195677,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 21",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 153,
+      "y": 12.4211,
+      "z": -22,
+      "yaw": 35.87299407333732,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 22",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 139,
+      "y": 3.0572,
+      "z": -44,
+      "yaw": 202.1474498984342,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 23",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 116,
+      "y": 0.2499,
+      "z": -75,
+      "yaw": 154.86647894587625,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 24",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 77,
+      "y": 0.084,
+      "z": -90,
+      "yaw": 311.8392267733329,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 25",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 43,
+      "y": 1.6662,
+      "z": -91,
+      "yaw": 15.390781677071455,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 26",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 19,
+      "y": 1.3715,
+      "z": -95,
+      "yaw": 109.29920884861882,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 27",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 165,
+      "y": 13.8138,
+      "z": 77,
+      "yaw": 321.70745036451194,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 28",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 107,
+      "y": 26.8288,
+      "z": 147,
+      "yaw": 242.80744167107693,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 29",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 138,
+      "y": 22.2234,
+      "z": 134,
+      "yaw": 175.4526715984681,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Wooded background 30",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14_lod1.fbx",
+      "x": 65,
+      "y": 22.8336,
+      "z": 140,
+      "yaw": 118.59068854828392,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Woodland margin shrub 1",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 4,
+      "y": 0.6937,
+      "z": 16,
+      "yaw": 136.3129142450134,
+      "scale": 0.79,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Woodland margin shrub 2",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 7.9,
+      "y": 0.5038,
+      "z": 16.4,
+      "yaw": 263.02151694264006,
+      "scale": 0.85,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Woodland margin shrub 3",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 9.0,
+      "y": 0.4019,
+      "z": 13.4,
+      "yaw": 302.14825350086426,
+      "scale": 0.86,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Woodland margin shrub 4",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 9.2,
+      "y": 0.2003,
+      "z": 5.7,
+      "yaw": 215.18465452820888,
+      "scale": 0.77,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Woodland margin shrub 5",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 10.0,
+      "y": 0.11,
+      "z": 3.25,
+      "yaw": 160.6645058621212,
+      "scale": 0.7,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Woodland margin shrub 6",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 7,
+      "y": 0.2752,
+      "z": -3.9,
+      "yaw": 100.41002666768144,
+      "scale": 0.79,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Woodland margin shrub 7",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 1.2,
+      "y": 0.5617,
+      "z": -5.8,
+      "yaw": 133.2610626220341,
+      "scale": 0.75,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Woodland margin shrub 8",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": -8.5,
+      "y": 0.9994,
+      "z": -2,
+      "yaw": 257.36894575783066,
+      "scale": 0.9,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Woodland margin shrub 9",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": -7.0,
+      "y": 1.1263,
+      "z": 13.5,
+      "yaw": 287.39854035885287,
+      "scale": 0.95,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Woodland margin shrub 10",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": -6.8,
+      "y": 1.0301,
+      "z": 4.4,
+      "yaw": 270.09594709877246,
+      "scale": 0.77,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Woodland margin shrub 11",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 5.2,
+      "y": 0.6988,
+      "z": 20.5,
+      "yaw": 58.75984116586645,
+      "scale": 0.97,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Woodland margin shrub 12",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 1.2,
+      "y": 0.7943,
+      "z": 14.8,
+      "yaw": 136.15613328491384,
+      "scale": 0.85,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Shore scan 1",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__mossy_rock_group_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__mossy_rock_group_lod1.fbx",
+      "x": 12.5785,
+      "y": -0.1882,
+      "z": -7.1,
+      "yaw": 141.28493405638784,
+      "scale": 0.54,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_02",
+          "tint": "#B4BEB6",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_02/rock_moss_set_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_02/rock_moss_set_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_02/rock_moss_set_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.45,
+      "detailNormalFade": 22.0
+    },
+    {
+      "name": "Shore scan 2",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": 12.9135,
+      "y": -0.1909,
+      "z": -3.2,
+      "yaw": 322.81725821284823,
+      "scale": 0.5,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.32,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 18.0
+    },
+    {
+      "name": "Shore scan 3",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": 11.6179,
+      "y": -0.1818,
+      "z": 1.3,
+      "yaw": 315.6815062977865,
+      "scale": 0.59,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.32,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 18.0
+    },
+    {
+      "name": "Shore scan 4",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__mossy_rock_group_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__mossy_rock_group_lod1.fbx",
+      "x": 11.0609,
+      "y": -0.1695,
+      "z": 4.7,
+      "yaw": 358.7272218125502,
+      "scale": 0.74,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_02",
+          "tint": "#B4BEB6",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_02/rock_moss_set_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_02/rock_moss_set_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_02/rock_moss_set_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.45,
+      "detailNormalFade": 22.0
+    },
+    {
+      "name": "Shore scan 5",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": 11.5587,
+      "y": -0.1865,
+      "z": 7.9,
+      "yaw": 254.97778214421038,
+      "scale": 0.42,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.32,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 18.0
+    },
+    {
+      "name": "Shore scan 6",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": 12.7061,
+      "y": -0.1899,
+      "z": 12.9,
+      "yaw": 330.4099181713875,
+      "scale": 0.56,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.32,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 18.0
+    },
+    {
+      "name": "Shore scan 7",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__mossy_rock_group_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__mossy_rock_group_lod1.fbx",
+      "x": 14.0021,
+      "y": -0.1854,
+      "z": 17.6,
+      "yaw": 282.1795527647337,
+      "scale": 0.71,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_02",
+          "tint": "#B4BEB6",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_02/rock_moss_set_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_02/rock_moss_set_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_02/rock_moss_set_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.45,
+      "detailNormalFade": 22.0
+    },
+    {
+      "name": "Shore scan 8",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": 14.9233,
+      "y": -0.1824,
+      "z": 20.9,
+      "yaw": 80.67818204798776,
+      "scale": 0.79,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.32,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 18.0
+    },
+    {
+      "name": "Shore scan 9",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": 15.5049,
+      "y": -0.1874,
+      "z": 23.1,
+      "yaw": 162.86210264701134,
+      "scale": 0.43,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.32,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 18.0
+    },
+    {
+      "name": "Shore scan 10",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__mossy_rock_group_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__mossy_rock_group_lod1.fbx",
+      "x": 15.1058,
+      "y": -0.1799,
+      "z": 26.3,
+      "yaw": 257.96723418031877,
+      "scale": 0.81,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_02",
+          "tint": "#B4BEB6",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_02/rock_moss_set_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_02/rock_moss_set_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_02/rock_moss_set_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.45,
+      "detailNormalFade": 22.0
+    },
+    {
+      "name": "Shore scan 11",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": 13.7809,
+      "y": -0.1858,
+      "z": 31.2,
+      "yaw": 307.40193746888514,
+      "scale": 0.67,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.32,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 18.0
+    }
+  ],
+  "grassScatter": [
+    {
+      "name": "Lodge clearing and damp shore margin",
+      "area": [
+        -32,
+        -19,
+        9,
+        -19,
+        13,
+        -6,
+        11,
+        1,
+        11,
+        10,
+        12,
+        20,
+        9,
+        30,
+        -24,
+        30,
+        -32,
+        11
+      ],
+      "slots": [
+        "Meadow"
+      ],
+      "spacing": 0.64,
+      "nearSpacing": 0.29,
+      "nearReach": 31,
+      "height": [
+        0.09,
+        0.28
+      ],
+      "coverage": [
+        0.63,
+        0.91
+      ],
+      "minNormalY": 0.7,
+      "routeClearance": 0.7,
+      "routeFeather": 1.12,
+      "patchContrast": 0.44,
+      "accent": 0.06,
+      "tint": "#A6B781",
+      "seed": 31,
+      "avoid": [
+        {
+          "points": [
+            -4.75,
+            3.05,
+            4.62,
+            3.05,
+            5.46,
+            6.13,
+            5.46,
+            13.29,
+            -4.75,
+            13.29
+          ]
+        },
+        {
+          "points": [
+            5.47,
+            1.43,
+            8.44,
+            1.43,
+            8.44,
+            12.92,
+            5.47,
+            12.92
+          ]
+        }
+      ],
+      "source": "Shared RegionGrasslandCover via RegionPackageGrassScatter"
+    }
+  ],
+  "farClip": 335,
+  "freeWalk": true,
+  "authoredWalk": true,
+  "atmosphere": {
+    "sunAzimuth": -32,
+    "sunIntensity": 3.32,
+    "ambientIntensity": 1.33,
+    "skyIntensity": 1.12,
+    "fogDensity": 0.00175,
+    "fogFalloffMeters": 200,
+    "cloudSeed": 51,
+    "cloudCover": 0.55,
+    "fog": [
+      0.79,
+      0.86,
+      0.93
+    ],
+    "zenith": [
+      0.44,
+      0.67,
+      0.9
+    ]
+  }
+}

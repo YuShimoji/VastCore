@@ -1,0 +1,14 @@
+{
+  "models": [
+    {
+      "files": [
+        "QuarterGround.fbx",
+        "QuarterStructure.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original; metre-scale Blender assembly in Assets/Art/EnvironmentPackages/ConnectedResidentialQuarter/build-quarter.py"
+    }
+  ]
+}

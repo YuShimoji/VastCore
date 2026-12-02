@@ -1,0 +1,4626 @@
+{
+  "label": "Connected Residential Quarter",
+  "reference": "https://www.barbican.org.uk/our-story/architecture/our-building",
+  "authoredWalk": true,
+  "freeWalk": true,
+  "farClip": 210,
+  "views": [
+    {
+      "id": "ground",
+      "eye": [
+        0,
+        1.64,
+        -24
+      ],
+      "look": [
+        0,
+        4.7,
+        3.5
+      ],
+      "fov": 58
+    },
+    {
+      "id": "overview",
+      "eye": [
+        29,
+        30,
+        -34
+      ],
+      "look": [
+        0,
+        4.5,
+        0
+      ],
+      "fov": 53
+    },
+    {
+      "id": "courtyard",
+      "eye": [
+        1.2,
+        1.64,
+        -6.8
+      ],
+      "look": [
+        -5.5,
+        5.2,
+        2
+      ],
+      "fov": 63
+    },
+    {
+      "id": "cafe",
+      "eye": [
+        -10.4,
+        1.64,
+        -6.0
+      ],
+      "look": [
+        -20.3,
+        1.25,
+        -7.3
+      ],
+      "fov": 64
+    },
+    {
+      "id": "stair",
+      "eye": [
+        -14.93,
+        1.64,
+        2.3
+      ],
+      "look": [
+        -14.93,
+        2.67,
+        7.2
+      ],
+      "fov": 61
+    },
+    {
+      "id": "landing",
+      "eye": [
+        -11.45,
+        7.64,
+        2
+      ],
+      "look": [
+        10,
+        7.05,
+        2
+      ],
+      "fov": 61
+    },
+    {
+      "id": "bridge",
+      "eye": [
+        -3.1,
+        7.64,
+        1.45
+      ],
+      "look": [
+        1.7,
+        1.1,
+        -11
+      ],
+      "fov": 61
+    },
+    {
+      "id": "common",
+      "eye": [
+        10.5,
+        1.64,
+        4.7
+      ],
+      "look": [
+        20.0,
+        1.3,
+        0.9
+      ],
+      "fov": 61
+    }
+  ],
+  "walk": [
+    {
+      "values": [
+        0,
+        0,
+        -24
+      ]
+    },
+    {
+      "values": [
+        0,
+        0,
+        -13
+      ]
+    },
+    {
+      "values": [
+        0,
+        0,
+        -6
+      ]
+    },
+    {
+      "values": [
+        -4.3,
+        0,
+        -6
+      ]
+    },
+    {
+      "values": [
+        -8,
+        0,
+        -6
+      ]
+    },
+    {
+      "values": [
+        -10.7,
+        0,
+        -6
+      ]
+    },
+    {
+      "values": [
+        -14.93,
+        0,
+        -3
+      ]
+    },
+    {
+      "values": [
+        -14.93,
+        0,
+        4
+      ]
+    },
+    {
+      "values": [
+        -14.93,
+        1.5,
+        6.61
+      ]
+    },
+    {
+      "values": [
+        -14.93,
+        1.5,
+        7.36
+      ]
+    },
+    {
+      "values": [
+        -13.07,
+        1.5,
+        7.36
+      ]
+    },
+    {
+      "values": [
+        -13.07,
+        1.5,
+        6.61
+      ]
+    },
+    {
+      "values": [
+        -13.07,
+        3,
+        4
+      ]
+    },
+    {
+      "values": [
+        -13.07,
+        3,
+        2.5
+      ]
+    },
+    {
+      "values": [
+        -14.93,
+        3,
+        2.5
+      ]
+    },
+    {
+      "values": [
+        -14.93,
+        3,
+        4
+      ]
+    },
+    {
+      "values": [
+        -14.93,
+        4.5,
+        6.61
+      ]
+    },
+    {
+      "values": [
+        -14.93,
+        4.5,
+        7.36
+      ]
+    },
+    {
+      "values": [
+        -13.07,
+        4.5,
+        7.36
+      ]
+    },
+    {
+      "values": [
+        -13.07,
+        4.5,
+        6.61
+      ]
+    },
+    {
+      "values": [
+        -13.07,
+        6,
+        4
+      ]
+    },
+    {
+      "values": [
+        -13.07,
+        6,
+        2
+      ]
+    },
+    {
+      "values": [
+        -8,
+        6,
+        2
+      ]
+    },
+    {
+      "values": [
+        0,
+        6,
+        2
+      ]
+    },
+    {
+      "values": [
+        8,
+        6,
+        2
+      ]
+    },
+    {
+      "values": [
+        14.93,
+        6,
+        2
+      ]
+    },
+    {
+      "values": [
+        14.93,
+        6,
+        4
+      ]
+    },
+    {
+      "values": [
+        14.93,
+        4.5,
+        6.61
+      ]
+    },
+    {
+      "values": [
+        14.93,
+        4.5,
+        7.36
+      ]
+    },
+    {
+      "values": [
+        13.07,
+        4.5,
+        7.36
+      ]
+    },
+    {
+      "values": [
+        13.07,
+        4.5,
+        6.61
+      ]
+    },
+    {
+      "values": [
+        13.07,
+        3,
+        4
+      ]
+    },
+    {
+      "values": [
+        13.07,
+        3,
+        2.5
+      ]
+    },
+    {
+      "values": [
+        14.93,
+        3,
+        2.5
+      ]
+    },
+    {
+      "values": [
+        14.93,
+        3,
+        4
+      ]
+    },
+    {
+      "values": [
+        14.93,
+        1.5,
+        6.61
+      ]
+    },
+    {
+      "values": [
+        14.93,
+        1.5,
+        7.36
+      ]
+    },
+    {
+      "values": [
+        13.07,
+        1.5,
+        7.36
+      ]
+    },
+    {
+      "values": [
+        13.07,
+        1.5,
+        6.61
+      ]
+    },
+    {
+      "values": [
+        13.07,
+        0,
+        4
+      ]
+    },
+    {
+      "values": [
+        13.07,
+        0,
+        2.8
+      ]
+    },
+    {
+      "values": [
+        10.4,
+        0,
+        2.8
+      ]
+    },
+    {
+      "values": [
+        10.4,
+        0,
+        6
+      ]
+    },
+    {
+      "values": [
+        8,
+        0,
+        6
+      ]
+    },
+    {
+      "values": [
+        4,
+        0,
+        6
+      ]
+    },
+    {
+      "values": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "values": [
+        0,
+        0,
+        -24
+      ]
+    }
+  ],
+  "atmosphere": {
+    "sunAzimuth": 29,
+    "ambientIntensity": 1.05,
+    "sunIntensity": 1.65,
+    "cloudCover": 0.13
+  },
+  "parts": [
+    {
+      "name": "Continuous grade, stone courtyard and raised planting beds",
+      "role": "terrain",
+      "asset": "QuarterGround.fbx",
+      "source": "VastCore original; metre-scale Blender assembly in Assets/Art/EnvironmentPackages/ConnectedResidentialQuarter/build-quarter.py",
+      "materials": [
+        {
+          "slot": "Turf",
+          "tint": "#8C9A81",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 0.3,
+          "smoothness": 0.1,
+          "normalStrength": 0.68,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Loam",
+          "tint": "#847667",
+          "color": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Roughness.jpg",
+          "tile": 1.3,
+          "smoothness": 0.14,
+          "normalStrength": 0.68,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Curb",
+          "tint": "#C0B8A5",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.55,
+          "smoothness": 0.24,
+          "normalStrength": 0.56,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Paver",
+          "tint": "#CFC1AC",
+          "color": "Assets/Art/ModernCity/Textures/Portable/PavingStones073_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.68,
+          "smoothness": 0.24,
+          "normalStrength": 0.31,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Asphalt",
+          "tint": "#888687",
+          "color": "Assets/Art/ModernCity/Textures/Portable/Asphalt010_Color.jpg",
+          "normal": "",
+          "roughness": "",
+          "tile": 0.45,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Border",
+          "tint": "#7D776D",
+          "color": "Assets/Art/ModernCity/Textures/Portable/PavingStones073_Color.jpg",
+          "normal": "",
+          "roughness": "",
+          "tile": 0.87,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ]
+    },
+    {
+      "name": "Floor plates, bridge deck and open portals",
+      "role": "landmark",
+      "asset": "QuarterStructure.fbx",
+      "source": "VastCore original; metre-scale Blender assembly in Assets/Art/EnvironmentPackages/ConnectedResidentialQuarter/build-quarter.py",
+      "collidable": true,
+      "materials": [
+        {
+          "slot": "Concrete",
+          "tint": "#B7ACA0",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.55,
+          "smoothness": 0.24,
+          "normalStrength": 0.56,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Curb",
+          "tint": "#C0B8A5",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.55,
+          "smoothness": 0.24,
+          "normalStrength": 0.56,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Paver",
+          "tint": "#CFC1AC",
+          "color": "Assets/Art/ModernCity/Textures/Portable/PavingStones073_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.68,
+          "smoothness": 0.24,
+          "normalStrength": 0.31,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Terrazzo",
+          "tint": "#D4C8B3",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "roughness": "",
+          "tile": 0.8,
+          "smoothness": 0.24,
+          "normalStrength": 0.56,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Painted steel",
+          "tint": "#465A55",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.32,
+          "normalStrength": 0.72,
+          "metallic": 0.33,
+          "opacity": 1.0
+        }
+      ]
+    },
+    {
+      "name": "A level 1 street side 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick blank bay.prefab",
+      "x": -24,
+      "y": 0,
+      "z": -10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick blank bay prefab"
+    },
+    {
+      "name": "A level 1 courtyard side 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick shop display.prefab",
+      "x": -8,
+      "y": 0,
+      "z": -10,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick shop display prefab"
+    },
+    {
+      "name": "A level 1 street side 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick paired window.prefab",
+      "x": -24,
+      "y": 0,
+      "z": -6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick paired window prefab"
+    },
+    {
+      "name": "A level 1 street side 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -24,
+      "y": 0,
+      "z": -2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 1 courtyard side 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick shop display.prefab",
+      "x": -8,
+      "y": 0,
+      "z": -2,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick shop display prefab"
+    },
+    {
+      "name": "A level 1 street side 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -24,
+      "y": 0,
+      "z": 2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 1 courtyard side 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -8,
+      "y": 0,
+      "z": 2,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 1 street side 5",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick paired window.prefab",
+      "x": -24,
+      "y": 0,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick paired window prefab"
+    },
+    {
+      "name": "A level 1 courtyard side 5",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick paired window.prefab",
+      "x": -8,
+      "y": 0,
+      "z": 6,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick paired window prefab"
+    },
+    {
+      "name": "A level 1 street side 6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick blank bay.prefab",
+      "x": -24,
+      "y": 0,
+      "z": 10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick blank bay prefab"
+    },
+    {
+      "name": "A level 1 courtyard side 6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -8,
+      "y": 0,
+      "z": 10,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 1 south 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -22,
+      "y": 0,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 1 north 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -22,
+      "y": 0,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 1 south 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -18,
+      "y": 0,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 1 north 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -18,
+      "y": 0,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 1 south 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -14,
+      "y": 0,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 1 north 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -14,
+      "y": 0,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 1 south 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -10,
+      "y": 0,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 1 north 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -10,
+      "y": 0,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 1 stair flights and intermediate landing",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Switchback stair.prefab",
+      "x": -14,
+      "y": 0,
+      "z": 4,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Switchback stair prefab"
+    },
+    {
+      "name": "A level 1 half-landing rear guard",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": -14,
+      "y": 1.5,
+      "z": 7.95,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "A level 1 half-landing right guard",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Half stair guard.prefab",
+      "x": -12.11,
+      "y": 1.5,
+      "z": 7.24,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Half stair guard prefab"
+    },
+    {
+      "name": "A level 2 street side 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick paired window.prefab",
+      "x": -24,
+      "y": 3,
+      "z": -10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick paired window prefab"
+    },
+    {
+      "name": "A level 2 courtyard side 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick paired window.prefab",
+      "x": -8,
+      "y": 3,
+      "z": -10,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick paired window prefab"
+    },
+    {
+      "name": "A level 2 street side 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -24,
+      "y": 3,
+      "z": -6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 2 courtyard side 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -8,
+      "y": 3,
+      "z": -6,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 2 street side 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -24,
+      "y": 3,
+      "z": -2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 2 courtyard side 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -8,
+      "y": 3,
+      "z": -2,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 2 street side 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick paired window.prefab",
+      "x": -24,
+      "y": 3,
+      "z": 2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick paired window prefab"
+    },
+    {
+      "name": "A level 2 courtyard side 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick paired window.prefab",
+      "x": -8,
+      "y": 3,
+      "z": 2,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick paired window prefab"
+    },
+    {
+      "name": "A level 2 street side 5",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -24,
+      "y": 3,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 2 courtyard side 5",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -8,
+      "y": 3,
+      "z": 6,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 2 street side 6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -24,
+      "y": 3,
+      "z": 10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 2 courtyard side 6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -8,
+      "y": 3,
+      "z": 10,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 2 south 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -22,
+      "y": 3,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 2 north 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -22,
+      "y": 3,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 2 south 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -18,
+      "y": 3,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 2 north 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -18,
+      "y": 3,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 2 south 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -14,
+      "y": 3,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 2 north 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -14,
+      "y": 3,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 2 south 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -10,
+      "y": 3,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 2 north 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -10,
+      "y": 3,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 2 stair flights and intermediate landing",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Switchback stair.prefab",
+      "x": -14,
+      "y": 3,
+      "z": 4,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Switchback stair prefab"
+    },
+    {
+      "name": "A level 2 half-landing rear guard",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": -14,
+      "y": 4.5,
+      "z": 7.95,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "A level 2 half-landing right guard",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Half stair guard.prefab",
+      "x": -12.11,
+      "y": 4.5,
+      "z": 7.24,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Half stair guard prefab"
+    },
+    {
+      "name": "A level 2 side stair guard -1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": -15.95,
+      "y": 3,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "A level 2 side stair guard +1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": -12.05,
+      "y": 3,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "A level 2 rear stair guard",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": -14,
+      "y": 3,
+      "z": 7.95,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "A level 2 dwelling divider -10",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Open partition.prefab",
+      "x": -18,
+      "y": 3,
+      "z": -10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Open partition prefab"
+    },
+    {
+      "name": "A level 2 dwelling divider -6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Open partition.prefab",
+      "x": -18,
+      "y": 3,
+      "z": -6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Open partition prefab"
+    },
+    {
+      "name": "A level 2 dwelling divider -2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Open partition.prefab",
+      "x": -18,
+      "y": 3,
+      "z": -2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Open partition prefab"
+    },
+    {
+      "name": "A level 3 street side 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick blank bay.prefab",
+      "x": -24,
+      "y": 6,
+      "z": -10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick blank bay prefab"
+    },
+    {
+      "name": "A level 3 courtyard side 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -8,
+      "y": 6,
+      "z": -10,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 3 street side 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -24,
+      "y": 6,
+      "z": -6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 3 courtyard side 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -8,
+      "y": 6,
+      "z": -6,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 3 street side 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick paired window.prefab",
+      "x": -24,
+      "y": 6,
+      "z": -2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick paired window prefab"
+    },
+    {
+      "name": "A level 3 courtyard side 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick paired window.prefab",
+      "x": -8,
+      "y": 6,
+      "z": -2,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick paired window prefab"
+    },
+    {
+      "name": "A level 3 street side 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -24,
+      "y": 6,
+      "z": 2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 3 street side 5",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -24,
+      "y": 6,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 3 courtyard side 5",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -8,
+      "y": 6,
+      "z": 6,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 3 street side 6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick blank bay.prefab",
+      "x": -24,
+      "y": 6,
+      "z": 10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick blank bay prefab"
+    },
+    {
+      "name": "A level 3 courtyard side 6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick paired window.prefab",
+      "x": -8,
+      "y": 6,
+      "z": 10,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick paired window prefab"
+    },
+    {
+      "name": "A level 3 south 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -22,
+      "y": 6,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 3 north 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -22,
+      "y": 6,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 3 south 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -18,
+      "y": 6,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 3 north 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -18,
+      "y": 6,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 3 south 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -14,
+      "y": 6,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 3 north 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -14,
+      "y": 6,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 3 south 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -10,
+      "y": 6,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 3 north 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Brick window.prefab",
+      "x": -10,
+      "y": 6,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+    },
+    {
+      "name": "A level 3 side stair guard -1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": -15.95,
+      "y": 6,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "A level 3 side stair guard +1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": -12.05,
+      "y": 6,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "A level 3 rear stair guard",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": -14,
+      "y": 6,
+      "z": 7.95,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "A level 3 landing return guard",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Half stair guard.prefab",
+      "x": -15,
+      "y": 6,
+      "z": 4.02,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Half stair guard prefab"
+    },
+    {
+      "name": "A level 3 dwelling divider -10",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Open partition.prefab",
+      "x": -18,
+      "y": 6,
+      "z": -10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Open partition prefab"
+    },
+    {
+      "name": "A level 3 dwelling divider -6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Open partition.prefab",
+      "x": -18,
+      "y": 6,
+      "z": -6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Open partition prefab"
+    },
+    {
+      "name": "A level 3 dwelling divider -2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Open partition.prefab",
+      "x": -18,
+      "y": 6,
+      "z": -2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Open partition prefab"
+    },
+    {
+      "name": "A roof side -24,-10",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -24,
+      "y": 9,
+      "z": -10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof side -8,-10",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -8,
+      "y": 9,
+      "z": -10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof side -24,-6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -24,
+      "y": 9,
+      "z": -6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof side -8,-6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -8,
+      "y": 9,
+      "z": -6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof side -24,-2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -24,
+      "y": 9,
+      "z": -2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof side -8,-2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -8,
+      "y": 9,
+      "z": -2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof side -24,2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -24,
+      "y": 9,
+      "z": 2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof side -8,2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -8,
+      "y": 9,
+      "z": 2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof side -24,6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -24,
+      "y": 9,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof side -8,6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -8,
+      "y": 9,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof side -24,10",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -24,
+      "y": 9,
+      "z": 10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof side -8,10",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -8,
+      "y": 9,
+      "z": 10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof end -22,-12",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -22,
+      "y": 9,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof end -22,12",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -22,
+      "y": 9,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof end -18,-12",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -18,
+      "y": 9,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof end -18,12",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -18,
+      "y": 9,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof end -14,-12",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -14,
+      "y": 9,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof end -14,12",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -14,
+      "y": 9,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof end -10,-12",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -10,
+      "y": 9,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof end -10,12",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Deep cornice parapet.prefab",
+      "x": -10,
+      "y": 9,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Deep cornice parapet prefab"
+    },
+    {
+      "name": "A roof services 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Roof plant screen.prefab",
+      "x": -14,
+      "y": 9,
+      "z": -7,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Roof plant screen prefab"
+    },
+    {
+      "name": "A roof services 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Roof plant screen.prefab",
+      "x": -14,
+      "y": 9,
+      "z": 8,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Roof plant screen prefab"
+    },
+    {
+      "name": "A ground entrance canopy",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Canvas awning.prefab",
+      "x": -8,
+      "y": 0,
+      "z": -6,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Canvas awning prefab"
+    },
+    {
+      "name": "B level 1 street side 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone blank bay.prefab",
+      "x": 24,
+      "y": 0,
+      "z": -10,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone blank bay prefab"
+    },
+    {
+      "name": "B level 1 courtyard side 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 8,
+      "y": 0,
+      "z": -10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 1 street side 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone loggia.prefab",
+      "x": 24,
+      "y": 0,
+      "z": -6,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone loggia prefab"
+    },
+    {
+      "name": "B level 1 courtyard side 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Shop display.prefab",
+      "x": 8,
+      "y": 0,
+      "z": -6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Shop display prefab"
+    },
+    {
+      "name": "B level 1 street side 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 24,
+      "y": 0,
+      "z": -2,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 1 courtyard side 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Shop display.prefab",
+      "x": 8,
+      "y": 0,
+      "z": -2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Shop display prefab"
+    },
+    {
+      "name": "B level 1 street side 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 24,
+      "y": 0,
+      "z": 2,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 1 courtyard side 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Shop display.prefab",
+      "x": 8,
+      "y": 0,
+      "z": 2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Shop display prefab"
+    },
+    {
+      "name": "B level 1 street side 5",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone loggia.prefab",
+      "x": 24,
+      "y": 0,
+      "z": 6,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone loggia prefab"
+    },
+    {
+      "name": "B level 1 street side 6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone blank bay.prefab",
+      "x": 24,
+      "y": 0,
+      "z": 10,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone blank bay prefab"
+    },
+    {
+      "name": "B level 1 courtyard side 6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 8,
+      "y": 0,
+      "z": 10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 1 south 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 10,
+      "y": 0,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 1 north 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 10,
+      "y": 0,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 1 south 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 14,
+      "y": 0,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 1 north 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 14,
+      "y": 0,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 1 south 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 18,
+      "y": 0,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 1 north 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 18,
+      "y": 0,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 1 south 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 22,
+      "y": 0,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 1 north 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 22,
+      "y": 0,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 1 stair flights and intermediate landing",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Switchback stair.prefab",
+      "x": 14,
+      "y": 0,
+      "z": 4,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Switchback stair prefab"
+    },
+    {
+      "name": "B level 1 half-landing rear guard",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": 14,
+      "y": 1.5,
+      "z": 7.95,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "B level 1 half-landing right guard",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Half stair guard.prefab",
+      "x": 15.89,
+      "y": 1.5,
+      "z": 7.24,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Half stair guard prefab"
+    },
+    {
+      "name": "B level 2 street side 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone loggia.prefab",
+      "x": 24,
+      "y": 3,
+      "z": -10,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone loggia prefab"
+    },
+    {
+      "name": "B level 2 courtyard side 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone loggia.prefab",
+      "x": 8,
+      "y": 3,
+      "z": -10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone loggia prefab"
+    },
+    {
+      "name": "B level 2 street side 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 24,
+      "y": 3,
+      "z": -6,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 2 courtyard side 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 8,
+      "y": 3,
+      "z": -6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 2 street side 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 24,
+      "y": 3,
+      "z": -2,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 2 courtyard side 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 8,
+      "y": 3,
+      "z": -2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 2 street side 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone loggia.prefab",
+      "x": 24,
+      "y": 3,
+      "z": 2,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone loggia prefab"
+    },
+    {
+      "name": "B level 2 courtyard side 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone loggia.prefab",
+      "x": 8,
+      "y": 3,
+      "z": 2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone loggia prefab"
+    },
+    {
+      "name": "B level 2 street side 5",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 24,
+      "y": 3,
+      "z": 6,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 2 courtyard side 5",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 8,
+      "y": 3,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 2 street side 6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 24,
+      "y": 3,
+      "z": 10,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 2 courtyard side 6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 8,
+      "y": 3,
+      "z": 10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 2 south 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 10,
+      "y": 3,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 2 north 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 10,
+      "y": 3,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 2 south 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 14,
+      "y": 3,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 2 north 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 14,
+      "y": 3,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 2 south 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 18,
+      "y": 3,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 2 north 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 18,
+      "y": 3,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 2 south 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 22,
+      "y": 3,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 2 north 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 22,
+      "y": 3,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 2 stair flights and intermediate landing",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Switchback stair.prefab",
+      "x": 14,
+      "y": 3,
+      "z": 4,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Switchback stair prefab"
+    },
+    {
+      "name": "B level 2 half-landing rear guard",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": 14,
+      "y": 4.5,
+      "z": 7.95,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "B level 2 half-landing right guard",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Half stair guard.prefab",
+      "x": 15.89,
+      "y": 4.5,
+      "z": 7.24,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Half stair guard prefab"
+    },
+    {
+      "name": "B level 2 side stair guard -1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": 12.05,
+      "y": 3,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "B level 2 side stair guard +1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": 15.95,
+      "y": 3,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "B level 2 rear stair guard",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": 14,
+      "y": 3,
+      "z": 7.95,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "B level 2 dwelling divider -10",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Open partition.prefab",
+      "x": 18,
+      "y": 3,
+      "z": -10,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Open partition prefab"
+    },
+    {
+      "name": "B level 2 dwelling divider -6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Open partition.prefab",
+      "x": 18,
+      "y": 3,
+      "z": -6,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Open partition prefab"
+    },
+    {
+      "name": "B level 2 dwelling divider -2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Open partition.prefab",
+      "x": 18,
+      "y": 3,
+      "z": -2,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Open partition prefab"
+    },
+    {
+      "name": "B level 3 street side 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone blank bay.prefab",
+      "x": 24,
+      "y": 6,
+      "z": -10,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone blank bay prefab"
+    },
+    {
+      "name": "B level 3 courtyard side 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 8,
+      "y": 6,
+      "z": -10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 3 street side 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 24,
+      "y": 6,
+      "z": -6,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 3 courtyard side 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 8,
+      "y": 6,
+      "z": -6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 3 street side 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone loggia.prefab",
+      "x": 24,
+      "y": 6,
+      "z": -2,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone loggia prefab"
+    },
+    {
+      "name": "B level 3 courtyard side 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone loggia.prefab",
+      "x": 8,
+      "y": 6,
+      "z": -2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone loggia prefab"
+    },
+    {
+      "name": "B level 3 street side 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 24,
+      "y": 6,
+      "z": 2,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 3 street side 5",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 24,
+      "y": 6,
+      "z": 6,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 3 courtyard side 5",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 8,
+      "y": 6,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 3 street side 6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone blank bay.prefab",
+      "x": 24,
+      "y": 6,
+      "z": 10,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone blank bay prefab"
+    },
+    {
+      "name": "B level 3 courtyard side 6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone loggia.prefab",
+      "x": 8,
+      "y": 6,
+      "z": 10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone loggia prefab"
+    },
+    {
+      "name": "B level 3 south 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 10,
+      "y": 6,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 3 north 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 10,
+      "y": 6,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 3 south 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 14,
+      "y": 6,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 3 north 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 14,
+      "y": 6,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 3 south 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 18,
+      "y": 6,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 3 north 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 18,
+      "y": 6,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 3 south 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 22,
+      "y": 6,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 3 north 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 22,
+      "y": 6,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 3 stair flights and intermediate landing",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Switchback stair.prefab",
+      "x": 14,
+      "y": 6,
+      "z": 4,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Switchback stair prefab"
+    },
+    {
+      "name": "B level 3 half-landing rear guard",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": 14,
+      "y": 7.5,
+      "z": 7.95,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "B level 3 half-landing right guard",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Half stair guard.prefab",
+      "x": 15.89,
+      "y": 7.5,
+      "z": 7.24,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Half stair guard prefab"
+    },
+    {
+      "name": "B level 3 side stair guard -1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": 12.05,
+      "y": 6,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "B level 3 side stair guard +1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": 15.95,
+      "y": 6,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "B level 3 rear stair guard",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": 14,
+      "y": 6,
+      "z": 7.95,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "B level 3 dwelling divider -10",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Open partition.prefab",
+      "x": 18,
+      "y": 6,
+      "z": -10,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Open partition prefab"
+    },
+    {
+      "name": "B level 3 dwelling divider -6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Open partition.prefab",
+      "x": 18,
+      "y": 6,
+      "z": -6,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Open partition prefab"
+    },
+    {
+      "name": "B level 3 dwelling divider -2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Open partition.prefab",
+      "x": 18,
+      "y": 6,
+      "z": -2,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Open partition prefab"
+    },
+    {
+      "name": "B level 4 street side 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 24,
+      "y": 9,
+      "z": -10,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 4 courtyard side 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 8,
+      "y": 9,
+      "z": -10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 4 street side 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone loggia.prefab",
+      "x": 24,
+      "y": 9,
+      "z": -6,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone loggia prefab"
+    },
+    {
+      "name": "B level 4 courtyard side 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone loggia.prefab",
+      "x": 8,
+      "y": 9,
+      "z": -6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone loggia prefab"
+    },
+    {
+      "name": "B level 4 street side 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 24,
+      "y": 9,
+      "z": -2,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 4 courtyard side 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 8,
+      "y": 9,
+      "z": -2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 4 street side 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 24,
+      "y": 9,
+      "z": 2,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 4 courtyard side 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 8,
+      "y": 9,
+      "z": 2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 4 street side 5",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone loggia.prefab",
+      "x": 24,
+      "y": 9,
+      "z": 6,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone loggia prefab"
+    },
+    {
+      "name": "B level 4 courtyard side 5",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone loggia.prefab",
+      "x": 8,
+      "y": 9,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone loggia prefab"
+    },
+    {
+      "name": "B level 4 street side 6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 24,
+      "y": 9,
+      "z": 10,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 4 courtyard side 6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 8,
+      "y": 9,
+      "z": 10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 4 south 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 10,
+      "y": 9,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 4 north 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 10,
+      "y": 9,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 4 south 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 14,
+      "y": 9,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 4 north 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 14,
+      "y": 9,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 4 south 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 18,
+      "y": 9,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 4 north 3",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 18,
+      "y": 9,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 4 south 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 22,
+      "y": 9,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 4 north 4",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stone window.prefab",
+      "x": 22,
+      "y": 9,
+      "z": 12,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stone window prefab"
+    },
+    {
+      "name": "B level 4 side stair guard -1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": 12.05,
+      "y": 9,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "B level 4 side stair guard +1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": 15.95,
+      "y": 9,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "B level 4 rear stair guard",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Stair guard.prefab",
+      "x": 14,
+      "y": 9,
+      "z": 7.95,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Stair guard prefab"
+    },
+    {
+      "name": "B level 4 landing return guard",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Half stair guard.prefab",
+      "x": 13,
+      "y": 9,
+      "z": 4.02,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Half stair guard prefab"
+    },
+    {
+      "name": "B level 4 dwelling divider -10",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Open partition.prefab",
+      "x": 18,
+      "y": 9,
+      "z": -10,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Open partition prefab"
+    },
+    {
+      "name": "B level 4 dwelling divider -6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Open partition.prefab",
+      "x": 18,
+      "y": 9,
+      "z": -6,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Open partition prefab"
+    },
+    {
+      "name": "B level 4 dwelling divider -2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Open partition.prefab",
+      "x": 18,
+      "y": 9,
+      "z": -2,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Open partition prefab"
+    },
+    {
+      "name": "B roof side 8,-10",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 8,
+      "y": 12,
+      "z": -10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof side 24,-10",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 24,
+      "y": 12,
+      "z": -10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof side 8,-6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 8,
+      "y": 12,
+      "z": -6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof side 24,-6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 24,
+      "y": 12,
+      "z": -6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof side 8,-2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 8,
+      "y": 12,
+      "z": -2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof side 24,-2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 24,
+      "y": 12,
+      "z": -2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof side 8,2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 8,
+      "y": 12,
+      "z": 2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof side 24,2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 24,
+      "y": 12,
+      "z": 2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof side 8,6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 8,
+      "y": 12,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof side 24,6",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 24,
+      "y": 12,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof side 8,10",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 8,
+      "y": 12,
+      "z": 10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof side 24,10",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 24,
+      "y": 12,
+      "z": 10,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof end 10,-12",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 10,
+      "y": 12,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof end 10,12",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 10,
+      "y": 12,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof end 14,-12",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 14,
+      "y": 12,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof end 14,12",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 14,
+      "y": 12,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof end 18,-12",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 18,
+      "y": 12,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof end 18,12",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 18,
+      "y": 12,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof end 22,-12",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 22,
+      "y": 12,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof end 22,12",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Parapet.prefab",
+      "x": 22,
+      "y": 12,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Parapet prefab"
+    },
+    {
+      "name": "B roof services 1",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Roof plant screen.prefab",
+      "x": 14,
+      "y": 12,
+      "z": -7,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Roof plant screen prefab"
+    },
+    {
+      "name": "B roof services 2",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Roof plant screen.prefab",
+      "x": 14,
+      "y": 12,
+      "z": 8,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Roof plant screen prefab"
+    },
+    {
+      "name": "B ground entrance canopy",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Lobby canopy.prefab",
+      "x": 8,
+      "y": 0,
+      "z": 6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Lobby canopy prefab"
+    },
+    {
+      "name": "Bridge guard -6,0.66",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Terrace guard.prefab",
+      "x": -6,
+      "y": 6,
+      "z": 0.66,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Terrace guard prefab"
+    },
+    {
+      "name": "Bridge guard -6,3.34",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Terrace guard.prefab",
+      "x": -6,
+      "y": 6,
+      "z": 3.34,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Terrace guard prefab"
+    },
+    {
+      "name": "Bridge guard -2,0.66",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Terrace guard.prefab",
+      "x": -2,
+      "y": 6,
+      "z": 0.66,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Terrace guard prefab"
+    },
+    {
+      "name": "Bridge guard -2,3.34",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Terrace guard.prefab",
+      "x": -2,
+      "y": 6,
+      "z": 3.34,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Terrace guard prefab"
+    },
+    {
+      "name": "Bridge guard 2,0.66",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Terrace guard.prefab",
+      "x": 2,
+      "y": 6,
+      "z": 0.66,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Terrace guard prefab"
+    },
+    {
+      "name": "Bridge guard 2,3.34",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Terrace guard.prefab",
+      "x": 2,
+      "y": 6,
+      "z": 3.34,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Terrace guard prefab"
+    },
+    {
+      "name": "Bridge guard 6,0.66",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Terrace guard.prefab",
+      "x": 6,
+      "y": 6,
+      "z": 0.66,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Terrace guard prefab"
+    },
+    {
+      "name": "Bridge guard 6,3.34",
+      "role": "landmark",
+      "asset": "Assets/Art/ModernCity/Prefabs/Buildings/Terrace guard.prefab",
+      "x": 6,
+      "y": 6,
+      "z": 3.34,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Buildings kit; existing Terrace guard prefab"
+    },
+    {
+      "name": "Courtyard canopy 1",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Courtyard tree.prefab",
+      "x": -4.725,
+      "y": 0.41,
+      "z": -9.075,
+      "yaw": 51,
+      "scale": 0.92,
+      "source": "VastCore ModernCity Props kit; existing Courtyard tree prefab"
+    },
+    {
+      "name": "Bed 1 hedge 1",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": -6.37,
+      "y": 0.41,
+      "z": -10.23,
+      "yaw": 60,
+      "scale": 0.794,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Bed 1 hedge 2",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": -5.62,
+      "y": 0.41,
+      "z": -10.23,
+      "yaw": 188,
+      "scale": 0.752,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Bed 1 hedge 3",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": -4.87,
+      "y": 0.41,
+      "z": -10.23,
+      "yaw": 271,
+      "scale": 0.749,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Bed 1 hedge 4",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": -4.12,
+      "y": 0.41,
+      "z": -10.23,
+      "yaw": 237,
+      "scale": 0.769,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Bed 1 hedge 5",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": -3.37,
+      "y": 0.41,
+      "z": -10.23,
+      "yaw": 257,
+      "scale": 0.797,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Courtyard planter 1.1",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Limestone planter.prefab",
+      "x": -6.025,
+      "y": 0,
+      "z": -6.78,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Limestone planter prefab"
+    },
+    {
+      "name": "Courtyard planter 1.2",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Limestone planter.prefab",
+      "x": -3.465,
+      "y": 0,
+      "z": -6.78,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Limestone planter prefab"
+    },
+    {
+      "name": "Garden bench 1",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Street bench.prefab",
+      "x": -7.52,
+      "y": 0,
+      "z": -9.1,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Street bench prefab"
+    },
+    {
+      "name": "Courtyard canopy 2",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Courtyard tree.prefab",
+      "x": 4.7,
+      "y": 0.41,
+      "z": -7.45,
+      "yaw": 102,
+      "scale": 0.92,
+      "source": "VastCore ModernCity Props kit; existing Courtyard tree prefab"
+    },
+    {
+      "name": "Bed 2 hedge 1",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": 3.03,
+      "y": 0.41,
+      "z": -10.23,
+      "yaw": 221,
+      "scale": 0.741,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Bed 2 hedge 2",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": 3.78,
+      "y": 0.41,
+      "z": -10.23,
+      "yaw": 302,
+      "scale": 0.757,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Bed 2 hedge 3",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": 4.53,
+      "y": 0.41,
+      "z": -10.23,
+      "yaw": 189,
+      "scale": 0.735,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Bed 2 hedge 4",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": 5.28,
+      "y": 0.41,
+      "z": -10.23,
+      "yaw": 286,
+      "scale": 0.757,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Bed 2 hedge 5",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": 6.03,
+      "y": 0.41,
+      "z": -10.23,
+      "yaw": 108,
+      "scale": 0.768,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Courtyard planter 2.1",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Limestone planter.prefab",
+      "x": 3.4,
+      "y": 0,
+      "z": -3.53,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Limestone planter prefab"
+    },
+    {
+      "name": "Courtyard planter 2.2",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Limestone planter.prefab",
+      "x": 5.96,
+      "y": 0,
+      "z": -3.53,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Limestone planter prefab"
+    },
+    {
+      "name": "Garden bench 2",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Street bench.prefab",
+      "x": 6.4,
+      "y": 0,
+      "z": -2.55,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Street bench prefab"
+    },
+    {
+      "name": "Courtyard canopy 3",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Courtyard tree.prefab",
+      "x": -4.7,
+      "y": 0.41,
+      "z": 11.3,
+      "yaw": 153,
+      "scale": 0.92,
+      "source": "VastCore ModernCity Props kit; existing Courtyard tree prefab"
+    },
+    {
+      "name": "Bed 3 hedge 1",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": -6.37,
+      "y": 0.41,
+      "z": 9.07,
+      "yaw": 191,
+      "scale": 0.801,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Bed 3 hedge 2",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": -5.62,
+      "y": 0.41,
+      "z": 9.07,
+      "yaw": 149,
+      "scale": 0.79,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Bed 3 hedge 3",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": -4.87,
+      "y": 0.41,
+      "z": 9.07,
+      "yaw": 109,
+      "scale": 0.818,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Bed 3 hedge 4",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": -4.12,
+      "y": 0.41,
+      "z": 9.07,
+      "yaw": 139,
+      "scale": 0.755,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Bed 3 hedge 5",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": -3.37,
+      "y": 0.41,
+      "z": 9.07,
+      "yaw": 72,
+      "scale": 0.753,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Courtyard planter 3.1",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Limestone planter.prefab",
+      "x": -6.0,
+      "y": 0,
+      "z": 14.67,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Limestone planter prefab"
+    },
+    {
+      "name": "Courtyard planter 3.2",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Limestone planter.prefab",
+      "x": -3.44,
+      "y": 0,
+      "z": 14.67,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Limestone planter prefab"
+    },
+    {
+      "name": "Garden bench 3",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Street bench.prefab",
+      "x": -6.4,
+      "y": 0,
+      "z": 15.65,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Street bench prefab"
+    },
+    {
+      "name": "Courtyard canopy 4",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Courtyard tree.prefab",
+      "x": 4.7,
+      "y": 0.41,
+      "z": 11.3,
+      "yaw": 204,
+      "scale": 0.92,
+      "source": "VastCore ModernCity Props kit; existing Courtyard tree prefab"
+    },
+    {
+      "name": "Bed 4 hedge 1",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": 3.03,
+      "y": 0.41,
+      "z": 9.07,
+      "yaw": 80,
+      "scale": 0.814,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Bed 4 hedge 2",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": 3.78,
+      "y": 0.41,
+      "z": 9.07,
+      "yaw": 234,
+      "scale": 0.811,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Bed 4 hedge 3",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": 4.53,
+      "y": 0.41,
+      "z": 9.07,
+      "yaw": 313,
+      "scale": 0.795,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Bed 4 hedge 4",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": 5.28,
+      "y": 0.41,
+      "z": 9.07,
+      "yaw": 99,
+      "scale": 0.815,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Bed 4 hedge 5",
+      "role": "cluster",
+      "asset": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod0.fbx",
+      "lod1": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/GardenShrub_lod1.fbx",
+      "x": 6.03,
+      "y": 0.41,
+      "z": 9.07,
+      "yaw": 279,
+      "scale": 0.82,
+      "materials": [
+        {
+          "slot": "TreeBark",
+          "tint": "#D0CAAB",
+          "color": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_diff_1k.jpg",
+          "normal": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_nor_gl_1k.jpg",
+          "roughness": "Assets/Resources/RegionMap3D/Woodland/bark_brown_02_rough_1k.jpg",
+          "tile": 0.83,
+          "smoothness": 0.15,
+          "normalStrength": 0.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Understory",
+          "tint": "#C1C994",
+          "color": "Assets/Resources/RegionMap3D/WoodlandFoliage.png",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2, scripts/build-urban-suburban-residential.py",
+      "foliageSlots": [
+        "Understory"
+      ],
+      "lod0ScreenHeight": 0.069
+    },
+    {
+      "name": "Courtyard planter 4.1",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Limestone planter.prefab",
+      "x": 3.4,
+      "y": 0,
+      "z": 14.67,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Limestone planter prefab"
+    },
+    {
+      "name": "Courtyard planter 4.2",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Limestone planter.prefab",
+      "x": 5.96,
+      "y": 0,
+      "z": 14.67,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Limestone planter prefab"
+    },
+    {
+      "name": "Garden bench 4",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Street bench.prefab",
+      "x": 6.4,
+      "y": 0,
+      "z": 15.65,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Street bench prefab"
+    },
+    {
+      "name": "Avenue tree -26",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Street tree.prefab",
+      "x": -26,
+      "y": 0.13,
+      "z": -18.6,
+      "yaw": 278,
+      "scale": 0.95,
+      "source": "VastCore ModernCity Props kit; existing Street tree prefab"
+    },
+    {
+      "name": "Avenue tree -18",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Street tree.prefab",
+      "x": -18,
+      "y": 0.13,
+      "z": -18.6,
+      "yaw": 54,
+      "scale": 0.95,
+      "source": "VastCore ModernCity Props kit; existing Street tree prefab"
+    },
+    {
+      "name": "Avenue tree +18",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Street tree.prefab",
+      "x": 18,
+      "y": 0.13,
+      "z": -18.6,
+      "yaw": 306,
+      "scale": 0.95,
+      "source": "VastCore ModernCity Props kit; existing Street tree prefab"
+    },
+    {
+      "name": "Avenue tree +26",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Street tree.prefab",
+      "x": 26,
+      "y": 0.13,
+      "z": -18.6,
+      "yaw": 82,
+      "scale": 0.95,
+      "source": "VastCore ModernCity Props kit; existing Street tree prefab"
+    },
+    {
+      "name": "Approach lamp -12",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Street lamp.prefab",
+      "x": -12,
+      "y": 0,
+      "z": -24.4,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Street lamp prefab"
+    },
+    {
+      "name": "Approach lamp +12",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Street lamp.prefab",
+      "x": 12,
+      "y": 0,
+      "z": -24.4,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Street lamp prefab"
+    },
+    {
+      "name": "Cafe cycle stand",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bike rack.prefab",
+      "x": -6.5,
+      "y": 0,
+      "z": -13.2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Bike rack prefab"
+    },
+    {
+      "name": "Cafe parked bicycle",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/City bicycle.prefab",
+      "x": -6.28,
+      "y": 0,
+      "z": -13.34,
+      "yaw": 100,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing City bicycle prefab"
+    },
+    {
+      "name": "Cafe counter",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Ribbed order counter.prefab",
+      "x": -21.3,
+      "y": 0,
+      "z": -9.6,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Ribbed order counter prefab"
+    },
+    {
+      "name": "Cafe menu",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Sandwich board.prefab",
+      "x": -7.15,
+      "y": 0,
+      "z": -4.05,
+      "yaw": 71,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Sandwich board prefab"
+    },
+    {
+      "name": "Cafe entrance lantern",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bronze wall lantern.prefab",
+      "x": -7.76,
+      "y": 1.85,
+      "z": -4.58,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Bronze wall lantern prefab"
+    },
+    {
+      "name": "Common room entrance lantern",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bronze wall lantern.prefab",
+      "x": 7.76,
+      "y": 1.85,
+      "z": 4.58,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Bronze wall lantern prefab"
+    },
+    {
+      "name": "Cafe table 1",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Round cafe table.prefab",
+      "x": -19.5,
+      "y": 0,
+      "z": -7.8,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Round cafe table prefab"
+    },
+    {
+      "name": "Cafe chair 1 -1",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Cafe chair.prefab",
+      "x": -20.12,
+      "y": 0,
+      "z": -7.8,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Cafe chair prefab"
+    },
+    {
+      "name": "Cafe chair 1 +1",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Cafe chair.prefab",
+      "x": -18.88,
+      "y": 0,
+      "z": -7.8,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Cafe chair prefab"
+    },
+    {
+      "name": "Cafe table 2",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Round cafe table.prefab",
+      "x": -19.5,
+      "y": 0,
+      "z": -4.9,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Round cafe table prefab"
+    },
+    {
+      "name": "Cafe chair 2 -1",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Cafe chair.prefab",
+      "x": -20.12,
+      "y": 0,
+      "z": -4.9,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Cafe chair prefab"
+    },
+    {
+      "name": "Cafe chair 2 +1",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Cafe chair.prefab",
+      "x": -18.88,
+      "y": 0,
+      "z": -4.9,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Cafe chair prefab"
+    },
+    {
+      "name": "Cafe table 3",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Round cafe table.prefab",
+      "x": -5.65,
+      "y": 0,
+      "z": -2.9,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Round cafe table prefab"
+    },
+    {
+      "name": "Cafe chair 3 -1",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Cafe chair.prefab",
+      "x": -6.27,
+      "y": 0,
+      "z": -2.9,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Cafe chair prefab"
+    },
+    {
+      "name": "Cafe chair 3 +1",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Cafe chair.prefab",
+      "x": -5.03,
+      "y": 0,
+      "z": -2.9,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Cafe chair prefab"
+    },
+    {
+      "name": "Cafe table 4",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Round cafe table.prefab",
+      "x": -5.65,
+      "y": 0,
+      "z": -0.4,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Round cafe table prefab"
+    },
+    {
+      "name": "Cafe chair 4 -1",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Cafe chair.prefab",
+      "x": -6.27,
+      "y": 0,
+      "z": -0.4,
+      "yaw": -90,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Cafe chair prefab"
+    },
+    {
+      "name": "Cafe chair 4 +1",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Cafe chair.prefab",
+      "x": -5.03,
+      "y": 0,
+      "z": -0.4,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Cafe chair prefab"
+    },
+    {
+      "name": "Common room lounge",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Lobby sofa.prefab",
+      "x": 21.2,
+      "y": 0,
+      "z": 0.3,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Lobby sofa prefab"
+    },
+    {
+      "name": "Common room long table",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Low coffee table.prefab",
+      "x": 18.9,
+      "y": 0,
+      "z": 0.4,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Low coffee table prefab"
+    },
+    {
+      "name": "Common room reading chair",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Lounge chair.prefab",
+      "x": 18.6,
+      "y": 0,
+      "z": 2.1,
+      "yaw": 180,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Lounge chair prefab"
+    },
+    {
+      "name": "Common room storage",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Stocked timber cabinet.prefab",
+      "x": 21.2,
+      "y": 0,
+      "z": 5.2,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Stocked timber cabinet prefab"
+    },
+    {
+      "name": "Common room window shelf",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Product shelving.prefab",
+      "x": 20.9,
+      "y": 0,
+      "z": -2.6,
+      "yaw": 90,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Product shelving prefab"
+    },
+    {
+      "name": "Common room entrance planter",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Round planter.prefab",
+      "x": 7.15,
+      "y": 0,
+      "z": 7.65,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Round planter prefab"
+    },
+    {
+      "name": "A bridge landing planter",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Round planter.prefab",
+      "x": -9.6,
+      "y": 6,
+      "z": 3.7,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Round planter prefab"
+    },
+    {
+      "name": "B bridge landing planter",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Round planter.prefab",
+      "x": 9.6,
+      "y": 6,
+      "z": 3.7,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Round planter prefab"
+    },
+    {
+      "name": "A bridge landing bench",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Street bench.prefab",
+      "x": -11.1,
+      "y": 6,
+      "z": -0.15,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Street bench prefab"
+    },
+    {
+      "name": "B bridge landing bench",
+      "role": "cover",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Street bench.prefab",
+      "x": 11.1,
+      "y": 6,
+      "z": -0.15,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; existing Street bench prefab"
+    }
+  ]
+}

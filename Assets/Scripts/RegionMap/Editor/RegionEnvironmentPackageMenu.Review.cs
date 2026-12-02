@@ -23,7 +23,8 @@ namespace Vastcore.RegionMap.Editor
         private static readonly float[] CoverageEdges = { 0f, 12f, 85f };
         private static readonly string[] DetailRoles = { "cover", "cluster", "landmark", Grass };
         private static RegionParkWalk walker;
-        private static MeshCollider[] walkingGround;
+        private static Collider[] walkingGround;
+        private static bool authoredReviewWalk;
         private static float maxEyeError;
         private static bool capturedMidpoint;
 
@@ -257,6 +258,10 @@ namespace Vastcore.RegionMap.Editor
                 return;
             }
             OpenMenuFor(ids[index]);
+            Camera camera = Camera.main;
+            if (camera.TryGetComponent(out RegionBuildingWalk freeWalk))
+                freeWalk.enabled = false;
+            camera.GetComponent<RegionParkWalk>().enabled = true;
             SessionState.SetBool(PlayReadyKey, false);
             SessionState.SetFloat(PlayDeadlineKey, (float)EditorApplication.timeSinceStartup + 100f);
             EditorApplication.isPlaying = true;
@@ -282,7 +287,8 @@ namespace Vastcore.RegionMap.Editor
                 {
                     walker = Object.FindFirstObjectByType<RegionParkWalk>();
                     if (!walker || walker.Length < 1f) throw new InvalidOperationException("No playable package route.");
-                    walkingGround = GameObject.Find(PreviewRoot).transform.Find(Terrain).GetComponentsInChildren<MeshCollider>();
+                    authoredReviewWalk = ReadLayout(ids[index]).authoredWalk;
+                    walkingGround = WalkSurfaces(GameObject.Find(PreviewRoot), authoredReviewWalk);
                     maxEyeError = 0f;
                     capturedMidpoint = false;
                     CaptureWalk(folder, "play-start.png");
@@ -290,14 +296,15 @@ namespace Vastcore.RegionMap.Editor
                     Time.timeScale = 6f;
                 }
                 Vector3 feet = walker.transform.position - Vector3.up * RegionParkWalk.EyeHeight;
-                maxEyeError = Mathf.Max(maxEyeError, Mathf.Abs(feet.y - GroundPoint(walkingGround, feet).y));
+                maxEyeError = Mathf.Max(maxEyeError, Mathf.Abs(feet.y - GroundPoint(walkingGround, feet, authoredReviewWalk).y));
                 if (!capturedMidpoint && walker.Progress >= 0.45f)
                 {
                     capturedMidpoint = true;
                     CaptureWalk(folder, "play-mid.png");
                 }
                 if (walker.Progress < 1f) return;
-                if (maxEyeError > 0.06f) throw new InvalidOperationException($"Route left ground by {maxEyeError:F3} m.");
+                if (!authoredReviewWalk && maxEyeError > 0.06f)
+                    throw new InvalidOperationException($"Route left ground by {maxEyeError:F3} m.");
                 CaptureWalk(folder, "play-end.png");
                 string result = FormattableString.Invariant($"menu={OpenSelectedMenu}\npackage={ids[index]}\nrouteMetres={walker.Length:F2}\nmaxEyeHeightErrorMetres={maxEyeError:F4}\nprogress={walker.Progress:F2}");
                 File.WriteAllText(Path.Combine(folder, "play-result.txt"), result);

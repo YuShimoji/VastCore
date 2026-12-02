@@ -43,6 +43,8 @@ namespace Vastcore.RegionMap.Editor
             public Part[] parts = Array.Empty<Part>();
             public Vector3[] WalkPoints => walk.Select(point => Point(point.values)).ToArray();
             public RoutePoint[] walk = Array.Empty<RoutePoint>();
+            public bool authoredWalk;
+            public bool freeWalk;
             /// <summary>Preview camera far clip (m). 0: 210 m.</summary>
             public float farClip = 0f;
             public PackageAtmosphere atmosphere;
@@ -104,6 +106,7 @@ namespace Vastcore.RegionMap.Editor
             public string role = "";
             public string asset = "";
             public string lod1 = "";
+            public bool collidable;
             public float x = 0f, y = 0f, z = 0f, yaw = 0f, scale = 1f;
             /// <summary>Non-uniform scale [x, y, z]; replaces scale. Largest / smallest is at most 1.35 so scans keep their texel density and normals.</summary>
             public float[] scaleXYZ = Array.Empty<float>();
@@ -331,6 +334,8 @@ namespace Vastcore.RegionMap.Editor
                 layout.views.Any(v => string.IsNullOrWhiteSpace(v.id) || v.eye is not { Length: 3 } || v.look is not { Length: 3 }) ||
                 layout.views.Select(v => v.id).Distinct(StringComparer.Ordinal).Count() != layout.views.Length ||
                 layout.walk == null || layout.walk.Length < 2 ||
+                layout.walk.Any(point => point?.values is not { Length: 3 } ||
+                    point.values.Any(value => float.IsNaN(value) || float.IsInfinity(value))) ||
                 layout.parts == null || !layout.parts.Any(p => p.role == Terrain))
                 throw new InvalidDataException(
                     "Layout needs a label, reference, unique views including ground and overview, a walk and terrain: " + path);
@@ -480,7 +485,7 @@ namespace Vastcore.RegionMap.Editor
             // After the models are in place: the reflection fits its mirror plane to the water meshes.
             if (water && string.IsNullOrEmpty(part.coastWater?.shore) && part.riverWater is { enabled: true, reflectionStrength: > 0f })
                 instance.AddComponent<RegionWaterBankReflection>().Configure(part.riverWater.reflectionStrength);
-            if (part.role == Terrain)
+            if (part.role == Terrain || part.collidable)
             {
                 foreach (MeshFilter filter in near.GetComponentsInChildren<MeshFilter>())
                 {
@@ -852,11 +857,18 @@ namespace Vastcore.RegionMap.Editor
                 SetPreviewSun(sun, PreviewSunAltitude, SunAzimuth(layout));
             if (clouds != null) RegionAtmosphere.ApplyCloudLayer(clouds, 1f, 0f, keep);
             ApplySkyShape(layout.atmosphere);
-            MeshCollider[] ground = sample.transform.Find(Terrain).GetComponentsInChildren<MeshCollider>();
-            camera.gameObject.AddComponent<RegionParkWalk>().Configure(GroundRoute(layout.WalkPoints, ground));
+            Collider[] ground = WalkSurfaces(sample, layout.authoredWalk);
+            Vector3[] route = GroundRoute(layout.WalkPoints, ground, layout.authoredWalk);
+            var rail = camera.gameObject.AddComponent<RegionParkWalk>();
+            rail.Configure(route);
+            rail.enabled = !layout.freeWalk;
             SetView(camera, layout.views.First(v => v.id == "ground"));
+            if (layout.freeWalk)
+                camera.gameObject.AddComponent<RegionBuildingWalk>().Configure(route[0]);
             SceneView.lastActiveSceneView?.AlignViewToObject(camera.transform);
-            Debug.Log("[Environment Packages] " + layout.label + " (" + id + ") — Play: W/S walk, A/D look, Space walks automatically, Home resets. " +
+            string controls = layout.freeWalk ? "WASD/mouse, E interact, Esc releases cursor." :
+                "W/S walk, A/D look, Space walks automatically, Home resets.";
+            Debug.Log("[Environment Packages] " + layout.label + " (" + id + ") — Play: " + controls + " " +
                       "Preview menu: Next View, Sun 60/38/20/10.");
         }
 
@@ -944,26 +956,41 @@ namespace Vastcore.RegionMap.Editor
             }
         }
 
-        private static Vector3[] GroundRoute(Vector3[] anchors, MeshCollider[] ground)
+        private static Collider[] WalkSurfaces(GameObject sample, bool authored) => authored
+            ? sample.GetComponentsInChildren<Collider>().Where(collider => !collider.isTrigger).ToArray()
+            : sample.transform.Find(Terrain).GetComponentsInChildren<MeshCollider>();
+
+        private static Vector3[] GroundRoute(Vector3[] anchors, Collider[] ground, bool authored)
         {
             Physics.SyncTransforms();
-            var route = new List<Vector3> { GroundPoint(ground, anchors[0]) };
+            var route = new List<Vector3> { RoutePointAt(anchors[0]) };
             for (int i = 1; i < anchors.Length; i++)
             {
-                int samples = Mathf.CeilToInt(Vector3.Distance(anchors[i - 1], anchors[i]) / 0.35f);
+                int samples = Mathf.CeilToInt(Vector3.Distance(anchors[i - 1], anchors[i]) / (authored ? 0.24f : 0.35f));
                 for (int j = 1; j <= samples; j++)
-                    route.Add(GroundPoint(ground, Vector3.Lerp(anchors[i - 1], anchors[i], j / (float)samples)));
+                    route.Add(RoutePointAt(Vector3.Lerp(anchors[i - 1], anchors[i], j / (float)samples)));
             }
             if (route.Count < 2) throw new InvalidDataException("Walking route needs distinct points.");
             return route.ToArray();
+
+            Vector3 RoutePointAt(Vector3 point)
+            {
+                Vector3 surface = GroundPoint(ground, point, authored);
+                return authored ? point : surface;
+            }
         }
 
-        private static Vector3 GroundPoint(MeshCollider[] ground, Vector3 point)
+        private static Vector3 GroundPoint(Collider[] ground, Vector3 point, bool authored = false)
         {
-            var ray = new Ray(point + 30f * Vector3.up, Vector3.down);
+            // A shallow probe keeps a route on the declared storey, including under a bridge.
+            // The clearance spans one stair riser in either direction from the ramp centreline.
+            float reach = authored ? 0.24f : 30f;
+            var ray = new Ray(point + reach * Vector3.up, Vector3.down);
             float highest = float.NegativeInfinity;
-            foreach (MeshCollider collider in ground)
-                if (collider.Raycast(ray, out RaycastHit hit, 60f)) highest = Mathf.Max(highest, hit.point.y);
+            foreach (Collider collider in ground)
+                if (collider.bounds.SqrDistance(point) <= reach * reach &&
+                    collider.Raycast(ray, out RaycastHit hit, 2f * reach))
+                    highest = Mathf.Max(highest, hit.point.y);
             if (float.IsNegativeInfinity(highest)) throw new InvalidDataException("No ground at walking point " + point);
             return new Vector3(point.x, highest, point.z);
         }

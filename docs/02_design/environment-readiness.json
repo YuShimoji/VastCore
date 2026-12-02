@@ -2227,6 +2227,19 @@
       "owner": "assistant",
       "nextMove": "AlpineRiverReach で実証した Track C パイプライン（C# 追加ゼロ・layout.json＋Blender 地形・上限2巡）を横展開し、SeaCliffCove を構築する",
       "packetPath": "D:/AI-Runs/VastCore/kickstart-overhaul-20261130/prompts/T1-TrackA-AssetKit-Batch.md"
+    },
+    {
+      "id": "RES-013",
+      "area": "建築環境 Phase I",
+      "priority": "medium",
+      "status": "in_progress",
+      "purpose": "固有建築、立体回遊、湖岸への接続、内装操作を4つの独立した環境パッケージで確かめる",
+      "effect": "通常の Package Browser から建築の内部と外部を歩き、建具・収納・座席を操作できる試作を比較できる",
+      "requirements": "通常の Play Mode で階段・渡り廊下・桟橋の歩行と代表操作を検証。比較画像と映像を確認し、本人が美術を採択",
+      "currentState": "GeometricLibrary、ConnectedResidentialQuarter、LakesideRetreat、InteractiveOffice のPrefabと再生成元を制作。通常のパッケージ起動で4経路、階段・橋・桟橋・玄関のコライダー、湖畔の着座・離席、オフィスの開閉・取得・棚と机への配置・着座と離席をPlay Modeで確認。美術採択待ち",
+      "owner": "assistant / user",
+      "nextMove": "本人が歩行・操作映像と実機から美術採択を判断。開発担当は採択範囲に合わせ、図書館の内外装とオフィスの設備の不足部品を先行制作し、同じ通常入口・目線で再検収する",
+      "packetPath": "D:/AI-Runs/VastCore/environment-packages/architectural-phase-I/next-mission.txt"
     }
   ],
   "qualityRule": {

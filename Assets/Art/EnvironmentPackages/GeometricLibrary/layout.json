@@ -1,0 +1,791 @@
+{
+  "label": "Geometric Library",
+  "reference": "https://www.spl.org/hours-and-locations/central-library/central-library-highlights/central-library-architecture",
+  "authoredWalk": true,
+  "freeWalk": true,
+  "farClip": 240,
+  "atmosphere": {
+    "sunAzimuth": 23,
+    "cloudCover": 0.5,
+    "ambientIntensity": 1.22,
+    "fogDensity": 0.00035,
+    "skyIntensity": 0.84
+  },
+  "views": [
+    {
+      "id": "ground",
+      "eye": [
+        1.6,
+        1.74,
+        -33.4
+      ],
+      "look": [
+        0,
+        4.9,
+        -14.3
+      ],
+      "fov": 58
+    },
+    {
+      "id": "overview",
+      "eye": [
+        -40,
+        28,
+        -47
+      ],
+      "look": [
+        0,
+        4,
+        0
+      ],
+      "fov": 53
+    },
+    {
+      "id": "entrance",
+      "eye": [
+        0,
+        1.74,
+        -19
+      ],
+      "look": [
+        2,
+        3,
+        3
+      ],
+      "fov": 66
+    },
+    {
+      "id": "atrium",
+      "eye": [
+        -0.8,
+        1.74,
+        1
+      ],
+      "look": [
+        -0.8,
+        6.2,
+        14
+      ],
+      "fov": 68
+    },
+    {
+      "id": "gallery",
+      "eye": [
+        7.2,
+        8.94,
+        -12.7
+      ],
+      "look": [
+        -7.8,
+        5.9,
+        3.5
+      ],
+      "fov": 59
+    },
+    {
+      "id": "stair",
+      "eye": [
+        7.7,
+        1.74,
+        -12.8
+      ],
+      "look": [
+        8.6,
+        4.9,
+        -4.4
+      ],
+      "fov": 60
+    },
+    {
+      "id": "junction",
+      "eye": [
+        -3.25,
+        1.74,
+        -18.2
+      ],
+      "look": [
+        -4.3,
+        2.55,
+        -14.1
+      ],
+      "fov": 53
+    }
+  ],
+  "walk": [
+    {
+      "values": [
+        0,
+        0.1,
+        -33.4
+      ]
+    },
+    {
+      "values": [
+        0,
+        0.1,
+        -14.8
+      ]
+    },
+    {
+      "values": [
+        0,
+        0.1,
+        -12.2
+      ]
+    },
+    {
+      "values": [
+        8.62,
+        0.1,
+        -12.2
+      ]
+    },
+    {
+      "values": [
+        8.62,
+        0.1,
+        -10.2
+      ]
+    },
+    {
+      "values": [
+        8.62,
+        3.7,
+        -3
+      ]
+    },
+    {
+      "values": [
+        8.62,
+        3.7,
+        -1.75
+      ]
+    },
+    {
+      "values": [
+        11.9,
+        3.7,
+        -1.75
+      ]
+    },
+    {
+      "values": [
+        11.9,
+        3.7,
+        -3
+      ]
+    },
+    {
+      "values": [
+        11.9,
+        7.3,
+        -10.2
+      ]
+    },
+    {
+      "values": [
+        11.9,
+        7.3,
+        -12.3
+      ]
+    },
+    {
+      "values": [
+        6.8,
+        7.3,
+        -12.3
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "Paved arrival court",
+      "role": "terrain",
+      "asset": "Forecourt.fbx",
+      "source": "ARC-P01 original Blender build (build_library.py)",
+      "materials": [
+        {
+          "slot": "Lawn",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 0.55
+        },
+        {
+          "slot": "Plaza",
+          "color": "Assets/Resources/MapGenerator/Textures/PavingStones099_1K-JPG/PavingStones099_1K-JPG_Color.jpg",
+          "normal": "Assets/Resources/MapGenerator/Textures/PavingStones099_1K-JPG/PavingStones099_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Resources/MapGenerator/Textures/PavingStones099_1K-JPG/PavingStones099_1K-JPG_Roughness.jpg",
+          "tile": 0.66
+        },
+        {
+          "slot": "Stone",
+          "tint": "#59564D",
+          "smoothness": 0.24
+        }
+      ]
+    },
+    {
+      "name": "Folded wings and reading galleries",
+      "role": "landmark",
+      "asset": "Library.fbx",
+      "source": "ARC-P01 original Blender build (build_library.py); Seattle Public Library as spatial reference",
+      "collidable": true,
+      "materials": [
+        {
+          "slot": "Concrete",
+          "color": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/ModernCity/Textures/Storefront/Concrete034_1K-JPG_NormalGL.jpg",
+          "tint": "#E6DAD0",
+          "tile": 0.72,
+          "smoothness": 0.31,
+          "normalStrength": 0.58
+        },
+        {
+          "slot": "Bronze",
+          "tint": "#A87344",
+          "metallic": 0.73,
+          "smoothness": 0.57
+        },
+        {
+          "slot": "Graphite",
+          "tint": "#353333",
+          "metallic": 0.69,
+          "smoothness": 0.43
+        },
+        {
+          "slot": "Oak",
+          "tint": "#D9B483",
+          "smoothness": 0.34,
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.62,
+          "normalStrength": 0.37
+        },
+        {
+          "slot": "Glass",
+          "tint": "#BDD2CA",
+          "smoothness": 0.91,
+          "metallic": 0.08,
+          "opacity": 0.057
+        },
+        {
+          "slot": "Cream",
+          "tint": "#C6B082",
+          "smoothness": 0.32
+        },
+        {
+          "slot": "Blue",
+          "tint": "#396A7A",
+          "smoothness": 0.32
+        },
+        {
+          "slot": "Rust",
+          "tint": "#A44835",
+          "smoothness": 0.32
+        },
+        {
+          "slot": "Green",
+          "tint": "#5C6846",
+          "smoothness": 0.32
+        }
+      ]
+    },
+    {
+      "name": "Court tree 1",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Courtyard tree.prefab",
+      "x": -11.7,
+      "y": 0.1,
+      "z": -28.5,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "scale": 0.88,
+      "yaw": 0
+    },
+    {
+      "name": "Court tree 2",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Courtyard tree.prefab",
+      "x": 10.5,
+      "y": 0.1,
+      "z": -24.4,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "scale": 1.03,
+      "yaw": 38
+    },
+    {
+      "name": "Court tree 3",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Courtyard tree.prefab",
+      "x": -12.7,
+      "y": 0.1,
+      "z": -18.5,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "scale": 1.18,
+      "yaw": 76
+    },
+    {
+      "name": "Court tree 4",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Courtyard tree.prefab",
+      "x": 17,
+      "y": -0.07,
+      "z": -8,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "scale": 0.88,
+      "yaw": 114
+    },
+    {
+      "name": "Court tree 5",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Courtyard tree.prefab",
+      "x": 18.6,
+      "y": -0.07,
+      "z": 5,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "scale": 1.03,
+      "yaw": 152
+    },
+    {
+      "name": "Court tree 6",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Courtyard tree.prefab",
+      "x": 0,
+      "y": -0.07,
+      "z": 22,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "scale": 1.18,
+      "yaw": 190
+    },
+    {
+      "name": "Court tree 7",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Courtyard tree.prefab",
+      "x": -16.8,
+      "y": -0.07,
+      "z": 6,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "scale": 0.88,
+      "yaw": 228
+    },
+    {
+      "name": "Court tree 8",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Courtyard tree.prefab",
+      "x": -20.5,
+      "y": -0.07,
+      "z": -15,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "scale": 1.03,
+      "yaw": 266
+    },
+    {
+      "name": "Court tree 9",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Courtyard tree.prefab",
+      "x": -8.7,
+      "y": -0.07,
+      "z": 25,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "scale": 1.18,
+      "yaw": 304
+    },
+    {
+      "name": "Court tree 10",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Courtyard tree.prefab",
+      "x": 21,
+      "y": -0.07,
+      "z": 17,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "scale": 0.88,
+      "yaw": 342
+    },
+    {
+      "name": "Bench 1",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Street bench.prefab",
+      "x": -8,
+      "y": 0.1,
+      "z": -24,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 0
+    },
+    {
+      "name": "Bench 2",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Street bench.prefab",
+      "x": 8,
+      "y": 0.1,
+      "z": -22,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 180
+    },
+    {
+      "name": "Bench 3",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Street bench.prefab",
+      "x": -13,
+      "y": 0.1,
+      "z": -24,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 90
+    },
+    {
+      "name": "Bench 4",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Street bench.prefab",
+      "x": -4,
+      "y": 0.1,
+      "z": 2,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 90
+    },
+    {
+      "name": "Reading table 1",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Beveled cafe table.prefab",
+      "x": -10,
+      "y": 0.1,
+      "z": -13.7,
+      "source": "VastCore ModernCity kit, original in-repository prefab"
+    },
+    {
+      "name": "Reading chair 1 A",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": -10.82,
+      "y": 0.1,
+      "z": -13.7,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 90
+    },
+    {
+      "name": "Reading chair 1 B",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": -9.18,
+      "y": 0.1,
+      "z": -13.7,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 270
+    },
+    {
+      "name": "Reading table 2",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Beveled cafe table.prefab",
+      "x": -7.7,
+      "y": 0.1,
+      "z": 11,
+      "source": "VastCore ModernCity kit, original in-repository prefab"
+    },
+    {
+      "name": "Reading chair 2 A",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": -8.52,
+      "y": 0.1,
+      "z": 11,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 90
+    },
+    {
+      "name": "Reading chair 2 B",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": -6.88,
+      "y": 0.1,
+      "z": 11,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 270
+    },
+    {
+      "name": "Reading table 3",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Beveled cafe table.prefab",
+      "x": 10,
+      "y": 0.1,
+      "z": 13,
+      "source": "VastCore ModernCity kit, original in-repository prefab"
+    },
+    {
+      "name": "Reading chair 3 A",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": 9.18,
+      "y": 0.1,
+      "z": 13,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 90
+    },
+    {
+      "name": "Reading chair 3 B",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": 10.82,
+      "y": 0.1,
+      "z": 13,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 270
+    },
+    {
+      "name": "Reading table 4",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Beveled cafe table.prefab",
+      "x": -10.6,
+      "y": 3.7,
+      "z": -12,
+      "source": "VastCore ModernCity kit, original in-repository prefab"
+    },
+    {
+      "name": "Reading chair 4 A",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": -11.42,
+      "y": 3.7,
+      "z": -12,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 90
+    },
+    {
+      "name": "Reading chair 4 B",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": -9.78,
+      "y": 3.7,
+      "z": -12,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 270
+    },
+    {
+      "name": "Reading table 5",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Beveled cafe table.prefab",
+      "x": -8.2,
+      "y": 3.7,
+      "z": -9,
+      "source": "VastCore ModernCity kit, original in-repository prefab"
+    },
+    {
+      "name": "Reading chair 5 A",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": -9.02,
+      "y": 3.7,
+      "z": -9,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 90
+    },
+    {
+      "name": "Reading chair 5 B",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": -7.379999999999999,
+      "y": 3.7,
+      "z": -9,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 270
+    },
+    {
+      "name": "Reading table 6",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Beveled cafe table.prefab",
+      "x": -9,
+      "y": 7.3,
+      "z": -11,
+      "source": "VastCore ModernCity kit, original in-repository prefab"
+    },
+    {
+      "name": "Reading chair 6 A",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": -9.82,
+      "y": 7.3,
+      "z": -11,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 90
+    },
+    {
+      "name": "Reading chair 6 B",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": -8.18,
+      "y": 7.3,
+      "z": -11,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 270
+    },
+    {
+      "name": "Reading table 7",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Beveled cafe table.prefab",
+      "x": 9.6,
+      "y": 7.3,
+      "z": -13.9,
+      "source": "VastCore ModernCity kit, original in-repository prefab"
+    },
+    {
+      "name": "Reading chair 7 A",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": 8.78,
+      "y": 7.3,
+      "z": -13.9,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 90
+    },
+    {
+      "name": "Reading chair 7 B",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": 10.42,
+      "y": 7.3,
+      "z": -13.9,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 270
+    },
+    {
+      "name": "Reading table 8",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Beveled cafe table.prefab",
+      "x": 10.6,
+      "y": 7.3,
+      "z": 6,
+      "source": "VastCore ModernCity kit, original in-repository prefab"
+    },
+    {
+      "name": "Reading chair 8 A",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": 9.78,
+      "y": 7.3,
+      "z": 6,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 90
+    },
+    {
+      "name": "Reading chair 8 B",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": 11.42,
+      "y": 7.3,
+      "z": 6,
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "yaw": 270
+    },
+    {
+      "name": "Planter 1",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Limestone planter.prefab",
+      "x": -5,
+      "y": 0.1,
+      "z": -14.3,
+      "source": "VastCore ModernCity kit, original in-repository prefab"
+    },
+    {
+      "name": "Planter 2",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Limestone planter.prefab",
+      "x": 5,
+      "y": 0.1,
+      "z": -13.5,
+      "source": "VastCore ModernCity kit, original in-repository prefab"
+    },
+    {
+      "name": "Planter 3",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Limestone planter.prefab",
+      "x": 5,
+      "y": 0.1,
+      "z": 9,
+      "source": "VastCore ModernCity kit, original in-repository prefab"
+    },
+    {
+      "name": "Planter 4",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Limestone planter.prefab",
+      "x": -4,
+      "y": 7.3,
+      "z": 13.15,
+      "source": "VastCore ModernCity kit, original in-repository prefab"
+    },
+    {
+      "name": "Planter 5",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Limestone planter.prefab",
+      "x": 4,
+      "y": 7.3,
+      "z": 13.15,
+      "source": "VastCore ModernCity kit, original in-repository prefab"
+    },
+    {
+      "name": "Planter 6",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Limestone planter.prefab",
+      "x": -4.5,
+      "y": 0.1,
+      "z": -20,
+      "source": "VastCore ModernCity kit, original in-repository prefab"
+    },
+    {
+      "name": "Planter 7",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Limestone planter.prefab",
+      "x": 4.5,
+      "y": 0.1,
+      "z": -20,
+      "source": "VastCore ModernCity kit, original in-repository prefab"
+    },
+    {
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "y": 0.1,
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Low coffee table.prefab",
+      "x": -2.8,
+      "yaw": 0,
+      "role": "context",
+      "name": "Atrium low table west",
+      "z": 6.9
+    },
+    {
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "y": 0.1,
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Lobby sofa.prefab",
+      "x": -4.1,
+      "yaw": 90,
+      "role": "context",
+      "name": "Atrium soft seating west",
+      "z": 6.9
+    },
+    {
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "y": 3.7,
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Low coffee table.prefab",
+      "x": 3,
+      "yaw": 0,
+      "role": "context",
+      "name": "North gallery low table",
+      "z": 14.65
+    },
+    {
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "y": 3.7,
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Lobby sofa.prefab",
+      "x": 3,
+      "yaw": 180,
+      "role": "context",
+      "name": "North gallery soft seating",
+      "z": 15.75
+    },
+    {
+      "source": "VastCore ModernCity kit, original in-repository prefab",
+      "y": 0.1,
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Floor lamp.prefab",
+      "x": -4.18,
+      "yaw": 90,
+      "role": "context",
+      "name": "Reading lamp west",
+      "z": 8.48
+    }
+  ]
+}

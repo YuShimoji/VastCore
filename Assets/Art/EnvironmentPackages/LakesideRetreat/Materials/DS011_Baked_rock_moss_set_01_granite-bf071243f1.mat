@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: DS011_Baked_rock_moss_set_01_granite-bf071243f1
+  m_Shader: {fileID: 4800000, guid: a4dd2e9721c48b34381e614a7cd15e91, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: f15a24147b9f50839550d2cb3f6609c8, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailNormalMap:
+        m_Texture: {fileID: 2800000, guid: c0ad6e00326e75748bb5b80d061a3e51, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 2800000, guid: 1f1b1e2943bf5968a2de703d2e01d509, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RoughnessMap:
+        m_Texture: {fileID: 2800000, guid: 0656b9a559235fdaba3535c86eb42aa8, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Cull: 2
+    - _Cutoff: 0.5
+    - _DstBlend: 0
+    - _Metallic: 0
+    - _NormalStrength: 0.95
+    - _PackedSurface: 1
+    - _Roughness: 0.78
+    - _SrcBlend: 1
+    - _UseRoughnessMap: 1
+    - _UvScale: 1
+    - _ZWrite: 1
+    m_Colors:
+    - _BaseColor: {r: 0.6, g: 0.62352943, b: 0.6392157, a: 1}
+    - _DetailNormal: {r: 0.32, g: 0.4, b: 5.4, a: 18}
+    - _PropGround: {r: 0, g: 0, b: 0, a: 0}
+    - _PropGroundColor: {r: 0.72, g: 0.56, b: 0.4, a: 1}
+    - _PropMossColor: {r: 0.22, g: 0.34, b: 0.14, a: 1}
+    - _PropParams: {r: 0, g: 1, b: 0, a: 0}
+    - _PropPhoto: {r: 0, g: 0, b: 0, a: 0}
+    - _PropTimberAxis: {r: 0, g: 1, b: 0, a: 0.36}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
