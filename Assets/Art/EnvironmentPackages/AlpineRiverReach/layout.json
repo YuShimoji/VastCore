@@ -3350,6 +3350,696 @@
       "lod0ScreenHeight": 0.04
     },
     {
+      "name": "Left-bank trail basal fringe 01",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.1641,
+      "y": 0.5373,
+      "z": 0.0407,
+      "yaw": 167.63,
+      "scale": 1.135,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 02",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.1605,
+      "y": 0.5438,
+      "z": 0.2157,
+      "yaw": 184.29,
+      "scale": 0.891,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 03",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.1169,
+      "y": 0.5509,
+      "z": 0.3967,
+      "yaw": 109.22,
+      "scale": 0.861,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#8C8B5D",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 04",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.0572,
+      "y": 0.5691,
+      "z": 1.1534,
+      "yaw": 221.6,
+      "scale": 1.046,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 05",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.3246,
+      "y": 0.569,
+      "z": 1.2492,
+      "yaw": 21.44,
+      "scale": 1.004,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 06",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.2581,
+      "y": 0.5727,
+      "z": 1.4221,
+      "yaw": 167.02,
+      "scale": 0.84,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 07",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.093,
+      "y": 0.576,
+      "z": 1.6146,
+      "yaw": 230.51,
+      "scale": 1.001,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 08",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.1367,
+      "y": 0.5788,
+      "z": 1.79,
+      "yaw": 100.14,
+      "scale": 0.981,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#8C8B5D",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 09",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.0484,
+      "y": 0.595,
+      "z": 2.4598,
+      "yaw": 254.81,
+      "scale": 1.107,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 10",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.2677,
+      "y": 0.6055,
+      "z": 2.5684,
+      "yaw": 25.28,
+      "scale": 0.925,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 11",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.2207,
+      "y": 0.6119,
+      "z": 2.779,
+      "yaw": 139.14,
+      "scale": 1.109,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 12",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.1009,
+      "y": 0.6158,
+      "z": 2.9662,
+      "yaw": 75.5,
+      "scale": 0.83,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 13",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.6921,
+      "y": 0.6695,
+      "z": 3.7469,
+      "yaw": 143.07,
+      "scale": 1.154,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#8C8B5D",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 14",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.7355,
+      "y": 0.685,
+      "z": 4.0128,
+      "yaw": 272.89,
+      "scale": 1.148,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 15",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.7575,
+      "y": 0.6972,
+      "z": 4.1856,
+      "yaw": 21.56,
+      "scale": 0.863,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 16",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.7737,
+      "y": 0.7101,
+      "z": 4.4167,
+      "yaw": 161.07,
+      "scale": 1.015,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 17",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.622,
+      "y": 0.7272,
+      "z": 5.1122,
+      "yaw": 231.74,
+      "scale": 0.873,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 18",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.703,
+      "y": 0.729,
+      "z": 5.2755,
+      "yaw": 97.13,
+      "scale": 0.9,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#8C8B5D",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 19",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -3.6183,
+      "y": 0.7248,
+      "z": 5.5224,
+      "yaw": 318.55,
+      "scale": 0.93,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 20",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -4.2124,
+      "y": 0.6899,
+      "z": 6.484,
+      "yaw": 231.06,
+      "scale": 1.112,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 21",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -4.0482,
+      "y": 0.6956,
+      "z": 6.644,
+      "yaw": 92.98,
+      "scale": 0.9,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 22",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -4.2354,
+      "y": 0.6718,
+      "z": 6.8745,
+      "yaw": 26.42,
+      "scale": 0.928,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 23",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -4.1942,
+      "y": 0.659,
+      "z": 7.1785,
+      "yaw": 174.14,
+      "scale": 1.147,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#8C8B5D",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 24",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -4.088,
+      "y": 0.6229,
+      "z": 7.8517,
+      "yaw": 55.49,
+      "scale": 0.89,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 25",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -4.1015,
+      "y": 0.6113,
+      "z": 8.0518,
+      "yaw": 68.33,
+      "scale": 0.912,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 26",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -4.0665,
+      "y": 0.6033,
+      "z": 8.2065,
+      "yaw": 342.05,
+      "scale": 0.895,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 27",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -4.1576,
+      "y": 0.5913,
+      "z": 8.3894,
+      "yaw": 37.38,
+      "scale": 0.969,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 28",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -4.0654,
+      "y": 0.5748,
+      "z": 8.7885,
+      "yaw": 253.65,
+      "scale": 0.909,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#8C8B5D",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 29",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -4.0939,
+      "y": 0.5669,
+      "z": 8.9781,
+      "yaw": 105.64,
+      "scale": 1.027,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
+      "name": "Left-bank trail basal fringe 30",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__basal_fringe_lod1.fbx",
+      "x": -4.1321,
+      "y": 0.5625,
+      "z": 9.1408,
+      "yaw": 82.22,
+      "scale": 0.853,
+      "lod0ScreenHeight": 0.045,
+      "foliageSlots": [
+        "Mat_Grass_Basal"
+      ],
+      "materials": [
+        {
+          "slot": "Mat_Grass_Basal",
+          "tint": "#808955",
+          "smoothness": 0.17
+        }
+      ],
+      "source": "VastCore original (scripts/blender/build_grass_tussocks.py --basal); seated on the Meadow slot of ValleyTerrain.fbx"
+    },
+    {
       "name": "Bank tussock 1",
       "role": "cover",
       "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__seeded_tall_grass_lod0.fbx",
@@ -7017,6 +7707,7 @@
       "routeFeather": 0.85,
       "patchContrast": 0.38,
       "accent": 0.14,
+      "edgeRootBreakup": 1.0,
       "tint": "#A6AD80",
       "seed": 11,
       "source": "RegionGrasslandCover meadow (wide curtains + near colonies & fine blades) via RegionPackageGrassScatter on the terrain's Meadow slot"
