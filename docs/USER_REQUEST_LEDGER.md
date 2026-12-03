@@ -191,6 +191,7 @@
   > ・残作業があれば有耶無耶にせず、今後の課題としてプロジェクトに記録し、ユーザー側へも提案する。次の作業への導線を切らさない。
 
   正本台帳 [environment-readiness.json](02_design/environment-readiness.json)、照会・全体ハブ `scripts/build-work-hub.py`（`D:\AI-Runs\VastCore\work-hub\index.html`）、`scripts/check-env-package-review.ps1 -RequirePartsGate`、DS-015 §2.0/§6.2 を整備し、どのセッション・どの時点から入っても 6 段階導線を辿れる構成へ固定した。
+  2026-12-03 本人は [Props一覧](props-inventory.html) を参照に、最新状態・累積履歴・成果物一覧を同じ入口に揃えるよう指定。[Work Hub](<D:/AI-Runs/VastCore/work-hub/index.html>) で確認し、担当の報告・受領・更新は [Operator Workflow](OPERATOR_WORKFLOW.md#環境4系統の成果返却と-work-hub-更新) に従う。
 
 - 2026-11-29（街の完成想定図の粗さ）。本人原文「街の景観プロジェクトで目指している完成想定図それ自体がかなり粗いのですが、これについて調査してください。」。調査：想定図は 2D 街区地図を `paint.py` で立ち上げた画で、実在の参照が無く、2D の格子（570 m 間隔・1区画 154×144 m）と芝生の空き区画を引き継いでいた。本人の選択「参照写真から作り直す」。出典付きの参照と町の型の方向1〜3は [参照ページ](<D:/AI-Runs/VastCore/stage9-town-reference/index.html>)。
 - 2026-11-29（同じ件の続き）。本人の選択「方向2 豪州・北米」。2D 街区を 201×101 m の格子と用途（目抜き通り・店・大型店・工場・公園・学校・川沿いの林・住宅）に作り直し、想定図を3視点で出し直した。本人「受け入れる」（同日）。[比較](<D:/AI-Runs/VastCore/stage9-town-round4/index.html>)

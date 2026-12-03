@@ -12,7 +12,9 @@ import argparse
 import html
 import json
 import sys
+from datetime import date
 from pathlib import Path
+from urllib.parse import quote
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_READINESS = REPO_ROOT / "docs/02_design/environment-readiness.json"
@@ -28,6 +30,19 @@ QUALITY_LABELS = {"unassessed": "品質未評価", "below_target": "基準未達
 LOD_VALUES = ("none", "lod", "lod+billboard", "impostor", "unknown")
 # Production capability per object family (DS-015 §2.3). Maturity is evidence-based, never estimated.
 MATURITY_LABELS = {"proven": "実証済み", "prototype": "試作", "unverified": "未検証"}
+PROGRESS_STATUS = {
+    "waiting-user": "本人判断待ち",
+    "received": "監修受領済み",
+    "hold": "採否保留",
+    "testing": "実測待ち",
+    "adopted": "本人採択済み",
+}
+PROGRESS_AXES = {
+    "implementation": "実装",
+    "verification": "技術検収",
+    "receipt": "監修受領",
+    "adoption": "本人採択",
+}
 
 
 def validate_capabilities(caps: dict) -> list[str]:
@@ -152,6 +167,43 @@ def validate_readiness(data: dict) -> list[str]:
         if not isinstance(td.get("tags"), list):
             errors.append(f"testedDecisions '{td.get('id', '<unknown>')}' tags must be a list")
     errors.extend(validate_capabilities(data.get("productionCapabilities", {})))
+    if "workHub" in data:
+        errors.extend(validate_progress(data["workHub"]))
+    return errors
+
+
+def validate_progress(progress: dict) -> list[str]:
+    errors = []
+    track_ids = set()
+    target_ids = set()
+    for track in progress["tracks"]:
+        track_id = track["id"]
+        if track_id in track_ids or not track.get("coverage") or not track.get("targets"):
+            errors.append(f"workHub '{track_id}' needs a unique track ID, coverage and targets")
+        track_ids.add(track_id)
+        for target in track["targets"]:
+            target_id = target["id"]
+            if target_id in target_ids:
+                errors.append(f"workHub duplicate target: {target_id}")
+            target_ids.add(target_id)
+            history = target["history"]
+            if not history:
+                errors.append(f"workHub '{target_id}' has no history")
+                continue
+            try:
+                dates = [date.fromisoformat(event["date"]) for event in history]
+                if dates != sorted(dates):
+                    errors.append(f"workHub '{target_id}' history must be oldest first")
+            except ValueError:
+                errors.append(f"workHub '{target_id}' history needs valid ISO dates")
+            for event in history:
+                if any(not event.get(key) for key in ("version", "kind", "summary", "links")):
+                    errors.append(f"workHub '{target_id}' milestone needs version, kind, summary and evidence")
+            latest = history[-1]
+            if latest.get("status") not in PROGRESS_STATUS or any(not latest.get(key) for key in (*PROGRESS_AXES, "next")):
+                errors.append(f"workHub '{target_id}' latest milestone needs status, outcomes and next action")
+            if latest.get("status") == "waiting-user" and not latest.get("decision"):
+                errors.append(f"workHub '{target_id}' is waiting without a decision to show")
     return errors
 
 
@@ -314,15 +366,143 @@ def status_badge(val: str) -> str:
     return f'<span class="badge {cls}">{esc(val)}</span>'
 
 
-def build_html(data: dict, reviews: list[dict]) -> str:
-    gates_html = ""
-    for g in data.get("workflowGates", []):
-        actions_li = "".join(f"<li>{esc(a)}</li>" for a in g.get("actions", []))
-        gates_html += (
-            f'<div class="gate-card"><div class="gate-head"><strong>{esc(g.get("gate"))}</strong>'
-            f'<span class="tag">担当: {esc(g.get("owner"))}</span></div>'
-            f'<p class="muted">{esc(g.get("purpose"))}</p><ul>{actions_li}</ul></div>'
+def progress_link(ref: dict, runs_dir: Path) -> str:
+    label = esc(ref["label"])
+    if "url" in ref:
+        url = ref["url"]
+    else:
+        path = runs_dir / ref["run"] if "run" in ref else REPO_ROOT / ref["repo"]
+        if not path.is_file():
+            return f'<span class="muted">{label}（この端末にありません）</span>'
+        url = path.resolve().as_uri()
+        if ref.get("fragment"):
+            url += "#" + quote(ref["fragment"])
+    if url.startswith("codex://"):
+        return f'<a href="{esc(url)}">{label}</a>'
+    return f'<a href="{esc(url)}" target="_blank" rel="noopener">{label}</a>'
+
+
+def progress_html(progress: dict, runs_dir: Path) -> str:
+    tracks = progress["tracks"]
+    decisions = []
+    cards = []
+    related = []
+    histories = []
+    entries = []
+    statuses = set()
+    for track in tracks:
+        key = esc(track["id"])
+        title = esc(track["title"])
+        track_cards = []
+        history = []
+        for target in track["targets"]:
+            target_id = esc(target["id"])
+            name = esc(target["title"])
+            latest = target["history"][-1]
+            status = latest["status"]
+            statuses.add(status)
+            badge = f'<span class="progress-status {esc(status)}">{esc(PROGRESS_STATUS[status])}</span>'
+            link = f'<a href="#target-{target_id}" data-show-target>{name}</a>'
+            history_link = f'<a href="#history-{key}" data-show-history="{key}">履歴</a>'
+            list_link = f'<a href="#results" data-show-track="{key}">一覧</a>'
+            owner = progress_link(target["owner"], runs_dir)
+            supervisor = progress_link(target["supervisor"], runs_dir)
+            evidence = "".join(f"<li>{progress_link(ref, runs_dir)}</li>" for ref in latest["links"])
+            summary = esc(latest["summary"])
+            headline = esc(latest.get("headline", latest["summary"]))
+            next_move = esc(latest["next"])
+            track_cards.append(
+                f'<div class="current-target"><div class="current-name">{link}{badge}</div>'
+                f'<p>{headline}</p><p class="next-move"><strong>次の一手</strong> {next_move}</p>'
+                f'<div class="target-links">{owner} {history_link} {list_link}</div></div>'
+            )
+            history.extend((event, name) for event in reversed(target["history"]))
+            axes = "".join(
+                f"<div><dt>{label}</dt><dd>{esc(latest[axis])}</dd></div>"
+                for axis, label in PROGRESS_AXES.items()
+            )
+            places = "".join(f"<li>{progress_link(ref, runs_dir)}</li>" for ref in target.get("places", []))
+            if places:
+                places = f'<ul class="ref-links" aria-label="対象ごとの比較">{places}</ul>'
+            entries.append(
+                f'<article class="result" id="target-{target_id}" tabindex="-1" data-track="{key}" '
+                f'data-status="{esc(status)}"><div class="result-head">'
+                f'<div><div class="muted">{title} · <time>{esc(latest["date"])}</time> · {esc(latest["version"])}</div>'
+                f'<h3>{name}</h3></div>{badge}</div><p>{summary}</p>'
+                f'<dl class="progress-axes">{axes}</dl><p><strong>次の一手</strong> {next_move}</p>'
+                f'{places}<ul class="ref-links" aria-label="成果物と監修返信">{evidence}</ul>'
+                f'<div class="target-links">{owner} <a href="{esc(target["supervisor"]["url"])}" target="_blank" '
+                f'rel="noopener" title="{esc(target["supervisor"]["label"])}">Web監修先</a> {history_link}</div></article>'
+            )
+            if status == "waiting-user":
+                comparison = progress_link(latest["links"][0], runs_dir)
+                decisions.append(f'<li><strong>{link}</strong><p>{esc(latest["decision"])}</p>{comparison}</li>')
+
+        if track.get("related"):
+            related.extend(track_cards)
+        else:
+            cards.append(f'<article class="current-card"><h3>{title}</h3>{"".join(track_cards)}</article>')
+        events = []
+        for event, name in sorted(history, key=lambda row: row[0]["date"], reverse=True):
+            refs = "".join(f"<li>{progress_link(ref, runs_dir)}</li>" for ref in event["links"])
+            events.append(
+                f'<li class="milestone"><time>{esc(event["date"])}</time>'
+                f'<div><span class="muted">{name} · {esc(event["version"])}</span>'
+                f'<h4>{esc(event["kind"])}</h4><p>{esc(event["summary"])}</p>'
+                f'<ul class="ref-links">{refs}</ul></div></li>'
+            )
+        start = min(event["date"] for event, _ in history)
+        end = max(event["date"] for event, _ in history)
+        histories.append(
+            f'<article class="history-track" id="history-{key}" data-history-track="{key}">'
+            f'<h3>{title}</h3><p class="muted">収録 {esc(start)}〜{esc(end)}（JST）。'
+            f'{esc(track["coverage"])}</p><ol>{"".join(events)}</ol></article>'
         )
+
+    track_options = "".join(f'<option value="{esc(t["id"])}">{esc(t["title"])}</option>' for t in tracks)
+    status_options = "".join(f'<option value="{key}">{label}</option>' for key, label in PROGRESS_STATUS.items() if key in statuses)
+    decision_items = f'<ul>{"".join(decisions)}</ul>' if decisions else "<p>現在の判断待ちはありません。</p>"
+    related_html = f'<aside class="related"><h3>本編の関連工程</h3>{"".join(related)}</aside>' if related else ""
+    return f"""
+  <section class="decisions" id="decisions" aria-labelledby="decision-title">
+    <h2 id="decision-title">本人の判断待ち</h2>{decision_items}
+  </section>
+  <section aria-labelledby="current">
+    <h2 id="current">現在地</h2>
+    <div class="current-grid">{"".join(cards)}</div>
+    {related_html}
+  </section>
+  <section aria-labelledby="history">
+    <h2 id="history">累積履歴</h2>
+    <div class="controls"><label for="history-filter">系統</label>
+      <select id="history-filter"><option value="all">すべて</option>{track_options}</select>
+    </div>
+    {"".join(histories)}
+  </section>
+  <section aria-labelledby="results">
+    <h2 id="results">成果物一覧</h2>
+    <div class="controls">
+      <label for="result-track">系統</label>
+      <select id="result-track"><option value="all">すべて</option>{track_options}</select>
+      <label for="result-status">進行状態</label>
+      <select id="result-status"><option value="all">すべて</option>{status_options}</select>
+      <label for="result-query">検索</label>
+      <input id="result-query" type="search" placeholder="対象・版・成果物">
+      <output id="result-count" aria-live="polite"></output>
+    </div>
+    <p id="no-results" hidden>条件に一致する成果物はありません。</p>
+    {"".join(entries)}
+  </section>
+"""
+
+
+def build_html(data: dict, reviews: list[dict], runs_dir: Path = DEFAULT_RUNS_DIR) -> str:
+    progress = data.get("workHub")
+    progress_sections = progress_html(progress, runs_dir) if progress else ""
+    source_page = (
+        f'<a href="{esc(progress["supervisionPage"])}" target="_blank" rel="noopener">監修記録の入口</a>'
+        if progress else ""
+    )
 
     biome_rows = ""
     for b in data.get("biomes", []):
@@ -401,16 +581,12 @@ def build_html(data: dict, reviews: list[dict]) -> str:
             f"<td>部品:{parts_ok} 残課題:{res_ok} Round0:{r0_ok}</td><td>{esc(quant)}</td><td>{link}</td></tr>"
         )
 
-    eff = data.get("efficiencyLessons", {})
-    succ_li = "".join(f"<li>{esc(x)}</li>" for x in eff.get("successFactors", []))
-    anti_li = "".join(f"<li>{esc(x)}</li>" for x in eff.get("antiPatterns", []))
-
     return f"""<!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VastCore 全体進捗・部品導線ハブ</title>
+<title>VastCore 進捗 | Work Hub</title>
 <style>
   :root {{
     --bg: #121613; --panel: #1b201c; --ink: #edf1ea; --muted: #a4b09f; --line: #2f3830; --accent: #6da86f;
@@ -418,19 +594,62 @@ def build_html(data: dict, reviews: list[dict]) -> str:
   }}
   * {{ box-sizing: border-box; }}
   body {{ margin: 0; background: var(--bg); color: var(--ink); }}
-  .wrap {{ width: min(1440px, calc(100% - 36px)); margin-inline: auto; padding: 22px 0 64px; }}
+  .wrap {{ width: min(1360px, calc(100% - 40px)); margin-inline: auto; padding: 24px 0 64px; }}
   h1, h2, h3 {{ margin: 0 0 10px; }}
   h2 {{ margin-top: 32px; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-size: 1.25rem; }}
   a {{ color: #9cd49e; }}
+  a:hover {{ color: #d1ecd2; }}
+  :focus-visible {{ outline: 2px solid #eec77b; outline-offset: 4px; }}
+  :target {{ scroll-margin-top: 16px; }}
+  [hidden] {{ display: none !important; }}
   code {{ background: #262d26; padding: 1px 5px; border-radius: 3px; font-size: .82rem; }}
   .muted {{ color: var(--muted); font-size: .84rem; }}
-  .top-bar {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; }}
+  .top-bar {{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }}
+  .top-bar h1 {{ margin: 0; font-size: clamp(1.8rem, 3vw, 2.5rem); letter-spacing: -.035em; }}
   .nav-pills {{ display: flex; flex-wrap: wrap; gap: 8px; }}
   .nav-pills a {{ background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; text-decoration: none; font-weight: 600; }}
-  .gates-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }}
-  .gate-card {{ background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }}
-  .gate-head {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }}
-  .gate-card ul {{ margin: 8px 0 0; padding-left: 18px; font-size: .85rem; }}
+  .decisions {{ background: #262218; border: 1px solid #5c4b2e; border-left: 4px solid #e8b867; border-radius: 6px; padding: 11px 16px 13px; margin-top: 16px; }}
+  .decisions h2 {{ color: #f4cd8d; border: 0; margin: 0 0 6px; padding: 0; font-size: 1rem; }}
+  .decisions ul {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; list-style: none; margin: 0; padding: 0; }}
+  .decisions p {{ margin: 2px 0; }}
+  .current-grid {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }}
+  .current-card, .result {{ background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }}
+  .current-card > h3 {{ color: #f0f4ed; border-bottom: 1px solid var(--line); padding-bottom: 7px; }}
+  .current-name, .target-links, .result-head {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 12px; }}
+  .current-name a {{ font-weight: 650; }}
+  .current-target p {{ margin: 6px 0; }}
+  .current-target + .current-target {{ margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }}
+  .next-move {{ color: var(--muted); }}
+  .target-links {{ font-size: .85rem; }}
+  .progress-status {{ display: inline-block; border-radius: 4px; padding: 1px 7px; font-size: .78rem; background: #2b3731; color: #d2e9d9; }}
+  .progress-status.waiting-user {{ background: #4a391e; color: #ffdc9b; }}
+  .progress-status.hold {{ background: #3b333f; color: #ecdcf2; }}
+  .progress-status.testing {{ background: #243c4c; color: #cfeaff; }}
+  .related {{ margin-top: 12px; border-left: 2px solid var(--line); padding: 4px 14px; }}
+  .related h3 {{ font-size: .85rem; color: var(--muted); margin: 0 0 4px; }}
+  .history-track {{ margin-top: 20px; }}
+  .history-track > p {{ margin: 0 0 6px; }}
+  .history-track ol {{ list-style: none; margin: 0; padding: 0; }}
+  .milestone {{ display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 3px 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }}
+  .milestone time {{ font-variant-numeric: tabular-nums; color: var(--muted); }}
+  .milestone h4, .milestone p, .result h3 {{ margin: 1px 0 3px; }}
+  .ref-links {{ display: flex; flex-wrap: wrap; gap: 2px 14px; list-style: none; padding: 0; margin: 6px 0; }}
+  .result {{ margin: 10px 0; }}
+  .result:target {{ border-color: var(--accent); }}
+  .result-head {{ justify-content: space-between; }}
+  .result p {{ margin: 7px 0; }}
+  .progress-axes {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }}
+  .progress-axes div {{ background: var(--bg); padding: 5px 8px; border-radius: 4px; }}
+  .progress-axes dt {{ color: var(--muted); font-size: .8rem; }}
+  .progress-axes dd {{ margin: 0; }}
+  #result-query {{ max-width: 100%; }}
+  @media (max-width: 1060px) {{
+    .current-grid, .progress-axes {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+  }}
+  @media (max-width: 580px) {{
+    .wrap {{ width: calc(100% - 24px); }}
+    .current-grid, .decisions ul, .milestone {{ grid-template-columns: 1fr; }}
+  }}
   .tag {{ display: inline-block; background: #2a342a; color: #cde6ce; padding: 2px 7px; border-radius: 4px; font-size: .76rem; white-space: nowrap; }}
   .badge {{ display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: .74rem; font-weight: 700; white-space: nowrap; }}
   .badge.ok {{ background: #23532c; color: #c7f7ce; }}
@@ -445,8 +664,6 @@ def build_html(data: dict, reviews: list[dict]) -> str:
   .mini {{ width: 170px; max-width: 100%; border-radius: 4px; display: block; cursor: zoom-in; }}
   .controls {{ display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; align-items: center; }}
   .controls select, .controls input {{ background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font: inherit; }}
-  .two-col {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; }}
-  .box {{ background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }}
   .lightbox {{ position: fixed; inset: 0; background: rgba(6,8,6,.92); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 999; padding: 20px; }}
   .lightbox.open {{ display: flex; }}
   .lb-img {{ max-width: 94vw; max-height: 82vh; border-radius: 6px; }}
@@ -455,23 +672,22 @@ def build_html(data: dict, reviews: list[dict]) -> str:
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top-bar">
-    <div>
-      <h1>VastCore 全体進捗・部品先行導線ハブ</h1>
-      <div class="muted">正本: <code>docs/02_design/environment-readiness.json</code> (更新: {esc(data.get('updated'))}) ／ 更新コマンド: <code>python scripts/build-work-hub.py</code></div>
-    </div>
-    <div class="nav-pills">
-      <a href="{esc(PROPS_INVENTORY_URL)}" target="_blank">全Props 3Dライブラリを開く</a>
-      <a href="{esc(to_file_url('docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md'))}" target="_blank">DS-015 パイプライン正本</a>
-      <a href="{esc(to_file_url('docs/runtime-state.md'))}" target="_blank">runtime-state.md</a>
-    </div>
-  </div>
+<main class="wrap">
+  <header class="top-bar">
+    <h1>VastCore 進捗</h1>
+    <nav class="nav-pills" aria-label="Work Hub">
+      {'<a href="#current">現在地</a><a href="#history">累積履歴</a><a href="#results">成果物一覧</a>' if progress else ''}
+      <a href="#biomes">バイオーム</a>
+      <a href="#parts">部品台帳</a>
+      <a href="#backlog">残作業</a>
+      <a href="#reviews">比較ページ</a>
+      <a href="{esc(PROPS_INVENTORY_URL)}" target="_blank" rel="noopener">全Props</a>
+    </nav>
+  </header>
 
-  <h2>1. 差し込み作業の標準 6 段階導線（どのセッションから入っても同じ手順）</h2>
-  <div class="gates-grid">{gates_html}</div>
+  {progress_sections}
 
-  <h2>2. バイオーム・環境パッケージ 全体進捗 × 部品充足マトリクス</h2>
+  <h2 id="biomes">バイオーム・環境パッケージの進捗</h2>
   <div class="table-wrap">
     <table>
       <thead>
@@ -490,7 +706,7 @@ def build_html(data: dict, reviews: list[dict]) -> str:
     </table>
   </div>
 
-  <h2>3. 共有部品・資産クイック台帳（重複実装防止）</h2>
+  <h2 id="parts">共有部品・資産台帳</h2>
   <div class="controls">
     <select id="scCat">
       <option value="all">全カテゴリ</option>
@@ -514,7 +730,7 @@ def build_html(data: dict, reviews: list[dict]) -> str:
     </table>
   </div>
 
-  <h2>4. 残作業・今後の課題バックログ（6項目記録）</h2>
+  <h2 id="backlog">残作業</h2>
   <div class="controls">
     <select id="blOwner">
       <option value="all">全担当</option>
@@ -537,7 +753,7 @@ def build_html(data: dict, reviews: list[dict]) -> str:
     </table>
   </div>
 
-  <h2>5. DS-015 機械検証済みレビューフォルダ一覧（D:\\AI-Runs\\VastCore\\*\\package-review.json）</h2>
+  <h2 id="reviews">環境パッケージの比較と検査記録</h2>
   <div class="table-wrap">
     <table>
       <thead><tr><th>フォルダ</th><th>packageId</th><th>巡 / 状態</th><th>三角形 / 構築時間</th><th>残差</th><th>新ゲート対応</th><th>想定図との差（自動算出）／既存品との並べ比べ</th><th>ページ</th></tr></thead>
@@ -545,12 +761,12 @@ def build_html(data: dict, reviews: list[dict]) -> str:
     </table>
   </div>
 
-  <h2>6. 開発効率の検証結果（2026-11-27〜29 分析より）</h2>
-  <div class="two-col">
-    <div class="box"><h3>うまくいった依頼の 4 条件</h3><ul>{succ_li}</ul></div>
-    <div class="box"><h3>手戻りを生んだ非効率パターン</h3><ul>{anti_li}</ul></div>
-  </div>
-</div>
+  <footer class="target-links">
+    <a href="{esc(to_file_url('docs/runtime-state.md'))}" target="_blank" rel="noopener">本編の現在地</a>
+    <a href="{esc(to_file_url('docs/02_design/environment-readiness.json'))}" target="_blank" rel="noopener">環境台帳</a>
+    {source_page}
+  </footer>
+</main>
 
 <div class="lightbox" id="lightbox">
   <img class="lb-img" id="lbImg" src="" alt="">
@@ -619,6 +835,69 @@ function renderBacklog() {{
 renderShared();
 renderBacklog();
 
+const historyFilter = document.getElementById('history-filter');
+if (historyFilter) {{
+  const historyTracks = document.querySelectorAll('[data-history-track]');
+  const resultTrack = document.getElementById('result-track');
+  const resultStatus = document.getElementById('result-status');
+  const resultQuery = document.getElementById('result-query');
+  const entries = [...document.querySelectorAll('.result[data-track]')];
+
+  function filterHistory() {{
+    for (const item of historyTracks) {{
+      item.hidden = historyFilter.value !== 'all' && item.dataset.historyTrack !== historyFilter.value;
+    }}
+  }}
+
+  function filterResults() {{
+    const query = resultQuery.value.trim().toLowerCase();
+    let visible = 0;
+    for (const entry of entries) {{
+      const matchesTrack = resultTrack.value === 'all' || entry.dataset.track === resultTrack.value;
+      const matchesStatus = resultStatus.value === 'all' || entry.dataset.status === resultStatus.value;
+      entry.hidden = !(matchesTrack && matchesStatus && entry.textContent.toLowerCase().includes(query));
+      if (!entry.hidden) visible++;
+    }}
+    document.getElementById('result-count').textContent = visible + '件';
+    document.getElementById('no-results').hidden = visible !== 0;
+  }}
+
+  function showResults(track) {{
+    resultTrack.value = track;
+    resultStatus.value = 'all';
+    resultQuery.value = '';
+    filterResults();
+  }}
+
+  historyFilter.addEventListener('input', filterHistory);
+  [resultTrack, resultStatus, resultQuery].forEach(control => control.addEventListener('input', filterResults));
+  document.querySelectorAll('[data-show-history]').forEach(link => link.addEventListener('click', () => {{
+    historyFilter.value = link.dataset.showHistory;
+    filterHistory();
+  }}));
+  document.querySelectorAll('[data-show-track]').forEach(link => link.addEventListener('click', () => {{
+    showResults(link.dataset.showTrack);
+  }}));
+  document.querySelectorAll('[data-show-target]').forEach(link => link.addEventListener('click', () => {{
+    const entry = document.getElementById(link.hash.slice(1));
+    if (entry.hidden) showResults(entry.dataset.track);
+  }}));
+
+  function revealHash() {{
+    const item = document.getElementById(location.hash.slice(1));
+    if (item?.hidden && item.dataset.historyTrack) {{
+      historyFilter.value = item.dataset.historyTrack;
+      filterHistory();
+    }}
+    if (item?.hidden && item.dataset.track) showResults(item.dataset.track);
+  }}
+
+  window.addEventListener('hashchange', revealHash);
+  filterHistory();
+  filterResults();
+  revealHash();
+}}
+
 const lb = document.getElementById('lightbox');
 document.querySelectorAll('img.zoomable').forEach(img => {{
   img.onclick = () => {{
@@ -668,7 +947,7 @@ def main() -> int:
     current_dirs = [Path(sc["reviewDir"]) for sc in data.get("sharedComponents", []) if sc.get("reviewDir")]
     reviews = scan_review_dirs(args.runs_dir, current_dirs)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(build_html(data, reviews), encoding="utf-8")
+    args.out.write_text(build_html(data, reviews, args.runs_dir), encoding="utf-8")
     print(f"Wrote {args.out} ({args.out.stat().st_size} bytes)")
     return 0
 

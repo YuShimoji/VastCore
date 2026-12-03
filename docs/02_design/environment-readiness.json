@@ -3,6 +3,545 @@
   "updated": "2026-12-02",
   "ownerSpec": "docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md",
   "stageSpec": "docs/02_design/REGION_MAP_EXPLORATION_SPEC.md",
+  "workHub": {
+    "supervisionPage": "https://chatgpt.com/space/page_f28eb54c6d408191add4d7209550be43",
+    "tracks": [
+      {
+        "id": "architecture",
+        "title": "建築環境",
+        "coverage": "Phase Iの立ち上げ以降。先行した建築実験と、4件の最終美術・Player検証の結果は収録していません。",
+        "targets": [
+          {
+            "id": "architecture-phase",
+            "title": "Phase I-B・建築4件",
+            "owner": {
+              "label": "建築4件の担当",
+            "url": "codex://threads/01a23a39-a110-71e2-8e9f-efb74ae80ea1"
+            },
+            "supervisor": {
+              "label": "VastCore分析と解説",
+              "url": "https://chatgpt.com/c/6b0e410a-8324-83e8-b90b-f4f7daad4be7"
+            },
+            "history": [
+              {
+                "date": "2026-12-02",
+                "version": "Phase I",
+                "kind": "着手",
+                "summary": "室内・立体動線・建具操作を備えた建築4件を試作対象に設定。",
+                "links": [
+                  {
+                    "label": "Phase I キックスタート",
+                    "url": "https://chatgpt.com/c/6b0fe969-1c2c-83e8-bc66-5962d7207989?messageId=36b1bcc3-c98f-4fed-beeb-c44e0410ea7c"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-02",
+                "version": "2bae4c08",
+                "kind": "初回返却・中間監修",
+                "summary": "4件を通常入口から起動し、代表動線と操作を確認。技術試作の段階まで到達。",
+                "links": [
+                  {
+                  "label": "初回の図書館比較",
+                  "run": "environment-packages/architectural-phase-I/final/GeometricLibrary/index.html"
+                  },
+                  {
+                    "label": "Phase I 中間監修",
+                    "url": "https://chatgpt.com/c/6b0fe969-1c2c-83e8-bc66-5962d7207989?messageId=a50ce730-1621-4d2a-82a6-13d4a5d64a1c"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-03",
+                "version": "3f971385 / 住宅の渡り廊下",
+                "kind": "本人の方針採択",
+                "summary": "本人の指示により、立体複合住宅街区の渡り廊下は開放型を維持。採択の対象はこの方針。",
+                "links": [
+                  {
+                    "label": "開放型渡り廊下の比較",
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/representative-refinements/index.html",
+                    "fragment": "ConnectedResidentialQuarter"
+                  },
+                  {
+                    "label": "本人指示の記録（環境台帳）",
+                    "repo": "docs/02_design/environment-readiness.json"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-03",
+                "version": "3f971385",
+                "kind": "代表区画を技術検収",
+                "summary": "4件の代表区画を修正。前後14組を撮影し、仮想入力で入口・階段・廊下・桟橋とオフィスの保存復元を確認。",
+              "headline": "代表区画4件の技術検収を完了。前後14組を比較できます。",
+                "links": [
+                  {
+                    "label": "建築4件の比較",
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/representative-refinements/index.html"
+                  },
+                  {
+                    "label": "監修返信",
+                    "url": "https://chatgpt.com/c/6b0e410a-8324-83e8-b90b-f4f7daad4be7?messageId=70707a3b-c8e4-4893-8c51-a8de1475886c"
+                  },
+                  {
+                    "label": "歩行・操作映像（先行版）",
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/component-trials/index.html"
+                  }
+                ],
+                "status": "waiting-user",
+                "implementation": "代表区画の修正済み",
+                "verification": "代表区画の技術検収完了",
+                "receipt": "受領済み",
+                "adoption": "4件の美術所見待ち",
+                "next": "建築担当は所見が返った対象から、採択された範囲を展開する。",
+                "decision": "建築4件の代表区画を比較し、気になった箇所の美術所見を返す。"
+              }
+            ],
+            "places": [
+              {
+                "label": "幾何学的図書館",
+                "run": "environment-packages/architectural-phase-I/phase-I-B/representative-refinements/index.html",
+                "fragment": "GeometricLibrary"
+              },
+              {
+                "label": "立体複合住宅街区",
+                "run": "environment-packages/architectural-phase-I/phase-I-B/representative-refinements/index.html",
+                "fragment": "ConnectedResidentialQuarter"
+              },
+              {
+                "label": "湖畔のロッジ",
+                "run": "environment-packages/architectural-phase-I/phase-I-B/representative-refinements/index.html",
+                "fragment": "LakesideRetreat"
+              },
+              {
+                "label": "内部探索オフィス",
+                "run": "environment-packages/architectural-phase-I/phase-I-B/representative-refinements/index.html",
+                "fragment": "InteractiveOffice"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ground",
+        "title": "地面表現",
+        "coverage": "Mission 01の立ち上げから都市路面の監修受領、自然地表の別作業ツリーでの試作まで。Mission前の地表試験、素材の再納品、最終合成検収は収録していません。",
+        "targets": [
+          {
+            "id": "urban-road",
+            "title": "都市路面・路肩",
+            "owner": {
+              "label": "都市路面の担当",
+            "url": "codex://threads/01a23636-cc6a-7313-875d-60a8eb56052e"
+            },
+            "supervisor": {
+              "label": "地面表現改善計画",
+              "url": "https://chatgpt.com/c/6b0fd81f-e288-83ec-8390-90f152f99e6b"
+            },
+            "history": [
+              {
+                "date": "2026-12-02",
+                "version": "Mission 01 / UrbanMainStreet",
+                "kind": "着手",
+                "summary": "舗装・欠損・補修・路肩を代表区画で実証する計画を提示。",
+                "links": [
+                  {
+                    "label": "Mission 01 キックスタート",
+                    "url": "https://chatgpt.com/c/6b0fd81f-e288-83ec-8390-90f152f99e6b?messageId=672eb101-9db1-4465-bbcf-871cfb039fec"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-02",
+                "version": "5eeeb40d",
+                "kind": "実装・実機確認",
+                "summary": "舗装の法線・粗さを修正し、露出骨材と砂礫を追加。縁石の欠けをメッシュとコライダーに反映。通常入口から80.75 mを完歩。",
+                "links": [
+                  {
+                    "label": "実機の前後比較",
+                    "run": "environment-packages/ground-surface-mission-01/index.html"
+                  },
+                  {
+                    "label": "縁石の実機画像",
+                    "run": "environment-packages/ground-surface-mission-01/delivery-main/UrbanMainStreet/kerb-close-38.png"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-03",
+                "version": "5eeeb40d",
+                "kind": "成果返却・監修受領",
+                "summary": "監修が舗装・縁石際の欠け・砂礫の改善と歩行確認を受領。亀裂・補修跡・小礫は再制作待ち。",
+              "headline": "舗装・縁石・路肩の改善と歩行確認を監修が受領。",
+                "links": [
+                  {
+                    "label": "実機の前後比較",
+                    "run": "environment-packages/ground-surface-mission-01/index.html"
+                  },
+                  {
+                    "label": "監修返信",
+                    "url": "https://chatgpt.com/c/6b0fd81f-e288-83ec-8390-90f152f99e6b?messageId=96999c89-8079-428d-8bd7-0d2173136dd1"
+                  },
+                  {
+                    "label": "縁石の実機画像",
+                    "run": "environment-packages/ground-surface-mission-01/delivery-main/UrbanMainStreet/kerb-close-38.png"
+                  },
+                  {
+                    "label": "素材の制作依頼",
+                    "run": "environment-packages/ground-surface-mission-01/urban-surface-assets-prompt.md"
+                  }
+                ],
+                "status": "received",
+                "implementation": "舗装・縁石・路肩を実装済み",
+                "verification": "通常入口で歩行確認済み",
+                "receipt": "受領済み・最終検収待ち",
+              "adoption": "最終美術採択は未判定",
+              "next": "都市路面担当が亀裂・補修跡・小礫の納品を確認し、Unityで合成検収する。"
+              }
+            ]
+          },
+          {
+            "id": "natural-ground",
+            "title": "自然地表・露出土・礫・小道",
+            "owner": {
+              "label": "自然地表の担当",
+            "url": "codex://threads/01a23a39-0ac3-7123-a57f-9d191cc64b6e"
+            },
+            "supervisor": {
+              "label": "地面表現改善計画",
+              "url": "https://chatgpt.com/c/6b0fd81f-e288-83ec-8390-90f152f99e6b"
+            },
+            "history": [
+              {
+                "date": "2026-12-02",
+                "version": "Mission 01 / AlpineRiverReach",
+                "kind": "着手",
+                "summary": "岩裾から礫・砂・土へつながる粒径の階層を対象に設定。",
+                "links": [
+                  {
+                    "label": "Mission 01 キックスタート",
+                    "url": "https://chatgpt.com/c/6b0fd81f-e288-83ec-8390-90f152f99e6b?messageId=672eb101-9db1-4465-bbcf-871cfb039fec"
+                  },
+                  {
+                    "label": "地表の完成想定図",
+                    "run": "environment-packages/ground-surface-mission-01/alpine-river-reach-target.png"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-03",
+                "version": "c58e1012",
+                "kind": "実装・成果返却",
+                "summary": "岩裾・崖下に岩片と礫を追加。地上・俯瞰の前後比較を撮影し、通常入口で48.92 m完歩。局所の接地は改善し、全景の細部差は拡大。",
+                "links": [
+                  {
+                    "label": "地表の前後比較",
+                    "run": "environment-packages/ground-surface-mission-01/natural/index.html"
+                  },
+                  {
+                    "label": "開発返却",
+                    "url": "https://chatgpt.com/c/6b0e410a-8324-83e8-b90b-f4f7daad4be7?messageId=e71973ad-8918-46ca-8267-442f915ae8ee"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-03",
+                "version": "e1593645 / 検収記録 f9260a83",
+                "kind": "試作検収・監修受領",
+                "summary": "小道を維持し、岩裾の残る丸礫を既存地形材へ特定。対岸のタラス3・4は固定配置で確認し、接地と粒径表現の課題が残った。",
+              "headline": "小道を維持。岩裾の丸礫と対岸の接地を試作で検証。",
+                "links": [
+                  {
+                    "label": "岩裾と対岸タラスの比較",
+                    "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/index.html"
+                  },
+                  {
+                    "label": "監修返信",
+                    "url": "https://chatgpt.com/c/6b0fd81f-e288-83ec-8390-90f152f99e6b?messageId=a4941803-ce00-4f30-9af8-55dbeae9619c"
+                  },
+                  {
+                    "label": "岩裾の比較画像",
+                    "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/rockapron-transition-comparison.jpg"
+                  }
+                ],
+                "status": "received",
+                "implementation": "局所材とタラスを別ツリーで試作",
+                "verification": "素材単体と固定配置を検収",
+                "receipt": "受領済み・最終合成は未実施",
+              "adoption": "最終美術採択は未判定",
+              "next": "自然地表担当が岩裾の材質を調整し、素材担当が対岸の接地を詰める。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "grass",
+        "title": "草地表現",
+        "coverage": "草株の根元・主草層の立ち上げから、V6・候補A/CとHybridの比較まで。初期の草原全体、追加試作、最終採択は収録していません。",
+        "targets": [
+          {
+            "id": "grass-hybrid",
+            "title": "草株の根元・裾と短草",
+            "owner": {
+              "label": "Hybrid比較・判断の担当",
+            "url": "codex://threads/01a23a07-553a-74b0-bce5-8a342d0cd92e"
+            },
+            "supervisor": {
+              "label": "草地報告Prompt作成",
+              "url": "https://chatgpt.com/c/6b0f87dc-7e60-83e8-ac1b-3e1957899e0f"
+            },
+            "history": [
+              {
+                "date": "2026-12-02",
+                "version": "草地 Track A/B/C",
+                "kind": "着手",
+                "summary": "草の根元が暗い板に見える問題を、資産・共有描画・代表区画の比較に分けて開始。",
+                "links": [
+                  {
+                    "label": "草地キックスタート",
+                    "url": "https://chatgpt.com/c/6b0f8bc8-a9fc-83e8-994f-b95ee37b823e?messageId=c687ef6f-e1ef-469c-9a96-5480b6663e8c"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-02",
+                "version": "V6 / 292af1b9",
+                "kind": "比較・見送り",
+                "summary": "V6を比較基準に維持。主草層の候補A/Cは採用候補への提示を見送り。",
+                "links": [
+                  {
+                    "label": "Main Canopyの監修返信",
+                    "url": "https://chatgpt.com/c/6b0f8bc8-a9fc-83e8-994f-b95ee37b823e?messageId=a3c267bb-b6e6-4b73-b336-1fc3320159cd"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-03",
+                "version": "Hybrid 86da13d9 / 台帳 6affbcae",
+                "kind": "比較返却・保留",
+                "summary": "根元の暗い板は減少。同一PlayerでV0・V6・Hybridが各48.92 mを完歩。7〜10 mの地表露出と17 m付近の色境界が残る。",
+              "headline": "Hybridで根元の暗い板は減少。地表露出と色の境界が残る。",
+                "links": [
+                  {
+                    "label": "V6・Hybrid比較",
+                    "run": "grassland-vegetation-integration/blade-geometry-pilot/hybrid-capture/index.html"
+                  },
+                  {
+                    "label": "監修返信",
+                    "url": "https://chatgpt.com/c/6b0f87dc-7e60-83e8-ac1b-3e1957899e0f?messageId=60a3e636-eb3e-5c6b-830e-7fec489de986"
+                  },
+                  {
+                    "label": "厳格検収ログ",
+                    "run": "grassland-vegetation-integration/blade-geometry-pilot/hybrid-capture/package-review-final-check.log"
+                  }
+                ],
+                "status": "waiting-user",
+                "implementation": "別ツリーでHybridを試作",
+                "verification": "歩行確認済み・厳格検収は不通過",
+                "receipt": "受領済み",
+                "adoption": "保留・未採択",
+                "next": "草地担当が指定された方式を代表区画で比較する。",
+                "decision": "短草の疎密変更と試作区間の端をずらす案から、次の試作方式を指定する。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "water",
+        "title": "水表現",
+        "coverage": "海面・住宅雨天から河川Mission 04の監修と海岸Mission 05の指示まで。先行の海岸各試作、Mission 02の監修返信本文、Mission 05の着手以後は今回の収録外です。",
+        "targets": [
+          {
+            "id": "water-hydrology",
+            "title": "海面・住宅雨天・河川水位",
+            "owner": {
+              "label": "河川Mission 04の担当",
+            "url": "codex://threads/01a23a39-1b32-70f0-b08e-f404dd7974ab"
+            },
+            "supervisor": {
+              "label": "水表現改善提案",
+              "url": "https://chatgpt.com/c/6b0fd4e4-26b4-83ee-8afb-3150e9c71543"
+            },
+            "history": [
+              {
+                "date": "2026-12-02",
+                "version": "Mission 01 / 海面 Lane A・住宅 27f87221",
+                "kind": "試作・実機確認",
+                "summary": "海面の反射・浅瀬と住宅の降雨を試作。住宅は遮蔽・雨音・雨後の湿潤を閉室内まで確認。",
+                "links": [
+                  {
+                    "label": "海面の前後映像",
+                    "run": "hydrology-mission-01/coastal-water-ab.mp4"
+                  },
+                  {
+                    "label": "住宅雨天の映像",
+                    "run": "hydrology-mission-01/residential-rain-interior.mp4"
+                  },
+                  {
+                    "label": "住宅の監修返信",
+                    "url": "https://chatgpt.com/c/6b0fd4e4-26b4-83ee-8afb-3150e9c71543?messageId=2f34610a-305b-4e2c-8789-c214d313d244"
+                  },
+                  {
+                    "label": "海面の補足監修",
+                    "url": "https://chatgpt.com/c/6b0fd4e4-26b4-83ee-8afb-3150e9c71543?messageId=f3a1e655-b818-47af-9389-12d1162ddbac"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-03",
+                "version": "Mission 02 / 28fa86a4",
+                "kind": "集水・貯留を実機確認",
+                "summary": "屋根から集水し、1,130 Lで越流。凹地への降雨貯留と排水を確認。",
+                "links": [
+                  {
+                    "label": "タンク映像",
+                    "run": "hydrology-mission-02/final/ResidentialHydrology/tank.mp4"
+                  },
+                  {
+                    "label": "水環境仕様",
+                    "repo": "docs/02_design/COASTAL_WATER_SPEC.md"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-03",
+                "version": "Mission 03 / aff0de04",
+                "kind": "流下を実機確認・監修受領",
+                "summary": "蛇口から既存地形の18.41 mを通り、歩道脇の凹地で貯留、越流、閉栓後の減水を確認。",
+                "links": [
+                  {
+                    "label": "流下の映像",
+                    "run": "hydrology-mission-03/verified/ResidentialHydrology/residential-tap-runoff.mp4"
+                  },
+                  {
+                    "label": "監修返信",
+                    "url": "https://chatgpt.com/c/6b0fd4e4-26b4-83ee-8afb-3150e9c71543?messageId=c028224b-f5d8-4f83-b5f9-8fbc0711ffe7"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-03",
+                "version": "Mission 04 / 774dbe64",
+                "kind": "河川を技術検収・監修受領",
+                "summary": "3区間の増水伝達、河岸浸水、雨停止後の残留増水と再露出を確認。監修は技術試験成立と判定し、次の海岸試作を提示。",
+              "headline": "河川Mission 04で増水・浸水・減水を確認。監修受領済み。",
+                "links": [
+                  {
+                    "label": "河川の水位比較と計測",
+                    "run": "hydrology-mission-04/index.html"
+                  },
+                  {
+                    "label": "監修返信・Mission 05の指示",
+                    "url": "https://chatgpt.com/c/6b0fd4e4-26b4-83ee-8afb-3150e9c71543?messageId=94e21fcb-429d-4623-8dc8-79ef760460f2"
+                  },
+                  {
+                    "label": "河岸の固定視点映像",
+                    "run": "hydrology-mission-04/bank/river-bank.mp4"
+                  },
+                  {
+                    "label": "水環境仕様",
+                    "repo": "docs/02_design/COASTAL_WATER_SPEC.md"
+                  }
+                ],
+                "status": "hold",
+                "implementation": "河川Pilotを実装済み",
+                "verification": "増水・浸水・減水の技術試験成立",
+                "receipt": "受領済み",
+                "adoption": "河川の美術採否は保留",
+                "next": "水担当の次工程はMission 05。海岸の砕波と岩礁の相互作用を代表区画で検証する。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "main",
+        "title": "本編の関連工程",
+        "related": true,
+        "coverage": "段9-3の前提となる近景パーツから、遠景LOD素材比較と計測準備まで。通常ダイブでの段9-3実測は収録していません。",
+        "targets": [
+          {
+            "id": "street-trees",
+            "title": "段9-3・街路樹の遠景LOD",
+            "owner": {
+              "label": "段9-3の担当",
+            "url": "codex://threads/01a23a41-ee91-7c51-badd-29eb115a2008"
+            },
+            "supervisor": {
+              "label": "VastCore分析と解説",
+              "url": "https://chatgpt.com/c/6b0e410a-8324-83e8-b90b-f4f7daad4be7"
+            },
+            "history": [
+              {
+                "date": "2026-11-30",
+                "version": "段9・基準部品",
+                "kind": "前工程・近景の着地確認",
+                "summary": "ジャカランダとプラタナスの2種を近景で比較し、着地負荷を確認。",
+                "links": [
+                  {
+                    "label": "街路樹と戸建ての3地点比較",
+                    "run": "stage9-base-parts/compare3/index.html"
+                  },
+                  {
+                    "label": "本編の工程・現在地",
+                    "repo": "docs/runtime-state.md"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-02",
+                "version": "段9-2 / 3ed81204",
+                "kind": "前工程・駐車車両の成果",
+                "summary": "駐車車両を通常ダイブへ統合し、住宅地と中心街通路で着地条件を確認。",
+                "links": [
+                  {
+                    "label": "段9-2・車両の比較",
+                    "run": "stage9-car/index.html"
+                  },
+                  {
+                    "label": "段9-2の監修返信",
+                    "url": "https://chatgpt.com/c/6b0e410a-8324-83e8-b90b-f4f7daad4be7?messageId=aa21322c-9f62-48ce-92b0-81d3f04c5594"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-03",
+                "version": "段9-3 / 素材LOD比較",
+                "kind": "中間返却・監修受領",
+                "summary": "街路樹2種でLOD別の輪郭・密度を比較し、通常ダイブの計測手順を準備。",
+                "links": [
+                  {
+                    "label": "街路樹の素材LOD比較",
+                    "run": "stage9-tree-lod/index.html"
+                  },
+                  {
+                    "label": "段9-3の監修返信",
+                    "url": "https://chatgpt.com/c/6b0e410a-8324-83e8-b90b-f4f7daad4be7?messageId=f0fc6c04-d3e2-4398-8e28-74f8296fecdb"
+                  },
+                  {
+                    "label": "通常ダイブの計測手順",
+                    "run": "stage9-tree-lod/resume.md"
+                  },
+                  {
+                    "label": "本編工程 SP-021",
+                    "repo": "docs/02_design/REGION_MAP_EXPLORATION_SPEC.md"
+                  }
+                ],
+                "status": "testing",
+                "implementation": "既存2樹種で計測準備済み",
+                "verification": "通常ダイブ実測待ち",
+                "receipt": "中間返却を受領済み",
+                "adoption": "未判定",
+                "next": "本編担当がUnityとGPUを単独で使えるときに、住宅地と中心街で通常ダイブを計測する。"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "workflowGates": [
     {
       "gate": "Gate 0: 全体進捗・既存部品照合",

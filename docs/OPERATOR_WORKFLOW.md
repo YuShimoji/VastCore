@@ -23,6 +23,12 @@
 
 並行枝の記録先と Project Pulse は [State Sync](REPO_LOCAL_RULES.md#state-sync-is-part-of-completion) に従う。
 
+### 環境4系統の成果返却と Work Hub 更新
+
+本人は [Work Hub](<D:/AI-Runs/VastCore/work-hub/index.html>) で現在地・履歴・比較を確認する。担当は対象版・通常入口・成果物・判定・残件を既存のWeb監修先へ直接ツールで報告し、投稿本文と受領返信を読み戻す。Unityの撮影は既存の自動撮影を優先する。直接連携で確認できないときは確認できた段階を記録し、Computer Use が必要な場合は対象操作・理由・使用時間を返却に添える。
+
+成果の詳報は担当の既存記録へ戻す。[環境台帳](02_design/environment-readiness.json) の `workHub` では、対象ごとの `history` に日付・対象版・状態を変えた結果・比較または返信への参照を古い順で記録する。同じ版の代理報告と受領返信は一つの成果返却にまとめ、本人の明示的な採否は対象と条件を添える。末尾の節目に実装・技術検収・監修受領・本人採択と次の一手を記録し、本人の判断が必要なら問いと先頭の比較リンクを添える。`python scripts/build-work-hub.py --check` と `python scripts/build-work-hub.py` を実行し、該当の現在地・履歴・成果物リンクを開いて確認する。
+
 ## Supervisor To Developer Mission Packet
 
 一つのPromptで一つの成果単位を渡し、実装手順は任せる。既知の状態は commit と正本パスを参照する。
