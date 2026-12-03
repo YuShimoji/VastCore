@@ -917,7 +917,10 @@ namespace Vastcore.RegionMap.Editor
 
         // ---- Preview scene ----
 
-        private static void Open(string id)
+        [MenuItem(Menu + "Open River Dynamic Hydrology Pilot")]
+        public static void OpenRiverHydrologyPilot() => Open("AlpineRiverReach", true);
+
+        private static void Open(string id, bool riverHydrology = false)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             Layout layout = ReadLayout(id);
@@ -948,6 +951,8 @@ namespace Vastcore.RegionMap.Editor
             rail.Configure(route);
             rail.enabled = !layout.freeWalk;
             SetView(camera, layout.views.First(v => v.id == "ground"));
+            if (riverHydrology)
+                AddRiverHydrology(sample, layout, sun, camera);
             if (layout.freeWalk)
             {
                 var visitor = camera.gameObject.AddComponent<RegionBuildingWalk>();
@@ -959,6 +964,31 @@ namespace Vastcore.RegionMap.Editor
                 "W/S walk, A/D look, Space walks automatically, Home resets.";
             Debug.Log("[Environment Packages] " + layout.label + " (" + id + ") — Play: " + controls + " " +
                       "Preview menu: Next View, Sun 60/38/20/10.");
+        }
+
+        private static void AddRiverHydrology(GameObject sample, Layout layout, Light sun, Camera camera)
+        {
+            Part river = layout.parts.Single(part => part.role == "water" && part.riverWater is { enabled: true });
+            Transform riverObject = sample.GetComponentsInChildren<Transform>()
+                .Single(part => part.name == river.name);
+            MeshFilter surface = riverObject.GetComponentsInChildren<MeshFilter>().Single();
+            Mesh mesh = surface.sharedMesh;
+            Vector3[] vertices = mesh.vertices;
+            Vector2[] uv = mesh.uv;
+            Vector4[] strip = vertices.Select((vertex, index) => (point: surface.transform.TransformPoint(vertex), side: uv[index].x))
+                .Where(vertex => Mathf.Abs(vertex.side) > .99f)
+                .GroupBy(vertex => Mathf.RoundToInt(vertex.point.z * 1000f))
+                .Select(row =>
+                {
+                    float left = row.Min(vertex => vertex.point.x), right = row.Max(vertex => vertex.point.x);
+                    Vector3 point = row.First().point;
+                    if (right - left < 1f)
+                        throw new InvalidOperationException($"Incomplete authored water strip at Z={point.z:F2}.");
+                    return new Vector4(left, right, point.y, point.z);
+                })
+                .OrderBy(row => row.w).ToArray();
+            MeshCollider[] ground = sample.transform.Find(Terrain).GetComponentsInChildren<MeshCollider>();
+            sample.AddComponent<RegionRiverHydrology>().Configure(surface.GetComponent<MeshRenderer>(), ground, strip, sun, camera);
         }
 
         /// <summary>

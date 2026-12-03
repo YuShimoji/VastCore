@@ -7,6 +7,12 @@ Shader "Vastcore/RegionAlpineWater"
         [HideInInspector] _BankReflectionStrength ("Reflection strength", Float) = 0
         [HideInInspector] _VignetteWater ("Shallow riverbed and textured riffles", Float) = 0
         [NoScaleOffset] _RiffleFoam ("Broken foam mask", 2D) = "black" {}
+        [HideInInspector] [NoScaleOffset] _RiverBanks ("Surveyed bank positions", 2D) = "black" {}
+        [HideInInspector] _RiverBankGrid ("Bank survey grid", Vector) = (0,0,0,0)
+        [HideInInspector] _RiverRise ("River stage offsets", Vector) = (0,0,0,0)
+        [HideInInspector] _RiverFlowPhase ("Added flow phase", Vector) = (0,0,0,0)
+        [HideInInspector] _RiverTurbidity ("Relative river turbidity", Vector) = (0,0,0,0)
+        [HideInInspector] _RiverRapids ("Added local whitewater", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -32,6 +38,8 @@ Shader "Vastcore/RegionAlpineWater"
             SAMPLER(sampler_BankReflectionTex);
             TEXTURE2D(_RiffleFoam);
             SAMPLER(sampler_RiffleFoam);
+            TEXTURE2D(_RiverBanks);
+            SAMPLER(sampler_RiverBanks);
 
             CBUFFER_START(UnityPerMaterial)
                 float _FixedTime;
@@ -39,6 +47,11 @@ Shader "Vastcore/RegionAlpineWater"
                 float _VignetteWater;
                 float4x4 _BankReflectionVP;
                 float4 _BankReflectionPlane;
+                float4 _RiverBankGrid;
+                float4 _RiverRise;
+                float4 _RiverFlowPhase;
+                float4 _RiverTurbidity;
+                float4 _RiverRapids;
             CBUFFER_END
 
             struct Attributes
@@ -57,10 +70,35 @@ Shader "Vastcore/RegionAlpineWater"
                 half2 river : TEXCOORD3;
             };
 
+            float RiverReachAt(float3 values, float z)
+            {
+                float u = clamp((z - 6.0) / 24.0, 0.0, 2.0);
+                float between = u < 1.0 ? lerp(values.z, values.y, smoothstep(0.0, 1.0, u))
+                    : lerp(values.y, values.x, smoothstep(1.0, 2.0, u));
+                return between * smoothstep(-30.0, -6.0, z) * (1.0 - smoothstep(66.0, 90.0, z));
+            }
+
             Varyings Vert(Attributes input)
             {
                 Varyings output;
                 output.world = TransformObjectToWorld(input.position.xyz);
+                if (_RiverBankGrid.z > 0.0)
+                {
+                    float rise = RiverReachAt(_RiverRise.xyz, output.world.z);
+                    if (rise > 0.0001)
+                    {
+                        float row = (output.world.z - _RiverBankGrid.x) / _RiverBankGrid.y;
+                        float2 uv = float2((row + 0.5) / _RiverBankGrid.z, (rise * _RiverBankGrid.w + 0.5) / 23.0);
+                        float4 edges = SAMPLE_TEXTURE2D_LOD(_RiverBanks, sampler_RiverBanks, uv, 0);
+                        float edge = input.river.x < 0.0 ? edges.x - 0.11 : edges.y + 0.11;
+                        float baseEdge = input.river.x < 0.0 ? edges.z : edges.w;
+                        // The authored strip overlaps each dry bank; limit the rendered edge to the connected contour.
+                        float side = abs(input.river.x);
+                        float expansion = edge - baseEdge;
+                        output.world.x += side * expansion * smoothstep(0.0, 0.07, rise);
+                        output.world.y += rise;
+                    }
+                }
                 output.clip = TransformWorldToHClip(output.world);
                 float3 originWS = TransformObjectToWorld(float3(0.0, 0.0, 0.0));
                 output.local = output.world.xz - originWS.xz;
@@ -78,9 +116,12 @@ Shader "Vastcore/RegionAlpineWater"
                 float gap = max(0.0, back - eye);
                 half3 view = GetWorldSpaceNormalizeViewDir(input.world);
                 half rapid = saturate(input.river.y);
+                half sediment = (half)RiverReachAt(_RiverTurbidity.xyz, input.world.z);
+                half floodRapids = (half)RiverReachAt(_RiverRapids.xyz, input.world.z);
                 float2 p = input.local;
                 float2 curl = float2(VastcoreNoise2D(p * 0.36), VastcoreNoise2D(p.yx * 0.29 + 14.9)) - 0.5;
-                float2 flow = p + float2(0.0, time * lerp(0.65, 1.75, rapid)) + curl * 1.16;
+                float phase = RiverReachAt(_RiverFlowPhase.xyz, input.world.z);
+                float2 flow = p + float2(0.0, time * lerp(0.65, 1.75, rapid) + phase) + curl * 1.16;
                 float a = dot(flow, float2(1.35, 4.30));
                 float b = dot(flow, float2(-2.35, 6.23)) + cos(p.x * 0.75 + time * 0.48);
                 float c = dot(flow, float2(3.14, 13.7));
@@ -95,8 +136,10 @@ Shader "Vastcore/RegionAlpineWater"
                 float refDepth = LinearEyeDepth(SampleSceneDepth(refracted), _ZBufferParams);
                 half3 bed = SampleSceneColor(refDepth < eye + 0.02 ? screen : refracted);
                 half3 absorption = lerp(half3(0.31h, 0.15h, 0.26h), half3(0.22h, 0.096h, 0.126h), _VignetteWater);
+                absorption += sediment * half3(0.44h, 0.62h, 0.84h);
                 half3 transmission = exp(-min(gap, 8.0) * absorption);
                 half3 deepColour = lerp(half3(0.031h, 0.114h, 0.099h), half3(0.034h, 0.090h, 0.086h), _VignetteWater);
+                deepColour = lerp(deepColour, half3(0.104h, 0.101h, 0.073h), sediment * 0.76h);
                 half3 water = bed * transmission + (1.0h - transmission) * deepColour;
                 half shallow = 1.0h - smoothstep(0.0h, 0.63h, gap);
                 water += shallow * (0.5h + 0.5h * sin(a + cos(b))) * half3(0.011h, 0.015h, 0.011h);
@@ -157,6 +200,7 @@ Shader "Vastcore/RegionAlpineWater"
                     half crest = smoothstep(0.29h, 0.86h, rapid) * lerp(0.55h, 1.0h, 1.0h - smoothstep(0.20h, 0.90h, gap));
                     foam = saturate(threads * crest * 1.64h + contact * rapid * bubbles * 1.14h);
                 }
+                foam = saturate(foam + floodRapids * (0.46h * rapid * broken + 0.24h * contact));
                 half3 foamColour = lerp(half3(0.77h, 0.86h, 0.87h), half3(1.22h, 1.24h, 1.22h), _VignetteWater);
                 colour = lerp(colour, foamColour * lerp(0.60h, 1.05h, sun.shadowAttenuation), foam);
                 return RegionOutput(RegionApplyAir(colour, input.world), 1.0h);

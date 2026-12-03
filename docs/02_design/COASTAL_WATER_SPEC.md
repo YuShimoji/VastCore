@@ -107,3 +107,10 @@ Unity 6000.3.6f1、URP 17.3。`Vastcore > Water > Open Coastal Water Sample` ま
 - 蛇口の着水点は `(-18.672, 0.561, 13.812)` m。地表を 0.125 m 間隔で調べ、既存の柵の開口（Z = 11 m）を通って歩道脇の凹地へ至る 18.41 m の経路を採用。幅 0.19 m の中心・両端がタンク台座と柵のメッシュに当たらないことを確認した。凹地は 0.025 m 格子で測り、未検出点を通過不可とした。底の標高は 0.13628 m、歩道側の越流点は約 `(-7.40, 0.16409, 6.40)` m。Mission 02 の離れた側溝の降雨貯留とタンク越流口は従来どおり。
 - 蛇口の排水量を斜面の水膜へ渡し、8区間の一時保持と伝達、浸透、凹地の残水、歩道側への越流を積算する。流下速度 0.45 m/s、区間の浸透 0.001 L/s/m、凹地の浸透 0.035 L/s は試験用の仮定。この凹地の収支には蛇口由来の水を計上し、歩道を越えた先の流下は試験範囲外。
 - Unity 6000.3.6f1 / Direct3D11 の Play Mode で、乾燥・降雨終了後の放流・到達・越流・閉栓後の残水・減水を確認。蛇口 81.84 L、最大貯留 46.58 L（4.31 m²）、最終浸透 68.32 L、歩道側への累計 13.52 L。再現は `Vastcore.RegionMap.Editor.RegionEnvironmentPackageMenu.ReviewResidentialRunoffFromCommandLine`、地表計測は `SurveyResidentialRunoffFromCommandLine`。[映像](<D:/AI-Runs/VastCore/hydrology-mission-03/verified/ResidentialHydrology/residential-tap-runoff.mp4>)・[平面図](<D:/AI-Runs/VastCore/hydrology-mission-03/verified/ResidentialHydrology/tap-route-plan.png>)・[水収支 CSV](<D:/AI-Runs/VastCore/hydrology-mission-03/verified/ResidentialHydrology/water-balance.csv>)
+
+## Hydrology Mission 04
+
+- `Vastcore > Region Map > Environment Packages > Open River Dynamic Hydrology Pilot` で既存の AlpineRiverReach を開いて Play。W/S で小径を進み、A/D で見回す。1 停止、2 雨（5 mm/h）、3 豪雨（50 mm/h）、H は水量計算の 1→12→30 倍、F8 は計器の表示切替。
+- 測定区間は Z = −6～66 m。各 24 m の3区間を +Z から −Z に流れる。既存の水面 FBX と河床のコライダーを縦 0.50 m・横 0.20 m 間隔で照合し、基準水位から 0.88 m まで 0.04 m 刻みで河道につながる岸・容量を計測する。水面の勾配、既存の反射と白水を使い、区間間の水位を補間する。
+- 住宅 Pilot と同じ `WeatherField` と湿潤入力を使う。住宅の水量収支と容量から水位を求める考え方を m³・m³/s に移し、河川では流量・断面積から平均流速を推定し、浮遊物の相対量を区間間で運ぶ。基準流量 2 m³/s、陸域集水面積 0.52/0.08/0.07 km²、流出率 0.34、流域応答 34 秒、区間の流出時定数 62/60/59 秒は Pilot の仮定。陸域流出と水面への直接降雨を別に積算する。湿潤は対応する地表への共通入力、水際の履歴は未実装。
+- Unity 6000.3.6f1 / Direct3D11 Play Mode で、最大上昇 0.321/0.293/0.270 m、下流最大 5.054 m³/s、雨量ゼロ時の下流 +0.213 m と濡れた状態、減水後の岸の再露出を確認。水収支最大誤差 6.98×10⁻¹² m³（許容 10⁻⁶ m³）。[状態比較](<D:/AI-Runs/VastCore/hydrology-mission-04/review/state-comparison.jpg>)・[計器付き映像](<D:/AI-Runs/VastCore/hydrology-mission-04/review/river-hydrology-measurements.mp4>)・[水収支 CSV](<D:/AI-Runs/VastCore/hydrology-mission-04/review/water-balance.csv>)。流水音と GPU 時間は未確認。美術採択は本人が行う。

@@ -42,6 +42,7 @@ namespace Vastcore.RegionMap
         private float _lastRenderTime = float.NegativeInfinity;
         private Vector3 _lastPosition;
         private Quaternion _lastRotation;
+        private System.Func<float, float> _stageOffset;
 
         public float Strength => strength;
 
@@ -52,6 +53,13 @@ namespace Vastcore.RegionMap
 
         /// <summary>The last reflected view (null until the first refresh); the review saves it as evidence.</summary>
         public RenderTexture Reflection => _target;
+
+        public void SetStageOffset(System.Func<float, float> offset)
+        {
+            _stageOffset = offset;
+            _fittedFocus.x = float.NaN;
+            _lastRenderTime = float.NegativeInfinity;
+        }
 
         /// <summary>Sets the strength and keeps the water vertices (call where the meshes are readable, e.g. the editor).</summary>
         public void Configure(float value)
@@ -265,6 +273,7 @@ namespace Vastcore.RegionMap
                 foreach (Vector3 sample in samples)
                 {
                     Vector3 p = toWorld.MultiplyPoint3x4(sample);
+                    if (_stageOffset != null) p.y += _stageOffset(p.z);
                     float dx = p.x - focus.x, dz = p.z - focus.z;
                     double w = pass == 0 ? System.Math.Exp(-(dx * dx + dz * dz) * inverseRadius) : 1.0;
                     if (w < 1e-4) continue;
@@ -288,6 +297,7 @@ namespace Vastcore.RegionMap
             foreach (Vector3 sample in samples)
             {
                 Vector3 p = toWorld.MultiplyPoint3x4(sample);
+                if (_stageOffset != null) p.y += _stageOffset(p.z);
                 float dx = p.x - focus.x, dz = p.z - focus.z;
                 double w = System.Math.Exp(-(dx * dx + dz * dz) * inverseRadius);
                 double d = Vector3.Dot(_normal, p - _point);
