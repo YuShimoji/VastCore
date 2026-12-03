@@ -39,6 +39,7 @@ ORIGINAL = "VastCore original mesh; Blender authoring in scripts/build-alpine-ri
 SCAN = "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)"
 ANGULAR_GRAVEL = "Poly Haven rock_moss_set_01 and ambientCG Rock046L (CC0); Track A ground transition kit"
 GRAVEL_EDGE = "Assets/Art/Textures/DEC/ground_014_angular_gravel_edge/ground_014_angular_gravel_edge"
+GRAVEL_ROCKFOOT = "Assets/Art/Textures/DEC/ground_014_angular_gravel_rockfoot/ground_014_angular_gravel_rockfoot"
 TARGET = "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/target.png"
 
 model_sources = json.loads((ROOT / "Assets/Art/Models/model-source.json").read_text(encoding="utf-8"))
@@ -559,19 +560,21 @@ def surface_deposits():
 def sediment_decals():
     # Keep the three Height Blend layers, including Ganges pebbles in the riverbed.
     # A shallow projection adds Ground014 only over the dry apron and the trail edge.
-    sites = [(-1.13, 2.67, 23, 1.70, 0.56), (0.84, 3.14, -52, 1.60, 0.52),
-             (-2.02, 4.30, 107, 1.65, 0.46)]
-    sites += [(trail(z) + verge, z, yaw, size, opacity) for z, verge, yaw, size, opacity in
-              [(0.3, 0.77, 84, 1.44, 0.31), (2.0, 0.81, -104, 1.62, 0.37),
-               (4.2, 0.73, 77, 1.70, 0.40), (6.4, 0.78, 95, 1.46, 0.34),
-               (8.1, 0.83, -67, 1.52, 0.28)]]
+    rockfoot = [(-1.13, 2.67, 23, 2.10, 1.0), (0.84, 3.14, -52, 2.00, 1.0),
+                (-2.02, 4.30, 107, 1.95, 1.0)]
+    verge = [(trail(z) + offset, z, yaw, size, opacity) for z, offset, yaw, size, opacity in
+             [(0.3, 0.77, 84, 1.44, 0.31), (2.0, 0.81, -104, 1.62, 0.37),
+              (4.2, 0.73, 77, 1.70, 0.40), (6.4, 0.78, 95, 1.46, 0.34),
+              (8.1, 0.83, -67, 1.52, 0.28)]]
+    sites = [(site, GRAVEL_ROCKFOOT, 0.48, 0.11) for site in rockfoot]
+    sites += [(site, GRAVEL_EDGE, 0.24, 0.18) for site in verge]
     return [
-        dict(name=f"Dry angular gravel transition {index}", baseMap=f"{GRAVEL_EDGE}_Color.png",
-             normalMap=f"{GRAVEL_EDGE}_NormalGL.png", normalBlend=0.24,
+        dict(name=f"Dry angular gravel transition {index}", baseMap=f"{material}_Color.png",
+             normalMap=f"{GRAVEL_EDGE}_NormalGL.png", normalBlend=normal_blend,
              position=[round(x, 4), round(height(x, z) - 0.025, 4), z],
-             size=[size, size, 0.18], yaw=yaw, pitch=90, opacity=opacity, drawDistance=24,
+             size=[size, size, depth], yaw=yaw, pitch=90, opacity=opacity, drawDistance=24,
              source="ambientCG Ground014 (CC0); Track A feathered ground transition decal")
-        for index, (x, z, yaw, size, opacity) in enumerate(sites, 1)
+        for index, ((x, z, yaw, size, opacity), material, normal_blend, depth) in enumerate(sites, 1)
     ]
 
 

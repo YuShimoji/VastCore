@@ -1,0 +1,18 @@
+{
+  "sets": [
+    {
+      "files": [
+        "ground_014_angular_gravel_rockfoot_Color.png",
+        "ground_014_angular_gravel_rockfoot_Opacity.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-ground-transition-kit.py",
+      "source": "https://ambientcg.com/view?id=Ground014",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "retrieved": "2026-12-03",
+      "tileMetres": 1.7,
+      "notes": "Dense dry sand and angular grit in the interior, with a height-frayed footprint at the edge. DBuffer uses Color alpha and the shared ground_014_angular_gravel_edge_NormalGL.png."
+    }
+  ]
+}

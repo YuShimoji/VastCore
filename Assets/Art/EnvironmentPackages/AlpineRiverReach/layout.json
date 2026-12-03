@@ -7761,64 +7761,64 @@
   "decals": [
     {
       "name": "Dry angular gravel transition 1",
-      "baseMap": "Assets/Art/Textures/DEC/ground_014_angular_gravel_edge/ground_014_angular_gravel_edge_Color.png",
+      "baseMap": "Assets/Art/Textures/DEC/ground_014_angular_gravel_rockfoot/ground_014_angular_gravel_rockfoot_Color.png",
       "normalMap": "Assets/Art/Textures/DEC/ground_014_angular_gravel_edge/ground_014_angular_gravel_edge_NormalGL.png",
-      "normalBlend": 0.24,
+      "normalBlend": 0.48,
       "position": [
         -1.13,
         0.5659,
         2.67
       ],
       "size": [
-        1.7,
-        1.7,
-        0.18
+        2.1,
+        2.1,
+        0.11
       ],
       "yaw": 23,
       "pitch": 90,
-      "opacity": 0.56,
+      "opacity": 1.0,
       "drawDistance": 24,
       "source": "ambientCG Ground014 (CC0); Track A feathered ground transition decal"
     },
     {
       "name": "Dry angular gravel transition 2",
-      "baseMap": "Assets/Art/Textures/DEC/ground_014_angular_gravel_edge/ground_014_angular_gravel_edge_Color.png",
+      "baseMap": "Assets/Art/Textures/DEC/ground_014_angular_gravel_rockfoot/ground_014_angular_gravel_rockfoot_Color.png",
       "normalMap": "Assets/Art/Textures/DEC/ground_014_angular_gravel_edge/ground_014_angular_gravel_edge_NormalGL.png",
-      "normalBlend": 0.24,
+      "normalBlend": 0.48,
       "position": [
         0.84,
         0.2784,
         3.14
       ],
       "size": [
-        1.6,
-        1.6,
-        0.18
+        2.0,
+        2.0,
+        0.11
       ],
       "yaw": -52,
       "pitch": 90,
-      "opacity": 0.52,
+      "opacity": 1.0,
       "drawDistance": 24,
       "source": "ambientCG Ground014 (CC0); Track A feathered ground transition decal"
     },
     {
       "name": "Dry angular gravel transition 3",
-      "baseMap": "Assets/Art/Textures/DEC/ground_014_angular_gravel_edge/ground_014_angular_gravel_edge_Color.png",
+      "baseMap": "Assets/Art/Textures/DEC/ground_014_angular_gravel_rockfoot/ground_014_angular_gravel_rockfoot_Color.png",
       "normalMap": "Assets/Art/Textures/DEC/ground_014_angular_gravel_edge/ground_014_angular_gravel_edge_NormalGL.png",
-      "normalBlend": 0.24,
+      "normalBlend": 0.48,
       "position": [
         -2.02,
         0.6132,
         4.3
       ],
       "size": [
-        1.65,
-        1.65,
-        0.18
+        1.95,
+        1.95,
+        0.11
       ],
       "yaw": 107,
       "pitch": 90,
-      "opacity": 0.46,
+      "opacity": 1.0,
       "drawDistance": 24,
       "source": "ambientCG Ground014 (CC0); Track A feathered ground transition decal"
     },

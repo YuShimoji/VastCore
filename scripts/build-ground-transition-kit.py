@@ -14,6 +14,7 @@ REPO = Path(__file__).resolve().parents[1]
 CATALOG = "nat_angular_gravel"
 SURFACE = "ground_014_angular_gravel"
 EDGE = SURFACE + "_edge"
+ROCKFOOT = SURFACE + "_rockfoot"
 SURFACE_ASSET = "Ground014"
 SURFACE_RESOLUTION = "2K-JPG"
 SCAN_ID = "rock_moss_set_01"
@@ -30,13 +31,14 @@ VARIANTS = (
         (-0.01, -0.09, 0.14, 0.08, 9, 0.012, 0.035),
         (0.20, -0.07, 0.08, 0.05, 7, 0.010, 0.033),
     )},
-    {"name": "cliff_foot_talus", "seed": 29331, "role": "cluster", "lobes": (
-        (-0.50, 0.10, 0.25, 0.20, 8, 0.10, 0.25),
-        (-0.03, 0.06, 0.34, 0.26, 14, 0.07, 0.22),
-        (0.48, 0.06, 0.31, 0.18, 13, 0.07, 0.19),
-        (-0.44, -0.17, 0.24, 0.12, 8, 0.04, 0.10),
-        (0.03, -0.20, 0.40, 0.12, 12, 0.035, 0.11),
-        (0.60, -0.13, 0.25, 0.15, 8, 0.035, 0.11),
+    # Blender local -Y maps to the river-facing +Z of the installed bank asset.
+    {"name": "cliff_foot_talus", "seed": 29331, "role": "cluster", "sizeBias": 0.72, "lobes": (
+        (-0.96, -0.22, 0.45, 0.22, 12, 0.16, 0.38),
+        (-0.25, -0.12, 0.53, 0.24, 14, 0.15, 0.36),
+        (0.45, -0.23, 0.48, 0.24, 13, 0.14, 0.34),
+        (1.00, -0.03, 0.37, 0.24, 9, 0.13, 0.31),
+        (-0.55, -0.59, 0.48, 0.12, 8, 0.045, 0.13),
+        (0.67, -0.56, 0.43, 0.11, 7, 0.040, 0.12),
     )},
 )
 MAPS = ("Color", "NormalGL", "Roughness", "AmbientOcclusion", "Displacement")
@@ -59,38 +61,69 @@ def write_surface(cache, texture_dir):
     }])
 
 
-def write_edge_decal(texture_dir, decal_dir):
+def write_transition_decals(texture_dir, decals_root):
     import numpy as np
     from PIL import Image, ImageFilter
 
     size = (kit.DECAL_RES, kit.DECAL_RES)
-    color = Image.open(texture_dir / f"{SURFACE}_Color.jpg").convert("RGB").resize(size, Image.Resampling.LANCZOS)
+    source_color = Image.open(texture_dir / f"{SURFACE}_Color.jpg").convert("RGB").resize(size, Image.Resampling.LANCZOS)
     height = Image.open(texture_dir / f"{SURFACE}_Displacement.jpg").convert("L").resize(size, Image.Resampling.LANCZOS)
     normal = Image.open(texture_dir / f"{SURFACE}_NormalGL.jpg").convert("RGB").resize(size, Image.Resampling.LANCZOS)
     axis = np.linspace(-1.0, 1.0, kit.DECAL_RES, dtype=np.float32)
     x, y = np.meshgrid(axis, axis)
-    # A crooked strip of surface detail. The original height photo frays the
-    # feathered edge around individual grains, while all four borders stay clear.
-    midline = 0.08 * np.sin(7.0 * x) + 0.13 * x - 0.06
-    breadth = 0.35 + 0.07 * np.sin(9.0 * x + 0.6) + 0.05 * np.cos(19.0 * x)
-    relief = np.asarray(height.filter(ImageFilter.GaussianBlur(2)), dtype=np.float32) / 255.0
-    signed = 1.0 - (x / 0.94) ** 2 - ((y - midline) / breadth) ** 2 + 0.38 * (relief - 0.5)
-    fade = np.clip((signed + 0.05) / 0.65, 0.0, 1.0)
-    border = np.clip((0.97 - np.maximum(abs(x), abs(y))) / 0.05, 0.0, 1.0)
-    opacity = fade * fade * (3.0 - 2.0 * fade) * border * (0.68 + 0.24 * relief)
-    alpha = Image.fromarray((opacity * 255).round().astype(np.uint8))
-    color.putalpha(alpha)
-    decal_dir.mkdir(parents=True, exist_ok=True)
-    files = [f"{EDGE}_{kind}.png" for kind in ("Color", "NormalGL", "Opacity")]
-    for image, file in zip((color, normal, alpha), files):
-        image.save(decal_dir / file, optimize=True)
-    kit.write_texture_source(decal_dir, [{
-        "files": files, "origin": "generated", "generator": "scripts/build-ground-transition-kit.py",
-        "source": f"https://ambientcg.com/view?id={SURFACE_ASSET}",
-        "license": "CC0-1.0", "author": "ambientCG", "retrieved": "2026-12-03", "tileMetres": 1.7,
-        "notes": "Same photogrammetry color and NormalGL; a tapered opacity footprint modulated by the source height. "
-                 "DBuffer uses Color alpha and NormalGL. Roughness and AO remain in the NAT texture set.",
-    }])
+    detail = np.asarray(height, dtype=np.float32) / 255.0
+    relief = np.asarray(height.filter(ImageFilter.GaussianBlur(8)), dtype=np.float32) / 255.0
+    border = ramp((0.97 - np.maximum(abs(x), abs(y))) / 0.12)
+
+    def lobes(footprints):
+        return np.maximum.reduce([
+            1.0 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2
+            for cx, cy, rx, ry in footprints
+        ])
+
+    # Separate deposits along the path; high-frequency height detail breaks up
+    # the edges around individual grains while the intervening soil shows through.
+    trail = lobes(((-0.57, -0.05, 0.30, 0.25), (-0.06, 0.12, 0.28, 0.19),
+                  (0.48, -0.10, 0.34, 0.25), (0.70, 0.15, 0.18, 0.11)))
+    trail_alpha = ramp((trail + 1.5 * (detail - relief)) / 0.85) * border * 0.83
+
+    # A wider, dense bed near the rock base with a frayed perimeter. A near
+    # opaque centre masks the old cobble albedo instead of tinting the cobbles.
+    apron = lobes(((-0.26, -0.06, 0.74, 0.70), (0.24, 0.09, 0.74, 0.78),
+                  (0.04, -0.33, 0.45, 0.57)))
+    apron_alpha = ramp((apron + 1.8 * (detail - relief)) / 0.80) * border
+
+    for name, opacity, rgb_scale, notes in (
+        (EDGE, trail_alpha, (0.83, 0.73, 0.60),
+         "Warm dry-soil grade; separated height-frayed footprints for a trail verge."),
+        (ROCKFOOT, apron_alpha, (0.85, 0.76, 0.65),
+         "Dense dry sand and angular grit in the interior, with a height-frayed footprint at the edge."),
+    ):
+        color = Image.fromarray(np.clip(np.asarray(source_color, dtype=np.float32) * rgb_scale, 0, 255)
+                                .round().astype(np.uint8))
+        alpha = Image.fromarray((opacity * 255).round().astype(np.uint8))
+        color.putalpha(alpha)
+        decal_dir = decals_root / name
+        decal_dir.mkdir(parents=True, exist_ok=True)
+        maps = {"Color": color, "Opacity": alpha}
+        if name == EDGE:
+            maps["NormalGL"] = normal
+        files = [f"{name}_{kind}.png" for kind in maps]
+        for image, file in zip(maps.values(), files):
+            image.save(decal_dir / file, optimize=True)
+        kit.write_texture_source(decal_dir, [{
+            "files": files, "origin": "generated", "generator": "scripts/build-ground-transition-kit.py",
+            "source": f"https://ambientcg.com/view?id={SURFACE_ASSET}",
+            "license": "CC0-1.0", "author": "ambientCG", "retrieved": "2026-12-03", "tileMetres": 1.7,
+            "notes": notes + f" DBuffer uses Color alpha and the shared {EDGE}_NormalGL.png.",
+        }])
+        kit.write_meta_tree(decal_dir)
+
+
+def ramp(value):
+    import numpy as np
+    t = np.clip(value, 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
 
 
 def build(cache, blender, destination, scan):
@@ -108,7 +141,7 @@ def build(cache, blender, destination, scan):
     models_rel = Path("Assets/Art/Models")
     model_dir = destination / models_rel / "NAT" / CATALOG
     texture_dir = destination / "Assets/Art/Textures/NAT" / SURFACE
-    decal_dir = destination / "Assets/Art/Textures/DEC" / EDGE
+    decals_root = destination / "Assets/Art/Textures/DEC"
     work = cache / "_work" / "ground-transition-kit"
     work.mkdir(parents=True, exist_ok=True)
     job = work / "ground-transition-job.json"
@@ -118,9 +151,8 @@ def build(cache, blender, destination, scan):
     report = json.loads(job.with_name("ground-transition-build.json").read_text(encoding="utf-8"))
     kit.REPO = destination
     write_surface(cache, texture_dir)
-    write_edge_decal(texture_dir, decal_dir)
+    write_transition_decals(texture_dir, decals_root)
     kit.write_meta_tree(texture_dir)
-    kit.write_meta_tree(decal_dir)
     kit.write_meta_tree(model_dir)
 
     ledger = destination / models_rel / "model-source.json"
@@ -151,7 +183,7 @@ def build(cache, blender, destination, scan):
             }
     data["files"] = [row for row in data["files"] if row["fbx"] not in rows] + list(rows.values())
     ledger.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Ground transition kit: {len(rows)} FBX, five 2K textures and a 1K DBuffer decal; build report: {job.with_name('ground-transition-build.json')}")
+    print(f"Ground transition kit: {len(rows)} FBX, five 2K textures and two 1K DBuffer decals; build report: {job.with_name('ground-transition-build.json')}")
 
 
 def main():

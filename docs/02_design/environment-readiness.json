@@ -1401,12 +1401,12 @@
       "runtimeCallable": true,
       "scope": "sample_only",
       "license": "Poly Haven / ambientCG CC0 + プロジェクト内地形FBX",
-      "notes": "c58e1012 の地表を基に、別担当の灰色角礫LODで岩裾の6組を入れ替え、対岸にタラス4組、岩裾と小道に Ground014 の局所投影8枚を追加。通常入口で48.92 m完走。地形、河床の丸礫、草・水のレイアウトは維持。",
-      "reviewDir": "environment-packages/ground-surface-mission-01/supplemental/review",
+      "notes": "岩裾と小道のデカールを用途別にし、対岸の既存4組のタラスLODを差し替えた。地形、河床の丸礫、草、水、カメラ、歩行ルートを固定。通常入口で48.92 m完走。",
+      "reviewDir": "environment-packages/ground-surface-mission-01/supplemental/delta-review",
       "quality": {
         "status": "below_target",
-        "targetGap": "追加資産は技術検証済み。岩裾に旧丸礫模様、小道に一部青灰色の投影域が残り、対岸の粒径差は標準目線で弱い。美術採択待ち。積雲、草縁、斜面林の独立検収はRES-011。",
-        "evidence": "D:/AI-Runs/VastCore/environment-packages/ground-surface-mission-01/supplemental/review/index.html",
+        "targetGap": "2巡の再検収で小道の青灰色の帯と岩側面への投影を解消。岩の手前の旧丸礫と、対岸で中粒が局所的にしか見えない点が美術採択を妨げる。PC Player未計測。積雲、草縁、斜面林の独立検収はRES-011。",
+        "evidence": "D:/AI-Runs/VastCore/environment-packages/ground-surface-mission-01/supplemental/delta-review/index.html",
         "lod": "lod",
         "lod0Triangles": 3963539,
         "licenseRecorded": true

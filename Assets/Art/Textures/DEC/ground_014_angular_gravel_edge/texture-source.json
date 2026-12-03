@@ -3,8 +3,8 @@
     {
       "files": [
         "ground_014_angular_gravel_edge_Color.png",
-        "ground_014_angular_gravel_edge_NormalGL.png",
-        "ground_014_angular_gravel_edge_Opacity.png"
+        "ground_014_angular_gravel_edge_Opacity.png",
+        "ground_014_angular_gravel_edge_NormalGL.png"
       ],
       "origin": "generated",
       "generator": "scripts/build-ground-transition-kit.py",
@@ -13,7 +13,7 @@
       "author": "ambientCG",
       "retrieved": "2026-12-03",
       "tileMetres": 1.7,
-      "notes": "Same photogrammetry color and NormalGL; a tapered opacity footprint modulated by the source height. DBuffer uses Color alpha and NormalGL. Roughness and AO remain in the NAT texture set."
+      "notes": "Warm dry-soil grade; separated height-frayed footprints for a trail verge. DBuffer uses Color alpha and the shared ground_014_angular_gravel_edge_NormalGL.png."
     }
   ]
 }

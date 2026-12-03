@@ -67,16 +67,18 @@ def build_variant(job, variant, chips):
     # Deliberately irregular lobes with overlapping margins. Each tuple gives
     # a local size distribution; no continuous mesh covers the intervening soil.
     locations = []
+    size_bias = variant.get("sizeBias", 0.0)
     for center_x, center_y, radius_x, radius_y, count, minimum, maximum in variant["lobes"]:
         for _ in range(count):
             angle = rng.uniform(0, math.tau)
             radius = math.sqrt(rng.random())
-            size = rng.triangular(minimum, maximum, minimum)
+            size = rng.triangular(minimum, maximum, minimum + size_bias * (maximum - minimum))
             locations.append((size, center_x + math.cos(angle) * radius_x * radius,
                               center_y + math.sin(angle) * radius_y * radius, rng.uniform(0, math.tau),
                               rng.uniform(-0.26, 0.26), rng.randrange(len(chips))))
     size_range = [round(min(p[0] for p in locations), 3), round(max(p[0] for p in locations), 3)]
-    report = {"grainCount": len(locations), "grainSizeRangeM": size_range, "lods": []}
+    report = {"grainCount": len(locations), "grainSizeRangeM": size_range,
+              "grainDiametersM": sorted(round(p[0], 3) for p in locations), "lods": []}
     for lod in (0, 1):
         stones = [grain(*placement, chips[source][lod]) for *placement, source in locations]
         bpy.ops.object.select_all(action="DESELECT")
