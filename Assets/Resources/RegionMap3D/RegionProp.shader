@@ -60,10 +60,13 @@ Shader "Vastcore/RegionProp"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #pragma multi_compile_fragment _ _DBUFFER_MRT1 _DBUFFER_MRT2 _DBUFFER_MRT3
             #pragma shader_feature_local_fragment _ALPHATEST_ON
             #pragma shader_feature_local_fragment _SURFACE_TYPE_TRANSPARENT
             #pragma shader_feature_local_fragment _REGION_LOCAL_LIGHTS
+            #pragma shader_feature_local_fragment _REGION_LOCAL_REFLECTIONS
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -335,8 +338,13 @@ Shader "Vastcore/RegionProp"
 
                 half3 f0 = lerp(half3(0.04h, 0.04h, 0.04h), albedo, metallic);
                 half3 specular = RegionDirectSpecular(shade, (half3)viewDirection, light.direction, light.color, direct, roughness, f0);
-                specular += RegionIndirectSpecular(shade, (half3)viewDirection, light.direction, light.color,
-                    roughness, f0, indirectAO, input.positionWS, screenUV, _PackedSurface > 0.5);
+                #if defined(_REGION_LOCAL_REFLECTIONS)
+                    specular += RegionIndirectSpecular(shade, (half3)viewDirection, light.direction, light.color,
+                        roughness, f0, indirectAO, input.positionWS, screenUV, true, 0.85h);
+                #else
+                    specular += RegionIndirectSpecular(shade, (half3)viewDirection, light.direction, light.color,
+                        roughness, f0, indirectAO, input.positionWS, screenUV, _PackedSurface > 0.5);
+                #endif
 
                 #if defined(_SURFACE_TYPE_TRANSPARENT)
                     // Premultiplied: the body fades with alpha, reflections stay (glass, still water). Blend One OneMinusSrcAlpha.

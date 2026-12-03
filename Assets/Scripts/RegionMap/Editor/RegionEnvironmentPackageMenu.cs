@@ -50,6 +50,7 @@ namespace Vastcore.RegionMap.Editor
             public float farClip = 0f;
             public PackageAtmosphere atmosphere;
             public Downlight[] downlights = Array.Empty<Downlight>();
+            public LocalReflectionProbe[] reflectionProbes = Array.Empty<LocalReflectionProbe>();
             public RegionPackageDecalSettings[] decals = Array.Empty<RegionPackageDecalSettings>();
             public RegionPackageGrassSettings[] grassScatter = Array.Empty<RegionPackageGrassSettings>();
         }
@@ -60,6 +61,14 @@ namespace Vastcore.RegionMap.Editor
             public string name = "Downlight";
             public float[] at = Array.Empty<float>();
             public float kelvin = 3500f, intensity = 3f, range = 4f, angle = 96f;
+        }
+
+        [Serializable]
+        private sealed class LocalReflectionProbe
+        {
+            public string name = "Reflection probe";
+            public string cubemap = "";
+            public float[] at = Array.Empty<float>(), center = Array.Empty<float>(), size = Array.Empty<float>();
         }
 
         /// <summary>
@@ -131,6 +140,7 @@ namespace Vastcore.RegionMap.Editor
             public float detailNormalFade = 16f;
             public MaterialSlot[] materials = Array.Empty<MaterialSlot>();
             public SurfaceLighting[] surfaceLighting = Array.Empty<SurfaceLighting>();
+            public string[] probeSlots = Array.Empty<string>();
             public MaterialSlot[] groundLayers;
             public string[] keepGroundSlots = Array.Empty<string>();
             public string[] foliageSlots = Array.Empty<string>();
@@ -471,6 +481,25 @@ namespace Vastcore.RegionMap.Editor
                         RegionPackageDecal.Place(node, DecalMaterial(folder, decal, materials), decal);
                     }
                 }
+                foreach (LocalReflectionProbe settings in layout.reflectionProbes ?? Array.Empty<LocalReflectionProbe>())
+                {
+                    if (settings.at is not { Length: 3 } || settings.center is not { Length: 3 } ||
+                        settings.size is not { Length: 3 } || settings.size.Any(extent => !(extent > 0f)))
+                        throw new InvalidDataException("Invalid reflection probe " + settings.name + " in " + id);
+                    var cubemap = AssetDatabase.LoadAssetAtPath<Cubemap>(AssetPath(folder, settings.cubemap));
+                    if (!cubemap) throw new FileNotFoundException("Missing cubemap for reflection probe " + settings.name,
+                        AssetPath(folder, settings.cubemap));
+                    var node = new GameObject(settings.name);
+                    node.transform.SetParent(root.transform, false);
+                    node.transform.localPosition = Point(settings.at);
+                    var probe = node.AddComponent<ReflectionProbe>();
+                    probe.center = Point(settings.center);
+                    probe.size = Point(settings.size);
+                    probe.mode = ReflectionProbeMode.Custom;
+                    probe.customBakedTexture = cubemap;
+                    probe.boxProjection = true;
+                    probe.blendDistance = 1f;
+                }
                 if (layout.grassScatter is { Length: > 0 })
                 {
                     var group = new GameObject(Grass);
@@ -569,7 +598,8 @@ namespace Vastcore.RegionMap.Editor
                             slots[i] = PackageMaterial(folder, slot, materials, foliage, part.rockTextureMetres,
                                 new Vector3(part.detailNormalStrength, Mathf.Max(0.05f, part.detailNormalMetres), Mathf.Max(1f, part.detailNormalFade)),
                                 part.surfaceLighting?.FirstOrDefault(lighting => string.Equals(lighting.slot, name,
-                                    StringComparison.OrdinalIgnoreCase)));
+                                    StringComparison.OrdinalIgnoreCase)),
+                                part.probeSlots?.Contains(name, StringComparer.OrdinalIgnoreCase) ?? false);
                         }
                         else if (path.StartsWith(RegionPropAssets.ModelsRoot + "/", StringComparison.Ordinal))
                             slots[i] = PackageMaterial(folder, SharedSurface(name), materials);
@@ -777,7 +807,7 @@ namespace Vastcore.RegionMap.Editor
 
         private static Material PackageMaterial(string folder, MaterialSlot slot, Dictionary<string, Material> materials,
             bool foliage = false, float rockTextureMetres = 0f, Vector3 detailNormal = default,
-            SurfaceLighting lighting = null)
+            SurfaceLighting lighting = null, bool localReflection = false)
         {
             string key = JsonUtility.ToJson(slot);
             if (foliage) key += ":foliage";
@@ -787,6 +817,7 @@ namespace Vastcore.RegionMap.Editor
             bool detail = !foliage && detailNormal.x > 0f && rockTextureMetres <= 0f;
             if (detail) key += FormattableString.Invariant($":detail:{detailNormal.x:R}:{detailNormal.y:R}:{detailNormal.z:R}");
             if (lighting != null && !foliage) key += ":lighting:" + JsonUtility.ToJson(lighting);
+            if (localReflection) key += ":reflection-probe";
             if (materials.TryGetValue(key, out Material existing)) return existing;
             string name = new string(slot.slot.Select(ch => char.IsLetterOrDigit(ch) || ch == '_' ? ch : '_').ToArray()).Trim('_');
             if (name.Length == 0) name = "Surface";
@@ -818,6 +849,7 @@ namespace Vastcore.RegionMap.Editor
             }
             else
             {
+                if (localReflection) material.EnableKeyword("_REGION_LOCAL_REFLECTIONS");
                 if (lighting != null)
                 {
                     material.SetFloat("_EmissionStrength", lighting.emission);

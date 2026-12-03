@@ -98,14 +98,19 @@ def shell():
     block(walls, -12.65, -10.88, 2.53, 2.72, -1.8, 1.8, TRIM)
     walls.export(OUTPUT, "OfficeShell")
 
-    glazing = Mesh()
-    for z in (-7, 7):
-        box(glazing, (0, 1.74, z), (21.86, 1.54, 0.02), "Glazing")
-    glazing.export(OUTPUT, "OfficeGlazing")
+    export_glazing()
 
     trim = Mesh()
     office_models.fit_out(geometry, box, Mesh(), trim, DOORS, CEILING_LIGHTS, OUTPUT)
     trim.export(OUTPUT, "OfficeTrimAndPantry")
+
+
+def export_glazing():
+    glazing = Mesh()
+    box(glazing, (0, 1.74, 7), (21.86, 1.54, 0.02), "Glazing")
+    box(glazing, (-3.965, 1.74, -7), (13.93, 1.54, 0.02), "WorkroomGlazing")
+    box(glazing, (6.965, 1.74, -7), (7.93, 1.54, 0.02), "Glazing")
+    glazing.export(OUTPUT, "OfficeGlazing")
 
 
 def guid(path):
@@ -415,8 +420,10 @@ def layout():
             surface("Ceiling", "#B1B2A6", smoothness=0.16),
             surface(TRIM, "#303D44", metallic=0.22, smoothness=0.41),
         ], True),
-        authored("North and south glazing", "landmark", "OfficeGlazing.fbx",
-                 [surface("Glazing", "#A8C3CF", smoothness=0.7, opacity=0.17)], True),
+        dict(authored("North and south glazing", "landmark", "OfficeGlazing.fbx", [
+            surface("Glazing", "#A8C3CF", smoothness=0.7, opacity=0.17),
+            surface("WorkroomGlazing", "#D5DFDA", smoothness=0.7, opacity=0.065),
+        ], True), surfaceLighting=[dict(slot="WorkroomGlazing", reflection=0.24)]),
         authored("Blinds, trim and pantry fixtures", "landmark", "OfficeTrimAndPantry.fbx", [
             surface(TRIM, "#2C363A", metallic=0.22, smoothness=0.38),
             surface("BlindSlats", "#CEC8B4", smoothness=0.34),
@@ -558,7 +565,11 @@ def metadata():
 
 if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    shell()
-    fixtures()
-    layout()
-    metadata()
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if "--glazing-only" in args:
+        export_glazing()
+    else:
+        shell()
+        fixtures()
+        layout()
+        metadata()

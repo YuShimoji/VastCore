@@ -4507,6 +4507,1336 @@
       "detailNormalStrength": 0.32,
       "detailNormalMetres": 0.4,
       "detailNormalFade": 18.0
+    },
+    {
+      "name": "Near shore path fringe 1",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 4.5,
+      "y": 0.4336,
+      "z": -0.22,
+      "yaw": 0,
+      "scale": 0.25,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Near shore path fringe 2",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 5.74,
+      "y": 0.3511,
+      "z": -2.5,
+      "yaw": 97,
+      "scale": 0.3,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Near shore path fringe 3",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 7.15,
+      "y": 0.2982,
+      "z": -1.81,
+      "yaw": 194,
+      "scale": 0.24,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Near shore path fringe 4",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": 8.65,
+      "y": 0.2112,
+      "z": -0.63,
+      "yaw": 291,
+      "scale": 0.28,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.32,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 18.0
+    },
+    {
+      "name": "Near shore path fringe 5",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 8.95,
+      "y": 0.2242,
+      "z": 0.82,
+      "yaw": 388,
+      "scale": 0.24,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Near shore path fringe 6",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 9.26,
+      "y": 0.185,
+      "z": 2.1,
+      "yaw": 485,
+      "scale": 0.32,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Near shore path fringe 7",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": 9.55,
+      "y": 0.107,
+      "z": 3.8,
+      "yaw": 582,
+      "scale": 0.22,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.32,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 18.0
+    },
+    {
+      "name": "Near shore path fringe 8",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 10.05,
+      "y": 0.081,
+      "z": 4.67,
+      "yaw": 679,
+      "scale": 0.29,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Near shore path fringe 9",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_granite_slab/nat_granite_slab__granite_flat_block_lod1.fbx",
+      "x": 10.32,
+      "y": 0.0223,
+      "z": 5.7,
+      "yaw": 776,
+      "scale": 0.24,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01_granite",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "packed": true,
+          "tint": "#999FA3",
+          "smoothness": 0.22,
+          "normalStrength": 0.95
+        }
+      ],
+      "source": "https://polyhaven.com/a/rock_moss_set_01 and ambientCG Rock046L (CC0); Track A-4",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.32,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 18.0
+    },
+    {
+      "name": "Near shore path fringe 10",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 10.22,
+      "y": 0.0689,
+      "z": 7.11,
+      "yaw": 873,
+      "scale": 0.24,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "tint": "#8E8578",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.85,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "tint": "#8EA25E",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "cutoff": 0.42,
+          "smoothness": 0.18
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py, 7f1a1b7/9978082)",
+      "foliageSlots": [
+        "DS011_Baked_searsia_lucida_cutout"
+      ],
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "East bank representative fir 1.1",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "x": 148.1384,
+      "y": 8.6069,
+      "z": 23.584,
+      "yaw": 58.09,
+      "scale": 1.042,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 1.2",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "x": 146.0941,
+      "y": 13.0977,
+      "z": 30.5273,
+      "yaw": 167.56,
+      "scale": 1.062,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 1.3",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod1.fbx",
+      "x": 140.2951,
+      "y": 9.4065,
+      "z": 34.1118,
+      "yaw": 133.41,
+      "scale": 1.015,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 1.4",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "x": 140.8513,
+      "y": 13.7287,
+      "z": 36.9675,
+      "yaw": 271.71,
+      "scale": 0.884,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 1.5",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "x": 132.6116,
+      "y": 8.1991,
+      "z": 41.9057,
+      "yaw": 161.48,
+      "scale": 1.148,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 1.6",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod1.fbx",
+      "x": 130.9836,
+      "y": 8.9616,
+      "z": 45.1478,
+      "yaw": 345.63,
+      "scale": 0.999,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 1.7",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "x": 130.6359,
+      "y": 10.947,
+      "z": 48.4868,
+      "yaw": 312.66,
+      "scale": 1.077,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 1.8",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "x": 126.85,
+      "y": 8.5965,
+      "z": 53.6491,
+      "yaw": 138.36,
+      "scale": 0.925,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 1.9",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod1.fbx",
+      "x": 128.0409,
+      "y": 10.4937,
+      "z": 56.5708,
+      "yaw": 77.18,
+      "scale": 1.092,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 1.10",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "x": 123.901,
+      "y": 5.6221,
+      "z": 60.2014,
+      "yaw": 21.34,
+      "scale": 1.127,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 1.11",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "x": 124.7071,
+      "y": 5.9832,
+      "z": 64.6292,
+      "yaw": 338.85,
+      "scale": 0.877,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 1.12",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod1.fbx",
+      "x": 127.3711,
+      "y": 8.0147,
+      "z": 68.7819,
+      "yaw": 188.47,
+      "scale": 1.092,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 1.13",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "x": 129.1173,
+      "y": 7.9485,
+      "z": 74.0862,
+      "yaw": 202.86,
+      "scale": 1.016,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 1.14",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "x": 129.4672,
+      "y": 6.9924,
+      "z": 78.3161,
+      "yaw": 323.84,
+      "scale": 0.926,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 2.1",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "x": 158.9882,
+      "y": 17.7107,
+      "z": 26.0922,
+      "yaw": 160.03,
+      "scale": 1.037,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 2.2",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "x": 155.7729,
+      "y": 18.6055,
+      "z": 28.5014,
+      "yaw": 262.77,
+      "scale": 0.871,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 2.3",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod1.fbx",
+      "x": 152.4578,
+      "y": 19.4858,
+      "z": 33.7056,
+      "yaw": 209.12,
+      "scale": 0.884,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 2.4",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "x": 148.0555,
+      "y": 19.9592,
+      "z": 37.172,
+      "yaw": 3.31,
+      "scale": 0.949,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 2.5",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "x": 144.7512,
+      "y": 19.6857,
+      "z": 42.4499,
+      "yaw": 328.6,
+      "scale": 0.864,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 2.6",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod1.fbx",
+      "x": 138.5595,
+      "y": 18.4498,
+      "z": 45.3263,
+      "yaw": 108.09,
+      "scale": 1.026,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 2.7",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "x": 136.8275,
+      "y": 17.7362,
+      "z": 48.5682,
+      "yaw": 233.57,
+      "scale": 1.093,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 2.8",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "x": 137.0579,
+      "y": 18.0322,
+      "z": 52.0888,
+      "yaw": 354.03,
+      "scale": 0.954,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 2.9",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod1.fbx",
+      "x": 136.2744,
+      "y": 17.5865,
+      "z": 56.0116,
+      "yaw": 319.88,
+      "scale": 1.081,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 2.10",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "x": 136.5191,
+      "y": 16.8008,
+      "z": 60.2109,
+      "yaw": 54.0,
+      "scale": 0.871,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 2.11",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "x": 136.9635,
+      "y": 15.4731,
+      "z": 65.3995,
+      "yaw": 63.56,
+      "scale": 0.95,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 2.12",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_c_lod1.fbx",
+      "x": 135.1733,
+      "y": 14.4273,
+      "z": 67.6362,
+      "yaw": 226.55,
+      "scale": 1.105,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 2.13",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__mature_fir_a_lod1.fbx",
+      "x": 136.7925,
+      "y": 14.3047,
+      "z": 72.9433,
+      "yaw": 83.6,
+      "scale": 0.881,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_a",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
+    },
+    {
+      "name": "East bank representative fir 2.14",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_alpine_conifer/nat_alpine_conifer__fir_b_lod1.fbx",
+      "x": 138.3731,
+      "y": 14.1076,
+      "z": 76.1994,
+      "yaw": 18.67,
+      "scale": 1.032,
+      "materials": [
+        {
+          "slot": "DS011_Baked_fir_tree_01_trunk_b",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_bark",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_bark_arm_2k.jpg",
+          "packed": true
+        },
+        {
+          "slot": "DS011_Baked_fir_tree_01_cards",
+          "color": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_Color.png",
+          "normal": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/fir_tree_01/fir_tree_01_cards_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ],
+      "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
+      "lod0ScreenHeight": 0.12
     }
   ],
   "grassScatter": [
@@ -4579,9 +5909,109 @@
             5.47,
             12.92
           ]
+        },
+        {
+          "points": [
+            -2.5,
+            -5.7,
+            0.5,
+            -7.3,
+            7.4,
+            -7.5,
+            12.9,
+            -6.0,
+            13.2,
+            -1.0,
+            12.4,
+            8.1,
+            8.85,
+            8.25,
+            7.1,
+            1.55,
+            3.7,
+            -1.05,
+            -2.8,
+            -3.5
+          ]
         }
       ],
       "source": "Shared RegionGrasslandCover via RegionPackageGrassScatter"
+    },
+    {
+      "name": "Entrance path and shore short grass",
+      "area": [
+        -2.5,
+        -5.7,
+        0.5,
+        -7.3,
+        7.4,
+        -7.5,
+        12.9,
+        -6.0,
+        13.2,
+        -1.0,
+        12.4,
+        8.1,
+        8.85,
+        8.25,
+        7.1,
+        1.55,
+        3.7,
+        -1.05,
+        -2.8,
+        -3.5
+      ],
+      "slots": [
+        "Meadow"
+      ],
+      "spacing": 1.42,
+      "nearSpacing": 0.22,
+      "nearReach": 24,
+      "height": [
+        0.065,
+        0.14
+      ],
+      "coverage": [
+        0.35,
+        0.72
+      ],
+      "minNormalY": 0.7,
+      "routeClearance": 0.52,
+      "routeFeather": 1.68,
+      "patchContrast": 0.64,
+      "accent": 0.015,
+      "tint": "#9AA577",
+      "seed": 151,
+      "avoid": [
+        {
+          "points": [
+            -4.75,
+            3.05,
+            4.62,
+            3.05,
+            5.46,
+            6.13,
+            5.46,
+            13.29,
+            -4.75,
+            13.29
+          ]
+        },
+        {
+          "points": [
+            5.47,
+            1.43,
+            8.44,
+            1.43,
+            8.44,
+            12.92,
+            5.47,
+            12.92
+          ]
+        }
+      ],
+      "source": "Shared RegionGrasslandCover via RegionPackageGrassScatter",
+      "nearBlades": 14
     }
   ],
   "farClip": 335,

@@ -818,7 +818,21 @@
       "z": -10,
       "yaw": -90,
       "scale": 1,
-      "source": "VastCore ModernCity Buildings kit; existing Brick shop display prefab"
+      "source": "VastCore ModernCity Buildings kit; existing Brick shop display prefab",
+      "materials": [
+        {
+          "slot": "Facade glazing",
+          "opacity": 0.055,
+          "tint": "#DBCBB5",
+          "smoothness": 0.67
+        }
+      ],
+      "surfaceLighting": [
+        {
+          "slot": "Facade glazing",
+          "reflection": 0.23
+        }
+      ]
     },
     {
       "name": "A level 1 street side 2",
@@ -1379,7 +1393,21 @@
       "z": -10,
       "yaw": -90,
       "scale": 1,
-      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab",
+      "materials": [
+        {
+          "slot": "Facade glazing",
+          "opacity": 0.055,
+          "tint": "#DBCBB5",
+          "smoothness": 0.67
+        }
+      ],
+      "surfaceLighting": [
+        {
+          "slot": "Facade glazing",
+          "reflection": 0.23
+        }
+      ]
     },
     {
       "name": "A level 3 street side 2",
@@ -5876,6 +5904,380 @@
       "yaw": 90,
       "scale": 1,
       "source": "VastCore ModernCity Props kit; existing Linear ceiling light prefab"
+    },
+    {
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Round cafe table.prefab",
+      "role": "cluster",
+      "source": "VastCore ModernCity Props kit; Round cafe table",
+      "name": "Courtyard display window table",
+      "x": -9.78,
+      "y": 0,
+      "z": -10.0,
+      "scale": 1,
+      "yaw": 13
+    },
+    {
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Cafe chair.prefab",
+      "role": "cluster",
+      "source": "VastCore ModernCity Props kit; Cafe chair",
+      "name": "Courtyard display window chair",
+      "x": -9.75,
+      "y": 0,
+      "z": -10.75,
+      "scale": 1,
+      "yaw": 4
+    },
+    {
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Cafe chair.prefab",
+      "role": "cluster",
+      "source": "VastCore ModernCity Props kit; Cafe chair",
+      "name": "Courtyard display window aisle chair",
+      "x": -10.41,
+      "y": 0,
+      "z": -9.84,
+      "scale": 1,
+      "yaw": 96
+    },
+    {
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Desk plant.prefab",
+      "role": "cluster",
+      "source": "VastCore ModernCity Props kit; Desk plant",
+      "name": "Courtyard display window foliage",
+      "x": -9.75,
+      "y": 0.77,
+      "z": -10.04,
+      "scale": 0.85,
+      "yaw": 14
+    },
+    {
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Desk lamp.prefab",
+      "role": "cluster",
+      "source": "VastCore ModernCity Props kit; Desk lamp",
+      "name": "Courtyard display table lamp",
+      "x": -10.01,
+      "y": 0.77,
+      "z": -9.82,
+      "scale": 1,
+      "yaw": 43
+    },
+    {
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Pendant light.prefab",
+      "role": "cluster",
+      "source": "VastCore ModernCity Props kit; Pendant light",
+      "name": "Courtyard display pendant",
+      "x": -9.74,
+      "y": 2.71,
+      "z": -10.04,
+      "scale": 1,
+      "yaw": 0
+    },
+    {
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Sideboard.prefab",
+      "role": "cluster",
+      "source": "VastCore ModernCity Props kit; Sideboard",
+      "name": "A level 3 courtyard window reading cabinet",
+      "x": -9.16,
+      "y": 6,
+      "z": -10.04,
+      "scale": 1,
+      "yaw": 90
+    },
+    {
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Lounge chair.prefab",
+      "role": "cluster",
+      "source": "VastCore ModernCity Props kit; Lounge chair",
+      "name": "A level 3 courtyard window reading seat",
+      "x": -10.06,
+      "y": 6,
+      "z": -10.67,
+      "scale": 1,
+      "yaw": 62
+    },
+    {
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Desk plant.prefab",
+      "role": "cluster",
+      "source": "VastCore ModernCity Props kit; Desk plant",
+      "name": "A level 3 courtyard window foliage",
+      "x": -9.16,
+      "y": 6.82,
+      "z": -9.96,
+      "scale": 1,
+      "yaw": 26
+    },
+    {
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Floor lamp.prefab",
+      "role": "cluster",
+      "source": "VastCore ModernCity Props kit; Floor lamp",
+      "name": "A level 3 courtyard window reading lamp",
+      "x": -9.7,
+      "y": 6,
+      "z": -9.24,
+      "scale": 1,
+      "yaw": 12
+    },
+    {
+      "role": "cover",
+      "asset": "CourtyardFlowers_lod0.fbx",
+      "lod1": "CourtyardFlowers_lod1.fbx",
+      "lod0ScreenHeight": 0.075,
+      "materials": [
+        {
+          "slot": "StemLeaf",
+          "tint": "#637347",
+          "smoothness": 0.29,
+          "cutoff": 0.15
+        },
+        {
+          "slot": "Petal",
+          "tint": "#E7AFB5",
+          "cutoff": 0.15,
+          "smoothness": 0.36
+        },
+        {
+          "slot": "Pollen",
+          "tint": "#BD8B39",
+          "roughness": "",
+          "cutoff": 0.15
+        }
+      ],
+      "source": "VastCore original planter flower geometry; build-quarter.py; project-owned",
+      "name": "Cafe-side flower bed cluster 1",
+      "x": -5.9,
+      "y": 0.412,
+      "z": -10.45,
+      "scale": 0.8,
+      "yaw": 0
+    },
+    {
+      "role": "cover",
+      "asset": "CourtyardFlowers_lod0.fbx",
+      "lod1": "CourtyardFlowers_lod1.fbx",
+      "lod0ScreenHeight": 0.075,
+      "materials": [
+        {
+          "slot": "StemLeaf",
+          "tint": "#637347",
+          "smoothness": 0.29,
+          "cutoff": 0.15
+        },
+        {
+          "slot": "Petal",
+          "tint": "#F2DFC4",
+          "cutoff": 0.15,
+          "smoothness": 0.36
+        },
+        {
+          "slot": "Pollen",
+          "tint": "#BD8B39",
+          "roughness": "",
+          "cutoff": 0.15
+        }
+      ],
+      "source": "VastCore original planter flower geometry; build-quarter.py; project-owned",
+      "name": "Cafe-side flower bed cluster 2",
+      "x": -5.1,
+      "y": 0.412,
+      "z": -10.4,
+      "scale": 1.1,
+      "yaw": 43
+    },
+    {
+      "role": "cover",
+      "asset": "CourtyardFlowers_lod0.fbx",
+      "lod1": "CourtyardFlowers_lod1.fbx",
+      "lod0ScreenHeight": 0.075,
+      "materials": [
+        {
+          "slot": "StemLeaf",
+          "tint": "#637347",
+          "smoothness": 0.29,
+          "cutoff": 0.15
+        },
+        {
+          "slot": "Petal",
+          "tint": "#F2DFC4",
+          "cutoff": 0.15,
+          "smoothness": 0.36
+        },
+        {
+          "slot": "Pollen",
+          "tint": "#BD8B39",
+          "roughness": "",
+          "cutoff": 0.15
+        }
+      ],
+      "source": "VastCore original planter flower geometry; build-quarter.py; project-owned",
+      "name": "Cafe-side flower bed cluster 3",
+      "x": -4.82,
+      "y": 0.412,
+      "z": -9.91,
+      "scale": 0.8,
+      "yaw": 86
+    },
+    {
+      "role": "cover",
+      "asset": "CourtyardFlowers_lod0.fbx",
+      "lod1": "CourtyardFlowers_lod1.fbx",
+      "lod0ScreenHeight": 0.075,
+      "materials": [
+        {
+          "slot": "StemLeaf",
+          "tint": "#637347",
+          "smoothness": 0.29,
+          "cutoff": 0.15
+        },
+        {
+          "slot": "Petal",
+          "tint": "#E7AFB5",
+          "cutoff": 0.15,
+          "smoothness": 0.36
+        },
+        {
+          "slot": "Pollen",
+          "tint": "#BD8B39",
+          "roughness": "",
+          "cutoff": 0.15
+        }
+      ],
+      "source": "VastCore original planter flower geometry; build-quarter.py; project-owned",
+      "name": "Cafe-side flower bed cluster 4",
+      "x": -4.25,
+      "y": 0.412,
+      "z": -9.61,
+      "scale": 0.94,
+      "yaw": 129
+    },
+    {
+      "role": "cover",
+      "asset": "CourtyardFlowers_lod0.fbx",
+      "lod1": "CourtyardFlowers_lod1.fbx",
+      "lod0ScreenHeight": 0.075,
+      "materials": [
+        {
+          "slot": "StemLeaf",
+          "tint": "#637347",
+          "smoothness": 0.29,
+          "cutoff": 0.15
+        },
+        {
+          "slot": "Petal",
+          "tint": "#F2DFC4",
+          "cutoff": 0.15,
+          "smoothness": 0.36
+        },
+        {
+          "slot": "Pollen",
+          "tint": "#BD8B39",
+          "roughness": "",
+          "cutoff": 0.15
+        }
+      ],
+      "source": "VastCore original planter flower geometry; build-quarter.py; project-owned",
+      "name": "Cafe-side flower bed cluster 5",
+      "x": -3.63,
+      "y": 0.412,
+      "z": -8.79,
+      "scale": 1.03,
+      "yaw": 172
+    },
+    {
+      "role": "cover",
+      "asset": "CourtyardFlowers_lod0.fbx",
+      "lod1": "CourtyardFlowers_lod1.fbx",
+      "lod0ScreenHeight": 0.075,
+      "materials": [
+        {
+          "slot": "StemLeaf",
+          "tint": "#637347",
+          "smoothness": 0.29,
+          "cutoff": 0.15
+        },
+        {
+          "slot": "Petal",
+          "tint": "#F2DFC4",
+          "cutoff": 0.15,
+          "smoothness": 0.36
+        },
+        {
+          "slot": "Pollen",
+          "tint": "#BD8B39",
+          "roughness": "",
+          "cutoff": 0.15
+        }
+      ],
+      "source": "VastCore original planter flower geometry; build-quarter.py; project-owned",
+      "name": "Cafe-side flower bed cluster 6",
+      "x": -3.3,
+      "y": 0.412,
+      "z": -8.12,
+      "scale": 0.8,
+      "yaw": 215
+    },
+    {
+      "role": "cover",
+      "asset": "CourtyardFlowers_lod0.fbx",
+      "lod1": "CourtyardFlowers_lod1.fbx",
+      "lod0ScreenHeight": 0.075,
+      "materials": [
+        {
+          "slot": "StemLeaf",
+          "tint": "#637347",
+          "smoothness": 0.29,
+          "cutoff": 0.15
+        },
+        {
+          "slot": "Petal",
+          "tint": "#E7AFB5",
+          "cutoff": 0.15,
+          "smoothness": 0.36
+        },
+        {
+          "slot": "Pollen",
+          "tint": "#BD8B39",
+          "roughness": "",
+          "cutoff": 0.15
+        }
+      ],
+      "source": "VastCore original planter flower geometry; build-quarter.py; project-owned",
+      "name": "Cafe-side flower bed cluster 7",
+      "x": -5.55,
+      "y": 0.412,
+      "z": -8.73,
+      "scale": 0.81,
+      "yaw": 258
+    },
+    {
+      "role": "cover",
+      "asset": "CourtyardFlowers_lod0.fbx",
+      "lod1": "CourtyardFlowers_lod1.fbx",
+      "lod0ScreenHeight": 0.075,
+      "materials": [
+        {
+          "slot": "StemLeaf",
+          "tint": "#637347",
+          "smoothness": 0.29,
+          "cutoff": 0.15
+        },
+        {
+          "slot": "Petal",
+          "tint": "#F2DFC4",
+          "cutoff": 0.15,
+          "smoothness": 0.36
+        },
+        {
+          "slot": "Pollen",
+          "tint": "#BD8B39",
+          "roughness": "",
+          "cutoff": 0.15
+        }
+      ],
+      "source": "VastCore original planter flower geometry; build-quarter.py; project-owned",
+      "name": "Cafe-side flower bed cluster 8",
+      "x": -4.73,
+      "y": 0.412,
+      "z": -8.33,
+      "scale": 0.88,
+      "yaw": 301
     }
   ],
   "decals": [
@@ -5962,6 +6364,32 @@
       "normalBlend": 0.28,
       "drawDistance": 26,
       "source": "VastCore shared baked DBuffer decal"
+    }
+  ],
+  "downlights": [
+    {
+      "name": "Cafe window table pool",
+      "at": [
+        -9.74,
+        2.63,
+        -10.04
+      ],
+      "kelvin": 3350,
+      "intensity": 2.0,
+      "range": 3.2,
+      "angle": 98
+    },
+    {
+      "name": "A level 3 courtyard reading pool",
+      "at": [
+        -9.64,
+        8.71,
+        -9.94
+      ],
+      "kelvin": 3600,
+      "intensity": 1.65,
+      "range": 3.1,
+      "angle": 100
     }
   ]
 }

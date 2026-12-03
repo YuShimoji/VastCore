@@ -8,9 +8,10 @@ Dimensions and camera routes use Unity metres (X east, Y up, Z north).
 from copy import deepcopy
 import importlib.util
 import json
-from math import sin, tau
+from math import cos, sin, tau
 from pathlib import Path
 import random
+import sys
 
 
 FOLDER = Path(__file__).resolve().parent
@@ -73,6 +74,46 @@ def box(mesh, x0, x1, y0, y1, z0, z1, material, top=None):
 def rectangle(mesh, x0, x1, y, z0, z1, material):
     mesh.face([mesh.vertex((x, y, z)) for x, z in
                ((x0, z0), (x0, z1), (x1, z1), (x1, z0))], material)
+
+
+def courtyard_flowers(near):
+    """Original small white flowers for the raised bed, measured from the soil surface."""
+    mesh = Mesh()
+    rng = random.Random(152)
+    for stalk in range(17 if near else 9):
+        x, z = rng.uniform(-.29, .29), rng.uniform(-.22, .22)
+        height = rng.uniform(.16, .34)
+        sway = rng.uniform(-.04, .04)
+        tip = (x + sway, height, z)
+        for axis in (0, 1):
+            radius = .0035
+            dx, dz = (radius, 0) if axis == 0 else (0, radius)
+            points = [(x-dx, 0, z-dz), (x+dx, 0, z+dz), (tip[0]+dx, height, z+dz), (tip[0]-dx, height, z-dz)]
+            mesh.face([mesh.vertex(p) for p in points], "StemLeaf")
+        for leaf in range(4 if near else 2):
+            theta = stalk * 2.4 + leaf * 2.4
+            dx, dz = cos(theta), sin(theta)
+            level = height * (.19 + .13 * leaf)
+            length, width = rng.uniform(.06, .12), rng.uniform(.014, .023)
+            points = [(x, level, z), (x+dx*length*.46-dz*width, level+.017, z+dz*length*.46+dx*width),
+                      (x+dx*length, level+.036, z+dz*length), (x+dx*length*.46+dz*width, level+.014, z+dz*length*.46-dx*width)]
+            mesh.face([mesh.vertex(p) for p in points], "StemLeaf")
+        size = rng.uniform(.023, .043)
+        for petal in range(7 if near else 5):
+            step = tau / (7 if near else 5)
+            angle = petal * step
+            points = [(tip[0]+cos(angle+offset)*size*radius, height+rise, z+sin(angle+offset)*size*radius)
+                      for offset, radius, rise in ((-.32, .25, 0), (-.28, .83, .004), (0, 1.10, .007),
+                                                   (.28, .83, .004), (.32, .25, 0))]
+            mesh.face([mesh.vertex(p) for p in points][::-1], "Petal")
+        mesh.face([mesh.vertex((tip[0]+cos(-i*tau/7)*size*.28, height+.006, z+sin(-i*tau/7)*size*.28))
+                   for i in range(7)], "Pollen")
+    return mesh
+
+
+def export_courtyard_flowers():
+    for level in (0, 1):
+        courtyard_flowers(level == 0).export(FOLDER, f"CourtyardFlowers_lod{level}")
 
 
 def ground():
@@ -499,6 +540,7 @@ def build():
     x, y, z = DWELLING_ORIGIN
     unit.points = [(px - x, py - y, pz - z) for px, py, pz in unit.points]
     unit.export(FOLDER, "QuarterDwelling")
+    export_courtyard_flowers()
     concrete = surface("Concrete", "#B7ACA0", CONCRETE + "_Color.jpg",
                        CONCRETE + "_NormalGL.jpg", tile=0.55, strength=0.56)
     curb = dict(concrete, slot="Curb", tint="#C0B8A5")
@@ -566,10 +608,15 @@ def build():
         parts=parts, decals=decals,
     ))
     write_json(FOLDER / "model-source.json", {
-        "models": [{"files": ["QuarterGround.fbx", "QuarterStructure.fbx", "QuarterEnvelope.fbx", "QuarterDwelling.fbx"], "origin": "original",
+        "models": [{"files": ["QuarterGround.fbx", "QuarterStructure.fbx", "QuarterEnvelope.fbx", "QuarterDwelling.fbx",
+                              "CourtyardFlowers_lod0.fbx", "CourtyardFlowers_lod1.fbx"], "origin": "original",
                     "author": "VastCore", "license": "project", "notes": ORIGINAL}],
     })
 
 
 if __name__ == "__main__":
-    build()
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if "--flowers-only" in args:
+        export_courtyard_flowers()
+    else:
+        build()

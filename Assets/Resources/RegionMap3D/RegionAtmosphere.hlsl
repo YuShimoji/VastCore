@@ -190,7 +190,8 @@ half3 RegionDirectSpecular(half3 normalWS, half3 viewDir, half3 lightDir, half3 
 
 // 解析空ドーム + URP Reflection Probe 融合による間接鏡面反射（Specular Occlusion 込み）
 half3 RegionIndirectSpecular(half3 normalWS, half3 viewDir, half3 sunDir, half3 sunColor,
-    half roughness, half3 f0, half indirectAO, float3 positionWS, float2 screenUV, bool useUrpProbe)
+    half roughness, half3 f0, half indirectAO, float3 positionWS, float2 screenUV, bool useUrpProbe,
+    half localProbeWeight = 0.0h)
 {
     half aaRoughness = RegionSpecularAA(normalWS, roughness);
     half NoV = saturate(dot(normalWS, viewDir));
@@ -200,7 +201,7 @@ half3 RegionIndirectSpecular(half3 normalWS, half3 viewDir, half3 sunDir, half3 
     if (useUrpProbe)
     {
         half3 probe = GlossyEnvironmentReflection(reflDir, positionWS, aaRoughness, indirectAO, screenUV);
-        env = max(env * 0.65h, probe);
+        env = lerp(max(env * 0.65h, probe), probe, localProbeWeight);
     }
     half specOcc = RegionSpecularOcclusion(NoV, indirectAO, aaRoughness);
     return env * fresnel * specOcc * (1.0h - aaRoughness * 0.72h);

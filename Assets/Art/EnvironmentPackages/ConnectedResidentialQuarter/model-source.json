@@ -5,7 +5,9 @@
         "QuarterGround.fbx",
         "QuarterStructure.fbx",
         "QuarterEnvelope.fbx",
-        "QuarterDwelling.fbx"
+        "QuarterDwelling.fbx",
+        "CourtyardFlowers_lod0.fbx",
+        "CourtyardFlowers_lod1.fbx"
       ],
       "origin": "original",
       "author": "VastCore",

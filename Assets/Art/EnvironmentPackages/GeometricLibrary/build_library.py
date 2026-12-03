@@ -11,16 +11,20 @@ from collections import defaultdict
 from math import ceil, cos, hypot, pi, sin
 from pathlib import Path
 from random import Random
+import sys
 
 import bpy
 from mathutils import Vector
 
 
 OUT = Path(__file__).resolve().parent
+ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+LIBRARY_ONLY = "--library-only" in ARGS
 MATERIALS = {
     "Concrete": (0.56, 0.51, 0.45), "Stone": (0.25, 0.25, 0.23),
     "Bronze": (0.28, 0.14, 0.065), "Graphite": (0.047, 0.049, 0.051),
     "Oak": (0.55, 0.32, 0.15), "Glass": (0.26, 0.43, 0.45),
+    "ReadingBayGlass": (0.26, 0.43, 0.45),
     "Plaza": (0.47, 0.46, 0.42), "Lawn": (0.19, 0.23, 0.12),
     "Cream": (0.79, 0.70, 0.49), "Blue": (0.06, 0.23, 0.29),
     "Rust": (0.36, 0.11, 0.06), "Green": (0.16, 0.24, 0.14),
@@ -109,7 +113,7 @@ def export(name):
     batches.clear()
 
 
-def facade(a, b, top_a, top_b, count, entrance=False):
+def facade(a, b, top_a, top_b, count, entrance=False, reading_bay_pane=None):
     x0, z0 = a
     x1, z1 = b
 
@@ -123,7 +127,8 @@ def facade(a, b, top_a, top_b, count, entrance=False):
         door = entrance and i in {count // 2 - 1, count // 2}
         tmin = 3.28 if door else 0.14
         width = 0.38 if panel == "Concrete" else 0.024
-        edge_profile(panel, (xa, ya, za), (xb, yb, zb), width, tmin, tmin)
+        pane = "ReadingBayGlass" if i == reading_bay_pane and panel == "Glass" else panel
+        edge_profile(pane, (xa, ya, za), (xb, yb, zb), width, tmin, tmin)
         foot = tmin if door and i == count // 2 else 0.11
         box("Graphite", xa - 0.039, xa + 0.039, za - 0.084, za + 0.084, foot, ya)
         box("Bronze", xa - 0.026, xa + 0.026, za - 0.090, za + 0.090, foot, ya - 0.05)
@@ -272,7 +277,10 @@ for x, z0, z1 in outer_beds + [(-6.35, -30.4, -26.7), (3.75, -30.9, -26.7)]:
         box("Stone", edge, edge + 0.10, z0, z1, 0.10, 0.29)
     for edge in (z0, z1 - 0.10):
         box("Stone", x + 0.10, x + 2.90, edge, edge + 0.10, 0.10, 0.29)
-export("Forecourt.fbx")
+if LIBRARY_ONLY:
+    batches.clear()
+else:
+    export("Forecourt.fbx")
 
 south = [(-15.2, -18), (-6.0, -20), (-4.2, -14.7), (4.2, -14.7), (7.0, -18.1), (14.8, -17)]
 north = [(-12.4, 17.8), (-7.1, 19.8), (-4.2, 19.8), (4.2, 19.8), (7.0, 19.1), (14.8, 17.6)]
@@ -291,7 +299,8 @@ for i in range(len(south) - 1):
         ax, az = roof_edge[i]
         bx, bz = roof_edge[i + 1]
         span(material, (ax, south_height[i] + rise, az), (bx, south_height[i + 1] + rise, bz), width, depth)
-    facade(south[i], south[i + 1], south_height[i], south_height[i + 1], 6, entrance=(i == 2))
+    facade(south[i], south[i + 1], south_height[i], south_height[i + 1], 6,
+           entrance=(i == 2), reading_bay_pane=4 if i == 0 else None)
     facade(north[i], north[i + 1], north_height[i], north_height[i + 1], 4)
 facade(south[0], north[0], south_height[0], north_height[0], 22)
 facade(south[-1], north[-1], south_height[-1], north_height[-1], 22)
@@ -361,6 +370,7 @@ for z in [-9.1, -2.2, 4.7, 11.6]:
     span("Graphite", (-3.85, 9.47, z), (3.85, 9.47, z), 0.078, 0.064)
     span("Diffuser", (-3.78, 9.407, z), (3.78, 9.407, z), 0.051, 0.009)
 export("Library.fbx")
-for near in (True, False):
-    reading_bay(near)
-    export("ReadingBay_lod0.fbx" if near else "ReadingBay_lod1.fbx")
+if not LIBRARY_ONLY:
+    for near in (True, False):
+        reading_bay(near)
+        export("ReadingBay_lod0.fbx" if near else "ReadingBay_lod1.fbx")
