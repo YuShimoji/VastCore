@@ -1405,7 +1405,7 @@
       "reviewDir": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision",
       "quality": {
         "status": "below_target",
-        "targetGap": "e1593645の小道改善を維持。外周の旧丸礫はValleyTerrainのMeadowに残るCobble層。既存投影の混合材試作は白い斑と草際の残りがあり、対岸3・4の別FBX試作は露出と接地の改善が不十分。両試作は比較用、PC Player未計測。積雲、草縁、斜面林の独立検収はRES-011。",
+        "targetGap": "e1593645の小道を比較基準に、RockApronと隣接Meadowの局所投影材3組を準備。既存投影箱は選定領域5.23 m²のうち2.75 m²に届く。Track Aは固定配置のタラス3・4で現行外形内に4粒ずつの接地座標を確認。新規Unity比較とPC Playerは未実施。積雲、草縁、斜面林の独立検収はRES-011。",
         "evidence": "D:/AI-Runs/VastCore/environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/index.html",
         "lod": "lod",
         "lod0Triangles": 3963539,
