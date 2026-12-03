@@ -1754,6 +1754,480 @@
       "z": -23.35,
       "scale": 0.78,
       "yaw": 24
+    },
+    {
+      "name": "East middle reading bay table",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Beveled cafe table.prefab",
+      "x": 9.22,
+      "y": 3.7,
+      "z": -14.93,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; Beveled cafe table"
+    },
+    {
+      "name": "East middle reading bay window chair",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": 9.22,
+      "y": 3.7,
+      "z": -15.54,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; Bentwood cafe chair"
+    },
+    {
+      "name": "East middle reading bay aisle chair",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": 8.690000000000001,
+      "y": 3.7,
+      "z": -14.66,
+      "yaw": 130,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; Bentwood cafe chair"
+    },
+    {
+      "name": "East middle reading bay task lamp",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Desk lamp.prefab",
+      "x": 9.5,
+      "y": 4.45,
+      "z": -15.09,
+      "yaw": 18,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; Desk lamp"
+    },
+    {
+      "name": "East middle reading bay bookcase",
+      "role": "landmark",
+      "asset": "ReadingBay_lod0.fbx",
+      "lod1": "ReadingBay_lod1.fbx",
+      "x": 11.05,
+      "y": 3.7,
+      "z": -15.4,
+      "collidable": true,
+      "source": "VastCore original; GeometricLibrary/build_library.py",
+      "materials": [
+        {
+          "slot": "Bronze",
+          "tint": "#A87344",
+          "metallic": 0.73,
+          "smoothness": 0.57
+        },
+        {
+          "slot": "Graphite",
+          "tint": "#353333",
+          "metallic": 0.69,
+          "smoothness": 0.43
+        },
+        {
+          "slot": "Oak",
+          "tint": "#D9B483",
+          "smoothness": 0.34,
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.62,
+          "normalStrength": 0.37
+        },
+        {
+          "slot": "Diffuser",
+          "tint": "#FFF3DD",
+          "smoothness": 0.53
+        },
+        {
+          "slot": "Gasket",
+          "tint": "#2B302E",
+          "smoothness": 0.14
+        },
+        {
+          "slot": "Pages",
+          "tint": "#BFB7A3",
+          "smoothness": 0.16
+        },
+        {
+          "slot": "Cream",
+          "tint": "#C6B082",
+          "smoothness": 0.32
+        },
+        {
+          "slot": "Blue",
+          "tint": "#396A7A",
+          "smoothness": 0.32
+        },
+        {
+          "slot": "Rust",
+          "tint": "#A44835",
+          "smoothness": 0.32
+        },
+        {
+          "slot": "Green",
+          "tint": "#5C6846",
+          "smoothness": 0.32
+        }
+      ],
+      "surfaceLighting": [
+        {
+          "slot": "Bronze",
+          "localLights": true
+        },
+        {
+          "slot": "Graphite",
+          "localLights": true
+        },
+        {
+          "slot": "Oak",
+          "localLights": true
+        },
+        {
+          "slot": "Gasket",
+          "localLights": true
+        },
+        {
+          "slot": "Pages",
+          "localLights": true
+        },
+        {
+          "slot": "Cream",
+          "localLights": true
+        },
+        {
+          "slot": "Blue",
+          "localLights": true
+        },
+        {
+          "slot": "Rust",
+          "localLights": true
+        },
+        {
+          "slot": "Green",
+          "localLights": true
+        },
+        {
+          "slot": "Diffuser",
+          "emission": 0.85
+        }
+      ],
+      "scale": 1,
+      "yaw": 152
+    },
+    {
+      "name": "East upper reading bay table",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Beveled cafe table.prefab",
+      "x": 10.07,
+      "y": 7.3,
+      "z": -14.7,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; Beveled cafe table"
+    },
+    {
+      "name": "East upper reading bay window chair",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": 10.07,
+      "y": 7.3,
+      "z": -15.309999999999999,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; Bentwood cafe chair"
+    },
+    {
+      "name": "East upper reading bay aisle chair",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": 9.540000000000001,
+      "y": 7.3,
+      "z": -14.43,
+      "yaw": 130,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; Bentwood cafe chair"
+    },
+    {
+      "name": "East upper reading bay task lamp",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Desk lamp.prefab",
+      "x": 10.35,
+      "y": 8.05,
+      "z": -14.86,
+      "yaw": 27,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; Desk lamp"
+    },
+    {
+      "name": "East upper reading bay bookcase",
+      "role": "landmark",
+      "asset": "ReadingBay_lod0.fbx",
+      "lod1": "ReadingBay_lod1.fbx",
+      "x": 11.65,
+      "y": 7.3,
+      "z": -15.4,
+      "collidable": true,
+      "source": "VastCore original; GeometricLibrary/build_library.py",
+      "materials": [
+        {
+          "slot": "Bronze",
+          "tint": "#A87344",
+          "metallic": 0.73,
+          "smoothness": 0.57
+        },
+        {
+          "slot": "Graphite",
+          "tint": "#353333",
+          "metallic": 0.69,
+          "smoothness": 0.43
+        },
+        {
+          "slot": "Oak",
+          "tint": "#D9B483",
+          "smoothness": 0.34,
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.62,
+          "normalStrength": 0.37
+        },
+        {
+          "slot": "Diffuser",
+          "tint": "#FFF3DD",
+          "smoothness": 0.53
+        },
+        {
+          "slot": "Gasket",
+          "tint": "#2B302E",
+          "smoothness": 0.14
+        },
+        {
+          "slot": "Pages",
+          "tint": "#BFB7A3",
+          "smoothness": 0.16
+        },
+        {
+          "slot": "Cream",
+          "tint": "#C6B082",
+          "smoothness": 0.32
+        },
+        {
+          "slot": "Blue",
+          "tint": "#396A7A",
+          "smoothness": 0.32
+        },
+        {
+          "slot": "Rust",
+          "tint": "#A44835",
+          "smoothness": 0.32
+        },
+        {
+          "slot": "Green",
+          "tint": "#5C6846",
+          "smoothness": 0.32
+        }
+      ],
+      "surfaceLighting": [
+        {
+          "slot": "Bronze",
+          "localLights": true
+        },
+        {
+          "slot": "Graphite",
+          "localLights": true
+        },
+        {
+          "slot": "Oak",
+          "localLights": true
+        },
+        {
+          "slot": "Gasket",
+          "localLights": true
+        },
+        {
+          "slot": "Pages",
+          "localLights": true
+        },
+        {
+          "slot": "Cream",
+          "localLights": true
+        },
+        {
+          "slot": "Blue",
+          "localLights": true
+        },
+        {
+          "slot": "Rust",
+          "localLights": true
+        },
+        {
+          "slot": "Green",
+          "localLights": true
+        },
+        {
+          "slot": "Diffuser",
+          "emission": 0.85
+        }
+      ],
+      "scale": 1,
+      "yaw": 152
+    },
+    {
+      "name": "West upper reading bay table",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Beveled cafe table.prefab",
+      "x": -8.65,
+      "y": 7.3,
+      "z": -15.14,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; Beveled cafe table"
+    },
+    {
+      "name": "West upper reading bay window chair",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": -8.65,
+      "y": 7.3,
+      "z": -15.75,
+      "yaw": 0,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; Bentwood cafe chair"
+    },
+    {
+      "name": "West upper reading bay aisle chair",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Bentwood cafe chair.prefab",
+      "x": -8.120000000000001,
+      "y": 7.3,
+      "z": -14.870000000000001,
+      "yaw": -130,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; Bentwood cafe chair"
+    },
+    {
+      "name": "West upper reading bay task lamp",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Desk lamp.prefab",
+      "x": -8.93,
+      "y": 8.05,
+      "z": -15.3,
+      "yaw": -27,
+      "scale": 1,
+      "source": "VastCore ModernCity Props kit; Desk lamp"
+    },
+    {
+      "name": "West upper reading bay bookcase",
+      "role": "landmark",
+      "asset": "ReadingBay_lod0.fbx",
+      "lod1": "ReadingBay_lod1.fbx",
+      "x": -10.48,
+      "y": 7.3,
+      "z": -14.770000000000001,
+      "collidable": true,
+      "source": "VastCore original; GeometricLibrary/build_library.py",
+      "materials": [
+        {
+          "slot": "Bronze",
+          "tint": "#A87344",
+          "metallic": 0.73,
+          "smoothness": 0.57
+        },
+        {
+          "slot": "Graphite",
+          "tint": "#353333",
+          "metallic": 0.69,
+          "smoothness": 0.43
+        },
+        {
+          "slot": "Oak",
+          "tint": "#D9B483",
+          "smoothness": 0.34,
+          "color": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_rough_2k.jpg",
+          "tile": 0.62,
+          "normalStrength": 0.37
+        },
+        {
+          "slot": "Diffuser",
+          "tint": "#FFF3DD",
+          "smoothness": 0.53
+        },
+        {
+          "slot": "Gasket",
+          "tint": "#2B302E",
+          "smoothness": 0.14
+        },
+        {
+          "slot": "Pages",
+          "tint": "#BFB7A3",
+          "smoothness": 0.16
+        },
+        {
+          "slot": "Cream",
+          "tint": "#C6B082",
+          "smoothness": 0.32
+        },
+        {
+          "slot": "Blue",
+          "tint": "#396A7A",
+          "smoothness": 0.32
+        },
+        {
+          "slot": "Rust",
+          "tint": "#A44835",
+          "smoothness": 0.32
+        },
+        {
+          "slot": "Green",
+          "tint": "#5C6846",
+          "smoothness": 0.32
+        }
+      ],
+      "surfaceLighting": [
+        {
+          "slot": "Bronze",
+          "localLights": true
+        },
+        {
+          "slot": "Graphite",
+          "localLights": true
+        },
+        {
+          "slot": "Oak",
+          "localLights": true
+        },
+        {
+          "slot": "Gasket",
+          "localLights": true
+        },
+        {
+          "slot": "Pages",
+          "localLights": true
+        },
+        {
+          "slot": "Cream",
+          "localLights": true
+        },
+        {
+          "slot": "Blue",
+          "localLights": true
+        },
+        {
+          "slot": "Rust",
+          "localLights": true
+        },
+        {
+          "slot": "Green",
+          "localLights": true
+        },
+        {
+          "slot": "Diffuser",
+          "emission": 0.85
+        }
+      ],
+      "scale": 1,
+      "yaw": 0
     }
   ],
   "downlights": [
@@ -1888,6 +2362,42 @@
       "intensity": 3.2,
       "range": 4.3,
       "angle": 101
+    },
+    {
+      "name": "East middle reading bay task pool",
+      "at": [
+        9.5,
+        4.83,
+        -15.09
+      ],
+      "kelvin": 3300,
+      "intensity": 1.35,
+      "range": 1.6,
+      "angle": 105
+    },
+    {
+      "name": "East upper reading bay task pool",
+      "at": [
+        10.35,
+        8.43,
+        -14.86
+      ],
+      "kelvin": 3300,
+      "intensity": 1.35,
+      "range": 1.6,
+      "angle": 105
+    },
+    {
+      "name": "West upper reading bay task pool",
+      "at": [
+        -8.93,
+        8.43,
+        -15.3
+      ],
+      "kelvin": 3300,
+      "intensity": 1.35,
+      "range": 1.6,
+      "angle": 105
     }
   ],
   "reflectionProbes": [

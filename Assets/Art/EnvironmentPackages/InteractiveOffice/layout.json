@@ -1534,11 +1534,11 @@
       "role": "context",
       "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
       "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
-      "x": -12.65,
+      "x": -16.4,
       "y": -0.185,
-      "z": -10.3,
+      "z": -16.05,
       "yaw": 0,
-      "scale": 0.49,
+      "scale": 0.82,
       "materials": [
         {
           "slot": "DS011_Baked_searsia_lucida",
@@ -1572,11 +1572,11 @@
       "role": "context",
       "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
       "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
-      "x": -8.6,
+      "x": -9.18,
       "y": -0.185,
-      "z": -10.9,
+      "z": -17.55,
       "yaw": 51,
-      "scale": 0.43,
+      "scale": 0.72,
       "materials": [
         {
           "slot": "DS011_Baked_searsia_lucida",
@@ -2234,6 +2234,76 @@
       ],
       "source": "https://polyhaven.com/a/fir_tree_01 (CC0); Track A-4",
       "lod0ScreenHeight": 0.08
+    },
+    {
+      "name": "Workroom first desk plant",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Desk plant.prefab",
+      "x": -6.61,
+      "y": 0.74,
+      "z": -5.2,
+      "yaw": 14,
+      "scale": 0.72,
+      "source": "VastCore ModernCity Props kit; Desk plant"
+    },
+    {
+      "name": "Workroom files beside desk",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Document binders.prefab",
+      "x": -7.75,
+      "y": 0.74,
+      "z": -5.04,
+      "yaw": -12,
+      "scale": 0.7,
+      "source": "VastCore ModernCity Props kit; Document binders"
+    },
+    {
+      "name": "Workroom south planted court west container",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Limestone planter.prefab",
+      "x": -15.8,
+      "y": -0.18,
+      "z": -15.1,
+      "yaw": 18,
+      "scale": 1.16,
+      "source": "VastCore ModernCity Props kit; Limestone planter"
+    },
+    {
+      "name": "Workroom south planted court east container",
+      "role": "context",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Limestone planter.prefab",
+      "x": -11.85,
+      "y": -0.18,
+      "z": -13.6,
+      "yaw": 24,
+      "scale": 1.1,
+      "source": "VastCore ModernCity Props kit; Limestone planter"
+    }
+  ],
+  "downlights": [
+    {
+      "name": "Workroom second luminaire downlight",
+      "at": [
+        -2.2,
+        2.78,
+        -4.8
+      ],
+      "kelvin": 4250,
+      "intensity": 1.4,
+      "range": 3.45,
+      "angle": 105
+    },
+    {
+      "name": "Workroom west task lamp",
+      "at": [
+        -7.57,
+        1.14,
+        -5.18
+      ],
+      "kelvin": 3200,
+      "intensity": 1.1,
+      "range": 1.45,
+      "angle": 105
     }
   ]
 }

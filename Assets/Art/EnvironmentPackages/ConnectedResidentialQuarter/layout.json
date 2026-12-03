@@ -1429,7 +1429,21 @@
       "z": -6,
       "yaw": -90,
       "scale": 1,
-      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab"
+      "source": "VastCore ModernCity Buildings kit; existing Brick window prefab",
+      "materials": [
+        {
+          "slot": "Facade glazing",
+          "opacity": 0.055,
+          "tint": "#DBCBB5",
+          "smoothness": 0.67
+        }
+      ],
+      "surfaceLighting": [
+        {
+          "slot": "Facade glazing",
+          "reflection": 0.23
+        }
+      ]
     },
     {
       "name": "A level 3 street side 3",
@@ -6278,6 +6292,72 @@
       "z": -8.33,
       "scale": 0.88,
       "yaw": 301
+    },
+    {
+      "name": "Mid-level east loggia outer planter",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Round planter.prefab",
+      "x": 7.49,
+      "y": 3.2,
+      "z": -9.14,
+      "yaw": 30,
+      "scale": 1.05,
+      "source": "VastCore ModernCity Props kit; Round planter"
+    },
+    {
+      "name": "Mid-level east loggia inner planter",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Desk plant.prefab",
+      "x": 7.62,
+      "y": 3.2,
+      "z": -9.66,
+      "yaw": -4,
+      "scale": 1.28,
+      "source": "VastCore ModernCity Props kit; Desk plant"
+    },
+    {
+      "name": "Upper east loggia outer planter",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Round planter.prefab",
+      "x": 7.49,
+      "y": 6.2,
+      "z": 10.86,
+      "yaw": 30,
+      "scale": 1.05,
+      "source": "VastCore ModernCity Props kit; Round planter"
+    },
+    {
+      "name": "Upper east loggia inner planter",
+      "role": "cluster",
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Desk plant.prefab",
+      "x": 7.62,
+      "y": 6.2,
+      "z": 10.34,
+      "yaw": -4,
+      "scale": 1.28,
+      "source": "VastCore ModernCity Props kit; Desk plant"
+    },
+    {
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Sideboard.prefab",
+      "role": "cluster",
+      "source": "VastCore ModernCity Props kit; Sideboard",
+      "name": "A level 3 second window sideboard",
+      "x": -9.12,
+      "y": 6,
+      "z": -6.1,
+      "scale": 1,
+      "yaw": 90
+    },
+    {
+      "asset": "Assets/Art/ModernCity/Prefabs/Props/Desk plant.prefab",
+      "role": "cluster",
+      "source": "VastCore ModernCity Props kit; Desk plant",
+      "name": "A level 3 second window plant",
+      "x": -9.12,
+      "y": 6.82,
+      "z": -6.34,
+      "scale": 1.16,
+      "yaw": 26
     }
   ],
   "decals": [
@@ -6388,6 +6468,18 @@
       ],
       "kelvin": 3600,
       "intensity": 1.65,
+      "range": 3.1,
+      "angle": 100
+    },
+    {
+      "name": "A level 3 second window pool",
+      "at": [
+        -9.62,
+        8.71,
+        -6.1
+      ],
+      "kelvin": 3600,
+      "intensity": 1.38,
       "range": 3.1,
       "angle": 100
     }

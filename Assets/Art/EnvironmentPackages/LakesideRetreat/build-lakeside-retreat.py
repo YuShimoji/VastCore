@@ -342,6 +342,25 @@ def deck_frame():
             block(mesh, x - .106, ground + .108, z - .106, x + .106, ground + .151, z + .106, "Hardware", .004)
     plank(mesh, 8.225, 1.036, 3.21, 8.443, 1.166, 9.162, "DeckWeathered", WOOD_STRIPS[10])
     plank(mesh, 8.225, 1.036, 11.47, 8.443, 1.166, 12.90, "DeckWeathered", WOOD_STRIPS[11])
+    # The approach treads bear on two stepped cedar stringers and stone pads.
+    # Keep the additions below each existing walking surface.
+    for x in (6.03, 7.27):
+        bottom = height(x, 1.76)
+        block(mesh, x - .12, bottom - .09, 1.64, x + .12, bottom + .057, 2.02, "StoneWarm", .021)
+        for i, tread_top in enumerate((.51, .68, .85, 1.03, DECK_Y)):
+            z = 1.60 + i * .32
+            block(mesh, x - .087, tread_top - .35, z + .04,
+                  x + .087, tread_top - .115, z + .44, "Joist", .012)
+        # Plates tie adjacent stringer blocks at two tread joints.
+        for z, tread_top in ((2.34, .85), (2.98, DECK_Y)):
+            side = -1 if x < 6.65 else 1
+            face = x + side * .087
+            block(mesh, min(face, face + side * .017), tread_top - .258, z - .07,
+                  max(face, face + side * .017), tread_top - .145, z + .07, "Hardware", .004)
+            for offset in (-.041, .041):
+                cylinder(mesh, ((face + side * .015, tread_top - .201, z + offset),
+                                (face + side * .027, tread_top - .201, z + offset)),
+                         (.012, .012), 6, "Hardware")
     for z in (9.29, 11.35):
         block(mesh, 10.15, .29, z - .11, 23.52, .538, z + .11, "Joist", .013)
     for x in (10.28, 12.88, 15.49, 18.11, 20.70, 23.43):
