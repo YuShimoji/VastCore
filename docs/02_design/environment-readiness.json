@@ -1402,11 +1402,11 @@
       "scope": "sample_only",
       "license": "Poly Haven / ambientCG CC0 + プロジェクト内地形FBX",
       "notes": "岩裾と小道のデカールを用途別にし、対岸の既存4組のタラスLODを差し替えた。地形、河床の丸礫、草、水、カメラ、歩行ルートを固定。通常入口で48.92 m完走。",
-      "reviewDir": "environment-packages/ground-surface-mission-01/supplemental/delta-review",
+      "reviewDir": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision",
       "quality": {
         "status": "below_target",
-        "targetGap": "2巡の再検収で小道の青灰色の帯と岩側面への投影を解消。岩の手前の旧丸礫と、対岸で中粒が局所的にしか見えない点が美術採択を妨げる。PC Player未計測。積雲、草縁、斜面林の独立検収はRES-011。",
-        "evidence": "D:/AI-Runs/VastCore/environment-packages/ground-surface-mission-01/supplemental/delta-review/index.html",
+        "targetGap": "e1593645の小道改善を維持。外周の旧丸礫はValleyTerrainのMeadowに残るCobble層。既存投影の混合材試作は白い斑と草際の残りがあり、対岸3・4の別FBX試作は露出と接地の改善が不十分。両試作は比較用、PC Player未計測。積雲、草縁、斜面林の独立検収はRES-011。",
+        "evidence": "D:/AI-Runs/VastCore/environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/index.html",
         "lod": "lod",
         "lod0Triangles": 3963539,
         "licenseRecorded": true
