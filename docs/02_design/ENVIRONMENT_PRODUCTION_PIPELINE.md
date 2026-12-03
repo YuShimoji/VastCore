@@ -168,7 +168,7 @@ flowchart TD
 
 ### 4.3 撮影・計測の統一基準
 
-- **入口**: 必ず通常の Unity メニュー／探索入口から開いて確認する（バッチ専用シーンだけの確認で閉じない）。
+- **入口と撮影**: 通常の Unity メニュー／探索入口から開き、既存の Play Mode 自動撮影を使う。[検収の区分](../OPERATOR_WORKFLOW.md#capture-and-input-acceptance) に従う。
 - **比較条件**: 前（HEAD または Round 1）と後（最終版）で、カメラ位置・FOV・seed・太陽高度・天候・波/風の時刻を完全一致させる。
 - **完成想定図と候補の識別**: Canvas から出した画像は元の図に対応する書き出しを使い、Canvas のリンク・版または書き出し情報を残す。実景・別途生成した図も出所を明示する。Unity 側は基準版と候補版の識別子を記録し、想定図と構図に差がある場合は比較できる区間を示す。
 - **比較ページ**: `D:\AI-Runs\VastCore\<作業名>\index.html` に、出典付きの実景・想定図・Unity 前後・通常入口・目標と実装の対応・部位の拡大・全モデル・構築時間／三角形数／GPUを載せる。`python scripts/build-env-review-page.py <作業フォルダ>` で `package-review.json` から生成。Props のバイオーム・パッケージ別一覧 [props-inventory.html](../props-inventory.html) は `python scripts/build-props-inventory.py` で更新。

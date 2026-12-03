@@ -61,6 +61,19 @@ Start from: branch/commit と必要最小限の task/spec/正本パス
 開発AIは Outcome、Scope、Autonomy の内側を自律で進める。新しいPromptは成果単位の完了、
 stop condition、またはユーザーが方向を変えた時に発行する。
 
+## Capture And Input Acceptance
+
+環境の撮影は [DS-015 §4.3](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md#43-撮影計測の統一基準) を使う。建築は `Open Selected Package → Play` から既存の確認カメラ・フレーム取得・動画出力を継承する。同じ候補、入口、条件の動画・画像・計測は比較ページで再利用し、経路を変更する場合は既存方式で成立しない操作を示す。Computer Use は撮影の必須条件にしない。
+
+| 検収 | 操作と証跡 |
+|---|---|
+| A. 自動撮影 | Play Mode の固定視点・確認カメラで画像や動画を取得する。照明の寄与は同一視点で対象の光源だけを切り替える。 |
+| B. ゲーム機能 | `CharacterController.Move`・`TryInteract` などの内部 API で移動・衝突・操作後の状態を確認する。 |
+| C. 入力処理 | Unity Input System の仮想キーを通常の入力処理へ通し、イベントとゲーム内の結果を確認する。 |
+| D. 実操作受入 | 必要な場合に実キーボード・マウスで Game ビューのフォーカス、カーソル、実操作を確認する。 |
+
+各結果は通した経路を添えて記録する。入力受入を待つ間も自動撮影と機能検証を進める。
+
 ## Direction Before Production
 
 手戻りの大きい UI・見た目・コンテンツ変更は次の順で進める。
