@@ -3,7 +3,7 @@
 本ドキュメントは、Unity コンパイルエラーの**予防**と**発生時の体系的診断**手順を定める。
 「エラーが出た → とりあえず直す → 新しいエラー → また直す」の泥沼ループを断ち切るためのプロトコルである。
 
-最終更新: 2026-11-30
+最終更新: 2026-12-05
 
 ---
 
@@ -19,6 +19,8 @@
 3. 追加する using / 参照する型がその参照先に含まれるか確認する
 4. 同名の型が他のアセンブリに存在しないか検索する
 ```
+
+2〜4 のうち、表と asmdef の一致・参照の向き・同名型の重複は `python scripts/check-assemblies.py` が Unity 無しで確かめる（数秒）。asmdef や型を足した後は、Unity を起動する前にこれを通す。
 
 ### 1.2 禁止パターン一覧
 
@@ -49,6 +51,10 @@
 
 - 成功時: `✓ Compilation check passed.` と表示され、終了コード `0` を返す。
 - 失敗時: エラー内容がコンソールおよび `artifacts/logs/compile-check.log` に出力され、非ゼロの終了コードを返す。
+- 終了コードは `check-compile.ps1` と `run-tests.ps1` で共通（`scripts/lib/unity-batch.ps1`）: `0` = 通過、`1` = 検査して問題あり（コンパイルエラー、失敗テスト、実行0件）、`2` = **検査できなかった**（Unity の版が未導入、ライセンス無し、同じプロジェクトを別の Unity が開いている、パッケージ解決の失敗、時間切れ）。`2` を「失敗した」とも「通った」とも報告しない。
+- 起動前に `Temp/UnityLockfile` と同じ `-projectPath` の Unity プロセスを調べ、使用中なら Unity を起動せず `2` で返す。別の場所を確かめる時は `-ProjectPath <写し>`。
+- Unity は `ProjectVersion.txt` と同じ版だけを使う。無ければ `2` で止まり、別の版では開かない（別の版で開くと ProjectSettings・Packages・Library が書き換わる）。別の場所の同じ版は `-UnityPath` か `UNITY_PATH` で渡す。
+- `run-tests.ps1` は結果 XML から件数と失敗したテスト名を出す。絞る時は `-TestFilter <名前か正規表現>`、既にある XML（`unity test` の出力を含む）の要約だけなら `-Summarize <XML>`。止まった Unity を待ち続けないためには `-TimeoutMinutes <分>`。
 
 #### 2.1.2 Editor を開いているとき（Unity CLI と `com.unity.pipeline`）
 `Packages/manifest.json` に `com.unity.pipeline` 1.0.1 がある。Unity CLI（`unity`、Hub 導入分）で、開いている Editor に直接聞ける。同じプロジェクトを開く Editor が複数あり得るので、`--project-path` を毎回付ける。
@@ -60,7 +66,7 @@ unity command console get --project-path <プロジェクト> -- --level error -
 ```
 
 - Editor が起動時からコンパイルエラーを抱えていると Safe Mode になり Pipeline が読み込まれない（exit 7）。そのときは `unity status` でエラーを読み、2.1.1 の経路を使う。
-- テストは Editor を閉じて `unity test <プロジェクト> --mode EditMode --output <Assets 外の XML>`（0=合格、8=失敗あり、6=判定なし）。**該当0件でも exit 0** になるので、XML の `test-run/@total` が 0 なら不合格として扱う（`scripts/run-tests.ps1 -RequireNonZeroTests` と同じ判定）。開いている Editor では `unity command test run --project-path <プロジェクト> -- --mode editor` が使え、こちらは0件一致を exit 2 で拒否する。
+- テストは Editor を閉じて `unity test <プロジェクト> --mode EditMode --output <Assets 外の XML>`（0=合格、8=失敗あり、6=判定なし）。**該当0件でも exit 0** になるので、XML の `test-run/@total` が 0 なら不合格として扱う（`scripts/run-tests.ps1` は常にこの判定をする。`-Summarize <XML>` に渡せば `unity test` の出力も同じ判定で読める）。開いている Editor では `unity command test run --project-path <プロジェクト> -- --mode editor` が使え、こちらは0件一致を exit 2 で拒否する。
 - 2026-11-30 の試験（HEAD `fcff13e`）: `unity recompile` はエラー検出 24 秒・修正後 11 秒、EditMode 759 件は開いた Editor で 125 秒・バッチで 152〜157 秒、`run-tests.ps1` と `unity test` の XML は件数と失敗名が一致。
 
 ### 2.2 エラー発生時の診断フロー
