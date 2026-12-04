@@ -27,6 +27,8 @@ infer current acceptance or compile status from historical notes in this file.
 - Assembly rules: `docs/02_design/ASSEMBLY_ARCHITECTURE.md`
 - Unity code standards: `docs/03_guides/UNITY_CODE_STANDARDS.md`
 - Compile diagnosis: `docs/03_guides/COMPILATION_GUARD_PROTOCOL.md`
+- Checks without Unity (state, assemblies, structure, RegionMap core,
+  textures): `scripts/check-foundation.ps1`
 - Architecture overview: `docs/ARCHITECTURE.md`
 - World-level product purpose: `docs/SSOT_WORLD.md`
 - Spec registry: `docs/spec-index.json`
