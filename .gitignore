@@ -151,3 +151,7 @@ doctor_output.json
 # Non-CC0 audio (Pixabay, Asset Store packs such as Celeris UI). Public repository: keep local only.
 /[Aa]ssets/Audio/Local/
 /[Aa]ssets/Audio/Local.meta
+
+# Python のキャッシュ（scripts/*.py の実行で出来る）
+__pycache__/
+*.py[cod]
