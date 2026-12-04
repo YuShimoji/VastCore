@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$StatePath = 'docs/runtime-state.md',
     [string]$ExpectedBranch = ''
@@ -39,8 +39,29 @@ function Read-StrictUtf8 {
     }
 }
 
+# Repo-relative markdown links must resolve. URLs, other schemes (codex:, recordinator:) and
+# machine-local absolute paths (D:/AI-Runs/...) are outside the repository and are not checked.
+function Test-RelativeLinks {
+    param([string]$RelativePath, [string]$Text)
+
+    $directory = Split-Path -Parent (Join-Path $repoRoot $RelativePath)
+    $seen = @{}
+    foreach ($match in [regex]::Matches($Text, '\]\(\s*<?([^)>\s]+)>?[^)]*\)')) {
+        $target = $match.Groups[1].Value
+        if ($seen.ContainsKey($target)) { continue }
+        $seen[$target] = $true
+        if ($target -match '^[a-zA-Z][a-zA-Z0-9+.-]*:' -or $target.StartsWith('#') -or $target.StartsWith('/')) { continue }
+        $filePart = [Uri]::UnescapeDataString(($target -split '#', 2)[0])
+        if (-not $filePart) { continue }
+        if (-not (Test-Path -LiteralPath (Join-Path $directory $filePart))) {
+            Add-StateError "Dead link in ${RelativePath}: $target"
+        }
+    }
+}
+
 $canonicalPaths = @(
     'AGENTS.md',
+    'CONTINUATION.md',
     'docs/REPO_LOCAL_RULES.md',
     'docs/runtime-state.md',
     'docs/INVARIANTS.md',
@@ -59,6 +80,30 @@ foreach ($path in $canonicalPaths) {
     $hasCommonMojibake = $commonMojibakeChars | Where-Object { $text.Contains($_) }
     if ($text.Contains([char]0xFFFD) -or $hasCommonMojibake) {
         Add-StateError "Possible mojibake in canonical file: $path"
+    }
+    Test-RelativeLinks -RelativePath $path -Text $text
+}
+
+# CONTINUATION.md at the repository root is the restart entry (current position, pending decisions,
+# next step). The authoring hook checks the same contract only inside one agent's sessions; checking
+# it here makes every agent and CI agree: the six headings in this order, 150 lines, 32 KB.
+$continuationHeadings = @('目標と完成条件', '現在地', '判断待ち', '次の一手', 'ブロッカー', '引き継ぎ')
+$continuation = (Read-StrictUtf8 'CONTINUATION.md').TrimStart([char]0xFEFF)
+if ($continuation) {
+    $continuationLines = ($continuation -replace '\r?\n$', '') -split '\r?\n'
+    if ($continuationLines.Count -gt 150) {
+        Add-StateError "CONTINUATION.md has $($continuationLines.Count) lines, over the 150-line limit."
+    }
+    $continuationBytes = [System.Text.Encoding]::UTF8.GetByteCount($continuation)
+    if ($continuationBytes -gt 32768) {
+        Add-StateError "CONTINUATION.md is $continuationBytes bytes, over the 32768-byte limit."
+    }
+    $next = 0
+    foreach ($line in $continuationLines) {
+        if ($next -lt $continuationHeadings.Count -and $line.StartsWith("## $($continuationHeadings[$next])")) { $next++ }
+    }
+    if ($next -lt $continuationHeadings.Count) {
+        Add-StateError "CONTINUATION.md is missing heading '## $($continuationHeadings[$next])' or has it out of order."
     }
 }
 

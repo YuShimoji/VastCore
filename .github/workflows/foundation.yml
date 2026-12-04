@@ -1,0 +1,54 @@
+name: Foundation Checks
+
+# Unity を使わない基盤の検査（scripts/check-foundation.ps1）。ライセンス無しで毎回走る。
+# 手元と同じスクリプトを呼ぶので、手元で通れば CI でも通る。
+# テクスチャの検査は texture-audit.yml が持つので、ここでは外す。
+on:
+  push:
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/ProjectVersion.txt"
+      - "docs/**"
+      - "scripts/**"
+      - "tools/**"
+      - "AGENTS.md"
+      - ".github/workflows/foundation.yml"
+  pull_request:
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/ProjectVersion.txt"
+      - "docs/**"
+      - "scripts/**"
+      - "tools/**"
+      - "AGENTS.md"
+      - ".github/workflows/foundation.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: vastcore-foundation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run the checks and their self-tests
+        shell: pwsh
+        run: ./scripts/check-foundation.ps1 -Skip textures -SelfTest -ShowOutput

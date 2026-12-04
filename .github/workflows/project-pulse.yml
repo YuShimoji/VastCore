@@ -7,6 +7,8 @@ on:
       - "codex/**"
       - "feature/**"
     paths:
+      - AGENTS.md
+      - CONTINUATION.md
       - docs/runtime-state.md
       - docs/REPO_LOCAL_RULES.md
       - docs/INVARIANTS.md
@@ -19,6 +21,8 @@ on:
       - .github/workflows/project-pulse.yml
   pull_request:
     paths:
+      - AGENTS.md
+      - CONTINUATION.md
       - docs/runtime-state.md
       - docs/REPO_LOCAL_RULES.md
       - docs/INVARIANTS.md
