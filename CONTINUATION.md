@@ -15,6 +15,7 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 - 段9 は素材が先（2026-11-29 本人）。近景の街路樹2種・戸建て・2〜8階の中層棟・物置・駐車車両は着地確認済み。
 - PC Player の街（seed 9）は着地後2秒の最大 15.4〜20.9 ms・草 0.847〜1.238秒で合格。
 - 巨大構造物は形の画像の道具待ち（記名ノート `01M826EJVYAQ286JCV61M303BM`）。
+- 基盤（2026-12-05）: Unity を使わない検査は `./scripts/check-foundation.ps1` の1コマンド。状態・[アセンブリ構成](docs/02_design/ASSEMBLY_ARCHITECTURE.md)・構造・RegionMap Core は通過、テクスチャだけ TX002 2件で赤（次の一手）。Unity の検査の終了コードは 0 通過・1 問題あり・2 検査できず（[手順](docs/03_guides/COMPILATION_GUARD_PROTOCOL.md)）。
 
 ## 判断待ち
 
@@ -25,6 +26,9 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 | V3 | 段9 近景の駐車車両の個別美術 | 受け入れる／直す点を書く／未確認 | 他の街区へ展開するか | 車の美術の確定 | `01M8ZG0W9K19EX6NWGC6ZEG6WV` |
 | V4 | 写真の縮尺の細部と Voyage 手動操作・物理パッドの本人確認 | 項目ごとに受け入れる／直す点を書く／未確認 | 受入済みとして記録するか | 両機能の受入記録 | `01M8ZG2VYJJZ3B3FY9MTJEF7N1` |
 | V5 | Hydrology（住宅の流下・河川の増減水）の美術 | 採用／直す点を書く／保留 | Mission 03・04 の美術が確定する | Hydrology の美術確定 | `01M8ZG2Y7P9HH64FAMVEJ63473` |
+| V6 | 一度も走っていない CI 2本（CodeQL・Markdown lint。対象が存在しない `develop`） | 削除／実際のブランチ向けに直す／そのまま | 直すと Codex 側の PR にも検査結果が付く | 2本の変更（決まるまで現状） | `01M9170ZHP31D1VZ1RF84PCZQ3` |
+| V7 | 状態文書を CONTINUATION.md 1本にまとめる時期 | Codex 側の統合の節目／今すぐ／2本のまま | 今すぐだと runtime-state を編集中の5つの worktree で衝突する | Pulse と検査の読み先の付け替え | 同上 |
+| V8 | ProjectSettings の `.asset` 25件を Git LFS から外すか | 統合の節目に外す／今のまま | 外すと設定の差分が読め、行単位で merge できる | `.gitattributes` の変更と25件の入れ直し | 同上 |
 
 止めているもの（動き・音・サーチのゲーム性・命名・段6）は本人の再開指示を待つ停止で、判断の問いではないため表に入れない。
 
@@ -33,17 +37,19 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 - 開発担当（Claude または Codex）: [台帳の RES-009](docs/02_design/environment-readiness.json) を確認し、遠景の木を写実部品で SP-021 4.2節の 9-3 へ進める。終了条件は着地の負荷の範囲で遠景樹が出ること。
 - 都市構造物・屋外設備は都市路面・建築物と別の開発ライン。[既存の接続管担当](codex://threads/01a235ae-c620-7772-affa-394d02405ea9) が物置の反映・追加計測と住宅 Hydrology Pilot のタンク・接続管を継承し、一般の本編住宅区画への配置候補を作る。終了条件は通常入口で接続・材質・LOD を比較できること。[個別監修](https://chatgpt.com/c/6b0e46e4-56d0-83ec-bf71-b2eee32e0214)
 - 開発担当: AlpineRiverReach の最終比較を独立検収へ渡す（`escalated_boundary`）。
-- 本人: V1〜V5 に回答する。巨大構造物用の画像生成の道具を用意する。
+- 屋外設備の担当（上の接続管担当）: `Assets/Art/EnvironmentPackages/UrbanSuburbanResidentialHydrology/` の `paint.png`・`poly.png` の出所を `texture-source.json` に書く（TX002）。この2件で `check-textures.ps1` と EditMode の `StaticAudit_ProjectHasNoErrors` が赤で、push すると Texture Audit の CI も赤になる。終了条件は `./scripts/check-textures.ps1` が error 0。出所は作った担当しか分からないため、他の担当は代筆しない。
+- 各 worktree の持ち主: `docs/04_reports/LEGACY_UI_MIGRATION_REPORT.md` の未コミット差分は、Editor 起動ごとの自動スキャンが書いていたもの（`3626f506` で停止）。この commit を取り込んだ後は `git checkout -- docs/04_reports/LEGACY_UI_MIGRATION_REPORT.md` で戻してよい。
+- 本人: V1〜V8 に回答する。巨大構造物用の画像生成の道具を用意する。
 
 ## ブロッカー
 
 - 巨大構造物: 形の方向を決める4枚の画像の道具が無い。解消は本人の道具の用意で、届いたら開発担当が4枚を生成して問いを送る。
 - Unity バッチ: Hub 必須（`No valid Unity Editor license found`、exit 198）。起動中の Editor がプロジェクトを占有する時は写し `D:\vcv\VastCore` で確かめる。
-- 状態文書の統一が途中: [docs/runtime-state.md](docs/runtime-state.md) は `.github/workflows/project-pulse.yml`・`scripts/check-project-state.ps1`・`scripts/build-work-hub.py` が読む。一本化には Pulse と検査スクリプトの付け替えが要り、持ち主の判断を待つ。
+- 状態文書の統一が途中: [docs/runtime-state.md](docs/runtime-state.md) は `.github/workflows/project-pulse.yml`・`scripts/check-project-state.ps1`・`scripts/build-work-hub.py` が読む。一本化には Pulse と検査スクリプトの付け替えが要り、時期は V7 の回答で決まる。それまで検査は2本とも見る。
 
 ## 引き継ぎ
 
-- 実装commit: `f27a0d6d`。HEAD はこの文書を追加したcommit。
-- テスト: 段9 の PC Player 計測（seed 9、3回合格）と EditMode `VoyageNarrativeTests` 5/5（2026-12-01）。この文書の追加ではテストを再実行していない。
-- 上流: origin より18件先行（他担当の未pushのcommit）。この文書のcommitを含め未push。他担当の push を待つ。
-- 作業ツリー: 他担当の未コミット変更（ModernCity の material・QualitySettings・packages-lock など21件）を保持し、このcommitに含めない。
+- 実装commit: 見た目は `f27a0d6d`。基盤は `319dd411`（アセンブリ検査と正本）・`3a22f7f3`（Unity の検査）・`f7ba755d`（検査の入口と CI）・`3626f506`（自動スキャンの停止）。HEAD はこの文書を更新したcommit。
+- テスト（2026-12-05、メインの checkout、Unity 6000.3.6f1）: コンパイル通過。EditMode 766件中 765 合格、失敗は `TexturePipelineTests.StaticAudit_ProjectHasNoErrors` の1件（次の一手の TX002）。以前の「751/759・失敗8件」は写しでの値で、この checkout では再現しない。PlayMode と PC Player の計測は今回再実行していない（段9 の計測は 2026-12-01 の値）。
+- 上流: origin より27件先行（他担当の未pushの20件と、基盤の7件）。未push。新しい CI（`foundation.yml`）は push 後に初めて走るので、ワークフロー自体は未確認。
+- 作業ツリー: 他担当の未コミット変更（ModernCity の material・QualitySettings・packages-lock など20件）を保持し、基盤のcommitに含めていない。Unity の実行前後でハッシュが同じことを確かめた。
