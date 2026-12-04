@@ -31,6 +31,7 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 ## 次の一手
 
 - 開発担当（Claude または Codex）: [台帳の RES-009](docs/02_design/environment-readiness.json) を確認し、遠景の木を写実部品で SP-021 4.2節の 9-3 へ進める。終了条件は着地の負荷の範囲で遠景樹が出ること。
+- 都市構造物・屋外設備は都市路面・建築物と別の開発ライン。[既存の接続管担当](codex://threads/01a235ae-c620-7772-affa-394d02405ea9) が物置の反映・追加計測と住宅 Hydrology Pilot のタンク・接続管を継承し、一般の本編住宅区画への配置候補を作る。終了条件は通常入口で接続・材質・LOD を比較できること。[個別監修](https://chatgpt.com/c/6b0e46e4-56d0-83ec-bf71-b2eee32e0214)
 - 開発担当: AlpineRiverReach の最終比較を独立検収へ渡す（`escalated_boundary`）。
 - 本人: V1〜V5 に回答する。巨大構造物用の画像生成の道具を用意する。
 
