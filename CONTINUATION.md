@@ -52,4 +52,5 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 - 実装commit: 見た目は `f27a0d6d`。基盤は `319dd411`（アセンブリ検査と正本）・`3a22f7f3`（Unity の検査）・`f7ba755d`（検査の入口と CI）・`3626f506`（自動スキャンの停止）。HEAD はこの文書を更新したcommit。
 - テスト（2026-12-05、メインの checkout、Unity 6000.3.6f1）: コンパイル通過。EditMode 766件中 765 合格、失敗は `TexturePipelineTests.StaticAudit_ProjectHasNoErrors` の1件（次の一手の TX002）。以前の「751/759・失敗8件」は写しでの値で、この checkout では再現しない。PlayMode と PC Player の計測は今回再実行していない（段9 の計測は 2026-12-01 の値）。
 - 上流: origin より27件先行（他担当の未pushの20件と、基盤の7件）。未push。新しい CI（`foundation.yml`）は push 後に初めて走るので、ワークフロー自体は未確認。
-- 作業ツリー: 他担当の未コミット変更（ModernCity の material・QualitySettings・packages-lock など20件）を保持し、基盤のcommitに含めていない。Unity の実行前後でハッシュが同じことを確かめた。
+- 作業ツリー: 他担当の未コミット変更（ModernCity の material・QualitySettings・packages-lock など20件）を保持し、基盤のcommitに含めていない。追跡中の変更16件は Unity の実行前後でハッシュが同じ。
+- 注意（2026-12-05 に実際に起きた）: 未追跡の `Assets/Resources/Stamps/` は空フォルダ3つと `.meta` 4件だけで、EditMode を全件回すと `StampExporterPersistenceTests` の後始末（空のフォルダだけ消す）が丸ごと消す。この日の全件実行で消えたため、同じ構成を写し `D:\vcv\VastCore` から戻した（写しと `props-catalog-foundation` で GUID が一致。元のハッシュは取っておらず同一性は未確認）。この checkout で全件を回す前に、未追跡も含めて退避する。
