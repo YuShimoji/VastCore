@@ -15,7 +15,7 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 - 段9 は素材が先（2026-11-29 本人）。近景の街路樹2種・戸建て・2〜8階の中層棟・物置・駐車車両は着地確認済み。
 - PC Player の街（seed 9）は着地後2秒の最大 15.4〜20.9 ms・草 0.847〜1.238秒で合格。
 - 巨大構造物は形の画像の道具待ち（記名ノート `01M826EJVYAQ286JCV61M303BM`）。
-- 基盤（2026-12-05）: Unity を使わない検査は `./scripts/check-foundation.ps1` の1コマンドで、同じ検査が CI（Foundation Checks、テクスチャは Texture Audit）でも走る。状態・[アセンブリ構成](docs/02_design/ASSEMBLY_ARCHITECTURE.md)・構造・RegionMap Core は通過、テクスチャだけ TX002 2件で赤（次の一手）。Unity の検査の終了コードは 0 通過・1 問題あり・2 検査できず（[手順](docs/03_guides/COMPILATION_GUARD_PROTOCOL.md)）。
+- 基盤（2026-12-05）: Unity を使わない検査は `./scripts/check-foundation.ps1` の1コマンドで、同じ検査が CI（Foundation Checks、テクスチャは Texture Audit）でも走る。状態・[アセンブリ構成](docs/02_design/ASSEMBLY_ARCHITECTURE.md)・構造・RegionMap Core は通過、Texture Audit の既報 TX002 2件は出所を回復し、ローカル静的監査で解消を確認。CI・Unity EditMode は修正後未実行。Unity の検査の終了コードは 0 通過・1 問題あり・2 検査できず（[手順](docs/03_guides/COMPILATION_GUARD_PROTOCOL.md)）。
 
 ## 判断待ち
 
@@ -32,9 +32,9 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 ## 次の一手
 
 - 開発担当（Claude または Codex）: [台帳の RES-009](docs/02_design/environment-readiness.json) を確認し、遠景の木を写実部品で SP-021 4.2節の 9-3 へ進める。終了条件は着地の負荷の範囲で遠景樹が出ること。
-- 都市構造物・屋外設備は都市路面・建築物と別の開発ライン。[既存の接続管担当](codex://threads/01a235ae-c620-7772-affa-394d02405ea9) が物置の反映・追加計測と住宅 Hydrology Pilot のタンク・接続管を継承し、一般の本編住宅区画への配置候補を作る。終了条件は通常入口で接続・材質・LOD を比較できること。[個別監修](https://chatgpt.com/c/6b0e46e4-56d0-83ec-bf71-b2eee32e0214)
+- 都市構造物・屋外設備は都市路面・建築物と別ライン。[既存の接続管担当](codex://threads/01a235ae-c620-7772-affa-394d02405ea9) の別棟 BrickBungalow は Unity 技術検収通過、本人の美術採択・本編反映は保留。通常探索の現行住宅 FBX は LOD0 に 90 mm 角縦樋、既存集水器は丸管用の内径 91.4 mm で、角型にはそのまま流用できない。展開時は角型集水器の壁側離隔と住宅 LOD1 での見え方を検証用区画 1 件で確認する。[個別監修](https://chatgpt.com/c/6b0e46e4-56d0-83ec-bf71-b2eee32e0214)
 - 開発担当: AlpineRiverReach の最終比較を独立検収へ渡す（`escalated_boundary`）。
-- 屋外設備の担当（上の接続管担当）: `Assets/Art/EnvironmentPackages/UrbanSuburbanResidentialHydrology/` の `paint.png`・`poly.png` の出所を `texture-source.json` に書く（TX002）。この2件で `check-textures.ps1`・EditMode の `StaticAudit_ProjectHasNoErrors`・CI の Texture Audit（2026-12-05 の push から）が赤。終了条件は `./scripts/check-textures.ps1` が error 0。出所は作った担当しか分からないため、他の担当は代筆しない。
+- 屋外設備の担当: [住宅 Hydrology Pilot の出所記録](Assets/Art/EnvironmentPackages/UrbanSuburbanResidentialHydrology/texture-source.json) に Dots Phase 02 の生成元を記録。両 PNG は納品 ZIP・納品マニフェスト・Git LFS の SHA-256 と一致し、納品コードとリポジトリの再生成コードで RGB 全画素が一致。静的監査は 489 枚、error 0・warning 50。上流での確認は共有を許可された版で Texture Audit と対象 EditMode に絞る。
 - 各 worktree の持ち主: `docs/04_reports/LEGACY_UI_MIGRATION_REPORT.md` の未コミット差分は、Editor 起動ごとの自動スキャンが書いていたもの（`3626f506` で停止）。この commit を取り込んだ後は `git checkout -- docs/04_reports/LEGACY_UI_MIGRATION_REPORT.md` で戻してよい。
 - 統合の節目（`docs/runtime-state.md` を編集中の Codex 側 worktree がこの branch へ統合された時点）で、基盤の担当が2つを行う（2026-12-05 本人決定）: 状態文書を CONTINUATION.md 1本にまとめ、Pulse・`check-project-state.ps1`・`build-work-hub.py` の読み先を付け替える。ProjectSettings の `.asset` 25件を `.gitattributes` の LFS 対象から外して入れ直す。
 - 本人: V1〜V5 に回答する。巨大構造物用の画像生成の道具を用意する。

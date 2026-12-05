@@ -1,0 +1,16 @@
+{
+  "sets": [
+    {
+      "files": [
+        "paint.png",
+        "poly.png"
+      ],
+      "origin": "generated",
+      "source": "VastCore_Environment_Phase02.zip!/VastCore-Environment-Phase02/SOURCE_MANIFEST.json",
+      "author": "Dots (VastCore Phase 02)",
+      "license": "project",
+      "generator": "scripts/generate-phase02-rainwater-textures.py",
+      "notes": "Commissioned Phase 02 delivery. The delivery manifest grants no external distribution license. The original generator is source/generators/texture_maps.py in the same archive. It creates 512 x 512 RGB base colors with Python, NumPy and Pillow from seeded trigonometric variation and grain, without external images. The repository generator reproduces only these two maps. paint.png (enamel, seed 4141, SHA-256 55cd20c2c29a6bff72a5b0531e2d2b259892d5836805ec92938f7560eeacd8ce) was also reused unchanged in the Supplemental Asset Order 01 connector ZIP. poly.png (olive HDPE, seed 4142, SHA-256 8eb002e233908d5793a7f97ccf995600f9553197612f76603ee3d37045706e7f) comes from the original Phase 02 kit. Both Hydrology Pilot files match the Phase 02 archive textures/ entries and their recorded hashes."
+    }
+  ]
+}
