@@ -26,9 +26,6 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 | V3 | 段9 近景の駐車車両の個別美術 | 受け入れる／直す点を書く／未確認 | 他の街区へ展開するか | 車の美術の確定 | `01M8ZG0W9K19EX6NWGC6ZEG6WV` |
 | V4 | 写真の縮尺の細部と Voyage 手動操作・物理パッドの本人確認 | 項目ごとに受け入れる／直す点を書く／未確認 | 受入済みとして記録するか | 両機能の受入記録 | `01M8ZG2VYJJZ3B3FY9MTJEF7N1` |
 | V5 | Hydrology（住宅の流下・河川の増減水）の美術 | 採用／直す点を書く／保留 | Mission 03・04 の美術が確定する | Hydrology の美術確定 | `01M8ZG2Y7P9HH64FAMVEJ63473` |
-| V6 | 一度も走っていない CI 2本（CodeQL・Markdown lint。対象が存在しない `develop`） | 削除／実際のブランチ向けに直す／そのまま | 直すと Codex 側の PR にも検査結果が付く | 2本の変更（決まるまで現状） | `01M9170ZHP31D1VZ1RF84PCZQ3` |
-| V7 | 状態文書を CONTINUATION.md 1本にまとめる時期 | Codex 側の統合の節目／今すぐ／2本のまま | 今すぐだと runtime-state を編集中の5つの worktree で衝突する | Pulse と検査の読み先の付け替え | 同上 |
-| V8 | ProjectSettings の `.asset` 25件を Git LFS から外すか | 統合の節目に外す／今のまま | 外すと設定の差分が読め、行単位で merge できる | `.gitattributes` の変更と25件の入れ直し | 同上 |
 
 止めているもの（動き・音・サーチのゲーム性・命名・段6）は本人の再開指示を待つ停止で、判断の問いではないため表に入れない。
 
@@ -39,18 +36,19 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 - 開発担当: AlpineRiverReach の最終比較を独立検収へ渡す（`escalated_boundary`）。
 - 屋外設備の担当（上の接続管担当）: `Assets/Art/EnvironmentPackages/UrbanSuburbanResidentialHydrology/` の `paint.png`・`poly.png` の出所を `texture-source.json` に書く（TX002）。この2件で `check-textures.ps1`・EditMode の `StaticAudit_ProjectHasNoErrors`・CI の Texture Audit（2026-12-05 の push から）が赤。終了条件は `./scripts/check-textures.ps1` が error 0。出所は作った担当しか分からないため、他の担当は代筆しない。
 - 各 worktree の持ち主: `docs/04_reports/LEGACY_UI_MIGRATION_REPORT.md` の未コミット差分は、Editor 起動ごとの自動スキャンが書いていたもの（`3626f506` で停止）。この commit を取り込んだ後は `git checkout -- docs/04_reports/LEGACY_UI_MIGRATION_REPORT.md` で戻してよい。
-- 本人: V1〜V8 に回答する。巨大構造物用の画像生成の道具を用意する。
+- 統合の節目（`docs/runtime-state.md` を編集中の Codex 側 worktree がこの branch へ統合された時点）で、基盤の担当が2つを行う（2026-12-05 本人決定）: 状態文書を CONTINUATION.md 1本にまとめ、Pulse・`check-project-state.ps1`・`build-work-hub.py` の読み先を付け替える。ProjectSettings の `.asset` 25件を `.gitattributes` の LFS 対象から外して入れ直す。
+- 本人: V1〜V5 に回答する。巨大構造物用の画像生成の道具を用意する。
 
 ## ブロッカー
 
 - 巨大構造物: 形の方向を決める4枚の画像の道具が無い。解消は本人の道具の用意で、届いたら開発担当が4枚を生成して問いを送る。
 - Unity バッチ: Hub 必須（`No valid Unity Editor license found`、exit 198）。起動中の Editor がプロジェクトを占有する時は写し `D:\vcv\VastCore` で確かめる。
-- 状態文書の統一が途中: [docs/runtime-state.md](docs/runtime-state.md) は `.github/workflows/project-pulse.yml`・`scripts/check-project-state.ps1`・`scripts/build-work-hub.py` が読む。一本化には Pulse と検査スクリプトの付け替えが要り、時期は V7 の回答で決まる。それまで検査は2本とも見る。
+- 状態文書の統一が途中: [docs/runtime-state.md](docs/runtime-state.md) は `.github/workflows/project-pulse.yml`・`scripts/check-project-state.ps1`・`scripts/build-work-hub.py` が読む。一本化には Pulse と検査スクリプトの付け替えが要り、統合の節目に行う（次の一手）。それまで検査は2本とも見る。
 
 ## 引き継ぎ
 
 - 実装commit: 見た目は `f27a0d6d`。基盤は `319dd411`（アセンブリ検査と正本）・`3a22f7f3`（Unity の検査）・`f7ba755d`（検査の入口と CI）・`3626f506`（自動スキャンの停止）。HEAD はこの文書を更新したcommit。
 - テスト（2026-12-05、メインの checkout、Unity 6000.3.6f1）: コンパイル通過。EditMode 766件中 765 合格、失敗は `TexturePipelineTests.StaticAudit_ProjectHasNoErrors` の1件（次の一手の TX002）。以前の「751/759・失敗8件」は写しでの値で、この checkout では再現しない。PlayMode と PC Player の計測は今回再実行していない（段9 の計測は 2026-12-01 の値）。
-- 上流: push 済み（2026-12-05、本人の指示。他担当の20件を含む）。`c533d533` の CI は Foundation Checks（初回、状態・アセンブリ・構造・RegionMap Core が通過）と Project State and Pulse が成功、Texture Audit は次の一手の TX002 2件だけで失敗。
+- 上流: push 済み（2026-12-05、本人の指示。他担当の20件を含む）。`c533d533` の CI は Foundation Checks（初回、状態・アセンブリ・構造・RegionMap Core が通過）と Project State and Pulse が成功、Texture Audit は次の一手の TX002 2件だけで失敗。CodeQL・Markdown lint は 2026-02-09 から更新の無い `develop` だけで走る設定だったため削除した（本人決定。`.markdownlint.json` は編集器用に残す）。
 - 作業ツリー: 他担当の未コミット変更（ModernCity の material・QualitySettings・packages-lock など20件）を保持し、基盤のcommitに含めていない。そのうち内容のある追跡中の変更13件は、Unity の実行前後でハッシュが同じ。
 - 注意（2026-12-05 に実際に起きた）: 未追跡の `Assets/Resources/Stamps/` は空フォルダ3つと `.meta` 4件だけで、EditMode を全件回すと `StampExporterPersistenceTests` の後始末（空のフォルダだけ消す）が丸ごと消す。この日の全件実行で消えたため、同じ構成を写し `D:\vcv\VastCore` から戻した（写しと `props-catalog-foundation` で GUID が一致。元のハッシュは取っておらず同一性は未確認）。この checkout で全件を回す前に、未追跡も含めて退避する。
