@@ -155,3 +155,6 @@ doctor_output.json
 # Python のキャッシュ（scripts/*.py の実行で出来る）
 __pycache__/
 *.py[cod]
+
+# Recordinator task binding (local to each checkout)
+.recordinator-local/
