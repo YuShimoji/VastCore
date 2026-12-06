@@ -49,6 +49,15 @@ jobs:
         with:
           node-version: "22"
 
+      # model_trial_loop.py measures images with NumPy and Pillow; nothing else is installed
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install the model-trial dependencies
+        run: python -m pip install --disable-pip-version-check "numpy>=2,<3" "pillow>=11,<13"
+
       - name: Run the checks and their self-tests
         shell: pwsh
-        run: ./scripts/check-foundation.ps1 -Skip textures,model-trials -SelfTest -ShowOutput
+        run: ./scripts/check-foundation.ps1 -Skip textures -SelfTest -ShowOutput
