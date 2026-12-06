@@ -51,4 +51,4 @@ jobs:
 
       - name: Run the checks and their self-tests
         shell: pwsh
-        run: ./scripts/check-foundation.ps1 -Skip textures -SelfTest -ShowOutput
+        run: ./scripts/check-foundation.ps1 -Skip textures,model-trials -SelfTest -ShowOutput

@@ -20,6 +20,7 @@ param(
 #   structure    manifest/lock, JSON, GUIDs, .meta pairs, path case  (codex/check.mjs)
 #   region-core  RegionMap/Core compiles without UnityEngine, C# 9   (tools/RegionMapPreview)
 #   textures     static texture rules                                (check-textures.ps1)
+#   model-trials model comparison loop self-test (numpy, Pillow)     (model_trial_loop.py)
 #
 # Exit code: 0 = all passed, 1 = at least one check found problems,
 # 2 = nothing failed but at least one check could not run (tool missing).
@@ -77,6 +78,9 @@ $checks['region-core'].Runs.Add(@('build', (Join-Path $repoRoot 'tools/RegionMap
 $checks['textures'] = New-Check -Tool $shell
 if ($SelfTest) { $checks['textures'].Runs.Add(@('-NoProfile', '-File', $texturesScript, '-SelfTest')) }
 $checks['textures'].Runs.Add(@('-NoProfile', '-File', $texturesScript))
+
+$checks['model-trials'] = New-Check -Tool $python -Missing 'python not found'
+$checks['model-trials'].Runs.Add(@((Join-Path $PSScriptRoot 'model_trial_loop.py'), 'selftest'))
 
 # `-File script.ps1 -Only a,b` hands the list over as one string, so split it here.
 $Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })

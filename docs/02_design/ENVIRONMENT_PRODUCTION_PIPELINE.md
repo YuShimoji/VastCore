@@ -254,4 +254,5 @@ Codex・Claude・Antigravity のいずれが環境パッケージを提出する
   - **新規 `.cs` / 新規 `.shader` 作成禁止**: パッケージ固有の `new Mesh` ビルダーや専用シェーダーを作らず、`Assets/Art/EnvironmentPackages/<Id>/layout.json` と共通 `RegionEnvironmentPackageMenu` のみで組む。
   - **30 m 空中切断・`URP/Unlit` 写真看板・非一様引き潰し禁止**: 地形と水面は外周（180〜300 m）まで連続させ、手前 35 m に高密度部品を集中させる。スキャン資産の `scaleXYZ` 最大/最小軸比は `1.25` 以内（エンジン上限 `1.35`）とする。
   - **高速確認と 2 巡上限**: 開いた検証 Editor への `unity recompile` と `-environmentQuickReview true`（`ground-38.png` 1枚）で回し、各巡で `env_look_preflight.py compare`（`detailGap`）と `scripts/env_package_code_audit.py` の両方を実行する。**2 巡で `below` が残る要素はシーン側での座標微調整を即停止し、不足部品仕様を Track A へ差し戻す。**
+  - 候補モデルの比較・原因切り分けの反復: `python scripts/model_trial_loop.py guide`
   - 返却時は `check-env-package-review.ps1 -RequireGroundEvidence -RequirePartsGate -RequireSpatialTechGate -RequireCodeAndVisualAudit` を通過させる（`-RequireSpatialTechGate` 指定時は `env_package_code_audit.py` が自動実行される）。
