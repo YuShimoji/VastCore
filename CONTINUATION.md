@@ -32,6 +32,7 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 ## 次の一手
 
 - 開発担当（Claude または Codex）: [台帳の RES-009](docs/02_design/environment-readiness.json) を確認し、遠景の木を写実部品で SP-021 4.2節の 9-3 へ進める。終了条件は着地の負荷の範囲で遠景樹が出ること。
+- RES-009 のローカル実機検収順は、段9-3のGPU単独計測 → 車室直上の独立再現 → 段9-5の通常ダイブ比較。段9-5に `codex/runtime-asset-placement` の `d9f763b1`（計測CLI基準 `0101234a`、元 `111ff985`）を登録済み、枠は未割当。段9-3の判定後に採用LODを両版で揃え、割当後に分離コピーで専用Playerを作る。seed 9の住宅地 `59.30,68.41` と中心街通路 `58.0485,70.9350` で実体化待ち、着地後2秒の最大33 ms以下・草表示2秒以内、隣接チャンク移動・再入場の欠落と重複を比較する。[CPU比較](<D:/AI-Runs/VastCore/stage9-runtime-placement/comparison.csv>)。
 - 都市構造物・屋外設備は都市路面・建築物と別ライン。[既存の接続管担当](codex://threads/01a235ae-c620-7772-affa-394d02405ea9) の別棟 BrickBungalow は Unity 技術検収通過、本人の美術採択・本編反映は保留。通常探索の現行住宅 FBX は LOD0 に 90 mm 角縦樋、既存集水器は丸管用の内径 91.4 mm で、角型にはそのまま流用できない。展開時は角型集水器の壁側離隔と住宅 LOD1 での見え方を検証用区画 1 件で確認する。[個別監修](https://chatgpt.com/c/6b0e46e4-56d0-83ec-bf71-b2eee32e0214)
 - 開発担当: AlpineRiverReach の最終比較を独立検収へ渡す（`escalated_boundary`）。
 - 屋外設備の担当: [住宅 Hydrology Pilot の出所記録](Assets/Art/EnvironmentPackages/UrbanSuburbanResidentialHydrology/texture-source.json) に Dots Phase 02 の生成元を記録。両 PNG は納品 ZIP・納品マニフェスト・Git LFS の SHA-256 と一致し、納品コードとリポジトリの再生成コードで RGB 全画素が一致。静的監査は 489 枚、error 0・warning 50。上流での確認は共有を許可された版で Texture Audit と対象 EditMode に絞る。
