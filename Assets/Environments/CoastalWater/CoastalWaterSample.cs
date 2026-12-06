@@ -63,6 +63,7 @@ namespace Vastcore.CoastalWater
         private float time;
         private bool flat;
         private bool paused;
+        private bool controlsOpen;
 
         private void OnEnable()
         {
@@ -163,6 +164,7 @@ namespace Vastcore.CoastalWater
             Keyboard key = Keyboard.current;
             if (key != null)
             {
+                if (ShowControls && key.f1Key.wasPressedThisFrame) controlsOpen = !controlsOpen;
                 if (key.digit1Key.wasPressedThisFrame) OpenSite(0);
                 if (key.digit2Key.wasPressedThisFrame) OpenSite(1);
                 if (key.digit3Key.wasPressedThisFrame) OpenSite(2);
@@ -171,6 +173,7 @@ namespace Vastcore.CoastalWater
                 if (key.cKey.wasPressedThisFrame) PlaceCamera(viewIndex + 1);
                 if (key.bKey.wasPressedThisFrame) flat = !flat;
                 if (key.spaceKey.wasPressedThisFrame) paused = !paused;
+                if (key.homeKey.wasPressedThisFrame) PlaceCamera(0);
                 if (viewIndex == 0) Walk(key);
             }
             if (!paused) time += Time.deltaTime;
@@ -187,7 +190,8 @@ namespace Vastcore.CoastalWater
             Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
             Vector3 movement = Vector3.ClampMagnitude(forward * ahead + Vector3.Cross(Vector3.up, forward) * side, 1f);
             Shoreline shore = Sites[siteIndex].Shore;
-            Vector3 position = transform.position + movement * (2.3f * Time.deltaTime);
+            float speed = key.leftShiftKey.isPressed || key.rightShiftKey.isPressed ? 4.6f : 2.3f;
+            Vector3 position = transform.position + movement * (speed * Time.deltaTime);
             position.z = Mathf.Clamp(position.z, shore.StartZ + 2f, shore.EndZ - 2f);
             float minimum = shore.Bank == BankType.Barrier ? shore.BarrierWidth + 0.4f : 0.6f;
             float maximum = Mathf.Max(minimum, shore.ReceivingWidth - 0.4f);
@@ -204,10 +208,17 @@ namespace Vastcore.CoastalWater
             string title = $"{Sites[siteIndex].Name}   |   {SeaStates[seaIndex].name}   |   {view}";
             if (flat) title += "   |   Flat water";
             if (paused) title += "   |   Paused";
-            var rect = new Rect(12, Screen.height - 60, Mathf.Min(670, Screen.width - 24), 48);
+            float width = Mathf.Min(controlsOpen ? 330 : 156, Screen.width - 24);
+            var rect = new Rect(Screen.width - width - 12, 12, width, controlsOpen ? 178 : 34);
             GUILayout.BeginArea(rect, GUI.skin.box);
-            GUILayout.Label(title);
-            GUILayout.Label("1–3 / N Coast   Tab Sea state   C Camera   B Flat   Space Pause   WASD Walk   Q/E Look");
+            if (GUILayout.Button(controlsOpen ? "F1 Hide controls" : "F1 Controls")) controlsOpen = !controlsOpen;
+            if (controlsOpen)
+            {
+                GUILayout.Label(title);
+                GUILayout.Label("1–3 / N Coast   Tab Sea state   B Flat water\nC Camera   Space Pause waves\nAt eye level: WASD Walk   Q/E Look   Shift Sprint");
+                if (GUILayout.Button("Return to eye level (Home)")) PlaceCamera(0);
+                if (GUILayout.Button(paused ? "Resume waves" : "Pause waves")) paused = !paused;
+            }
             GUILayout.EndArea();
         }
 

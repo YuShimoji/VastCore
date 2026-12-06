@@ -69,6 +69,11 @@ namespace Vastcore.RegionMap
         private GameObject _pipPanel;
         private RawImage _pipImage;
         private Text _pipCaption;
+        private readonly RegionReviewControls _reviewControls = new RegionReviewControls();
+
+        private bool ShowsReviewControls => !RegionHost.HostedByVoyage && _explorer != null &&
+            (Mode == RegionWorldMode.OpenWorld3D || Mode == RegionWorldMode.DroneRecon3D ||
+             (Mode == RegionWorldMode.Overview2D && _explorer.WorkHubSiteName != null));
 
         public void BindExplorer(RegionExplorer explorer, Canvas explorerCanvas)
         {
@@ -668,6 +673,7 @@ namespace Vastcore.RegionMap
 
         private void Update()
         {
+            if (ShowsReviewControls) _reviewControls.HandleToggle(Keyboard.current);
             if (Mode == RegionWorldMode.Overview2D) ApplyCloudSnapshot();
             UpdateCloudDrift();
             if (Mode == RegionWorldMode.Diving)
@@ -735,6 +741,27 @@ namespace Vastcore.RegionMap
                 _pipCaption.text = "ドローン [" + DroneStateLabel(dt.State) + "]  対地 " + Mathf.RoundToInt(dt.AltitudeAgl)
                     + "m  |  " + Drone.Autopilot.IdleBehavior.DisplayName + $"  [{close}] 閉じる";
             }
+        }
+
+        private void OnGUI()
+        {
+            if (!RegionReviewControls.Available || !ShowsReviewControls) return;
+            string location = _explorer.WorkHubSiteName;
+            string help;
+            if (Mode == RegionWorldMode.DroneRecon3D)
+                help = "WASD 飛行  /  Space・C 昇降\nF スキャン  /  V 地上へ降下\nTab 自動旋回  /  H 帰還";
+            else if (Mode == RegionWorldMode.Overview2D)
+                help = "左クリックで地点を選択  /  F ダイブ\nホイール 拡大・縮小  /  右ドラッグ 地図移動";
+            else if (Locomotion.Mode == LocomotionMode.Vehicle)
+                help = "WASD 運転  /  右ドラッグ 視点\nSpace ブレーキ  /  R 復帰  /  F 降車";
+            else
+                help = "WASD 移動  /  右ドラッグ 視点\nShift ダッシュ  /  Space ジャンプ  /  C しゃがみ\nパッドは左右スティック・左押込でダッシュ";
+
+            bool onMap = Mode == RegionWorldMode.Overview2D;
+            _reviewControls.Draw(onMap ? 100f : 76f, location ?? "3D 探索", help,
+                location == null ? null : "確認地点へ戻る",
+                location == null ? null : _explorer.ReturnToWorkHubSite,
+                onMap ? null : "2D 地図へ戻る（M）", onMap ? null : AscendToOverview2D);
         }
 
         private static string DroneStateLabel(DroneFlightState state)
@@ -892,7 +919,7 @@ namespace Vastcore.RegionMap
                 {
                     controls = gamepad == null
                         ? "[WASD] 移動  " + (RegionHost.MouseLook ? "[マウス] 視点  " : "[右ドラッグ] 視点  ")
-                          + (driving ? "[F] 降車  [Space] ブレーキ  [R] 復帰  " : "[F] 乗車  [C] しゃがみ  [B] バギー呼出  ")
+                          + (driving ? "[F] 降車  [Space] ブレーキ  [R] 復帰  " : "[Shift] ダッシュ  [F] 乗車  [C] しゃがみ  [B] バギー呼出  ")
                           + "[V] ドローン  [P] PiP  [" + ReturnKeyLabel + "] 地図へ戻る"
                         : DescribeGroundGamepad(gamepad, driving);
                 }

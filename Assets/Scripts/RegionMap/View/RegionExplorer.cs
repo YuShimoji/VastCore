@@ -886,6 +886,9 @@ namespace Vastcore.RegionMap
 
         private void Start()
         {
+#if UNITY_EDITOR
+            ReadWorkHubDive();
+#endif
             if (!Application.isEditor)
             {
                 string[] args = System.Environment.GetCommandLineArgs();
@@ -898,6 +901,49 @@ namespace Vastcore.RegionMap
                 }
             }
             BeginGenerate("地域を生成しています…");
+        }
+
+        internal string WorkHubSiteName => _workHubDive?.label;
+        private WorkHubDive _workHubDive;
+        private bool _workHubDiveRequested;
+
+        [Serializable]
+        private sealed class WorkHubDive
+        {
+            public string label;
+            public int seed;
+            public bool modern;
+            public float x, y;
+        }
+
+#if UNITY_EDITOR
+        private const string WorkHubDiveKey = "Vastcore.RegionMap.WorkHubDive";
+
+        public static void QueueWorkHubDive(string label, int seed, bool modern, float x, float y)
+        {
+            var site = new WorkHubDive { label = label, seed = seed, modern = modern, x = x, y = y };
+            UnityEditor.SessionState.SetString(WorkHubDiveKey, JsonUtility.ToJson(site));
+        }
+
+        private void ReadWorkHubDive()
+        {
+            if (gameObject.scene.path != "Assets/Scenes/RegionExplorer.unity") return;
+            string queued = UnityEditor.SessionState.GetString(WorkHubDiveKey, "");
+            UnityEditor.SessionState.EraseString(WorkHubDiveKey);
+            if (string.IsNullOrEmpty(queued)) return;
+            _workHubDive = JsonUtility.FromJson<WorkHubDive>(queued);
+            if (_workHubDive == null) return;
+            _spec.Seed = _workHubDive.seed;
+            _spec.ModernDevelopment = _workHubDive.modern;
+            _workHubDiveRequested = true;
+        }
+#endif
+
+        internal void ReturnToWorkHubSite()
+        {
+            if (_workHubDive == null || _worldSession == null) return;
+            _workHubDiveRequested = true;
+            if (_worldSession.Mode != RegionWorldMode.Overview2D) _worldSession.AscendToOverview2D();
         }
 
         private void OnDestroy()
@@ -959,6 +1005,18 @@ namespace Vastcore.RegionMap
             }
 
             if (_data == null || _openingGroundSample) return;
+            if (_workHubDiveRequested && CanEnterWorld && !_suspended && !RegionHost.InputBlocked)
+            {
+                _workHubDiveRequested = false;
+                if (_data.Spec.Seed != _workHubDive.seed || _data.Spec.ModernDevelopment != _workHubDive.modern)
+                    ShowMessage("確認地点の seed・生成条件が異なります。Work Hub から開き直してください。", 6f);
+                else
+                {
+                    MoveCursor(_workHubDive.x, _workHubDive.y);
+                    if (DiveToOpenWorldAtCursor()) return;
+                    ShowMessage("確認地点へダイブできませんでした。地図に指定座標を表示しています。", 6f);
+                }
+            }
             if (_cloudCrossSeconds > 0f) _cloudTime += Time.deltaTime;
             if (_suspended || RegionHost.InputBlocked) return;
             if (_worldSession != null && _worldSession.Mode != RegionWorldMode.Overview2D) return;

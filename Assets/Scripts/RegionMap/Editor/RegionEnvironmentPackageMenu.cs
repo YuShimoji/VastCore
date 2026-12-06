@@ -920,9 +920,11 @@ namespace Vastcore.RegionMap.Editor
         [MenuItem(Menu + "Open River Dynamic Hydrology Pilot")]
         public static void OpenRiverHydrologyPilot() => Open("AlpineRiverReach", true);
 
-        private static void Open(string id, bool riverHydrology = false)
+        internal static bool OpenWorkHubPreview(string id, bool riverHydrology) => Open(id, riverHydrology);
+
+        private static bool Open(string id, bool riverHydrology = false)
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return false;
             Layout layout = ReadLayout(id);
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(id)) ?? Rebuild(id);
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -960,10 +962,11 @@ namespace Vastcore.RegionMap.Editor
                 if (layout.saveFixtures) visitor.ConfigureFixtureSave(sample.transform, id);
             }
             SceneView.lastActiveSceneView?.AlignViewToObject(camera.transform);
-            string controls = layout.freeWalk ? "WASD/mouse, E interact, Esc releases cursor." :
-                "W/S walk, A/D look, Space walks automatically, Home resets.";
+            string controls = layout.freeWalk ? "WASD/mouse, Shift sprint, E interact, F1 controls." :
+                "W/S walk, A/D look, Shift sprint, Space auto-walk, Home reset, F1 controls.";
             Debug.Log("[Environment Packages] " + layout.label + " (" + id + ") — Play: " + controls + " " +
                       "Preview menu: Next View, Sun 60/38/20/10.");
+            return true;
         }
 
         private static void AddRiverHydrology(GameObject sample, Layout layout, Light sun, Camera camera)

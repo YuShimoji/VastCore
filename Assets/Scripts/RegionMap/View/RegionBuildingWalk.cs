@@ -11,6 +11,7 @@ namespace Vastcore.RegionMap
     {
         private const float Reach = 2.35f;
         private const float Speed = 2.6f;
+        private const float SprintSpeed = 4.7f;
         [SerializeField] private Vector3 entry;
         [SerializeField] private Transform fixtures;
         [SerializeField] private string fixtureSaveKey;
@@ -25,6 +26,8 @@ namespace Vastcore.RegionMap
         private Dictionary<string, RegionBuildingInteractable> fixtureIds;
         private string saveFeedback;
         private float saveFeedbackUntil;
+        private readonly RegionReviewControls controls = new RegionReviewControls();
+        private bool cursorWasLocked;
 
         public RegionBuildingInteractable Held { get; private set; }
         public RegionBuildingInteractable Seated { get; private set; }
@@ -96,8 +99,12 @@ namespace Vastcore.RegionMap
             Keyboard keys = Keyboard.current;
             Mouse mouse = Mouse.current;
             Gamepad pad = Gamepad.current;
+            bool hadControlsOpen = controls.IsOpen;
+            controls.HandleToggle(keys, OnControlsToggled, escapeCloses: true);
+            if (hadControlsOpen || controls.IsOpen) return;
             if (!Application.isBatchMode && keys?.escapeKey.wasPressedThisFrame == true) UnlockCursor();
             if (!Application.isBatchMode && mouse?.leftButton.wasPressedThisFrame == true) LockCursor();
+            if (keys?.homeKey.wasPressedThisFrame == true) ReturnToEntry();
             Vector2 look = (pad?.rightStick.ReadValue() ?? Vector2.zero) * (110f * Time.deltaTime);
             if (mouse != null && Cursor.lockState == CursorLockMode.Locked) look += mouse.delta.ReadValue() * 0.12f;
             yaw += look.x;
@@ -113,7 +120,10 @@ namespace Vastcore.RegionMap
                 move = Vector2.ClampMagnitude(move, 1f);
                 if (capsule.isGrounded && verticalSpeed < 0f) verticalSpeed = -1f;
                 verticalSpeed -= 13f * Time.deltaTime;
-                Vector3 step = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x * Speed, verticalSpeed, move.y * Speed);
+                bool sprint = keys?.leftShiftKey.isPressed == true || keys?.rightShiftKey.isPressed == true ||
+                    pad?.leftStickButton.isPressed == true;
+                float speed = sprint ? SprintSpeed : Speed;
+                Vector3 step = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x * speed, verticalSpeed, move.y * speed);
                 capsule.Move(step * Time.deltaTime);
             }
             UpdateEye();
@@ -312,9 +322,29 @@ namespace Vastcore.RegionMap
             Cursor.visible = true;
         }
 
+        private void ReturnToEntry()
+        {
+            if (Seated && !TryStand())
+            {
+                blockedUntil = Time.unscaledTime + 1.5f;
+                return;
+            }
+            PlaceAt(entry, entryLook);
+        }
+
+        private void OnControlsToggled(bool open)
+        {
+            if (open)
+            {
+                cursorWasLocked = Cursor.lockState == CursorLockMode.Locked;
+                UnlockCursor();
+            }
+            else if (cursorWasLocked) LockCursor();
+        }
+
         private void OnGUI()
         {
-            if (Application.isBatchMode) return;
+            if (Application.isBatchMode || !capsule) return;
             promptStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 16 };
             float center = Screen.width * 0.5f;
             float height = Screen.height * 0.5f;
@@ -334,6 +364,9 @@ namespace Vastcore.RegionMap
                 string hint = Time.unscaledTime < saveFeedbackUntil ? saveFeedback : "[F5] 設備を保存    [F9] 入口へ戻り復元";
                 GUI.Label(new Rect(center - 270f, Screen.height - 42f, 540f, 24f), hint, promptStyle);
             }
+            controls.Draw(12f, "建物の自由歩行", "WASD 移動  /  マウス 視点  /  Shift ダッシュ\nE 設備を操作  /  Esc カーソル解放\n左クリックで視点操作を再開\nパッドは左右スティック・左押込・西ボタン" +
+                (fixtureIds == null ? "" : "\nF5 設備保存  /  F9 復元"), "入口へ戻る（Home）", ReturnToEntry,
+                onToggle: OnControlsToggled);
         }
     }
 }

@@ -1,0 +1,55 @@
+{
+  "entries": [
+    { "target": "architecture-phase", "version": "f27a0d6d", "destinations": [
+      { "label": "幾何学的図書館", "kind": "package", "package": "GeometricLibrary" },
+      { "label": "立体複合住宅街区", "kind": "package", "package": "ConnectedResidentialQuarter" },
+      { "label": "湖畔のロッジ", "kind": "package", "package": "LakesideRetreat" },
+      { "label": "内部探索型オフィス", "kind": "package", "package": "InteractiveOffice" }
+    ] },
+    { "target": "architecture-east-curtain-wall", "version": "R2 / 8eecb186", "note": "R2 には別枠での検証資料があります。", "destinations": [
+      { "label": "幾何学的図書館・現在の本体", "kind": "package", "package": "GeometricLibrary" }
+    ] },
+    { "target": "urban-road", "version": "5eeeb40d", "destinations": [
+      { "label": "都市幹線・路面と縁石", "kind": "package", "package": "UrbanMainStreet" }
+    ] },
+    { "target": "natural-ground", "version": "granular-distribution / D1〜D3", "note": "D1〜D3 の候補差は比較資料で確認できます。", "destinations": [
+      { "label": "高山渓流・現在の地表", "kind": "package", "package": "AlpineRiverReach" }
+    ] },
+    { "target": "grass-hybrid", "version": "Hybrid 86da13d9 / 台帳 6affbcae", "note": "収録時の Windows Player を別ウィンドウで起動します。W/S で歩行、A/D で見回し、Space で自動歩行、Home で開始地点へ戻ります。", "destinations": [
+      { "label": "Hybrid 草地・収録版", "kind": "hybrid-player", "variant": "B" },
+      { "label": "V6 草地・比較基準", "kind": "hybrid-player", "variant": "V6" }
+    ] },
+    { "target": "grass-meadow-rebuild", "version": "Meadow Rebuild Round 5", "destinations": [
+      { "label": "草原の地上着地", "kind": "dive", "seed": 8, "x": 37.55, "y": 57.86 }
+    ] },
+    { "target": "water-hydrology", "version": "Mission 01 / 海面 Lane A・住宅 27f87221", "destinations": [
+      { "label": "住宅雨天", "kind": "rain" }, { "label": "海岸", "kind": "coast" }
+    ] },
+    { "target": "water-hydrology", "version": "Mission 02 / 28fa86a4", "destinations": [
+      { "label": "住宅の集水・貯留", "kind": "residential-water" }
+    ] },
+    { "target": "water-hydrology", "version": "Mission 03 / aff0de04", "destinations": [
+      { "label": "住宅の蛇口・流下経路", "kind": "residential-water" }
+    ] },
+    { "target": "water-hydrology", "version": "Mission 04 / 774dbe64", "destinations": [
+      { "label": "高山渓流・増水", "kind": "river" }
+    ] },
+    { "target": "water-hydrology", "version": "Mission 06 / field-20261205", "note": "Mission 06 の候補は分離 Unity で収録されています。", "destinations": [
+      { "label": "高山渓流・現在の増水サンプル", "kind": "river" }
+    ] },
+    { "target": "water-coastal-m05", "version": "M05 / reflection-normal", "note": "反射法線の5候補は比較資料で確認できます。", "destinations": [
+      { "label": "海岸・現在の波面", "kind": "coast" }
+    ] },
+    { "target": "equipment-cabin", "version": "Cabin Pilot R1", "destinations": [
+      { "label": "住宅地の物置", "kind": "dive", "seed": 9, "modern": true, "x": 59.30, "y": 68.41 }
+    ] },
+    { "target": "stage9-town-parts", "version": "段9-2 / 3ed81204", "destinations": [
+      { "label": "住宅地の車寄せ", "kind": "dive", "seed": 9, "modern": true, "x": 59.30, "y": 68.41 },
+      { "label": "中心街の駐車通路", "kind": "dive", "seed": 9, "modern": true, "x": 58.0485, "y": 70.935 }
+    ] },
+    { "target": "street-trees", "version": "段9-3 / 素材LOD比較", "destinations": [
+      { "label": "住宅地の街路樹", "kind": "dive", "seed": 9, "modern": true, "x": 59.30, "y": 68.41 },
+      { "label": "中心街の街路樹", "kind": "dive", "seed": 9, "modern": true, "x": 58.0485, "y": 70.935 }
+    ] }
+  ]
+}
