@@ -52,7 +52,7 @@ one-line pointer; do not move them into another active document.
 - 地図は `.promptpalette/flow.json`（形式は PromptPalette の `docs/completion-design.md` 11章）。PromptPalette は読むだけで、登録・整理はこのリポジトリで作業するAIが行う。
 - 本人が同じ依頼を2回以上送った、または「毎回」「いつも」と言った依頼は、該当する場面の `prompts` へ登録する。名前は10文字前後。本文は本人の原文を基にし、送信・実行の意味を足さない。全体の登録Prompt（`global:<id>`）にある本文は二重に書かない。
 - 場面とつながりが実際の進め方とずれたら直す。`owner: user` のPromptの本文は変えず、変える案を報告する。秘密情報・個人情報・会話の内容を書かない。
-- 編集したら `C:\Users\PLANNER007\promptpalette\outputs\PromptPalette\PromptPalette.exe --check-flow .promptpalette/flow.json | Out-String`（Bash は `| cat`）で、終了コード0と「注意」行が無いことを確かめてから commit する。
+- 編集したら `PromptPalette.exe --check-flow .promptpalette/flow.json | Out-String`（Bash は `| cat`）で、終了コード0と「注意」行が無いことを確かめてから commit する。
 - 報告の最後に本人が次に送るとよい依頼を書くときは、情報文字列 `next-prompt` のコードブロックに依頼文だけを入れ、進む場面が分かれば `next-prompt step=<場面id>`（例 `step=review`。idは半角英数字と `_ . -`）と付ける。
 
 Global files under `C:\Users\thank\.codex\` are fallback helpers, not VastCore

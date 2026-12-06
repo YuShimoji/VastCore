@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "project": { "name": "VastCore", "remote": "github.com/yushimoji/vastcore" },
   "prompts": [
-    { "id": "status-design", "name": "状況整理と工程設計", "body": "ここまでの状況についてまとめてください。その後、この後の推奨作業・区間工程について設計してください。", "owner": "agent" },
-    { "id": "look-refine", "name": "見え方を洗練", "body": "このプロジェクトのポストプロセッシングやシェーダーなど見え方をより洗練させてください。最終的な見栄えをユーザーに確認しつつ進めてください。", "owner": "agent" },
-    { "id": "same-view-compare", "name": "同じ視点で並べる", "body": "同じ視点で完成図・今回版・修正版を並べて確認したいです。", "owner": "agent" },
-    { "id": "proceed-recommended", "name": "推奨で進める", "body": "その推奨で進めてください。", "owner": "agent" },
-    { "id": "add-detail", "name": "ディテール追加", "body": "一応形にはなっていますが、参考画像との違いは明らかです。これについてディテールを追加していきたいので推奨Promptを送ってくれますか？", "owner": "agent" },
-    { "id": "flat-redesign", "name": "のっぺり再設計", "body": "テクスチャ変えたりなど試しているものの依然としてのっぺりしています。必要な仕組みがこのプロジェクトにあるかどうか分析次第で適切にタスク設計し割り振ってください。", "owner": "agent" },
-    { "id": "history-improve", "name": "経緯から改善案", "body": "これについて経緯と現状から、改善について提案してくれますか？", "owner": "agent" },
-    { "id": "report-prompt", "name": "報告Prompt作成", "body": "完了しているか確認次第で報告Promptを書いてくれますか？", "owner": "agent" }
+    { "id": "review-design", "name": "調査とデザイン提示", "body": "従来どおり、調査とデザイン提示のループを回してください。", "owner": "agent" },
+    { "id": "proceed-recommended", "name": "推奨対応で進める", "body": "その推奨で進めてください。", "owner": "agent" },
+    { "id": "continue-attached", "name": "貼付Promptで継続", "body": "貼付のPromptで作業を継続してください。", "owner": "agent" },
+    { "id": "compare-before-after", "name": "同じ視点で前後比較", "body": "同じ視点で変更前後を比較してください。", "owner": "agent" },
+    { "id": "same-view-compare", "name": "想定図と実機を比較", "body": "実機画像を完成想定図と並べて見せてください。", "owner": "agent" },
+    { "id": "diagnose-visible-gap", "name": "見た目の差の原因修正", "body": "実際の画面で最も目立つ差を選び、原因を切り分けてから直してください。", "owner": "agent" },
+    { "id": "assess-development", "name": "試作とレビューを評価", "body": "ここまでの試作、レビュー、ガイドライン整備を総合的に分析し、現状を詳しく評価してください。", "owner": "agent" },
+    { "id": "report-to-coordinator", "name": "作業結果を統括へ報告", "body": "作業後、適切なWeb統括Chatへ報告を送ってください。", "owner": "agent" }
   ],
   "loops": [
     {
@@ -17,17 +17,27 @@
       "name": "制作",
       "entry": "plan",
       "steps": [
-        { "id": "plan", "name": "計画", "prompts": ["status-design", "global:recommend-prompt"], "next": [{ "to": "build" }] },
-        { "id": "build", "name": "制作", "prompts": ["global:atomic-20261203-continue-attached", "look-refine", "global:847c6200060c4a57854b40ce709cd0ad"], "next": [{ "to": "review" }] },
-        { "id": "review", "name": "確認", "prompts": ["same-view-compare", "proceed-recommended"],
+        { "id": "plan", "name": "計画", "prompts": ["global:recommend-prompt", "review-design"],
           "next": [
-            { "to": "ship", "when": "合格" },
-            { "to": "build", "when": "細部不足", "prompts": ["add-detail"] },
-            { "to": "plan", "when": "方式から見直し", "prompts": ["flat-redesign"] },
-            { "to": "investigate", "when": "不具合", "prompts": ["history-improve"] }
+            { "to": "build", "when": "方針が決まった" },
+            { "to": "investigate", "when": "原因調査が先" }
           ] },
-        { "id": "investigate", "name": "不具合調査", "prompts": ["history-improve"], "next": [{ "to": "build" }] },
-        { "id": "ship", "name": "反映", "prompts": ["global:reflect-remote", "report-prompt"], "next": [{ "to": "plan" }] }
+        { "id": "build", "name": "制作", "prompts": ["proceed-recommended", "continue-attached"],
+          "next": [{ "to": "review", "when": "比較できる候補ができた" }] },
+        { "id": "review", "name": "確認", "prompts": ["compare-before-after", "same-view-compare"],
+          "next": [
+            { "to": "ship", "when": "検収済み・反映可" },
+            { "to": "build", "when": "修正点が明確" },
+            { "to": "investigate", "when": "原因が未特定" },
+            { "to": "plan", "when": "方式から見直す" }
+          ] },
+        { "id": "investigate", "name": "不具合調査", "prompts": ["diagnose-visible-gap", "assess-development"],
+          "next": [
+            { "to": "build", "when": "修正方針が決まった" },
+            { "to": "plan", "when": "方針を見直す" }
+          ] },
+        { "id": "ship", "name": "反映", "prompts": ["global:reflect-remote", "report-to-coordinator"],
+          "next": [{ "to": "plan" }] }
       ]
     }
   ]
