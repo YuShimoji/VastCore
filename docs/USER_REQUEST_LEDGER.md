@@ -240,6 +240,8 @@
 
   反映：[DS-015](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md) §2.3（方式と操作手段の分離、選び方、外部技術と外部依存の区別、制作ループと能力開発の境界）、[台帳](02_design/environment-readiness.json) の `productionCapabilities`（方式11・操作手段5・代表6物体群の既存技術・成熟度・実測・不足）、`scripts/build-work-hub.py` の検査と要約 [7]。push・merge は本人の許可待ち（同依頼の14節）。
 
+- 2026-12-06（Work Hub の Unity 確認・操作）。本人は、本人確認待ちなどの要所をプロジェクト内に集め、日付・作業区切りで絞り込んでデバッグ中に確認できること、画面内の開閉式説明とダッシュなどの移動操作を希望。`Vastcore > Debug > Work Hub` は環境台帳の `workHub.tracks[].targets[].history` を読み込む。「表示」を「すべて」にすると過去の区切りも表示する。Unity で再現できる地点は [確認地点一覧](../Assets/Scripts/RegionMap/Editor/RegionWorkHubRoutes.json) に対象 ID と版を指定して登録する。草地 Hybrid と V6 は端末にある収録用 Windows Player を起動し、他の試作や過去版の収録結果は台帳の比較資料で参照する。Editor の Game 画面は `F1` で操作説明を開き、徒歩は左右いずれかの `Shift` でダッシュできる。
+
 ## Standing Reporting Preferences
 
 - Use Japanese for normal project reports.

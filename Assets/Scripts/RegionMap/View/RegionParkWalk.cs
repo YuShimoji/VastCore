@@ -10,6 +10,7 @@ namespace Vastcore.RegionMap
     {
         public const float EyeHeight = 1.64f;
         private const float WalkingSpeed = 2.25f;
+        private const float SprintSpeed = 4.5f;
         private const float MaximumSlope = 0.46f;
 
         [SerializeField] private Vector3[] groundPoints = Array.Empty<Vector3>();
@@ -18,6 +19,7 @@ namespace Vastcore.RegionMap
         [SerializeField] private float lookDown = .09f;
         private float distance, yaw, initialYaw;
         private bool walking;
+        private readonly RegionReviewControls controls = new RegionReviewControls();
 
         public float Length => distances.Length == 0 ? 0f : distances[distances.Length - 1];
         public float Progress => Length > 0f ? distance / Length : 0f;
@@ -96,12 +98,10 @@ namespace Vastcore.RegionMap
         {
             Keyboard keys = Keyboard.current;
             if (Length <= 0f) return;
+            controls.HandleToggle(keys);
+            if (controls.IsOpen) return;
             if (keys != null && keys.homeKey.wasPressedThisFrame) ResetWalk();
-            if (keys != null && keys.spaceKey.wasPressedThisFrame)
-            {
-                if (walking) walking = false;
-                else StartWalking();
-            }
+            if (keys != null && keys.spaceKey.wasPressedThisFrame) ToggleWalking();
 
             bool forward = keys != null && (keys.wKey.isPressed || keys.upArrowKey.isPressed);
             bool backward = keys != null && (keys.sKey.isPressed || keys.downArrowKey.isPressed);
@@ -113,8 +113,26 @@ namespace Vastcore.RegionMap
             int turn = (right ? 1 : 0) - (left ? 1 : 0);
             if (move == 0f && turn == 0) return;
             yaw = Mathf.Clamp(yaw + turn * 65f * Time.deltaTime, -74f, 74f);
-            PlaceAtDistance(distance + move * WalkingSpeed * Time.deltaTime);
+            bool sprint = keys?.leftShiftKey.isPressed == true || keys?.rightShiftKey.isPressed == true;
+            PlaceAtDistance(distance + move * (sprint ? SprintSpeed : WalkingSpeed) * Time.deltaTime);
             if (distance >= Length) walking = false;
+        }
+
+        private void ToggleWalking()
+        {
+            if (walking) PauseWalking();
+            else StartWalking();
+        }
+
+        private void OnGUI()
+        {
+            if (Length <= 0f) return;
+            controls.Draw(12f, "経路に沿って歩く", "W/S または ↑/↓ 前後移動\nA/D または ←/→ 見回す\nShift ダッシュ  /  Space 自動歩行・停止",
+                "開始地点へ戻る（Home）", ResetWalk, walking ? "自動歩行を止める" : "自動歩行を始める", () =>
+                {
+                    ToggleWalking();
+                    if (walking) controls.Close();
+                });
         }
 
         private void PlaceAtDistance(float metres)

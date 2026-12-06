@@ -198,7 +198,8 @@ namespace Vastcore.RegionMap
             _cc.height = Mathf.Lerp(_cc.height, targetH, Mathf.Min(1f, dt * 14f));
             _cc.center = new Vector3(0f, _cc.height * 0.5f, 0f);
 
-            bool sprintHeld = kb?.leftShiftKey.isPressed == true || Input.GetKey(KeyCode.LeftShift) || gp?.leftStickButton.isPressed == true;
+            bool sprintHeld = kb?.leftShiftKey.isPressed == true || kb?.rightShiftKey.isPressed == true ||
+                Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || gp?.leftStickButton.isPressed == true;
             IsSprinting = sprintHeld && !_isCrouching && moveDir.sqrMagnitude > 0.05f;
             float targetSpeed = _isCrouching ? CrouchSpeed : (IsSprinting ? SprintSpeed : WalkSpeed);
             Vector3 desiredHoriz = moveDir * targetSpeed;
