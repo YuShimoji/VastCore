@@ -106,6 +106,10 @@ GUIDE = """
 
 4. 実行し、結果から次の試行を決める（trials / measure / judge / diagnose）
    trials: id, plan, version, candidate, conditions{}, source（replayed=保存済み証跡の再生 / measured=今回の実測）,
+     repeats[{key: path}, ...]（再現性 plan のみ。同じ版・同じ条件の撮影を2回以上。各指標の値の幅 spread が
+     その指標の noise 以下なら、その指標の noise は実測で裏付けられる。同じ内容のファイルは繰り返しと認めない）,
+     capturePath（player / editor など。plan か trial に書く。noise は同じ経路の繰り返しだけを根拠にする）,
+     remeasureOf（同じ候補・版の変更を別の撮影経路で測り直した試行。巡に数えない）,
      evidence{before{key: path}, after{key: path}}, retryReason（同じ候補・版・条件の再試行のみ:
      reproducibility / missing_evidence）。
    judge の技術状態: confirmed（証跡と指標が揃い判定できた）, estimated（一部の指標のみ）,
@@ -302,11 +306,15 @@ def metric_profile_step(spec, img: Path):
     return {"value": round(jumps[k], 4), "at": round(r0 + (r1 - r0) * (k + 1) * window / n, 4)}
 
 
-def metric_pixel_diff(a: Path, b: Path, threshold: int = 8):
+def metric_pixel_diff(a: Path, b: Path, threshold: int = 8, rect=None):
+    """Share of pixels that differ by more than threshold; rect limits it to one region (e.g. the grass, not the
+    animated water)."""
     import numpy as np
     x, y = _load_rgb(a), _load_rgb(b)
     if x.shape != y.shape:
         raise CaseError(f"pixel_diff size mismatch: {a} {x.shape} vs {b} {y.shape}")
+    if rect:
+        x, y = _rect(x, rect), _rect(y, rect)
     peak = np.abs(x - y).max(axis=2)
     return float((peak > threshold).mean())
 
@@ -402,7 +410,8 @@ def compute_metric(spec, side: dict, case_dir: Path, reference_side: dict | None
     if kind == "profile_step":
         return metric_profile_step(spec, ev(spec["image"]))
     if kind == "pixel_diff":
-        return {"value": round(metric_pixel_diff(ev(spec["image"]), ev(spec["against"]), int(spec.get("threshold", 8))), 6)}
+        return {"value": round(metric_pixel_diff(ev(spec["image"]), ev(spec["against"]), int(spec.get("threshold", 8)),
+                                                 spec.get("rect")), 6)}
     if kind == "mask_area":
         ref = None
         if spec.get("reference"):
@@ -931,9 +940,16 @@ def step_measure(ctx: Ctx):
         if t.get("source") not in TRIAL_SOURCES:
             raise CaseError(f"trial {t['id']} source must be one of {TRIAL_SOURCES}")
         ev = t.get("evidence", {})
+        repeats = t.get("repeats") or []
+        if repeats and plan.get("kind") != "reproducibility":
+            raise CaseError(f"trial {t['id']}: repeats belong to a reproducibility plan")
+        if repeats and len(repeats) < 2:
+            raise CaseError(f"trial {t['id']}: repeats needs at least two captures")
         files, missing = {}, []
-        for side in ("before", "after"):
-            for key, rel in (ev.get(side) or {}).items():
+        sides = [(side, ev.get(side) or {}) for side in ("before", "after")] + \
+                [(f"repeat{i + 1}", r) for i, r in enumerate(repeats)]
+        for side, side_ev in sides:
+            for key, rel in side_ev.items():
                 p = resolve(ctx.dir, rel)
                 if p.is_file():
                     files[f"{side}.{key}"] = file_sha(p)
@@ -944,12 +960,31 @@ def step_measure(ctx: Ctx):
             out[t["id"]] = cache[key]
             continue
         results, errors = {}, []
+        if repeats:
+            # several captures of one version under one condition: each metric's spread is its measured noise
+            seen_content = {}
+            for f_key, sha in files.items():
+                key_name = f_key.split(".", 1)[1]
+                if (key_name, sha) in seen_content:
+                    errors.append(f"{key_name}: {f_key} has the same content as {seen_content[(key_name, sha)]}; "
+                                  "a copied file is not a repeat capture")
+                seen_content.setdefault((key_name, sha), f_key)
+            for mid in plan.get("metrics", []):
+                vals = []
+                for i, r in enumerate(repeats):
+                    try:
+                        vals.append(compute_metric(metric_specs[mid], r, ctx.dir, None, t.get("conditions"))["value"])
+                    except (CaseError, OSError, KeyError, ValueError) as e:
+                        errors.append(f"{mid}/repeat{i + 1}: {e}")
+                if len(vals) == len(repeats):
+                    results[mid] = {"values": vals, "spread": round(max(vals) - min(vals), 6),
+                                    "after": round(max(vals) - min(vals), 6)}
         # the same content on both sides of a comparison means nothing was compared
         if plan.get("kind", "comparison") == "comparison":
             for k, sha in files.items():
                 if k.startswith("before.") and files.get("after." + k[7:]) == sha:
                     errors.append(f"{k[7:]}: before and after are the same file content")
-        for mid in plan.get("metrics", []):
+        for mid in ([] if repeats else plan.get("metrics", [])):
             spec = metric_specs[mid]
             row = {}
             for side in ("before", "after"):
@@ -979,10 +1014,11 @@ def step_measure(ctx: Ctx):
         if complete:
             cache[key] = entry
         out[t["id"]] = entry
+        side_map = dict(sides)
         for f_key, sha in files.items():
             reg = ctx.state["evidence"].setdefault(sha, {"paths": [], "firstSeen": now(), "kind": "trial-evidence"})
             reg.setdefault("trials", [])
-            path = ev[f_key.split(".", 1)[0]][f_key.split(".", 1)[1]]
+            path = side_map[f_key.split(".", 1)[0]][f_key.split(".", 1)[1]]
             if path not in reg["paths"]:
                 reg["paths"].append(path)
             if t["id"] not in reg["trials"]:
@@ -1022,7 +1058,14 @@ def step_judge(ctx: Ctx):
              "subject": plan.get("subject", default_subject), "candidate": t.get("candidate"), "version": t.get("version"),
              "source": t["source"], "factors": [ch["factor"] for ch in changes], "metrics": res, "notes": []}
         v["conditions"] = check_conditions(ctx, t, plan, changes, m)
-        view_use = {x["id"]: x.get("use", "acceptance") for x in c.get("views", [])}
+        v["capturePath"] = t.get("capturePath") or plan.get("capturePath")
+        if t.get("remeasureOf"):
+            orig = next((x for x in c.get("trials", []) if x["id"] == t["remeasureOf"]), None)
+            if not orig or (orig.get("candidate"), orig.get("version")) != (t.get("candidate"), t.get("version")):
+                v["conditions"]["failed"].append(f"remeasureOf {t['remeasureOf']} is not the same candidate and version")
+            else:
+                v["remeasureOf"] = t["remeasureOf"]
+        view_use ={x["id"]: x.get("use", "acceptance") for x in c.get("views", [])}
         used_views = {vw for mid in plan.get("metrics", []) for vw in metric_specs[mid].get("views", [])}
         v["evidenceUse"] = ("diagnostic" if used_views and all(view_use.get(vw) == "diagnostic" for vw in used_views)
                             else "mixed" if any(view_use.get(vw) == "diagnostic" for vw in used_views) else "acceptance")
@@ -1055,8 +1098,11 @@ def step_judge(ctx: Ctx):
                 verdicts.append(v)
                 continue
         wanted = plan.get("metrics", [])
-        have = [k for k in wanted
-                if k in res and pick(res, k, metric_specs[k]["goal"].get("on", "delta")) is not None]
+        if t.get("repeats"):
+            have = [k for k in wanted if "spread" in (res.get(k) or {})]
+        else:
+            have = [k for k in wanted
+                    if k in res and pick(res, k, metric_specs[k]["goal"].get("on", "delta")) is not None]
         mismatch = v["conditions"]["failed"]
         if m.get("missing") or not res:
             tech = "unverified"
@@ -1074,6 +1120,14 @@ def step_judge(ctx: Ctx):
         v["notes"] += m.get("errors", [])
         goals = {}
         for mid in wanted:
+            if t.get("repeats"):
+                # a repeat set passes a metric when its spread stays within the noise the metric declares
+                spread = (res.get(mid) or {}).get("spread")
+                goals[mid] = None if spread is None else spread <= float(metric_specs[mid].get("noise", 0))
+                if spread is not None:
+                    v.setdefault("repeatSpread", {})[mid] = {"spread": spread, "noise": metric_specs[mid].get("noise", 0),
+                                                             "pass": goals[mid]}
+                continue
             g = metric_specs[mid]["goal"]
             x = pick(res, mid, g.get("on", "delta"))
             goals[mid] = None if x is None else compare_value(x, g["op"], g["value"])
@@ -1153,10 +1207,18 @@ def noise_basis(spec: dict, v: dict, repro: list, plans: dict, cands: dict) -> t
         return "declared", []
     plan = plans.get(v["plan"], {})
     related = {plan.get("baseline"), v.get("candidate"), (cands.get(v.get("candidate")) or {}).get("variantOf")} - {None}
-    used = [r for r in repro if r["plan"] in basis_plans and r.get("candidate") in related]
+    # noise measured on one capture path (Player, Editor) says nothing about another
+    path = v.get("capturePath")
+    used = [r for r in repro if r["plan"] in basis_plans and r.get("candidate") in related
+            and (not path or not r.get("capturePath") or r["capturePath"] == path)]
     if not used:
         return "declared", []
-    if any(r["result"] != "pass" for r in used):
+
+    def passed(r):
+        # a repeat set that measured this metric itself is judged on this metric's spread alone
+        own = (r.get("repeatSpread") or {}).get(spec["id"])
+        return own["pass"] if own else r["result"] == "pass"
+    if any(not passed(r) for r in used):
         return "insufficient", [r["trial"] for r in used]
     return "measured", [r["trial"] for r in used]
 
@@ -1218,8 +1280,9 @@ def step_diagnose(ctx: Ctx):
     default_subject = c["issue"]["package"]
     all_verdicts = ctx.step_out("judge").get("verdicts", [])
     repro = [{"trial": v["trial"], "plan": v["plan"], "candidate": v.get("candidate"), "result": v["result"],
-              "technical": v.get("technical"), "metrics": v["metrics"]} for v in all_verdicts
-             if v.get("kind") == "reproducibility"]
+              "technical": v.get("technical"), "metrics": v["metrics"], "repeatSpread": v.get("repeatSpread"),
+              "capturePath": v.get("capturePath")}
+             for v in all_verdicts if v.get("kind") == "reproducibility"]
     verdicts = [v for v in all_verdicts if v.get("technical") == "confirmed" and v.get("kind", "comparison") == "comparison"]
     coverage = ctx.step_out("coverage")
     subjects = {}
@@ -1229,7 +1292,7 @@ def step_diagnose(ctx: Ctx):
     for subject, group in subjects.items():
         r = {}
         for v in group:
-            if len(v["factors"]) == 1 and not v.get("retryOf"):
+            if len(v["factors"]) == 1 and not v.get("retryOf") and not v.get("remeasureOf"):
                 r[v["factors"][0]] = r.get(v["factors"][0], 0) + 1
         rounds[subject] = r
         branches, unstable = {}, {}
@@ -1259,7 +1322,8 @@ def step_diagnose(ctx: Ctx):
                 if ev["class"] != "ruled_out":
                     b["metrics"].append(mid)
         branches_out += list(branches.values())
-        failed_repeats = {r["trial"] for r in repro if r["result"] != "pass"}
+        failed_repeats = {r["trial"] for r in repro if r["result"] != "pass"
+                          or any(not x["pass"] for x in (r.get("repeatSpread") or {}).values())}
         if unstable:
             nxt.append({"subject": subject, "factor": "reproducibility", "action": "stabilize",
                         "owner": c.get("captureOwner", "撮影の担当"),
@@ -1360,8 +1424,8 @@ def ext_measure(ctx: Ctx):
     """Every evidence file by content (images, CSV, JSON): an overwritten or deleted file re-runs the measurement."""
     out = {}
     for t in ctx.case.get("trials", []):
-        for side in ("before", "after"):
-            for key, rel in ((t.get("evidence") or {}).get(side) or {}).items():
+        for side_ev in [(t.get("evidence") or {}).get(s) or {} for s in ("before", "after")] + list(t.get("repeats") or []):
+            for key, rel in side_ev.items():
                 out[rel] = file_fp(resolve(ctx.dir, rel))
     return out
 
@@ -1961,6 +2025,83 @@ def regression_checks(tmp: Path, case: dict, args, check, np, Image) -> None:
     check(raises(lambda: metric_mask_area({}, t2 / "empty.png", t2 / "ma.png")), "an empty mask is refused")
     check(raises(lambda: compute_metric({"type": "mask_area", "image": "m", "reference": "m"}, {"m": "mb.png"}, t2, {}, None)),
           "a missing baseline reference is an error, never the tested image itself")
+    # --- repeat captures: each metric's own spread is its noise basis ---
+    t3 = tmp / "c3"
+    t3.mkdir()
+
+    def pic(name, top, bottom):
+        a = np.zeros((40, 40, 3), np.uint8)
+        a[:20, :, 1] = top
+        a[20:, :, 1] = bottom
+        Image.fromarray(a).save(t3 / name)
+    pic("r1.png", 100, 50), pic("r2.png", 160, 51), pic("r3.png", 100, 52), pic("cmp.png", 100, 53)
+    (t3 / "k.dat").write_text("k", encoding="utf-8")
+    (t3 / "b.dat").write_text("b", encoding="utf-8")
+    c3 = json.loads(json.dumps(TEMPLATE))
+    c3.update({
+        "caseId": "c3", "title": "c3", "views": [{"id": "v"}],
+        "factors": [{"id": "shape", "hypothesis": "h", "isolation": "i"}],
+        "metrics": [{"id": "low", "type": "region_stats", "image": "s", "rect": [0, 0.5, 1, 1], "stat": "green_excess",
+                     "goal": {"on": "delta", "op": ">=", "value": 100}, "noise": 5, "noiseBasis": {"plan": "PR"},
+                     "explains": ["shape"], "views": ["v"]},
+                    {"id": "high", "type": "region_stats", "image": "s", "rect": [0, 0, 1, 0.5], "stat": "green_excess",
+                     "goal": {"on": "delta", "op": ">=", "value": 500}, "noise": 5, "noiseBasis": {"plan": "PR"},
+                     "explains": ["shape"], "views": ["v"]},
+                    {"id": "diff_low", "type": "pixel_diff", "image": "s", "against": "s2", "rect": [0, 0.5, 1, 1],
+                     "goal": {"on": "after", "op": "<=", "value": 0.0}, "noise": 0, "explains": [], "views": ["v"]}],
+        "roles": [], "issue": {**TEMPLATE["issue"], "baseline": {"version": "v0", "candidate": "b"}, "keywords": ["zz-no-hit-zz"]},
+        "candidates": [{"id": x, "roles": [], "morphology": x, "renderMode": "r", "source": {"url": "local"},
+                        "acquisition": {"state": "local", "files": [f"{x}.dat"]}} for x in ("b", "k")],
+        "plans": [{"id": "PR", "kind": "reproducibility", "baseline": "b", "change": {"factor": "shape", "candidate": "b"},
+                   "fixed": ["same build"], "metrics": ["low", "high"]},
+                  {"id": "PD", "kind": "reproducibility", "baseline": "b", "change": {"factor": "shape", "candidate": "b"},
+                   "fixed": ["same build"], "metrics": ["diff_low"]},
+                  {"id": "P1", "baseline": "b", "change": {"factor": "shape", "candidate": "k"}, "fixed": ["cam"],
+                   "metrics": ["low", "high"]}],
+        "trials": [{"id": "R", "plan": "PR", "version": "v0", "candidate": "b", "source": "measured",
+                    "repeats": [{"s": "r1.png"}, {"s": "r2.png"}, {"s": "r3.png"}]},
+                   {"id": "D", "plan": "PD", "version": "v0", "candidate": "b", "source": "measured",
+                    "evidence": {"after": {"s": "r1.png", "s2": "r2.png"}}},
+                   {"id": "X", "plan": "P1", "version": "v1", "candidate": "k", "source": "measured",
+                    "evidence": {"before": {"s": "r1.png"}, "after": {"s": "cmp.png"}}}],
+    })
+    write_json(t3 / "case.json", c3)
+    run_steps(Ctx(t3, args))
+    s3 = read_json(t3 / "trial-loop.json")
+    v3 = {x["trial"]: x for x in s3["steps"]["judge"]["outputs"]["verdicts"]}
+    b3 = {(b["subject"], b["factor"]): b for b in s3["steps"]["diagnose"]["outputs"]["branches"]}[
+        (c3["issue"]["package"], "shape")]
+    check(v3["R"]["repeatSpread"]["low"]["pass"] and not v3["R"]["repeatSpread"]["high"]["pass"],
+          "repeat captures give each metric its own spread")
+    check(b3["evidence"]["low"]["trials"][0]["basis"] == "measured" and b3["evidence"]["high"]["class"] == "inconclusive",
+          "a metric with a steady repeat spread is measured even when another metric of the same captures varies")
+    check(v3["D"]["result"] == "pass" and v3["D"]["metrics"]["diff_low"]["after"] == 0.0,
+          "pixel_diff limited to a region ignores changes outside it (e.g. animated water)")
+    check(metric_pixel_diff(t3 / "r1.png", t3 / "r2.png") == 0.5, "the same pair differs outside that region")
+    c3b = json.loads(json.dumps(c3))
+    c3b["trials"][0]["repeats"][1] = {"s": "r1.png"}
+    write_json(t3 / "case.json", c3b)
+    run_steps(Ctx(t3, args))
+    v3b = {x["trial"]: x for x in read_json(t3 / "trial-loop.json")["steps"]["judge"]["outputs"]["verdicts"]}
+    check(v3b["R"]["technical"] != "confirmed", "the same file listed twice is not a repeat capture")
+    c3c = json.loads(json.dumps(c3))
+    c3c["plans"][0]["capturePath"] = "player"
+    c3c["plans"].append({**c3c["plans"][2], "id": "P1p", "capturePath": "player"})
+    c3c["trials"][2]["capturePath"] = "editor"
+    c3c["trials"] += [{**c3c["trials"][2], "id": "Xp", "plan": "P1p", "capturePath": "player", "remeasureOf": "X"},
+                      {**c3c["trials"][2], "id": "Xq", "plan": "P1p", "candidate": "b", "capturePath": "player",
+                       "remeasureOf": "X"}]
+    write_json(t3 / "case.json", c3c)
+    run_steps(Ctx(t3, args))
+    s3c = read_json(t3 / "trial-loop.json")
+    v3c = {x["trial"]: x for x in s3c["steps"]["judge"]["outputs"]["verdicts"]}
+    b3c = {(b["subject"], b["factor"]): b for b in s3c["steps"]["diagnose"]["outputs"]["branches"]}[
+        (c3["issue"]["package"], "shape")]
+    check({p["trial"]: p["basis"] for p in b3c["evidence"]["low"]["trials"]} == {"X": "declared", "Xp": "measured"},
+          "repeat captures of one capture path do not measure the noise of another path")
+    check(s3c["steps"]["diagnose"]["outputs"]["rounds"][c3["issue"]["package"]].get("shape") == 1,
+          "a remeasure of the same candidate on another capture path is not another round")
+    check(v3c["Xq"]["technical"] != "confirmed", "a remeasure must keep the candidate and version of the original trial")
     check(preflight_key("a" * 64, preflight_tool_fp(t2 / "blender-a.exe")) !=
           preflight_key("a" * 64, preflight_tool_fp(t2 / "blender-b.exe")), "the preflight cache is keyed by tool")
 
