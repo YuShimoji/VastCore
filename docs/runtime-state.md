@@ -1,6 +1,6 @@
 # VastCore Runtime State
 
-Last Updated: 2026-12-03
+Last Updated: 2026-12-07
 
 ## Current Position
 
@@ -11,7 +11,7 @@ Last Updated: 2026-12-03
 | Integrated baseline | 湖と平野の筋 `9e825c5` と3D砂岩 `a7907cb` を統合。探索画面の拡大 `63e0fc9`、写真の縮尺の細部 `b8795a6`、現代試作 `439a92b`。以前の版は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) |
 | Active outcome | SP-021 現代試作。2都市・都市間幹線・空港・郊外を同じ座標で広域と拡大に描く。×4 で地形、×128〜512（1画素3 m未満）で敷地・屋根・屋上設備・樹木・車・車線・影を描く。[道路パッケージ](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md#61-平野田園の高速道路と一般幹線)は3プリセットと幹線から敷地への入口を持つ。路肩の短草・礫と舗装際を2 seedで確認（通常生成・接地・負荷）。 |
 | Active artifact | `docs/02_design/REGION_MAP_EXPLORATION_SPEC.md` |
-| Next mission | 段9は素材が先（2026-11-29 本人「素材の工程を先にして、写実寄りで進めたいです。」）。工程は [SP-021 4.2節](02_design/REGION_MAP_EXPLORATION_SPEC.md#42-段9-の工程素材が先)、品質・再開は[台帳](02_design/environment-readiness.json)の RES-009・`quality`（`python scripts/build-work-hub.py --summary` の [2]）。本人が推奨方式を採用（2026-11-29、[比較](<D:/AI-Runs/VastCore/asset-pipeline/method-comparison.md>)）。近景の街路樹2種（jacaranda・自作プラタナス）と方向2の戸建て（2026-11-30）、2〜8階の中層棟・物置（2026-12-01）は着地確認済み。近景の駐車車両を追加し、個別美術は本人確認待ち。開発担当の次工程は9-3の写実街路樹の遠景表現。本人確認待ちは写真の縮尺の細部（[依頼](USER_REQUEST_LEDGER.md)）、Voyageの手動操作・物理パッド。旧版は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) の「2026-11-29 段9 を素材の工程へ組み替えたとき…」。 |
+| Next mission | 段9は素材が先（2026-11-29 本人「素材の工程を先にして、写実寄りで進めたいです。」）。工程は [SP-021 4.2節](02_design/REGION_MAP_EXPLORATION_SPEC.md#42-段9-の工程素材が先)、品質・再開は[台帳](02_design/environment-readiness.json)の RES-009・`quality`（`python scripts/build-work-hub.py --summary` の [2]）。本人が推奨方式を採用（2026-11-29、[比較](<D:/AI-Runs/VastCore/asset-pipeline/method-comparison.md>)）。近景の街路樹2種（jacaranda・自作プラタナス）と方向2の戸建て（2026-11-30）、2〜8階の中層棟・物置（2026-12-01）は着地確認済み。近景の駐車車両を追加し、個別美術は本人確認待ち。段9-3は通常ダイブ実測待ち。本人確認待ちは写真の縮尺の細部（[依頼](USER_REQUEST_LEDGER.md)）、Voyageの手動操作・物理パッド。旧版は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) の「2026-11-29 段9 を素材の工程へ組み替えたとき…」。 |
 | Current bottleneck | 段9 は、基準部品（街路樹2種・戸建て）を着地の負荷の範囲で出し、3地点の比較で樹冠は想定図の7〜10割（2026-11-30、[比較](<D:/AI-Runs/VastCore/stage9-base-parts/compare3/index.html>)）。2〜8階の中層棟も近景に立つ（2026-12-01、[比較](<D:/AI-Runs/VastCore/stage9-midrise/index.html>)、見た目は本人受入、9〜10階の板は箱のまま）。物置は Blender の小屋（Player で箱比 +0.4〜1.2 ms・見回しの最長 24 ms（箱 23）、[比較](<D:/AI-Runs/VastCore/cabin-pilot/index.html>)）。駐車車両は CC0 の5ドア車を車室・車寄せに配置。PC Playerの街（seed 9、着地後2秒の最大15.4〜20.9 ms・草0.847〜1.238秒、3回）で合格。中心街の駐車場通路も2回合格。車室直上に着地した参考試験は37.0 ms。個別美術は本人確認待ち（[比較](<D:/AI-Runs/VastCore/stage9-car/index.html>)）。2Dの写真の縮尺の細部は寄ってから絵が出るまで 10〜36 秒、街区・空港・郊外の粗さと他時代・施設への展開が残る（SP-021 8節）。地域の規模と採用解像度、平野の筋を減らすしきい値は未決（SP-021 9節）。巨大構造物は形の画像の道具待ち（`01M821KYJMRRFKP1VY1F6Q1HS2`）。 |
 | Change relation | 訂正（2026-11-24、本人「今現在のこのプロジェクトで間違った方向に進みつつあるので訂正してほしいです。」。本人が選んだ訂正は作業対象と進め方の2つ）。同日の差し戻し3件・動きの回答・段6の「保留」と所見「色々ゲーム部分を勝手に決めすぎ」も同じ向き。2026-11-22 の依頼「複数のタスクの軸が考えられるため整理して、そのまま可能なら開発を継続」で開発担当が作った軸 A〜H の順（SP-021 4.1節）は、次の作業の順として使わない |
 
@@ -54,7 +54,7 @@ Last Updated: 2026-12-03
 次の作業は SP-021 4節の工程表の不足から選ぶ。段9 は4.2節の順（素材→LOD・遠景→実行時の経路→接続→展開）で、部品の品質の天井を確かめる前に接続の巡を重ねない（2026-11-24 の訂正では段1・2・5。2026-11-25 以後の本人の依頼で段7〜10 が加わった）。本人の回答の「次に足したいもの」と表面の軸の受入を、工程表と照合せずに次の作業にしない。SP-017のArch往復検証も自動で次の作業にしない。
 
 - 段9 の街の完成想定図は、本人が方向2（豪州・北米の地方都市）を選び（2026-11-29）、2D 街区を作り直して3視点で出し直した。街区は 201×101 m（NSW の町割り）で、用途（目抜き通り・店・大型店・工場・公園・学校・川沿いの林・住宅）を持つ。中景の建物は 3×3 チャンクで約3倍（三角形 9.5万→30万）。本人が受け入れた（2026-11-29）。[比較](<D:/AI-Runs/VastCore/stage9-town-round4/index.html>)・[参照](<D:/AI-Runs/VastCore/stage9-town-reference/index.html>)
-- 開発担当は [台帳の RES-009](02_design/environment-readiness.json) を確認し、遠景の木を写実部品で SP-021 4.2節の 9-3 へ進める。車の PC Player での描画完了時間は計測済み。車の美術は本人が実機比較で判定する。
+- 段9-3は遠景LODの通常ダイブ検証。12月7日、Playerと計測DLLのSHA-256一致、厳密GPU枠未割当、実測0回。既存担当が枠割当と他プロセスGPU負荷1%以下を確認後、seed 9の2地点で着地33 ms・草2秒以内とLOD切替を確認。厳密計測順は段9-3→車室直上→段9-5。[再開手順](<D:/AI-Runs/VastCore/stage9-tree-lod/resume.md>)
 1. 写真の縮尺の細部は `dotnet run --project tools/RegionMapPreview -c Release -- --seed 9 --development-details --development-size 8,1,0.5 --development-at "110.8:202.5" --out <出力>` で出す（`--development-size` は窓の一辺 km の並び、`--development-at` は追加で切り出す位置 km を `x:y;x:y`）。探索画面で見るには `./scripts/region-map.ps1 -Mode play -ModernDevelopment -Seed 9` で開き、街の上でホイールを回して ×128 以上へ寄る（`-Mode explore` に付けると4か所を撮る）。
    - 現代試作は `./scripts/region-map.ps1 -Mode setup -Seed 9 -ModernDevelopment` または RegionMapPreview の `--seed 9 --development-details` で広域・拡大を出す。Unity は `Vastcore > Region Map > Export Modern Development PNG...` でも広域を書き出せる。開発担当はこの試作を基準に次段の配置と見え方を比較する。
 2. 本人（段5）：巨大構造物の形の方向を決める4枚の画像のための、画像生成の道具の用意（記名ノート `01M826EJVYAQ286JCV61M303BM`）。使えたら開発担当が4枚を生成し、方向を選ぶ問いを1つ送る。地形つきの画像と形への起こし方は、方向が決まった後。それまで構造物の形は作らない（プリミティブからの案は不採用。承認済みの計画は [SP-021 履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md)）。
