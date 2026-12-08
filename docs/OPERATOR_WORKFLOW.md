@@ -7,7 +7,7 @@
 1. 監修AIは `runtime-state`、owning artifact、および `docs/02_design/environment-readiness.json`
    （`python scripts/build-work-hub.py --summary`）を読み、今回変える差分だけを
    Mission Packet にする。重い部品（オブジェクト・テクスチャ・シェーダー）が不足している場合は、
-   景観実装を先走らせず DS-015 §6 の Track A への部品調達 Mission Packet へ切り分ける（作り方は DS-015 §2.3）。過去経緯や全手順を Prompt に複製しない。
+   景観実装を先走らせず DS-015 §6 の Track A への部品調達 Mission Packet へ切り分ける（作り方は DS-015 §2.3）。過去経緯や全手順を Prompt に複製しない。Prompt の受け渡しはチャット本文で行う。
 2. 高コストなUI・ビジュアル・コンテンツ変更だけは、実装前に2〜3方向を
    比較し、ユーザーが選択または混合して design intent を固定する。
 3. 開発AIは一つの reviewable outcome までを coherent batch として実装し、
@@ -18,20 +18,46 @@
    した一つの確認バッチとして対象、操作、成功条件を渡す。
 6. 開発AIは `runtime-state` と必要な owning docs を同期し、検証済み範囲と
    未検証範囲を分けて commit/push する。
-7. GitHub Project Pulse は `runtime-state` から自動更新し、次のPromptは
-   その current outcome が閉じたか、stop condition に達した時だけ発行する。
+7. GitHub Project Pulse は `runtime-state` から自動更新する。次の実行依頼は
+   [Mission Packet](#supervisor-to-developer-mission-packet) の発行条件に従う。
 
 並行枝の記録先と Project Pulse は [State Sync](REPO_LOCAL_RULES.md#state-sync-is-part-of-completion) に従う。
 
-### 環境4系統の成果返却と Work Hub 更新
+### Operational Safe Mode
 
-本人は [Work Hub](<D:/AI-Runs/VastCore/work-hub/index.html>) で現在地・履歴・比較を確認する。担当は対象版・通常入口・成果物・判定・残件を既存のWeb監修先へ直接ツールで報告し、投稿本文と受領返信を読み戻す。Unityの撮影は既存の自動撮影を優先する。直接連携で確認できないときは確認できた段階を記録し、Computer Use が必要な場合は対象操作・理由・使用時間を返却に添える。
+- 個別Web監修チャットは、そのラインの成果、技術検収、美術判断、次工程の正規窓口とする。Web統括チャットは横断分析、優先順位、依存関係、停止案件と本人判断待ちを扱う。
+- 実証済みの直接連携か本人転送で、既存のWeb監修チャットとローカルCodex担当を往復する。直接返却時は対象チャットの投稿を読み戻し、監修の受領返信は確認できた時点で記録する。到達不明時は再送前に既存投稿・Task ID・対象版を照合する。出力形式と伝送切替は [Worker Output Contract](#worker-output-contract) に従う。
+- 端末接続、ファイル読取、セッション識別、送信、受領、実行、Web返却、読み戻しは個別に確認する。未実証の自動送達や補助機構の障害を着手・継続の条件にしない。ローカルCodexは既存の担当分離と自律実行を維持し、交通整理は担当の識別・調整とUnity・GPU等の競合調整を担う。停止理由は実行障害、資源待ち、本人判断待ち、依存待ち、正常終了を区別する。
+- Recordinatorは既存の実行記録・状態照合・重複防止、Toddは使える場合の進捗観測・停止通知・確認先案内、Spaceは各ラインのWeb監修・成果物への索引に使う。報告、次のPrompt、引き渡し、監査のためだけの管理ファイル・管理ディレクトリを新設しない。技術証跡、再現資料、作業状態は対応する既存の正本・記録に保持する。
 
-成果の詳報は担当の既存記録へ戻す。[環境台帳](02_design/environment-readiness.json) の `workHub` では、対象ごとの `history` に日付・対象版・状態を変えた結果・比較または返信への参照を古い順で記録する。同じ版の代理報告と受領返信は一つの成果返却にまとめ、本人の明示的な採否は対象と条件を添える。末尾の節目に実装・技術検収・監修受領・本人採択と次の一手を記録し、本人の判断が必要なら問いと先頭の比較リンクを添える。`python scripts/build-work-hub.py --check` と `python scripts/build-work-hub.py` を実行し、該当の現在地・履歴・成果物リンクを開いて確認する。
+Unityの撮影は既存の自動撮影を優先する。Computer Use を使った場合は対象操作・理由・使用時間を返却に添える。[Work Hub](<D:/AI-Runs/VastCore/work-hub/index.html>) は技術比較と状態の参照に使う。[環境台帳](02_design/environment-readiness.json) の `workHub.history` には、対象版・状態を変えた結果・比較または受領返信への参照を、同じ成果単位につき一度記録する。実装・技術検収・監修受領・本人採択を個別に反映し、本人採択には対象と条件を添える。更新時は `python scripts/build-work-hub.py --check` と `python scripts/build-work-hub.py` を実行し、該当の現在地・履歴・成果物リンクを確認する。
+
+#### Worker Output Contract
+
+Worker は **Payload**（伝える情報）、**Intent**（受信側に求める処理）、**Destination**（宛先）、**Transport**（伝送手段）を独立して決める。伝送手段や表示形式が変わっても、情報・求める処理・宛先を保持する。表示形式は読む人と用途に合わせ、本人が明示した形式を優先する。
+
+| 種別 | 用途 |
+|---|---|
+| Return Packet | 既存の個別Web監修チャット、Web統括、または指定の監修先へ実施結果を返し、監修・受領など求める処理を伝える。 |
+| Execution Prompt | 別の実行担当に次の作業を依頼するときの実行指示。 |
+| Decision Packet | 本人または監修担当に、採否・設計上の判断とその判断に必要な根拠を渡す。 |
+| Status Report | 現在のチャットで完結する説明・回答。通常のチャット本文で返す。 |
+| Delivery Receipt | 直接送達の観測記録。送達結果、対象チャットの投稿の読み戻し、受信側の受領確認を区別する。 |
+
+依頼と受信側の処理に必要な種別を選ぶ。監修返却が必要なら、次の実行依頼がない場合も Return Packet を作る。採否の依頼を監修先に転送する場合は Return Packet に判断事項と根拠を含める。判断待ちの工程と、継続できる独立作業を区別する。
+
+Return Packet には、対象（プロジェクト・Mission・工程）、確認済みの宛先、伝達の目的と受信側に求める処理を入れる。結果・変更・通常入口・検証と証跡・採否・完了範囲と残件・停止／再開条件・Git状態と権限境界は、当該返却に必要な項目を選ぶ。宛先が確認できない場合は明記し、URLやセッションIDを推測しない。過去の指示や技術記録を引用する場合は証跡と明示し、Return Packet から新たな実行権限を推定しない。
+
+実証済みで許可された直接連携では、同じ Return Packet を正規の宛先へ届ける。直接返却が確認できた場合は、実際に確認できた Delivery Receipt を現在のチャットの報告に含める。直接送達に失敗した場合は同じ Return Packet を本人転送に切り替える。未送達と投稿の確認が取れない状態を分け、後者は再送前に照合する。
+
+- **Human-readable View** は、本人が結果を理解・確認・判断するための通常のチャット報告とする。Markdownの見出し、表、箇条書き、成果物リンク、画像を必要に応じて使う。本人転送が必要な場合も、報告は通常のチャット本文に置く。
+- **Transferable Payload** は、本人が別の監修チャットや実行担当へ転送する必要がある場合に、Return Packet または Execution Prompt を回答末尾の独立した単一コードブロックに収める。ブロック内に宛先・伝達目的・必要情報・受信側に求める処理をそろえ、そのブロックだけで転送できるようにする。直接送達が成立した場合と、現在のチャットで完結する場合は省略する。
+
+両方が必要な場合は同じ実施結果に基づき、用途に合わせて情報を選ぶ。必要な情報は両方に含めてよい。送達失敗のための報告ファイル等は作成せず、依存しない既存開発を続ける。
 
 ## Supervisor To Developer Mission Packet
 
-一つのPromptで一つの成果単位を渡し、実装手順は任せる。既知の状態は commit と正本パスを参照する。
+一つの Execution Prompt で一つの成果単位を渡し、実装手順は任せる。既知の状態は commit と正本パスを参照する。
 
 ```text
 [VASTCORE MISSION]
@@ -64,8 +90,8 @@ Start from: branch/commit と必要最小限の task/spec/正本パス
 基準に生成・CPU・GPU を分けて測り、境界で輪郭・影・照明の飛びを撮る。効いた条件を残し、
 対象ごとの画と負荷で採否を判断する。
 
-開発AIは Outcome、Scope、Autonomy の内側を自律で進める。新しいPromptは成果単位の完了、
-stop condition、またはユーザーが方向を変えた時に発行する。
+開発AIは Outcome、Scope、Autonomy の内側を自律で進める。Execution Prompt は次の実行依頼が必要で、
+成果単位が完了した時、stop condition に達した時、またはユーザーが方向を変えた時に発行する。
 
 ## Capture And Input Acceptance
 
@@ -126,6 +152,10 @@ direction checkpoint に戻る。方向に依存しない実装は進める。
 返却の受け入れは、比較ページ先頭の「既存パッケージとの並べ比べ」（`env_look_preflight.py baseline`）で既存品を下回っていないかを先に見る。次に「定量比較」（細部・構図の差 `detailGap` と色調の差 `gap`）と、`check-env-package-review.ps1 -RequirePartsGate -RequireSpatialTechGate` の通過を見る。想定図との差の数値は露出で動くうえ、パッケージ同士の品質は比べられない（AlpineRiver の色調の差 0.091 は過去の全パッケージより小さかった）。`一部の差` で「差なし」と書かれていたら差し戻す。草・樹冠の立体量は数値で測れないので、目の高さの画像で判断する。
 
 ### 草原での適用（固有コマンド・ベイク手順）
+
+草の見た目を改善するときは、Track A で既存モデルと公開資料・外部モデルを照合し、先に形態の異なる候補を揃える。候補ごとに出所・ライセンス、草丈と葉幅、湾曲と向き、株元の広がり、立体葉・カード・LOD の構成を確認し、どの距離と視角で何が変わるかを `package-review.json` の `realizationMap` に記す。匍匐する低い地被、孤立した細葉の株、穂が上に出る株など、画面上の役割で選ぶ。既存モデルの葉数違いは同じ形態の対照として扱う。
+
+モデル差は同じ実寸基準・配置・地表・照明で比べ、目線と見下ろしで根元の空隙、葉の方向、輪郭を確認する。代表区画では候補の混植と、配置・地表または LOD を個別に変えた対照を用意し、予測と実測を照合する。帯や境目が残った場合は、植生を外した地表、同じ LOD のままの画、株の分布を照合してから次の変更を選ぶ。
 
 [USGS・NPS の植生調査](https://kindscher.ku.edu/sites/kindscher/files/documents/2011-Vegetation-Classification-and-Mapping-of-Tallgrass-Prairie-National-Preserve.pdf#page=38) の図9・26〜27頁で二層の草丈、斜面と湿り気、露岩まわりを見る。完成図と Unity の同じ目の高さで、短い草の被覆、長い葉と穂の重なり、中遠景のつながりを照合する。Mesa と同様に距離別の形と材質、物の接地を確かめる。
 
@@ -203,6 +233,7 @@ Unityの操作が必要なときは、対象版の通常入口、シーンまた
 | 視覚確認 | 見た目・配置・衝突・歩行の確認と撮影 | してよい。PiWashなど他プロジェクトのEditorの返却を待たない。VastCoreの中では1件ずつ、分離コピー `D:/vcv/VastCore` で行い、正本は編集しない |
 
 - 視覚確認で起動する前に `nvidia-smi` で空きVRAMを記録する。メモリ不足の警告や描画の欠落が出たら、その確認を止めて交通整理へ返す。視覚確認中に測った時間は計測値に使わない。
+- 枠の作業は本人の画面操作を奪わない。Editorを前面に出さず、Play・カメラ移動・撮影はunity CLI・unity-pipelineの命令（eval・screenshot）で行い、画面クリックやキー送信でEditorを操作しない。前面操作が避けられない確認は、本人に時間帯を確かめてから1回10分以内で行い、終わったら前面を戻す（本人指示 2026-12-08。海岸B4の確認が操作を奪い続け、本人が止めた）。
 - 交通整理は枠の返却を確かめたら、同じターンで次の担当の起動と着手まで確かめる（2026-12-04 は返却後に次の担当を起こす者がいなかった）。
 - 本人のEscなどで枠の作業が中断したとき、または貸出の終了時刻を過ぎたときは、その枠だけを終える。交通整理がEditorの終了、分離コピーの復元と照合、返却を行い、次の担当へ進める。中断した作業は担当の残工程として待ち列に戻し、本人へは中断した枠と残工程を知らせるだけにする。待ち列全体を止めるのは本人が明示したときだけ（本人指示 2026-12-08。17:10の中断後に約5時間、次の貸出が止まった）。
 - 待ち列の見張りは交通整理のチャットに置き、10分ごとに貸出中の枠の終了時刻・VastCoreのEditorとロック・復元記録を確かめる。変化が無ければ何もせず終える。待ち列が空になったら止める。配布・作成ループの見張りは、送った依頼の受領を確かめた時点で終える。
@@ -219,8 +250,9 @@ Unityの操作が必要なときは、対象版の通常入口、シーンまた
 - Treating every safe implementation choice as a new approval gate.
 - Delivering a broad visual result before direction is selected, then spending
   repeated blocks on local polish without revisiting the design intent.
-- Writing progress only in chat or a historical handoff while leaving
-  `runtime-state` and the external Project Pulse stale.
+- Leaving the owning state or its generated Project Pulse stale after a change
+  to the current outcome. Follow the [Worker Output Contract](#worker-output-contract)
+  for the user-facing return and update the existing state owner with the relevant facts and evidence links.
 
 ## Quality Goal
 
