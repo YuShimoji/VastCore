@@ -91,6 +91,9 @@ namespace Vastcore.RegionMap
         private bool _skipParkedCarPaint;
         // 中層棟（Midrise）が出している間だけ立てる。近景の中層棟の部品（View の RegionMidrise）が選ぶ印
         private bool _apartment;
+        // 目抜き通りの店（MainStreetBlock）が出している間だけ立てる。正面（通りの側）の向き（東・南の単位ベクトル）を添える
+        private bool _shop;
+        private float _shopFrontX, _shopFrontY;
         private float _ownMinX, _ownMinY, _ownMaxX, _ownMaxY;
 
         // 1 本のスレッドが続けて描く行の数。帯が細いほどスレッドの手すきが減るが、物を並べる計算は帯ごとにやり直す
@@ -381,6 +384,10 @@ namespace Vastcore.RegionMap
             float front = -hw + 3.2f;
             float back = front;
             float u = -hl;
+            // 通りは枠の v の負の側（枠の v 軸は東・南で (-Sin, Cos)）
+            _shop = true;
+            _shopFrontX = f.Sin;
+            _shopFrontY = -f.Cos;
             for (int k = 0; u < hl - 5f; k++)
             {
                 uint shop = key + (uint)k * 7919u;
@@ -401,6 +408,7 @@ namespace Vastcore.RegionMap
                 back = Math.Max(back, front + depth);
                 u += w;
             }
+            _shop = false;
 
             // 裏：路地（6 m）・駐車場・スーパー
             float lane = back + 1f;
@@ -927,6 +935,9 @@ namespace Vastcore.RegionMap
                     Sin = longU ? f.Sin : f.Cos,
                     Height = height,
                     Apartment = _apartment,
+                    Shop = _shop,
+                    FrontX = _shop ? _shopFrontX : 0f,
+                    FrontY = _shop ? _shopFrontY : 0f,
                     Roof = surface == Surface.GableRoof ? RegionTownRoof.Gable
                         : surface == Surface.HipRoof ? RegionTownRoof.Hip
                         : surface == Surface.RibbedRoof ? RegionTownRoof.Ribbed : RegionTownRoof.Flat,

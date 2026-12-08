@@ -16,6 +16,10 @@ namespace Vastcore.RegionMap
         public byte R, G, B;
         /// <summary>板状の中層棟（RegionDevelopmentSiteRendering.Midrise）が出した箱。</summary>
         public bool Apartment;
+        /// <summary>目抜き通りの店（RegionDevelopmentSiteRendering.MainStreetBlock）が出した箱。</summary>
+        public bool Shop;
+        /// <summary>店の正面（通りの側）へ向く単位ベクトル（東・南）。Shop の時だけ。</summary>
+        public float FrontX, FrontY;
     }
 
     /// <summary>地面の地図に描いた樹木 1 本（東・南の m）。Ground は幹の根元の地面の高さ（3D のチャンクで埋める）。</summary>
@@ -48,6 +52,12 @@ namespace Vastcore.RegionMap
         public byte R, G, B;
         /// <summary>裏庭の物置（<see cref="RegionTownSolids.SeparateSheds"/> の時）。View は家ではなく小屋の部品を立てる。</summary>
         public bool Shed;
+        /// <summary>
+        /// 目抜き通りの店（<see cref="RegionTownSolids.SeparateShops"/> の時）。中層棟と同じ <see cref="RegionTownMesh.Midrises"/> で渡し、
+        /// View（RegionMidrise）が店の部品（RegionShops）へ回す。FrontX・FrontY は正面（通りの側）の向き（東・南の単位ベクトル）。
+        /// </summary>
+        public bool Shop;
+        public float FrontX, FrontY;
     }
 
     /// <summary>
@@ -81,7 +91,10 @@ namespace Vastcore.RegionMap
         public RegionTownParkedCar[] ParkedCars;
         /// <summary>近景だけ：箱から外した戸建て（<see cref="RegionTownSolids.SeparateHouses"/> の時）。</summary>
         public RegionTownHouse[] Houses;
-        /// <summary>近景だけ：箱から外した中層棟（2 階から部品の最高階まで、<see cref="RegionTownSolids.SeparateMidrise"/> の時）。形は戸建てと同じ。Height は軒（パラペット）の高さ。</summary>
+        /// <summary>
+        /// 近景だけ：箱から外した中層棟（2 階から部品の最高階まで、<see cref="RegionTownSolids.SeparateMidrise"/> の時）と、
+        /// 目抜き通りの店（<see cref="RegionTownHouse.Shop"/>、<see cref="RegionTownSolids.SeparateShops"/> の時）。形は戸建てと同じ。Height は軒（パラペット）の高さ。
+        /// </summary>
         public RegionTownHouse[] Midrises;
         public int BuildingCount;
         /// <summary>中景だけ：この区画（近景のチャンクと同じ 512 m）の範囲。近景が来たら隠す。</summary>
@@ -133,6 +146,20 @@ namespace Vastcore.RegionMap
         internal static volatile bool SeparateSheds;
         internal static volatile bool DrawParkedCarModels;
 
+        /// <summary>
+        /// 近景の目抜き通りの店（1〜<see cref="ShopMaxStoreys"/> 階の平屋根）を箱のメッシュに入れず、<see cref="RegionTownMesh.Midrises"/> へ
+        /// <see cref="RegionTownHouse.Shop"/> 付きで出す。View（RegionShops）が部品を読めた時だけ立つ。中景は箱のまま。
+        /// </summary>
+        internal static volatile bool SeparateShops;
+
+        /// <summary>店の部品がある最高の階数（RegionShops.Load が決める。読めていない時は 0）。</summary>
+        internal static volatile int ShopMaxStoreys = 0;
+
+        /// <summary>
+        /// 地図の店の高さ（RegionDevelopmentSiteRendering.MainStreetBlock の 5〜6.2 / 8.2〜9.2 / 11.4〜12.4 m の 3 段）から階数。
+        /// </summary>
+        internal static int ShopStoreys(float height) => height < 7f ? 1 : (height < 10.5f ? 2 : 3);
+
         internal static RegionTownMesh Build(RegionChunkData chunk, bool drawParkedCarModels)
         {
             RegionData data = chunk.TerrainData;
@@ -147,10 +174,18 @@ namespace Vastcore.RegionMap
             var mesh = new Builder(chunk);
             var houses = new List<RegionTownHouse>();
             var midrises = new List<RegionTownHouse>();
-            bool separate = SeparateHouses, separateMidrise = SeparateMidrise, sheds = SeparateSheds;
+            bool separate = SeparateHouses, separateMidrise = SeparateMidrise, sheds = SeparateSheds, shops = SeparateShops;
             foreach (RegionTownSolid solid in solids)
             {
-                if (separate && IsHouse(solid)) houses.Add(House(chunk, solid));
+                if (shops && IsShop(solid))
+                {
+                    RegionTownHouse shop = House(chunk, solid);
+                    shop.Shop = true;
+                    shop.FrontX = solid.FrontX;
+                    shop.FrontY = solid.FrontY;
+                    midrises.Add(shop);
+                }
+                else if (separate && IsHouse(solid)) houses.Add(House(chunk, solid));
                 else if (sheds && IsShed(solid))
                 {
                     RegionTownHouse shed = House(chunk, solid);
@@ -235,6 +270,10 @@ namespace Vastcore.RegionMap
             int storeys = (int)Math.Round((s.Height - 1.2f) / 3f);
             return storeys >= 2 && storeys <= MidriseMaxStoreys;
         }
+
+        /// <summary>目抜き通りの店の部品の対象：MainStreetBlock が出した平屋根の店で、部品のある階数まで。</summary>
+        private static bool IsShop(RegionTownSolid s) =>
+            s.Shop && s.Roof == RegionTownRoof.Flat && (s.FrontX != 0f || s.FrontY != 0f) && ShopStoreys(s.Height) <= ShopMaxStoreys;
 
         /// <summary>箱と同じ床の決め方（角と中心の地面の最も高い所）で戸建てを出す。</summary>
         private static RegionTownHouse House(RegionChunkData chunk, RegionTownSolid s)

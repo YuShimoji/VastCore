@@ -26,8 +26,10 @@ namespace Vastcore.RegionMap
             public readonly int Storeys;
             public readonly Color32 Roof;
             public readonly uint Key;
+            /// <summary>目抜き通りの店（RegionShops が立てる）。Width は間口、Depth は奥行き、Yaw は部品の正面（+Z）を通りへ向ける。</summary>
+            public readonly bool Shop;
 
-            public Placement(Vector3 root, float yaw, float width, float depth, int storeys, Color32 roof, uint key)
+            public Placement(Vector3 root, float yaw, float width, float depth, int storeys, Color32 roof, uint key, bool shop = false)
             {
                 Root = root;
                 Yaw = yaw;
@@ -36,6 +38,7 @@ namespace Vastcore.RegionMap
                 Storeys = storeys;
                 Roof = roof;
                 Key = key;
+                Shop = shop;
             }
         }
 
@@ -85,6 +88,11 @@ namespace Vastcore.RegionMap
             var list = new List<Placement>(blocks.Length);
             foreach (RegionTownHouse h in blocks)
             {
+                if (h.Shop)
+                {
+                    list.Add(RegionShops.Place(h, minEastM, minSouthM));
+                    continue;
+                }
                 var root = new Vector3((float)(h.X - minEastM), h.Floor, -(float)(h.Y - minSouthM));
                 // U（東・南の (Cos, Sin)）は Unity で (Cos, 0, -Sin)。Y 軸まわりの角度 yaw で +X をそこへ向ける
                 float yaw = Mathf.Atan2(h.Sin, h.Cos) * Mathf.Rad2Deg;
@@ -100,7 +108,7 @@ namespace Vastcore.RegionMap
         /// <summary>中層棟を立てる予約をする（近い棟から、街路樹と同じフレームあたりの時間の上限の内で）。</summary>
         internal static void Attach(Transform parent, List<Placement> placements)
         {
-            if (!Ready || placements == null || placements.Count == 0) return;
+            if ((!Ready && !RegionShops.Ready) || placements == null || placements.Count == 0) return;
             var holder = new GameObject("Midrise");
             holder.transform.SetParent(parent, false);
             holder.AddComponent<Spawner>().Pending = new List<Placement>(placements);
@@ -125,6 +133,11 @@ namespace Vastcore.RegionMap
 
         private static void Spawn(Transform parent, in Placement p)
         {
+            if (p.Shop)
+            {
+                RegionShops.Spawn(parent, p);
+                return;
+            }
             Variant v = Pick(p);
             if (v == null) return;
             GameObject block = Object.Instantiate(v.Prefab, parent, false);
