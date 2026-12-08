@@ -70,6 +70,9 @@ namespace Vastcore.RegionMap
         private readonly System.Diagnostics.Stopwatch _buildWatch = new System.Diagnostics.Stopwatch();
         private RegionChunkStreamer _streamer;
         private RegionLookScene _look;
+        private IReadOnlyList<RegionChunkView> _staticChunks;
+        private RegionWorldCoordinates _staticCoords;
+        private float _verticalOffset;
         private Material _material;
         private Vector4[] _tussockFrames;
         private bool _visible = true;
@@ -96,6 +99,17 @@ namespace Vastcore.RegionMap
             var cover = Create(parent);
             cover.Camera = camera;
             cover._streamer = streamer;
+            return cover;
+        }
+
+        internal static RegionGrasslandCover AddTo(Transform parent, IReadOnlyList<RegionChunkView> chunks,
+            RegionWorldCoordinates coords, float verticalOffset = 0f)
+        {
+            var cover = Create(parent);
+            cover._staticChunks = chunks;
+            cover._staticCoords = coords;
+            cover._verticalOffset = verticalOffset;
+            cover.transform.localPosition = new Vector3(0f, verticalOffset, 0f);
             return cover;
         }
 
@@ -158,15 +172,18 @@ namespace Vastcore.RegionMap
         private void Prepare(ScriptableRenderContext context, Camera camera)
         {
             if (!_visible) return;
-            if (camera != Camera && !(_look != null && camera.cameraType == CameraType.SceneView)) return;
-            if (_look == null && (_streamer == null || _streamer.Coordinates == null)) return;
+            if (camera != Camera && !((_look != null || _staticChunks != null) &&
+                (camera.cameraType == CameraType.Game || camera.cameraType == CameraType.SceneView))) return;
+            RegionWorldCoordinates coordinates = _streamer != null ? _streamer.Coordinates : _staticCoords;
+            if (_look == null && ((_streamer == null && _staticChunks == null) || coordinates == null)) return;
             Vector3 eye = camera.transform.position;
-            RegionWorldCoordinates coordinates = _streamer != null ? _streamer.Coordinates : null;
             double originEast = coordinates?.OriginEastM ?? _look.Outer.Data.DevelopmentOrigin.X;
             double originSouth = coordinates?.OriginSouthM ?? _look.Outer.Data.DevelopmentOrigin.Y;
             double east = originEast + eye.x, south = originSouth - eye.z;
-            float ground = _look != null ? _look.HeightAt(eye.x, -eye.z) : _streamer.SampleGroundHeight(east, south);
-            float above = Mathf.Max(0f, eye.y - ground);
+            float ground = _look != null ? _look.HeightAt(eye.x, -eye.z)
+                : _streamer != null ? _streamer.SampleGroundHeight(east, south)
+                : StaticGroundHeight(east, south);
+            float above = Mathf.Max(0f, (eye.y - _verticalOffset) - ground);
 
             bool originChanged = originEast != _tileOriginEast || originSouth != _tileOriginSouth;
             _tileOriginEast = originEast;
@@ -322,11 +339,35 @@ namespace Vastcore.RegionMap
                 RegionChunkData chunk = _streamer.NearChunkAt(east, south);
                 return chunk != null ? (chunk.MeshPart, chunk.MinEastM, chunk.MinSouthM, chunk.CellMeters) : default;
             }
+            if (_staticChunks != null)
+            {
+                RegionChunkData chunk = StaticNearChunkAt(east, south);
+                return chunk != null ? (chunk.MeshPart, chunk.MinEastM, chunk.MinSouthM, chunk.CellMeters) : default;
+            }
 
             RegionPosition origin = _look.Outer.Data.DevelopmentOrigin;
             if (east < origin.X + _look.InnerMinX || east >= origin.X + _look.InnerMaxX ||
                 south < origin.Y + _look.InnerMinZ || south >= origin.Y + _look.InnerMaxZ) return default;
             return (_look.InnerTerrain, origin.X, origin.Y, _look.InnerCell);
+        }
+
+        private RegionChunkData StaticNearChunkAt(double eastM, double southM)
+        {
+            for (int i = 0; i < _staticChunks.Count; i++)
+            {
+                RegionChunkData d = _staticChunks[i].Data;
+                if (d != null && d.Id.Ring == RegionChunkRing.Near &&
+                    eastM >= d.MinEastM && eastM < d.MinEastM + d.SizeMeters &&
+                    southM >= d.MinSouthM && southM < d.MinSouthM + d.SizeMeters)
+                    return d;
+            }
+            return null;
+        }
+
+        private float StaticGroundHeight(double eastM, double southM)
+        {
+            RegionChunkData chunk = StaticNearChunkAt(eastM, southM);
+            return chunk != null ? chunk.HeightAt(eastM, southM) : 0f;
         }
 
         private static int TileMetres(int layer) => layer == DistantLayer ? 64 : TileSize;

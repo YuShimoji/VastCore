@@ -196,9 +196,32 @@ namespace Vastcore.Tests.EditMode
             RegionBiomeEcologyProfile p = RegionBiomeEcologyProfile.Parse(File.ReadAllText(path));
             Assert.That(p.Id, Is.EqualTo("grassland"));
             Assert.IsTrue(p.Covers(RegionBiome.Grassland));
+            Assert.That(p.Grass.Coverage, Is.GreaterThan(0f));
             Assert.That(p.Layers.Count, Is.GreaterThanOrEqualTo(4));
             var roles = new HashSet<string>();
             foreach (RegionEcologyLayer l in p.Layers) Assert.IsTrue(roles.Add(l.Role), "役割の重複: " + l.Role);
+        }
+
+        [Test]
+        public void MidChunk_FromRegionChunkBuilder_ScattersOnlyMidLayersDeterministically()
+        {
+            RegionBiomeEcologyProfile p = RegionBiomeEcologyProfile.Parse(Profile);
+            var region = RegionGenerator.Generate(new RegionSpec { Seed = 8, Resolution = 256 });
+            var planner = new RegionChunkPlanner();
+            var world = new RegionEcologyWorld(p, region);
+
+            // Seed 8 草原付近（X37.55, Y57.86）を含む Mid チャンク
+            var coords = RegionWorldCoordinates.ForRegion(region);
+            coords.MapToWorldMeters(37.55f, 57.86f, out double eastM, out double southM);
+            RegionChunkId midId = planner.ChunkAt(RegionChunkRing.Mid, eastM, southM);
+            RegionChunkData midChunk = RegionChunkBuilder.Build(region, planner, midId, renderAlbedo: true);
+
+            RegionEcologyInstance[] first = RegionEcologyScatter.ForChunk(midChunk, world);
+            RegionEcologyInstance[] second = RegionEcologyScatter.ForChunk(midChunk, world);
+            Assert.That(first.Length, Is.GreaterThan(0));
+            CollectionAssert.AreEqual(Keys(first), Keys(second));
+            foreach (RegionEcologyInstance inst in first)
+                Assert.IsTrue(RegionBiomeEcologyProfile.InRing(p.Layers[inst.Layer], RegionChunkRing.Mid));
         }
     }
 }

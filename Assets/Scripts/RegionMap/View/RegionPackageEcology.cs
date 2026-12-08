@@ -49,6 +49,7 @@ namespace Vastcore.RegionMap
         private readonly List<RegionChunkView> _chunks = new List<RegionChunkView>();
         private GameObject _ground;
         private RegionEcologyLayers _layers;
+        private RegionGrasslandCover _grassland;
 
         /// <summary>作った個体の数（層のプールが空の物も数える）。</summary>
         public int Placed { get; private set; }
@@ -76,13 +77,23 @@ namespace Vastcore.RegionMap
                 if (transform.GetChild(i).name == Built && (transform.GetChild(i).hideFlags & HideFlags.DontSave) != 0)
                     DestroyImmediate(transform.GetChild(i).gameObject);
             if (layers)
+            {
                 foreach (RegionEcologyLayers stale in layers.GetComponents<RegionEcologyLayers>()) DestroyImmediate(stale);
+                for (int i = layers.childCount - 1; i >= 0; i--)
+                {
+                    Transform child = layers.GetChild(i);
+                    if (child.GetComponent<RegionGrasslandCover>() != null && (child.gameObject.hideFlags & HideFlags.DontSave) != 0)
+                        DestroyImmediate(child.gameObject);
+                }
+            }
             Build();
         }
 
         // 親を無効にしている間は子を消せないので、GameObject は階層と一緒に消え、アセットだけをここで放す
         private void OnDestroy()
         {
+            if (_grassland) _grassland.Clear();
+            _grassland = null;
             if (_layers) _layers.Clear();
             foreach (RegionChunkView view in _chunks) view.ReleaseAssets();
             _chunks.Clear();
@@ -138,12 +149,22 @@ namespace Vastcore.RegionMap
                 if (_layers != null) Drawable += _layers.Attach(view, coords);
             }
             // 原点の地面をパッケージの y=0 に（views・walk はパッケージの座標で書く）
-            _ground.transform.localPosition = new Vector3(0f, float.IsNaN(originHeight) ? 0f : -originHeight, 0f);
+            float yOffset = float.IsNaN(originHeight) ? 0f : -originHeight;
+            _ground.transform.localPosition = new Vector3(0f, yOffset, 0f);
+            if (profile.Grass.Coverage > 0f && _chunks.Count > 0)
+                _grassland = RegionGrasslandCover.AddTo(layers ? layers : _ground.transform, _chunks, coords, yOffset);
             Physics.SyncTransforms();
         }
 
         private void Clear()
         {
+            if (_grassland)
+            {
+                _grassland.Clear();
+                if (Application.isPlaying) Destroy(_grassland.gameObject);
+                else DestroyImmediate(_grassland.gameObject);
+            }
+            _grassland = null;
             if (_layers)
             {
                 _layers.Clear();

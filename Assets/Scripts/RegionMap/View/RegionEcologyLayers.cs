@@ -41,18 +41,27 @@ namespace Vastcore.RegionMap
         private sealed class Cell
         {
             internal Vector3 Center;
+            internal double EastM;
+            internal double SouthM;
             internal readonly List<int> Assets = new List<int>();
             internal readonly List<Matrix4x4> Poses = new List<Matrix4x4>();
         }
 
         private sealed class Batch
         {
+            internal RegionChunkRing Ring;
+            internal double MinEastM;
+            internal double MinSouthM;
+            internal double MaxEastM;
+            internal double MaxSouthM;
             internal List<Cell>[] Layers;
         }
 
         private readonly Dictionary<RegionChunkView, Batch> _batches = new Dictionary<RegionChunkView, Batch>();
         private readonly Dictionary<int, List<Matrix4x4>> _draw = new Dictionary<int, List<Matrix4x4>>();
         private readonly List<Matrix4x4> _scratch = new List<Matrix4x4>(BatchSize);
+        private readonly List<(double minE, double minS, double maxE, double maxS)> _nearBounds =
+            new List<(double, double, double, double)>(16);
         private readonly Plane[] _frustum = new Plane[6];
         private Camera _camera;
         private RegionBiomeEcologyProfile _profile;
@@ -143,7 +152,12 @@ namespace Vastcore.RegionMap
                 long key = ((long)inst.Layer << 40) ^ ((long)cx << 20) ^ (uint)cz;
                 if (!lookup.TryGetValue(key, out Cell cell))
                 {
-                    cell = new Cell { Center = new Vector3((cx + .5f) * CellM, inst.Height, -(cz + .5f) * CellM) };
+                    cell = new Cell
+                    {
+                        Center = new Vector3((cx + .5f) * CellM, inst.Height, -(cz + .5f) * CellM),
+                        EastM = data.MinEastM + (cx + 0.5) * CellM,
+                        SouthM = data.MinSouthM + (cz + 0.5) * CellM
+                    };
                     lookup.Add(key, cell);
                     (layers[inst.Layer] ??= new List<Cell>()).Add(cell);
                 }
@@ -155,7 +169,18 @@ namespace Vastcore.RegionMap
                 cell.Poses.Add(Matrix4x4.TRS(new Vector3(east, inst.Height, -south), tilt * yaw, Vector3.one * inst.Scale));
                 added++;
             }
-            if (added > 0) _batches[chunk] = new Batch { Layers = layers };
+            if (added > 0)
+            {
+                _batches[chunk] = new Batch
+                {
+                    Ring = data.Id.Ring,
+                    MinEastM = data.MinEastM,
+                    MinSouthM = data.MinSouthM,
+                    MaxEastM = data.MinEastM + data.SizeMeters,
+                    MaxSouthM = data.MinSouthM + data.SizeMeters,
+                    Layers = layers
+                };
+            }
             return added;
         }
 
@@ -210,10 +235,20 @@ namespace Vastcore.RegionMap
             Vector3 eye = camera.transform.position;
             int drawn = 0;
 
+            _nearBounds.Clear();
+            foreach (var pair in _batches)
+            {
+                Batch b = pair.Value;
+                if (b.Ring == RegionChunkRing.Near)
+                    _nearBounds.Add((b.MinEastM, b.MinSouthM, b.MaxEastM, b.MaxSouthM));
+            }
+
             foreach (var pair in _batches)
             {
                 Vector3 origin = pair.Key.Root.transform.position;
-                List<Cell>[] layers = pair.Value.Layers;
+                Batch batch = pair.Value;
+                bool checkNearOverlap = batch.Ring == RegionChunkRing.Mid && _nearBounds.Count > 0;
+                List<Cell>[] layers = batch.Layers;
                 for (int l = 0; l < layers.Length; l++)
                 {
                     if (layers[l] == null) continue;
@@ -222,6 +257,7 @@ namespace Vastcore.RegionMap
                     float reach = layer.DrawM + CellM;
                     foreach (Cell cell in layers[l])
                     {
+                        if (checkNearOverlap && CoveredByNear(cell.EastM, cell.SouthM)) continue;
                         Vector3 center = origin + cell.Center;
                         if ((center - eye).sqrMagnitude > reach * reach) continue;
                         if (!GeometryUtility.TestPlanesAABB(_frustum, new Bounds(center, new Vector3(CellM + 8f, 60f, CellM + 8f)))) continue;
@@ -255,6 +291,17 @@ namespace Vastcore.RegionMap
                 foreach (Part part in lod) Draw(camera, part, pair.Value, shadows);
             }
             LastDrawnInstances = drawn;
+        }
+
+        private bool CoveredByNear(double eastM, double southM)
+        {
+            for (int i = 0; i < _nearBounds.Count; i++)
+            {
+                var b = _nearBounds[i];
+                if (eastM >= b.minE && eastM < b.maxE && southM >= b.minS && southM < b.maxS)
+                    return true;
+            }
+            return false;
         }
 
         private void Draw(Camera camera, Part part, List<Matrix4x4> poses, ShadowCastingMode shadows)
