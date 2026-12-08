@@ -686,5 +686,147 @@ namespace Vastcore.RegionMap.Preview
                 ox = x / length; oy = y / length; oz = z / length;
             }
         }
+            /// <summary>
+        /// 生態プロファイルの散布を真上から描く（Unity なしで分布・層の排除・漸移・上限を確かめる）。
+        /// 背景は草原（緑）とそれ以外（灰）を標高の陰影で、個体は層ごとの色の点で描く。層ごとの数・時間・アセットの充足を出力する。
+        /// </summary>
+        internal static void WriteEcology(RegionData data, string stem, string profilePath, string at, float sizeM, string ringName)
+        {
+            RegionBiomeEcologyProfile profile = RegionBiomeEcologyProfile.Parse(System.IO.File.ReadAllText(profilePath));
+            RegionChunkRing ring = string.Equals(ringName, "mid", StringComparison.OrdinalIgnoreCase) ? RegionChunkRing.Mid : RegionChunkRing.Near;
+            string[] xy = at.Split(':');
+            double metersPerUnit = data.SizeKm * 1000.0 / RegionData.MapUnits;
+            double centerE = double.Parse(xy[0], CultureInfo.InvariantCulture) * metersPerUnit;
+            double centerS = double.Parse(xy[1], CultureInfo.InvariantCulture) * metersPerUnit;
+            double minE = Math.Floor((centerE - sizeM * .5) / 64.0) * 64.0, minS = Math.Floor((centerS - sizeM * .5) / 64.0) * 64.0;
+            double maxE = minE + sizeM, maxS = minS + sizeM;
+
+            var ground = new RegionDetailGroundSampler(data);
+            var watch = Stopwatch.StartNew();
+            RegionEcologyInstance[] all = RegionEcologyScatter.Build(ground, profile, ring, minE, minS, maxE, maxS, (uint)data.Spec.Seed);
+            long buildMs = watch.ElapsedMilliseconds;
+
+            // 継ぎ目の確認：4分割して作った結果が、全体で作った結果と同じか
+            double midE = minE + Math.Floor(sizeM / 128.0) * 64.0, midS = minS + Math.Floor(sizeM / 128.0) * 64.0;
+            var parts = new List<RegionEcologyInstance>();
+            parts.AddRange(RegionEcologyScatter.Build(ground, profile, ring, minE, minS, midE, midS, (uint)data.Spec.Seed));
+            parts.AddRange(RegionEcologyScatter.Build(ground, profile, ring, midE, minS, maxE, midS, (uint)data.Spec.Seed));
+            parts.AddRange(RegionEcologyScatter.Build(ground, profile, ring, minE, midS, midE, maxS, (uint)data.Spec.Seed));
+            parts.AddRange(RegionEcologyScatter.Build(ground, profile, ring, midE, midS, maxE, maxS, (uint)data.Spec.Seed));
+            bool seamless = SameInstances(all, parts);
+
+            int px = 1024;
+            var rgba = new byte[px * px * 4];
+            float mpp = sizeM / px;
+            Parallel.For(0, px, y =>
+            {
+                for (int x = 0; x < px; x++)
+                {
+                    double e = minE + (x + .5) * mpp, s = minS + (y + .5) * mpp;
+                    byte r = 40, g = 60, b = 90;
+                    if (ground.TrySample(e, s, out RegionGroundSample gs))
+                    {
+                        float shade = .55f + .45f * Math.Max(0f, 1f - gs.Slope * 1.6f);
+                        bool grass = profile.Covers(gs.Biome);
+                        r = (byte)((grass ? 92 : 128) * shade);
+                        g = (byte)((grass ? 128 : 122) * shade);
+                        b = (byte)((grass ? 70 : 112) * shade);
+                    }
+                    int i = (x + y * px) * 4;
+                    rgba[i] = r; rgba[i + 1] = g; rgba[i + 2] = b; rgba[i + 3] = 255;
+                }
+            });
+
+            byte[][] colors =
+            {
+                new byte[] { 230, 230, 235 }, new byte[] { 24, 70, 30 }, new byte[] { 60, 150, 70 },
+                new byte[] { 225, 205, 120 }, new byte[] { 150, 120, 95 }, new byte[] { 200, 80, 200 },
+            };
+            var counts = new int[profile.Layers.Count];
+            foreach (RegionEcologyInstance inst in all)
+            {
+                counts[inst.Layer]++;
+                byte[] c = colors[Math.Min(inst.Layer, colors.Length - 1)];
+                int radius = profile.Layers[inst.Layer].KeepOutM >= 3f ? 3 : (profile.Layers[inst.Layer].KeepOutM > 0f ? 2 : 1);
+                int cx = (int)((inst.East - minE) / mpp), cy = (int)((inst.South - minS) / mpp);
+                for (int dy = -radius; dy <= radius; dy++)
+                for (int dx = -radius; dx <= radius; dx++)
+                {
+                    int x = cx + dx, y = cy + dy;
+                    if (x < 0 || y < 0 || x >= px || y >= px || dx * dx + dy * dy > radius * radius) continue;
+                    int i = (x + y * px) * 4;
+                    rgba[i] = c[0]; rgba[i + 1] = c[1]; rgba[i + 2] = c[2];
+                }
+            }
+            string path = stem + "-ecology-" + profile.Id + "-" + ring.ToString().ToLowerInvariant() + ".png";
+            PngWriter.Write(path, rgba, px, px);
+
+            RegionPropCatalog catalog = null;
+            string modelsRoot = null;
+            try
+            {
+                catalog = RegionPropCatalog.LoadDefault();
+                string catalogPath = RegionPropCatalog.FindDefaultCatalogPath();
+                modelsRoot = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(System.IO.Path.GetDirectoryName(
+                    System.IO.Path.GetDirectoryName(catalogPath))), "Assets", "Art", "Models");
+            }
+            catch (System.IO.FileNotFoundException) { }
+            RegionEcologyPools pools = RegionEcologyPools.Resolve(profile, catalog,
+                (id, variant) => ModelFile(modelsRoot, id, variant, 0), (id, variant) => ModelFile(modelsRoot, id, variant, 1));
+
+            Console.WriteLine("生態プロファイル " + profile.Id + " / " + ring + " / 中心 " + at + " / " + sizeM.ToString("0", CultureInfo.InvariantCulture) +
+                " m 四方 / 散布 " + buildMs + " ms / 4分割と一致 " + (seamless ? "はい" : "いいえ"));
+            for (int li = 0; li < profile.Layers.Count; li++)
+            {
+                RegionEcologyLayer layer = profile.Layers[li];
+                Console.WriteLine("  " + layer.Id + "（" + layer.Role + "）: " + counts[li] + " 個体 / 充足 " + pools.Fill[li] +
+                    " / アセット " + pools.ByLayer[li].Length + (pools.ByLayer[li].Length > 0 ? "（" + string.Join(", ", pools.ByLayer[li]) + "）" : ""));
+            }
+            Console.WriteLine("  画像 " + path);
+        }
+
+        private static bool ModelFile(string root, string id, string variant, int lod)
+        {
+            if (root == null) return false;
+            string dir = System.IO.Path.Combine(root, RegionPropAssetsDomain(id), id);
+            if (!System.IO.Directory.Exists(dir)) return false;
+            foreach (string file in System.IO.Directory.GetFiles(dir, "*.fbx"))
+            {
+                string name = System.IO.Path.GetFileNameWithoutExtension(file);
+                string bare = name.EndsWith("_lod0", StringComparison.OrdinalIgnoreCase) || name.EndsWith("_lod1", StringComparison.OrdinalIgnoreCase)
+                    ? name.Substring(0, name.Length - 5) : name;
+                bool match = string.Equals(bare, variant, StringComparison.OrdinalIgnoreCase) ||
+                             bare.EndsWith("__" + variant, StringComparison.OrdinalIgnoreCase);
+                if (!match) continue;
+                if (lod == 0) return true;
+                if (name.EndsWith("_lod1", StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
+        }
+
+        private static string RegionPropAssetsDomain(string id)
+        {
+            int cut = id.IndexOf('_');
+            return (cut > 0 ? id.Substring(0, cut) : id).ToUpperInvariant();
+        }
+
+        private static bool SameInstances(RegionEcologyInstance[] a, List<RegionEcologyInstance> b)
+        {
+            if (a.Length != b.Count) return false;
+            var left = new List<string>(a.Length);
+            var right = new List<string>(b.Count);
+            foreach (RegionEcologyInstance i in a) left.Add(Key(i));
+            foreach (RegionEcologyInstance i in b) right.Add(Key(i));
+            left.Sort(StringComparer.Ordinal);
+            right.Sort(StringComparer.Ordinal);
+            for (int i = 0; i < left.Count; i++)
+                if (left[i] != right[i]) return false;
+            return true;
+        }
+
+        private static string Key(RegionEcologyInstance i)
+        {
+            return i.Layer + ":" + i.East.ToString("R", CultureInfo.InvariantCulture) + ":" + i.South.ToString("R", CultureInfo.InvariantCulture) + ":" + i.VariantHash;
+        }
     }
 }

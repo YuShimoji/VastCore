@@ -226,6 +226,8 @@ namespace Vastcore.RegionMap
         public RegionPropTier Tier = RegionPropTier.M;
         public string[] EraTags = Array.Empty<string>();
         public string[] BiomeTags = Array.Empty<string>();
+        /// <summary>生態プロファイルの層の役割（tussock / shrub / outcrop / tree など）。空なら散布のプールに入らない。</summary>
+        public string EcologyRole = "";
         public readonly Dictionary<string, float> StructureTags = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
         public RegionPropDimensions DimensionsM = new RegionPropDimensions();
         public RegionPropPivotRule PivotRule = RegionPropPivotRule.StackableUpright;
@@ -439,6 +441,7 @@ namespace Vastcore.RegionMap
                 BiomeTags = GetStringArray(p, "biomeTags"),
                 PivotRule = ParsePivotRule(GetString(p, "pivotRule", "stackable_upright")),
                 LodTier = GetString(p, "lodTier", "tierM"),
+                EcologyRole = GetString(p, "ecologyRole", ""),
                 MeshVariants = GetStringArray(p, "meshVariants"),
                 MaterialVariants = GetStringArray(p, "materialVariants")
             };

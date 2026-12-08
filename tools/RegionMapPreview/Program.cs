@@ -45,6 +45,8 @@ namespace Vastcore.RegionMap.Preview
             string detailSizes = "8";
             float detailExaggeration = 1.5f;
             string view3d = null;
+            string ecology = null, ecologyAt = "50:50", ecologyRing = "near";
+            float ecologySize = 512f;
             string view3dFocus = null;
             bool view3dLit = false;
             bool steepCoasts = false;
@@ -147,6 +149,10 @@ namespace Vastcore.RegionMap.Preview
                     case "--sediment-gravity": sedimentGravity = Float(value); a++; break;
                     case "--sediment-water": sedimentWater = Float(value); a++; break;
                     case "--forms": forms = true; break;
+                    case "--ecology": ecology = value; a++; break;
+                    case "--ecology-at": ecologyAt = value; a++; break;
+                    case "--ecology-size": ecologySize = Float(value); a++; break;
+                    case "--ecology-ring": ecologyRing = value; a++; break;
                     case "--formscale": formScale = Float(value); a++; break;
                     default:
                         Console.Error.WriteLine("不明な指定: " + key);
@@ -254,6 +260,7 @@ namespace Vastcore.RegionMap.Preview
             if (mesaSites) LookView.DescribeMesaSites(data);
             if (groundCover) LookView.DescribeGroundCover(data);
             if (look != null) LookView.Write(data, stem, look, lookAt, lookCenter);
+            if (ecology != null) LookView.WriteEcology(data, stem, ecology, ecologyAt, ecologySize, ecologyRing);
             if (sedimentOut != null) LookView.WriteSediment(data, sedimentOut, lookCenter, sedimentAmount, sedimentGravity, sedimentWater);
             if (routes && view3dFocus == null) RouteView.WriteRegion(data, options.Style, stem);
             if (view3d != null) Write3dView(data, options, stem, view3d, view3dFocus, detailSpec, view3dLit, routes, volume ? voxel : 0f);

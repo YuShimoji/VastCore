@@ -1,0 +1,204 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using NUnit.Framework;
+using Vastcore.RegionMap;
+
+namespace Vastcore.Tests.EditMode
+{
+    /// <summary>
+    /// 生態プロファイルの散布（ゲーム内のチャンクと環境パッケージの共通の関数）の性質を確かめる。
+    /// 地面は合成の関数で、地域の生成を待たない。
+    /// </summary>
+    [TestFixture]
+    public class RegionEcologyScatterTests
+    {
+        /// <summary>東西 0〜600 m は草原、それより東は森。なだらかな起伏。</summary>
+        private sealed class SyntheticGround : IRegionGroundSampler
+        {
+            public bool TrySample(double eastM, double southM, out RegionGroundSample sample)
+            {
+                sample = new RegionGroundSample
+                {
+                    Height = HeightAt(eastM, southM),
+                    Slope = .05f + .04f * (float)Math.Sin(eastM / 37.0) * (float)Math.Cos(southM / 53.0),
+                    Grass = .8f,
+                    Moisture = .5f,
+                    Subsoil = .3f,
+                    Biome = eastM < 600.0 ? RegionBiome.Grassland : RegionBiome.Forest,
+                };
+                return true;
+            }
+
+            public float HeightAt(double eastM, double southM)
+            {
+                return 120f + 3f * (float)Math.Sin(eastM / 90.0) + 2f * (float)Math.Cos(southM / 70.0);
+            }
+        }
+
+        private const string Profile = @"{
+  ""id"": ""test"", ""biomeTag"": ""grassland"", ""biomes"": [""Grassland""], ""seed"": 5,
+  ""layers"": [
+    { ""id"": ""tree"", ""role"": ""tree"", ""rings"": [""near"", ""mid""], ""spacingM"": 20, ""density"": 0.6,
+      ""cluster"": [1, 3], ""clusterRadiusM"": 6, ""keepOutM"": 4, ""ecotoneM"": 10, ""capTileM"": 64, ""capPerTile"": 3 },
+    { ""id"": ""shrub"", ""role"": ""shrub"", ""spacingM"": 6, ""density"": 0.5,
+      ""cluster"": [1, 2], ""clusterRadiusM"": 2, ""keepOutM"": 1.5, ""ecotoneM"": 6, ""capTileM"": 32, ""capPerTile"": 10 },
+    { ""id"": ""tussock"", ""role"": ""tussock"", ""spacingM"": 3, ""density"": 0.7,
+      ""ecotoneM"": 4, ""capTileM"": 32, ""capPerTile"": 40, ""response"": { ""grass"": [0.3, 0.6, 1.0, 1.01] } }
+  ]
+}";
+
+        private static readonly SyntheticGround Ground = new SyntheticGround();
+
+        private static RegionEcologyInstance[] Build(RegionBiomeEcologyProfile p, double minE, double minS, double maxE, double maxS,
+            RegionChunkRing ring = RegionChunkRing.Near)
+        {
+            return RegionEcologyScatter.Build(Ground, p, ring, minE, minS, maxE, maxS, 8u);
+        }
+
+        private static List<string> Keys(IEnumerable<RegionEcologyInstance> instances)
+        {
+            var keys = new List<string>();
+            foreach (RegionEcologyInstance i in instances)
+                keys.Add(i.Layer + ":" + i.East.ToString("R", CultureInfo.InvariantCulture) + ":" +
+                         i.South.ToString("R", CultureInfo.InvariantCulture) + ":" + i.VariantHash);
+            keys.Sort(StringComparer.Ordinal);
+            return keys;
+        }
+
+        [Test]
+        public void SameSeed_GivesIdenticalInstances()
+        {
+            RegionBiomeEcologyProfile p = RegionBiomeEcologyProfile.Parse(Profile);
+            RegionEcologyInstance[] a = Build(p, 0, 0, 256, 256);
+            RegionEcologyInstance[] b = Build(p, 0, 0, 256, 256);
+            Assert.That(a.Length, Is.GreaterThan(100));
+            CollectionAssert.AreEqual(Keys(a), Keys(b));
+        }
+
+        [Test]
+        public void AdjacentRects_EqualTheirUnion_EvenWhenNotTileAligned()
+        {
+            RegionBiomeEcologyProfile p = RegionBiomeEcologyProfile.Parse(Profile);
+            RegionEcologyInstance[] whole = Build(p, 0, 0, 300, 300);
+            var parts = new List<RegionEcologyInstance>();
+            parts.AddRange(Build(p, 0, 0, 137.25, 300));
+            parts.AddRange(Build(p, 137.25, 0, 300, 171.5));
+            parts.AddRange(Build(p, 137.25, 171.5, 300, 300));
+            CollectionAssert.AreEqual(Keys(whole), Keys(parts));
+        }
+
+        [Test]
+        public void ParentsPerCapTile_StayWithinCap()
+        {
+            RegionBiomeEcologyProfile p = RegionBiomeEcologyProfile.Parse(Profile.Replace(@"""cluster"": [1, 3]", @"""cluster"": [1, 1]"));
+            RegionEcologyLayer tree = p.Layers[0];
+            var perTile = new Dictionary<long, int>();
+            foreach (RegionEcologyInstance i in Build(p, 0, 0, 512, 512))
+            {
+                if (i.Layer != 0) continue;
+                long key = ((long)Math.Floor(i.East / tree.CapTileM) << 32) ^ (uint)Math.Floor(i.South / tree.CapTileM);
+                perTile.TryGetValue(key, out int n);
+                perTile[key] = n + 1;
+            }
+            Assert.That(perTile.Count, Is.GreaterThan(0));
+            foreach (int n in perTile.Values) Assert.That(n, Is.LessThanOrEqualTo(tree.CapPerTile));
+        }
+
+        [Test]
+        public void LowerLayers_AreKeptOutOfUpperLayerDiscs()
+        {
+            RegionBiomeEcologyProfile p = RegionBiomeEcologyProfile.Parse(Profile);
+            RegionEcologyInstance[] all = Build(p, 0, 0, 400, 400);
+            int checkedPairs = 0;
+            foreach (RegionEcologyInstance upper in all)
+            {
+                float r = p.Layers[upper.Layer].KeepOutM;
+                if (r <= 0f) continue;
+                foreach (RegionEcologyInstance lower in all)
+                {
+                    if (lower.Layer <= upper.Layer) continue;
+                    double de = lower.East - upper.East, ds = lower.South - upper.South;
+                    Assert.That(de * de + ds * ds, Is.GreaterThanOrEqualTo(r * r), "層 " + lower.Layer + " が層 " + upper.Layer + " の排除円の中にある");
+                    checkedPairs++;
+                }
+            }
+            Assert.That(checkedPairs, Is.GreaterThan(0));
+        }
+
+        [Test]
+        public void OutsideTheBiome_NothingBeyondTheEcotone()
+        {
+            RegionBiomeEcologyProfile p = RegionBiomeEcologyProfile.Parse(Profile);
+            RegionEcologyInstance[] all = Build(p, 500, 0, 800, 300);
+            double reach = 0;
+            foreach (RegionEcologyLayer l in p.Layers) reach = Math.Max(reach, l.EcotoneM + l.ClusterRadiusM + 6.0);
+            bool any = false;
+            foreach (RegionEcologyInstance i in all)
+            {
+                any |= i.East < 600.0;
+                Assert.That(i.East, Is.LessThan(600.0 + reach));
+            }
+            Assert.IsTrue(any, "草原側には個体がある");
+        }
+
+        [Test]
+        public void MidRing_OnlyHasMidLayers()
+        {
+            RegionBiomeEcologyProfile p = RegionBiomeEcologyProfile.Parse(Profile);
+            RegionEcologyInstance[] mid = Build(p, 0, 0, 512, 512, RegionChunkRing.Mid);
+            Assert.That(mid.Length, Is.GreaterThan(0));
+            foreach (RegionEcologyInstance i in mid) Assert.That(i.Layer, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void AddingAnAsset_RaisesFill_WithoutMovingAnyInstance()
+        {
+            RegionBiomeEcologyProfile p = RegionBiomeEcologyProfile.Parse(Profile);
+            var catalog = new RegionPropCatalog();
+            catalog.Props.Add(new RegionPropDefinition
+            {
+                Id = "nat_test_shrub", BiomeTags = new[] { "grassland" }, EcologyRole = "shrub",
+                MeshVariants = new[] { "low", "tall" },
+            });
+            catalog.Props.Add(new RegionPropDefinition
+            {
+                Id = "nat_test_cactus", BiomeTags = new[] { "desert" }, EcologyRole = "shrub", MeshVariants = new[] { "a" },
+            });
+
+            RegionEcologyPools one = RegionEcologyPools.Resolve(p, catalog, (id, v) => v == "low");
+            RegionEcologyPools two = RegionEcologyPools.Resolve(p, catalog, (id, v) => true, (id, v) => true);
+            Assert.That(one.Fill[0], Is.EqualTo(RegionEcologyFill.Empty));
+            Assert.That(one.Fill[1], Is.EqualTo(RegionEcologyFill.Single));
+            Assert.That(two.Fill[1], Is.EqualTo(RegionEcologyFill.VariedWithLod));
+            Assert.That(two.ByLayer[1].Length, Is.EqualTo(2), "砂漠のタグの原型は草原のプールに入らない");
+
+            // 位置はプールを入力に取らない：同じ Build の結果の変種の割当だけが変わる
+            RegionEcologyInstance[] instances = Build(p, 0, 0, 200, 200);
+            int changed = 0;
+            foreach (RegionEcologyInstance i in instances)
+            {
+                if (i.Layer != 1) continue;
+                Assert.IsTrue(one.TryPick(1, i.VariantHash, out RegionEcologyAsset a));
+                Assert.IsTrue(two.TryPick(1, i.VariantHash, out RegionEcologyAsset b));
+                if (a.Variant != b.Variant) changed++;
+            }
+            Assert.That(changed, Is.GreaterThan(0), "変種が増えると割当が分かれる");
+            Assert.IsFalse(one.TryPick(0, 1u, out _), "空のプールは描かない");
+        }
+
+        [Test]
+        public void GrasslandProfile_InResources_Parses()
+        {
+            string path = Path.Combine(Directory.GetCurrentDirectory(), "Assets", "Resources", "RegionMap3D", "Biomes", "grassland.json");
+            Assume.That(File.Exists(path), "プロジェクトの直下で実行する");
+            RegionBiomeEcologyProfile p = RegionBiomeEcologyProfile.Parse(File.ReadAllText(path));
+            Assert.That(p.Id, Is.EqualTo("grassland"));
+            Assert.IsTrue(p.Covers(RegionBiome.Grassland));
+            Assert.That(p.Layers.Count, Is.GreaterThanOrEqualTo(4));
+            var roles = new HashSet<string>();
+            foreach (RegionEcologyLayer l in p.Layers) Assert.IsTrue(roles.Add(l.Role), "役割の重複: " + l.Role);
+        }
+    }
+}

@@ -229,7 +229,7 @@ namespace Vastcore.RegionMap
             weight = baseWeight * wetFade * nonUrban * (1f - dryLand);
         }
 
-        private static float BiomeVegetationFactor(RegionBiome biome, float moisture, float temperature)
+        internal static float BiomeVegetationFactor(RegionBiome biome, float moisture, float temperature)
         {
             switch (biome)
             {

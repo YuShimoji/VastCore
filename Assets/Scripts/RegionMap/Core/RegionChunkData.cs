@@ -285,7 +285,7 @@ namespace Vastcore.RegionMap
             return data;
         }
 
-        private static void WarpDetailPoint(double worldX, double worldY, float coarseCell, uint seed,
+        internal static void WarpDetailPoint(double worldX, double worldY, float coarseCell, uint seed,
             out float qx, out float qy)
         {
             float ax = (float)(worldX / 1100.0);
@@ -296,7 +296,7 @@ namespace Vastcore.RegionMap
                 0.35f * RegionNoise.Fbm(ax + 7.3f, ay + 44.2f, 3, seed + 202u);
         }
 
-        private static float DetailHeight(float baseH, float[] coarseHeight, int coarse, int sx, int sy,
+        internal static float DetailHeight(float baseH, float[] coarseHeight, int coarse, int sx, int sy,
             double worldX, double worldY, uint seed)
         {
             if (baseH <= 0f) return baseH;
@@ -503,7 +503,7 @@ namespace Vastcore.RegionMap
             }
         }
 
-        private static float SampleCoarseBilinear(float[] values, int n, float x, float y)
+        internal static float SampleCoarseBilinear(float[] values, int n, float x, float y)
         {
             if (x < 0f) x = 0f; else if (x > n - 1) x = n - 1;
             if (y < 0f) y = 0f; else if (y > n - 1) y = n - 1;
@@ -519,7 +519,7 @@ namespace Vastcore.RegionMap
             return top + (bottom - top) * fy;
         }
 
-        private static float CoarseRelief(float[] h, int n, int x, int y)
+        internal static float CoarseRelief(float[] h, int n, int x, int y)
         {
             float here = h[x + y * n];
             if (here <= 0f) return 0f;
