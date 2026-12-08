@@ -48,7 +48,7 @@ python scripts/check-assemblies.py --mermaid  # 実際の依存グラフを Merm
 | `Vastcore.DeformStubs` | Runtime | 0 | `Assets/Scripts/Deform/` | true | - |
 | `Vastcore.Weather` | Runtime | 0 | `Packages/com.vastcore.weather/Runtime/` | false | - |
 | `Vastcore.Water` | Runtime | 0 | `Packages/com.vastcore.water/Runtime/` | false | - |
-| `NarrativeGen` | Runtime | 0 | `Packages/com.yushimoji.narrativegen/Runtime/` | true | - |
+| `NarrativeGen` | Runtime | 0 | `Packages/com.yushimoji.narrativegen/Runtime/` | false | - |
 | `Vastcore.ModernCity` | Runtime | 0 | `Assets/Art/ModernCity/` | false | - |
 | `Vastcore.RegionMap` | Runtime | 1 | `Assets/Scripts/RegionMap/` | false | `Vastcore.Weather` |
 | `Vastcore.CoastalWater` | Runtime | 1 | `Assets/Environments/CoastalWater/` | false | `Vastcore.Water` |
@@ -114,7 +114,7 @@ Unity の generic 制約 `T : UnityEngine.Object` を満たさない interface �
 
 ### R6: autoReferenced の管理
 - `autoReferenced: true` にできるのは**他の名前付きアセンブリから参照されないアセンブリのみ**。
-- 現在 `true` なのは `Vastcore.DeformStubs`（どこからも参照されない）と `NarrativeGen`（下の「既知のずれ」）。
+- 現在 `true` なのは `Vastcore.DeformStubs`（どこからも参照されない）のみ。
 - `autoReferenced` の変更は本ドキュメントの更新を必須とする。
 
 ### R7: C# 言語バージョンの制約
@@ -147,7 +147,6 @@ R5・R7・R8 は検査スクリプトの対象外で、Unity のコンパイル�
 
 ### 4.2 そのほか
 
-- `NarrativeGen` は `autoReferenced: true` のまま `Vastcore.Voyage` と `Vastcore.Tests.EditMode` から参照されている（R6。検査は警告で出す）。`false` にする変更は Unity のコンパイル確認とセットで行う。
 - 名前空間が違うので R4 には当たらないが、同じ単純名の型が複数ある: `PrimitiveTerrainObject`・`TerrainTile`（`Vastcore.Core` と `Vastcore.Generation`）、`PerformanceMonitor`（`Vastcore.Generation.Map` と、`Vastcore.Core` の中の `Vastcore.UI`）。両方の名前空間を `using` すると CS0104 になる。
 
 ---

@@ -7,7 +7,7 @@
       "author": "VastCore",
       "license": "project",
       "tileMetres": 0,
-      "generator": "UnityEditor.Lightmapping.BakeReflectionProbe",
+      "generator": "Assets/Scripts/RegionMap/Editor/RegionEnvironmentPackageMenu.cs",
       "notes": "HDR cubemap of the package's southwest forecourt, baked in Unity 6000.3.6f1 from (-9.1, 4.6, -21.4) m with dynamic objects included. 128 px per face with glossy mips. The scene uses the project-owned library and plaza, and the existing plane tree described in Assets/Art/StreetTrees/Plane/model-source.json."
     }
   ]

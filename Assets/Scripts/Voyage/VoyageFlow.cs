@@ -500,8 +500,8 @@ namespace Vastcore.Voyage
             {
                 case ShipRoom.Bridge: return "room_bridge";
                 case ShipRoom.Galley: return "room_galley";
-                case ShipRoom.Quarters: return "room_quarters";
-                case ShipRoom.Shower: return "room_shower";
+                case ShipRoom.Quarters: return "bed";
+                case ShipRoom.Shower: return "shower";
                 case ShipRoom.Storage: return "room_storage";
                 case ShipRoom.Hangar: return "room_hangar";
                 case ShipRoom.Deck: return "room_deck";
