@@ -44,6 +44,8 @@ namespace Vastcore.RegionMap
         public float LastStreamMs { get; private set; }
         /// <summary>草の覆いのうち、カメラの範囲内でまだ出ていないタイル数。</summary>
         public int GrassMissingTiles { get { return _grassland != null ? _grassland.MissingTiles : 0; } }
+        /// <summary>直前のフレームで生態の層が描いた個体の数（層が無い・切った時は 0）。着地の計測で読む。</summary>
+        public int EcologyDrawnInstances { get { return _ecologyLayers != null && EcologyEnabled ? RegionEcologyLayers.LastDrawnInstances : 0; } }
         /// <summary>直近のフレームで草のタイル生成にメインスレッドで使った時間（ms）。</summary>
         public float GrassBuildMs { get { return _grassland != null ? _grassland.LastBuildMs : 0f; } }
 
@@ -82,14 +84,35 @@ namespace Vastcore.RegionMap
         private bool _materialsBound;
         private RegionGrasslandCover _grassland;
         private RegionFracturedRocks _fracturedRocks;
+        private RegionEcologyLayers _ecologyLayers;
+        private RegionEcologyWorld _ecologyWorld;
+        private RegionPropCatalog _ecologyCatalog;
+        private IRegionPropAssetSource _ecologySource;
+
+        /// <summary>草原の生態プロファイル（Resources）。環境パッケージと同じ散布をゲーム内のチャンクにも使う。</summary>
+        internal const string EcologyProfileResource = "RegionMap3D/Biomes/grassland";
+
+        /// <summary>生態の層を描くか。比較の計測では起動引数 <c>-ecology false</c> で切る（Play Mode のドメイン再読み込みをまたぐため引数から読む）。</summary>
+        internal static bool EcologyEnabled = EcologyArgument();
+
+        private static bool EcologyArgument()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i + 1 < args.Length; i++)
+                if (args[i] == "-ecology") return args[i + 1] != "false";
+            return true;
+        }
 
         internal Camera GroundCamera { get; private set; }
+        internal RegionEcologyLayers EcologyLayers => _ecologyLayers;
 
         internal void BindGroundCamera(Camera camera, Func<bool> onGround)
         {
             GroundCamera = camera;
             _grassland = RegionGrasslandCover.AddTo(transform, camera, this);
             _fracturedRocks = RegionFracturedRocks.Bind(transform, camera, onGround);
+            if (_ecologyWorld != null && _ecologySource != null && _ecologyLayers == null)
+                _ecologyLayers = RegionEcologyLayers.Bind(transform, camera, _ecologyWorld.Profile, _ecologyCatalog, _ecologySource);
         }
 
         internal RegionChunkData NearChunkAt(double eastM, double southM)
@@ -114,6 +137,7 @@ namespace Vastcore.RegionMap
                 _propAnchors = RegionGroundPropLayout.Anchors(region, startCamp);
                 _groundModels = new RegionPropView.GroundModels(registry);
             }
+            InitializeEcology(region, registry);
 
             if (_chunkRoot == null)
             {
@@ -128,6 +152,30 @@ namespace Vastcore.RegionMap
                 RegionSurfaceMaterials.Bind();
                 _materialsBound = true;
             }
+        }
+
+        private void InitializeEcology(RegionData region, RegionPropAssetRegistry registry)
+        {
+            _ecologyWorld = null;
+            var text = Resources.Load<TextAsset>(EcologyProfileResource);
+            if (text == null) return;
+            RegionBiomeEcologyProfile profile;
+            try { profile = RegionBiomeEcologyProfile.Parse(text.text); }
+            catch (FormatException error)
+            {
+                UnityEngine.Debug.LogException(error);
+                return;
+            }
+            _ecologyWorld = new RegionEcologyWorld(profile, region);
+            _ecologyCatalog = registry ? registry.PlacementCatalog : null;
+#if UNITY_EDITOR
+            // Editor ではカタログの正本を直接読む（Registry の写しは Player のビルドで更新される）
+            string catalogPath = RegionPropCatalog.FindDefaultCatalogPath(System.IO.Path.GetDirectoryName(Application.dataPath));
+            if (catalogPath != null) _ecologyCatalog = RegionPropCatalog.LoadFromFile(catalogPath);
+#endif
+            _ecologySource = RegionPropAssets.Source != null ? RegionPropAssets.Source : (registry ? registry : null);
+            if (GroundCamera != null && _ecologyLayers == null && _ecologySource != null)
+                _ecologyLayers = RegionEcologyLayers.Bind(transform, GroundCamera, profile, _ecologyCatalog, _ecologySource);
         }
 
         /// <summary>現在のフォーカス絶対座標を更新し、必要チャンクのロード・不要チャンクのアンロードを計画する。</summary>
@@ -271,6 +319,7 @@ namespace Vastcore.RegionMap
                 using (AttachMarker.Auto()) view = RegionChunkView.Create(_chunkRoot, result.Data, Coordinates);
                 _loaded[result.Id] = view;
                 if (_fracturedRocks) _fracturedRocks.Attach(view, Coordinates);
+                if (_ecologyLayers) _ecologyLayers.Attach(view, Coordinates);
                 RegionDungeonEntrance.AttachForChunk(view, Region, Coordinates);
                 if (result.Data.GroundProps?.Count > 0)
                     _propUploads.Enqueue(new PropUpload { View = view, Placements = result.Data.GroundProps });
@@ -299,6 +348,7 @@ namespace Vastcore.RegionMap
                         _loaded.Remove(id);
                         _scheduledCoverage.Remove(view);
                         if (_fracturedRocks) _fracturedRocks.Detach(view);
+                        if (_ecologyLayers) _ecologyLayers.Detach(view);
                         view.Dispose();
                         ScheduleCoarserCoverage(view);
                         if (_frameWatch.Elapsed.TotalMilliseconds >= FrameBudgetMs)
@@ -321,6 +371,7 @@ namespace Vastcore.RegionMap
                 RegionChunkPlanner planner = Planner;
                 IReadOnlyList<RegionPropAnchor> anchors = _propAnchors;
                 RegionPropCatalog catalog = _propCatalog;
+                RegionEcologyWorld ecology = EcologyEnabled ? _ecologyWorld : null;
                 CancellationToken token = _cts.Token;
                 var queue = _readyQueue;
                 Task.Factory.StartNew(() =>
@@ -331,6 +382,8 @@ namespace Vastcore.RegionMap
                         RegionChunkData built = RegionChunkBuilder.Build(region, planner, next, renderAlbedo: true);
                         if (token.IsCancellationRequested) return;
                         RegionChunkView.PreparedChunk prepared = RegionChunkView.Prepare(built);
+                        if (ecology != null)
+                            prepared.Ecology = RegionEcologyScatter.ForChunk(built, ecology);
                         if (anchors != null)
                             prepared.GroundProps = RegionGroundPropLayout.Place(built, anchors, catalog, region);
                         if (!token.IsCancellationRequested) queue.Enqueue((next, prepared, null));
@@ -484,6 +537,7 @@ namespace Vastcore.RegionMap
         {
             if (_grassland != null) _grassland.Clear();
             if (_fracturedRocks) _fracturedRocks.Clear();
+            if (_ecologyLayers) _ecologyLayers.Clear();
             if (_cts != null)
             {
                 _cts.Cancel();

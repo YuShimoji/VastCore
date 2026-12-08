@@ -55,6 +55,7 @@ Shader "Vastcore/RegionProp"
             #pragma fragment Frag
             // The PC renderer is Forward+. Without this keyword URP takes the sun strength from per-object
             // light data that Forward+ does not fill, so the sun can come out as zero in some runs (TD-023).
+            #pragma multi_compile_instancing
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
@@ -106,6 +107,7 @@ Shader "Vastcore/RegionProp"
                 float3 normalOS : NORMAL;
                 float4 tangentOS : TANGENT;
                 float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             struct Varyings
@@ -115,11 +117,14 @@ Shader "Vastcore/RegionProp"
                 half3 normalWS : TEXCOORD1;
                 half4 tangentWS : TEXCOORD2;
                 float2 uv : TEXCOORD3;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             Varyings Vert(Attributes input)
             {
                 Varyings output;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, output);
                 VertexPositionInputs position = GetVertexPositionInputs(input.positionOS.xyz);
                 VertexNormalInputs normal = GetVertexNormalInputs(input.normalOS, input.tangentOS);
                 output.positionCS = position.positionCS;
@@ -145,6 +150,7 @@ Shader "Vastcore/RegionProp"
 
             half4 Frag(Varyings input) : SV_Target
             {
+                UNITY_SETUP_INSTANCE_ID(input);
                 half3 geometricNormal = normalize(input.normalWS);
                 float3 fromPivot = input.positionWS - TransformObjectToWorld(float3(0, 0, 0));
                 half3 albedo;

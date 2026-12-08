@@ -60,6 +60,7 @@ namespace Vastcore.RegionMap.Editor
         private static bool _landingRecording;
         private static int _landingFrame;
         private static float _landingStart, _landedAt, _grassDoneAt;
+        private static int _ecologyMax;
 
         static RegionExplorerSmoke()
         {
@@ -836,6 +837,7 @@ namespace Vastcore.RegionMap.Editor
                     _landingStart = Time.realtimeSinceStartup;
                     _landedAt = _grassDoneAt = -1f;
                     _landingFrame = Time.frameCount;
+                    _ecologyMax = 0;
                     _landingRecording = true;
                     _playerLoop = Unity.Profiling.ProfilerRecorder.StartNew(new Unity.Profiling.ProfilerCategory("Any"), "PlayerLoop");
                     _gcCollect = Unity.Profiling.ProfilerRecorder.StartNew(new Unity.Profiling.ProfilerCategory("Any"), "GC.Collect");
@@ -889,6 +891,7 @@ namespace Vastcore.RegionMap.Editor
             float loop = _playerLoop.Valid ? _playerLoop.LastValue * 1e-6f : float.NaN;
             float gc = _gcCollect.Valid ? _gcCollect.LastValue * 1e-6f : float.NaN;
             LandingFrames.Add((at, ms, loop));
+            if (_landedAt >= 0f) _ecologyMax = Mathf.Max(_ecologyMax, streamer.EcologyDrawnInstances);
             LandingLog.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "{0},{1:0.000},{2:0.00},{3:0.00},{4:0.00},{5},{6:0.0},{7:0.00},{8:0.00},{9},{10}",
                 Time.frameCount, at, ms, loop, gc, world.Mode, above, streamer.LastStreamMs, streamer.GrassBuildMs, missing, chunks));
@@ -938,6 +941,7 @@ namespace Vastcore.RegionMap.Editor
                 "。合格の線（着地後2秒の最長 {0:0} ms 以下・草2秒以内）: {1}（最長 {2:0.0} ms・草 {3}）",
                 LandingFrameLimitMs, pass ? "達成" : "未達", longest, grassInTime ? "間に合う" : "間に合わない");
             summary += string.Format(System.Globalization.CultureInfo.InvariantCulture, "。着地の前にチャンクの生成を待った時間 {0:0.00} 秒", _landingHold);
+            summary += string.Format(System.Globalization.CultureInfo.InvariantCulture, "。生態の層が着地後に描いた個体（1 フレームの最大）{0}", _ecologyMax);
             File.WriteAllText(Path.Combine(output, "landing-summary.txt"), summary);
             Debug.Log("[RegionMap] " + summary);
         }

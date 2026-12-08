@@ -48,6 +48,8 @@
   [switch]$PropsProof,
   [switch]$GrasslandSample,
   [switch]$GrasslandGround,
+  # explore -GrasslandGround: 生態の層（草株・低木・露岩・礫）を切って着地を計る（前後比較の「前」）
+  [switch]$NoEcology,
   # explore: ドローンを地図の地点（'x,y'。例 '59.30,68.41'）へ派遣し、到着して旋回する上空を drone-look-1/2.png に撮る
   [string]$DroneLook = '',
   [string]$LookBiome = '',
@@ -182,6 +184,7 @@ if ($Mode -eq 'setup') {
   ) + $regionArgs
   if ($GrasslandGround) {
     $unityArgs += @('-grasslandGround', 'true')
+    if ($NoEcology) { $unityArgs += @('-ecology', 'false') }
     if ($LookCenter) { $unityArgs += @('-lookCenter', $LookCenter) }
   }
   if ($DroneLook) { $unityArgs += @('-droneLook', $DroneLook) }

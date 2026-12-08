@@ -125,8 +125,57 @@ namespace Vastcore.RegionMap
     /// <item>アセットの数は位置に影響しない（<see cref="RegionEcologyInstance.VariantHash"/> で後から選ぶ）。</item>
     /// </list>
     /// </summary>
+    /// <summary>地域1つ分の散布の入力（プロファイル・地面・種）。ストリーミングのワーカーから共有して読む（不変）。</summary>
+    public sealed class RegionEcologyWorld
+    {
+        public readonly RegionBiomeEcologyProfile Profile;
+        public readonly IRegionGroundSampler Ground;
+        public readonly uint Seed;
+
+        public RegionEcologyWorld(RegionBiomeEcologyProfile profile, RegionData region)
+        {
+            Profile = profile ?? throw new ArgumentNullException("profile");
+            if (region == null) throw new ArgumentNullException("region");
+            Ground = new RegionDetailGroundSampler(region);
+            Seed = (uint)region.Spec.Seed;
+        }
+    }
+
     public static class RegionEcologyScatter
     {
+        /// <summary>
+        /// ストリーミングのチャンク1つ分。位置の判定は地域の細部関数（隣のチャンクと同じ値）、高さはチャンクのメッシュ、
+        /// 舗装・水の除外はチャンクの格子で行う（街の舗装は地図の色から作るため、地域の関数には無い）。
+        /// </summary>
+        public static RegionEcologyInstance[] ForChunk(RegionChunkData chunk, RegionEcologyWorld world)
+        {
+            if (chunk == null || world == null || chunk.TerrainData == null) return Array.Empty<RegionEcologyInstance>();
+            RegionBiomeEcologyProfile profile = world.Profile;
+            RegionChunkRing ring = chunk.Id.Ring;
+            if (!profile.AnyLayerIn(ring)) return Array.Empty<RegionEcologyInstance>();
+            RegionBiome surface = chunk.BiomeSurface != null ? chunk.BiomeSurface.Biome : chunk.PrimaryBiome;
+            if (!profile.Covers(surface) && !profile.Covers(chunk.PrimaryBiome)) return Array.Empty<RegionEcologyInstance>();
+
+            RegionEcologyInstance[] all = Build(world.Ground, profile, ring, chunk.MinEastM, chunk.MinSouthM,
+                chunk.MinEastM + chunk.SizeMeters, chunk.MinSouthM + chunk.SizeMeters, world.Seed);
+            RegionData data = chunk.TerrainData;
+            int n = chunk.Resolution;
+            var kept = new List<RegionEcologyInstance>(all.Length);
+            for (int i = 0; i < all.Length; i++)
+            {
+                RegionEcologyInstance inst = all[i];
+                int ix = Math.Min(n - 1, Math.Max(0, (int)((inst.East - chunk.MinEastM) / chunk.CellMeters + .5)));
+                int iz = Math.Min(n - 1, Math.Max(0, (int)((inst.South - chunk.MinSouthM) / chunk.CellMeters + .5)));
+                int cell = ix + iz * n;
+                if ((data.StructureCoverage?[cell] ?? 0f) > .04f || (data.WaterCoverage?[cell] ?? 0f) > .03f ||
+                    (data.LakeDepth != null && data.LakeDepth[cell] > 0f))
+                    continue;
+                inst.Height = chunk.HeightAt(inst.East, inst.South);
+                kept.Add(inst);
+            }
+            return kept.ToArray();
+        }
+
         private struct Parent
         {
             public double East, South;

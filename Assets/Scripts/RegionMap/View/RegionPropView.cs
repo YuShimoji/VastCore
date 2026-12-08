@@ -88,6 +88,34 @@ namespace Vastcore.RegionMap
             public MaterialPropertyBlock Block;
         }
 
+        private static readonly Dictionary<RegionBiome, RealContext> s_instancedContexts = new Dictionary<RegionBiome, RealContext>();
+
+        /// <summary>
+        /// 生態の層（GPU インスタンシングで描く）の材質。GameObject で置く Props と同じ写真素材と色の読み替えを使う。
+        /// 個体ごとの足元の帯（V7）は渡さない（インスタンスごとの値を持たないため）。
+        /// </summary>
+        internal static Material InstancedMaterial(IRegionPropAssetSource source, RegionBiome biome, Material original)
+        {
+            if (!s_instancedContexts.TryGetValue(biome, out RealContext context) || context.Shader == null)
+            {
+                var shader = Shader.Find(PropShaderName);
+                context = new RealContext
+                {
+                    Source = source,
+                    Shader = shader != null ? shader : FindPropShader(),
+                    Biome = biome,
+                    HasGroundColor = true,
+                    GroundColor = RegionPropAssets.GroundColorFor(biome),
+                    MossColor = RegionPropAssets.MossColorFor(biome),
+                    Block = new MaterialPropertyBlock()
+                };
+                s_instancedContexts[biome] = context;
+            }
+            Material material = RealMaterial(context, original != null ? original.name : "");
+            if (material != null) material.enableInstancing = true;
+            return material;
+        }
+
         internal sealed class GroundModels : IDisposable
         {
             private readonly IRegionPropAssetSource source;

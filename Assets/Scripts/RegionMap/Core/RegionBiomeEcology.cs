@@ -70,6 +70,10 @@ namespace Vastcore.RegionMap
         public float ScaleMin = 1f;
         public float ScaleMax = 1f;
         public float MaxTiltDeg;
+        /// <summary>描く距離（m）。アセットが増えても負荷がこの距離の中に収まる。</summary>
+        public float DrawM = 120f;
+        /// <summary>この距離から先は LOD1 で描く（m）。</summary>
+        public float Lod1M = 30f;
     }
 
     /// <summary>
@@ -154,6 +158,8 @@ namespace Vastcore.RegionMap
                         CapTileM = Math.Max(4f, Num(l, "capTileM", 32f)),
                         CapPerTile = Math.Max(0, (int)Num(l, "capPerTile", 8f)),
                         MaxTiltDeg = Math.Max(0f, Num(l, "maxTiltDeg", 0f)),
+                        DrawM = Math.Max(1f, Num(l, "drawM", 120f)),
+                        Lod1M = Math.Max(0f, Num(l, "lod1M", 30f)),
                     };
                     Pair(l, "cluster", 1f, 1f, out float cMin, out float cMax);
                     layer.ClusterMin = Math.Max(1, (int)cMin);

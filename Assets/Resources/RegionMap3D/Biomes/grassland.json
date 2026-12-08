@@ -12,6 +12,8 @@
   "layers": [
     {
       "id": "outcrop",
+      "drawM": 400,
+      "lod1M": 80,
       "role": "outcrop",
       "rings": ["near", "mid"],
       "spacingM": 28,
@@ -32,6 +34,8 @@
     },
     {
       "id": "tree",
+      "drawM": 600,
+      "lod1M": 120,
       "role": "tree",
       "rings": ["near", "mid"],
       "spacingM": 22,
@@ -52,6 +56,8 @@
     },
     {
       "id": "shrub",
+      "drawM": 150,
+      "lod1M": 35,
       "role": "shrub",
       "rings": ["near"],
       "spacingM": 9,
@@ -73,6 +79,8 @@
     },
     {
       "id": "tussock",
+      "drawM": 60,
+      "lod1M": 20,
       "role": "tussock",
       "rings": ["near"],
       "spacingM": 4,
@@ -94,6 +102,8 @@
     },
     {
       "id": "pebbles",
+      "drawM": 50,
+      "lod1M": 15,
       "role": "pebbles",
       "rings": ["near"],
       "spacingM": 6,
