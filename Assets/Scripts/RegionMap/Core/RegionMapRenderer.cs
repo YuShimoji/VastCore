@@ -44,6 +44,12 @@ namespace Vastcore.RegionMap
         /// <summary>true なら、画素が粗くても街区の中身（敷地・建物・芝・樹木）まで描く。3D の地面の各リングで街の色をそろえる。</summary>
         public bool DevelopmentSiteDetail;
         internal bool SkipParkedCarPaint;
+
+        /// <summary>
+        /// 衛星写真風で、土地被覆（林分・伐採地・露岩・崖錐・湿地・河原・砂丘・高山の草地）と、細かい窓の樹冠を描く（RegionLandCover、2026-12-09 案A）。
+        /// 2D の探索画面と確認ツールが使う。false（既定）では今までの色（3D の地面の色はこちら）。
+        /// </summary>
+        public bool LandCover;
     }
 
     /// <summary>
@@ -101,6 +107,61 @@ namespace Vastcore.RegionMap
             byte[] development = RegionDevelopmentRendering.Draw(data, hard, options.DevelopmentSiteDetail, options.SkipParkedCarPaint);
             float castStrength = Math.Min(1f, options.CastShadow * 2.2f);
 
+            // 土地被覆（案A）。色と林の密度を先に全画素で決める（樹冠は隣の画素の林の密度を読む）
+            bool landCover = satellite && options.LandCover;
+            float[] coverR = null, coverG = null, coverB = null, canopy = null;
+            bool crowns = false;
+            float[] crownMax = null;
+            int crownBlock = 1, crownBlocks = 0;
+            bool coniferRegion = false;
+            RegionLandCover.Trees trees = null;
+            double originMX = 0.0, originMY = 0.0;
+            if (landCover)
+            {
+                coverR = new float[count];
+                coverG = new float[count];
+                coverB = new float[count];
+                canopy = new float[count];
+                originMX = data.DevelopmentOrigin.X + originX * (double)cell;
+                originMY = data.DevelopmentOrigin.Y + originY * (double)cell;
+                crowns = cell <= RegionLandCover.CrownPixelMeters;
+                int conifers = 0;
+                Parallel.For(0, n, y =>
+                {
+                    int local = 0;
+                    for (int x = 0; x < n; x++)
+                    {
+                        int i = x + y * n;
+                        float height = h[i];
+                        if (height <= 0f) continue;
+                        float a = h[(x > 0 ? x - 1 : x) + y * n];
+                        float bb = h[(x < n - 1 ? x + 1 : x) + y * n];
+                        float c = h[x + (y > 0 ? y - 1 : y) * n];
+                        float d = h[x + (y < n - 1 ? y + 1 : y) * n];
+                        float gx = (Math.Max(0f, bb) - Math.Max(0f, a)) / (2f * cell);
+                        float gy = (Math.Max(0f, d) - Math.Max(0f, c)) / (2f * cell);
+                        float slope = (float)Math.Sqrt(gx * gx + gy * gy);
+                        float valley = RegionNoise.Smooth(riverThreshold * 0.03f, riverThreshold, data.Flow[i]);
+                        RegionLandCover.Sample s = RegionLandCover.Evaluate(data.Temperature[i], data.Moisture[i], height, slope, gx, gy, valley,
+                            originMX + (x + 0.5) * cell, originMY + (y + 0.5) * cell, cell, seed);
+                        coverR[i] = s.R;
+                        coverG[i] = s.G;
+                        coverB[i] = s.B;
+                        canopy[i] = s.Canopy;
+                        if (s.Canopy > 0.3f && s.ConiferLeaning) local++;
+                    }
+                    if (local > 0) System.Threading.Interlocked.Add(ref conifers, local);
+                });
+                // 樹冠の形は窓の中の多い方にそろえる（窓は数 km なので、気候はほぼ一様）
+                coniferRegion = conifers > count / 8;
+                if (crowns)
+                {
+                    crownBlock = RegionLandCover.SkipBlock(cell);
+                    crownMax = RegionLandCover.BlockMax(canopy, n, crownBlock, out crownBlocks);
+                    trees = RegionLandCover.Plant(canopy, n, cell, originMX, originMY, coniferRegion, options.SunAltitude, seed);
+                }
+            }
+
             // 行ごとに独立なので並列に描く
             Parallel.For(0, n, y =>
             {
@@ -150,8 +211,17 @@ namespace Vastcore.RegionMap
                                 ReliefLand(data, i, height, slope, out r, out g, out b);
                                 break;
                             default:
-                                SatelliteLand(data, i, worldX, worldY, u, v, height, slope, seed, riverThreshold,
-                                    out r, out g, out b);
+                                if (landCover)
+                                {
+                                    r = coverR[i];
+                                    g = coverG[i];
+                                    b = coverB[i];
+                                }
+                                else
+                                {
+                                    SatelliteLand(data, i, worldX, worldY, u, v, height, slope, seed, riverThreshold,
+                                        out r, out g, out b);
+                                }
                                 break;
                         }
 
@@ -176,6 +246,10 @@ namespace Vastcore.RegionMap
                             r *= 0.31f + 0.69f * direct * 1.03f;
                             g *= 0.34f + 0.66f * direct;
                             b *= 0.40f + 0.62f * direct * 0.96f;
+
+                            if (crowns && (river == null || river[i] < 0.5f) && data.LakeDepth[i] <= 0f
+                                && RegionLandCover.NearCanopy(crownMax, crownBlocks, crownBlock, x, y))
+                                RegionLandCover.Crowns(trees, canopy, n, cell, x, y, ref r, ref g, ref b);
 
                             if (river != null)
                             {

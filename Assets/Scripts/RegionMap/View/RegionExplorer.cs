@@ -1423,6 +1423,8 @@ namespace Vastcore.RegionMap
                 CastShadow = _render.CastShadow,
                 SunAltitude = _render.SunAltitude,
                 Rivers = _render.Rivers,
+                // 2D の探索画面は土地被覆（林分・草地・岩場など）で描く。3D の地面の色は RegionChunkData が別に描く
+                LandCover = true,
             };
         }
 

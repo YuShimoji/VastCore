@@ -217,6 +217,7 @@ namespace Vastcore.RegionMap
                 CastShadow = render.CastShadow,
                 SunAltitude = render.SunAltitude,
                 Rivers = render.Rivers,
+                LandCover = true,
             };
         }
 
@@ -230,6 +231,8 @@ namespace Vastcore.RegionMap
                 CenterMapY = centerY,
                 SizeKm = windowKm,
                 Resolution = resolution,
+                // 粗いセルの段々と川のジグザグを消す（2D の窓だけ。3D の地形は今までどおり）
+                SmoothRelief = true,
             });
             long buildMs = watch.ElapsedMilliseconds;
             watch.Restart();

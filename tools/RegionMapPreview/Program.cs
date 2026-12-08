@@ -39,6 +39,7 @@ namespace Vastcore.RegionMap.Preview
             bool weatherPreview = false;
             bool names = false;
             string detailSites = null;
+            int landCoverBench = 0;
             var detailSpec = new RegionDetailSpec();
             bool forms = false;
             float formScale = 1f;
@@ -103,6 +104,8 @@ namespace Vastcore.RegionMap.Preview
                     case "--baseline-terrain": baselineTerrain = true; break;
                     case "--modern-development": spec.ModernDevelopment = true; break;
                     case "--development-details": spec.ModernDevelopment = true; developmentDetails = true; break;
+                    case "--land-cover": options.LandCover = true; detailSpec.SmoothRelief = true; break;
+                    case "--land-cover-bench": landCoverBench = int.Parse(value); a++; break;
                     case "--development-size": developmentSizes = value; a++; break;
                     case "--development-at": developmentAt = value; a++; break;
                     case "--cloudframes": cloudFrames = int.Parse(value); a++; break;
@@ -247,6 +250,12 @@ namespace Vastcore.RegionMap.Preview
                 if (cloudBefore) WriteCloudFrames(data, options, stem, cloudFrames, cloudStep, shrink, true);
             }
             if (names) WriteNames(data, stem);
+            if (landCoverBench > 0)
+            {
+                options.Exaggeration = detailExaggeration;
+                BenchLandCover(data, options, detailSites ?? "1", detailSizes, detailSpec, landCoverBench);
+                return 0;
+            }
             if (detailSites != null)
             {
                 options.Exaggeration = detailExaggeration;
@@ -254,7 +263,7 @@ namespace Vastcore.RegionMap.Preview
             }
             if (developmentDetails)
                 foreach (string size in developmentSizes.Split(','))
-                    WriteDevelopmentDetails(data, options.Style, stem, detailSpec.Resolution, Float(size), developmentAt);
+                    WriteDevelopmentDetails(data, options.Style, stem, detailSpec.Resolution, Float(size), developmentAt, options.LandCover);
             if (steepCoasts) DescribeSteepCoasts(data);
             if (coastSurvey) CoastSurvey.Write(data, stem);
             if (mesaSites) LookView.DescribeMesaSites(data);
@@ -517,9 +526,10 @@ namespace Vastcore.RegionMap.Preview
             Console.WriteLine(FormattableString.Invariant($"highway={length / 1000f:F2}km city_blocks={development.Features.Count(f => f.Kind == RegionDevelopmentFeatureKind.Block)} rural_buildings={development.Features.Count(f => f.Kind == RegionDevelopmentFeatureKind.RuralRoof)}"));
         }
 
-        private static void WriteDevelopmentDetails(RegionData data, RegionMapStyle style, string stem, int resolution, float sizeKm, string at)
+        private static void WriteDevelopmentDetails(RegionData data, RegionMapStyle style, string stem, int resolution, float sizeKm, string at,
+            bool landCover = false)
         {
-            var render = new RegionRenderOptions { Style = style, CloudCover = 0f };
+            var render = new RegionRenderOptions { Style = style, CloudCover = 0f, LandCover = landCover };
             // at: 追加で切り出す位置。「x:y;x:y」（地域の北西端からの km）
             var views = new System.Collections.Generic.List<(string, RegionPosition)>(data.Development.Views());
             if (!string.IsNullOrEmpty(at))
@@ -536,7 +546,8 @@ namespace Vastcore.RegionMap.Preview
                     CenterMapX = center.X / (data.KmPerMapUnit * 1000f),
                     CenterMapY = center.Y / (data.KmPerMapUnit * 1000f),
                     SizeKm = sizeKm,
-                    Resolution = resolution
+                    Resolution = resolution,
+                    SmoothRelief = landCover
                 });
                 long buildMs = watch.ElapsedMilliseconds;
                 int n = view.Data.Resolution;
@@ -663,6 +674,66 @@ namespace Vastcore.RegionMap.Preview
         /// 同じ範囲を広域の地図から切り出して引き伸ばした絵（-broad.png）を並べて比べられる。
         /// forms を付けると、構造物の形の案を 3 通り置いた絵も書き出す。最後に、窓の位置を示す広域の図を書き出す。
         /// </summary>
+        /// <summary>
+        /// 土地被覆（案A）の時間の予算（今の版の +20% 以内）を測る。同じプロセスの中で、今の描き方と土地被覆を
+        /// 窓ごとに交互に repeats 回作って描き、作成と描画の中央値を並べる（他のプロセスの負荷の波を均すため）。
+        /// </summary>
+        private static void BenchLandCover(RegionData data, RegionRenderOptions options, string list, string sizes,
+            RegionDetailSpec detailSpec, int repeats)
+        {
+            var watch = new Stopwatch();
+            long Median(List<long> values) { values.Sort(); return values[values.Count / 2]; }
+            RegionRenderOptions Render(bool cover) => new RegionRenderOptions
+            {
+                Style = RegionMapStyle.Satellite, CloudCover = 0f, Exaggeration = options.Exaggeration,
+                CastShadow = options.CastShadow, SunAltitude = options.SunAltitude, LandCover = cover,
+            };
+
+            var broad = new[] { new List<long>(), new List<long>() };
+            for (int k = 0; k < repeats; k++)
+            for (int m = 0; m < 2; m++)
+            {
+                watch.Restart();
+                RegionMapRenderer.Render(data, Render(m == 1));
+                broad[m].Add(watch.ElapsedMilliseconds);
+            }
+            Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "広域 描画 今={0}ms 被覆={1}ms 比={2:F2}",
+                Median(broad[0]), Median(broad[1]), Median(broad[1]) / (double)Math.Max(1, Median(broad[0]))));
+
+            long sumBase = 0, sumCover = 0;
+            foreach (string part in list.Split(','))
+            foreach (string sizeText in sizes.Split(','))
+            {
+                RegionSite site = data.Sites[int.Parse(part) - 1];
+                var build = new[] { new List<long>(), new List<long>() };
+                var draw = new[] { new List<long>(), new List<long>() };
+                for (int k = 0; k < repeats; k++)
+                for (int m = 0; m < 2; m++)
+                {
+                    RegionDetailSpec spec = detailSpec.Clone();
+                    spec.CenterMapX = site.MapX;
+                    spec.CenterMapY = site.MapY;
+                    spec.SizeKm = Float(sizeText);
+                    spec.SmoothRelief = m == 1;
+                    watch.Restart();
+                    RegionDetail detail = RegionDetailBuilder.Build(data, spec);
+                    build[m].Add(watch.ElapsedMilliseconds);
+                    watch.Restart();
+                    RegionMapRenderer.Render(detail.Data, Render(m == 1));
+                    draw[m].Add(watch.ElapsedMilliseconds);
+                }
+                long b0 = Median(build[0]) + Median(draw[0]);
+                long b1 = Median(build[1]) + Median(draw[1]);
+                sumBase += b0;
+                sumCover += b1;
+                Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
+                    "地点{0} 窓{1}km 作成 今={2}ms 被覆={3}ms 描画 今={4}ms 被覆={5}ms 合計の比={6:F2}",
+                    part, sizeText, Median(build[0]), Median(build[1]), Median(draw[0]), Median(draw[1]), b1 / (double)Math.Max(1, b0)));
+            }
+            Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "窓の作成＋描画 合計 今={0}ms 被覆={1}ms 比={2:F2}",
+                sumBase, sumCover, sumCover / (double)Math.Max(1, sumBase)));
+        }
+
         private static void WriteDetails(RegionData data, RegionRenderOptions options, string stem, string list, string sizes,
             RegionDetailSpec detailSpec, bool forms, float formScale)
         {
@@ -674,6 +745,7 @@ namespace Vastcore.RegionMap.Preview
                 Exaggeration = options.Exaggeration,
                 CastShadow = options.CastShadow,
                 SunAltitude = options.SunAltitude,
+                LandCover = options.LandCover,
             };
             int n = data.Resolution;
             byte[] ground = RegionMapRenderer.Render(data, new RegionRenderOptions { Style = RegionMapStyle.Satellite, CloudCover = 0f });

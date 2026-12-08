@@ -851,6 +851,28 @@ namespace Vastcore.Tests.EditMode
         }
 
         [Test]
+        public void LandCover_IsDeterministicAndLeavesTheDefaultUntouched()
+        {
+            RegionData region = RegionGenerator.Generate(SmallSpec(7));
+            var spec = new RegionDetailSpec { CenterMapX = 50f, CenterMapY = 50f, SizeKm = 0.4f, Resolution = 128 };
+            var plainOptions = new RegionRenderOptions { Style = RegionMapStyle.Satellite, CloudCover = 0f };
+            byte[] plain = RegionMapRenderer.Render(RegionDetailBuilder.Build(region, spec).Data, plainOptions);
+
+            // 土地被覆と滑らかな起伏（2D の探索画面だけ）。同じ seed・同じ窓で同じ絵になる（樹冠を描く細かさを含む）
+            var coverSpec = spec.Clone();
+            coverSpec.SmoothRelief = true;
+            var coverOptions = new RegionRenderOptions { Style = RegionMapStyle.Satellite, CloudCover = 0f, LandCover = true };
+            byte[] first = RegionMapRenderer.Render(RegionDetailBuilder.Build(region, coverSpec).Data, coverOptions);
+            byte[] second = RegionMapRenderer.Render(RegionDetailBuilder.Build(region, coverSpec).Data, coverOptions);
+            CollectionAssert.AreEqual(first, second);
+            CollectionAssert.AreNotEqual(plain, first);
+
+            // 既定（フラグ無し）は今までどおり。3D の地面の色はこの経路を使う
+            byte[] plainAgain = RegionMapRenderer.Render(RegionDetailBuilder.Build(region, spec).Data, plainOptions);
+            CollectionAssert.AreEqual(plain, plainAgain);
+        }
+
+        [Test]
         public void ModernDevelopment_DrawsSiteDetailWhenACellIsFinerThanThreeMeters()
         {
             RegionData region = RegionGenerator.Generate(new RegionSpec { Seed = 9, ModernDevelopment = true });

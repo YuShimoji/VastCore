@@ -58,6 +58,13 @@ namespace Vastcore.RegionMap
         /// <summary>土砂の場のうち、水による削りと運搬の強さ。1 が中くらいで、既定は従の 0.4（水の溝と扇状地は従）。</summary>
         public float SedimentWater = 0.4f;
 
+        /// <summary>
+        /// 2D の地図の拡大表示用（2026-12-09 案A）。false（既定）で今までの地形とバイト一致。3D のチャンク・岸の場面は使わない。
+        /// true なら、内陸の標高を上限なしの 3 次補間で広げ（上限つきは広域のセルごとに平らな段を作り、250 m の格子が透ける）、
+        /// 川筋を前後 2 セルの平均の位置で引き（8 方向の折れ線を消す）、湖岸を 3 次補間で滑らかにする。
+        /// </summary>
+        public bool SmoothRelief = false;
+
         public RegionDetailSpec Clone()
         {
             return (RegionDetailSpec)MemberwiseClone();
@@ -249,7 +256,8 @@ namespace Vastcore.RegionMap
                 }
             }
 
-            List<RiverPiece> pieces = BuildRiverPieces(region, cx0, cy0, w, h, riverThreshold, coarseCell);
+            bool smoothRelief = spec.SmoothRelief;
+            List<RiverPiece> pieces = BuildRiverPieces(region, cx0, cy0, w, h, riverThreshold, coarseCell, smoothRelief);
             List<int>[] bins = BinRiverPieces(pieces, w, h, coarseCell);
 
             uint seed = unchecked((uint)region.Spec.Seed * 1597334677u + 3812015801u);
@@ -310,7 +318,10 @@ namespace Vastcore.RegionMap
                     {
                         float t = Math.Min(1f, coast / 0.7f);
                         float ramp = 1f - (1f - t) * (1f - t);
-                        float baseHeight = Cubic(landHeight, w, h, qx, qy, true);
+                        // 海岸の近く（3 次補間の 4×4 に海が入る所）だけ上限をかける。内陸で上限をかけると尾根と谷底がセルごとに平らになる
+                        bool limitHeight = !smoothRelief || coast < 0.999f || NearSea(isLand, w, h, qx, qy);
+                        float baseHeight = Cubic(landHeight, w, h, qx, qy, limitHeight);
+                        if (!limitHeight && baseHeight < 0.15f) baseHeight = 0.15f;
                         float localRelief = Bilinear(relief, w, h, qx, qy);
                         float strata = cliff != null ? StrataStrength(strataAmount, localRelief / coarseCell, worldX, worldY, seed) : 0f;
                         float ridged = RegionNoise.Ridged((float)(worldX / 260.0), (float)(worldY / 260.0), 4, seed + 212u);
@@ -363,7 +374,8 @@ namespace Vastcore.RegionMap
 
                     if (coast > 0f && lakeBank != null)
                     {
-                        float depth = Bilinear(lakeBank, w, h, qx, qy);
+                        // 拡大表示では岸を 3 次補間にする（双線形の 0 の線は広域のセルの菱形と段が出る）
+                        float depth = smoothRelief ? Cubic(lakeBank, w, h, qx, qy, false) : Bilinear(lakeBank, w, h, qx, qy);
                         if (depth > 0f)
                         {
                             value = Bilinear(lakeLevel, w, h, qx, qy) - depth;
@@ -694,8 +706,10 @@ namespace Vastcore.RegionMap
         /// 広域の川のセルを、流れ先へ向かう曲線の短い線分にする。位置は切り出した格子の添字（セルの中心が整数）。
         /// 曲線は、上流の主なセル・自分・流れ先・その先の 4 点を通る Catmull-Rom。
         /// </summary>
-        private static List<RiverPiece> BuildRiverPieces(RegionData region, int cx0, int cy0, int w, int h, float threshold, float coarseCell)
+        private static List<RiverPiece> BuildRiverPieces(RegionData region, int cx0, int cy0, int w, int h, float threshold, float coarseCell,
+            bool smoothPath = false)
         {
+            if (smoothPath) return BuildSmoothRiverPieces(region, cx0, cy0, w, h, threshold, coarseCell);
             var pieces = new List<RiverPiece>();
             int n = region.Resolution;
             int[] downstream = region.Downstream;
@@ -775,6 +789,153 @@ namespace Vastcore.RegionMap
                 }
             }
             return pieces;
+        }
+
+        /// <summary>
+        /// 拡大表示用の川筋（SmoothRelief）。広域の流れ先は 8 方向にしか向かないので、セルの中心を結ぶと 45 度の折れ線になる。
+        /// 各セルの位置を、本流に沿った前後 2 セルずつ（計 5 セル）の平均へ寄せてから曲線でつなぐ。
+        /// 合流点と海に出る所は寄せる量を減らし、支流が本流から離れないようにする。
+        /// </summary>
+        private static List<RiverPiece> BuildSmoothRiverPieces(RegionData region, int cx0, int cy0, int w, int h, float threshold, float coarseCell)
+        {
+            var pieces = new List<RiverPiece>();
+            int n = region.Resolution;
+            int[] downstream = region.Downstream;
+            if (downstream == null) return pieces;
+            float[] flow = region.Flow;
+            float[] height = region.Height;
+            float least = threshold * SmallStreamRatio;
+
+            // 窓の余白より 3 セル広く、本流の上流（流量が最大の流入元）を調べる
+            int pad = 3;
+            int ex0 = Math.Max(0, cx0 - pad), ey0 = Math.Max(0, cy0 - pad);
+            int ex1 = Math.Min(n - 1, cx0 + w - 1 + pad), ey1 = Math.Min(n - 1, cy0 + h - 1 + pad);
+            int ew = ex1 - ex0 + 1, eh = ey1 - ey0 + 1;
+            var upstream = new int[ew * eh];
+            for (int k = 0; k < upstream.Length; k++) upstream[k] = -1;
+            var upstreamFlow = new float[ew * eh];
+            for (int y = ey0; y <= ey1; y++)
+            {
+                for (int x = ex0; x <= ex1; x++)
+                {
+                    int i = x + y * n;
+                    if (height[i] <= 0f || flow[i] <= least * 0.5f) continue;
+                    int r = downstream[i];
+                    if (r < 0) continue;
+                    int rx = r % n, ry = r / n;
+                    if (rx < ex0 || rx > ex1 || ry < ey0 || ry > ey1) continue;
+                    int e = rx - ex0 + (ry - ey0) * ew;
+                    if (flow[i] > upstreamFlow[e]) { upstreamFlow[e] = flow[i]; upstream[e] = i; }
+                }
+            }
+
+            Func<int, int> up = i =>
+            {
+                int x = i % n, y = i / n;
+                if (x < ex0 || x > ex1 || y < ey0 || y > ey1) return -1;
+                return upstream[x - ex0 + (y - ey0) * ew];
+            };
+            Func<int, int> down = i => (i >= 0 && height[i] > 0f) ? downstream[i] : -1;
+
+            // セル i の寄せた位置（窓の相対の広域セル座標）
+            Action<int, float[]> smoothed = (i, outXY) =>
+            {
+                float sx = i % n, sy = i / n;
+                int count = 1;
+                // 合流点（本流以外の流入が太い）では寄せない
+                bool confluence = false;
+                int ix = i % n, iy = i / n;
+                for (int dy = -1; dy <= 1 && !confluence; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        int jx = ix + dx, jy = iy + dy;
+                        if ((dx == 0 && dy == 0) || jx < 0 || jy < 0 || jx >= n || jy >= n) continue;
+                        int j = jx + jy * n;
+                        if (downstream[j] == i && j != up(i) && flow[j] > threshold * 0.5f) { confluence = true; break; }
+                    }
+                if (!confluence)
+                {
+                    int a = up(i), b = a >= 0 ? up(a) : -1;
+                    int c = down(i), d = c >= 0 ? down(c) : -1;
+                    int[] chain = { a, b, c, d };
+                    for (int k = 0; k < 4; k++)
+                    {
+                        int j = chain[k];
+                        if (j < 0 || height[j] <= 0f) continue;
+                        sx += j % n; sy += j / n; count++;
+                    }
+                }
+                outXY[0] = sx / count - cx0;
+                outXY[1] = sy / count - cy0;
+            };
+
+            var q0 = new float[2];
+            var q1 = new float[2];
+            var q2 = new float[2];
+            var q3 = new float[2];
+            for (int y = 0; y < h; y++)
+            {
+                int ry = cy0 + y;
+                if (ry < 0 || ry >= n) continue;
+                for (int x = 0; x < w; x++)
+                {
+                    int rx = cx0 + x;
+                    if (rx < 0 || rx >= n) continue;
+                    int i = rx + ry * n;
+                    if (height[i] <= 0f || flow[i] <= least) continue;
+                    int r = downstream[i];
+                    if (r < 0) continue;
+                    bool receiverLand = height[r] > 0f;
+
+                    smoothed(i, q1);
+                    if (receiverLand) smoothed(r, q2);
+                    else { q2[0] = r % n - cx0; q2[1] = r / n - cy0; }
+                    int a = up(i);
+                    if (a >= 0) smoothed(a, q0); else { q0[0] = 2f * q1[0] - q2[0]; q0[1] = 2f * q1[1] - q2[1]; }
+                    int c = receiverLand ? downstream[r] : -1;
+                    if (c >= 0 && height[c] > 0f) smoothed(c, q3); else { q3[0] = 2f * q2[0] - q1[0]; q3[1] = 2f * q2[1] - q1[1]; }
+
+                    float z1 = height[i];
+                    float z2 = receiverLand ? height[r] : 0f;
+                    if (z2 > z1) z2 = z1;
+                    float w1 = RiverWidth(flow[i] / threshold);
+                    float w2 = receiverLand ? RiverWidth(flow[r] / threshold) : w1;
+                    float lastX = q1[0];
+                    float lastY = q1[1];
+                    for (int s = 1; s <= RiverSteps; s++)
+                    {
+                        float t = s / (float)RiverSteps;
+                        float t2 = t * t;
+                        float t3 = t2 * t;
+                        float nextX = 0.5f * (2f * q1[0] + (q2[0] - q0[0]) * t + (2f * q0[0] - 5f * q1[0] + 4f * q2[0] - q3[0]) * t2 + (3f * q1[0] - q0[0] - 3f * q2[0] + q3[0]) * t3);
+                        float nextY = 0.5f * (2f * q1[1] + (q2[1] - q0[1]) * t + (2f * q0[1] - 5f * q1[1] + 4f * q2[1] - q3[1]) * t2 + (3f * q1[1] - q0[1] - 3f * q2[1] + q3[1]) * t3);
+                        float t0 = (s - 1) / (float)RiverSteps;
+                        pieces.Add(new RiverPiece
+                        {
+                            Ax = lastX, Ay = lastY, Bx = nextX, By = nextY,
+                            Za = z1 + (z2 - z1) * t0, Zb = z1 + (z2 - z1) * t,
+                            Wa = w1 + (w2 - w1) * t0, Wb = w1 + (w2 - w1) * t,
+                        });
+                        lastX = nextX;
+                        lastY = nextY;
+                    }
+                }
+            }
+            return pieces;
+        }
+
+        /// <summary>3 次補間の 4×4 のセルに海が入るか（窓の相対の広域セル座標）。</summary>
+        private static bool NearSea(bool[] isLand, int w, int h, float x, float y)
+        {
+            int x1 = (int)Math.Floor(x);
+            int y1 = (int)Math.Floor(y);
+            for (int dy = -1; dy <= 2; dy++)
+            {
+                int row = ClampInt(y1 + dy, 0, h - 1) * w;
+                for (int dx = -1; dx <= 2; dx++)
+                    if (!isLand[row + ClampInt(x1 + dx, 0, w - 1)]) return true;
+            }
+            return false;
         }
 
         /// <summary>
