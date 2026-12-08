@@ -1634,3 +1634,55 @@ Start from: codex/vc-development-readiness-20260711, docs/02_design/environment-
 - 3D空間表現体系（2026-11-30）：[DS-016](02_design/SPATIAL_RENDERING_TECH_SPEC.md) Phase S1・S2 を実装し検証完了（[VastcoreSurfaceTech.hlsl](../Assets/Resources/RegionMap3D/VastcoreSurfaceTech.hlsl)、`RegionTownSolid` 5種NormalGL＋GGX＋窓Interior Mapping＋DBuffer Decal＋雨天濡れ、`EnvironmentPackageGround` 3層Height Blend、`PC_Renderer` DBuffer Decal、Mipmap Streaming 768MB、[晴天/雨天検証画](<D:/AI-Runs/VastCore/spatial-tech-s1-s2/>)）。ジャンル別制作・独立レビューループ6組は [Prompt一覧](<D:/AI-Runs/VastCore/mission-packets/GENRE_PROMPTS_AND_REVIEW_LOOP.md>)。
 - シェーダー総点検・自然環境光統一（2026-11-30）：`RegionAtmosphere.hlsl` / `RegionAtmosphere.cs` に指数高さ積分霞・Mie前方散乱・Sky Dome解析IBL・Jimenez Multi-Bounce AO・Specular AA・Lagarde Specular Occlusion・`RegionIndirectDiffuse`・逆光SSSを整備し、`RegionTerrain`・`RegionWoodland` / `RegionParkFoliage`（Cutout `DepthOnly`/`DepthNormals` 追加）・`RegionPlants`・`RegionGrasslandCover`・`RegionTownSolid`・`RegionProp`・`EnvironmentPackageGround`・`RegionDryCreekGround`・`RegionRoadMargin`・`RegionCoastWater`・`RegionFracturedRockImpostor`・`RegionTreeContactShadow`・`WildernessUrpSurface`/`Tread` を統一。`ClearAfternoon` を ACES＋SplitToning 化し `PC_Renderer` SSAO を調整。`D:\vcv\VastCore` でコンパイル通過・撮影ログのシェーダー警告/エラー0件・2巡比較済み（[前後比較](<D:/AI-Runs/VastCore/shader-audit-20261130/index.html>)）。EditMode 753/755（失敗2件は街路樹旧テスト・Voyage UI テクスチャ台帳で変更範囲外）。
 - 積乱雲・体積雲・ワールドHDR連携（2026-11-30）：`Packages/com.vastcore.weather/` に `WeatherCloudNoise.compute`（128³ Perlin-Worley＋32³ Curl/Worley）、単一統合 `CumulonimbusSuper`（84-step・8段光線マーチ・HDR散乱・対流シア）、`SampleSky` Rayleigh+Mie HDR、`SampleSurface` `_WeatherCloudShadow` 落影＋FBM山稜＋Fresnel海波、URP `ACES` Tonemapping＋SplitToning＋Bloom を連携（[DS-016 §10](02_design/CLIMATE_VISUAL_INTEGRATION_SPEC.md#10-積乱雲と体積雲の立体化極限陰影hdrワールド照明連携2026-11-30)）。Round 4 後に空気感・海面深み・雨柱を再調律（太陽斜光 18°/`#FFD8A4`・スレート空 `#284D6E`・海面暗色 `#0B1620`＋波法線強化・遠景島平滑低背化・`Volume.shader` 2Dハッシュ化＋上層ストリーク＋縦筋RainCurtain）し、`CumulonimbusAcrossSea` 1600×900（27.92 ms）および `BeyondRidge`/`StreetThunderstorm`/`MountainValleyFog` の非回帰を確認（`ExitCode=0`）。[比較ページ](<D:/AI-Runs/VastCore/cumulonimbus-realism/index.html>)・[更新画](<D:/AI-Runs/VastCore/cumulonimbus-realism/round5-final/CumulonimbusAcrossSea-weather.png>)。
+
+
+## 2026-12-08 文書の容量のために正本から移した行（原文のまま）
+
+### runtime-state.md より
+
+- PLANNER007 の worktree・プロセス回収（2026-12-01）：`nice-jepsen-f30ac7`（`b4fb52b` 水影include・破棄Tween保護・街路樹/ダイブボタン/スタンプテスト修正）を統合し、統合済み6件（`jovial-driscoll-5ebe98`、`vigilant-varahamihira-eb9031`、`nice-jepsen-f30ac7`、`VastCore-urban-main-street`、`VastCore-urban-residential`、`VastCore-urban-industrial`）を [削除台帳](<D:/AI-Runs/VastCore/removed/>) へ記録して削除。孤児バッチ Unity と滞留 CLI を停止しメインの `Temp/UnityLockfile` を解放。未統合・dirty を持つ `layered-cave`（本体は統合済み）・`modern-city-block`・`grassland-env-sample`・`props-catalog-foundation`・`D:\VastCore-sky-trial` は保持。
+- 生成物は ignored の `artifacts/region-map/`（鳥瞰図PNG、探索画面の画像 `explorer-*.png`、下の確認ページ、ラフの元 `rough-20261122-screen/`）と `artifacts/logs/region-map-*.log`。thank端末にだけある。
+- 3D空間表現・シェーダー統一・積乱雲HDR（2026-11-30）：[DS-016](02_design/SPATIAL_RENDERING_TECH_SPEC.md) Phase S1・S2（`VastcoreSurfaceTech.hlsl`・Interior Mapping・DBuffer Decal・3層Height Blend）、共有シェーダー全本の Forward+ `_CLUSTER_LIGHT_LOOP` と `RegionAtmosphere` 照明統一（[前後比較](<D:/AI-Runs/VastCore/shader-audit-20261130/index.html>)）、および単一統合 `CumulonimbusSuper`＋ACES 連携（[比較ページ](<D:/AI-Runs/VastCore/cumulonimbus-realism/index.html>)）を検証完了。詳細は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-12-01-文書の容量とワンオフ試作回収のために-runtime-state-から移した行原文のまま)。
+- 初回精度と機械監査ゲート（2026-11-30〜12-01）：`env_look_preflight.py`（`round0`・`compare` `detailGap`・`baseline`）に加え、`env_package_code_audit.py`（ワンオフ `new Mesh`・`URP/Unlit` 写真看板・非一様スケール・ネオン破綻・ベタ塗り斜面検出）を `check-env-package-review.ps1 -RequireSpatialTechGate` 連動で必須化した（[DS-015 §6](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md)）。刷新順は RES-010。
+
+### ENVIRONMENT_PRODUCTION_PIPELINE.md（DS-015）より
+
+```mermaid
+flowchart TD
+  S0["0. 調査・資産照合<br/>参照写真 + 既存資産マップ + 理想図"] --> S1["1. 実現手段マップ作成<br/>距離帯×要素×Tier1-3紐付け"]
+  S1 --> S2["2. Round 1 実装・同条件撮影<br/>通常入口 / 2地点 / 太陽4角 / 単色・入切"]
+  S2 --> S3["3. 乖離診断（4軸）<br/>形・材質・接地/隙間・光と影"]
+  S3 --> S4["4. Round 2 原因別修正・再撮影<br/>1条件ずつ切り分け検証"]
+  S4 --> S5["5. 再診断"]
+  S5 --> G2{"数値調整で収束したか？"}
+  G2 -- 収束 --> S6["6. 機械検証・正本同期・提出<br/>check-env-package-review.ps1"]
+  G2 -- 未収束 --> P1["構造ピボット（自律1回）<br/>手法切替・CC0/Blender素材拡充・シェーダー変更"]
+  P1 --> G3{"構造ピボットで改善？<br/>または外部境界か？"}
+  G3 -- 改善 --> S6
+  G3 -- 境界到達 --> E1["停止＆エスカレーション<br/>外部依存・方針変更を選択肢提示"]
+```
+
+*図の説明*: 角丸は通常工程、ひし形は判定分岐。Round 1 で止めず、最低 Round 2（必要時は構造ピボット 1 回）まで自律で回し、検証スクリプト通過後に提出する。
+
+### REGION_MAP_EXPLORATION_SPEC.md（SP-021）より
+
+### 画像の差し替え手順
+
+画像（PNG など）を `Assets/Resources/RegionMapSkin/` に、次の名前（拡張子の前。大文字小文字を区別）で置く。置いた部品だけが替わり、置いていない部品はコードで作る既定の絵のまま。再生を始める時に読み込むので、置いた後は再生し直す。取り込み設定は Texture でも Sprite でもよい。
+
+| 名前 | 部品 | 画像の形 | 画面での大きさ（高さ 1080 基準の単位） | 基準点・向き・注意 |
+|---|---|---|---|---|
+| `Crosshair` | 十字カーソル | 正方形。解像度は自由（既定は 176px） | 88×88 | 画像の中心が狙う位置。上が北。腕は中心から画像の半幅の 65% 以上離す（発見の輪は半径 27＝半幅の 61%。内側に入ると、発見した地点に重ねた時に輪と腕が重なる） |
+| `SearchRing` | サーチの範囲を示す輪 | 正方形。円が画像の端まで | 地図上の発見の半径（2.5）の2倍。拡大 1 で約 96、拡大に比例して大きくなる | 中心＝カーソル位置。輪の太さは絵で決める |
+| `FoundRing` | 発見した地点の印の外輪 | 正方形。円が画像の端まで | 54×54 | 中心＝地点の位置 |
+| `FoundDot` | 発見した地点の印の中心の点 | 正方形 | 14×14 | 中心＝地点の位置 |
+
+- 絵の色をそのまま出す。コードで作る絵に付けている橙・白の色付けと暗い縁取りは、差し替えた絵には付けない。縁取りや半透明は絵の側で決める。
+- 画像は画面の大きさに合わせて縮む。縦横が違う画像は、比率を保ったまま枠に収める。基準点は常に画像の中心で、変えられない。
+- 4 つの部品は大きさが固定で、画像の解像度では変わらない。大きさを変えたい時は、画像の余白で調整する。
+
+### 音の差し替え手順
+
+音のファイル（WAV・OGG など）を `Assets/Resources/RegionMapSound/` に、場面の名前（`RegionSoundCue` の名前。拡張子の前、大文字小文字を区別。例: 発見は `Found`）で置く。置いた場面だけが替わり、置いていない場面は仮の音のまま。置いた後は再生し直す。名前と鳴る時刻の一覧は確認ページ `review-20261124-sound` の2節。
+- ファイルの頭の無音は、その分だけ遅れて聞こえる。同時に鳴るのは6つまで（7つ目は最も古い音を止める）。
+- 差し替えた場面は `RegionExplorer.CustomSound` と、`-Mode explore` の `sound-result.txt` に出る。
