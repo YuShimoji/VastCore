@@ -1,0 +1,241 @@
+{
+  "sets": [
+    {
+      "files": [
+        "banner_pole_light_Color.jpg",
+        "banner_pole_light_Roughness.jpg",
+        "banner_pole_heavy_Color.jpg",
+        "banner_pole_heavy_Roughness.jpg",
+        "banner_pole_NormalGL.jpg",
+        "banner_pole_AmbientOcclusion.jpg",
+        "banner_pole_Metallic.jpg"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/build_street_props.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "Baked unique-UV maps of banner_pole (のぼり旗), 2048 px, 529.9 px/m over all forms (one packed UV square). Inputs: the P1 surfaces of scripts/build-street-surfaces.py and its invented sign faces; wear from Cycles nodes (edge wear from a Bevel node, ground grime by height, cavity dirt by AO, run streaks). light = wear 0.3, heavy = wear 1.0. Finished by scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "bench_light_Color.jpg",
+        "bench_light_Roughness.jpg",
+        "bench_heavy_Color.jpg",
+        "bench_heavy_Roughness.jpg",
+        "bench_NormalGL.jpg",
+        "bench_AmbientOcclusion.jpg"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/build_street_props.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "Baked unique-UV maps of bench (ベンチ), 2048 px, 513.9 px/m over all forms (one packed UV square). Inputs: the P1 surfaces of scripts/build-street-surfaces.py and its invented sign faces; wear from Cycles nodes (edge wear from a Bevel node, ground grime by height, cavity dirt by AO, run streaks). light = wear 0.3, heavy = wear 1.0. Finished by scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "car_sedan_light_Color.jpg",
+        "car_sedan_light_Roughness.jpg",
+        "car_sedan_heavy_Color.jpg",
+        "car_sedan_heavy_Roughness.jpg",
+        "car_sedan_NormalGL.jpg",
+        "car_sedan_AmbientOcclusion.jpg",
+        "car_sedan_Metallic.jpg"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/build_street_props.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "Baked unique-UV maps of car_sedan (車（セダン）), 2048 px, 272.6 px/m over all forms (one packed UV square). Inputs: the P1 surfaces of scripts/build-street-surfaces.py and its invented sign faces; wear from Cycles nodes (edge wear from a Bevel node, ground grime by height, cavity dirt by AO, run streaks). light = wear 0.3, heavy = wear 1.0. Finished by scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "car_suv_light_Color.jpg",
+        "car_suv_light_Roughness.jpg",
+        "car_suv_heavy_Color.jpg",
+        "car_suv_heavy_Roughness.jpg",
+        "car_suv_NormalGL.jpg",
+        "car_suv_AmbientOcclusion.jpg",
+        "car_suv_Metallic.jpg"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/build_street_props.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "Baked unique-UV maps of car_suv (車（SUV）), 2048 px, 235.3 px/m over all forms (one packed UV square). Inputs: the P1 surfaces of scripts/build-street-surfaces.py and its invented sign faces; wear from Cycles nodes (edge wear from a Bevel node, ground grime by height, cavity dirt by AO, run streaks). light = wear 0.3, heavy = wear 1.0. Finished by scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "car_ute_light_Color.jpg",
+        "car_ute_light_Roughness.jpg",
+        "car_ute_heavy_Color.jpg",
+        "car_ute_heavy_Roughness.jpg",
+        "car_ute_NormalGL.jpg",
+        "car_ute_AmbientOcclusion.jpg",
+        "car_ute_Metallic.jpg"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/build_street_props.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "Baked unique-UV maps of car_ute (車（ユート）), 2048 px, 234.5 px/m over all forms (one packed UV square). Inputs: the P1 surfaces of scripts/build-street-surfaces.py and its invented sign faces; wear from Cycles nodes (edge wear from a Bevel node, ground grime by height, cavity dirt by AO, run streaks). light = wear 0.3, heavy = wear 1.0. Finished by scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "car_van_light_Color.jpg",
+        "car_van_light_Roughness.jpg",
+        "car_van_heavy_Color.jpg",
+        "car_van_heavy_Roughness.jpg",
+        "car_van_NormalGL.jpg",
+        "car_van_AmbientOcclusion.jpg",
+        "car_van_Metallic.jpg"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/build_street_props.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "Baked unique-UV maps of car_van (車（バン）), 2048 px, 235.1 px/m over all forms (one packed UV square). Inputs: the P1 surfaces of scripts/build-street-surfaces.py and its invented sign faces; wear from Cycles nodes (edge wear from a Bevel node, ground grime by height, cavity dirt by AO, run streaks). light = wear 0.3, heavy = wear 1.0. Finished by scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "cobra_head_light_light_Color.jpg",
+        "cobra_head_light_light_Roughness.jpg",
+        "cobra_head_light_heavy_Color.jpg",
+        "cobra_head_light_heavy_Roughness.jpg",
+        "cobra_head_light_NormalGL.jpg",
+        "cobra_head_light_AmbientOcclusion.jpg",
+        "cobra_head_light_Metallic.jpg"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/build_street_props.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "Baked unique-UV maps of cobra_head_light (コブラヘッド街灯), 2048 px, 625.8 px/m over all forms (one packed UV square). Inputs: the P1 surfaces of scripts/build-street-surfaces.py and its invented sign faces; wear from Cycles nodes (edge wear from a Bevel node, ground grime by height, cavity dirt by AO, run streaks). light = wear 0.3, heavy = wear 1.0. Finished by scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "litter_bin_light_Color.jpg",
+        "litter_bin_light_Roughness.jpg",
+        "litter_bin_heavy_Color.jpg",
+        "litter_bin_heavy_Roughness.jpg",
+        "litter_bin_NormalGL.jpg",
+        "litter_bin_AmbientOcclusion.jpg",
+        "litter_bin_Metallic.jpg"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/build_street_props.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "Baked unique-UV maps of litter_bin (ゴミ箱), 2048 px, 452.6 px/m over all forms (one packed UV square). Inputs: the P1 surfaces of scripts/build-street-surfaces.py and its invented sign faces; wear from Cycles nodes (edge wear from a Bevel node, ground grime by height, cavity dirt by AO, run streaks). light = wear 0.3, heavy = wear 1.0. Finished by scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "regulatory_sign_light_Color.jpg",
+        "regulatory_sign_light_Roughness.jpg",
+        "regulatory_sign_heavy_Color.jpg",
+        "regulatory_sign_heavy_Roughness.jpg",
+        "regulatory_sign_NormalGL.jpg",
+        "regulatory_sign_AmbientOcclusion.jpg",
+        "regulatory_sign_Metallic.jpg"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/build_street_props.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "Baked unique-UV maps of regulatory_sign (規制標識), 1024 px, 389.4 px/m over all forms (one packed UV square). Inputs: the P1 surfaces of scripts/build-street-surfaces.py and its invented sign faces; wear from Cycles nodes (edge wear from a Bevel node, ground grime by height, cavity dirt by AO, run streaks). light = wear 0.3, heavy = wear 1.0. Finished by scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "shop_sign_light_Color.jpg",
+        "shop_sign_light_Roughness.jpg",
+        "shop_sign_heavy_Color.jpg",
+        "shop_sign_heavy_Roughness.jpg",
+        "shop_sign_NormalGL.jpg",
+        "shop_sign_AmbientOcclusion.jpg",
+        "shop_sign_Metallic.jpg"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/build_street_props.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "Baked unique-UV maps of shop_sign (帯看板と吊り看板), 2048 px, 402.6 px/m over all forms (one packed UV square). Inputs: the P1 surfaces of scripts/build-street-surfaces.py and its invented sign faces; wear from Cycles nodes (edge wear from a Bevel node, ground grime by height, cavity dirt by AO, run streaks). light = wear 0.3, heavy = wear 1.0. Finished by scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "street_name_sign_light_Color.jpg",
+        "street_name_sign_light_Roughness.jpg",
+        "street_name_sign_heavy_Color.jpg",
+        "street_name_sign_heavy_Roughness.jpg",
+        "street_name_sign_NormalGL.jpg",
+        "street_name_sign_AmbientOcclusion.jpg",
+        "street_name_sign_Metallic.jpg"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/build_street_props.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "Baked unique-UV maps of street_name_sign (通り名標識), 1024 px, 434.3 px/m over all forms (one packed UV square). Inputs: the P1 surfaces of scripts/build-street-surfaces.py and its invented sign faces; wear from Cycles nodes (edge wear from a Bevel node, ground grime by height, cavity dirt by AO, run streaks). light = wear 0.3, heavy = wear 1.0. Finished by scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "swan_neck_lamp_light_Color.jpg",
+        "swan_neck_lamp_light_Roughness.jpg",
+        "swan_neck_lamp_heavy_Color.jpg",
+        "swan_neck_lamp_heavy_Roughness.jpg",
+        "swan_neck_lamp_NormalGL.jpg",
+        "swan_neck_lamp_AmbientOcclusion.jpg",
+        "swan_neck_lamp_Metallic.jpg"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/build_street_props.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "Baked unique-UV maps of swan_neck_lamp (白鳥首の街灯), 2048 px, 393.3 px/m over all forms (one packed UV square). Inputs: the P1 surfaces of scripts/build-street-surfaces.py and its invented sign faces; wear from Cycles nodes (edge wear from a Bevel node, ground grime by height, cavity dirt by AO, run streaks). light = wear 0.3, heavy = wear 1.0. Finished by scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "timber_power_pole_light_Color.jpg",
+        "timber_power_pole_light_Roughness.jpg",
+        "timber_power_pole_heavy_Color.jpg",
+        "timber_power_pole_heavy_Roughness.jpg",
+        "timber_power_pole_NormalGL.jpg",
+        "timber_power_pole_AmbientOcclusion.jpg",
+        "timber_power_pole_Metallic.jpg"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/build_street_props.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "Baked unique-UV maps of timber_power_pole (木の電柱と架空線), 2048 px, 287.3 px/m over all forms (one packed UV square). Inputs: the P1 surfaces of scripts/build-street-surfaces.py and its invented sign faces; wear from Cycles nodes (edge wear from a Bevel node, ground grime by height, cavity dirt by AO, run streaks). light = wear 0.3, heavy = wear 1.0. Finished by scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "wheel_stop_light_Color.jpg",
+        "wheel_stop_light_Roughness.jpg",
+        "wheel_stop_heavy_Color.jpg",
+        "wheel_stop_heavy_Roughness.jpg",
+        "wheel_stop_NormalGL.jpg",
+        "wheel_stop_AmbientOcclusion.jpg",
+        "wheel_stop_Metallic.jpg"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/build_street_props.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "Baked unique-UV maps of wheel_stop (車止め), 1024 px, 571.2 px/m over all forms (one packed UV square). Inputs: the P1 surfaces of scripts/build-street-surfaces.py and its invented sign faces; wear from Cycles nodes (edge wear from a Bevel node, ground grime by height, cavity dirt by AO, run streaks). light = wear 0.3, heavy = wear 1.0. Finished by scripts/finish-street-props.py."
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "sets": [
+    {
+      "files": [
+        "sidewalk_crack_hairline_Color.png",
+        "sidewalk_crack_hairline_Opacity.png",
+        "sidewalk_crack_hairline_NormalGL.png",
+        "sidewalk_crack_hairline_Roughness.png",
+        "sidewalk_crack_hairline_AmbientOcclusion.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-street-surfaces.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 2.0 x 1.0 m projector, 1024 x 512 px (>= 512 px/m). Color alpha = Opacity. Procedural numpy/Pillow, no photo input; poster and sticker words are invented."
+    },
+    {
+      "files": [
+        "kerb_spall_chip_Color.png",
+        "kerb_spall_chip_Opacity.png",
+        "kerb_spall_chip_NormalGL.png",
+        "kerb_spall_chip_Roughness.png",
+        "kerb_spall_chip_AmbientOcclusion.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-street-surfaces.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 1.0 x 0.5 m projector, 512 x 256 px (>= 512 px/m). Color alpha = Opacity. Procedural numpy/Pillow, no photo input; poster and sticker words are invented."
+    },
+    {
+      "files": [
+        "oil_stain_parking_bay_Color.png",
+        "oil_stain_parking_bay_Opacity.png",
+        "oil_stain_parking_bay_NormalGL.png",
+        "oil_stain_parking_bay_Roughness.png",
+        "oil_stain_parking_bay_AmbientOcclusion.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-street-surfaces.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 1.6 x 1.6 m projector, 1024 x 1024 px (>= 640 px/m). Color alpha = Opacity. Procedural numpy/Pillow, no photo input; poster and sticker words are invented."
+    },
+    {
+      "files": [
+        "rust_bleed_streak_Color.png",
+        "rust_bleed_streak_Opacity.png",
+        "rust_bleed_streak_NormalGL.png",
+        "rust_bleed_streak_Roughness.png",
+        "rust_bleed_streak_AmbientOcclusion.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-street-surfaces.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 0.4 x 1.2 m projector, 256 x 1024 px (>= 640 px/m). Color alpha = Opacity. Procedural numpy/Pillow, no photo input; poster and sticker words are invented."
+    },
+    {
+      "files": [
+        "sill_drip_streaks_Color.png",
+        "sill_drip_streaks_Opacity.png",
+        "sill_drip_streaks_NormalGL.png",
+        "sill_drip_streaks_Roughness.png",
+        "sill_drip_streaks_AmbientOcclusion.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-street-surfaces.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 1.2 x 1.2 m projector, 1024 x 1024 px (>= 853 px/m). Color alpha = Opacity. Procedural numpy/Pillow, no photo input; poster and sticker words are invented."
+    },
+    {
+      "files": [
+        "rust_patch_steel_Color.png",
+        "rust_patch_steel_Opacity.png",
+        "rust_patch_steel_NormalGL.png",
+        "rust_patch_steel_Roughness.png",
+        "rust_patch_steel_AmbientOcclusion.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-street-surfaces.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 0.5 x 0.5 m projector, 512 x 512 px (>= 1024 px/m). Color alpha = Opacity. Procedural numpy/Pillow, no photo input; poster and sticker words are invented."
+    },
+    {
+      "files": [
+        "poster_gig_fresh_Color.png",
+        "poster_gig_fresh_Opacity.png",
+        "poster_gig_fresh_NormalGL.png",
+        "poster_gig_fresh_Roughness.png",
+        "poster_gig_fresh_AmbientOcclusion.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-street-surfaces.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 0.42 x 0.594 m projector, 512 x 1024 px (>= 1219 px/m). Color alpha = Opacity. Procedural numpy/Pillow, no photo input; poster and sticker words are invented."
+    },
+    {
+      "files": [
+        "poster_torn_layers_Color.png",
+        "poster_torn_layers_Opacity.png",
+        "poster_torn_layers_NormalGL.png",
+        "poster_torn_layers_Roughness.png",
+        "poster_torn_layers_AmbientOcclusion.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-street-surfaces.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 0.6 x 0.9 m projector, 1024 x 1024 px (>= 1138 px/m). Color alpha = Opacity. Procedural numpy/Pillow, no photo input; poster and sticker words are invented."
+    },
+    {
+      "files": [
+        "sticker_cluster_pole_Color.png",
+        "sticker_cluster_pole_Opacity.png",
+        "sticker_cluster_pole_NormalGL.png",
+        "sticker_cluster_pole_Roughness.png",
+        "sticker_cluster_pole_AmbientOcclusion.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-street-surfaces.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 0.25 x 0.5 m projector, 256 x 512 px (>= 1024 px/m). Color alpha = Opacity. Procedural numpy/Pillow, no photo input; poster and sticker words are invented."
+    },
+    {
+      "files": [
+        "gum_spots_footpath_Color.png",
+        "gum_spots_footpath_Opacity.png",
+        "gum_spots_footpath_NormalGL.png",
+        "gum_spots_footpath_Roughness.png",
+        "gum_spots_footpath_AmbientOcclusion.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-street-surfaces.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 1.0 x 1.0 m projector, 512 x 512 px (>= 512 px/m). Color alpha = Opacity. Procedural numpy/Pillow, no photo input; poster and sticker words are invented."
+    },
+    {
+      "files": [
+        "base_grime_splash_Color.png",
+        "base_grime_splash_Opacity.png",
+        "base_grime_splash_NormalGL.png",
+        "base_grime_splash_Roughness.png",
+        "base_grime_splash_AmbientOcclusion.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-street-surfaces.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 1.0 x 0.5 m projector, 512 x 256 px (>= 512 px/m). Color alpha = Opacity. Procedural numpy/Pillow, no photo input; poster and sticker words are invented."
+    },
+    {
+      "files": [
+        "utility_locate_spray_Color.png",
+        "utility_locate_spray_Opacity.png",
+        "utility_locate_spray_NormalGL.png",
+        "utility_locate_spray_Roughness.png",
+        "utility_locate_spray_AmbientOcclusion.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-street-surfaces.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 0,
+      "notes": "URP DBuffer decal, 1.2 x 1.2 m projector, 1024 x 1024 px (>= 853 px/m). Color alpha = Opacity. Procedural numpy/Pillow, no photo input; poster and sticker words are invented."
+    }
+  ]
+}

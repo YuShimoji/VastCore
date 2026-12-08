@@ -1,0 +1,19 @@
+{
+  "sets": [
+    {
+      "files": [
+        "street_props_atlas_Color.jpg",
+        "street_props_atlas_NormalGL.jpg",
+        "street_props_atlas_Roughness.jpg",
+        "street_props_atlas_AmbientOcclusion.jpg",
+        "street_props_atlas_Metallic.jpg"
+      ],
+      "origin": "generated",
+      "generator": "scripts/build-street-surfaces.py",
+      "license": "project",
+      "retrieved": "2026-12-09",
+      "tileMetres": 4.0,
+      "notes": "Stage 9 street prop atlas (P1). 2048 x 2048 at 512 px/m; horizontal trim strips that repeat along U (U 0..1 = 4 m). Strips top to bottom with V ranges: paint_rustbrown V 0.875-1.0 (0.5 m); paint_green V 0.75-0.875 (0.5 m); galvanized V 0.625-0.75 (0.5 m); timber_pole V 0.375-0.625 (1.0 m); concrete V 0.25-0.375 (0.5 m); hdpe V 0.1875-0.25 (0.25 m); rubber V 0.125-0.1875 (0.25 m); rust V 0.0-0.125 (0.5 m). Procedural numpy periodic noise, no photo input. Metallic is 1 on galvanized only. The same surfaces drive the street prop bakes (scripts/blender/build_street_props.py)."
+    }
+  ]
+}

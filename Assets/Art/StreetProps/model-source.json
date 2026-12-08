@@ -1,0 +1,186 @@
+{
+  "sets": [
+    {
+      "files": [
+        "banner_pole_LOD0.fbx",
+        "banner_pole_LOD1.fbx",
+        "banner_pole_LOD2.fbx"
+      ],
+      "source": "scripts/blender/build_street_props.py",
+      "origin": "generated",
+      "license": "project",
+      "author": "VastCore (Blender 5.2 script)",
+      "retrieved": "2026-12-09",
+      "notes": "のぼり旗 (banner_pole). Forms (objects banner_pole_<form>_LOD<n>): single, double. Triangles LOD0/LOD1/LOD2: single 1078/430/128; double 1802/720/216. LOD1 and LOD2 are collapse-decimated LOD0 (about 40 % and 12 %), UVs kept. Origin at the base centre on the ground, Z up in Blender (FBX -Z forward, Y up); street side -Y, arms reach +X. Shapes are scripted from the P0 reference photos (Goulburn NSW, Bozeman MT, Galena IL) and common street hardware sizes; no CC0 or third-party mesh is used. One material slot street_banner_pole (street_wire on the wire span) for Textures/banner_pole_*. Rebuild: blender -b --factory-startup -P scripts/blender/build_street_props.py -- --surfaces <P1 work folder> --out Assets/Art/StreetProps --work <bake folder> --only banner_pole, then python scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "bench_LOD0.fbx",
+        "bench_LOD1.fbx",
+        "bench_LOD2.fbx"
+      ],
+      "source": "scripts/blender/build_street_props.py",
+      "origin": "generated",
+      "license": "project",
+      "author": "VastCore (Blender 5.2 script)",
+      "retrieved": "2026-12-09",
+      "notes": "ベンチ (bench). Forms (objects bench_<form>_LOD<n>): backed, backless. Triangles LOD0/LOD1/LOD2: backed 1904/760/228; backless 1196/478/142. LOD1 and LOD2 are collapse-decimated LOD0 (about 40 % and 12 %), UVs kept. Origin at the base centre on the ground, Z up in Blender (FBX -Z forward, Y up); street side -Y, arms reach +X. Shapes are scripted from the P0 reference photos (Goulburn NSW, Bozeman MT, Galena IL) and common street hardware sizes; no CC0 or third-party mesh is used. One material slot street_bench (street_wire on the wire span) for Textures/bench_*. Rebuild: blender -b --factory-startup -P scripts/blender/build_street_props.py -- --surfaces <P1 work folder> --out Assets/Art/StreetProps --work <bake folder> --only bench, then python scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "car_sedan_LOD0.fbx",
+        "car_sedan_LOD1.fbx",
+        "car_sedan_LOD2.fbx"
+      ],
+      "source": "scripts/blender/build_street_props.py",
+      "origin": "generated",
+      "license": "project",
+      "author": "VastCore (Blender 5.2 script)",
+      "retrieved": "2026-12-09",
+      "notes": "車（セダン） (car_sedan). Forms (objects car_sedan_<form>_LOD<n>): red. Triangles LOD0/LOD1/LOD2: red 3828/1530/458. LOD1 and LOD2 are collapse-decimated LOD0 (about 40 % and 12 %), UVs kept. Origin at the base centre on the ground, Z up in Blender (FBX -Z forward, Y up); street side -Y, arms reach +X. Shapes are scripted from the P0 reference photos (Goulburn NSW, Bozeman MT, Galena IL) and common street hardware sizes; no CC0 or third-party mesh is used. One material slot street_car_sedan (street_wire on the wire span) for Textures/car_sedan_*. Rebuild: blender -b --factory-startup -P scripts/blender/build_street_props.py -- --surfaces <P1 work folder> --out Assets/Art/StreetProps --work <bake folder> --only car_sedan, then python scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "car_suv_LOD0.fbx",
+        "car_suv_LOD1.fbx",
+        "car_suv_LOD2.fbx"
+      ],
+      "source": "scripts/blender/build_street_props.py",
+      "origin": "generated",
+      "license": "project",
+      "author": "VastCore (Blender 5.2 script)",
+      "retrieved": "2026-12-09",
+      "notes": "車（SUV） (car_suv). Forms (objects car_suv_<form>_LOD<n>): silver. Triangles LOD0/LOD1/LOD2: silver 4204/1680/504. LOD1 and LOD2 are collapse-decimated LOD0 (about 40 % and 12 %), UVs kept. Origin at the base centre on the ground, Z up in Blender (FBX -Z forward, Y up); street side -Y, arms reach +X. Shapes are scripted from the P0 reference photos (Goulburn NSW, Bozeman MT, Galena IL) and common street hardware sizes; no CC0 or third-party mesh is used. One material slot street_car_suv (street_wire on the wire span) for Textures/car_suv_*. Rebuild: blender -b --factory-startup -P scripts/blender/build_street_props.py -- --surfaces <P1 work folder> --out Assets/Art/StreetProps --work <bake folder> --only car_suv, then python scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "car_ute_LOD0.fbx",
+        "car_ute_LOD1.fbx",
+        "car_ute_LOD2.fbx"
+      ],
+      "source": "scripts/blender/build_street_props.py",
+      "origin": "generated",
+      "license": "project",
+      "author": "VastCore (Blender 5.2 script)",
+      "retrieved": "2026-12-09",
+      "notes": "車（ユート） (car_ute). Forms (objects car_ute_<form>_LOD<n>): white_tray. Triangles LOD0/LOD1/LOD2: white_tray 3084/1232/370. LOD1 and LOD2 are collapse-decimated LOD0 (about 40 % and 12 %), UVs kept. Origin at the base centre on the ground, Z up in Blender (FBX -Z forward, Y up); street side -Y, arms reach +X. Shapes are scripted from the P0 reference photos (Goulburn NSW, Bozeman MT, Galena IL) and common street hardware sizes; no CC0 or third-party mesh is used. One material slot street_car_ute (street_wire on the wire span) for Textures/car_ute_*. Rebuild: blender -b --factory-startup -P scripts/blender/build_street_props.py -- --surfaces <P1 work folder> --out Assets/Art/StreetProps --work <bake folder> --only car_ute, then python scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "car_van_LOD0.fbx",
+        "car_van_LOD1.fbx",
+        "car_van_LOD2.fbx"
+      ],
+      "source": "scripts/blender/build_street_props.py",
+      "origin": "generated",
+      "license": "project",
+      "author": "VastCore (Blender 5.2 script)",
+      "retrieved": "2026-12-09",
+      "notes": "車（バン） (car_van). Forms (objects car_van_<form>_LOD<n>): white. Triangles LOD0/LOD1/LOD2: white 3780/1512/452. LOD1 and LOD2 are collapse-decimated LOD0 (about 40 % and 12 %), UVs kept. Origin at the base centre on the ground, Z up in Blender (FBX -Z forward, Y up); street side -Y, arms reach +X. Shapes are scripted from the P0 reference photos (Goulburn NSW, Bozeman MT, Galena IL) and common street hardware sizes; no CC0 or third-party mesh is used. One material slot street_car_van (street_wire on the wire span) for Textures/car_van_*. Rebuild: blender -b --factory-startup -P scripts/blender/build_street_props.py -- --surfaces <P1 work folder> --out Assets/Art/StreetProps --work <bake folder> --only car_van, then python scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "cobra_head_light_LOD0.fbx",
+        "cobra_head_light_LOD1.fbx",
+        "cobra_head_light_LOD2.fbx"
+      ],
+      "source": "scripts/blender/build_street_props.py",
+      "origin": "generated",
+      "license": "project",
+      "author": "VastCore (Blender 5.2 script)",
+      "retrieved": "2026-12-09",
+      "notes": "コブラヘッド街灯 (cobra_head_light). Forms (objects cobra_head_light_<form>_LOD<n>): davit, pole_bracket. Triangles LOD0/LOD1/LOD2: davit 3372/1348/404; pole_bracket 1338/534/159. LOD1 and LOD2 are collapse-decimated LOD0 (about 40 % and 12 %), UVs kept. Origin at the base centre on the ground, Z up in Blender (FBX -Z forward, Y up); street side -Y, arms reach +X. Shapes are scripted from the P0 reference photos (Goulburn NSW, Bozeman MT, Galena IL) and common street hardware sizes; no CC0 or third-party mesh is used. One material slot street_cobra_head_light (street_wire on the wire span) for Textures/cobra_head_light_*. Rebuild: blender -b --factory-startup -P scripts/blender/build_street_props.py -- --surfaces <P1 work folder> --out Assets/Art/StreetProps --work <bake folder> --only cobra_head_light, then python scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "litter_bin_LOD0.fbx",
+        "litter_bin_LOD1.fbx",
+        "litter_bin_LOD2.fbx"
+      ],
+      "source": "scripts/blender/build_street_props.py",
+      "origin": "generated",
+      "license": "project",
+      "author": "VastCore (Blender 5.2 script)",
+      "retrieved": "2026-12-09",
+      "notes": "ゴミ箱 (litter_bin). Forms (objects litter_bin_<form>_LOD<n>): council, wheelie_red, wheelie_yellow. Triangles LOD0/LOD1/LOD2: council 1584/632/190; wheelie_red 1844/736/220; wheelie_yellow 1844/736/220. LOD1 and LOD2 are collapse-decimated LOD0 (about 40 % and 12 %), UVs kept. Origin at the base centre on the ground, Z up in Blender (FBX -Z forward, Y up); street side -Y, arms reach +X. Shapes are scripted from the P0 reference photos (Goulburn NSW, Bozeman MT, Galena IL) and common street hardware sizes; no CC0 or third-party mesh is used. One material slot street_litter_bin (street_wire on the wire span) for Textures/litter_bin_*. Rebuild: blender -b --factory-startup -P scripts/blender/build_street_props.py -- --surfaces <P1 work folder> --out Assets/Art/StreetProps --work <bake folder> --only litter_bin, then python scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "regulatory_sign_LOD0.fbx",
+        "regulatory_sign_LOD1.fbx",
+        "regulatory_sign_LOD2.fbx"
+      ],
+      "source": "scripts/blender/build_street_props.py",
+      "origin": "generated",
+      "license": "project",
+      "author": "VastCore (Blender 5.2 script)",
+      "retrieved": "2026-12-09",
+      "notes": "規制標識 (regulatory_sign). Forms (objects regulatory_sign_<form>_LOD<n>): au_2p, au_stack, us_speed. Triangles LOD0/LOD1/LOD2: au_2p 804/320/95; au_stack 1208/482/144; us_speed 620/248/100. LOD1 and LOD2 are collapse-decimated LOD0 (about 40 % and 12 %), UVs kept. Origin at the base centre on the ground, Z up in Blender (FBX -Z forward, Y up); street side -Y, arms reach +X. Shapes are scripted from the P0 reference photos (Goulburn NSW, Bozeman MT, Galena IL) and common street hardware sizes; no CC0 or third-party mesh is used. One material slot street_regulatory_sign (street_wire on the wire span) for Textures/regulatory_sign_*. Rebuild: blender -b --factory-startup -P scripts/blender/build_street_props.py -- --surfaces <P1 work folder> --out Assets/Art/StreetProps --work <bake folder> --only regulatory_sign, then python scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "shop_sign_LOD0.fbx",
+        "shop_sign_LOD1.fbx",
+        "shop_sign_LOD2.fbx"
+      ],
+      "source": "scripts/blender/build_street_props.py",
+      "origin": "generated",
+      "license": "project",
+      "author": "VastCore (Blender 5.2 script)",
+      "retrieved": "2026-12-09",
+      "notes": "帯看板と吊り看板 (shop_sign). Forms (objects shop_sign_<form>_LOD<n>): fascia_bakery, fascia_news, fascia_hair, hang_cafe, hang_books, blade_chemist. Triangles LOD0/LOD1/LOD2: fascia_bakery 504/200/60; fascia_news 504/200/60; fascia_hair 504/200/60; hang_cafe 964/384/114; hang_books 964/384/114; blade_chemist 500/200/60. LOD1 and LOD2 are collapse-decimated LOD0 (about 40 % and 12 %), UVs kept. Origin at the base centre on the ground, Z up in Blender (FBX -Z forward, Y up); street side -Y, arms reach +X. Shapes are scripted from the P0 reference photos (Goulburn NSW, Bozeman MT, Galena IL) and common street hardware sizes; no CC0 or third-party mesh is used. One material slot street_shop_sign (street_wire on the wire span) for Textures/shop_sign_*. Rebuild: blender -b --factory-startup -P scripts/blender/build_street_props.py -- --surfaces <P1 work folder> --out Assets/Art/StreetProps --work <bake folder> --only shop_sign, then python scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "street_name_sign_LOD0.fbx",
+        "street_name_sign_LOD1.fbx",
+        "street_name_sign_LOD2.fbx"
+      ],
+      "source": "scripts/blender/build_street_props.py",
+      "origin": "generated",
+      "license": "project",
+      "author": "VastCore (Blender 5.2 script)",
+      "retrieved": "2026-12-09",
+      "notes": "通り名標識 (street_name_sign). Forms (objects street_name_sign_<form>_LOD<n>): au, us. Triangles LOD0/LOD1/LOD2: au 772/308/92; us 592/236/70. LOD1 and LOD2 are collapse-decimated LOD0 (about 40 % and 12 %), UVs kept. Origin at the base centre on the ground, Z up in Blender (FBX -Z forward, Y up); street side -Y, arms reach +X. Shapes are scripted from the P0 reference photos (Goulburn NSW, Bozeman MT, Galena IL) and common street hardware sizes; no CC0 or third-party mesh is used. One material slot street_street_name_sign (street_wire on the wire span) for Textures/street_name_sign_*. Rebuild: blender -b --factory-startup -P scripts/blender/build_street_props.py -- --surfaces <P1 work folder> --out Assets/Art/StreetProps --work <bake folder> --only street_name_sign, then python scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "swan_neck_lamp_LOD0.fbx",
+        "swan_neck_lamp_LOD1.fbx",
+        "swan_neck_lamp_LOD2.fbx"
+      ],
+      "source": "scripts/blender/build_street_props.py",
+      "origin": "generated",
+      "license": "project",
+      "author": "VastCore (Blender 5.2 script)",
+      "retrieved": "2026-12-09",
+      "notes": "白鳥首の街灯 (swan_neck_lamp). Forms (objects swan_neck_lamp_<form>_LOD<n>): flood, twin, pedestrian. Triangles LOD0/LOD1/LOD2: flood 4034/1612/484; twin 5396/2155/645; pedestrian 3382/1352/404. LOD1 and LOD2 are collapse-decimated LOD0 (about 40 % and 12 %), UVs kept. Origin at the base centre on the ground, Z up in Blender (FBX -Z forward, Y up); street side -Y, arms reach +X. Shapes are scripted from the P0 reference photos (Goulburn NSW, Bozeman MT, Galena IL) and common street hardware sizes; no CC0 or third-party mesh is used. One material slot street_swan_neck_lamp (street_wire on the wire span) for Textures/swan_neck_lamp_*. Rebuild: blender -b --factory-startup -P scripts/blender/build_street_props.py -- --surfaces <P1 work folder> --out Assets/Art/StreetProps --work <bake folder> --only swan_neck_lamp, then python scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "timber_power_pole_LOD0.fbx",
+        "timber_power_pole_LOD1.fbx",
+        "timber_power_pole_LOD2.fbx"
+      ],
+      "source": "scripts/blender/build_street_props.py",
+      "origin": "generated",
+      "license": "project",
+      "author": "VastCore (Blender 5.2 script)",
+      "retrieved": "2026-12-09",
+      "notes": "木の電柱と架空線 (timber_power_pole). Forms (objects timber_power_pole_<form>_LOD<n>): single, transformer, span_38m. Triangles LOD0/LOD1/LOD2: single 2096/837/250; transformer 4680/1872/560; span_38m 756/756/756. LOD1 and LOD2 are collapse-decimated LOD0 (about 40 % and 12 %), UVs kept. Origin at the base centre on the ground, Z up in Blender (FBX -Z forward, Y up); street side -Y, arms reach +X. Shapes are scripted from the P0 reference photos (Goulburn NSW, Bozeman MT, Galena IL) and common street hardware sizes; no CC0 or third-party mesh is used. One material slot street_timber_power_pole (street_wire on the wire span) for Textures/timber_power_pole_*. Rebuild: blender -b --factory-startup -P scripts/blender/build_street_props.py -- --surfaces <P1 work folder> --out Assets/Art/StreetProps --work <bake folder> --only timber_power_pole, then python scripts/finish-street-props.py."
+    },
+    {
+      "files": [
+        "wheel_stop_LOD0.fbx",
+        "wheel_stop_LOD1.fbx",
+        "wheel_stop_LOD2.fbx"
+      ],
+      "source": "scripts/blender/build_street_props.py",
+      "origin": "generated",
+      "license": "project",
+      "author": "VastCore (Blender 5.2 script)",
+      "retrieved": "2026-12-09",
+      "notes": "車止め (wheel_stop). Forms (objects wheel_stop_<form>_LOD<n>): rubber, concrete_yellow, concrete. Triangles LOD0/LOD1/LOD2: rubber 972/388/256; concrete_yellow 724/288/86; concrete 724/288/86. LOD1 and LOD2 are collapse-decimated LOD0 (about 40 % and 12 %), UVs kept. Origin at the base centre on the ground, Z up in Blender (FBX -Z forward, Y up); street side -Y, arms reach +X. Shapes are scripted from the P0 reference photos (Goulburn NSW, Bozeman MT, Galena IL) and common street hardware sizes; no CC0 or third-party mesh is used. One material slot street_wheel_stop (street_wire on the wire span) for Textures/wheel_stop_*. Rebuild: blender -b --factory-startup -P scripts/blender/build_street_props.py -- --surfaces <P1 work folder> --out Assets/Art/StreetProps --work <bake folder> --only wheel_stop, then python scripts/finish-street-props.py."
+    }
+  ]
+}
