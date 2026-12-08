@@ -229,6 +229,10 @@ dotnet run --project tools/RegionMapPreview -c Release -- --seed 8 --res 1024 --
 
 見た目の採否は本人。岩面の縦溝の反復、植生の板状の輪郭、強い陰の境界は比較画像にも残る。アーチ・細い峡谷・光と空気は後続。Playerでの移動時のちらつきと CPU・GPU のフレーム時間、メモリは未計測。[Unity の URP 負荷計測](https://docs.unity3d.com/6000.3/Documentation/Manual/urp/understand-performance.html)
 
+### 5.5 2026-12-09 崖の厳格評価と案1
+
+本人依頼（崖の見え方・質感・形状・ピクチャレスク感・複雑性・アセットの充実の厳格評価）に、本編のメサは10 m級の出入り・層ごとの色・砂岩の崩落岩が無く、赤い砂岩の崖部品は0と評価した（4系統の点数と想定図は [cliff-overhaul](<D:/AI-Runs/VastCore/cliff-overhaul/target/index.html>)）。本人が案1（メサの近景〜中景）を承認。合格線：seed 8・9 の同じ視点で M1〜M4・M6 が見え、近景の等間隔の縞と単色の岩が0、負荷は現行比+20%以内。
+
 ## 6. 出典と、取れなかった物
 
 - 出典の一覧（米国国立公園局・Unity の資料・写真・構成の原則）と未取得の資料の行は [履歴](../archive/REGION_MAP_EXPLORATION_HISTORY.md) の「2026-11-27 文書の上限のために正本から移した行」へ原文のまま移した（2026-11-27）。
