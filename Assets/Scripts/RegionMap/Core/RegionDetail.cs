@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Vastcore.RegionMap
@@ -525,27 +526,52 @@ namespace Vastcore.RegionMap
             int smoothing = (int)Math.Round(2.0 * (7.8 / cell) * (7.8 / cell));
             if (smoothing < 1) smoothing = 1; else if (smoothing > 40) smoothing = 40;
             var previous = new float[count];
+            Array.Copy(h, previous, count);
+            float[] src = h;
+            float[] dst = previous;
             for (int pass = 0; pass < smoothing; pass++)
             {
-                Array.Copy(h, previous, count);
+                float[] readBuf = src;
+                float[] writeBuf = dst;
                 Parallel.For(1, n - 1, y =>
                 {
+                    int rowStart = y * n;
+                    writeBuf[rowStart] = readBuf[rowStart];
+                    writeBuf[rowStart + n - 1] = readBuf[rowStart + n - 1];
                     for (int x = 1; x < n - 1; x++)
                     {
-                        int i = x + y * n;
-                        if (!land[i] || water[i] > 0.05f) continue;
-                        float a = previous[i - 1];
-                        float b = previous[i + 1];
-                        float c = previous[i - n];
-                        float d = previous[i + n];
-                        if (a <= 0f || b <= 0f || c <= 0f || d <= 0f) continue;
+                        int i = x + rowStart;
+                        float cur = readBuf[i];
+                        if (!land[i] || water[i] > 0.05f)
+                        {
+                            writeBuf[i] = cur;
+                            continue;
+                        }
+                        float a = readBuf[i - 1];
+                        float b = readBuf[i + 1];
+                        float c = readBuf[i - n];
+                        float d = readBuf[i + n];
+                        if (a <= 0f || b <= 0f || c <= 0f || d <= 0f)
+                        {
+                            writeBuf[i] = cur;
+                            continue;
+                        }
                         // 崖の面はならさない（地層の段を入れた時だけ。溝は崖に切れ込みとして残る）
                         float keep = cliff != null ? 1f - cliff[i] : 1f;
-                        if (keep <= 0f) continue;
-                        h[i] = previous[i] + 0.2f * keep * (a + b + c + d - 4f * previous[i]);
+                        if (keep <= 0f)
+                        {
+                            writeBuf[i] = cur;
+                            continue;
+                        }
+                        writeBuf[i] = cur + 0.2f * keep * (a + b + c + d - 4f * cur);
                     }
                 });
+                float[] tmp = src;
+                src = dst;
+                dst = tmp;
             }
+            if (!ReferenceEquals(src, h))
+                Array.Copy(src, h, count);
 
             // 谷底の湿り（描画で緑が濃くなる）に、窓の中で集まった水も数える。2,000 ha が広域の川の下限にあたる
             float threshold = RegionGenerator.RiverThreshold(data);
@@ -563,17 +589,19 @@ namespace Vastcore.RegionMap
             float[] h = data.Height;
             float cell = data.CellMeters;
             int landCount = 0;
-            for (int y = 0; y < n; y++)
+            Parallel.For(0, n, y =>
             {
+                int rowLand = 0;
+                int row = y * n;
                 for (int x = 0; x < n; x++)
                 {
-                    int i = x + y * n;
+                    int i = x + row;
                     if (h[i] <= 0f)
                     {
                         data.Biome[i] = RegionBiome.Ocean;
                         continue;
                     }
-                    landCount++;
+                    rowLand++;
                     if (data.LakeDepth[i] > 0f)
                     {
                         data.Biome[i] = RegionBiome.Lake;
@@ -587,7 +615,8 @@ namespace Vastcore.RegionMap
                     float slope = RegionGenerator.SlopeAt(h, n, x, y, cell);
                     data.Biome[i] = RegionGenerator.LandBiome(data.Temperature[i], data.Moisture[i], slope, h[i]);
                 }
-            }
+                if (rowLand != 0) Interlocked.Add(ref landCount, rowLand);
+            });
             data.LandFraction = landCount / (float)(n * n);
         }
 
@@ -600,16 +629,23 @@ namespace Vastcore.RegionMap
             int res = data.Resolution;
             float threshold = RegionGenerator.RiverThreshold(region);
 
+            var rxTable = new int[res];
+            for (int x = 0; x < res; x++)
+                rxTable[x] = ClampInt((int)Math.Floor(gx0 + (x + 0.5f) * step + 0.5f), 0, coarse - 1);
+
             int same = 0;
-            for (int y = 0; y < res; y++)
+            Parallel.For(0, res, y =>
             {
                 int ry = ClampInt((int)Math.Floor(gy0 + (y + 0.5f) * step + 0.5f), 0, coarse - 1);
+                int rowDetail = y * res;
+                int rowCoarse = ry * coarse;
+                int rowSame = 0;
                 for (int x = 0; x < res; x++)
                 {
-                    int rx = ClampInt((int)Math.Floor(gx0 + (x + 0.5f) * step + 0.5f), 0, coarse - 1);
-                    if ((data.Height[x + y * res] > 0f) == (region.Height[rx + ry * coarse] > 0f)) same++;
+                    if ((data.Height[x + rowDetail] > 0f) == (region.Height[rxTable[x] + rowCoarse] > 0f)) rowSame++;
                 }
-            }
+                if (rowSame != 0) Interlocked.Add(ref same, rowSame);
+            });
             detail.CoastAgreement = same / (float)(res * res);
 
             double sum = 0.0;

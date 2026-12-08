@@ -159,13 +159,14 @@ namespace Vastcore.RegionMap
             site.CollectRoads(plan);
             // 街の外の窓（近くに街区も道も無い）は何も描かない
             if (site._roads.Count == 0 && !site.AnyBlockNear(plan)) return new byte[site._n * site._n * 4];
+            List<RegionDevelopmentFeature> activeBlocks = site.CollectActiveBlocks(plan);
             // 行の帯に分けて並列に描く（街区 → 道路の順は帯の中で保つ）
             int bands = (site._m + BandRows - 1) / BandRows;
             var tops = new float[bands];
             Parallel.For(0, bands, band =>
             {
                 var part = new RegionDevelopmentSiteRendering(site, band * BandRows, Math.Min(site._m, (band + 1) * BandRows) - 1);
-                part.DrawBlocks(plan);
+                part.DrawBlocks(plan, activeBlocks);
                 part.DrawRoads();
                 tops[band] = part._maxHeight;
             });
@@ -211,8 +212,23 @@ namespace Vastcore.RegionMap
             return false;
         }
 
-        private void DrawBlocks(RegionDevelopment plan)
+        private List<RegionDevelopmentFeature> CollectActiveBlocks(RegionDevelopment plan)
         {
+            var list = new List<RegionDevelopmentFeature>();
+            foreach (RegionDevelopmentFeature feature in plan.Features)
+                if (feature.Kind == RegionDevelopmentFeatureKind.Block &&
+                    Near(feature.Center, feature.LengthMeters * 0.5f + feature.WidthMeters * 0.5f + 12f))
+                    list.Add(feature);
+            return list;
+        }
+
+        private void DrawBlocks(RegionDevelopment plan, IReadOnlyList<RegionDevelopmentFeature> blocks = null)
+        {
+            if (blocks != null)
+            {
+                for (int i = 0; i < blocks.Count; i++) DrawBlock(plan, blocks[i]);
+                return;
+            }
             foreach (RegionDevelopmentFeature feature in plan.Features)
                 if (feature.Kind == RegionDevelopmentFeatureKind.Block) DrawBlock(plan, feature);
         }
@@ -692,20 +708,29 @@ namespace Vastcore.RegionMap
 
         private void DrawRoads()
         {
+            // この帯の縦範囲から十分に離れた道は描く物が無いのでスキップする
+            var bandRoads = new List<Road>(_roads.Count);
+            float bandMinY = _oy + _rowMin * _cell - 60f;
+            float bandMaxY = _oy + (_rowMax + 1) * _cell + 60f;
+            foreach (Road road in _roads)
+                if (Math.Max(road.A.Y, road.B.Y) >= bandMinY && Math.Min(road.A.Y, road.B.Y) <= bandMaxY)
+                    bandRoads.Add(road);
+            if (bandRoads.Count == 0) return;
+
             // 路肩・歩道 → 路面 → 線 → 車と並木 の順に、全部の道で 1 段ずつ描く（交差点で下の段が上に出ない）
             // 幹線は街区の上を通るので、両脇を草の法面で覆ってから路肩を敷く
-            foreach (Road road in _roads)
+            foreach (Road road in bandRoads)
                 if (road.Highway) Capsule(road.A.X, road.A.Y, road.B.X, road.B.Y, road.Width + 36f, 104f, 110f, 70f, 1f, 0f, true, 0f);
-            foreach (Road road in _roads)
+            foreach (Road road in bandRoads)
             {
                 if (road.Highway) Capsule(road.A.X, road.A.Y, road.B.X, road.B.Y, road.Width + 7f, 124f, 124f, 114f, 1f, 0f);
                 else Capsule(road.A.X, road.A.Y, road.B.X, road.B.Y, road.Width + 6f, 156f, 154f, 147f, 1f, 0f);
             }
-            foreach (Road road in _roads)
+            foreach (Road road in bandRoads)
                 Capsule(road.A.X, road.A.Y, road.B.X, road.B.Y, road.Width, 74f, 76f, 79f, 1f, 0f, true);
-            foreach (Road road in _roads) Markings(road);
-            foreach (Road road in _roads) Traffic(road);
-            foreach (Road road in _roads)
+            foreach (Road road in bandRoads) Markings(road);
+            foreach (Road road in bandRoads) Traffic(road);
+            foreach (Road road in bandRoads)
                 if (!road.Highway) StreetTrees(road);
         }
 
