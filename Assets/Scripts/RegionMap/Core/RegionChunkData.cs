@@ -27,6 +27,8 @@ namespace Vastcore.RegionMap
         public RegionTownMesh Town;
         /// <summary>中景だけ：建物の箱を 512 m の区画ごとに分けたもの（近景のチャンクが来た区画は隠す）。</summary>
         public RegionTownMesh[] TownCells;
+        /// <summary>湖と川の水面（頂点ごと）。水の無いチャンク、または水路を切った時は null。</summary>
+        public RegionChunkWater Water;
 
         /// <summary>チャンク内の任意絶対座標における地面標高（m、海は 0）。</summary>
         public float HeightAt(double eastM, double southM)
@@ -85,6 +87,13 @@ namespace Vastcore.RegionMap
     /// </summary>
     public static class RegionChunkBuilder
     {
+        /// <summary>
+        /// 2D の拡大地図と同じ川筋と湖の水位で、川床・湖底を掘り、水面を持たせるか。
+        /// 地域探索では <c>RegionChunkStreamer</c> が起動引数 <c>-regionWater</c> から決める。
+        /// Unity での確認が済むまでは既定で切る（環境パッケージや他の撮影の地形を変えない）。
+        /// </summary>
+        public static bool WaterChannels;
+
         public static RegionChunkData Build(RegionData region, RegionChunkPlanner planner, RegionChunkId id,
             bool renderAlbedo = true)
         {
@@ -97,9 +106,10 @@ namespace Vastcore.RegionMap
             float cell = sizeMeters / (n - 1);
 
             Func<int, int, float> sampleOutside;
+            RegionChunkWater water;
             RegionData terrainData = id.Ring == RegionChunkRing.Far
-                ? BuildFarData(region, minEastM, minSouthM, sizeMeters, n, out sampleOutside)
-                : BuildDetailData(region, minEastM, minSouthM, sizeMeters, n, cell, out sampleOutside);
+                ? BuildFarData(region, minEastM, minSouthM, sizeMeters, n, out sampleOutside, out water)
+                : BuildDetailData(region, minEastM, minSouthM, sizeMeters, n, cell, out sampleOutside, out water);
 
             double centerEastM = minEastM + sizeMeters * 0.5;
             double centerSouthM = minSouthM + sizeMeters * 0.5;
@@ -141,6 +151,7 @@ namespace Vastcore.RegionMap
                 MeshPart = part,
                 AlbedoPixels = albedo,
                 AlbedoSize = albedoSize,
+                Water = water,
             };
             // 地図の屋根と同じ場所へ建物を立てる。近景は建物と木、中景は建物だけ（遠景は地図の色だけ）
             if (id.Ring == RegionChunkRing.Near && region.Development != null)
@@ -156,11 +167,16 @@ namespace Vastcore.RegionMap
         /// 隣接チャンクの共有辺は完全に同じ標高値になる。
         /// </summary>
         private static RegionData BuildDetailData(RegionData region, double minEastM, double minSouthM,
-            float sizeMeters, int n, float cell, out Func<int, int, float> sampleOutside)
+            float sizeMeters, int n, float cell, out Func<int, int, float> sampleOutside, out RegionChunkWater waterOut)
         {
             var data = NewWindow(region, minEastM, minSouthM, n, cell);
             data.WaterCoverage = new float[n * n];
             data.RetainedLakes = region.RetainedLakes;
+            RegionDetailBuilder.WaterWindow window = WaterChannels
+                ? RegionDetailBuilder.BuildWaterWindow(region, minEastM, minSouthM, sizeMeters, rivers: true)
+                : null;
+            if (window != null && window.Empty) window = null;
+            RegionChunkWater surface = window != null ? new RegionChunkWater(n) : null;
 
             int coarse = region.Resolution;
             float coarseCell = region.CellMeters;
@@ -192,7 +208,11 @@ namespace Vastcore.RegionMap
                 int sx = ClampInt((int)Math.Floor(qx + 0.5f), 0, coarse - 1);
                 int sy = ClampInt((int)Math.Floor(qy + 0.5f), 0, coarse - 1);
                 float baseH = SampleCoarseBilinear(coarseHeight, coarse, qx, qy);
-                return DetailHeight(baseH, coarseHeight, coarse, sx, sy, worldX, worldY, seed);
+                float outside = DetailHeight(baseH, coarseHeight, coarse, sx, sy, worldX, worldY, seed);
+                // 共有辺の外側の標高も同じ川床・湖底にする（法線と色がチャンクの境目で揃う）
+                if (window != null)
+                    RegionDetailBuilder.SampleWater(window, qx, qy, cell, ref outside, out _, out _, out _, out _, out _);
+                return outside;
             };
 
             Parallel.For(0, n, y =>
@@ -215,7 +235,27 @@ namespace Vastcore.RegionMap
                     int src = sx + sy * coarse;
                     area[idx] = coarseArea[src];
 
-                    if (nearLake > 0.05f && baseH > 0f)
+                    float h = DetailHeight(baseH, coarseHeight, coarse, sx, sy, worldX, worldY, seed);
+                    if (window != null)
+                    {
+                        RegionWaterKind kind = RegionDetailBuilder.SampleWater(window, qx, qy, cell, ref h,
+                            out float level, out float flowEast, out float flowSouth, out float rapid, out float cover);
+                        if (kind == RegionWaterKind.Lake)
+                        {
+                            lake[idx] = Math.Max(0.05f, level - h);
+                            water[idx] = 1f;
+                        }
+                        else if (cover > 0f)
+                        {
+                            water[idx] = cover;
+                        }
+                        surface.Level[idx] = level;
+                        surface.Kind[idx] = kind;
+                        surface.FlowEast[idx] = flowEast;
+                        surface.FlowSouth[idx] = flowSouth;
+                        surface.Rapid[idx] = rapid;
+                    }
+                    else if (nearLake > 0.05f && baseH > 0f)
                     {
                         lake[idx] = nearLake;
                         water[idx] = 1f;
@@ -225,7 +265,7 @@ namespace Vastcore.RegionMap
                         water[idx] = Math.Min(1f, nearFlow / (riverThreshold * 3f));
                     }
 
-                    height[idx] = DetailHeight(baseH, coarseHeight, coarse, sx, sy, worldX, worldY, seed);
+                    height[idx] = h;
                     temp[idx] = nearT;
                     moist[idx] = nearM;
                     flow[idx] = nearFlow;
@@ -247,7 +287,20 @@ namespace Vastcore.RegionMap
                 }
             }
             data.LandFraction = landCount / (float)(n * n);
+            waterOut = Finish(surface);
             return data;
+        }
+
+        private static RegionChunkWater Finish(RegionChunkWater surface)
+        {
+            if (surface == null) return null;
+            for (int i = 0; i < surface.Kind.Length; i++)
+            {
+                if (surface.Kind[i] == RegionWaterKind.None) continue;
+                surface.Any = true;
+                return surface;
+            }
+            return null;
         }
 
         /// <summary>
@@ -313,7 +366,7 @@ namespace Vastcore.RegionMap
 
         /// <summary>Ring 2（遠景スカート）用：広域 RegionData を高速バイリニアサンプリングする。</summary>
         private static RegionData BuildFarData(RegionData region, double minEastM, double minSouthM,
-            float sizeMeters, int n, out Func<int, int, float> sampleOutside)
+            float sizeMeters, int n, out Func<int, int, float> sampleOutside, out RegionChunkWater waterOut)
         {
             float cell = sizeMeters / (n - 1);
             var data = NewWindow(region, minEastM, minSouthM, n, cell);
@@ -344,6 +397,29 @@ namespace Vastcore.RegionMap
                     data.Flow[idx] = region.Flow[src];
                 }
             });
+
+            // 遠景は湖だけ水面を持つ（地形は広域の補間のままで、湖底と水位の交わりが岸になる）
+            waterOut = null;
+            RegionDetailBuilder.WaterWindow window = WaterChannels
+                ? RegionDetailBuilder.BuildWaterWindow(region, minEastM, minSouthM, sizeMeters, rivers: false)
+                : null;
+            if (window != null && window.HasLakes)
+            {
+                var surface = new RegionChunkWater(n);
+                for (int y = 0; y < n; y++)
+                {
+                    float gy = (float)((minSouthM + y * (double)cell) / coarseCell - 0.5);
+                    for (int x = 0; x < n; x++)
+                    {
+                        float gx = (float)((minEastM + x * (double)cell) / coarseCell - 0.5);
+                        int idx = x + y * n;
+                        float level = RegionDetailBuilder.SampleLakeLevel(window, gx, gy, out bool inside);
+                        surface.Level[idx] = level;
+                        if (inside && data.Height[idx] > 0f) surface.Kind[idx] = RegionWaterKind.Lake;
+                    }
+                }
+                waterOut = Finish(surface);
+            }
             return data;
         }
 

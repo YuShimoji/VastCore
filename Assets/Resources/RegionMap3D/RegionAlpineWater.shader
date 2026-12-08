@@ -13,6 +13,7 @@ Shader "Vastcore/RegionAlpineWater"
         [HideInInspector] _RiverFlowPhase ("Added flow phase", Vector) = (0,0,0,0)
         [HideInInspector] _RiverTurbidity ("Relative river turbidity", Vector) = (0,0,0,0)
         [HideInInspector] _RiverRapids ("Added local whitewater", Vector) = (0,0,0,0)
+        [HideInInspector] _RegionWater ("Region lakes and rivers: flow from the mesh", Float) = 0
     }
     SubShader
     {
@@ -52,13 +53,19 @@ Shader "Vastcore/RegionAlpineWater"
                 float4 _RiverFlowPhase;
                 float4 _RiverTurbidity;
                 float4 _RiverRapids;
+                float _RegionWater;
             CBUFFER_END
+
+            // Local origin in region metres, wrapped (east, north). Set globally by RegionWaterView, so the pattern
+            // continues across streamed chunks.
+            float4 _RegionWaterOrigin;
 
             struct Attributes
             {
                 float4 position : POSITION;
                 float3 normal : NORMAL;
                 float2 river : TEXCOORD0;
+                float4 region : TEXCOORD1;   // region water: flow east, flow south (m/s), rapid, kind (1 lake, 2 river)
             };
 
             struct Varyings
@@ -68,6 +75,7 @@ Shader "Vastcore/RegionAlpineWater"
                 float2 local : TEXCOORD1;
                 half3 normal : TEXCOORD2;
                 half2 river : TEXCOORD3;
+                half4 region : TEXCOORD4;
             };
 
             float RiverReachAt(float3 values, float z)
@@ -104,6 +112,7 @@ Shader "Vastcore/RegionAlpineWater"
                 output.local = output.world.xz - originWS.xz;
                 output.normal = TransformObjectToWorldNormal(input.normal);
                 output.river = input.river;
+                output.region = (half4)input.region;
                 return output;
             }
 
@@ -119,9 +128,21 @@ Shader "Vastcore/RegionAlpineWater"
                 half sediment = (half)RiverReachAt(_RiverTurbidity.xyz, input.world.z);
                 half floodRapids = (half)RiverReachAt(_RiverRapids.xyz, input.world.z);
                 float2 p = input.local;
+                float speed = lerp(0.65, 1.75, rapid);
+                if (_RegionWater > 0.5)
+                {
+                    // Rotate into the flow: across, then against it, so the pattern drifts downstream like the
+                    // authored river (which flows to -Z). Lakes have no flow and drift slowly.
+                    float2 anchored = input.world.xz + _RegionWaterOrigin.xy;
+                    float2 v = float2(input.region.x, -input.region.y);
+                    float run = length(v);
+                    float2 d = run > 1e-3 ? v / run : float2(0.0, -1.0);
+                    p = float2(dot(anchored, float2(-d.y, d.x)), -dot(anchored, d));
+                    speed = max(run, 0.08);
+                }
                 float2 curl = float2(VastcoreNoise2D(p * 0.36), VastcoreNoise2D(p.yx * 0.29 + 14.9)) - 0.5;
                 float phase = RiverReachAt(_RiverFlowPhase.xyz, input.world.z);
-                float2 flow = p + float2(0.0, time * lerp(0.65, 1.75, rapid) + phase) + curl * 1.16;
+                float2 flow = p + float2(0.0, time * speed + phase) + curl * 1.16;
                 float a = dot(flow, float2(1.35, 4.30));
                 float b = dot(flow, float2(-2.35, 6.23)) + cos(p.x * 0.75 + time * 0.48);
                 float c = dot(flow, float2(3.14, 13.7));
@@ -191,7 +212,10 @@ Shader "Vastcore/RegionAlpineWater"
                 half broken = smoothstep(0.53, 0.83, surge * 0.43 + fleck * 0.36 + 0.21 * saturate(lines));
                 half contact = (1.0h - smoothstep(0.06h, 0.28h, gap)) * smoothstep(0.015h, 0.075h, gap)
                     * (1.0h - smoothstep(0.81h, 0.99h, abs(input.river.x)));
-                half foam = saturate(rapid * broken + contact * smoothstep(0.31h, 0.77h, fleck) * (0.27h + rapid * 0.72h));
+                // Region rivers: whitewater only on the steeper reaches, and a thinner line on lake shores.
+                half whitewater = _RegionWater > 0.5 ? smoothstep(0.55h, 0.95h, rapid) : rapid;
+                half shoreLine = _RegionWater > 0.5 && input.region.w < 1.5h ? 0.35h : 1.0h;
+                half foam = saturate(whitewater * broken + contact * shoreLine * smoothstep(0.31h, 0.77h, fleck) * (0.27h + rapid * 0.72h));
                 if (_VignetteWater > 0.5)
                 {
                     float2 streakUV = flow * float2(0.62, 0.28) + curl.yx * 0.41;

@@ -129,3 +129,5 @@ Unity 6000.3.6f1、URP 17.3。`Vastcore > Water > Open Coastal Water Sample` ま
 開発案は W1 本流へ水を通す → W2 見え方の天井（波のスペクトル・砕波線・瀬淵・湖の波紋）→ W3 素材拡充（W2と並行可）。Crest 5（購入）は別案。本人は W1 を選択（2026-12-09）。
 
 W1 の範囲：地域データから湖（`LakeDepth`）・川（`WaterCoverage`）の水面をチャンクごとにワーカーで作り、`RegionAlpineWater` を流向の頂点属性で一般化して使う。海はカメラ追従の同心リングで水平線まで覆い、`WaterWaves.hlsl` の波と深度差の岸の泡を使う。任意の海岸線に沿う接触帯（`Shoreline`）は W2 以降。合格線は seed 9 の海岸・湖岸・川の3地点で水面が出ること、ドローン俯瞰で湖と川が水として読めること、着地後2秒の最長 33 ms 以下・草2秒以内を保つこと。
+
+W1 の実装（2026-12-09）：湖・川の水面は `RegionChunkWater.cs`（Core。2D 拡大地図と同じ川筋で川床と岸を掘り、湖は平らな水位）と `RegionChunkView.AttachWater` で描く。海はカメラ追従の同心格子 `RegionOpenSea`（`RegionWaterView.cs`・`RegionOpenSea.shader`）。海は `WaterWaves.hlsl` を使わず、方向を散らした 6 成分の波をシェーダー内に持つ（`Shoreline` の直線座標系と独自 CBUFFER に縛られるため）。起動引数 `-regionWater true`（`region-map.ps1 -RegionWater`）のときだけ入り、Unity での確認が済むまでは既定で切る。Unity なしの確認：`RegionWaterSurfaceTests` 5件の通過と、RegionMap アセンブリのコンパイルのエラー 0。シェーダーのコンパイル・3地点の撮影・着地の負荷は交通整理の枠待ち。再開手順は [README](<D:/AI-Runs/VastCore/water-w1/README.md>)。

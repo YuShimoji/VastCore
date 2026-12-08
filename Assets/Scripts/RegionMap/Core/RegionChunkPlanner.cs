@@ -119,6 +119,12 @@ namespace Vastcore.RegionMap
             };
         }
 
+        /// <summary>1 つ細かい輪のチャンクの一辺（m）。いちばん細かい輪は 0。</summary>
+        public float FinerChunkMeters(RegionChunkRing ring)
+        {
+            return ring == RegionChunkRing.Near ? 0f : GetSpec(ring - 1).ChunkMeters;
+        }
+
         public RegionChunkRingSpec GetSpec(RegionChunkRing ring)
         {
             for (int i = 0; i < Rings.Length; i++)

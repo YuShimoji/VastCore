@@ -45,6 +45,8 @@ namespace Vastcore.RegionMap
             public string EcologyProfileId;
             public TownParts Town;
             public TownParts[] TownCells;
+            /// <summary>湖と川の水面（ワーカーで作る。水の無いチャンク、または水面を描かない時は null）。</summary>
+            public RegionWaterMesh Water;
         }
 
         /// <summary>街：建物の箱（地図の屋根と同じ所）と、地図の樹冠の所の木（林と同じ共通部品）。ワーカーで詰める。</summary>
@@ -127,6 +129,10 @@ namespace Vastcore.RegionMap
         // 中景の区画ごとの建物。近景のチャンクがその区画を覆う間は隠す
         private readonly List<(GameObject Go, double CenterEast, double CenterSouth)> _townCells =
             new List<(GameObject, double, double)>();
+        // 遠い輪の水面は 1 つ細かい輪のチャンクの区画ごと。細かい輪が来た区画は隠す（透ける水が重なって暗くならない）
+        private readonly List<Mesh> _waterMeshes = new List<Mesh>();
+        private readonly List<(GameObject Go, double CenterEast, double CenterSouth)> _waterCells =
+            new List<(GameObject, double, double)>();
         private static Material s_townSolid;
 
         private readonly CoverageWork _coverage;
@@ -154,8 +160,12 @@ namespace Vastcore.RegionMap
             }
         }
 
-        /// <summary>Pack managed mesh and texture buffers before reaching Unity's main thread.</summary>
-        internal static PreparedChunk Prepare(RegionChunkData data)
+        /// <summary>
+        /// Pack managed mesh and texture buffers before reaching Unity's main thread.
+        /// waterCellMeters: 0 draws the chunk's water as one piece, a positive value splits it by the next finer ring's
+        /// chunk size, and a negative value draws no water (environment packages bring their own).
+        /// </summary>
+        internal static PreparedChunk Prepare(RegionChunkData data, float waterCellMeters = -1f)
         {
             var vertices = new Vertex[data.MeshPart.VertexCount];
             for (int v = 0; v < vertices.Length; v++)
@@ -171,6 +181,7 @@ namespace Vastcore.RegionMap
                     : null,
                 Town = PrepareTown(data, data.Town, true),
                 TownCells = data.TownCells != null ? Array.ConvertAll(data.TownCells, cell => PrepareTown(data, cell, false)) : null,
+                Water = waterCellMeters >= 0f ? RegionWaterMesh.Build(data, waterCellMeters) : null,
             };
         }
 
@@ -268,6 +279,7 @@ namespace Vastcore.RegionMap
             if (prepared.Town != null) view.AttachTown(prepared.Town, true);
             if (prepared.TownCells != null)
                 foreach (TownParts cell in prepared.TownCells) view.AttachTown(cell, false);
+            if (prepared.Water != null) view.AttachWater(prepared.Water);
             if (data.Spec != null && data.Spec.HasCollider)
                 view._colliderBake = new BakeCollider { Mesh = mesh.GetEntityId() }.Schedule();
             return view;
@@ -317,6 +329,55 @@ namespace Vastcore.RegionMap
             // 中景の建物は影を落とさない（影の距離の外で、数も多い）
             renderer.shadowCastingMode = near ? ShadowCastingMode.On : ShadowCastingMode.Off;
             renderer.receiveShadows = true;
+        }
+
+        private void AttachWater(RegionWaterMesh water)
+        {
+            Material material = RegionWaterView.ChunkMaterial();
+            if (material == null) return;
+            foreach (RegionWaterMesh.Cell cell in water.Cells)
+            {
+                int count = cell.VertexCount;
+                var positions = new Vector3[count];
+                var normals = new Vector3[count];
+                var side = new Vector2[count];
+                var flow = new Vector4[count];
+                for (int v = 0; v < count; v++)
+                {
+                    positions[v] = new Vector3(cell.Positions[v * 3], cell.Positions[v * 3 + 1], -cell.Positions[v * 3 + 2]);
+                    normals[v] = Vector3.up;
+                    // 川の見本と同じ UV0（岸からの位置・早瀬）。UV1 は東・南の流れ、早瀬、種類
+                    side[v] = new Vector2(0f, cell.Flow[v * 4 + 2]);
+                    flow[v] = new Vector4(cell.Flow[v * 4], cell.Flow[v * 4 + 1], cell.Flow[v * 4 + 2], cell.Flow[v * 4 + 3]);
+                }
+                var mesh = new Mesh { name = "Water " + Data.Id, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
+                mesh.SetVertices(positions);
+                mesh.SetNormals(normals);
+                mesh.SetUVs(0, side);
+                mesh.SetUVs(1, flow);
+                mesh.SetTriangles(cell.Indices, 0, true);
+                _waterMeshes.Add(mesh);
+                var go = new GameObject("Water");
+                go.transform.SetParent(Root.transform, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = go.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = true;
+                _waterCells.Add((go, cell.MinEastM + cell.SizeMeters * 0.5, cell.MinSouthM + cell.SizeMeters * 0.5));
+            }
+        }
+
+        /// <summary>1 つ細かい輪のチャンクが来た区画の水面を隠す（細かい輪の水面が同じ所を描く）。</summary>
+        private void ShowWaterCells(List<RegionChunkData> finer)
+        {
+            foreach (var cell in _waterCells)
+            {
+                bool covered = false;
+                foreach (RegionChunkData chunk in finer)
+                    covered |= chunk.Id.Ring == Data.Id.Ring - 1 && chunk.Contains(cell.CenterEast, cell.CenterSouth);
+                if (cell.Go.activeSelf == covered) cell.Go.SetActive(!covered);
+            }
         }
 
         /// <summary>近景のチャンクが覆う区画の中景の建物を隠す（近景の建物と木が同じ所に立つ）。</summary>
@@ -440,6 +501,7 @@ namespace Vastcore.RegionMap
             {
                 using var coverageScope = CoverageMarker.Auto();
                 ShowTownCells(_coverage.Finer);
+                ShowWaterCells(_coverage.Finer);
                 if (_coverage.Finer.Count == 0)
                 {
                     if (_coverage.SourceChanged)
@@ -694,6 +756,8 @@ namespace Vastcore.RegionMap
             if (_material != null) Release(_material);
             foreach (Mesh town in _townMeshes) Release(town);
             _townMeshes.Clear();
+            foreach (Mesh water in _waterMeshes) Release(water);
+            _waterMeshes.Clear();
         }
 
         // 環境パッケージは Edit Mode でもチャンクを作って捨てる（Destroy は再生中だけ使える）

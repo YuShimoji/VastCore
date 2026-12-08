@@ -104,6 +104,7 @@ namespace Vastcore.RegionMap
         }
 
         internal Camera GroundCamera { get; private set; }
+        private RegionOpenSea _openSea;
         internal RegionEcologyLayers EcologyLayers => _ecologyLayersById.TryGetValue(EcologyProfile, out RegionEcologyLayers l) ? l : null;
 
         private int CountEcologyDrawnInstances()
@@ -161,6 +162,9 @@ namespace Vastcore.RegionMap
                 rootGo.transform.SetParent(transform, false);
                 _chunkRoot = rootGo.transform;
             }
+            RegionChunkBuilder.WaterChannels = RegionWaterView.Enabled;
+            if (RegionWaterView.Enabled && _openSea == null) _openSea = RegionOpenSea.AddTo(transform, () => Coordinates);
+            RegionWaterView.SetOrigin(Coordinates);
 
             if (!_materialsBound)
             {
@@ -400,7 +404,8 @@ namespace Vastcore.RegionMap
                     {
                         RegionChunkData built = RegionChunkBuilder.Build(region, planner, next, renderAlbedo: true);
                         if (token.IsCancellationRequested) return;
-                        RegionChunkView.PreparedChunk prepared = RegionChunkView.Prepare(built);
+                        RegionChunkView.PreparedChunk prepared = RegionChunkView.Prepare(built,
+                            RegionWaterView.Enabled ? planner.FinerChunkMeters(next.Ring) : -1f);
                         if (ecologyWorlds != null)
                         {
                             RegionBiome targetBiome = built.BiomeSurface != null ? built.BiomeSurface.Biome : built.PrimaryBiome;

@@ -125,7 +125,7 @@ namespace Vastcore.RegionMap
         // 地層の傾き（高さ / 水平距離。約 6 度）。傾けると、崖の帯が等高線に沿わず、斜面を斜めに横切る
         private const double StrataDip = 0.10;
 
-        private struct RiverPiece
+        internal struct RiverPiece
         {
             public float Ax, Ay, Bx, By;
             public float Za, Zb;
