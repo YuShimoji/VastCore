@@ -29,6 +29,11 @@ namespace Vastcore.RegionMap
         public RegionTownMesh[] TownCells;
         /// <summary>湖と川の水面（頂点ごと）。水の無いチャンク、または水路を切った時は null。</summary>
         public RegionChunkWater Water;
+        /// <summary>近景だけ：街路の車道・縁石・歩道・標示のメッシュ（チャンクの北西角からの m）。街路の無いチャンクは null。</summary>
+        public RegionStreetMeshData Streets;
+        // 路面の上面の高さを HeightAt が返すため（車・建物の足元・接地。地形は車道の下 8 cm に下げてある）
+        internal RegionStreetNetwork StreetNetwork;
+        internal RegionStreetLevel StreetLevel;
 
         /// <summary>チャンク内の任意絶対座標における地面標高（m、海は 0）。</summary>
         public float HeightAt(double eastM, double southM)
@@ -40,9 +45,13 @@ namespace Vastcore.RegionMap
             float gz = z / CellMeters;
             int i = Math.Min(Resolution - 2, (int)gx);
             int j = Math.Min(Resolution - 2, (int)gz);
-            if (MeshPart != null && MeshPart.TryGridHeight(x, z, i + j * (Resolution - 1), out float height))
-                return height;
-            return Math.Max(0f, SampleBilinear(TerrainData.Height, Resolution, gx, gz));
+            float ground = MeshPart != null && MeshPart.TryGridHeight(x, z, i + j * (Resolution - 1), out float height)
+                ? height
+                : Math.Max(0f, SampleBilinear(TerrainData.Height, Resolution, gx, gz));
+            if (StreetNetwork != null && StreetNetwork.SurfaceAt((float)(MinEastM + x), (float)(MinSouthM + z),
+                    StreetLevel.At(MinEastM + x, MinSouthM + z), out float surface) && surface > ground)
+                return surface;
+            return ground;
         }
 
         /// <summary>チャンク内の任意絶対座標における地表勾配（高さ/水平距離）。</summary>
@@ -94,6 +103,15 @@ namespace Vastcore.RegionMap
         /// </summary>
         public static bool WaterChannels;
 
+        /// <summary>
+        /// 近景のチャンクで、2D の地図と同じ街路を立体の道路（車道・縁石・側溝・歩道・標示）にし、その下の地形を道路の高さへ下げるか。
+        /// 地域探索では <c>RegionChunkStreamer</c> が起動引数 <c>-regionStreets</c> から決める。Unity での確認が済むまでは既定で切る。
+        /// </summary>
+        public static bool StreetMeshes;
+
+        /// <summary>道路の高さの格子をチャンクの外へ広げる幅（m）。縁の頂点と縁の外の法線用の標本も同じ値になる。</summary>
+        private const float StreetLevelMargin = 48f;
+
         public static RegionChunkData Build(RegionData region, RegionChunkPlanner planner, RegionChunkId id,
             bool renderAlbedo = true)
         {
@@ -110,6 +128,25 @@ namespace Vastcore.RegionMap
             RegionData terrainData = id.Ring == RegionChunkRing.Far
                 ? BuildFarData(region, minEastM, minSouthM, sizeMeters, n, out sampleOutside, out water)
                 : BuildDetailData(region, minEastM, minSouthM, sizeMeters, n, cell, out sampleOutside, out water);
+
+            RegionStreetNetwork streets = null;
+            RegionStreetLevel streetLevel = null;
+            if (id.Ring == RegionChunkRing.Near && StreetMeshes && region.Development != null)
+            {
+                RegionStreetNetwork network = RegionStreetNetwork.For(region.Development);
+                float reach = RegionStreetNetwork.FootpathWidth + RegionStreetNetwork.FlatBeyondFootpath +
+                              RegionStreetNetwork.BlendBeyondFlat + 15f;
+                if (network.AnyIn((float)minEastM - reach, (float)minSouthM - reach,
+                        (float)(minEastM + sizeMeters) + reach, (float)(minSouthM + sizeMeters) + reach))
+                {
+                    streets = network;
+                    streetLevel = new RegionStreetLevel(minEastM - StreetLevelMargin, minSouthM - StreetLevelMargin,
+                        minEastM + sizeMeters + StreetLevelMargin, minSouthM + sizeMeters + StreetLevelMargin,
+                        RegionStreetLevel.Natural(region));
+                    sampleOutside = FlattenUnderStreets(terrainData.Height, n, cell, minEastM, minSouthM,
+                        streets, streetLevel, sampleOutside);
+                }
+            }
 
             double centerEastM = minEastM + sizeMeters * 0.5;
             double centerSouthM = minSouthM + sizeMeters * 0.5;
@@ -154,11 +191,47 @@ namespace Vastcore.RegionMap
                 Water = water,
             };
             // 地図の屋根と同じ場所へ建物を立てる。近景は建物と木、中景は建物だけ（遠景は地図の色だけ）
+            chunk.StreetNetwork = streets;
+            chunk.StreetLevel = streetLevel;
             if (id.Ring == RegionChunkRing.Near && region.Development != null)
                 chunk.Town = RegionTownSolids.Build(chunk, drawParkedCarModels);
             else if (id.Ring == RegionChunkRing.Mid && region.Development != null)
                 chunk.TownCells = RegionTownSolids.BuildCells(chunk);
+            if (streets != null)
+            {
+                RegionStreetMeshData mesh = RegionStreetMesh.Build(streets, streetLevel, minEastM, minSouthM, sizeMeters);
+                if (mesh.TriangleCount > 0) chunk.Streets = mesh;
+            }
             return chunk;
+        }
+
+        /// <summary>
+        /// 街路の下と脇の地形の頂点を道路の高さへ寄せる（<see cref="RegionStreetNetwork.GroundAt"/>）。
+        /// 高さは世界座標だけで決まるので、隣のチャンクと共有する縁の頂点も同じ値になる。
+        /// 縁の外の標本（法線用）にも同じ処理をかけた関数を返す。
+        /// </summary>
+        private static Func<int, int, float> FlattenUnderStreets(float[] height, int n, float cell,
+            double minEastM, double minSouthM, RegionStreetNetwork streets, RegionStreetLevel level,
+            Func<int, int, float> sampleOutside)
+        {
+            Parallel.For(0, n, y =>
+            {
+                double worldY = minSouthM + y * (double)cell;
+                for (int x = 0; x < n; x++)
+                {
+                    double worldX = minEastM + x * (double)cell;
+                    int idx = x + y * n;
+                    if (streets.GroundAt((float)worldX, (float)worldY, level.At(worldX, worldY), height[idx], out float g))
+                        height[idx] = g;
+                }
+            });
+            return (x, y) =>
+            {
+                float h = sampleOutside(x, y);
+                double worldX = minEastM + x * (double)cell;
+                double worldY = minSouthM + y * (double)cell;
+                return streets.GroundAt((float)worldX, (float)worldY, level.At(worldX, worldY), h, out float g) ? g : h;
+            };
         }
 
         /// <summary>

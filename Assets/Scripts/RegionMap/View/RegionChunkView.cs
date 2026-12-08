@@ -47,6 +47,8 @@ namespace Vastcore.RegionMap
             public TownParts[] TownCells;
             /// <summary>湖と川の水面（ワーカーで作る。水の無いチャンク、または水面を描かない時は null）。</summary>
             public RegionWaterMesh Water;
+            /// <summary>近景の街路（ワーカーで詰める。街路の無いチャンクは null）。</summary>
+            public RegionStreetView.Parts Streets;
         }
 
         /// <summary>街：建物の箱（地図の屋根と同じ所）と、地図の樹冠の所の木（林と同じ共通部品）。ワーカーで詰める。</summary>
@@ -126,6 +128,7 @@ namespace Vastcore.RegionMap
         private JobHandle? _colliderBake;
 
         private readonly List<Mesh> _townMeshes = new List<Mesh>();
+        private Mesh _streetMesh;
         // 中景の区画ごとの建物。近景のチャンクがその区画を覆う間は隠す
         private readonly List<(GameObject Go, double CenterEast, double CenterSouth)> _townCells =
             new List<(GameObject, double, double)>();
@@ -182,6 +185,7 @@ namespace Vastcore.RegionMap
                 Town = PrepareTown(data, data.Town, true),
                 TownCells = data.TownCells != null ? Array.ConvertAll(data.TownCells, cell => PrepareTown(data, cell, false)) : null,
                 Water = waterCellMeters >= 0f ? RegionWaterMesh.Build(data, waterCellMeters) : null,
+                Streets = RegionStreetView.Prepare(data.Streets),
             };
         }
 
@@ -280,8 +284,15 @@ namespace Vastcore.RegionMap
             if (prepared.TownCells != null)
                 foreach (TownParts cell in prepared.TownCells) view.AttachTown(cell, false);
             if (prepared.Water != null) view.AttachWater(prepared.Water);
+            if (prepared.Streets != null) view._streetMesh = RegionStreetView.Attach(go.transform, prepared.Streets, data.Id.ToString());
             if (data.Spec != null && data.Spec.HasCollider)
-                view._colliderBake = new BakeCollider { Mesh = mesh.GetEntityId() }.Schedule();
+            {
+                JobHandle bake = new BakeCollider { Mesh = mesh.GetEntityId() }.Schedule();
+                // 車と足は路面の上に乗る（地形は車道の下 8 cm に下げてある）
+                if (view._streetMesh != null)
+                    bake = JobHandle.CombineDependencies(bake, new BakeCollider { Mesh = view._streetMesh.GetEntityId() }.Schedule());
+                view._colliderBake = bake;
+            }
             return view;
         }
 
@@ -407,6 +418,11 @@ namespace Vastcore.RegionMap
             _colliderBake = null;
             Collider = Root.AddComponent<MeshCollider>();
             Collider.sharedMesh = _mesh;
+            if (_streetMesh != null)
+            {
+                Transform streets = Root.transform.Find("Streets");
+                if (streets != null) streets.gameObject.AddComponent<MeshCollider>().sharedMesh = _streetMesh;
+            }
         }
 
         public static Mesh BuildChunkMesh(RegionChunkData data) => CreateMesh(data, Prepare(data).Channels);
@@ -758,6 +774,8 @@ namespace Vastcore.RegionMap
             _townMeshes.Clear();
             foreach (Mesh water in _waterMeshes) Release(water);
             _waterMeshes.Clear();
+            if (_streetMesh != null) Release(_streetMesh);
+            _streetMesh = null;
         }
 
         // 環境パッケージは Edit Mode でもチャンクを作って捨てる（Destroy は再生中だけ使える）

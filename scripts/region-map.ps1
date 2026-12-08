@@ -52,6 +52,7 @@
   [switch]$NoEcology,
   # explore / play: 湖・川の水面と全域の海を入れる（DS-013 W1。Unity での確認が済むまで既定は切）
   [switch]$RegionWater,
+  [switch]$RegionStreets,
   # explore: ドローンを地図の地点（'x,y'。例 '59.30,68.41'）へ派遣し、到着して旋回する上空を drone-look-1/2.png に撮る
   [string]$DroneLook = '',
   [string]$LookBiome = '',
@@ -86,6 +87,7 @@ if ($PSBoundParameters.ContainsKey('Seed')) { $regionArgs += @('-regionSeed', $S
 elseif ($GrasslandGround) { $regionArgs += @('-regionSeed', '8') }
 if ($ModernDevelopment) { $regionArgs += @('-regionModern', 'true') }
 if ($RegionWater) { $regionArgs += @('-regionWater', 'true') }
+if ($RegionStreets) { $regionArgs += @('-regionStreets', 'true') }
 Set-Location -LiteralPath $ProjectPath
 
 if (-not $UnityPath) {

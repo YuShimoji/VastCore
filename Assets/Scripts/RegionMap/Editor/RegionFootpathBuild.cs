@@ -49,7 +49,9 @@ namespace Vastcore.RegionMap.Editor
         {
             try
             {
-                BuildWindowsPlayer("artifacts/region-map/windows", BuildOptions.None);
+                // -regionDevelopment true：記録用の Player（RegionParkedCarReview など DEVELOPMENT_BUILD の撮影と計測）を、部品を作り直さずに作る
+                bool development = RegionMapMenu.Argument("-regionDevelopment", "") == "true";
+                BuildWindowsPlayer("artifacts/region-map/windows", development ? BuildOptions.Development : BuildOptions.None);
                 EditorApplication.Exit(0);
             }
             catch (Exception error)

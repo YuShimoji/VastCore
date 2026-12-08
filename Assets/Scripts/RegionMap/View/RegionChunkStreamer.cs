@@ -163,6 +163,7 @@ namespace Vastcore.RegionMap
                 _chunkRoot = rootGo.transform;
             }
             RegionChunkBuilder.WaterChannels = RegionWaterView.Enabled;
+            RegionChunkBuilder.StreetMeshes = RegionStreetView.Enabled;
             if (RegionWaterView.Enabled && _openSea == null) _openSea = RegionOpenSea.AddTo(transform, () => Coordinates);
             RegionWaterView.SetOrigin(Coordinates);
 
