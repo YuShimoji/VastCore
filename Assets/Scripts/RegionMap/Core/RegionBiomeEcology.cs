@@ -82,6 +82,8 @@ namespace Vastcore.RegionMap
     /// </summary>
     public sealed class RegionBiomeEcologyProfile
     {
+        public static readonly string[] DefaultProfileIds = { "grassland", "alpine", "forest", "coast", "taiga" };
+
         public string Id = "";
         public string BiomeTag = "";
         public RegionBiome[] Biomes = Array.Empty<RegionBiome>();
@@ -89,6 +91,29 @@ namespace Vastcore.RegionMap
         public RegionEcologyGrass Grass = new RegionEcologyGrass();
         /// <summary>上の層ほど先に置かれ、下の層を排除する。</summary>
         public readonly List<RegionEcologyLayer> Layers = new List<RegionEcologyLayer>();
+
+        /// <summary>バイオームに対応する既定のプロファイル ID を返す（該当なしは null）。</summary>
+        public static string ProfileIdFor(RegionBiome biome)
+        {
+            switch (biome)
+            {
+                case RegionBiome.Grassland:
+                    return "grassland";
+                case RegionBiome.Rock:
+                case RegionBiome.Tundra:
+                case RegionBiome.Snow:
+                    return "alpine";
+                case RegionBiome.Forest:
+                case RegionBiome.Rainforest:
+                    return "forest";
+                case RegionBiome.Coast:
+                    return "coast";
+                case RegionBiome.Taiga:
+                    return "taiga";
+                default:
+                    return null;
+            }
+        }
 
         public bool Covers(RegionBiome biome)
         {

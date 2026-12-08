@@ -42,6 +42,7 @@ namespace Vastcore.RegionMap
             public RegionFracturedRockPlacement[] FracturedRocks;
             /// <summary>生態プロファイルの散布（ワーカーで作る。プロファイルが無い・バイオーム外なら null）。</summary>
             public RegionEcologyInstance[] Ecology;
+            public string EcologyProfileId;
             public TownParts Town;
             public TownParts[] TownCells;
         }
@@ -114,6 +115,7 @@ namespace Vastcore.RegionMap
 
         internal readonly RegionFracturedRockPlacement[] FracturedRocks;
         internal readonly RegionEcologyInstance[] Ecology;
+        internal readonly string EcologyProfileId;
 
         private readonly Mesh _mesh;
         private readonly Texture2D _albedo;
@@ -144,6 +146,7 @@ namespace Vastcore.RegionMap
             _material = material;
             FracturedRocks = prepared.FracturedRocks;
             Ecology = prepared.Ecology;
+            EcologyProfileId = prepared.EcologyProfileId;
             if (Data.Id.Ring != RegionChunkRing.Near && (Data.Spec == null || !Data.Spec.HasCollider))
             {
                 _sourceVertices = prepared.Vertices;

@@ -45,7 +45,7 @@ namespace Vastcore.RegionMap
         /// <summary>草の覆いのうち、カメラの範囲内でまだ出ていないタイル数。</summary>
         public int GrassMissingTiles { get { return _grassland != null ? _grassland.MissingTiles : 0; } }
         /// <summary>直前のフレームで生態の層が描いた個体の数（層が無い・切った時は 0）。着地の計測で読む。</summary>
-        public int EcologyDrawnInstances { get { return _ecologyLayers != null && EcologyEnabled ? RegionEcologyLayers.LastDrawnInstances : 0; } }
+        public int EcologyDrawnInstances { get { return EcologyEnabled ? CountEcologyDrawnInstances() : 0; } }
         /// <summary>直近のフレームで草のタイル生成にメインスレッドで使った時間（ms）。</summary>
         public float GrassBuildMs { get { return _grassland != null ? _grassland.LastBuildMs : 0f; } }
 
@@ -84,8 +84,8 @@ namespace Vastcore.RegionMap
         private bool _materialsBound;
         private RegionGrasslandCover _grassland;
         private RegionFracturedRocks _fracturedRocks;
-        private RegionEcologyLayers _ecologyLayers;
-        private RegionEcologyWorld _ecologyWorld;
+        private readonly Dictionary<string, RegionEcologyLayers> _ecologyLayersById = new Dictionary<string, RegionEcologyLayers>();
+        private Dictionary<string, RegionEcologyWorld> _ecologyWorlds;
         private RegionPropCatalog _ecologyCatalog;
         private IRegionPropAssetSource _ecologySource;
 
@@ -104,15 +104,31 @@ namespace Vastcore.RegionMap
         }
 
         internal Camera GroundCamera { get; private set; }
-        internal RegionEcologyLayers EcologyLayers => _ecologyLayers;
+        internal RegionEcologyLayers EcologyLayers => _ecologyLayersById.TryGetValue(EcologyProfile, out RegionEcologyLayers l) ? l : null;
+
+        private int CountEcologyDrawnInstances()
+        {
+            if (_ecologyLayersById.Count == 0) return 0;
+            int frame = Time.frameCount;
+            int total = 0;
+            bool anyCurrent = false;
+            foreach (RegionEcologyLayers layer in _ecologyLayersById.Values)
+            {
+                if (layer != null && layer.LastFrameNumber == frame)
+                {
+                    total += layer.LastFrameDrawn;
+                    anyCurrent = true;
+                }
+            }
+            return anyCurrent ? total : RegionEcologyLayers.LastDrawnInstances;
+        }
 
         internal void BindGroundCamera(Camera camera, Func<bool> onGround)
         {
             GroundCamera = camera;
             _grassland = RegionGrasslandCover.AddTo(transform, camera, this);
             _fracturedRocks = RegionFracturedRocks.Bind(transform, camera, onGround);
-            if (_ecologyWorld != null && _ecologySource != null && _ecologyLayers == null)
-                _ecologyLayers = RegionEcologyLayers.Bind(transform, camera, _ecologyWorld.Profile, _ecologyCatalog, _ecologySource);
+            BindEcologyLayers();
         }
 
         internal RegionChunkData NearChunkAt(double eastM, double southM)
@@ -156,14 +172,27 @@ namespace Vastcore.RegionMap
 
         private void InitializeEcology(RegionData region, RegionPropAssetRegistry registry)
         {
-            _ecologyWorld = null;
-            RegionBiomeEcologyProfile profile = RegionEcologyLayers.LoadProfile(EcologyProfile);
-            if (profile == null) return;
-            _ecologyWorld = new RegionEcologyWorld(profile, region);
+            var worlds = new Dictionary<string, RegionEcologyWorld>(StringComparer.Ordinal);
+            foreach (string id in RegionBiomeEcologyProfile.DefaultProfileIds)
+            {
+                RegionBiomeEcologyProfile profile = RegionEcologyLayers.LoadProfile(id);
+                if (profile != null) worlds[id] = new RegionEcologyWorld(profile, region);
+            }
+            _ecologyWorlds = worlds.Count > 0 ? worlds : null;
             _ecologyCatalog = RegionEcologyLayers.LoadCatalog(registry);
             _ecologySource = RegionPropAssets.Source != null ? RegionPropAssets.Source : (registry ? registry : null);
-            if (GroundCamera != null && _ecologyLayers == null && _ecologySource != null)
-                _ecologyLayers = RegionEcologyLayers.Bind(transform, GroundCamera, profile, _ecologyCatalog, _ecologySource);
+            BindEcologyLayers();
+        }
+
+        private void BindEcologyLayers()
+        {
+            if (GroundCamera == null || _ecologyWorlds == null || _ecologySource == null) return;
+            foreach (var kv in _ecologyWorlds)
+            {
+                if (_ecologyLayersById.ContainsKey(kv.Key)) continue;
+                RegionEcologyLayers bound = RegionEcologyLayers.Bind(transform, GroundCamera, kv.Value.Profile, _ecologyCatalog, _ecologySource);
+                if (bound != null) _ecologyLayersById[kv.Key] = bound;
+            }
         }
 
         /// <summary>現在のフォーカス絶対座標を更新し、必要チャンクのロード・不要チャンクのアンロードを計画する。</summary>
@@ -307,7 +336,8 @@ namespace Vastcore.RegionMap
                 using (AttachMarker.Auto()) view = RegionChunkView.Create(_chunkRoot, result.Data, Coordinates);
                 _loaded[result.Id] = view;
                 if (_fracturedRocks) _fracturedRocks.Attach(view, Coordinates);
-                if (_ecologyLayers) _ecologyLayers.Attach(view, Coordinates);
+                if (view.EcologyProfileId != null && _ecologyLayersById.TryGetValue(view.EcologyProfileId, out RegionEcologyLayers ecoLayers))
+                    ecoLayers.Attach(view, Coordinates);
                 RegionDungeonEntrance.AttachForChunk(view, Region, Coordinates);
                 if (result.Data.GroundProps?.Count > 0)
                     _propUploads.Enqueue(new PropUpload { View = view, Placements = result.Data.GroundProps });
@@ -336,7 +366,8 @@ namespace Vastcore.RegionMap
                         _loaded.Remove(id);
                         _scheduledCoverage.Remove(view);
                         if (_fracturedRocks) _fracturedRocks.Detach(view);
-                        if (_ecologyLayers) _ecologyLayers.Detach(view);
+                        if (view.EcologyProfileId != null && _ecologyLayersById.TryGetValue(view.EcologyProfileId, out RegionEcologyLayers ecoLayers))
+                            ecoLayers.Detach(view);
                         view.Dispose();
                         ScheduleCoarserCoverage(view);
                         if (_frameWatch.Elapsed.TotalMilliseconds >= FrameBudgetMs)
@@ -359,7 +390,7 @@ namespace Vastcore.RegionMap
                 RegionChunkPlanner planner = Planner;
                 IReadOnlyList<RegionPropAnchor> anchors = _propAnchors;
                 RegionPropCatalog catalog = _propCatalog;
-                RegionEcologyWorld ecology = EcologyEnabled ? _ecologyWorld : null;
+                Dictionary<string, RegionEcologyWorld> ecologyWorlds = EcologyEnabled ? _ecologyWorlds : null;
                 CancellationToken token = _cts.Token;
                 var queue = _readyQueue;
                 Task.Factory.StartNew(() =>
@@ -370,8 +401,17 @@ namespace Vastcore.RegionMap
                         RegionChunkData built = RegionChunkBuilder.Build(region, planner, next, renderAlbedo: true);
                         if (token.IsCancellationRequested) return;
                         RegionChunkView.PreparedChunk prepared = RegionChunkView.Prepare(built);
-                        if (ecology != null)
-                            prepared.Ecology = RegionEcologyScatter.ForChunk(built, ecology);
+                        if (ecologyWorlds != null)
+                        {
+                            RegionBiome targetBiome = built.BiomeSurface != null ? built.BiomeSurface.Biome : built.PrimaryBiome;
+                            string profileId = RegionBiomeEcologyProfile.ProfileIdFor(targetBiome)
+                                ?? RegionBiomeEcologyProfile.ProfileIdFor(built.PrimaryBiome);
+                            if (profileId != null && ecologyWorlds.TryGetValue(profileId, out RegionEcologyWorld ecoWorld))
+                            {
+                                prepared.EcologyProfileId = profileId;
+                                prepared.Ecology = RegionEcologyScatter.ForChunk(built, ecoWorld);
+                            }
+                        }
                         if (anchors != null)
                             prepared.GroundProps = RegionGroundPropLayout.Place(built, anchors, catalog, region);
                         if (!token.IsCancellationRequested) queue.Enqueue((next, prepared, null));
@@ -525,7 +565,9 @@ namespace Vastcore.RegionMap
         {
             if (_grassland != null) _grassland.Clear();
             if (_fracturedRocks) _fracturedRocks.Clear();
-            if (_ecologyLayers) _ecologyLayers.Clear();
+            foreach (RegionEcologyLayers ecoLayers in _ecologyLayersById.Values)
+                if (ecoLayers) ecoLayers.Clear();
+            _ecologyWorlds = null;
             if (_cts != null)
             {
                 _cts.Cancel();

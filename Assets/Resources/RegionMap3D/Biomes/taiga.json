@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "1",
+  "id": "taiga",
+  "biomeTag": "taiga",
+  "biomes": ["Taiga"],
+  "seed": 8105,
+  "grass": {
+    "heightScale": 0.70,
+    "coverage": 0.65,
+    "patchContrast": 0.95
+  },
+  "layers": [
+    {
+      "id": "tree",
+      "drawM": 600,
+      "lod1M": 120,
+      "role": "tree",
+      "rings": ["near", "mid"],
+      "spacingM": 16,
+      "density": 0.45,
+      "patchScaleM": 220,
+      "patchContrast": 0.7,
+      "cluster": [1, 4],
+      "clusterRadiusM": 8,
+      "keepOutM": 3,
+      "ecotoneM": 20,
+      "capTileM": 64,
+      "capPerTile": 6,
+      "scale": [0.85, 1.3],
+      "response": {
+        "moisture": [0.15, 0.35, 1.0, 1.01],
+        "slope": [-1, 0, 0.38, 0.55]
+      }
+    },
+    {
+      "id": "outcrop",
+      "drawM": 400,
+      "lod1M": 80,
+      "role": "outcrop",
+      "rings": ["near", "mid"],
+      "spacingM": 28,
+      "density": 0.22,
+      "patchScaleM": 180,
+      "patchContrast": 0.7,
+      "cluster": [1, 3],
+      "clusterRadiusM": 5,
+      "keepOutM": 3.0,
+      "ecotoneM": 16,
+      "capTileM": 64,
+      "capPerTile": 2,
+      "scale": [0.75, 1.4],
+      "maxTiltDeg": 8,
+      "response": {
+        "slope": [0.03, 0.10, 0.50, 0.75]
+      }
+    },
+    {
+      "id": "shrub",
+      "drawM": 140,
+      "lod1M": 35,
+      "role": "shrub",
+      "rings": ["near"],
+      "spacingM": 8,
+      "density": 0.25,
+      "patchScaleM": 90,
+      "patchContrast": 0.75,
+      "cluster": [1, 3],
+      "clusterRadiusM": 2.5,
+      "keepOutM": 1.2,
+      "ecotoneM": 12,
+      "capTileM": 32,
+      "capPerTile": 5,
+      "scale": [0.7, 1.25],
+      "maxTiltDeg": 4,
+      "response": {
+        "moisture": [0.10, 0.30, 1.0, 1.01],
+        "slope": [-1, 0, 0.38, 0.55]
+      }
+    }
+  ]
+}

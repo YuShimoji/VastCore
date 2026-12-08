@@ -22,6 +22,8 @@ namespace Vastcore.RegionMap
 
         /// <summary>直前のフレームで描いた個体の数（計測用）。</summary>
         internal static int LastDrawnInstances { get; private set; }
+        internal int LastFrameDrawn { get; private set; }
+        internal int LastFrameNumber { get; private set; } = -1;
 
         private struct Part
         {
@@ -213,9 +215,10 @@ namespace Vastcore.RegionMap
                 if (filter.sharedMesh == null || !filter.TryGetComponent(out MeshRenderer renderer)) continue;
                 Matrix4x4 local = toRoot * filter.transform.localToWorldMatrix;
                 Material[] materials = renderer.sharedMaterials;
+                RegionBiome materialBiome = _profile.Biomes.Length > 0 ? _profile.Biomes[0] : RegionBiome.Grassland;
                 for (int s = 0; s < filter.sharedMesh.subMeshCount; s++)
                 {
-                    Material material = RegionPropView.InstancedMaterial(_source, RegionBiome.Grassland,
+                    Material material = RegionPropView.InstancedMaterial(_source, materialBiome,
                         materials.Length > 0 ? materials[Math.Min(s, materials.Length - 1)] : null);
                     if (material == null) continue;
                     parts.Add(new Part { Mesh = filter.sharedMesh, Submesh = s, Material = material, Local = local,
@@ -291,6 +294,8 @@ namespace Vastcore.RegionMap
                 foreach (Part part in lod) Draw(camera, part, pair.Value, shadows);
             }
             LastDrawnInstances = drawn;
+            LastFrameDrawn = drawn;
+            LastFrameNumber = Time.frameCount;
         }
 
         private bool CoveredByNear(double eastM, double southM)

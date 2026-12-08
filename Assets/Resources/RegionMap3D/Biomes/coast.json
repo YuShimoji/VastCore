@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1",
+  "id": "coast",
+  "biomeTag": "coast",
+  "biomes": ["Coast"],
+  "seed": 8104,
+  "grass": {
+    "heightScale": 0.65,
+    "coverage": 0.50,
+    "patchContrast": 0.95
+  },
+  "layers": [
+    {
+      "id": "outcrop",
+      "drawM": 420,
+      "lod1M": 85,
+      "role": "outcrop",
+      "rings": ["near", "mid"],
+      "spacingM": 22,
+      "density": 0.28,
+      "patchScaleM": 150,
+      "patchContrast": 0.75,
+      "cluster": [1, 3],
+      "clusterRadiusM": 5,
+      "keepOutM": 3.0,
+      "ecotoneM": 14,
+      "capTileM": 64,
+      "capPerTile": 3,
+      "scale": [0.75, 1.45],
+      "maxTiltDeg": 8,
+      "response": {
+        "slope": [0.02, 0.10, 0.55, 0.80]
+      }
+    },
+    {
+      "id": "shrub",
+      "drawM": 140,
+      "lod1M": 35,
+      "role": "shrub",
+      "rings": ["near"],
+      "spacingM": 8,
+      "density": 0.26,
+      "patchScaleM": 85,
+      "patchContrast": 0.75,
+      "cluster": [1, 3],
+      "clusterRadiusM": 2.5,
+      "keepOutM": 1.2,
+      "ecotoneM": 10,
+      "capTileM": 32,
+      "capPerTile": 6,
+      "scale": [0.7, 1.25],
+      "maxTiltDeg": 5,
+      "response": {
+        "slope": [-1, 0, 0.40, 0.60]
+      }
+    },
+    {
+      "id": "pebbles",
+      "drawM": 50,
+      "lod1M": 15,
+      "role": "pebbles",
+      "rings": ["near"],
+      "spacingM": 5,
+      "density": 0.25,
+      "patchScaleM": 50,
+      "patchContrast": 0.65,
+      "cluster": [1, 2],
+      "clusterRadiusM": 1.5,
+      "keepOutM": 0,
+      "ecotoneM": 8,
+      "capTileM": 32,
+      "capPerTile": 8,
+      "scale": [0.8, 1.25],
+      "response": {
+        "slope": [0.0, 0.05, 0.55, 0.80]
+      }
+    }
+  ]
+}

@@ -223,5 +223,50 @@ namespace Vastcore.Tests.EditMode
             foreach (RegionEcologyInstance inst in first)
                 Assert.IsTrue(RegionBiomeEcologyProfile.InRing(p.Layers[inst.Layer], RegionChunkRing.Mid));
         }
+
+        [Test]
+        public void AllBiomeProfiles_InResources_ParseAndResolveCatalogPools()
+        {
+            string biomesDir = Path.Combine(Directory.GetCurrentDirectory(), "Assets", "Resources", "RegionMap3D", "Biomes");
+            string catalogPath = Path.Combine(Directory.GetCurrentDirectory(), "docs", "02_design", "environment-props-catalog.json");
+            Assume.That(Directory.Exists(biomesDir) && File.Exists(catalogPath), "プロジェクトの直下で実行する");
+
+            RegionPropCatalog catalog = RegionPropCatalog.LoadFromFile(catalogPath);
+            var expectedBiomes = new Dictionary<string, RegionBiome>
+            {
+                { "grassland", RegionBiome.Grassland },
+                { "alpine", RegionBiome.Rock },
+                { "forest", RegionBiome.Forest },
+                { "coast", RegionBiome.Coast },
+                { "taiga", RegionBiome.Taiga },
+            };
+
+            foreach (string id in RegionBiomeEcologyProfile.DefaultProfileIds)
+            {
+                string path = Path.Combine(biomesDir, id + ".json");
+                Assert.IsTrue(File.Exists(path), "プロファイル不在: " + path);
+                RegionBiomeEcologyProfile p = RegionBiomeEcologyProfile.Parse(File.ReadAllText(path));
+                Assert.That(p.Id, Is.EqualTo(id));
+                Assert.IsTrue(p.Covers(expectedBiomes[id]), id + " が " + expectedBiomes[id] + " を含まない");
+                Assert.That(RegionBiomeEcologyProfile.ProfileIdFor(expectedBiomes[id]), Is.EqualTo(id));
+                Assert.That(p.Layers.Count, Is.GreaterThanOrEqualTo(3));
+
+                var roles = new HashSet<string>();
+                foreach (RegionEcologyLayer l in p.Layers) Assert.IsTrue(roles.Add(l.Role), id + " の役割重複: " + l.Role);
+
+                RegionEcologyPools pools = RegionEcologyPools.Resolve(p, catalog);
+                int resolvedLayers = 0;
+                for (int i = 0; i < pools.Fill.Length; i++)
+                    if (pools.Fill[i] != RegionEcologyFill.Empty) resolvedLayers++;
+                Assert.That(resolvedLayers, Is.GreaterThanOrEqualTo(1), id + " のカタログ解決層が 0");
+
+                // 決定性チェック: 同じプロファイル・地面で 2 回同じ配置になる
+                var synthetic = new SyntheticGround();
+                RegionEcologyInstance[] a = Build(p, 0, 0, 128, 128);
+                RegionEcologyInstance[] b = Build(p, 0, 0, 128, 128);
+                CollectionAssert.AreEqual(Keys(a), Keys(b));
+                Assert.IsNotNull(synthetic);
+            }
+        }
     }
 }

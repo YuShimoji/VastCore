@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1",
+  "id": "alpine",
+  "biomeTag": "alpine",
+  "biomes": ["Rock", "Tundra", "Snow"],
+  "seed": 8102,
+  "grass": {
+    "heightScale": 0.55,
+    "coverage": 0.35,
+    "patchContrast": 0.9
+  },
+  "layers": [
+    {
+      "id": "outcrop",
+      "drawM": 450,
+      "lod1M": 90,
+      "role": "outcrop",
+      "rings": ["near", "mid"],
+      "spacingM": 24,
+      "density": 0.32,
+      "patchScaleM": 160,
+      "patchContrast": 0.7,
+      "cluster": [1, 3],
+      "clusterRadiusM": 5,
+      "keepOutM": 3.5,
+      "ecotoneM": 16,
+      "capTileM": 64,
+      "capPerTile": 3,
+      "scale": [0.75, 1.45],
+      "maxTiltDeg": 10,
+      "response": {
+        "slope": [0.02, 0.12, 0.55, 0.80]
+      }
+    },
+    {
+      "id": "tree",
+      "drawM": 600,
+      "lod1M": 120,
+      "role": "tree",
+      "rings": ["near", "mid"],
+      "spacingM": 22,
+      "density": 0.18,
+      "patchScaleM": 220,
+      "patchContrast": 0.8,
+      "cluster": [1, 3],
+      "clusterRadiusM": 8,
+      "keepOutM": 3,
+      "ecotoneM": 20,
+      "capTileM": 64,
+      "capPerTile": 4,
+      "scale": [0.8, 1.25],
+      "response": {
+        "moisture": [0.15, 0.35, 1.0, 1.01],
+        "slope": [-1, 0, 0.38, 0.55]
+      }
+    },
+    {
+      "id": "pebbles",
+      "drawM": 50,
+      "lod1M": 15,
+      "role": "pebbles",
+      "rings": ["near"],
+      "spacingM": 5,
+      "density": 0.22,
+      "patchScaleM": 55,
+      "patchContrast": 0.65,
+      "cluster": [1, 2],
+      "clusterRadiusM": 1.5,
+      "keepOutM": 0,
+      "ecotoneM": 8,
+      "capTileM": 32,
+      "capPerTile": 8,
+      "scale": [0.8, 1.25],
+      "response": {
+        "slope": [0.02, 0.08, 0.65, 0.85]
+      }
+    }
+  ]
+}
