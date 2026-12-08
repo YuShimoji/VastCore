@@ -328,6 +328,14 @@ namespace Vastcore.RegionMap
             }
         }
 
+        /// <summary>コライダーの焼き込みを待って付ける（環境パッケージは作ったその場で歩けるようにする）。</summary>
+        internal void AttachColliderNow()
+        {
+            if (!_colliderBake.HasValue) return;
+            _colliderBake.Value.Complete();
+            AttachColliderWhenReady();
+        }
+
         internal void AttachColliderWhenReady()
         {
             if (!_colliderBake.HasValue || !_colliderBake.Value.IsCompleted) return;
@@ -670,13 +678,26 @@ namespace Vastcore.RegionMap
             if (Root != null)
             {
                 Root.SetActive(false);
-                UnityEngine.Object.Destroy(Root);
+                Release(Root);
             }
-            if (_mesh != null) UnityEngine.Object.Destroy(_mesh);
-            if (_albedo != null) UnityEngine.Object.Destroy(_albedo);
-            if (_material != null) UnityEngine.Object.Destroy(_material);
-            foreach (Mesh town in _townMeshes) UnityEngine.Object.Destroy(town);
+            ReleaseAssets();
+        }
+
+        /// <summary>メッシュ・テクスチャ・材質だけを放す（GameObject は親と一緒に消える時）。</summary>
+        internal void ReleaseAssets()
+        {
+            if (_mesh != null) Release(_mesh);
+            if (_albedo != null) Release(_albedo);
+            if (_material != null) Release(_material);
+            foreach (Mesh town in _townMeshes) Release(town);
             _townMeshes.Clear();
+        }
+
+        // 環境パッケージは Edit Mode でもチャンクを作って捨てる（Destroy は再生中だけ使える）
+        private static void Release(UnityEngine.Object item)
+        {
+            if (Application.isPlaying) UnityEngine.Object.Destroy(item);
+            else UnityEngine.Object.DestroyImmediate(item);
         }
     }
 }

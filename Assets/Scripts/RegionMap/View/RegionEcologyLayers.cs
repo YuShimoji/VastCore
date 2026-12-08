@@ -13,6 +13,7 @@ namespace Vastcore.RegionMap
     /// <c>biomeTags</c>・<c>ecologyRole</c> から選ぶ。層ごとの描く距離・LOD1 の距離はプロファイルが持ち、アセットが増えても
     /// 描く数は増えない（変種が増えて反復が減るだけ）。
     /// </summary>
+    [ExecuteAlways] // 環境パッケージは Edit Mode の撮影でも層を描く
     internal sealed class RegionEcologyLayers : MonoBehaviour
     {
         private const int BatchSize = 500;
@@ -61,11 +62,40 @@ namespace Vastcore.RegionMap
 
         internal RegionEcologyPools Pools => _pools;
 
+        /// <summary>Resources/RegionMap3D/Biomes/ のプロファイルを読む。無い・壊れている時は null（壊れていればログに出す）。</summary>
+        internal static RegionBiomeEcologyProfile LoadProfile(string id)
+        {
+            var text = Resources.Load<TextAsset>("RegionMap3D/Biomes/" + id);
+            if (text == null) return null;
+            try { return RegionBiomeEcologyProfile.Parse(text.text); }
+            catch (FormatException error)
+            {
+                Debug.LogException(error);
+                return null;
+            }
+        }
+
+        /// <summary>アセットの入口のカタログ。Editor では正本（docs）を直接読み、Player ではレジストリの写しを使う。</summary>
+        internal static RegionPropCatalog LoadCatalog(RegionPropAssetRegistry registry)
+        {
+            RegionPropCatalog catalog = registry ? registry.PlacementCatalog : null;
+#if UNITY_EDITOR
+            string path = RegionPropCatalog.FindDefaultCatalogPath(System.IO.Path.GetDirectoryName(Application.dataPath));
+            if (path != null) catalog = RegionPropCatalog.LoadFromFile(path);
+#endif
+            return catalog;
+        }
+
+        /// <summary>
+        /// 層を描く部品を parent に付ける。camera を渡すとそのカメラだけで描き（ゲーム内の地上カメラ）、null ならゲームとシーンの
+        /// カメラすべてで描く（環境パッケージ）。部品はシーンに保存しない。
+        /// </summary>
         internal static RegionEcologyLayers Bind(Transform parent, Camera camera, RegionBiomeEcologyProfile profile,
             RegionPropCatalog catalog, IRegionPropAssetSource source)
         {
             if (profile == null || source == null) return null;
             var layers = parent.gameObject.AddComponent<RegionEcologyLayers>();
+            layers.hideFlags = HideFlags.DontSave;
             layers._camera = camera;
             layers._profile = profile;
             layers._source = source;
@@ -94,10 +124,11 @@ namespace Vastcore.RegionMap
             return null;
         }
 
-        internal void Attach(RegionChunkView chunk, RegionWorldCoordinates coords)
+        /// <summary>チャンクの個体を描く対象に足す。描けるアセットのある個体の数を返す。</summary>
+        internal int Attach(RegionChunkView chunk, RegionWorldCoordinates coords)
         {
             RegionEcologyInstance[] instances = chunk.Ecology;
-            if (instances == null || instances.Length == 0 || _pools == null) return;
+            if (instances == null || instances.Length == 0 || _pools == null) return 0;
             RegionChunkData data = chunk.Data;
             var layers = new List<Cell>[_profile.Layers.Count];
             var lookup = new Dictionary<long, Cell>();
@@ -125,6 +156,7 @@ namespace Vastcore.RegionMap
                 added++;
             }
             if (added > 0) _batches[chunk] = new Batch { Layers = layers };
+            return added;
         }
 
         internal void Detach(RegionChunkView chunk) => _batches.Remove(chunk);
@@ -170,7 +202,8 @@ namespace Vastcore.RegionMap
 
         private void Prepare(ScriptableRenderContext context, Camera camera)
         {
-            if (camera != _camera || _batches.Count == 0 || !SystemInfo.supportsInstancing) return;
+            if (_batches.Count == 0 || !SystemInfo.supportsInstancing) return;
+            if (_camera != null ? camera != _camera : camera.cameraType != CameraType.Game && camera.cameraType != CameraType.SceneView) return;
             using var scope = DrawMarker.Auto();
             foreach (List<Matrix4x4> list in _draw.Values) list.Clear();
             GeometryUtility.CalculateFrustumPlanes(camera, _frustum);

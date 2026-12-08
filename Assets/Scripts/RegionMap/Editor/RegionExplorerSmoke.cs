@@ -853,6 +853,7 @@ namespace Vastcore.RegionMap.Editor
                     }
                     break;
                 case 2:
+                    WriteGroundCamera(output, world);
                     Capture(output, "grassland-ground.png");
                     break;
                 case 3:
@@ -869,6 +870,28 @@ namespace Vastcore.RegionMap.Editor
                     return;
             }
             SessionState.SetInt(StepKey, step + 1);
+        }
+
+        /// <summary>
+        /// 地上の撮影の姿勢を、着地点（-lookCenter の地図座標、その地面の高さ）を原点にした座標で書く。環境パッケージの
+        /// layout.json の views と同じ形で、ecology のパッケージを同じ姿勢で撮るのに使う。
+        /// </summary>
+        private static void WriteGroundCamera(string output, RegionWorldSession world)
+        {
+            Camera camera = world.WorldCamera;
+            RegionChunkStreamer streamer = world.Streamer;
+            if (camera == null || streamer.Coordinates == null) return;
+            var invariant = System.Globalization.CultureInfo.InvariantCulture;
+            string[] point = RegionMapMenu.Argument("-lookCenter", "37.55,57.86").Split(',');
+            streamer.Coordinates.MapToWorldMeters(float.Parse(point[0], invariant), float.Parse(point[1], invariant),
+                out double east, out double south);
+            float ground = streamer.SampleGroundHeight(east, south);
+            Vector3 offset = new Vector3((float)(streamer.Coordinates.OriginEastM - east), -ground, (float)(south - streamer.Coordinates.OriginSouthM));
+            Vector3 eye = camera.transform.position + offset;
+            Vector3 look = eye + camera.transform.forward * 10f;
+            File.WriteAllText(Path.Combine(output, "grassland-ground-camera.json"), string.Format(invariant,
+                "{{\"id\": \"ground\", \"eye\": [{0:0.###}, {1:0.###}, {2:0.###}], \"look\": [{3:0.###}, {4:0.###}, {5:0.###}], \"fov\": {6:0.#}}}",
+                eye.x, eye.y, eye.z, look.x, look.y, look.z, camera.fieldOfView));
         }
 
         private static void RecordLandingFrame(RegionWorldSession world)

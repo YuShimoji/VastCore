@@ -27,6 +27,7 @@ namespace Vastcore.RegionMap.Editor
         private const string Terrain = "terrain";
         private const string Decals = "decals";
         private const string Grass = "grass";
+        private const string Ecology = "ecology";
         private const string PreviewRoot = "Environment Package Preview";
         private const float MaxScaleRatio = 1.35f;
         private const float DefaultFarClip = 210f;
@@ -53,6 +54,12 @@ namespace Vastcore.RegionMap.Editor
             public LocalReflectionProbe[] reflectionProbes = Array.Empty<LocalReflectionProbe>();
             public RegionPackageDecalSettings[] decals = Array.Empty<RegionPackageDecalSettings>();
             public RegionPackageGrassSettings[] grassScatter = Array.Empty<RegionPackageGrassSettings>();
+            /// <summary>
+            /// The ground and biome ecology layers made from the region generator (seed and map point), with the same functions
+            /// as the game's chunks. With it the package needs no terrain part; leave mapX/mapY out to not use it.
+            /// </summary>
+            public RegionPackageEcologySettings ecology;
+            public bool UsesEcology => ecology != null && ecology.Active;
         }
 
         [Serializable]
@@ -365,9 +372,9 @@ namespace Vastcore.RegionMap.Editor
                 layout.walk == null || layout.walk.Length < 2 ||
                 layout.walk.Any(point => point?.values is not { Length: 3 } ||
                     point.values.Any(value => float.IsNaN(value) || float.IsInfinity(value))) ||
-                layout.parts == null || !layout.parts.Any(p => p.role == Terrain))
+                layout.parts == null || !layout.UsesEcology && !layout.parts.Any(p => p.role == Terrain))
                 throw new InvalidDataException(
-                    "Layout needs a label, reference, unique views including ground and overview, a walk and terrain: " + path);
+                    "Layout needs a label, reference, unique views including ground and overview, a walk and terrain (a part or ecology): " + path);
             foreach (Part part in layout.parts)
             {
                 if (string.IsNullOrWhiteSpace(part.name) || string.IsNullOrWhiteSpace(part.asset) ||
@@ -393,6 +400,7 @@ namespace Vastcore.RegionMap.Editor
             {
                 foreach (RegionPackageDecalSettings decal in decals) decal.Validate(path);
                 foreach (RegionPackageGrassSettings entry in grass) entry.Validate(path);
+                layout.ecology?.Validate(path);
             }
             catch (ArgumentException error)
             {
@@ -507,6 +515,20 @@ namespace Vastcore.RegionMap.Editor
                     Vector3[] stands = layout.WalkPoints.Concat(layout.views.Where(v => v.id != "overview").Select(v => Point(v.eye))).ToArray();
                     group.AddComponent<RegionPackageGrassScatter>().Configure(root.transform.Find(Terrain), stands, layout.WalkPoints,
                         layout.grassScatter, terrainSlots.ToArray());
+                }
+                if (layout.UsesEcology)
+                {
+                    // The ground goes in terrain (exposure and clay captures read it), the drawn layers in ecology (a detail role,
+                    // switched off for the without-props captures).
+                    Transform terrain = root.transform.Find(Terrain);
+                    if (!terrain)
+                    {
+                        terrain = new GameObject(Terrain).transform;
+                        terrain.SetParent(root.transform, false);
+                    }
+                    var layers = new GameObject(Ecology);
+                    layers.transform.SetParent(root.transform, false);
+                    terrain.gameObject.AddComponent<RegionPackageEcology>().Configure(layout.ecology, layers.transform);
                 }
                 string path = PrefabPath(id);
                 GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);

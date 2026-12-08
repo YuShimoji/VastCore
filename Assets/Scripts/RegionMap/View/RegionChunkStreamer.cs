@@ -90,7 +90,7 @@ namespace Vastcore.RegionMap
         private IRegionPropAssetSource _ecologySource;
 
         /// <summary>草原の生態プロファイル（Resources）。環境パッケージと同じ散布をゲーム内のチャンクにも使う。</summary>
-        internal const string EcologyProfileResource = "RegionMap3D/Biomes/grassland";
+        internal const string EcologyProfile = "grassland";
 
         /// <summary>生態の層を描くか。比較の計測では起動引数 <c>-ecology false</c> で切る（Play Mode のドメイン再読み込みをまたぐため引数から読む）。</summary>
         internal static bool EcologyEnabled = EcologyArgument();
@@ -157,22 +157,10 @@ namespace Vastcore.RegionMap
         private void InitializeEcology(RegionData region, RegionPropAssetRegistry registry)
         {
             _ecologyWorld = null;
-            var text = Resources.Load<TextAsset>(EcologyProfileResource);
-            if (text == null) return;
-            RegionBiomeEcologyProfile profile;
-            try { profile = RegionBiomeEcologyProfile.Parse(text.text); }
-            catch (FormatException error)
-            {
-                UnityEngine.Debug.LogException(error);
-                return;
-            }
+            RegionBiomeEcologyProfile profile = RegionEcologyLayers.LoadProfile(EcologyProfile);
+            if (profile == null) return;
             _ecologyWorld = new RegionEcologyWorld(profile, region);
-            _ecologyCatalog = registry ? registry.PlacementCatalog : null;
-#if UNITY_EDITOR
-            // Editor ではカタログの正本を直接読む（Registry の写しは Player のビルドで更新される）
-            string catalogPath = RegionPropCatalog.FindDefaultCatalogPath(System.IO.Path.GetDirectoryName(Application.dataPath));
-            if (catalogPath != null) _ecologyCatalog = RegionPropCatalog.LoadFromFile(catalogPath);
-#endif
+            _ecologyCatalog = RegionEcologyLayers.LoadCatalog(registry);
             _ecologySource = RegionPropAssets.Source != null ? RegionPropAssets.Source : (registry ? registry : null);
             if (GroundCamera != null && _ecologyLayers == null && _ecologySource != null)
                 _ecologyLayers = RegionEcologyLayers.Bind(transform, GroundCamera, profile, _ecologyCatalog, _ecologySource);

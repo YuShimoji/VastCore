@@ -21,7 +21,7 @@ namespace Vastcore.RegionMap.Editor
         private const string PlayReadyKey = "Vastcore.EnvironmentPackages.PlayReady";
         private const string PlayDeadlineKey = "Vastcore.EnvironmentPackages.PlayDeadline";
         private static readonly float[] CoverageEdges = { 0f, 12f, 85f };
-        private static readonly string[] DetailRoles = { "cover", "cluster", "landmark", Grass };
+        private static readonly string[] DetailRoles = { "cover", "cluster", "landmark", Grass, Ecology };
         private static RegionParkWalk walker;
         private static Collider[] walkingGround;
         private static bool authoredReviewWalk;
@@ -117,6 +117,9 @@ namespace Vastcore.RegionMap.Editor
             int planted = grass ? grass.Planted : 0;
             if ((layout.grassScatter?.Length ?? 0) > 0 && planted == 0)
                 throw new InvalidOperationException("grassScatter planted nothing in " + id);
+            var ecology = package.GetComponentInChildren<RegionPackageEcology>();
+            if (layout.UsesEcology && (!ecology || ecology.Placed == 0 || ecology.Drawable == 0))
+                throw new InvalidOperationException("ecology placed nothing drawable in " + id);
             int decals = package.transform.Find(Decals)?.childCount ?? 0;
             if (decals != (layout.decals?.Length ?? 0)) throw new InvalidOperationException("Decals were not all placed in " + id);
             CheckPreviewMenus(camera, sun, layout, folder);
@@ -163,7 +166,7 @@ namespace Vastcore.RegionMap.Editor
             long triangles = package.GetComponentsInChildren<MeshFilter>().Where(f => !lowerRenderers.Contains(f.GetComponent<Renderer>()))
                 .Sum(f => TriangleCount(f.sharedMesh));
             string result = FormattableString.Invariant(
-                $"menu={OpenSelectedMenu}\npackage={id}\nprefabBuildMs={prefabBuildMs:F1}\nopenMs={watch.Elapsed.TotalMilliseconds:F1}\nparts={layout.parts.Length}\nviews={layout.views.Length}\ndecals={decals}\ngrassPlanted={planted}\nlodGroups={groups.Length}\nlod0Triangles={triangles}\nsunAzimuth={azimuth:F1}\nbankReflections={package.GetComponentsInChildren<RegionWaterBankReflection>().Length}\nbankReflectionsShown={reflected}\nbankReflectionPlaneRmsMetres={planeRms:F3}\nbankReflectionSamples={planeSamples}");
+                $"menu={OpenSelectedMenu}\npackage={id}\nprefabBuildMs={prefabBuildMs:F1}\nopenMs={watch.Elapsed.TotalMilliseconds:F1}\nparts={layout.parts.Length}\nviews={layout.views.Length}\ndecals={decals}\ngrassPlanted={planted}\necologyChunks={(ecology ? ecology.Chunks : 0)}\necologyPlaced={(ecology ? ecology.Placed : 0)}\necologyDrawable={(ecology ? ecology.Drawable : 0)}\nlodGroups={groups.Length}\nlod0Triangles={triangles}\nsunAzimuth={azimuth:F1}\nbankReflections={package.GetComponentsInChildren<RegionWaterBankReflection>().Length}\nbankReflectionsShown={reflected}\nbankReflectionPlaneRmsMetres={planeRms:F3}\nbankReflectionSamples={planeSamples}");
             File.WriteAllText(Path.Combine(folder, "unity-metrics.txt"), result);
 
             // Bank reflections render for the capture camera at the capture's 16:9 before each shot.

@@ -1,0 +1,73 @@
+{
+  "label": "草原の着地点（seed 8・X37.55 Y57.86）：ゲーム内と同じ地面と生態の層",
+  "reference": "docs/02_design/REGION_MAP_EXPLORATION_SPEC.md#4.2 (SP-021 9-4/9-6: biome ecology profile shared by chunks and packages)",
+  "views": [
+    {
+      "id": "ground",
+      "eye": [
+        0,
+        3.503,
+        -5.231
+      ],
+      "look": [
+        0,
+        0.412,
+        4.28
+      ],
+      "fov": 62
+    },
+    {
+      "id": "overview",
+      "eye": [
+        -55,
+        38,
+        -55
+      ],
+      "look": [
+        0,
+        0,
+        0
+      ],
+      "fov": 55
+    }
+  ],
+  "walk": [
+    {
+      "values": [
+        -12,
+        0,
+        -12
+      ]
+    },
+    {
+      "values": [
+        0,
+        0,
+        -4
+      ]
+    },
+    {
+      "values": [
+        10,
+        0,
+        6
+      ]
+    },
+    {
+      "values": [
+        18,
+        0,
+        18
+      ]
+    }
+  ],
+  "farClip": 600,
+  "parts": [],
+  "ecology": {
+    "profile": "grassland",
+    "seed": 8,
+    "mapX": 37.55,
+    "mapY": 57.86,
+    "size": 160
+  }
+}
