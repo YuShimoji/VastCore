@@ -1,6 +1,6 @@
 # VastCore Runtime State
 
-Last Updated: 2026-12-07
+Last Updated: 2026-12-08
 
 ## Current Position
 
@@ -37,7 +37,7 @@ Last Updated: 2026-12-07
 
 ## Current Trust Assessment
 
-- 再開確認（PLANNER007、2026-12-08、`6a933973`）：`check-project-state.ps1`（文書サイズ超過3件を履歴へ退避して復旧）、`check-assemblies.py`（error 0）、`check-textures.ps1`（error 0）、`RegionMapPreview` ビルド・スモーク（error 0）、`check-compile.ps1`、EditMode `775/775 PASS`。段9-3 の GPU 計測は別プロセス稼働中（`pid 139380` 1.35%・`pid 207400` 23.7%）のため未実施。
+- 再開確認（PLANNER007、2026-12-08、Loop1〜5反映）：`check-assemblies.py`（error 0・warning 0）、`check-textures.ps1`（error 0・warning 45、TX003/Voyage UI重複解消）、`check-compile.ps1` PASS、EditMode `RegionEcologyScatter` 10/10・`RegionMapTests` 39/39 PASS。`RegionMapPreview` 2D細部はSHA-256一致のまま17.2s→16.0s短縮。段9-3 GPU計測は他Unity稼働中のため未実施。
 - 再開確認（thank、2026-11-30、`0b93a9e9` を取り込み）：状態・LFS 検査と RegionMapPreview Release ビルドは通過。素材検査の残りは Voyage の既存 UI 画像25枚の出所記録（TX002）。Unity 6000.3.6f1 は Package Manager の `path` undefined でコンパイル前に終了（exit 1）。この端末の Unity テストと PC Player 計測は未確認。[既知の症状](restart/VC_RESTART_20261101_HISTORY.md#2026-11-21-thank版sp-017再開準備--状態本文原文)
 
 - [Rural Coastal](02_design/ENVIRONMENT_PACKAGE_CATALOG.md#湿地崖錐畑と畦港の岸壁) はA案の4区画を個別Prefab化。Unity 6000.3.6f1の通常メニューで全区画を完走。日照4条件の撮影とEditorのGPU計測（地上1.63〜10.15ms）は [比較ページ](<D:/AI-Runs/VastCore/environment-packages/RuralCoastal/index.html>)。台帳に想定図との差を記録。Windows Playerと本編配置時の負荷は未計測。
@@ -54,7 +54,7 @@ Last Updated: 2026-12-07
 次の作業は SP-021 4節の工程表の不足から選ぶ。段9 は4.2節の順（素材→LOD・遠景→実行時の経路→接続→展開）で、部品の品質の天井を確かめる前に接続の巡を重ねない（2026-11-24 の訂正では段1・2・5。2026-11-25 以後の本人の依頼で段7〜10 が加わった）。本人の回答の「次に足したいもの」と表面の軸の受入を、工程表と照合せずに次の作業にしない。SP-017のArch往復検証も自動で次の作業にしない。
 
 - 段9 の街の完成想定図は、本人が方向2（豪州・北米の地方都市）を選び（2026-11-29）、2D 街区を作り直して3視点で出し直した。街区は 201×101 m（NSW の町割り）で、用途（目抜き通り・店・大型店・工場・公園・学校・川沿いの林・住宅）を持つ。中景の建物は 3×3 チャンクで約3倍（三角形 9.5万→30万）。本人が受け入れた（2026-11-29）。[比較](<D:/AI-Runs/VastCore/stage9-town-round4/index.html>)・[参照](<D:/AI-Runs/VastCore/stage9-town-reference/index.html>)
-- 草原の生態の層（2026-12-08、本人「アセットが入ってきたらその分だけクオリティがアップするように」）：ゲーム内のチャンクと GrasslandLanding パッケージが同じプロファイル・散布関数・カタログのプールを使う（`088888e8`・`0d6cd3e4`・`54faf3bc`・`04abc1ae`、SP-021 9-4・9-6）。残りはパッケージの草タイル（code audit `VISUAL_FLAT_CASUAL_TURF_SLOPE`）、木の層の素材、中景の層、レジストリの再焼き込み（他の作業の未 commit 変更があり保留）、地表の HeightBlend3（P4、別セッションの提案）。[証跡](<D:/AI-Runs/VastCore/biome-ecology-grassland/>)
+- 生態の層（2026-12-08）：`GrasslandLanding` へ草タイル（`RegionGrasslandCover`）を接続し code audit 0件（`d579f12a`、[p4](<D:/AI-Runs/VastCore/biome-ecology-grassland/p4/review/GrasslandLanding/ground-38.png>)）。Mid二重描画抑止、多バイオーム（`alpine`/`forest`/`coast`/`taiga`、`7112ba12`）、Track B-2 デカール調整（`af9f6491`）を完了。残りは木の層の素材、レジストリ再焼き込み（未commit競合で保留）、`UrbanMainStreet` 再撮影、HeightBlend3。
 - 段9-3は遠景LODの通常ダイブ検証。12月7日、Playerと計測DLLのSHA-256一致、厳密GPU枠未割当、実測0回。既存担当が枠割当と他プロセスGPU負荷1%以下を確認後、seed 9の2地点で着地33 ms・草2秒以内とLOD切替を確認。厳密計測順は段9-3→車室直上→段9-5。[再開手順](<D:/AI-Runs/VastCore/stage9-tree-lod/resume.md>)
 1. 写真の縮尺の細部は `dotnet run --project tools/RegionMapPreview -c Release -- --seed 9 --development-details --development-size 8,1,0.5 --development-at "110.8:202.5" --out <出力>` で出す（`--development-size` は窓の一辺 km の並び、`--development-at` は追加で切り出す位置 km を `x:y;x:y`）。探索画面で見るには `./scripts/region-map.ps1 -Mode play -ModernDevelopment -Seed 9` で開き、街の上でホイールを回して ×128 以上へ寄る（`-Mode explore` に付けると4か所を撮る）。
    - 現代試作は `./scripts/region-map.ps1 -Mode setup -Seed 9 -ModernDevelopment` または RegionMapPreview の `--seed 9 --development-details` で広域・拡大を出す。Unity は `Vastcore > Region Map > Export Modern Development PNG...` でも広域を書き出せる。開発担当はこの試作を基準に次段の配置と見え方を比較する。
