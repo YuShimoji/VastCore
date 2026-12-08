@@ -18,7 +18,8 @@ namespace Vastcore.RegionMap
     /// 2. 帽子の岩からの距離を測り、距離から断面を作る。岩屑の斜面は安息角（約 34 度）で一定に下る。
     /// 3. 床（広域から引いた標高に細部を足したもの）より高い所だけを置き換える。海・川・湖のセルは動かさない。
     ///
-    /// 帽子の上面の高さは、広域の標高を広くならした面の上 156 m。台地ごとに高さが揃う（同じ層が残った物なので）。
+    /// 帽子の上面の高さは、広域の標高を広くならした面の上 156 m。層の境の高さは台地どうしで揃い（同じ層なので）、
+    /// 上の層がどこまで削られて残っているかで、台地ごとに帽子の厚さが 86・約 66・約 48 m に分かれる（MesaTopCut）。
     /// 乾いていて（湿り気 0.24 以下で全面、0.34 以上で無し）、広域で平らで、海岸と川から離れた所にだけ立つ。
     /// 位置はすべて地域全体の座標で決めるので、窓の位置や大きさを変えても、同じ場所には同じ台地が出る
     /// （格子が粗い窓では、幅 1〜4 m の割れ目は写らない）。
@@ -45,6 +46,19 @@ namespace Vastcore.RegionMap
 
         /// <summary>いちばん上の薄い帽子の層の厚さ（m）。上端の段になる。</summary>
         private const float MesaRimThickness = 8f;
+
+        /// <summary>
+        /// 帽子の岩の柱状図（帽子の岩の下端からの高さ m）。下から、塊状の赤い砂岩の崖（〜MesaWingateTop）、
+        /// 薄い層が段々に下がる帯（〜MesaKayentaTop）、淡い斜交層理の砂岩の壁（〜MesaCapThickness）。
+        /// RegionSandstone.hlsl の SAND_WINGATE_TOP・SAND_KAYENTA_TOP と同じ値（形の段と色の境を一致させる）。
+        /// </summary>
+        public const float MesaWingateTop = 46f;
+
+        /// <summary>段々の薄い層の帯の上端（m）。MesaWingateTop を参照。</summary>
+        public const float MesaKayentaTop = 64f;
+
+        /// <summary>段々の薄い層の帯の段の数。段ごとに 1〜2.5 m 奥へ下がる（差別侵食）。</summary>
+        private const int MesaLedgeCount = 3;
 
         /// <summary>段を付ける岩に要る、縁からの内側の広さ（m）。これより細い岩（尖塔・細いビュート）には段を付けない。</summary>
         private const float MesaTierCore = 22f;
@@ -333,6 +347,7 @@ namespace Vastcore.RegionMap
                     int columnPx = ClampInt(px + (int)Math.Round((bUc * ca - bVc * sa) / cell), 0, n - 1);
                     int columnPy = ClampInt(py + (int)Math.Round((bUc * sa + bVc * ca) / cell), 0, n - 1);
                     float columnEdge = toEdge[columnPx + columnPy * n];
+                    float topCut = MesaTopCut(worldX + bUc * ca - bVc * sa, worldY + bUc * sa + bVc * ca, mu, mv, seed);
 
                     // 縁の柱は欠ける。低く欠ける物、途中の段になる物、段々に崩れ落ちる所
                     float drop = 0f;
@@ -373,9 +388,10 @@ namespace Vastcore.RegionMap
                         }
                     }
 
-                    // 段：層の境で壁が奥へ下がる（崖・棚・崖）。下の壁の上端が棚になり、上の壁と、いちばん上の薄い帽子の層が
-                    // それぞれ奥に立つ。棚の幅は板ごと・柱ごとに変わり、段の無い板もある。層の境の高さは場所でゆるく変わるだけ
-                    // （同じ層なので台地ごとにほぼ水平）。高さの格子では上の層を張り出させられないので、帽子の層も奥へ下げる
+                    // 段：柱状図の層の境で壁が奥へ下がる（差別侵食）。塊状の砂岩の崖の上端（MesaWingateTop）に棚、その上の薄い層の帯が
+                    // 段々に少しずつ下がり、淡い砂岩の壁、いちばん上の薄い帽子の層と続く。棚の幅は板ごと・柱ごとに変わり、棚の無い板もある。
+                    // 層の境の高さは柱状図の値で水平（同じ層なので台地ごとに同じ高さ。シェーダーの色の境と一致する）。
+                    // 高さの格子では上の層を張り出させられないので、上の層ほど奥へ下げる
                     // 段を付ける岩に近い所は、突き出した控え壁や小さな張り出しも同じ段にそろえる（そろえないと細い柱が残る）
                     // 広い上面から離れた所では段を少しずつ弱める（境で切ると、段の無い細い張り出しが上の段より高い柱として残る）
                     if (toWide[j] < MesaTierCore + 40f)
@@ -388,16 +404,13 @@ namespace Vastcore.RegionMap
                         float rim = RegionNoise.Hash01(mu, mv, seed + 313u) < 0.45f ? 0f : 1.5f + 2.5f * RegionNoise.Hash01(bu, bv, seed + 314u);
                         // 段の縁も、セルの中のどこを通るかで高さを中間にする（下の「縁の線」と同じ理由）
                         float wall = PlaneOrEdge(face[j], edge, cell);
-                        float onUpper = RegionNoise.Clamp01(0.5f + (wall - bench) / cell);
-                        float onTop = RegionNoise.Clamp01(0.5f + (wall - bench - rim) / cell);
-                        float tierDrop = 0f;
-                        if (bench > 0f)
-                            tierDrop += (1f - onUpper) * MesaCapThickness * (0.44f + 0.06f * RegionNoise.Fbm((float)(worldX / 700.0) + 1.9f, (float)(worldY / 700.0) + 4.6f, 2, seed + 315u));
-                        if (rim > 0f)
-                            tierDrop += (onUpper - onTop) * (MesaRimThickness + 2f * RegionNoise.Fbm((float)(worldX / 300.0) + 6.2f, (float)(worldY / 300.0) + 3.1f, 2, seed + 316u));
-                        tierDrop *= tierFade;
+                        float profile = MesaProfile(wall, bench, rim, mu, mv, bu, bv, cell, seed);
+                        float tierDrop = (MesaCapThickness - profile) * tierFade;
                         if (tierDrop > drop) drop = tierDrop;
                     }
+                    // 台地ごとに、上の層がどこまで削られて残っているか（帽子の厚さ 86・約 66・約 48 m）。柱の中心で決めるので、
+                    // 上面の段の境は割れ目に沿う。上の層が削られた台地は、残った硬い層の上面が平らな上面になる
+                    if (drop < topCut) drop = topCut;
 
                     // 縁の線：崖の線は割れ目の向き（格子に斜め）に走るので、セルの有無だけで決めると 1 セルの階段になり、
                     // 段ごとに光の向きが変わって、全高を通る細い縦縞に見える。外に接するセルは、割れ目の線がセルの中の
@@ -580,6 +593,45 @@ namespace Vastcore.RegionMap
             data.Talus = talus;
             data.Caprock = caprock;
             data.MesaContactHeight = contactHeight;
+        }
+
+        /// <summary>
+        /// 崖の断面（帽子の岩の下端からの高さ m）。wall は崖の面から内側への距離（m）。塊状の砂岩の崖の上に棚（bench）、
+        /// 薄い層の帯が MesaLedgeCount 段で柱ごとに 1〜2.5 m ずつ下がり、淡い砂岩の壁が板ごとに 1.5〜4.5 m 下がって立ち、
+        /// いちばん上の薄い層が rim だけ下がる。段の縁は、セルの中のどこを通るかで高さを中間にする（縁の線と同じ）。
+        /// </summary>
+        private static float MesaProfile(float wall, float bench, float rim, int mu, int mv, int bu, int bv, float cell, uint seed)
+        {
+            float height = MesaWingateTop;
+            float offset = bench;
+            float ledge = (MesaKayentaTop - MesaWingateTop) / MesaLedgeCount;
+            for (int k = 0; k < MesaLedgeCount; k++)
+            {
+                // 粗い格子では 1 セルより細い段は写らないので、段を 1 つにまとめる（遠景の輪郭に出る幅にする）
+                float back = cell > 2.2f ? (k == 0 ? 1.6f * cell : 0f) : 1f + 1.5f * RegionNoise.Hash01(bu * 3 + k, bv, seed + 320u);
+                offset += back;
+                height += ledge * RegionNoise.Clamp01(0.5f + (wall - offset) / cell);
+            }
+            offset += cell > 2.2f ? 0f : 1.5f + 3f * RegionNoise.Hash01(mu, mv, seed + 321u);
+            float upper = MesaCapThickness - MesaRimThickness - MesaKayentaTop;
+            height += upper * RegionNoise.Clamp01(0.5f + (wall - offset) / cell);
+            offset += rim;
+            height += MesaRimThickness * RegionNoise.Clamp01(0.5f + (wall - offset) / cell);
+            return height;
+        }
+
+        /// <summary>
+        /// 上の層がどこまで削られたか（帽子の岩の上端から下げる m）。約 300 m（台地の大きさ）の起伏で台地ごとにまとまり、板ごとに少し揺らす。
+        /// 0（淡い砂岩まで残る、86 m）、薄い層の帯の上 2 m まで（約 66 m）、塊状の砂岩の上 2 m まで（約 48 m）の 3 通り。
+        /// 残った 2 m は、削られた層の下の硬い面（上面）。
+        /// </summary>
+        private static float MesaTopCut(double columnX, double columnY, int mu, int mv, uint seed)
+        {
+            float t = RegionNoise.Fbm((float)(columnX / 300.0) + 12.3f, (float)(columnY / 300.0) + 4.4f, 2, seed + 330u)
+                + 0.12f * (RegionNoise.Hash01(mu, mv, seed + 331u) - 0.5f);
+            if (t > 0.03f) return 0f;
+            if (t > -0.12f) return MesaCapThickness - MesaKayentaTop - 2f;
+            return MesaCapThickness - MesaWingateTop - 2f;
         }
 
         /// <summary>

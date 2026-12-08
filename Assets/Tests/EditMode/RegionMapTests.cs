@@ -494,9 +494,9 @@ namespace Vastcore.Tests.EditMode
             }
             Assert.Greater(tops.Count, mesa.Height.Length / 50);
             Assert.Greater(rubble, mesa.Height.Length / 50);
-            // 上面は平ら：帽子の岩のセルの 8 割が、高さ 40 m の幅に収まる（崖は 86 m）
+            // 上面は平らな数段（台地ごとに崖の高さ 86・66・48 m）：帽子の岩のセルの 8 割が 60 m の幅に収まる
             tops.Sort();
-            Assert.Less(tops[tops.Count * 9 / 10] - tops[tops.Count / 10], 40f);
+            Assert.Less(tops[tops.Count * 9 / 10] - tops[tops.Count / 10], 60f);
             // 崖ができる
             Assert.Greater(SteepLandCells(mesa), SteepLandCells(plain) + 100);
         }

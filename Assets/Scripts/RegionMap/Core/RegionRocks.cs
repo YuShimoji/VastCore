@@ -20,7 +20,7 @@ namespace Vastcore.RegionMap
 
     /// <summary>
     /// 崖の下の岩屑の斜面に置く、角ばった岩の集まり（見え方の想定の条件 M3・N6）。
-    /// 置く場所は RegionData.Talus（台地を入れた拡大した地形が持つ）で決まり、礫の 0.2 m から、背丈を超える 9 m までを、
+    /// 置く場所は RegionData.Talus（台地を入れた拡大した地形が持つ）で決まり、礫の 0.2 m から、背丈を超える 12 m までを、
     /// 小さい物ほど数多く置く。大きい岩は斜面の裾に多い（落ちた岩は大きいほど遠くまで転がる）。礫は崖の足もとの近くにだけ置く（数が多いので）。
     /// 位置・大きさ・向きは地域全体の座標（m）の升目から決めるので、窓を変えても同じ場所には同じ岩が出る。
     /// 形は、箱を平面で数回切り落とした凸の多面体（0.8 m より小さい物は、数が多いので 8 面の形）。面ごとに向きを持つ（角が立って見える）。
@@ -55,6 +55,9 @@ namespace Vastcore.RegionMap
         private const int ShapeCount = 40;
         private const int TierCount = 6;
         private const float SmallestMeters = 0.2f;
+
+        /// <summary>いちばん大きい岩（m）。崖の直下に落ちた家ほどの岩塊（参照写真の Wingate の崖下）。</summary>
+        private const float MaxMeters = 12f;
         private static Shape[] _shapes;
         private static Shape[] _simpleShapes;
 
@@ -132,7 +135,7 @@ namespace Vastcore.RegionMap
                             if (data.WaterCoverage != null && data.WaterCoverage[c] > 0f) continue;
                             float size = smallest * (1f + RegionNoise.Hash01(ix, iz, tierSeed + 4u));
                             if (size < minSize) continue;
-                            if (size > 9f) size = 9f;
+                            if (size > MaxMeters) size = MaxMeters;
                             float x = originX + lx * cell;
                             float z = originZ + lz * cell;
                             if (skip != null && x > skip[0] && z > skip[1] && x < skip[2] && z < skip[3]) continue;
@@ -200,8 +203,17 @@ namespace Vastcore.RegionMap
                 case 2: return 0.42f * Math.Min(1f, 2.2f * amount);
                 case 3: return 0.38f * (0.25f * amount + Bump(amount, 0.5f, 0.35f));
                 case 4: return 0.30f * Bump(amount, 0.48f, 0.30f);
-                default: return 0.14f * Bump(amount, 0.45f, 0.25f);
+                default: return 0.14f * Bump(amount, 0.45f, 0.25f) + FootBlocks(amount);
             }
+        }
+
+        /// <summary>
+        /// 崖の足もと（Talus が 1 に近い所）に落ちたまま止まった、いちばん大きい岩塊の確率。大きい岩は裾へ転がるが、
+        /// 崖の直下にも数個は残る（参照写真：崖の真下に家ほどの岩塊、その下へ礫まで細かくなる）。
+        /// </summary>
+        private static float FootBlocks(float amount)
+        {
+            return 0.05f * RegionNoise.Smooth(0.8f, 0.97f, amount);
         }
 
         /// <summary>
@@ -218,7 +230,7 @@ namespace Vastcore.RegionMap
                 case 2: return Density(2, amount) * (0.75f + 0.7f * RegionNoise.Smooth(0.2f, 0.7f, coarse));
                 case 3: return 0.38f * (0.3f * (0.25f * amount + Bump(amount, 0.5f, 0.35f)) + 1.85f * RegionNoise.Smooth(0.3f, 0.75f, coarse));
                 case 4: return 0.30f * (0.2f * Bump(amount, 0.48f, 0.30f) + 1.7f * RegionNoise.Smooth(0.45f, 0.85f, coarse));
-                default: return 0.14f * (0.15f * Bump(amount, 0.45f, 0.25f) + 2.9f * RegionNoise.Smooth(0.55f, 0.9f, coarse));
+                default: return 0.14f * (0.15f * Bump(amount, 0.45f, 0.25f) + 2.9f * RegionNoise.Smooth(0.55f, 0.9f, coarse)) + FootBlocks(amount);
             }
         }
 

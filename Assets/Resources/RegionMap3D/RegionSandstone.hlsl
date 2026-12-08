@@ -119,6 +119,50 @@ float4 SandSedimentMaps(float3 p)
     return 0.0;
 }
 
+// 帽子の岩の柱状図（帽子の岩の下端からの高さ m）。RegionDetailMesa.cs の MesaWingateTop・MesaKayentaTop と同じ値で、
+// 形の段（棚と段々）と色の境が一致する。下から、塊状の赤い砂岩の崖、薄い層が段々に下がる帯、淡い斜交層理の砂岩の壁
+#define SAND_WINGATE_TOP 46.0
+#define SAND_KAYENTA_TOP 64.0
+
+// 層ごとの重み x 塊状の赤い砂岩、y 薄い層の帯、z 淡い砂岩。境は ±0.8 m でなめらかに変える
+float3 SandFormation(float h)
+{
+    float upper = smoothstep(SAND_WINGATE_TOP - 0.8, SAND_WINGATE_TOP + 0.8, h);
+    float top = smoothstep(SAND_KAYENTA_TOP - 0.8, SAND_KAYENTA_TOP + 0.8, h);
+    return float3(1.0 - upper, upper * (1.0 - top), top);
+}
+
+// 薄い層の帯の、層 1 枚ごとの位相（整数部が層の番号。厚さ 0.8〜2.5 m がばらつく）
+float SandLedgeBed(float h)
+{
+    return h * 0.62 + 0.9 * SandNoise(float2(h * 0.21, 11.3));
+}
+
+// 黒い筋（デザートバーニッシュ）。層の上端（硬い層の縁）から水が流れ落ちた所だけに、細い筋ができる。
+// along は面に沿う横の座標（m）、h は帽子の岩の下端からの高さ。横を 7 m の升に分け、升ごとに筋の有無・位置・幅・長さを決める。
+// 筋が画素より細くなると、その升の平均の暗さへ薄れる。升は 7 m、6 割強の升に筋がある
+float SandVarnish(float along, float h, float3 formation)
+{
+    float source = h < SAND_WINGATE_TOP ? SAND_WINGATE_TOP : (h < SAND_KAYENTA_TOP ? SAND_KAYENTA_TOP : 86.0);
+    float below = source - h;
+    float strength = dot(formation, float3(1.0, 0.35, 0.55));
+    float cell = floor(along / 7.0);
+    float2 id = float2(cell, source);
+    float present = SandHash(id + 3.1) < 0.65 ? 1.0 : 0.0;
+    float center = (cell + 0.2 + 0.6 * SandHash(id + 7.7)) * 7.0;
+    float width = 0.8 + 3.2 * SandHash(id - 4.2) * SandHash(id - 4.2);
+    float reach = 10.0 + 40.0 * SandHash(id + 12.9);
+    // 筋は少し蛇行し、下へ行くほど細く薄くなる
+    float wander = 0.6 * (SandNoise(float2(h * 0.22, cell * 3.7)) - 0.5);
+    float taper = 1.0 - 0.6 * saturate(below / reach);
+    float footprint = max(fwidth(along), 0.02);
+    float edge = max(0.35, 1.5 * footprint);
+    float across = 1.0 - smoothstep(0.5 * width * taper, 0.5 * width * taper + edge, abs(along - center - wander));
+    across = lerp(across, width / 7.0, smoothstep(0.4, 1.6, footprint));
+    float fade = smoothstep(0.0, 1.2, below) * (1.0 - smoothstep(0.55 * reach, reach, below));
+    return present * across * fade * strength;
+}
+
 // 色と一緒に出す、光を受ける向きのための値
 struct SandstoneExtra
 {
@@ -245,7 +289,15 @@ half3 SandstoneGround(float3 p, float3 n, float4 surface, SandNoiseSet s, inout 
     extra.bedHeight = bedHeight;
     float bed = bedHeight * 0.12 + 0.78 * SandNoise(float2(bedHeight * 0.072, 5.4));
     float unit = SandNoise(float2(bedHeight * 0.28, 3.7));
-    float3 rock = lerp(float3(0.64, 0.31, 0.20), float3(0.91, 0.64, 0.40), 0.62 * unit + 0.38 * broken);
+    float3 rock = lerp(float3(0.64, 0.31, 0.20), float3(0.88, 0.58, 0.37), 0.62 * unit + 0.38 * broken);
+    // 柱状図の層ごとの色の比（塊状の赤い砂岩を 1 とする）。写真の色を混ぜた後に掛けるので、写真素材があっても層の色の差が残る。
+    // 薄い層の帯は、硬い層（明るい赤褐色）と軟らかい層（暗い紫がかった赤）が交互に重なる。淡い砂岩は白っぽい黄褐色
+    float3 formation = SandFormation(bedHeight);
+    float ledgeBed = SandLedgeBed(bedHeight);
+    float ledgeHard = SandHash(float2(floor(ledgeBed), 21.7));
+    float3 formationTone = formation.x
+        + formation.y * lerp(float3(0.70, 0.70, 0.86), float3(0.94, 0.88, 0.86), ledgeHard)
+        + formation.z * lerp(float3(1.06, 1.22, 1.34), float3(1.15, 1.38, 1.58), 0.5 * unit + 0.5 * broken);
     float mud = (1.0 - smoothstep(-6.0, 1.5, bedHeight)) * smoothstep(-38.0, -29.0, bedHeight);
     float3 mudstone = lerp(float3(0.42, 0.32, 0.35), float3(0.73, 0.58, 0.54), unit);
     rock = lerp(rock, mudstone, mud);
@@ -328,27 +380,32 @@ half3 SandstoneGround(float3 p, float3 n, float4 surface, SandNoiseSet s, inout 
     dip.y *= SandHash(float2(set, 1.3)) > 0.5 ? 1.0 : -1.0;
     float lamina = (bedHeight + dot(dip, p.xz)) * 0.93 + 2.1 * broken + 0.38 * mottling;
     lamina += 0.42 * SandNoise(float2(lamina * 0.47, 3.2));
-    float crossBed = SandSeam(lamina, 0.13) * smoothstep(0.03, 0.22, frac(bed))
-                   * (1.0 - smoothstep(0.68, 0.98, frac(bed))) * smoothstep(0.20, 0.68, broken);
+    // 斜交葉理は淡い砂岩の層の、立った面にだけ出す（塊状の赤い砂岩では弱く、薄い層の帯と、水平に近い面・張り出しの天井には出さない）。
+    // 全ての層・全ての面に同じ間隔の縞を出すと、等高線図の模様や、天井の渦に見えた
+    float vertical = 1.0 - smoothstep(0.35, 0.62, abs(n.y));
+    float crossWeight = (formation.z + 0.2 * formation.x) * vertical;
+    float crossShow = smoothstep(0.03, 0.22, frac(bed)) * (1.0 - smoothstep(0.68, 0.98, frac(bed))) * smoothstep(0.20, 0.68, broken);
+    float crossBed = SandSeam(lamina, 0.13) * crossShow * crossWeight;
     rock += float3(0.22, 0.18, 0.12) * crossBed;
     // 凹凸用：斜交葉理の位相、縞が出る度合い（縞の形を除く）、傾きの向き
-    extra.lamina = float4(lamina, smoothstep(0.03, 0.22, frac(bed)) * (1.0 - smoothstep(0.68, 0.98, frac(bed))) * smoothstep(0.20, 0.68, broken), dip);
-    float seam = (0.06 + 0.17 * broken) * SandSeam(bed, 0.018 + 0.020 * mottling);
+    extra.lamina = float4(lamina, crossShow * crossWeight, dip);
+    // 層理面の溝。塊状の赤い砂岩では少なく、薄い層の帯では層 1 枚ごとに深い
+    float seam = (0.06 + 0.17 * broken) * SandSeam(bed, 0.018 + 0.020 * mottling) * (1.0 - 0.6 * formation.x)
+               + 0.24 * formation.y * SandSeam(ledgeBed, 0.045);
     float pores = SandTriplanar(p * 1.82 + mottling, weights);
     float rockMaterial = lerp(hasCliff, hasMud, mud);
     rock *= 0.76 + 0.40 * lerp(mineral, coarseMineral, rockMaterial) + 0.13 * (pores - 0.5) * (1.0 - rockMaterial) - seam;
 
-    // Runoff follows gravity on each cliff face. Its extent breaks up vertically and between outcrops.
-    float3 streakPos = p * float3(0.52, 0.027, 0.52);
-    streakPos.xz += 0.34 * mottling;
-    float streak = SandTriplanar(streakPos, weights);
+    // 黒い筋：層の上端から流れ落ちる細い筋（SandVarnish）と、ところどころの薄い汚れ。面に沿う横の座標は、
+    // 東西を向く面では南北（z）、南北を向く面では東西（x）
+    float along = (weights.x * p.z + weights.z * p.x) / max(weights.x + weights.z, 1e-4);
+    float face = 1.0 - smoothstep(0.38, 0.73, n.y);
     float patches = SandTriplanar(p * float3(0.085, 0.033, 0.085) + 21.3, weights);
-    float varnish = smoothstep(0.54, 0.79, streak) * smoothstep(0.37, 0.67, patches)
-                  * (1.0 - smoothstep(0.38, 0.73, n.y));
-    rock = lerp(rock, float3(0.27, 0.20, 0.18) * (0.78 + 0.50 * mineral), varnish * 0.88);
+    float varnish = max(SandVarnish(along, bedHeight, formation), 0.22 * smoothstep(0.55, 0.8, patches)) * face * (1.0 - mud);
     half3 cliffDetail = SandRole(0, wCliff * SandTop2(eCliff, float4(eMud, eTalus, eSand, eCrust), eSediment), c, extra);
     half3 mudDetail = SandRole(1, wMud * SandTop2(eMud, float4(eCliff, eTalus, eSand, eCrust), eSediment), c, extra);
-    rock = lerp(SandTint(rock, 0, c.farFade), SandTint(rock, 1, c.farFade), mud) * lerp(cliffDetail, mudDetail, mud);
+    rock = lerp(SandTint(rock, 0, c.farFade) * formationTone, SandTint(rock, 1, c.farFade), mud) * lerp(cliffDetail, mudDetail, mud);
+    rock = lerp(rock, float3(0.24, 0.17, 0.15) * (0.78 + 0.50 * mineral), varnish * 0.85);
     extra.rockMaterial = rockFace * rockMaterial;
 
     float sandPatch = 0.52 * broad + 0.30 * mottling + 0.18 * grains;
@@ -434,10 +491,15 @@ half3 SandstoneSurface(float3 p, float3 n, float4 surface, half tint, half loose
     float4 sedUp = SandSedimentMaps(p);
     if (looseRock > 0.5)
     {
-        float hasLoose = SandHas(5, s.c.farFade);
-        half3 detail = SandRole(5, 1.0, s.c, extra);
+        // 転石の写真素材（役 5）が無い時は、崖の岩肌の写真（役 0）を使う（崖から割れ落ちた同じ岩なので）。
+        // どちらも無いと、岩は大きなむらだけの単色の板に見えた
+        int looseRole = RegionSurfaceHas(5) ? 5 : 0;
+        float hasLoose = SandHas(looseRole, s.c.farFade);
+        half3 detail = SandRole(looseRole, 1.0, s.c, extra);
         extra.rockMaterial = hasLoose;
         float3 block = lerp(float3(0.56, 0.37, 0.28), float3(0.85, 0.62, 0.44), s.broken);
+        // 岩ごとの色のむら tint の明るい 3 割弱は、上の淡い砂岩の層から落ちた岩
+        block = SandTint(block, looseRole, s.c.farFade) * lerp(1.0, float3(1.12, 1.30, 1.46), smoothstep(0.70, 0.76, tint));
         half3 blockColor = block * (0.79 + 0.43 * lerp(s.mineral, s.coarseMineral, hasLoose)) * (0.74 + 0.36 * tint) * detail;
         // 岩の下の方を地面の色へつなぐ（T4。UE の RVT の代わり）。surface（RegionRockField.GroundBand）: x 地面の Talus、
         // y 真下の地面からの高さ m、z 地被の湿り気、w 帯の高さ m（0 で帯なし。帯の値を持たない岩と地形は 0）
@@ -464,7 +526,12 @@ float SandstoneRelief(float bedHeight)
     float protrude = lerp(below, hard, smoothstep(0.0, 0.04, frac(bed)));
     float unit = SandNoise(float2(bedHeight * 0.28, 3.7));
     float mud = (1.0 - smoothstep(-6.0, 1.5, bedHeight)) * smoothstep(-38.0, -29.0, bedHeight);
-    return 0.9 * protrude + 0.15 * (unit - 0.5) - 0.18 * SandSeam(bed, 0.025) - 0.45 * mud;
+    // 薄い層の帯では、層 1 枚ごとに硬い層が出て軟らかい層が凹む（色の ledgeHard と同じ式）
+    float3 formation = SandFormation(bedHeight);
+    float ledgeBed = SandLedgeBed(bedHeight);
+    float ledge = SandHash(float2(floor(ledgeBed), 21.7)) - 0.5;
+    return 0.9 * protrude * (1.0 - 0.5 * formation.y) + 0.15 * (unit - 0.5) - 0.18 * SandSeam(bed, 0.025) - 0.45 * mud
+         + formation.y * (0.7 * ledge - 0.2 * SandSeam(ledgeBed, 0.05));
 }
 
 TEXTURE2D(_RegionReliefStrataSlope);
