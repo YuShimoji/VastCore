@@ -13,7 +13,7 @@
       "author": "ambientCG",
       "retrieved": "2026-12-01",
       "tileMetres": 0,
-      "notes": "URP DBuffer decal, 1.2 x 1.2 m projector. Color alpha = Opacity. Color and Opacity packed into one RGBA PNG; resized to 1K."
+      "notes": "URP DBuffer decal, 1.2 x 1.2 m projector. Color alpha = Opacity. Color and Opacity packed into one RGBA PNG; resized to 1K. Track B-2: darkened albedo below asphalt baseline and applied organic radial/noise alpha fade."
     },
     {
       "files": [
@@ -41,7 +41,7 @@
       "license": "project",
       "retrieved": "2026-12-01",
       "tileMetres": 0,
-      "notes": "URP DBuffer decal, 2.0 x 1.0 m projector. Color alpha = Opacity. Procedural Cycles node bake, no photo input."
+      "notes": "URP DBuffer decal, 2.0 x 1.0 m projector. Color alpha = Opacity. Procedural Cycles node bake, no photo input. Track B-2: darkened albedo, removed white border fringe, and applied rounded noise alpha fade."
     }
   ]
 }
