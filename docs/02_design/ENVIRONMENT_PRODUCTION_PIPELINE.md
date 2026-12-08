@@ -249,7 +249,7 @@ Codex・Claude・Antigravity のいずれが環境パッケージを提出する
   - 製品向けの自然岩・露頭は **100% CC0 実写スキャン由来** とし、`primitive_cube_add` × `voronoi` 等の数式造形による代用を禁止する（比較試作は §2.3）。
   - 納品前に必ず `python scripts/env_asset_kit_preflight.py <dir> --render [--natural]`（1.70 m 基準棒付きクレイ検品シート・軸整列率検査）と `scripts/check-textures.ps1` をエラー 0 で通す。`Assets/Scripts/` と `.shader` は触らない。
 - **Track B（共有 Look & Scatter Rig）**:
-  - 共通の `RegionEnvironmentPackageMenu`、`RegionPackageDecal`、`RegionPackageGrassScatter`、および共有シェーダー（Forward+ `_CLUSTER_LIGHT_LOOP` 必須、3層 Height Blend、`ClearAfternoon` 設計値＋遠景雲）のみを整備する。`Assets/Art/Models/` は触らず Track A と並列実行する。
+  - 共通の `RegionEnvironmentPackageMenu`、`RegionPackageDecal`、`RegionPackageGrassScatter`、`RegionPackageEcology`（`layout.json` の `ecology` で地域の地面と生態の層をゲーム内のチャンクと同じ関数から作る。素材は `environment-props-catalog.json` の `biomeTags`・`ecologyRole` で層のプールに入る）、および共有シェーダー（Forward+ `_CLUSTER_LIGHT_LOOP` 必須、3層 Height Blend、`ClearAfternoon` 設計値＋遠景雲）のみを整備する。`Assets/Art/Models/` は触らず Track A と並列実行する。
 - **Track C（C# ゼロ `layout.json` 組立・上限 2 巡ハードキャップ）**:
   - **新規 `.cs` / 新規 `.shader` 作成禁止**: パッケージ固有の `new Mesh` ビルダーや専用シェーダーを作らず、`Assets/Art/EnvironmentPackages/<Id>/layout.json` と共通 `RegionEnvironmentPackageMenu` のみで組む。
   - **30 m 空中切断・`URP/Unlit` 写真看板・非一様引き潰し禁止**: 地形と水面は外周（180〜300 m）まで連続させ、手前 35 m に高密度部品を集中させる。スキャン資産の `scaleXYZ` 最大/最小軸比は `1.25` 以内（エンジン上限 `1.35`）とする。
