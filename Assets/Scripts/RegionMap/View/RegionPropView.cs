@@ -120,7 +120,7 @@ namespace Vastcore.RegionMap
                     candidates = source.Models(RegionPropAssets.DomainOf(instance.PropId), instance.PropId);
                     context.Models.Add(instance.PropId, candidates);
                 }
-                RegionPropModel model = candidates.FirstOrDefault(x => x.Variant == instance.MeshVariant);
+                RegionPropModel model = RegionPropAssets.MatchVariant(candidates, instance.MeshVariant, instance.MemberIndex);
                 if (model == null) return;
                 GameObject prop = BuildRealInstance(instance, model, context, instance.MemberIndex,
                     height, root.position.y, null, true);

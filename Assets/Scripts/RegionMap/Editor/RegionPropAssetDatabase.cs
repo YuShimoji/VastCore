@@ -141,7 +141,13 @@ namespace Vastcore.RegionMap.Editor
             if (catalogPath == null)
                 throw new FileNotFoundException("The DS-011 placement catalog is missing.", RegionPropCatalog.DefaultRelativePath);
             string placementJson = File.ReadAllText(catalogPath);
-            RegionPropCatalog.Parse(placementJson);
+            RegionPropCatalog placement = RegionPropCatalog.Parse(placementJson);
+            var unregistered = new List<string>();
+            foreach (RegionPropAssetRegistry.CatalogEntry entry in catalogs)
+                if (!placement.TryGetProp(entry.CatalogId, out _)) unregistered.Add(entry.Domain + "/" + entry.CatalogId);
+            if (unregistered.Count > 0)
+                Debug.LogWarning("[DS-011] Model folders missing from " + RegionPropCatalog.DefaultRelativePath +
+                    " (in-game placement and ecology pools skip them): " + string.Join(", ", unregistered));
             registry.PlacementCatalogJson = placementJson;
             registry.Catalogs = catalogs;
             registry.Textures = textures;

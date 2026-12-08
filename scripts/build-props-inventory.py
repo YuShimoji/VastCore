@@ -123,7 +123,7 @@ def collect_items(repo: Path, props3d_dir: Path) -> list[dict]:
             "biomes": biomes, "biomeTags": btags, "packages": sorted(set(packages)),
             "assetPaths": [f["rel"] for f in fbxs[:4]] + ([f"ほか{len(fbxs)-4}件"] if len(fbxs) > 4 else []),
             "fbxCount": len(fbxs), "triangles": tri_summary, "dimensions": dim_str,
-            "source": "DS-011 environment-props-catalog.json",
+            "source": "DS-011 environment-props-catalog.json" + (f" / 生態の層 {p['ecologyRole']}" if p.get("ecologyRole") else ""),
             "thumb": thumb_url(pid), "mesh3d": mesh_url(pid), "previewImage": "",
         })
 
@@ -141,7 +141,7 @@ def collect_items(repo: Path, props3d_dir: Path) -> list[dict]:
         tri_summary = f"{min(lod0_tris):,}–{max(lod0_tris):,}" if lod0_tris else "—"
         items.append({
             "id": pid, "nameJa": name_ja, "domain": fbxs[0]["domain"], "priority": "P0+", "tier": "M",
-            "status": "fbx", "statusLabel": f"実FBX済 ({len(fbxs)}件・追加)",
+            "status": "unregistered", "statusLabel": f"未登録 ({len(fbxs)}件・カタログ外のためゲーム内の配置と生態の散布に出ない)",
             "biomes": biomes, "biomeTags": biomes, "packages": pkgs,
             "assetPaths": [f["rel"] for f in fbxs[:4]], "fbxCount": len(fbxs),
             "triangles": tri_summary, "dimensions": "実寸",
@@ -384,6 +384,7 @@ def render_html(items: list[dict]) -> str:
     <div class="stat"><div class="muted">実FBXモデル済</div><div class="num">{status_counts['fbx']}</div></div>
     <div class="stat"><div class="muted">Prefab / アトラス済</div><div class="num">{status_counts['prefab'] + status_counts['atlas']}</div></div>
     <div class="stat"><div class="muted">未制作（カタログ定義）</div><div class="num">{status_counts['catalog_only']}</div></div>
+    <div class="stat"><div class="muted">未登録（モデル有・カタログ外）</div><div class="num">{status_counts['unregistered']}</div></div>
   </section>
 
   <h2>1. バイオーム別サマリー</h2>
@@ -407,6 +408,7 @@ def render_html(items: list[dict]) -> str:
       <option value="prefab">Prefabのみ</option>
       <option value="atlas">CC0アトラス・LODのみ</option>
       <option value="catalog_only">未制作のみ</option>
+      <option value="unregistered">未登録（カタログ外）のみ</option>
     </select>
     <button type="button" class="view-btn" id="btnGrid" aria-pressed="true">3Dカード表示</button>
     <button type="button" class="view-btn" id="btnTable" aria-pressed="false">表表示</button>

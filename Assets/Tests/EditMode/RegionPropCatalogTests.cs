@@ -10,8 +10,43 @@ namespace Vastcore.Tests.EditMode
 {
     public class RegionPropCatalogTests
     {
+        /// <summary>モデルのフォルダは全てカタログに載る（載っていないとゲーム内の配置と生態の散布が黙って外す）。</summary>
         [Test]
-        public void Catalog_LoadsDs011Json_WithAllDomainsAnd38Props()
+        public void EveryModelFolder_HasACatalogEntry_WithMatchingVariants()
+        {
+            RegionPropCatalog catalog = RegionPropCatalog.LoadDefault();
+            string root = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Assets", "Art", "Models");
+            Assume.That(System.IO.Directory.Exists(root), "プロジェクトの直下で実行する");
+            var missing = new List<string>();
+            var noVariant = new List<string>();
+            int folders = 0;
+            foreach (string domainDir in System.IO.Directory.GetDirectories(root))
+            foreach (string dir in System.IO.Directory.GetDirectories(domainDir))
+            {
+                string id = System.IO.Path.GetFileName(dir);
+                var files = new List<string>(System.IO.Directory.GetFiles(dir, "*.fbx"));
+                if (files.Count == 0) continue;
+                folders++;
+                if (!catalog.TryGetProp(id, out RegionPropDefinition prop)) { missing.Add(id); continue; }
+                if (prop.EcologyRole.Length == 0) continue;
+                // 生態の層に入る原型は、カタログの変種名がそのままモデルの変種名に当たること
+                var models = new List<RegionPropModel>();
+                foreach (RegionPropModelFiles f in RegionPropAssets.GroupModelFiles(files))
+                    models.Add(new RegionPropModel { Variant = f.Variant });
+                foreach (string variant in prop.MeshVariants)
+                {
+                    int before = RegionPropAssets.VariantFallbacks;
+                    RegionPropAssets.MatchVariant(models, variant, 0);
+                    if (RegionPropAssets.VariantFallbacks != before) noVariant.Add(id + "/" + variant);
+                }
+            }
+            Assert.That(folders, Is.GreaterThan(0));
+            Assert.IsEmpty(missing, "カタログに無いモデルのフォルダ");
+            Assert.IsEmpty(noVariant, "モデルの無い変種名（生態の層）");
+        }
+
+        [Test]
+        public void Catalog_LoadsDs011Json_WithAllDomainsAnd53Props()
         {
             RegionPropCatalog catalog = RegionPropCatalog.LoadDefault();
             Assert.AreEqual("DS-011", catalog.SpecId);
@@ -19,10 +54,10 @@ namespace Vastcore.Tests.EditMode
             Assert.AreEqual(32, catalog.TechnicalStandards.AlbedoMinimumSrgb);
             Assert.AreEqual(7, catalog.Domains.Count);
             Assert.AreEqual(7, catalog.VariationAxes.Count);
-            Assert.AreEqual(38, catalog.Props.Count);
+            Assert.AreEqual(53, catalog.Props.Count);
 
             Assert.AreEqual(17, catalog.Filter(RegionPropPriority.P0).Count);
-            Assert.AreEqual(10, catalog.Filter(RegionPropPriority.P1).Count);
+            Assert.AreEqual(25, catalog.Filter(RegionPropPriority.P1).Count);
             Assert.AreEqual(11, catalog.Filter(RegionPropPriority.P2).Count);
 
             RegionPropDefinition crate = catalog.GetProp("cnt_wood_crate");

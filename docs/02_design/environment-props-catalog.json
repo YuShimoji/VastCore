@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "specId": "DS-011",
-  "lastUpdated": "2026-11-27",
+  "lastUpdated": "2026-12-08",
   "project": "VastCore",
   "technicalStandards": {
     "unitScale": "1_unit_eq_1_meter",
@@ -1026,6 +1026,315 @@
         "V7_BiomeOvergrowth": { "topDust": [0.25, 0.75], "groundSkirtBlendM": 0.2 }
       },
       "spawningRules": { "maxSlopeDeg": 22, "embedDepthRatio": [0.15, 0.3] }
+    },
+    {
+      "id": "nat_grass_tussock",
+      "nameJa": "草株（牧草の株・穂立ち・道際の短い房）",
+      "domain": "NAT",
+      "priority": "P1",
+      "tier": "S",
+      "eraTags": ["natural"],
+      "biomeTags": ["grassland", "meadow", "savanna"],
+      "ecologyRole": "tussock",
+      "structureTags": {},
+      "dimensionsM": { "x": 0.6, "y": 0.5, "z": 0.6 },
+      "pivotRule": "natural_embed",
+      "lodTier": "tierS",
+      "meshVariants": ["nat_grass_tussock__lush_meadow_clump", "nat_grass_tussock__seeded_tall_grass", "nat_grass_tussock__trailside_short_tuft"],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": { "yawDeg": [0, 360], "maxTiltDeg": 6, "scaleRange": [0.75, 1.3], "nonUniformMax": 0.0 },
+        "V6_ClusterSpread": { "pattern": "Single" }
+      },
+      "spawningRules": { "maxSlopeDeg": 32 }
+    },
+    {
+      "id": "nat_meadow_shrub",
+      "nameJa": "草原の低木（生垣状の株・風衝の低い株）",
+      "domain": "NAT",
+      "priority": "P1",
+      "tier": "M",
+      "eraTags": ["natural"],
+      "biomeTags": ["grassland", "meadow", "forest"],
+      "ecologyRole": "shrub",
+      "structureTags": {},
+      "dimensionsM": { "x": 1.6, "y": 1.1, "z": 1.6 },
+      "pivotRule": "natural_embed",
+      "lodTier": "tierM",
+      "meshVariants": ["nat_meadow_shrub__leafy_hedge_shrub", "nat_meadow_shrub__windswept_low_bush"],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": { "yawDeg": [0, 360], "maxTiltDeg": 6, "scaleRange": [0.7, 1.3], "nonUniformMax": 0.0 },
+        "V6_ClusterSpread": { "pattern": "Single" }
+      },
+      "spawningRules": { "maxSlopeDeg": 30 }
+    },
+    {
+      "id": "nat_grassland_outcrop",
+      "nameJa": "草原の露岩（苔の載る転石・丸い岩棚・割れた野石）",
+      "domain": "NAT",
+      "priority": "P1",
+      "tier": "L",
+      "eraTags": ["natural"],
+      "biomeTags": ["grassland", "meadow"],
+      "ecologyRole": "outcrop",
+      "structureTags": {},
+      "dimensionsM": { "x": 3.0, "y": 1.2, "z": 2.6 },
+      "pivotRule": "natural_embed",
+      "lodTier": "tierL",
+      "meshVariants": ["nat_grassland_outcrop__moss_capped_boulder", "nat_grassland_outcrop__rounded_granite_shelf", "nat_grassland_outcrop__split_fieldstone_cluster"],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": { "yawDeg": [0, 360], "maxTiltDeg": 6, "scaleRange": [0.7, 1.5], "nonUniformMax": 0.0 },
+        "V6_ClusterSpread": { "pattern": "Single" }
+      },
+      "spawningRules": { "maxSlopeDeg": 38 }
+    },
+    {
+      "id": "nat_meadow_turf_skirt",
+      "nameJa": "芝の裾（岩まわりの芝の盛り上がり・踏み跡の縁）",
+      "domain": "NAT",
+      "priority": "P1",
+      "tier": "M",
+      "eraTags": ["natural"],
+      "biomeTags": ["grassland", "meadow"],
+      "structureTags": {},
+      "dimensionsM": { "x": 2.4, "y": 0.3, "z": 2.4 },
+      "pivotRule": "natural_embed",
+      "lodTier": "tierM",
+      "meshVariants": ["nat_meadow_turf_skirt__turf_mound_ring", "nat_meadow_turf_skirt__worn_trail_verge"],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": { "yawDeg": [0, 360], "maxTiltDeg": 6, "scaleRange": [0.8, 1.2], "nonUniformMax": 0.0 },
+        "V6_ClusterSpread": { "pattern": "Single" }
+      },
+      "spawningRules": { "maxSlopeDeg": 25 }
+    },
+    {
+      "id": "nat_river_pebble_patch",
+      "nameJa": "礫の溜まり（小径の乾いた礫・水際の玉石）",
+      "domain": "NAT",
+      "priority": "P1",
+      "tier": "S",
+      "eraTags": ["natural"],
+      "biomeTags": ["grassland", "riparian", "alpine"],
+      "ecologyRole": "pebbles",
+      "structureTags": {},
+      "dimensionsM": { "x": 1.4, "y": 0.15, "z": 1.4 },
+      "pivotRule": "rubble_scatter",
+      "lodTier": "tierS",
+      "meshVariants": ["nat_river_pebble_patch__dry_trail_pebbles", "nat_river_pebble_patch__waterline_cobbles"],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": { "yawDeg": [0, 360], "maxTiltDeg": 6, "scaleRange": [0.8, 1.2], "nonUniformMax": 0.0 },
+        "V6_ClusterSpread": { "pattern": "Single" }
+      },
+      "spawningRules": { "maxSlopeDeg": 35 }
+    },
+    {
+      "id": "nat_granite_slab",
+      "nameJa": "花崗岩の板石（平たい塊・地衣の板・水際の板）",
+      "domain": "NAT",
+      "priority": "P1",
+      "tier": "L",
+      "eraTags": ["natural"],
+      "biomeTags": ["alpine", "riparian"],
+      "ecologyRole": "outcrop",
+      "structureTags": {},
+      "dimensionsM": { "x": 3.2, "y": 0.9, "z": 2.4 },
+      "pivotRule": "natural_embed",
+      "lodTier": "tierL",
+      "meshVariants": ["nat_granite_slab__granite_flat_block", "nat_granite_slab__granite_lichen_slab", "nat_granite_slab__granite_waterline_slab"],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": { "yawDeg": [0, 360], "maxTiltDeg": 6, "scaleRange": [0.7, 1.4], "nonUniformMax": 0.0 },
+        "V6_ClusterSpread": { "pattern": "Single" }
+      },
+      "spawningRules": { "maxSlopeDeg": 40 }
+    },
+    {
+      "id": "nat_scan_boulder",
+      "nameJa": "実写の転石（角ばった板・風化した塊・地衣・苔の群れ）",
+      "domain": "NAT",
+      "priority": "P1",
+      "tier": "L",
+      "eraTags": ["natural"],
+      "biomeTags": ["alpine", "riparian", "coast"],
+      "ecologyRole": "outcrop",
+      "structureTags": {},
+      "dimensionsM": { "x": 2.6, "y": 1.6, "z": 2.2 },
+      "pivotRule": "natural_embed",
+      "lodTier": "tierL",
+      "meshVariants": ["nat_scan_boulder__angular_rock_slab", "nat_scan_boulder__craggy_weathered_boulder", "nat_scan_boulder__lichen_granite_boulder", "nat_scan_boulder__low_waterline_slab", "nat_scan_boulder__mossy_rock_group"],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": { "yawDeg": [0, 360], "maxTiltDeg": 6, "scaleRange": [0.6, 1.5], "nonUniformMax": 0.0 },
+        "V6_ClusterSpread": { "pattern": "Single" }
+      },
+      "spawningRules": { "maxSlopeDeg": 40 }
+    },
+    {
+      "id": "nat_scan_outcrop",
+      "nameJa": "実写の岩峰（花崗岩のトア）",
+      "domain": "NAT",
+      "priority": "P1",
+      "tier": "XL",
+      "eraTags": ["natural"],
+      "biomeTags": ["alpine", "mountain"],
+      "structureTags": {},
+      "dimensionsM": { "x": 9.0, "y": 6.0, "z": 8.0 },
+      "pivotRule": "natural_embed",
+      "lodTier": "tierXL",
+      "meshVariants": ["nat_scan_outcrop__granite_tor_outcrop"],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": { "yawDeg": [0, 360], "maxTiltDeg": 6, "scaleRange": [0.8, 1.2], "nonUniformMax": 0.0 },
+        "V6_ClusterSpread": { "pattern": "Single" }
+      },
+      "spawningRules": { "maxSlopeDeg": 45 }
+    },
+    {
+      "id": "nat_scan_cliff_face",
+      "nameJa": "実写の崖面（海食・節理・苔・山腹・堆積岩の壁）",
+      "domain": "NAT",
+      "priority": "P1",
+      "tier": "XL",
+      "eraTags": ["natural"],
+      "biomeTags": ["alpine", "coast", "mountain"],
+      "structureTags": {},
+      "dimensionsM": { "x": 20.0, "y": 14.0, "z": 6.0 },
+      "pivotRule": "natural_embed",
+      "lodTier": "tierXL",
+      "meshVariants": ["nat_scan_cliff_face__continuous_coastal_wall", "nat_scan_cliff_face__jointed_rock_wall", "nat_scan_cliff_face__mossy_layered_face", "nat_scan_cliff_face__mountainside_buttress", "nat_scan_cliff_face__upright_sedimentary_wall"],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": { "yawDeg": [0, 360], "maxTiltDeg": 6, "scaleRange": [0.9, 1.1], "nonUniformMax": 0.0 },
+        "V6_ClusterSpread": { "pattern": "Single" }
+      },
+      "spawningRules": { "maxSlopeDeg": 80 }
+    },
+    {
+      "id": "nat_scan_coast_rock",
+      "nameJa": "実写の海岸岩（波食の岩）",
+      "domain": "NAT",
+      "priority": "P1",
+      "tier": "L",
+      "eraTags": ["natural"],
+      "biomeTags": ["coast"],
+      "structureTags": {},
+      "dimensionsM": { "x": 4.0, "y": 1.6, "z": 3.0 },
+      "pivotRule": "natural_embed",
+      "lodTier": "tierL",
+      "meshVariants": ["nat_scan_coast_rock__wave_cut_shore_rock"],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": { "yawDeg": [0, 360], "maxTiltDeg": 6, "scaleRange": [0.8, 1.3], "nonUniformMax": 0.0 },
+        "V6_ClusterSpread": { "pattern": "Single" }
+      },
+      "spawningRules": { "maxSlopeDeg": 35 }
+    },
+    {
+      "id": "nat_alpine_conifer",
+      "nameJa": "高山の針葉樹（成木・中木・遠景の群落）",
+      "domain": "NAT",
+      "priority": "P1",
+      "tier": "XL",
+      "eraTags": ["natural"],
+      "biomeTags": ["alpine", "taiga"],
+      "ecologyRole": "tree",
+      "structureTags": {},
+      "dimensionsM": { "x": 6.0, "y": 18.0, "z": 6.0 },
+      "pivotRule": "natural_embed",
+      "lodTier": "tierXL",
+      "meshVariants": ["nat_alpine_conifer__far_fir_ridge_14", "nat_alpine_conifer__far_fir_stand_9", "nat_alpine_conifer__fir_b", "nat_alpine_conifer__fir_c", "nat_alpine_conifer__mature_fir_a"],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": { "yawDeg": [0, 360], "maxTiltDeg": 6, "scaleRange": [0.8, 1.25], "nonUniformMax": 0.0 },
+        "V6_ClusterSpread": { "pattern": "Single" }
+      },
+      "spawningRules": { "maxSlopeDeg": 30 }
+    },
+    {
+      "id": "nat_riparian_fir",
+      "nameJa": "渓畔のモミ",
+      "domain": "NAT",
+      "priority": "P1",
+      "tier": "XL",
+      "eraTags": ["natural"],
+      "biomeTags": ["alpine", "riparian", "taiga"],
+      "ecologyRole": "tree",
+      "structureTags": {},
+      "dimensionsM": { "x": 5.0, "y": 16.0, "z": 5.0 },
+      "pivotRule": "natural_embed",
+      "lodTier": "tierXL",
+      "meshVariants": ["nat_riparian_fir__alpine_fir"],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": { "yawDeg": [0, 360], "maxTiltDeg": 6, "scaleRange": [0.8, 1.2], "nonUniformMax": 0.0 },
+        "V6_ClusterSpread": { "pattern": "Single" }
+      },
+      "spawningRules": { "maxSlopeDeg": 30 }
+    },
+    {
+      "id": "nat_coastal_shrub",
+      "nameJa": "海岸の低木（低いウルシ類）",
+      "domain": "NAT",
+      "priority": "P1",
+      "tier": "M",
+      "eraTags": ["natural"],
+      "biomeTags": ["coast"],
+      "ecologyRole": "shrub",
+      "structureTags": {},
+      "dimensionsM": { "x": 1.8, "y": 0.9, "z": 1.8 },
+      "pivotRule": "natural_embed",
+      "lodTier": "tierM",
+      "meshVariants": ["nat_coastal_shrub__low_searsia"],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": { "yawDeg": [0, 360], "maxTiltDeg": 6, "scaleRange": [0.7, 1.3], "nonUniformMax": 0.0 },
+        "V6_ClusterSpread": { "pattern": "Single" }
+      },
+      "spawningRules": { "maxSlopeDeg": 30 }
+    },
+    {
+      "id": "set_backyard_shed",
+      "nameJa": "裏庭の物置小屋",
+      "domain": "SET",
+      "priority": "P1",
+      "tier": "L",
+      "eraTags": ["modern"],
+      "biomeTags": ["urban", "suburban"],
+      "structureTags": {},
+      "dimensionsM": { "x": 3.0, "y": 2.6, "z": 2.4 },
+      "pivotRule": "stackable_upright",
+      "lodTier": "tierL",
+      "meshVariants": ["cabin"],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": { "yawDeg": [0, 360], "maxTiltDeg": 0, "scaleRange": [1.0, 1.0], "nonUniformMax": 0.0 },
+        "V6_ClusterSpread": { "pattern": "Single" }
+      },
+      "spawningRules": { "maxSlopeDeg": 8 }
+    },
+    {
+      "id": "set_parked_hatchback",
+      "nameJa": "駐車中の5ドア車",
+      "domain": "SET",
+      "priority": "P1",
+      "tier": "L",
+      "eraTags": ["modern"],
+      "biomeTags": ["urban", "suburban"],
+      "structureTags": {},
+      "dimensionsM": { "x": 4.2, "y": 1.5, "z": 1.8 },
+      "pivotRule": "stackable_upright",
+      "lodTier": "tierL",
+      "meshVariants": ["parked_hatchback"],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": { "yawDeg": [0, 360], "maxTiltDeg": 0, "scaleRange": [1.0, 1.0], "nonUniformMax": 0.0 },
+        "V6_ClusterSpread": { "pattern": "Single" }
+      },
+      "spawningRules": { "maxSlopeDeg": 6 }
     }
   ]
 }

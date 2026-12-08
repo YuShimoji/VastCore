@@ -246,6 +246,28 @@ namespace Vastcore.RegionMap
             return new Color(profile.MossR, profile.MossG, profile.MossB, 1f);
         }
 
+        /// <summary>変種名がモデルに無かった回数（黙って消さずに近い変種へ戻した回数）。</summary>
+        public static int VariantFallbacks;
+
+        /// <summary>
+        /// 変種名に合うモデル。完全一致、次に「原型ID__変種名」の一致。どちらも無ければ番号で選んだ別の変種へ戻し、
+        /// <see cref="VariantFallbacks"/> を数える（以前は配置ごと消えていた）。モデルが1つも無ければ null。
+        /// </summary>
+        public static RegionPropModel MatchVariant(IReadOnlyList<RegionPropModel> models, string variant, int memberIndex)
+        {
+            if (models == null || models.Count == 0) return null;
+            if (!string.IsNullOrEmpty(variant))
+            {
+                for (int i = 0; i < models.Count; i++)
+                    if (models[i].Variant == variant) return models[i];
+                string suffix = "__" + variant;
+                for (int i = 0; i < models.Count; i++)
+                    if (models[i].Variant != null && models[i].Variant.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)) return models[i];
+            }
+            VariantFallbacks++;
+            return models[(memberIndex & int.MaxValue) % models.Count];
+        }
+
         /// <summary>カタログ ID の頭（nat_・rub_ …）をドメインのフォルダの名前（NAT・RUB …）にする。</summary>
         public static string DomainOf(string catalogId)
         {
