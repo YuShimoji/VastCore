@@ -35,6 +35,8 @@ namespace Vastcore.RegionMap
         private const float WideCurtainProjection = 1.60f;
         private const float ColonyMaxHeight = 2f;
         private const float BaseWindAngle = -0.94f; // Flows toward screen-right in grassland-trail (+east, +south).
+        // Shader sway: sideways bend in metres per square metre of rise (a 0.8 m tip moves about 0.15 m in a gust).
+        private const float WindBend = 0.24f;
         // Streamed ground: main-thread time for turning finished tiles into meshes, and worker builds at once.
         private const float UploadBudgetMs = 1.5f;
         private const int MaxBuildsInFlight = 3;
@@ -474,6 +476,8 @@ namespace Vastcore.RegionMap
             material.SetFloat("_GrasslandContinuous", HasCanopy(style) ? 1f : 0f);
             material.SetFloat("_GrasslandColonies", colonies ? 1f : 0f);
             material.SetVector("_MeadowLeafTint", Vector4.one);
+            // Sway along the same direction the blades lean at build time (tiles are not rotated, so mesh XZ is world XZ).
+            material.SetVector("_GrasslandWind", new Vector4(Mathf.Cos(BaseWindAngle), Mathf.Sin(BaseWindAngle), WindBend, 1f));
             if (!UsesTussocks(style)) return material;
             string texturePath = colonies ? "RegionMap3D/MeadowClumps" : TussockAtlas;
             Texture2D atlas = Resources.Load<Texture2D>(texturePath);
@@ -701,7 +705,7 @@ namespace Vastcore.RegionMap
                     if (targetLayer == DistantLayer)
                     {
                         BuildColonySurface(lookPart, offX, offZ, gridCell, sizeM, sliceProps);
-                        PlantColonyCurtains(22, baseSalt, targetLayer);
+                        PlantColonyCurtains(26, baseSalt, targetLayer);
                         return;
                     }
                     if (targetLayer == ShortGrassLayer)
@@ -739,6 +743,10 @@ namespace Vastcore.RegionMap
                             if (cLayer == DetailLayer ? trail > 0.10f : (trail > 0.02f || shoulder > 0.35f)) continue;
                             float baseCover = cLayer == DistantLayer ? 0.94f : Mathf.Lerp(0.86f, 0.99f, growth);
                             float cover = baseCover * RegionNoise.Smooth(0.74f, 0.96f, normalY);
+                            // Openings and clump heights only on the middle boards (seen from above as patches). The near boards keep
+                            // their full, even overlap: any gap or shorter board there shows the board's straight ends and root band
+                            // (tried three ways on 2026-12-09); near variation waits for real blades (stage 2).
+                            if (cLayer == 0) cover *= 1f - Opening(tileEast + x, tileSouth + z);
                             if (RegionNoise.Hash01(ix, iz, plantSalt + 2) >= cover) continue;
                             if (sliceProps != null && Mathf.Abs(tileEast + x - tEast) < 9f && Mathf.Abs(tileSouth + z - tSouth) < 7f &&
                                 OnRock(sliceProps, px, pz)) continue;
@@ -748,7 +756,10 @@ namespace Vastcore.RegionMap
                             float variantPick = RegionNoise.Hash01(ix, iz, plantSalt + 8);
                             float windWave = Noise((tileEast + x) / 28f + 11f, (tileSouth + z) / 23f - 7f) - 0.5f;
                             float angleJitter = cLayer == DetailLayer ? 0.24f : (cLayer == 0 ? 0.56f : 0.46f);
-                            float windAngle = BaseWindAngle + windWave * 0.42f + (RegionNoise.Hash01(ix, iz, plantSalt + 9) - 0.5f) * angleJitter;
+                            float clumpWeight = cLayer == DetailLayer ? 0.5f : cLayer == 0 ? 0.8f : 0.45f;
+                            float windAngle = BaseWindAngle + windWave * 0.42f + (RegionNoise.Hash01(ix, iz, plantSalt + 9) - 0.5f) * angleJitter
+                                + ClumpLean(tileEast + x, tileSouth + z) * clumpWeight;
+                            float clumpHeight = cLayer == 0 ? Mathf.Lerp(0.66f, 1.22f, ClumpHeight(tileEast + x, tileSouth + z)) : 1f;
                             var slope = new Vector2(-lookPart.Normals[3 * v], lookPart.Normals[3 * v + 2]) / normalY;
                             Vector3 groundNormal = new Vector3(lookPart.Normals[3 * v], normalY, -lookPart.Normals[3 * v + 2]);
                             var foot = new Vector3(x, height - 0.065f, -z);
@@ -769,14 +780,15 @@ namespace Vastcore.RegionMap
                             else if (cLayer == 0)
                             {
                                 float w = Mathf.Lerp(2.90f, 3.85f, size) * trailWidthScale;
-                                float h = Mathf.Lerp(0.54f, 0.88f, 0.55f * growth + 0.45f * size) * trailScale;
+                                float h = Mathf.Lerp(0.54f, 0.88f, 0.55f * growth + 0.45f * size) * trailScale * clumpHeight;
                                 int tileA = variantPick > 0.52f ? 1 : 0;
                                 AddWideCurtain(foot, root, light, groundNormal, slope, windAngle, windAngle - 0.48f, w, h, 0.58f, 3);
                                 AddWideCurtain(foot, root, light, groundNormal, slope, windAngle, windAngle + 0.44f, w * 0.96f, h * 1.02f, 0.32f, tileA);
                             }
                             else
                             {
-                                float w = Mathf.Lerp(6.20f, 8.40f, size);
+                                // Narrower than the former 6.2-8.4 m so a single card does not stand out as a tooth on the ridge.
+                                float w = Mathf.Lerp(4.60f, 6.30f, size);
                                 float h = Mathf.Lerp(0.62f, 1.04f, 0.60f * growth + 0.40f * size);
                                 int tileB = variantPick > 0.48f ? 1 : 0;
                                 AddWideCurtain(foot, root, light, groundNormal, slope, windAngle, windAngle - 0.44f, w, h, 0.64f, 3);
@@ -808,6 +820,8 @@ namespace Vastcore.RegionMap
                             if (trail > 0.10f) continue;
                             float shoulder = sliceProps != null ? TrailShoulder(tileEast + x - tEast, tileSouth + z - tSouth) : 0f;
                             float cover = Mathf.Lerp(0.84f, 0.98f, growth) * RegionNoise.Smooth(0.75f, 0.96f, normalY);
+                            // A few stray blades stay in the openings so the turf there is short, not bare.
+                            cover *= 1f - 0.65f * Opening(tileEast + x, tileSouth + z);
                             if (RegionNoise.Hash01(ix, iz, plantSalt + 2) >= cover) continue;
                             if (sliceProps != null && Mathf.Abs(tileEast + x - tEast) < 9f && Mathf.Abs(tileSouth + z - tSouth) < 7f &&
                                 OnRock(sliceProps, px, pz)) continue;
@@ -815,11 +829,13 @@ namespace Vastcore.RegionMap
 
                             float size = RegionNoise.Hash01(ix, iz, plantSalt + 3);
                             float windWave = Noise((tileEast + x) / 28f + 11f, (tileSouth + z) / 23f - 7f) - 0.5f;
-                            float windAngle = BaseWindAngle + windWave * 0.42f;
+                            float windAngle = BaseWindAngle + windWave * 0.42f + ClumpLean(tileEast + x, tileSouth + z);
+                            float clumpHeight = Mathf.Lerp(0.58f, 1.24f, ClumpHeight(tileEast + x, tileSouth + z));
                             var slope = new Vector2(-lookPart.Normals[3 * v], lookPart.Normals[3 * v + 2]) / normalY;
                             Vector3 groundNormal = new Vector3(lookPart.Normals[3 * v], normalY, -lookPart.Normals[3 * v + 2]);
                             var foot = new Vector3(x, height - 0.045f, -z);
-                            AddCloseAccentBlades(foot, groundNormal, slope, growth, lookPart.Sun[v], size, shoulder, windAngle, ix, iz, plantSalt, spacing);
+                            AddCloseAccentBlades(foot, groundNormal, slope, growth, lookPart.Sun[v], size, shoulder, windAngle, ix, iz, plantSalt, spacing,
+                                clumpHeight);
                         }
                     }
                 }
@@ -1387,6 +1403,23 @@ namespace Vastcore.RegionMap
             float patch = 0.57f * Noise(along / 62f, across / 29f) +
                 0.43f * Noise(along / 15f + 17f, across / 5.5f - 9f);
             return RegionNoise.Smooth(0.23f, 0.76f, patch * 0.71f + moisture * 0.29f);
+        }
+
+        // Clumps a few metres across stand taller or lower (0 low, 1 tall) and lean their own way (radians, mostly within
+        // about +-0.5), so the sward is not combed in one direction. Shared by the curtains and the close blades.
+        private static float ClumpHeight(float x, float z)
+        {
+            float n = 0.65f * Noise(x / 3.6f + 41f, z / 3.1f - 23f) + 0.35f * Noise(x / 1.4f - 5f, z / 1.7f + 13f);
+            return RegionNoise.Smooth(0.22f, 0.78f, n);
+        }
+
+        private static float ClumpLean(float x, float z) => (Noise(x / 5.2f - 19f, z / 4.6f + 7f) - 0.5f) * 2.2f;
+
+        // Grazed or trodden openings where the short turf shows: 0 in the sward, up to 1 in the middle of an opening.
+        private static float Opening(float x, float z)
+        {
+            float n = 0.7f * Noise(x / 6.5f + 3f, z / 5.8f + 29f) + 0.3f * Noise(x / 2.2f - 37f, z / 2.4f + 2f);
+            return RegionNoise.Smooth(0.60f, 0.74f, n);
         }
 
         private static float Noise(float x, float z)

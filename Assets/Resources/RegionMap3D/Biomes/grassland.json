@@ -107,7 +107,7 @@
       "role": "pebbles",
       "rings": ["near"],
       "spacingM": 6,
-      "density": 0.12,
+      "density": 0.05,
       "patchScaleM": 60,
       "patchContrast": 0.6,
       "cluster": [1, 2],

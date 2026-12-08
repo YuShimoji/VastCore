@@ -10,6 +10,7 @@ Shader "Vastcore/RegionGrasslandCover"
         [HideInInspector] _MeadowLeafTint ("Meadow leaf tint", Vector) = (1, 1, 1, 1)
         [HideInInspector] _SwardCurtains ("Parallel sward boards", Float) = 0
         [HideInInspector] _SwardNear ("Near boards dissolve between these camera distances (m)", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _GrasslandWind ("Wind: world XZ direction, bend per metre squared, gust speed", Vector) = (0.59, -0.81, 0.24, 1.0)
         [NoScaleOffset] _MeadowTussocks ("Meadow tussocks", 2D) = "white" {}
         [NoScaleOffset] _MeadowClumps ("Meadow clumps", 2D) = "white" {}
         [NoScaleOffset] _MeadowFarCanopy ("Meadow far canopy", 2D) = "white" {}
@@ -48,7 +49,27 @@ Shader "Vastcore/RegionGrasslandCover"
                 float4 _MeadowLeafTint;
                 float _SwardCurtains;
                 float4 _SwardNear;
+                float4 _GrasslandWind;
             CBUFFER_END
+
+            // Sideways bend of a grass vertex rise metres above its root, in object space. Gust bands roll along the wind and a
+            // finer flutter differs per plant. The root stays put; the bend grows with the square of the rise like a bent stem.
+            // Far grass stays still so the distant canopy does not shimmer.
+            float3 GrasslandWindBend(float3 rootWS, float rise, float eyeDistance)
+            {
+                if (rise <= 0.0 || _GrasslandWind.z <= 0.0) return 0.0;
+                float2 dir = _GrasslandWind.xy * rsqrt(max(1e-4, dot(_GrasslandWind.xy, _GrasslandWind.xy)));
+                float t = _Time.y * _GrasslandWind.w;
+                float along = dot(rootWS.xz, dir);
+                float across = dot(rootWS.xz, float2(-dir.y, dir.x));
+                float gust = 0.5 + 0.5 * sin(along * 0.085 - t * 1.35 + sin(across * 0.031) * 2.2);
+                gust *= gust;
+                float flutter = sin(t * 2.9 + dot(rootWS.xz, float2(0.73, 1.21))) * 0.62
+                    + sin(t * 4.7 + rootWS.x * 1.37 - rootWS.z * 0.91) * 0.38;
+                float bend = _GrasslandWind.z * rise * rise * (0.30 + 0.70 * gust + 0.22 * flutter);
+                bend *= 1.0 - smoothstep(110.0, 220.0, eyeDistance);
+                return TransformWorldToObjectDir(float3(dir.x, 0.0, dir.y), false) * bend;
+            }
             #if defined(GRASSLAND_TUSSOCKS)
             TEXTURE2D(_MeadowTussocks);
             SAMPLER(sampler_MeadowTussocks);
@@ -146,9 +167,18 @@ Shader "Vastcore/RegionGrasslandCover"
                 float3 stand = GrasslandColony(metres, rootWS.y, GrasslandTerrainSlope(groundNormal), input.plant.a);
                 if (layer > 2.5 && eyeDistance > 125.0)
                 {
+                    // A small lift keeps a soft fringe on the ridge; a larger one showed each card's top as a sawtooth.
                     float viewSlope = abs(dot(_WorldSpaceCameraPos - rootWS, groundNormal)) / max(1.0, eyeDistance);
                     float ridgeProfile = smoothstep(125.0, 195.0, eyeDistance) * (1.0 - smoothstep(0.055, 0.20, viewSlope));
-                    offset.y += max(0.0, offset.y) * ridgeProfile * 0.40;
+                    offset.y += max(0.0, offset.y) * ridgeProfile * 0.15;
+                }
+                if (layer < 2.5 && _SwardCurtains < 0.5)
+                {
+                    // Seen from well above (the 38 m overview), the middle boards show their faces as a scale pattern. Thin them to
+                    // their dense core there (a higher alpha cutoff). Only beyond 25 m: near the eye the same cut leaves the dense
+                    // root band of each board as a log on the ground.
+                    float viewDown = (_WorldSpaceCameraPos.y - rootWS.y) / max(1.0, eyeDistance);
+                    fade *= lerp(1.0, 0.55, smoothstep(0.30, 0.60, viewDown) * smoothstep(25.0, 45.0, eyeDistance));
                 }
 
                 float scale = fade > 0.01 ? lerp(0.86, 1.0, fade) : 0.0;
@@ -169,6 +199,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 float3 offset = input.positionOS.xyz - root;
                 float3 rootWS = TransformObjectToWorld(root);
                 float eyeDistance = distance(rootWS, _WorldSpaceCameraPos);
+                offset += GrasslandWindBend(rootWS, offset.y, eyeDistance);
                 float layer = input.rootAndLayer.w;
                 float2 band = layer > 1.5 ? float2(8.0, 16.0) : layer > 0.5 ? float2(18.0, 33.0) : float2(38.0, 86.0);
                 float reach = lerp(0.74, 1.0, input.plant.g);
@@ -355,13 +386,15 @@ Shader "Vastcore/RegionGrasslandCover"
                     // Align close 3D accent blades with the calibrated dry-olive meadow curtain palette.
                     half hNorm = saturate(offset.y * 1.45h);
                     if (swardBlade) hNorm = lerp(0.35h, 1.0h, hNorm);
-                    half3 bladeBase = RegionDisplayToLinear(half3(0.18h, 0.21h, 0.10h));
-                    half3 bladeMid = RegionDisplayToLinear(half3(0.34h, 0.37h, 0.17h));
-                    half3 bladeTip = RegionDisplayToLinear(half3(0.45h, 0.45h, 0.22h));
+                    half3 bladeBase = RegionDisplayToLinear(half3(0.15h, 0.21h, 0.09h));
+                    half3 bladeMid = RegionDisplayToLinear(half3(0.29h, 0.39h, 0.16h));
+                    half3 bladeTip = RegionDisplayToLinear(half3(0.42h, 0.49h, 0.21h));
                     half3 headCol = RegionDisplayToLinear(half3(0.60h, 0.54h, 0.27h));
                     half3 cBlade = hNorm < 0.45h
                         ? lerp(bladeBase, bladeMid, hNorm / 0.45h)
                         : lerp(bladeMid, bladeTip, (hNorm - 0.45h) / 0.55h);
+                    // Blades on poor ground (low growth) dry toward straw, as on the curtains.
+                    cBlade *= lerp(half3(1.20h, 1.00h, 0.68h), half3(1.0h, 1.0h, 1.0h), smoothstep(0.18h, 0.58h, input.plant.r));
                     cBlade = lerp(cBlade, headCol, input.plant.a * smoothstep(0.25h, 0.75h, hNorm));
                     cBlade *= lerp(0.84h, 1.14h, input.plant.g);
                     leafLinear = cBlade * lerp(swardBlade ? 0.84h : 0.56h, 1.04h, smoothstep(0.05h, 0.70h, hNorm));
@@ -430,15 +463,13 @@ Shader "Vastcore/RegionGrasslandCover"
                     if (abs(trailOff.x) < 25.0 && abs(trailOff.y) < 18.0)
                         photo.a *= 1.0h - GrasslandTrailWear(trailOff);
                 }
-                if (_SwardCurtains > 0.5)
-                {
-                    // A sward board ends inside the sward: thin its blades over the last part (wider toward the tips) so the
-                    // straight cut of the atlas tile never shows as a card edge.
-                    half tileU = frac(i.atlasAndFade.x * 2.0);
-                    half tileRow = frac(i.atlasAndFade.y * 2.0);
-                    half endDistance = min(tileU, 1.0h - tileU);
-                    photo.a *= smoothstep(0.015h, lerp(0.10h, 0.28h, tileRow), endDistance);
-                }
+                // Far boards (and package sward boards) fade their blades over the last part of the tile (wider toward the tips),
+                // so the straight cut of the atlas tile never shows as a card edge or as a tooth on the ridge. Near accepted boards
+                // keep their full ends: tapering them thins the even overlap that hides them.
+                half endThin = max(_SwardCurtains, smoothstep(60.0h, 110.0h, i.atlasAndFade.w));
+                half tileU = frac(i.atlasAndFade.x * 2.0);
+                half tileRow = frac(i.atlasAndFade.y * 2.0);
+                photo.a *= lerp(1.0h, smoothstep(0.015h, lerp(0.10h, 0.28h, tileRow), min(tileU, 1.0h - tileU)), endThin);
                 half cutoff = lerp(0.96h, 0.34h, i.atlasAndFade.z);
                 half edge = max(fwidth(photo.a), 0.12h);
                 clip(photo.a - cutoff);
@@ -466,7 +497,8 @@ Shader "Vastcore/RegionGrasslandCover"
                 half3 canopyRef = CalibrateMeadowOlive(half3(0.044h, 0.070h, 0.009h), 0.50h);
                 texLinear = lerp(texLinear, max(texLinear, canopyRef), (1.0h - smoothstep(0.0h, 0.62h, tileV)) * rootLift);
 
-                half3 patchTint = lerp(half3(1.14h, 1.02h, 0.82h), half3(0.86h, 1.02h, 0.84h), wave)
+                // Summer mixed meadow (2026-12-09): about seven tenths green, the dry tint only on the poorest ground.
+                half3 patchTint = lerp(half3(1.12h, 1.01h, 0.80h), half3(0.80h, 1.06h, 0.78h), smoothstep(0.10h, 0.62h, wave))
                     * lerp(0.92h, 1.08h, variation) * lerp(0.84h, 1.16h, standWave);
                 half3 leafTint = _MeadowLeafTint.w > 0.5h ? _MeadowLeafTint.rgb : half3(1.0h, 1.0h, 1.0h);
                 half3 albedo = texLinear * patchTint * leafTint;
