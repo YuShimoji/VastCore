@@ -510,6 +510,38 @@ namespace Vastcore.RegionMap
         }
 
         /// <summary>
+        /// 台地の崖（傾き 1.2 以上）の勾配の向きを、前後 2 セル（5×5、Sobel）で求め直す。大きさは中心差分のまま。
+        /// 格子に斜めの崖は 1 セルずつの階段なので、中心差分の向きが頂点ごとに x 寄りと z 寄りに入れ替わり、
+        /// 全高を通る約 2 m 間隔の縦の明暗と、トライプラナーの貼り方の切り替わりになって見えた。
+        /// </summary>
+        private static void SteepDirection(float[] height, int n, int i, int j, ref float slopeX, ref float slopeZ)
+        {
+            float magnitude = (float)Math.Sqrt(slopeX * slopeX + slopeZ * slopeZ);
+            float steep = RegionNoise.Smooth(1.2f, 3f, magnitude);
+            if (steep <= 0f) return;
+            float gx = 0f, gz = 0f;
+            for (int dj = -2; dj <= 2; dj++)
+            {
+                int jj = Math.Min(n - 1, Math.Max(0, j + dj));
+                for (int di = -2; di <= 2; di++)
+                {
+                    int ii = Math.Min(n - 1, Math.Max(0, i + di));
+                    float h = Ground(height[ii + jj * n]);
+                    gx += SobelSmooth[dj + 2] * SobelSlope[di + 2] * h;
+                    gz += SobelSmooth[di + 2] * SobelSlope[dj + 2] * h;
+                }
+            }
+            float wide = (float)Math.Sqrt(gx * gx + gz * gz);
+            if (wide < 1e-6f) return;
+            float x = gx / wide * magnitude, z = gz / wide * magnitude;
+            slopeX += (x - slopeX) * steep;
+            slopeZ += (z - slopeZ) * steep;
+        }
+
+        private static readonly float[] SobelSmooth = { 1f, 4f, 6f, 4f, 1f };
+        private static readonly float[] SobelSlope = { -1f, -2f, 0f, 2f, 1f };
+
+        /// <summary>
         /// 高さの格子を地形の部品にする。頂点 (i, j) は (minX + i * cell, 高さ, minZ + j * cell)。
         /// hole を渡すと、頂点の番号がその範囲に入る四角を抜く（内側の地形が入る所）。
         /// </summary>
@@ -525,6 +557,7 @@ namespace Vastcore.RegionMap
             var tint = new float[n * n];
             float[] cliff = data.Cliff;
             float[] talus = data.Talus;
+            bool mesa = data.Caprock != null;
             Parallel.For(0, n, j =>
             {
                 for (int i = 0; i < n; i++)
@@ -537,6 +570,7 @@ namespace Vastcore.RegionMap
                     int up = i + (j > 0 ? j - 1 : j) * n, down = i + (j < n - 1 ? j + 1 : j) * n;
                     float slopeX = (Ground(height[right]) - Ground(height[left])) / ((right - left) * cell);
                     float slopeZ = (Ground(height[down]) - Ground(height[up])) / ((down - up) / n * cell);
+                    if (mesa) SteepDirection(height, n, i, j, ref slopeX, ref slopeZ);
                     float length = (float)Math.Sqrt(slopeX * slopeX + 1f + slopeZ * slopeZ);
                     normals[v * 3] = -slopeX / length;
                     normals[v * 3 + 1] = 1f / length;

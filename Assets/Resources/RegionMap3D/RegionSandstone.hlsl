@@ -401,11 +401,15 @@ half3 SandstoneGround(float3 p, float3 n, float4 surface, SandNoiseSet s, inout 
     float along = (weights.x * p.z + weights.z * p.x) / max(weights.x + weights.z, 1e-4);
     float face = 1.0 - smoothstep(0.38, 0.73, n.y);
     float patches = SandTriplanar(p * float3(0.085, 0.033, 0.085) + 21.3, weights);
-    float varnish = max(SandVarnish(along, bedHeight, formation), 0.22 * smoothstep(0.55, 0.8, patches)) * face * (1.0 - mud);
+    // 崩落跡（岩が剥がれ落ちた新しい面）は、黒い筋も古い汚れも無く、明るい桃色がかった色（RegionTerrainView.SandstoneChannels が
+    // 岩屑の無い崖の面にだけ、負の surface.x で渡す）
+    float scar = saturate(-surface.x);
+    float varnish = max(SandVarnish(along, bedHeight, formation), 0.22 * smoothstep(0.55, 0.8, patches)) * face * (1.0 - mud) * (1.0 - scar);
     half3 cliffDetail = SandRole(0, wCliff * SandTop2(eCliff, float4(eMud, eTalus, eSand, eCrust), eSediment), c, extra);
     half3 mudDetail = SandRole(1, wMud * SandTop2(eMud, float4(eCliff, eTalus, eSand, eCrust), eSediment), c, extra);
     rock = lerp(SandTint(rock, 0, c.farFade) * formationTone, SandTint(rock, 1, c.farFade), mud) * lerp(cliffDetail, mudDetail, mud);
     rock = lerp(rock, float3(0.24, 0.17, 0.15) * (0.78 + 0.50 * mineral), varnish * 0.85);
+    rock = lerp(rock, rock * float3(1.22, 1.12, 1.02) + float3(0.03, 0.02, 0.01), 0.75 * scar * face);
     extra.rockMaterial = rockFace * rockMaterial;
 
     float sandPatch = 0.52 * broad + 0.30 * mottling + 0.18 * grains;

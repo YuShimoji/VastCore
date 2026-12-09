@@ -101,6 +101,7 @@ namespace Vastcore.RegionMap
                 int n = data.Resolution;
                 float cell = data.CellMeters;
                 uint seed = unchecked((uint)data.Spec.Seed * 2654435761u + 977u);
+                float[] scarMap = data.MesaScar;
                 double span = (n - 1) * (double)cell;
                 for (int tier = 0; tier < TierCount; tier++)
                 {
@@ -127,6 +128,13 @@ namespace Vastcore.RegionMap
                             float clump = 0.35f + 1.3f * RegionNoise.Smooth(-0.35f, 0.45f,
                                 RegionNoise.Fbm((float)(wx / 33.0) + tier * 5.1f, (float)(wz / 33.0) - tier * 3.7f, 2, seed + 31u));
                             float density = coarse < 0f ? Density(tier, amount) : SortedDensity(tier, amount, coarse);
+                            // 崩落跡の真下は、剥がれ落ちた岩の山：背丈を超える岩（段 3〜5）を 3 倍まで増やし、まとまりのむらを消す
+                            if (scarMap != null && tier >= 3 && amount > 0.05f)
+                            {
+                                float pile = Sample(scarMap, n, lx, lz);
+                                density *= 1f + 2f * pile;
+                                if (pile > 0.3f && clump < 1f) clump = 1f;
+                            }
                             if (RegionNoise.Hash01(ix, iz, tierSeed + 3u) >= density * clump) continue;
 
                             int cx = (int)(lx + 0.5f), cz = (int)(lz + 0.5f);

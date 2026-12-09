@@ -420,7 +420,15 @@ namespace Vastcore.RegionMap
             float wet = data.WaterCoverage != null ? data.WaterCoverage[i] : 0f;
             float dryLand = data.Height[i] <= 0f || data.LakeDepth[i] > 0f ? 0f
                 : (1f - Mathf.Clamp01(wet)) * RegionNoise.Smooth(0.42f, 0.30f, data.Moisture[i]);
-            return new Vector4(data.Talus[i], y - data.MesaContactHeight[i],
+            // x は Talus。岩屑の無い崖の面（Talus がほぼ 0）では、崩落跡の新しい面の度合いを負の値で渡す
+            // （RegionSandstone.hlsl の SandScar。Talus の読み方は smoothstep(0.04, ...) なので、負の値は Talus 0 のまま）
+            float talus = data.Talus[i];
+            if (talus < 0.02f && data.MesaScar != null)
+            {
+                float scar = RegionNoise.Smooth(0.82f, 0.97f, data.MesaScar[i]);
+                if (scar > 0f) talus = -scar;
+            }
+            return new Vector4(talus, y - data.MesaContactHeight[i],
                 Mathf.InverseLerp(0.10f, 0.32f, data.Moisture[i]), dryLand);
         }
 
