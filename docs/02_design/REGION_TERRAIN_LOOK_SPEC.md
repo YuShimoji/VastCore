@@ -161,21 +161,7 @@ UE の乾燥地サンプルはモアブで採取した岩と地表の高密度�
 
 探索再生中に地点を選び、`Vastcore > Region Map > Open 3D Mesa Look (far, mid, near)` で雲量・時刻・横断時間を地上へ渡す。右ドラッグで見回す。自作の空も同じ雲の地図を使う。[seed 7 の照合](../../artifacts/region-map/mesa-cloud-20261126/handoff-readiness/from-explorer.txt)
 
-2026-11-27、thank 端末の正本に Weather Maker を導入し URP を設定。PC・Mobile の描画設定を維持した。seed 9・X43.61／Y76.92 で `85c2730` の69・75秒と `fb4a838` の69秒を通常の探索入口から撮影。大きな雲帯と晴れ間は対応するが、個々の輪郭は追いにくい。日陰では砂礫の差が弱く、崖の縞が目立つ。編集モードの撮影では空が黒く、比較は再生中に実施した。[画面・計測（thank 端末）](../../artifacts/region-map/mesa-cloud-20261126/weather-maker-installed/)
-
-seed 9 では両層を含む空を、同じ地図を使って2Dと地上の空で69秒・75秒に撮った。比較の3D画像は地上の5方向を低層雲の高さへ投影し、地図と同じ向きにしたもの。砂・礫を段3の取り込み口に仮置きして、PC品質・GTX 1650 Ti・1600×900の同期描画を各48回測った。素材ありの中央値は31.84〜43.08ms、中景・近景で切より2.72・2.50ms長い。CPU・GPUを含む読み戻しまでの値。[2時刻の雲](../../artifacts/region-map/mesa-cloud-20261126/readiness-final-seed9/cloud-two-times.jpg)・[描画時間](../../artifacts/region-map/mesa-cloud-20261126/readiness-final-seed9/surface-timing.txt)
-
-2Dと3Dは32×32の流れの格子を同じ三角形で補間し、同じ濃度画像を画素の中心から双線形で読む。従来の3Dの計算と地図の濃度をseed 9の近傍400点で比べると、低い雲の差は0〜1の尺度で最大0.12247だった。修正後は地図との差が0.00005未満（69秒・75秒、上下両層）。
-
-5.2節の雲の照合（2時刻の移動、上層、真上からの撮影、地形を含む俯瞰と深度）と、崖下の暗部・床の間接光・崩落岩の日照の比較の記録（8段落）は、[履歴](../archive/REGION_MAP_EXPLORATION_HISTORY.md) の「2026-11-27 REGION_TERRAIN_LOOK_SPEC 5.2節から移した記録」へ原文のまま移した（未確認は今も効く）。
-
-別地点のseed 8（X82.93144／Y62.38425）でも、PC品質で遠景・中景・崖下を撮影できた。砂・礫の素材は比較用に置き、既定への採用は本人の判断。[seed 8 の遠景・中景・崖下](../../artifacts/region-map/mesa-cloud-20261126/readiness-final-seed8/mesa-views.jpg)
-
-通常の探索メニューから、seed 9の崖下（X43.61／Y76.92、69秒）とseed 8の平地（X82.93144／Y62.38425、75秒）を開いた。各動画は同条件の地図1.5秒とGameビューでカメラを75度回した3秒をつないだもの。Ground054（砂）とGround081（礫）は比較用に適用。自作の空、PC品質、GTX 1650 Ti、1600×900、VSyncなしで撮影前の120フレームを測り、中央値／95パーセンタイルはseed 9で21.44／25.92ms、seed 8で12.61／16.84ms。Unity Editorのフレーム間隔。[崖下の動画](../../artifacts/region-map/mesa-cloud-20261126/normal-route/mesa-route-seed9.mp4)・[平地の動画](../../artifacts/region-map/mesa-cloud-20261126/normal-route/mesa-route-seed8.mp4)
-
-Weather Makerを使う通常の見回しでは、立ち上がりを待った後、地平線の2方向を手動描画し、同じ更新内で見回し中の視点、地形、描画先、後処理を復元する。空の色を読めなければ条件の霞を使う。自作の空の小さな試験シーンで両方向の色の取得と状態復元を確認し、計測前後の画像はバイト一致した。Weather Maker本体での色と見回しは未確認。[Unity Camera.Render](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Camera.Render.html)・[検証ログ](../../artifacts/region-map/mesa-cloud-20261126/haze-transition/result.txt)
-
-地形シェーダーの照り返し係数は、上を向く地面で0.10、垂直な岩壁で0.55。他の条件が同じでも壁に多く届く。床の礫を見せるには、壁の照り返しを増やす試験に加え、地面に届く間接光と溝・岩の接点での陰影を場面内で確かめる。[地形シェーダー](../../Assets/Resources/RegionMap3D/RegionTerrain.shader)・[Canyonlandsのアルコーブ写真](https://www.nps.gov/places/alcove-spring-trail.htm)
+5.2節の雲・砂礫・Weather Maker・照り返し検証の記録（14段落、2026-11-26〜27。Weather Maker本体での色と見回し未確認、PC Player GPU未計測、素材採用は本人判断）は、[履歴](../archive/REGION_MAP_EXPLORATION_HISTORY.md) へ原文のまま移した。
 
 ### 5.3 写真・生成結果・実装を突き合わせる
 
