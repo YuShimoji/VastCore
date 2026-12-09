@@ -13,7 +13,36 @@ import sys
 DEFAULT_BLENDER = Path(r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe")
 
 
-def _blender_worker(work_dir: Path, far_canopy_out: str) -> None:
+# The region map's own 4x4 atlas (MeadowClumpsRegion.png; MeadowClumps.png stays as it is for the environment packages).
+# Columns: green sward, green with seed heads, yellow-green with wild flowers, dry straw with heads.
+# Rows: knee-high (9 deg), thick lower sward (11 deg), ankle-high turf (11 deg), seen from above for the mid range (27 deg).
+def _region_tiles():
+    columns = [
+        dict(palette="green", heads=8, dry=0.0),
+        dict(palette="green", heads=46, dry=0.03),
+        dict(palette="yellowgreen", heads=14, dry=0.06, flowers=26, kinds=("white", "yellow", "purple")),
+        dict(palette="dry", heads=52, dry=0.20),
+    ]
+    rows = [
+        dict(low=860, tall=820, elev=9.0, height=1.0),
+        dict(low=1120, tall=600, elev=11.0, height=0.82),
+        dict(low=1300, tall=260, elev=11.0, height=0.56),
+        dict(low=1040, tall=860, elev=27.0, height=0.95),
+    ]
+    tiles = []
+    for r, row in enumerate(rows):
+        for c, col in enumerate(columns):
+            spec = dict(row)
+            spec.update(col)
+            spec["seed"] = 5101 + 97 * (r * 4 + c)
+            tiles.append(spec)
+    return tiles
+
+
+REGION_TILES = _region_tiles()
+
+
+def _blender_worker(work_dir: Path, far_canopy_out: str, grid: int = 2) -> None:
     import bpy
     import math
     import numpy as np
@@ -71,12 +100,25 @@ def _blender_worker(work_dir: Path, far_canopy_out: str) -> None:
     def srgb_to_linear(c):
         return tuple((x ** 2.2) for x in c)
 
+    # Blade colours (root, middle, tip) per sward. "olive" is the accepted MeadowClumps palette; the others make the region
+    # atlas's summer mixed meadow: lush green hollows, yellow-green slopes and dry straw ridges.
+    palettes = {
+        "olive": ((0.11, 0.16, 0.055), (0.26, 0.35, 0.125), (0.39, 0.45, 0.185)),
+        "green": ((0.08, 0.17, 0.05), (0.20, 0.38, 0.11), (0.33, 0.50, 0.17)),
+        "yellowgreen": ((0.13, 0.17, 0.06), (0.32, 0.38, 0.13), (0.50, 0.52, 0.20)),
+        "dry": ((0.22, 0.20, 0.09), (0.46, 0.40, 0.19), (0.66, 0.58, 0.31)),
+    }
+    # Wild flower heads (linear-ish display colours): white umbel, yellow composite, purple.
+    flower_colours = {"white": (0.90, 0.89, 0.80), "yellow": (0.93, 0.74, 0.14), "purple": (0.52, 0.34, 0.66)}
+
     def build_grass_mesh(name, seed, n_low, n_tall, n_heads, dry_bias, width_span=1.68, depth_span=0.52,
-                         wind_bias=1.0, tile_periodic=False, period=2.4):
+                         wind_bias=1.0, tile_periodic=False, period=2.4, palette="olive", height_scale=1.0,
+                         n_flowers=0, flower_kinds=()):
         rng = np.random.default_rng(seed)
         verts = []
         faces = []
         vcols = []
+        pal_root, pal_mid, pal_tip = (np.array(c) for c in palettes[palette])
 
         def add_blade(rx, ry, rz, height, base_w, arch_len, azim, roll, straw, is_head=False):
             ca, sa = math.cos(azim), math.sin(azim)
@@ -86,9 +128,7 @@ def _blender_worker(work_dir: Path, far_canopy_out: str) -> None:
             start_idx = len(verts)
 
             # Rich deep olive-green meadow palette with subtle dry blades.
-            c_root_g = np.array([0.11, 0.16, 0.055])
-            c_mid_g = np.array([0.26, 0.35, 0.125])
-            c_tip_g = np.array([0.39, 0.45, 0.185])
+            c_root_g, c_mid_g, c_tip_g = pal_root, pal_mid, pal_tip
             c_root_s = np.array([0.24, 0.23, 0.105])
             c_tip_s = np.array([0.62, 0.55, 0.28])
 
@@ -174,7 +214,7 @@ def _blender_worker(work_dir: Path, far_canopy_out: str) -> None:
                     ry = rng.uniform(-depth_span * 0.5, depth_span * 0.5)
                     edge_fade = 1.0 - 0.25 * max(0.0, (edge_t - 0.72) / 0.28)
                 rz = rng.uniform(-0.045, 0.005)
-                h = rng.uniform(*h_range) * edge_fade
+                h = rng.uniform(*h_range) * edge_fade * height_scale
                 bw = rng.uniform(*w_range)
                 arch = rng.uniform(*arch_range) * wind_bias
                 # Dominant wind flow (+X in curtain space) with natural spread.
@@ -193,6 +233,32 @@ def _blender_worker(work_dir: Path, far_canopy_out: str) -> None:
         place_cluster(n_low, (0.28, 0.56), (0.0085, 0.015), (0.16, 0.38), 0.32, is_head=False)
         place_cluster(n_tall, (0.50, 0.88), (0.0065, 0.0115), (0.24, 0.52), 0.28, is_head=False)
         place_cluster(n_heads, (0.72, 1.04), (0.0032, 0.0048), (0.18, 0.36), 0.85, is_head=True)
+
+        def add_flower(kind):
+            # A thin stalk with a small head of six petals just above the sward, so it reads as a speck of colour.
+            rx = rng.uniform(-width_span * 0.40, width_span * 0.40)
+            ry = rng.uniform(-depth_span * 0.5, depth_span * 0.5)
+            h = rng.uniform(0.34, 0.66) * height_scale
+            arch = rng.uniform(0.03, 0.09)
+            azim = rng.normal(0.0, 0.4)
+            add_blade(rx, ry, 0.0, h, 0.0035, arch, azim, 0.0, 0.08)
+            fwd = Vector((math.cos(azim), math.sin(azim), 0.0))
+            centre = Vector((rx, ry, h * 0.97)) + fwd * arch
+            radius = rng.uniform(0.018, 0.034) * (1.6 if kind == "white" else 1.0)
+            colour = srgb_to_linear(np.clip(np.array(flower_colours[kind]) * rng.uniform(0.9, 1.06), 0.02, 0.98))
+            heart = srgb_to_linear(np.array((0.55, 0.45, 0.12) if kind != "white" else (0.82, 0.80, 0.66)))
+            for k in range(6):
+                a = k * math.pi / 3.0 + rng.uniform(-0.2, 0.2)
+                d = Vector((math.cos(a), math.sin(a), 0.28)).normalized()
+                s = Vector((-math.sin(a), math.cos(a), 0.0)) * radius * 0.42
+                base = len(verts)
+                tip = centre + d * radius
+                verts.extend([tuple(centre), tuple(centre + d * radius * 0.5 - s), tuple(tip), tuple(centre + d * radius * 0.5 + s)])
+                vcols.extend([(*heart, 1.0), (*colour, 1.0), (*colour, 1.0), (*colour, 1.0)])
+                faces.append((base, base + 1, base + 2, base + 3))
+
+        for f in range(n_flowers):
+            add_flower(flower_kinds[f % len(flower_kinds)])
 
         mesh = bpy.data.meshes.new(name)
         mesh.from_pydata(verts, [], faces)
@@ -246,13 +312,15 @@ def _blender_worker(work_dir: Path, far_canopy_out: str) -> None:
         scene.collection.objects.link(sun_obj)
         sun_obj.rotation_euler = (math.radians(50.0), math.radians(12.0), math.radians(-28.0))
 
-    def render_curtain_tile(tile_idx, seed, n_low, n_tall, n_heads, dry_bias, elevation_deg, out_path):
+    def render_curtain_tile(tile_idx, seed, n_low, n_tall, n_heads, dry_bias, elevation_deg, out_path,
+                            palette="olive", height_scale=1.0, n_flowers=0, flower_kinds=(), res=(1280, 896)):
         clear_scene()
-        setup_cycles(1280, 896, transparent=True)
+        setup_cycles(res[0], res[1], transparent=True)
         mat = create_grass_material()
         obj = build_grass_mesh(
             f"GrassTile{tile_idx}", seed, n_low, n_tall, n_heads, dry_bias,
-            width_span=1.74, depth_span=0.58 if elevation_deg < 20 else 0.90, wind_bias=1.0
+            width_span=1.74, depth_span=0.58 if elevation_deg < 20 else 0.90, wind_bias=1.0,
+            palette=palette, height_scale=height_scale, n_flowers=n_flowers, flower_kinds=flower_kinds
         )
         obj.data.materials.append(mat)
 
@@ -304,6 +372,12 @@ def _blender_worker(work_dir: Path, far_canopy_out: str) -> None:
         bpy.ops.render.render(write_still=True)
 
     work_dir.mkdir(parents=True, exist_ok=True)
+    if grid == 4:
+        for idx, spec in enumerate(REGION_TILES):
+            render_curtain_tile(idx, spec["seed"], spec["low"], spec["tall"], spec["heads"], spec["dry"], spec["elev"],
+                                work_dir / f"tile_{idx}.png", palette=spec["palette"], height_scale=spec["height"],
+                                n_flowers=spec.get("flowers", 0), flower_kinds=spec.get("kinds", ()), res=(768, 538))
+        return
     # Tile 0 (top-left): Dense tall flowing olive meadow with delicate sparse seed heads
     render_curtain_tile(0, 1011, 880, 820, 26, 0.04, 9.0, work_dir / "tile_0.png")
     # Tile 1 (top-right): Seed-head accent meadow (moderate golden panicles)
@@ -366,20 +440,20 @@ def dilate_rgb_numpy(rgba, iterations=20):
     return out
 
 
-def assemble_atlas(work_dir: Path, output: Path, evidence: Path | None, far_canopy_path: Path | None):
+def assemble_atlas(work_dir: Path, output: Path, evidence: Path | None, far_canopy_path: Path | None, grid: int = 2):
     import json
     import numpy as np
     from PIL import Image
 
-    tile_px = 1024
-    sheet = Image.new("RGBA", (tile_px * 2, tile_px * 2), (0, 0, 0, 0))
+    tile_px = 2048 // grid
+    sheet = Image.new("RGBA", (tile_px * grid, tile_px * grid), (0, 0, 0, 0))
     stats = []
-    positions = [(0, 0), (1, 0), (0, 1), (1, 1)]
+    positions = [(i % grid, i // grid) for i in range(grid * grid)]
     for idx, (col, row) in enumerate(positions):
         src = Image.open(work_dir / f"tile_{idx}.png").convert("RGBA")
         resized = src.resize((tile_px, tile_px), Image.Resampling.LANCZOS)
         arr = np.asarray(resized)
-        bleed = dilate_rgb_numpy(arr, iterations=24)
+        bleed = dilate_rgb_numpy(arr, iterations=48 // grid)
         tile_img = Image.fromarray(bleed, mode="RGBA")
         sheet.paste(tile_img, (col * tile_px, row * tile_px))
 
@@ -414,7 +488,7 @@ def main():
         args = sys.argv[sys.argv.index("--") + 1:]
         work_dir = Path(args[0])
         far_raw = args[1] if len(args) > 1 else ""
-        _blender_worker(work_dir, far_raw)
+        _blender_worker(work_dir, far_raw, int(args[2]) if len(args) > 2 else 2)
         return
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -423,7 +497,11 @@ def main():
     parser.add_argument("--blender", type=Path, default=DEFAULT_BLENDER)
     parser.add_argument("--far-canopy", type=Path, default=None, help="Optional 1024x1024 MeadowFarCanopy.png path")
     parser.add_argument("--work-dir", type=Path, default=None)
+    parser.add_argument("--grid", type=int, choices=(2, 4), default=2,
+                        help="2: the 2x2 MeadowClumps atlas; 4: the region map's 4x4 MeadowClumpsRegion atlas (16 swards)")
     args = parser.parse_args()
+    if args.grid == 4 and args.far_canopy:
+        parser.error("--far-canopy is baked with the 2x2 atlas only")
 
     work_dir = args.work_dir or (args.evidence / "bake-work" if args.evidence else args.output.parent / "_bake_work")
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -432,10 +510,10 @@ def main():
     cmd = [
         str(args.blender), "-b", "-Y", "--factory-startup", "-t", "8",
         "--python-exit-code", "2", "--python", str(Path(__file__).resolve()),
-        "--", str(work_dir.resolve()), far_raw,
+        "--", str(work_dir.resolve()), far_raw, str(args.grid),
     ]
     subprocess.run(cmd, check=True)
-    assemble_atlas(work_dir, args.output, args.evidence, args.far_canopy)
+    assemble_atlas(work_dir, args.output, args.evidence, args.far_canopy, args.grid)
 
 
 if __name__ == "__main__":

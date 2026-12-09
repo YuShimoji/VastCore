@@ -34,6 +34,16 @@
       "notes": "2048x2048 2x2 Cycles-baked flowing tall-grass curtains (dense meadow, seed-head rich, thick under-canopy, elevated overlook) with RGB bleed dilation and mipMapsPreserveCoverage at cutoff 0.35. Bake with python scripts/bake-meadow-clump.py Assets/Resources/RegionMap3D/MeadowClumps.png --far-canopy Assets/Resources/RegionMap3D/MeadowFarCanopy.png"
     },
     {
+      "files": ["MeadowClumpsRegion.png"],
+      "origin": "generated",
+      "generator": "scripts/bake-meadow-clump.py",
+      "license": "project",
+      "author": "",
+      "retrieved": "",
+      "tileMetres": 0,
+      "notes": "2048x2048 4x4 Cycles-baked grass curtains for the region map only (stage 3, 2026-12-09): columns green sward, green with seed heads, yellow-green with white/yellow/purple wild flowers, dry straw with heads; rows knee-high, thick lower sward, ankle-high turf, seen from above. MeadowClumps.png stays for the environment packages. Bake with python scripts/bake-meadow-clump.py Assets/Resources/RegionMap3D/MeadowClumpsRegion.png --grid 4"
+    },
+    {
       "files": ["MeadowFarCanopy.png"],
       "origin": "generated",
       "generator": "scripts/bake-meadow-clump.py",
