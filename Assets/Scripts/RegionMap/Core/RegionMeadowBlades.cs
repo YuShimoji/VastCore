@@ -151,50 +151,50 @@ namespace Vastcore.RegionMap
         }
     }
 
-    /// <summary>A patch position around the eye: world centre, level of detail (0 all blades, 1 thinned) and quarter turn.</summary>
+    /// <summary>A patch cell of a grass tile: centre in metres east and south of the tile corner, and its quarter turn (0..3).</summary>
     public readonly struct RegionMeadowCell
     {
-        public RegionMeadowCell(float x, float z, int lod, int quarter)
+        public RegionMeadowCell(float x, float z, int quarter)
         {
             X = x;
             Z = z;
-            Lod = lod;
             Quarter = quarter;
         }
 
         public float X { get; }
         public float Z { get; }
-        public int Lod { get; }
         public int Quarter { get; }
     }
 
-    /// <summary>The world-aligned patch cells within a radius of the eye, with a level of detail by distance.</summary>
+    /// <summary>
+    /// World-fixed patch cells. A grass tile lists its cells once when it is built (with the same masks as its boards); each
+    /// frame the drawer keeps the cells near the eye with <see cref="Level"/>. The grid is fixed in the world, so cells do not
+    /// swim as the eye moves, and the turn of each cell is the same whichever tile lists it.
+    /// </summary>
     public static class RegionMeadowCells
     {
+        public const uint TurnSeed = 0x5EEDu;
+
         /// <summary>
-        /// Adds the cells whose centre lies within <paramref name="radius"/> of the eye and that <paramref name="allowed"/> accepts
-        /// (grassland biome, not water, road, trail or rock: decided by the caller). Cells beyond <paramref name="fullRadius"/>
-        /// are thinned (Lod 1). The grid is fixed in the world, so cells do not swim as the eye moves.
+        /// Adds the cells whose centre lies in the tile [tileEast, tileEast + tileMetres) x [tileSouth, tileSouth + tileMetres)
+        /// (world metres east and south), with centres relative to the tile corner.
         /// </summary>
-        public static void Collect(float eyeX, float eyeZ, float patchMetres, float fullRadius, float radius,
-            Func<float, float, bool> allowed, List<RegionMeadowCell> output, uint seed = 0x5EEDu)
+        public static void ForTile(float tileEast, float tileSouth, float tileMetres, float patchMetres, List<RegionMeadowCell> output)
         {
             if (output == null) throw new ArgumentNullException(nameof(output));
             if (patchMetres <= 0f) throw new ArgumentOutOfRangeException(nameof(patchMetres));
-            int x0 = (int)Math.Floor((eyeX - radius) / patchMetres), x1 = (int)Math.Floor((eyeX + radius) / patchMetres);
-            int z0 = (int)Math.Floor((eyeZ - radius) / patchMetres), z1 = (int)Math.Floor((eyeZ + radius) / patchMetres);
-            float radiusSq = radius * radius, fullSq = fullRadius * fullRadius;
-            for (int iz = z0; iz <= z1; iz++)
-            for (int ix = x0; ix <= x1; ix++)
+            int x0 = (int)Math.Ceiling(tileEast / patchMetres - 0.5f), x1 = (int)Math.Ceiling((tileEast + tileMetres) / patchMetres - 0.5f);
+            int z0 = (int)Math.Ceiling(tileSouth / patchMetres - 0.5f), z1 = (int)Math.Ceiling((tileSouth + tileMetres) / patchMetres - 0.5f);
+            for (int iz = z0; iz < z1; iz++)
+            for (int ix = x0; ix < x1; ix++)
             {
                 float cx = (ix + 0.5f) * patchMetres, cz = (iz + 0.5f) * patchMetres;
-                float dx = cx - eyeX, dz = cz - eyeZ;
-                float dSq = dx * dx + dz * dz;
-                if (dSq > radiusSq) continue;
-                if (allowed != null && !allowed(cx, cz)) continue;
-                int quarter = (int)(RegionNoise.Hash(ix, iz, seed) & 3u);
-                output.Add(new RegionMeadowCell(cx, cz, dSq > fullSq ? 1 : 0, quarter));
+                output.Add(new RegionMeadowCell(cx - tileEast, cz - tileSouth, (int)(RegionNoise.Hash(ix, iz, TurnSeed) & 3u)));
             }
         }
+
+        /// <summary>-1 beyond <paramref name="radius"/> (not drawn), 1 thinned beyond <paramref name="fullRadius"/>, else 0 (all blades).</summary>
+        public static int Level(float distance, float fullRadius, float radius) =>
+            distance > radius ? -1 : distance > fullRadius ? 1 : 0;
     }
 }
