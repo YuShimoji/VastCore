@@ -134,6 +134,19 @@ namespace Vastcore.Tests.EditMode
             Assert.IsFalse(net.SurfaceAt(Cx + 60f, Cy + Half + RegionStreetNetwork.FootpathWidth + 1f, level, out _), "歩道の外");
         }
 
+        [Test]
+        public void Covers_StopsAtFootpathEdgePlusMarginAndAtDeadEnds()
+        {
+            RegionStreetNetwork net = Cross();
+            float edge = Half + RegionStreetNetwork.FootpathWidth;
+            Assert.IsTrue(net.Covers(Cx + 60f, Cy + edge - 0.1f, 0f), "歩道の内側");
+            Assert.IsFalse(net.Covers(Cx + 60f, Cy + edge + 0.5f, 0f), "歩道の外");
+            Assert.IsTrue(net.Covers(Cx + 60f, Cy + edge + 0.5f, 1.4f), "余白の内");
+            Assert.IsFalse(net.Covers(Cx + 60f, Cy + edge + 1.6f, 1.4f), "余白の外");
+            Assert.IsTrue(net.Covers(Cx + Half + 2f, Cy + Half + 2f, 0f), "交差点の隅の歩道");
+            Assert.IsFalse(net.Covers(Cx + 150f + 3f, Cy, 0f), "行き止まりの先");
+        }
+
         // 東の腕の中ほど（x が中心から 50〜120 m）の頂点の、中心線からの横の距離の最大
         private static float LateralExtent(RegionStreetMeshData mesh, RegionStreetSurface surface)
         {

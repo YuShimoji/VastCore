@@ -34,6 +34,8 @@ namespace Vastcore.RegionMap
             public RegionPosition A, B;
             public float Width;
             public bool Highway;
+            /// <summary>街路（RegionDevelopment.Streets）。立体の街路を置く近景では塗らない。</summary>
+            public bool Street;
         }
 
         private static readonly float[] FlatRoofColors =
@@ -89,6 +91,7 @@ namespace Vastcore.RegionMap
         private List<RegionTownTree> _trees;
         private List<RegionTownParkedCar> _parkedCars;
         private bool _skipParkedCarPaint;
+        private bool _skipStreetPaint;
         // 中層棟（Midrise）が出している間だけ立てる。近景の中層棟の部品（View の RegionMidrise）が選ぶ印
         private bool _apartment;
         // 目抜き通りの店（MainStreetBlock）が出している間だけ立てる。正面（通りの側）の向き（東・南の単位ベクトル）を添える
@@ -121,6 +124,7 @@ namespace Vastcore.RegionMap
             _roads = whole._roads;
             _water = whole._water;
             _skipParkedCarPaint = whole._skipParkedCarPaint;
+            _skipStreetPaint = whole._skipStreetPaint;
             _rowMin = rowMin;
             _rowMax = rowMax;
         }
@@ -155,10 +159,14 @@ namespace Vastcore.RegionMap
         }
 
         /// <summary>hard があれば、画素ごとの「草が生えない面の割合」（0〜255）も書く。</summary>
-        internal static byte[] Draw(RegionData data, byte[] hard, bool skipParkedCarPaint = false)
+        internal static byte[] Draw(RegionData data, byte[] hard, bool skipParkedCarPaint = false, bool skipStreetPaint = false)
         {
             RegionDevelopment plan = data.Development;
-            var site = new RegionDevelopmentSiteRendering(data) { _skipParkedCarPaint = skipParkedCarPaint };
+            var site = new RegionDevelopmentSiteRendering(data)
+            {
+                _skipParkedCarPaint = skipParkedCarPaint,
+                _skipStreetPaint = skipStreetPaint,
+            };
             site.CollectRoads(plan);
             // 街の外の窓（近くに街区も道も無い）は何も描かない
             if (site._roads.Count == 0 && !site.AnyBlockNear(plan)) return new byte[site._n * site._n * 4];
@@ -698,20 +706,20 @@ namespace Vastcore.RegionMap
         private void CollectRoads(RegionDevelopment plan)
         {
             foreach (var street in plan.Streets)
-                AddRoad(street.Start, street.End, street.Width, false);
+                AddRoad(street.Start, street.End, street.Width, false, true);
             for (int i = 1; i < plan.Highway.Count; i++)
                 AddRoad(plan.Highway[i - 1], plan.Highway[i], 38f, true);
             for (int i = 1; i < plan.AirportAccess.Count; i++)
                 AddRoad(plan.AirportAccess[i - 1], plan.AirportAccess[i], 20f, false);
         }
 
-        private void AddRoad(RegionPosition a, RegionPosition b, float width, bool highway)
+        private void AddRoad(RegionPosition a, RegionPosition b, float width, bool highway, bool street = false)
         {
             float margin = 60f;
             float size = _m * _cell;
             if (Math.Max(a.X, b.X) < _ox - margin || Math.Min(a.X, b.X) > _ox + size + margin ||
                 Math.Max(a.Y, b.Y) < _oy - margin || Math.Min(a.Y, b.Y) > _oy + size + margin) return;
-            _roads.Add(new Road { A = a, B = b, Width = width, Highway = highway });
+            _roads.Add(new Road { A = a, B = b, Width = width, Highway = highway, Street = street });
         }
 
         private void DrawRoads()
@@ -727,17 +735,22 @@ namespace Vastcore.RegionMap
 
             // 路肩・歩道 → 路面 → 線 → 車と並木 の順に、全部の道で 1 段ずつ描く（交差点で下の段が上に出ない）
             // 幹線は街区の上を通るので、両脇を草の法面で覆ってから路肩を敷く
+            // 立体の街路を置く近景では街路の面・線・車を塗らない（並木は残す）。2 m の画素でにじんだ歩道の色が、
+            // 立体の歩道の外に淡い帯として出ていた（2026-12-09）
+            var painted = new List<Road>(bandRoads.Count);
             foreach (Road road in bandRoads)
+                if (!(_skipStreetPaint && road.Street)) painted.Add(road);
+            foreach (Road road in painted)
                 if (road.Highway) Capsule(road.A.X, road.A.Y, road.B.X, road.B.Y, road.Width + 36f, 104f, 110f, 70f, 1f, 0f, true, 0f);
-            foreach (Road road in bandRoads)
+            foreach (Road road in painted)
             {
                 if (road.Highway) Capsule(road.A.X, road.A.Y, road.B.X, road.B.Y, road.Width + 7f, 124f, 124f, 114f, 1f, 0f);
                 else Capsule(road.A.X, road.A.Y, road.B.X, road.B.Y, road.Width + 6f, 156f, 154f, 147f, 1f, 0f);
             }
-            foreach (Road road in bandRoads)
+            foreach (Road road in painted)
                 Capsule(road.A.X, road.A.Y, road.B.X, road.B.Y, road.Width, 74f, 76f, 79f, 1f, 0f, true);
-            foreach (Road road in bandRoads) Markings(road);
-            foreach (Road road in bandRoads) Traffic(road);
+            foreach (Road road in painted) Markings(road);
+            foreach (Road road in painted) Traffic(road);
             foreach (Road road in bandRoads)
                 if (!road.Highway) StreetTrees(road);
         }

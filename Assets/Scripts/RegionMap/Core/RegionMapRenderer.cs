@@ -44,6 +44,8 @@ namespace Vastcore.RegionMap
         /// <summary>true なら、画素が粗くても街区の中身（敷地・建物・芝・樹木）まで描く。3D の地面の各リングで街の色をそろえる。</summary>
         public bool DevelopmentSiteDetail;
         internal bool SkipParkedCarPaint;
+        /// <summary>true なら街路（RegionDevelopment.Streets）の路面・歩道・線・車を塗らない。立体の街路（R1）を置く近景で使う。</summary>
+        internal bool SkipStreetPaint;
 
         /// <summary>
         /// 衛星写真風で、土地被覆（林分・伐採地・露岩・崖錐・湿地・河原・砂丘・高山の草地）と、細かい窓の樹冠を描く（RegionLandCover、2026-12-09 案A）。
@@ -104,7 +106,8 @@ namespace Vastcore.RegionMap
             float[] river = detailWater != null ? detailWater : (satellite && options.Rivers ? BuildRiverCoverage(data, riverThreshold) : null);
             float[] structure = data.StructureCoverage;
             byte[] hard = options.GroundShareInAlpha && data.Development != null ? new byte[count] : null;
-            byte[] development = RegionDevelopmentRendering.Draw(data, hard, options.DevelopmentSiteDetail, options.SkipParkedCarPaint);
+            byte[] development = RegionDevelopmentRendering.Draw(data, hard, options.DevelopmentSiteDetail, options.SkipParkedCarPaint,
+                options.SkipStreetPaint);
             float castStrength = Math.Min(1f, options.CastShadow * 2.2f);
 
             // 土地被覆（案A）。色と林の密度を先に全画素で決める（樹冠は隣の画素の林の密度を読む）

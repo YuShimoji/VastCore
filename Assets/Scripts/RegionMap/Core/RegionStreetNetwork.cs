@@ -458,6 +458,28 @@ namespace Vastcore.RegionMap
         }
 
         /// <summary>
+        /// 路面（車道・側溝・縁石・歩道・交差点の板と隅切りの歩道）から margin 以内か。地形の頂点ごとに草・植物を止める所に使う。
+        /// 交差点の側の端は、隅切りの歩道を含めるため区間の端より先まで丸く測る。行き止まりの端は区間の端で切る。
+        /// </summary>
+        public bool Covers(float x, float y, float margin)
+        {
+            if (!_spanBuckets.TryGetValue(BucketKey(x, y), out List<Span> list)) return false;
+            foreach (Span s in list)
+            {
+                if (x < s.MinX || x > s.MaxX || y < s.MinY || y > s.MaxY) continue;
+                float limit = s.Half + FootpathWidth + margin;
+                float px = x - s.A.X, py = y - s.A.Y;
+                float along = px * s.Ux + py * s.Uy;
+                if (along < 0f && (s.A.Plate == null || along < -limit)) continue;
+                if (along > s.Length && (s.B.Plate == null || along > s.Length + limit)) continue;
+                float ca = Math.Max(0f, Math.Min(s.Length, along));
+                float qx = px - s.Ux * ca, qy = py - s.Uy * ca;
+                if (qx * qx + qy * qy <= limit * limit) return true;
+            }
+            return NearPlate(x, y, margin);
+        }
+
+        /// <summary>
         /// 路面のメッシュの上面の高さ（車・建物の足元・カメラの接地用。cm の精度）。車道は中央が高い横断勾配、
         /// 側溝・縁石・歩道は断面の高さ。交差点の板の中は最も近い区間の車道の高さ。街路の外は false。
         /// 隅切りの円弧の歩道は最も近い区間からの距離で測るので、外れた所は地形（歩道の 7 cm 下）を使う。

@@ -304,13 +304,17 @@ namespace Vastcore.RegionMap
                 at += 4f;
             }
             if (!arm.GiveWay) return;
-            // 譲れの線：幅 0.3 m の破線（0.6 m 引いて 0.6 m 空ける）を、中心線から入る側の車線の縁まで
+            // 譲れの線：幅 0.6 m の破線（0.6 m 引いて 0.6 m 空ける。WA Main Roads の標準図 200431-0002 の線幅）を、
+            // 中心線から入る側の車線の縁まで。幅 0.3 m では 20 m 先で読めなかった（2026-12-09）
             for (float o = 0.15f; o + 0.6f <= edge; o += 1.2f)
             {
                 float cx = node.X + dx * at + lx * o, cy = node.Y + dy * at + ly * o;
-                Stripe(b, cx, cy, lx, ly, 0.6f, 0.3f, arm.Half, o + 0.3f);
+                Stripe(b, cx, cy, lx, ly, 0.6f, GiveWayWidth, arm.Half, o + 0.3f);
             }
         }
+
+        /// <summary>譲れの線の幅（道路の向き）。</summary>
+        internal const float GiveWayWidth = 0.6f;
 
         // ---- 道具 ----
 

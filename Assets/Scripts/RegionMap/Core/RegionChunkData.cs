@@ -167,10 +167,12 @@ namespace Vastcore.RegionMap
             {
                 // アルファは自然の地面の割合。街の舗装・屋根の所で、地面の草の質感と草の被覆を抑える
                 var plain = new RegionRenderOptions { CloudCover = 0f, Exaggeration = 0f, CastShadow = 0f,
-                    GroundShareInAlpha = true, DevelopmentSiteDetail = true, SkipParkedCarPaint = drawParkedCarModels };
+                    GroundShareInAlpha = true, DevelopmentSiteDetail = true, SkipParkedCarPaint = drawParkedCarModels,
+                    SkipStreetPaint = streets != null };
                 albedo = RegionMapRenderer.Render(terrainData, plain, id.X * (n - 1), id.Z * (n - 1), sampleOutside);
                 albedoSize = terrainData.Resolution;
                 CopyPavedShare(terrainData, albedo);
+                if (streets != null) CoverUnderStreets(terrainData, n, cell, minEastM, minSouthM, streets);
             }
 
             var chunk = new RegionChunkData
@@ -394,6 +396,34 @@ namespace Vastcore.RegionMap
                 if (share > cover[i]) cover[i] = share;
             }
         }
+
+        /// <summary>
+        /// 立体の街路の下を StructureCoverage = 1 にする（草・植物・岩と地面の草の質感を止める）。2D の街路を塗らない近景で、
+        /// 舗装の割合の代わりに街路の形から決める。
+        /// 草の葉は最も近い頂点で判定する（0.12 を超えると生えない）ので、歩道の外の頂点の半対角（cell·√2/2）までは
+        /// <see cref="StreetEdgeCover"/> にする。草の葉と植物は止まり、頂点の草の質感はほぼそのまま残る（淡い帯を作らない）。
+        /// </summary>
+        private static void CoverUnderStreets(RegionData data, int n, float cell, double minEastM, double minSouthM,
+            RegionStreetNetwork streets)
+        {
+            float[] cover = data.StructureCoverage ?? (data.StructureCoverage = new float[n * n]);
+            float margin = cell * 0.7072f;
+            Parallel.For(0, n, y =>
+            {
+                float worldY = (float)(minSouthM + y * (double)cell);
+                for (int x = 0; x < n; x++)
+                {
+                    float worldX = (float)(minEastM + x * (double)cell);
+                    int i = x + y * n;
+                    float value = streets.Covers(worldX, worldY, 0f) ? 1f
+                        : streets.Covers(worldX, worldY, margin) ? StreetEdgeCover : 0f;
+                    if (value > cover[i]) cover[i] = value;
+                }
+            });
+        }
+
+        /// <summary>歩道のすぐ外の頂点の値。草の葉の閾値 0.12 をわずかに超える。</summary>
+        internal const float StreetEdgeCover = 0.13f;
 
         /// <summary>
         /// チャンクの窓。画素 (i, j) の中心が頂点 (minEastM + i * cell, minSouthM + j * cell) に来るよう、
