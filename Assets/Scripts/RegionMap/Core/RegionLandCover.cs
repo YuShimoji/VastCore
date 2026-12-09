@@ -130,6 +130,8 @@ namespace Vastcore.RegionMap
             float rockRaw = RegionNoise.Smooth(0.85f, 1.4f, slope) + 0.45f * RegionNoise.Smooth(0.45f, 0.8f, slope) * cold
                 + (outcrop - 0.25f) * 0.8f * RegionNoise.Smooth(0.5f, 0.9f, slope);
             float rock = RegionNoise.Smooth(0.35f, 0.65f, rockRaw);
+            // 川の溝の急な岸は岩にしない（岩にすると川が灰色の帯に見える）
+            rock *= 1f - RegionNoise.Smooth(0.55f, 0.85f, valley);
             float dry = 1f - RegionNoise.Smooth(0.2f, 0.5f, m);
             forest *= 1f - rock;
 
@@ -231,7 +233,8 @@ namespace Vastcore.RegionMap
             if (barBase > 0f)
             {
                 float barNoise = Noise(worldX, worldY, 55f, 3, seed + 32u, px);
-                ground = Toward(ground, Gravel, barBase * RegionNoise.Smooth(-0.05f, 0.3f, barNoise) * 0.8f);
+                // 河原は川沿いに点々と（続くと川が舗装の帯に見える）
+                ground = Toward(ground, Gravel, barBase * RegionNoise.Smooth(0.2f, 0.5f, barNoise) * 0.55f);
             }
             return ground;
         }
