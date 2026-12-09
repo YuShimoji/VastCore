@@ -170,7 +170,7 @@ def pot(n):
 KIND_SUFFIX = {
     "Color": ("color", True, False), "NormalGL": ("normal", False, True), "Roughness": ("roughness", False, False),
     "AmbientOcclusion": ("occlusion", False, False), "Opacity": ("mask", False, False),
-    "Metallic": ("metallic", False, False),
+    "Metallic": ("metallic", False, False), "MetallicSmoothness": ("metallic", False, False),
 }
 
 

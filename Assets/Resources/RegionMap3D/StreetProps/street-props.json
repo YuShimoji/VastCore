@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "note": "段9 P3 街路の小物の置き方（方向3 混成、2026-12-09 本人選択）。間隔は P0 参照板（D:/AI-Runs/VastCore/stage9-street-props-p0）の実写からの目測。種類を足す時は kinds に1件と prefab（Resources/RegionMap3D/StreetProps/<kind>_<form>.prefab）を足すだけで C# は変えない。並びの順が優先順位で、先の種類から置き、1.2 m 以内には後の種類を置かない。streets: Local（区画道路 10 m）・Collector（集散路 14 m）・Main（目抜き通り 20 m）。frontage: 背後の街区の用途（RegionBlockUse、空は問わない）。offset は縁石から歩道側の m。mode: Spaced（間隔）・Junction（交差点の角）。sides: Both・One・Stagger。",
+  "kinds": [
+    { "kind": "swan_neck_lamp", "streets": ["Main"], "spacing": 27, "phase": 8, "offset": 0.6, "sides": "Stagger", "heavy": 0.25 },
+    { "kind": "street_name_sign", "mode": "Junction", "offset": 0.7, "clearance": 0.8, "chance": 0.85, "heavy": 0.3 },
+    { "kind": "banner_pole", "streets": ["Main"], "spacing": 27, "phase": 21.5, "offset": 0.6, "sides": "Stagger", "chance": 0.6, "heavy": 0.2 },
+    { "kind": "litter_bin", "streets": ["Main"], "spacing": 40, "phase": 12, "jitter": 2, "offset": 0.9, "chance": 0.7, "heavy": 0.4 },
+    { "kind": "bench", "streets": ["Main"], "spacing": 40, "phase": 17, "jitter": 2, "offset": 2.1, "chance": 0.6, "heavy": 0.35 },
+    { "kind": "regulatory_sign", "streets": ["Main", "Collector"], "spacing": 55, "phase": 30, "jitter": 4, "offset": 0.4, "chance": 0.55, "heavy": 0.3 },
+    { "kind": "timber_power_pole", "streets": ["Local", "Collector"], "spacing": 38, "phase": 6, "offset": 0.5, "sides": "One", "heavy": 0.5, "clearance": 0.5 },
+    { "kind": "cobra_head_light", "streets": ["Collector"], "frontage": ["BigBox", "Industrial", "Shops"], "spacing": 38, "phase": 25, "offset": 0.5, "sides": "Stagger", "heavy": 0.4 },
+    { "kind": "regulatory_sign", "streets": ["Local"], "spacing": 90, "phase": 45, "jitter": 10, "offset": 0.4, "chance": 0.3, "heavy": 0.4 }
+  ]
+}

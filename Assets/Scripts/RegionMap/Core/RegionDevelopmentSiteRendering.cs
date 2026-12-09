@@ -10,7 +10,7 @@ namespace Vastcore.RegionMap
     /// 世界座標のハッシュから毎回同じ形に展開する。窓の位置や大きさを変えても同じ場所に同じ物が出る。
     /// 色と一緒に物の高さを書き込み、最後に太陽の向きへ辿って影を落とす。
     /// </summary>
-    internal sealed class RegionDevelopmentSiteRendering
+    internal sealed partial class RegionDevelopmentSiteRendering
     {
         internal const float MaxCellMeters = 3f;
 
@@ -190,7 +190,8 @@ namespace Vastcore.RegionMap
         /// 中心が [minX, maxX) × [minY, maxY)（東・南の m）にある物だけを入れるので、隣の窓と重複しない。
         /// </summary>
         internal static void Collect(RegionData data, float minX, float minY, float maxX, float maxY,
-            List<RegionTownSolid> solids, List<RegionTownTree> trees, List<RegionTownParkedCar> parkedCars = null)
+            List<RegionTownSolid> solids, List<RegionTownTree> trees, List<RegionTownParkedCar> parkedCars = null,
+            List<RegionTownProp> streetProps = null, RegionStreetPropRules streetPropRules = null)
         {
             RegionDevelopment plan = data.Development;
             if (plan == null) return;
@@ -205,6 +206,8 @@ namespace Vastcore.RegionMap
             site.CollectRoads(plan);
             foreach (Road road in site._roads)
                 if (!road.Highway) site.StreetTrees(road);
+            // 段9 P3：街路の小物（規則は View が street-props.json から渡す）
+            if (streetProps != null && streetPropRules != null) site.StreetProps(plan, streetPropRules, streetProps);
             if (!site.AnyBlockNear(plan)) return;
             site.DrawBlocks(plan);
         }

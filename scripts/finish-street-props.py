@@ -1,6 +1,7 @@
 """Finish the stage 9 street props (P2): baked PNGs -> repo textures, Unity .meta files, source records.
 
     python scripts/finish-street-props.py --repo . --bake D:/AI-Runs/VastCore/stage9-street-props-p1p2/bake
+    python scripts/finish-street-props.py --repo . --pack-only     (only the URP Lit mask maps, from the repo maps)
 
 Reads <bake>/<type>/{Color,Roughness}_{light,heavy}.png, NormalGL.png, Metallic.png, TexAO.png, GeoAO.png and
 stats.json (scripts/blender/build_street_props.py). Writes to Assets/Art/StreetProps/Textures/:
@@ -9,6 +10,7 @@ stats.json (scripts/blender/build_street_props.py). Writes to Assets/Art/StreetP
     <type>_NormalGL.jpg                                      tangent normal, OpenGL (Y up)
     <type>_AmbientOcclusion.jpg                              baked geometry AO x surface AO
     <type>_Metallic.jpg                                      only when some part is metal
+    <type>_light_MetallicSmoothness.png, <type>_heavy_...    URP Lit _MetallicGlossMap: R metallic, A 1 - roughness
 and the .meta files, Assets/Art/StreetProps/Textures/texture-source.json, Assets/Art/StreetProps/model-source.json
 and <bake>/summary.json (triangles, texel density, maps and their URP Lit wiring per type).
 """
@@ -27,7 +29,7 @@ DATE = "2026-12-09"
 WIRING = {
     "Color": "URP Lit _BaseMap (light = kept, heavy = old; swap the map to change the wear state)",
     "NormalGL": "URP Lit _BumpMap (Texture Type Normal map, OpenGL green up as Unity expects)",
-    "Roughness": "URP Lit smoothness = 1 - Roughness, packed into the alpha of _MetallicGlossMap at import (P3)",
+    "Roughness": "URP Lit smoothness = 1 - Roughness, packed into the alpha of <type>_<wear>_MetallicSmoothness.png",
     "Metallic": "URP Lit _MetallicGlossMap red (types without the file are metallic 0)",
     "AmbientOcclusion": "URP Lit _OcclusionMap",
 }
@@ -47,14 +49,49 @@ def fbx_meta(guid, template):
     return "\n".join(lines) + "\n"
 
 
+def pack_masks(tex_dir, t):
+    """URP Lit reads metallic from R and smoothness from A of one map: pack Metallic and 1 - Roughness per wear state."""
+    files = []
+    metal_p = tex_dir / f"{t}_Metallic.jpg"
+    for wear in ("light", "heavy"):
+        rough = load_l(tex_dir / f"{t}_{wear}_Roughness.jpg")
+        metal = load_l(metal_p) if metal_p.exists() else np.zeros_like(rough)
+        if metal.shape != rough.shape:
+            raise SystemExit(f"{t}: Metallic {metal.shape} and Roughness {rough.shape} differ")
+        rgba = np.stack([metal, metal, metal, 1.0 - rough], axis=-1)
+        files.append(save(tex_dir / f"{t}_{wear}_MetallicSmoothness.png", rgba).name)
+    return files
+
+
+def pack_only(repo, tex_dir):
+    types = sorted({p.name[:-len("_light_Roughness.jpg")] for p in tex_dir.glob("*_light_Roughness.jpg")})
+    for t in types:
+        for name in pack_masks(tex_dir, t):
+            write_meta(repo, tex_dir / name)
+        print(f"  {t}: mask maps packed", flush=True)
+    sets = json.loads((tex_dir / "texture-source.json").read_text(encoding="utf-8"))
+    for entry in sets["sets"]:
+        t = next((t for t in types if any(f.startswith(t + "_") for f in entry["files"])), None)
+        if t:
+            masks = [f"{t}_light_MetallicSmoothness.png", f"{t}_heavy_MetallicSmoothness.png"]
+            entry["files"] = [f for f in entry["files"] if f not in masks] + masks
+    write_json(tex_dir / "texture-source.json", sets)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", type=Path, default=Path("."))
-    ap.add_argument("--bake", type=Path, required=True)
+    ap.add_argument("--bake", type=Path)
+    ap.add_argument("--pack-only", action="store_true", help="only write the URP Lit mask maps from the repo maps")
     a = ap.parse_args()
     repo = a.repo.resolve()
     root = repo / "Assets/Art/StreetProps"
     tex_dir = root / "Textures"
+    if a.pack_only:
+        pack_only(repo, tex_dir)
+        return
+    if a.bake is None:
+        ap.error("--bake is required unless --pack-only")
     tex_dir.mkdir(parents=True, exist_ok=True)
     template = (repo / "Assets/Art/EnvironmentPackages/UrbanMainStreet/StreetBench_lod0.fbx.meta").read_text(encoding="utf-8")
     summary, tex_sets, model_sets = {}, [], []
@@ -78,6 +115,7 @@ def main():
             if old.exists():
                 old.unlink()
                 Path(str(old) + ".meta").unlink(missing_ok=True)
+        files += pack_masks(tex_dir, t)
         fbx = [f"{t}_LOD{n}.fbx" for n in (0, 1, 2)]
         for f in fbx:
             meta = root / (f + ".meta")

@@ -8,7 +8,9 @@
         "banner_pole_heavy_Roughness.jpg",
         "banner_pole_NormalGL.jpg",
         "banner_pole_AmbientOcclusion.jpg",
-        "banner_pole_Metallic.jpg"
+        "banner_pole_Metallic.jpg",
+        "banner_pole_light_MetallicSmoothness.png",
+        "banner_pole_heavy_MetallicSmoothness.png"
       ],
       "origin": "generated",
       "generator": "scripts/blender/build_street_props.py",
@@ -24,7 +26,9 @@
         "bench_heavy_Color.jpg",
         "bench_heavy_Roughness.jpg",
         "bench_NormalGL.jpg",
-        "bench_AmbientOcclusion.jpg"
+        "bench_AmbientOcclusion.jpg",
+        "bench_light_MetallicSmoothness.png",
+        "bench_heavy_MetallicSmoothness.png"
       ],
       "origin": "generated",
       "generator": "scripts/blender/build_street_props.py",
@@ -41,7 +45,9 @@
         "car_sedan_heavy_Roughness.jpg",
         "car_sedan_NormalGL.jpg",
         "car_sedan_AmbientOcclusion.jpg",
-        "car_sedan_Metallic.jpg"
+        "car_sedan_Metallic.jpg",
+        "car_sedan_light_MetallicSmoothness.png",
+        "car_sedan_heavy_MetallicSmoothness.png"
       ],
       "origin": "generated",
       "generator": "scripts/blender/build_street_props.py",
@@ -58,7 +64,9 @@
         "car_suv_heavy_Roughness.jpg",
         "car_suv_NormalGL.jpg",
         "car_suv_AmbientOcclusion.jpg",
-        "car_suv_Metallic.jpg"
+        "car_suv_Metallic.jpg",
+        "car_suv_light_MetallicSmoothness.png",
+        "car_suv_heavy_MetallicSmoothness.png"
       ],
       "origin": "generated",
       "generator": "scripts/blender/build_street_props.py",
@@ -75,7 +83,9 @@
         "car_ute_heavy_Roughness.jpg",
         "car_ute_NormalGL.jpg",
         "car_ute_AmbientOcclusion.jpg",
-        "car_ute_Metallic.jpg"
+        "car_ute_Metallic.jpg",
+        "car_ute_light_MetallicSmoothness.png",
+        "car_ute_heavy_MetallicSmoothness.png"
       ],
       "origin": "generated",
       "generator": "scripts/blender/build_street_props.py",
@@ -92,7 +102,9 @@
         "car_van_heavy_Roughness.jpg",
         "car_van_NormalGL.jpg",
         "car_van_AmbientOcclusion.jpg",
-        "car_van_Metallic.jpg"
+        "car_van_Metallic.jpg",
+        "car_van_light_MetallicSmoothness.png",
+        "car_van_heavy_MetallicSmoothness.png"
       ],
       "origin": "generated",
       "generator": "scripts/blender/build_street_props.py",
@@ -109,7 +121,9 @@
         "cobra_head_light_heavy_Roughness.jpg",
         "cobra_head_light_NormalGL.jpg",
         "cobra_head_light_AmbientOcclusion.jpg",
-        "cobra_head_light_Metallic.jpg"
+        "cobra_head_light_Metallic.jpg",
+        "cobra_head_light_light_MetallicSmoothness.png",
+        "cobra_head_light_heavy_MetallicSmoothness.png"
       ],
       "origin": "generated",
       "generator": "scripts/blender/build_street_props.py",
@@ -126,7 +140,9 @@
         "litter_bin_heavy_Roughness.jpg",
         "litter_bin_NormalGL.jpg",
         "litter_bin_AmbientOcclusion.jpg",
-        "litter_bin_Metallic.jpg"
+        "litter_bin_Metallic.jpg",
+        "litter_bin_light_MetallicSmoothness.png",
+        "litter_bin_heavy_MetallicSmoothness.png"
       ],
       "origin": "generated",
       "generator": "scripts/blender/build_street_props.py",
@@ -143,7 +159,9 @@
         "regulatory_sign_heavy_Roughness.jpg",
         "regulatory_sign_NormalGL.jpg",
         "regulatory_sign_AmbientOcclusion.jpg",
-        "regulatory_sign_Metallic.jpg"
+        "regulatory_sign_Metallic.jpg",
+        "regulatory_sign_light_MetallicSmoothness.png",
+        "regulatory_sign_heavy_MetallicSmoothness.png"
       ],
       "origin": "generated",
       "generator": "scripts/blender/build_street_props.py",
@@ -160,7 +178,9 @@
         "shop_sign_heavy_Roughness.jpg",
         "shop_sign_NormalGL.jpg",
         "shop_sign_AmbientOcclusion.jpg",
-        "shop_sign_Metallic.jpg"
+        "shop_sign_Metallic.jpg",
+        "shop_sign_light_MetallicSmoothness.png",
+        "shop_sign_heavy_MetallicSmoothness.png"
       ],
       "origin": "generated",
       "generator": "scripts/blender/build_street_props.py",
@@ -177,7 +197,9 @@
         "street_name_sign_heavy_Roughness.jpg",
         "street_name_sign_NormalGL.jpg",
         "street_name_sign_AmbientOcclusion.jpg",
-        "street_name_sign_Metallic.jpg"
+        "street_name_sign_Metallic.jpg",
+        "street_name_sign_light_MetallicSmoothness.png",
+        "street_name_sign_heavy_MetallicSmoothness.png"
       ],
       "origin": "generated",
       "generator": "scripts/blender/build_street_props.py",
@@ -194,7 +216,9 @@
         "swan_neck_lamp_heavy_Roughness.jpg",
         "swan_neck_lamp_NormalGL.jpg",
         "swan_neck_lamp_AmbientOcclusion.jpg",
-        "swan_neck_lamp_Metallic.jpg"
+        "swan_neck_lamp_Metallic.jpg",
+        "swan_neck_lamp_light_MetallicSmoothness.png",
+        "swan_neck_lamp_heavy_MetallicSmoothness.png"
       ],
       "origin": "generated",
       "generator": "scripts/blender/build_street_props.py",
@@ -211,7 +235,9 @@
         "timber_power_pole_heavy_Roughness.jpg",
         "timber_power_pole_NormalGL.jpg",
         "timber_power_pole_AmbientOcclusion.jpg",
-        "timber_power_pole_Metallic.jpg"
+        "timber_power_pole_Metallic.jpg",
+        "timber_power_pole_light_MetallicSmoothness.png",
+        "timber_power_pole_heavy_MetallicSmoothness.png"
       ],
       "origin": "generated",
       "generator": "scripts/blender/build_street_props.py",
@@ -228,7 +254,9 @@
         "wheel_stop_heavy_Roughness.jpg",
         "wheel_stop_NormalGL.jpg",
         "wheel_stop_AmbientOcclusion.jpg",
-        "wheel_stop_Metallic.jpg"
+        "wheel_stop_Metallic.jpg",
+        "wheel_stop_light_MetallicSmoothness.png",
+        "wheel_stop_heavy_MetallicSmoothness.png"
       ],
       "origin": "generated",
       "generator": "scripts/blender/build_street_props.py",

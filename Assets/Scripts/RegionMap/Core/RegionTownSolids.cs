@@ -89,6 +89,8 @@ namespace Vastcore.RegionMap
         public int[] Indices;
         public RegionTownTree[] Trees;
         public RegionTownParkedCar[] ParkedCars;
+        /// <summary>近景だけ：街路の小物（段9 P3、<see cref="RegionTownSolids.StreetPropRules"/> がある時）。</summary>
+        public RegionTownProp[] StreetProps;
         /// <summary>近景だけ：箱から外した戸建て（<see cref="RegionTownSolids.SeparateHouses"/> の時）。</summary>
         public RegionTownHouse[] Houses;
         /// <summary>
@@ -152,6 +154,11 @@ namespace Vastcore.RegionMap
         /// </summary>
         internal static volatile bool SeparateShops;
 
+        /// <summary>
+        /// 近景の街路の小物の置き方（段9 P3）。View（RegionTownProps）が部品と street-props.json を読めた時だけ入れる。null の時は集めない。
+        /// </summary>
+        internal static volatile RegionStreetPropRules StreetPropRules;
+
         /// <summary>店の部品がある最高の階数（RegionShops.Load が決める。読めていない時は 0）。</summary>
         internal static volatile int ShopMaxStoreys = 0;
 
@@ -167,9 +174,12 @@ namespace Vastcore.RegionMap
             var solids = new List<RegionTownSolid>();
             var trees = new List<RegionTownTree>();
             var cars = drawParkedCarModels ? new List<RegionTownParkedCar>() : null;
+            RegionStreetPropRules propRules = StreetPropRules;
+            var props = propRules != null ? new List<RegionTownProp>() : null;
             float minX = (float)chunk.MinEastM, minY = (float)chunk.MinSouthM;
-            RegionDevelopmentSiteRendering.Collect(data, minX, minY, minX + chunk.SizeMeters, minY + chunk.SizeMeters, solids, trees, cars);
-            if (solids.Count == 0 && trees.Count == 0 && (cars == null || cars.Count == 0)) return null;
+            RegionDevelopmentSiteRendering.Collect(data, minX, minY, minX + chunk.SizeMeters, minY + chunk.SizeMeters, solids, trees, cars,
+                props, propRules);
+            if (solids.Count == 0 && trees.Count == 0 && (cars == null || cars.Count == 0) && (props == null || props.Count == 0)) return null;
 
             var mesh = new Builder(chunk);
             var houses = new List<RegionTownHouse>();
@@ -199,6 +209,7 @@ namespace Vastcore.RegionMap
             town.Houses = houses.ToArray();
             town.Midrises = midrises.ToArray();
             town.ParkedCars = cars?.ToArray();
+            town.StreetProps = props?.ToArray();
             town.MinEastM = chunk.MinEastM;
             town.MinSouthM = chunk.MinSouthM;
             town.SizeMeters = chunk.SizeMeters;
