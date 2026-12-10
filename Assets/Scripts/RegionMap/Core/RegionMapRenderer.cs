@@ -113,6 +113,7 @@ namespace Vastcore.RegionMap
             // 土地被覆（案A）。色と林の密度を先に全画素で決める（樹冠は隣の画素の林の密度を読む）
             bool landCover = satellite && options.LandCover;
             float[] coverR = null, coverG = null, coverB = null, canopy = null;
+            float[] coniferMix = null, standTone = null;
             bool crowns = false;
             float[] crownMax = null;
             int crownBlock = 1, crownBlocks = 0;
@@ -128,6 +129,11 @@ namespace Vastcore.RegionMap
                 originMX = data.DevelopmentOrigin.X + originX * (double)cell;
                 originMY = data.DevelopmentOrigin.Y + originY * (double)cell;
                 crowns = cell <= RegionLandCover.CrownPixelMeters;
+                if (crowns)
+                {
+                    coniferMix = new float[count];
+                    standTone = new float[count];
+                }
                 int conifers = 0;
                 Parallel.For(0, n, y =>
                 {
@@ -151,6 +157,11 @@ namespace Vastcore.RegionMap
                         coverG[i] = s.G;
                         coverB[i] = s.B;
                         canopy[i] = s.Canopy;
+                        if (crowns)
+                        {
+                            coniferMix[i] = s.ConiferMix;
+                            standTone[i] = s.StandTone;
+                        }
                         if (s.Canopy > 0.3f && s.ConiferLeaning) local++;
                     }
                     if (local > 0) System.Threading.Interlocked.Add(ref conifers, local);
@@ -161,7 +172,7 @@ namespace Vastcore.RegionMap
                 {
                     crownBlock = RegionLandCover.SkipBlock(cell);
                     crownMax = RegionLandCover.BlockMax(canopy, n, crownBlock, out crownBlocks);
-                    trees = RegionLandCover.Plant(canopy, n, cell, originMX, originMY, coniferRegion, options.SunAltitude, seed);
+                    trees = RegionLandCover.Plant(canopy, coniferMix, standTone, n, cell, originMX, originMY, coniferRegion, options.SunAltitude, seed);
                 }
             }
 
@@ -252,7 +263,7 @@ namespace Vastcore.RegionMap
 
                             if (crowns && (river == null || river[i] < 0.5f) && data.LakeDepth[i] <= 0f
                                 && RegionLandCover.NearCanopy(crownMax, crownBlocks, crownBlock, x, y))
-                                RegionLandCover.Crowns(trees, canopy, n, cell, x, y, ref r, ref g, ref b);
+                                RegionLandCover.Crowns(trees, canopy, coniferMix, standTone, n, cell, x, y, ref r, ref g, ref b);
 
                             if (river != null)
                             {

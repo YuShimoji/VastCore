@@ -873,6 +873,38 @@ namespace Vastcore.Tests.EditMode
         }
 
         [Test]
+        public void LandCover_SmoothRelief_WithDryAndLakeRegions_RemainsValidAndDeterministic()
+        {
+            RegionData region = RegionGenerator.Generate(new RegionSpec { Seed = 8 });
+            int lakeCell = 0;
+            for (int i = 1; i < region.LakeDepth.Length; i++)
+                if (region.LakeDepth[i] > region.LakeDepth[lakeCell]) lakeCell = i;
+            Assert.Greater(region.LakeDepth[lakeCell], 1f);
+
+            var spec = new RegionDetailSpec
+            {
+                CenterMapX = region.MapXFromCell(lakeCell),
+                CenterMapY = region.MapYFromCell(lakeCell),
+                SizeKm = 4f,
+                Resolution = 128,
+                SmoothRelief = true,
+            };
+            var options = new RegionRenderOptions { Style = RegionMapStyle.Satellite, CloudCover = 0f, LandCover = true };
+            RegionDetail d1 = RegionDetailBuilder.Build(region, spec);
+            RegionDetail d2 = RegionDetailBuilder.Build(region, spec);
+            byte[] p1 = RegionMapRenderer.Render(d1.Data, options);
+            byte[] p2 = RegionMapRenderer.Render(d2.Data, options);
+            CollectionAssert.AreEqual(p1, p2);
+            for (int i = 0; i < d1.Data.Height.Length; i++)
+                Assert.IsFalse(float.IsNaN(d1.Data.Height[i]) || float.IsInfinity(d1.Data.Height[i]));
+
+            var dryRegion = RegionGenerator.Generate(new RegionSpec { Seed = 9, Humidity = 0.18f });
+            var drySpec = new RegionDetailSpec { CenterMapX = 50f, CenterMapY = 50f, SizeKm = 4f, Resolution = 128, SmoothRelief = true };
+            byte[] dryPixels = RegionMapRenderer.Render(RegionDetailBuilder.Build(dryRegion, drySpec).Data, options);
+            Assert.AreEqual(128 * 128 * 4, dryPixels.Length);
+        }
+
+        [Test]
         public void ModernDevelopment_DrawsSiteDetailWhenACellIsFinerThanThreeMeters()
         {
             RegionData region = RegionGenerator.Generate(new RegionSpec { Seed = 9, ModernDevelopment = true });

@@ -244,31 +244,9 @@ Props Proof は同じ配置に `DS011_Props_Proof`（仮形状）と `DS011_Prop
 
 配置の傾きの符号を直した（`RegionPropPlacementSolver.ResolveTilt`）。前と右の向きを Core の座標で取り違えていて、斜面の向きによって下り側が浮いていた（プレースホルダも同じ）。
 
-### 8.1 比較の結果（2026-11-27、PLANNER007、Unity 6000.3.6f1、Linear、PC 品質、自前の空）
+### 8.1 比較の結果（2026-11-27、PLANNER007）
 
-GLB 71 個を Blender 5.2 で FBX に変換し（`scripts/glb-to-fbx.py`）、`Assets/Art/Models/` に置いて撮った（この FBX を7節の選択の後に commit した）。seed 9 は既定の場所、seed 8 は `-lookCenter 82.93144,62.38425`。
-
-| | seed 9 | seed 8 |
-|---|---|---|
-| 実モデルで置いた個体 | 14（瓦礫は群れ全体のモデル 2、層状岩 4、石柱 1、道標 1、荷置き台 6） | 8 |
-| LOD0 の三角形 | 64,572 | 31,628 |
-| プレースホルダの組との差（8階調を超える画素） | rubble 22.0%・crates 4.2%・near 2.8% | 13.9%・0.8%・0.1% |
-
-見えたこと: 瓦礫・層状岩の多面体の面が、写真の欠け・層・凹凸に替わり、瓦礫は大・中・細の3層が1つの山として斜面に載る。木箱・樽はモデルが無くプレースホルダのまま。砂岩の写真素材（`worn_rock_natural_01`）は周りの赤い砂岩と地面より淡く黄白に見えた（下の色合わせで直した）。`rubble_low_radial` は幅 0.7 m 前後で、CorePile（1〜6 m）としては小さい。初めの版で瓦礫の中・細の個体（51 個）に群れ全体のモデルを縮めて置き、三角形が 558,512 になったので、群れ全体のモデルは CorePile にだけ置くようにした。
-
-画像は撮影端末の `artifacts/region-map/ds011-real-20261127/`（`s9/`・`s8/` の `props-*.png` と `props-*-real.png`、`pair-*.png` は左右の対、`s9-rubble-zoom.png`）。EditMode 717/717（`RegionPropAssetsTests` 6 件を含む）。
-
-**色合わせ（本人の選択「赤い砂岩に合わせる」、2026-11-27）**: 写真の模様は残し、チャンネルごとの倍率（`RegionPropAssets.StoneMatch`）で平均の色を地形の転がる岩（`RegionSandstone.hlsl` の block の式の平均）へ寄せ、同じ絵の地形の岩との比で画面の補正（`StoneRenderCalibration`）を掛けた。瓦礫の裾の砂は Ground054 を地形の土の色へ寄せた（`SandMatch`）。瓦礫の視点で、影を落とさない物とその物が無い絵の差を物の画素とし、明るい半分の線形の平均を比べた（`props-rubble-mask-*.png`）:
-
-| r/g・b/g | seed 9 | seed 8 |
-|---|---|---|
-| 地形の岩 | 1.64・0.52 | 1.68・0.50 |
-| Props 前 | 1.16・0.58 | 1.24・0.56 |
-| Props 後 | 1.40・0.52 | 1.46・0.51 |
-
-平たい岩（Warm）は地形の岩に近い赤みのある橙になった（seed 9 の手前の範囲で r/g 1.57）。欠片の上面が淡いのは V7 の砂塵の色（Desert は既定 (0.72,0.56,0.40)）と、V7 を切った絵（`props-rubble-mask-nov7.png`）で確かめた。2026-11-30 に Desert の `GroundSkirt` を T5 後の灰褐色の礫の画面の色から (0.65,0.49,0.36) にして Desert でも渡し、seed 8 の欠片は r/g 1.32→1.46・輝度 0.56→0.52（地形の岩 1.37）。画像は `artifacts/region-map/ds011-rubble-fix-20261130/`。
-
-通常メニューでの再撮影と、地上探索の Player 計測は §8.2。
+GLB 71 個の FBX 変換・seed 8/9 比較撮影（EditMode 717/717）と赤い砂岩への色合わせ数値詳細は [履歴](../archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-12-10-文書の容量のために正本から移した行原文のまま) へ移動。通常メニューでの再撮影と、地上探索の Player 計測は §8.2。
 
 ### 8.2 木箱・木樽・瓦礫・野営具の通常配置
 

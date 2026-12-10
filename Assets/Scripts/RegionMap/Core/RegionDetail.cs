@@ -127,6 +127,7 @@ namespace Vastcore.RegionMap
     {
         private const int Margin = 4;
         private const int RiverSteps = 6;
+        private const int SmoothRiverSteps = 4;
         private const float SmallStreamRatio = 0.12f;
 
         // 地層の傾き（高さ / 水平距離。約 6 度）。傾けると、崖の帯が等高線に沿わず、斜面を斜めに横切る
@@ -227,14 +228,18 @@ namespace Vastcore.RegionMap
                 }
             }
             float[] lakeBank = null;
+            float[] lakeSign = null;
             if (anyLake)
             {
                 SpreadKnown(lakeLevel, lakeKnown, w, h);
                 lakeBank = new float[count];
+                lakeSign = new float[count];
                 for (int i = 0; i < count; i++)
                 {
                     int r = source[i];
-                    lakeBank[i] = region.LakeDepth[r] > 0f ? region.LakeDepth[r] : -Math.Max(0.1f, Math.Abs(region.Height[r] - lakeLevel[i]));
+                    bool inLake = region.LakeDepth[r] > 0f;
+                    lakeBank[i] = inLake ? region.LakeDepth[r] : -Math.Max(0.1f, Math.Abs(region.Height[r] - lakeLevel[i]));
+                    lakeSign[i] = inLake ? 1f : -1f;
                 }
             }
             // 海のセルへ岸の標高を、陸のセルへ岸の水深を広げておく（補間が海岸をまたいでも値が飛ばないように）
@@ -257,8 +262,9 @@ namespace Vastcore.RegionMap
             }
 
             bool smoothRelief = spec.SmoothRelief;
+            float[] smoothLandHeight = smoothRelief ? SmoothRiverValleys(landHeight, isLand, region, source, w, h, riverThreshold) : landHeight;
             List<RiverPiece> pieces = BuildRiverPieces(region, cx0, cy0, w, h, riverThreshold, coarseCell, smoothRelief);
-            List<int>[] bins = BinRiverPieces(pieces, w, h, coarseCell);
+            List<int>[] bins = BinRiverPieces(pieces, w, h, coarseCell, smoothRelief);
 
             uint seed = unchecked((uint)region.Spec.Seed * 1597334677u + 3812015801u);
             float[] height = data.Height;
@@ -320,7 +326,7 @@ namespace Vastcore.RegionMap
                         float ramp = 1f - (1f - t) * (1f - t);
                         // 海岸の近く（3 次補間の 4×4 に海が入る所）だけ上限をかける。内陸で上限をかけると尾根と谷底がセルごとに平らになる
                         bool limitHeight = !smoothRelief || coast < 0.999f || NearSea(isLand, w, h, qx, qy);
-                        float baseHeight = Cubic(landHeight, w, h, qx, qy, limitHeight);
+                        float baseHeight = Cubic(smoothLandHeight, w, h, qx, qy, limitHeight);
                         if (!limitHeight && baseHeight < 0.15f) baseHeight = 0.15f;
                         float localRelief = Bilinear(relief, w, h, qx, qy);
                         float strata = cliff != null ? StrataStrength(strataAmount, localRelief / coarseCell, worldX, worldY, seed) : 0f;
@@ -348,13 +354,21 @@ namespace Vastcore.RegionMap
                             // 川岸の湿り。岸から離れるほど薄れ、細い沢ほど弱い
                             float damp = 1f - (edge > 0f ? edge : 0f) / (40f + 2.5f * width);
                             if (damp > 0f) wet = damp * damp * Math.Min(1f, width / 9f);
-                            if (edge < bank)
+                            float span = smoothRelief
+                                ? Math.Max(Math.Max(36f, 3.2f * width), Math.Min(coarseCell * 0.50f, Math.Abs(value - level) / 0.28f))
+                                : bank;
+                            if (edge < span)
                             {
                                 if (level < 0.3f) level = 0.3f;
                                 if (edge <= 0f)
                                 {
                                     value = level - Math.Min(2.5f, 0.5f + 0.03f * width);
                                     if (value < 0.1f) value = 0.1f;
+                                }
+                                else if (smoothRelief)
+                                {
+                                    float k = RegionNoise.Smooth(0f, span, edge);
+                                    value = level + 0.35f + (value - level - 0.35f) * k;
                                 }
                                 else
                                 {
@@ -374,13 +388,41 @@ namespace Vastcore.RegionMap
 
                     if (coast > 0f && lakeBank != null)
                     {
-                        // 拡大表示では岸を 3 次補間にする（双線形の 0 の線は広域のセルの菱形と段が出る）
-                        float depth = smoothRelief ? Cubic(lakeBank, w, h, qx, qy, false) : Bilinear(lakeBank, w, h, qx, qy);
-                        if (depth > 0f)
+                        if (smoothRelief)
                         {
-                            value = Bilinear(lakeLevel, w, h, qx, qy) - depth;
-                            data.LakeDepth[i] = depth;
-                            water[i] = 1f;
+                            // 符号場 (+1 湖 / -1 陸) の 3 次補間で岸の位置を決め、岸の付近だけゆらぎを足す（偽の水たまりと丸い段を防ぐ）
+                            float lSign = Cubic(lakeSign, w, h, qx, qy, false);
+                            if (lSign > 1f) lSign = 1f; else if (lSign < -1f) lSign = -1f;
+                            if (lSign > -0.999f && lSign < 0.999f)
+                            {
+                                lSign += 0.28f * RegionNoise.Fbm((float)(worldX / 220.0), (float)(worldY / 220.0), 4, seed + 206u)
+                                    * (1f - Math.Abs(lSign));
+                            }
+                            float lakeSurf = Bilinear(lakeLevel, w, h, qx, qy);
+                            if (lSign > 0f)
+                            {
+                                float depth = Math.Max(0.25f * lSign, Cubic(lakeBank, w, h, qx, qy, true));
+                                value = lakeSurf - depth;
+                                data.LakeDepth[i] = depth;
+                                water[i] = 1f;
+                            }
+                            else if (lSign > -0.45f)
+                            {
+                                float sk = RegionNoise.Smooth(0f, -0.45f, lSign);
+                                if (water[i] <= 0.05f && value > lakeSurf)
+                                    value = lakeSurf + 0.12f + (value - lakeSurf - 0.12f) * sk;
+                                wet = Math.Max(wet, (1f - sk) * 0.65f);
+                            }
+                        }
+                        else
+                        {
+                            float depth = Bilinear(lakeBank, w, h, qx, qy);
+                            if (depth > 0f)
+                            {
+                                value = Bilinear(lakeLevel, w, h, qx, qy) - depth;
+                                data.LakeDepth[i] = depth;
+                                water[i] = 1f;
+                            }
                         }
                     }
                     height[i] = value;
@@ -902,14 +944,14 @@ namespace Vastcore.RegionMap
                     float w2 = receiverLand ? RiverWidth(flow[r] / threshold) : w1;
                     float lastX = q1[0];
                     float lastY = q1[1];
-                    for (int s = 1; s <= RiverSteps; s++)
+                    for (int s = 1; s <= SmoothRiverSteps; s++)
                     {
-                        float t = s / (float)RiverSteps;
+                        float t = s / (float)SmoothRiverSteps;
                         float t2 = t * t;
                         float t3 = t2 * t;
                         float nextX = 0.5f * (2f * q1[0] + (q2[0] - q0[0]) * t + (2f * q0[0] - 5f * q1[0] + 4f * q2[0] - q3[0]) * t2 + (3f * q1[0] - q0[0] - 3f * q2[0] + q3[0]) * t3);
                         float nextY = 0.5f * (2f * q1[1] + (q2[1] - q0[1]) * t + (2f * q0[1] - 5f * q1[1] + 4f * q2[1] - q3[1]) * t2 + (3f * q1[1] - q0[1] - 3f * q2[1] + q3[1]) * t3);
-                        float t0 = (s - 1) / (float)RiverSteps;
+                        float t0 = (s - 1) / (float)SmoothRiverSteps;
                         pieces.Add(new RiverPiece
                         {
                             Ax = lastX, Ay = lastY, Bx = nextX, By = nextY,
@@ -950,18 +992,76 @@ namespace Vastcore.RegionMap
             return 9f + 70f * (float)Math.Pow(k, 1.2);
         }
 
-        private static float RiverReach(float width, float coarseCell)
+        /// <summary>
+        /// SmoothRelief 用：広域の 8 方向折れ線川セルとその 4 近傍にある深い溝だけを 2 パス局所平滑化し、
+        /// 滑らかな川筋との位置ずれによる二重の谷・岸壁を防ぐ。山体・尾根・海岸は変えない。
+        /// </summary>
+        private static float[] SmoothRiverValleys(float[] landHeight, bool[] isLand, RegionData region, int[] source,
+            int w, int h, float riverThreshold)
         {
+            int count = w * h;
+            var mask = new bool[count];
+            float least = riverThreshold * SmallStreamRatio;
+            for (int y = 0; y < h; y++)
+            {
+                int row = y * w;
+                for (int x = 0; x < w; x++)
+                {
+                    int i = x + row;
+                    if (!isLand[i]) continue;
+                    int r = source[i];
+                    if (region.Flow[r] <= least) continue;
+                    mask[i] = true;
+                    if (x > 0 && isLand[i - 1]) mask[i - 1] = true;
+                    if (x < w - 1 && isLand[i + 1]) mask[i + 1] = true;
+                    if (y > 0 && isLand[i - w]) mask[i - w] = true;
+                    if (y < h - 1 && isLand[i + w]) mask[i + w] = true;
+                }
+            }
+
+            var src = (float[])landHeight.Clone();
+            var dst = new float[count];
+            for (int pass = 0; pass < 2; pass++)
+            {
+                Array.Copy(src, dst, count);
+                for (int y = 1; y < h - 1; y++)
+                {
+                    int row = y * w;
+                    for (int x = 1; x < w - 1; x++)
+                    {
+                        int i = x + row;
+                        if (!mask[i]) continue;
+                        float sum = 0f;
+                        int nLand = 0;
+                        if (isLand[i - 1]) { sum += src[i - 1]; nLand++; }
+                        if (isLand[i + 1]) { sum += src[i + 1]; nLand++; }
+                        if (isLand[i - w]) { sum += src[i - w]; nLand++; }
+                        if (isLand[i + w]) { sum += src[i + w]; nLand++; }
+                        if (nLand > 0)
+                            dst[i] = src[i] + 0.65f * (sum / nLand - src[i]);
+                    }
+                }
+                float[] tmp = src;
+                src = dst;
+                dst = tmp;
+            }
+            return src;
+        }
+
+        private static float RiverReach(float width, float coarseCell, bool smoothRelief)
+        {
+            if (smoothRelief)
+                return Math.Max(width * 0.5f + Math.Max(48f, 3.2f * width), coarseCell * 0.50f) / coarseCell + 0.05f;
             return (width * 0.5f + Math.Max(14f, 2.2f * width)) / coarseCell + 0.05f;
         }
 
-        private static List<int>[] BinRiverPieces(List<RiverPiece> pieces, int w, int h, float coarseCell)
+        private static List<int>[] BinRiverPieces(List<RiverPiece> pieces, int w, int h, float coarseCell, bool smoothRelief = false)
         {
             var bins = new List<int>[w * h];
             for (int p = 0; p < pieces.Count; p++)
             {
                 RiverPiece piece = pieces[p];
-                float reach = RiverReach(Math.Max(piece.Wa, piece.Wb), coarseCell);
+                float reach = RiverReach(Math.Max(piece.Wa, piece.Wb), coarseCell, smoothRelief);
                 int x0 = ClampInt((int)Math.Floor(Math.Min(piece.Ax, piece.Bx) - reach + 0.5f), 0, w - 1);
                 int x1 = ClampInt((int)Math.Floor(Math.Max(piece.Ax, piece.Bx) + reach + 0.5f), 0, w - 1);
                 int y0 = ClampInt((int)Math.Floor(Math.Min(piece.Ay, piece.By) - reach + 0.5f), 0, h - 1);
