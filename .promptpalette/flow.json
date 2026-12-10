@@ -2,19 +2,25 @@
   "schemaVersion": 1,
   "project": { "name": "VastCore", "remote": "github.com/yushimoji/vastcore" },
   "prompts": [
-    { "id": "route-web-prompts", "name": "各ラインの依頼を割振り", "body": "このCodexチャットから、まず docs/OPERATOR_WORKFLOW.md の「共有Unity・GPU枠」に従い共有枠の割当と待ち列を確かめてください。視覚確認は他プロジェクトのEditorの返却を待たずに割り当てられます。次に、VastCoreの各ラインの親チャット（個別Web監修・ローカル親）の最新投稿と既存担当チャットを照合し、各ラインのPrompt配布・作成ループを回してください。Web統括は、複数ラインにまたがる依存と共有Unity・GPU枠の投稿だけを照合してください。判定はラインごとに行い、同じ回で全ラインを処理してください。あるラインで割り振りや保留の対応があっても、他のラインの作成依頼を省かないでください。実行用Promptがあり、既存担当への未送達が確認できたものだけを割り振ってください。作成済みで発行条件を待つPromptは、止めている条件と解消する人を分けて示し、担当間の編集境界・重複・既存実装の有無のようにこのチャットで照合できる条件は、既存担当に確認して合意できたら割り振ってください。前回から条件も待つ相手も変わっていない条件待ちは、変化の有無だけを確かめて一覧に残し、照合や依頼を繰り返さないでください。割り振れるPromptも新しい条件待ちも無いラインは、そのラインの親チャットへ前回報告からの差分と待ち条件を伝え、次工程のPromptの作成を依頼してください。Web統括へは、複数ラインにまたがる場合だけ依頼してください。手順は docs/OPERATOR_WORKFLOW.md の「PromptPaletteでの確認と引き渡し」に従い、本人が確認するものは前回から未回答のものを先頭に、リンク、操作、回答先をこのチャットにまとめてください。全ラインが前回と同じ共有枠を待っている場合は、ラインの照合と依頼を省き、待っている枠と再開の合図を返してください。", "owner": "agent" },
-    { "id": "inspect-web-prompts", "name": "未送達だけ調べる", "body": "VastCoreの各ラインの親チャット（個別Web監修・ローカル親）、複数ラインにかかわるWeb統括の投稿、既存担当チャットを読み、実行用Promptの原文投稿と担当側の指示・受領・着手の有無を照合してください。未送達の実行用Prompt、作成済みで発行条件を待つもの（止めている条件と解消する人）、送達済み、提案、照合できなかったものを、ラインごとに確認元と担当チャットへのリンク付きで返してください。今回は読み取り調査のみをお願いします。", "owner": "agent" },
-    { "id": "assign-web-prompt", "name": "既存担当へ割り振る", "body": "確認済みの未送達の実行用Promptを、対象Missionと版、既存担当の最新指示を照合したうえで、該当の担当チャットへ原文と、作成したラインの親チャットの出典リンクを付けて送ってください。同等の指示が届いている場合はその投稿を返してください。送信受付、本文の読み戻し、担当の受領・着手を、確認できたところまでリンク付きでこのチャットに返してください。直接送達が利用できない場合は、宛先リンクと転送用の一つのコードブロックを返してください。", "owner": "agent" },
-    { "id": "request-web-prompt", "name": "次のPrompt作成", "body": "割り振れる既存の実行用Promptも新しい条件待ちも無いと確認したラインごとに、他のラインの割り振りや保留の有無にかかわらず、そのラインの親チャット（個別Web監修・ローカル親）へ前回報告からの差分、未達・依存・待ち条件と根拠を報告し、必要な次工程の実行用Promptの作成を依頼してください。複数ラインにまたがる依存や共有Unity・GPU枠の調整だけはWeb統括へ依頼してください。既存指示の継続や待機で足りる場合は、対象担当と再開条件を回答してもらってください。前回の依頼から差分が無く親の返信を待っているラインは、依頼し直さずに返信待ちとして一覧に残してください。保留が返った場合は、止めている条件と解消する人を分けて返してください。返信のリンクと、本人が確認するものがある場合の資料・操作・回答先をこのチャットに返してください。直接送達が利用できない場合は、宛先リンクと転送用の一つのコードブロックを返してください。", "owner": "agent" },
-    { "id": "resolve-held-prompt", "name": "保留の条件を解消", "body": "親チャットまたはWeb統括が保留としたPromptについて、止めている条件を、このチャットで照合して解消できるもの（既存担当間の編集境界、同目的の作業の重複、既存実装の有無、対象版や担当の特定）と、本人の承認・共有枠の割当・他工程の完了を待つものに分けてください。前者は既存担当と履歴を照合し、合意や事実を確認したら、親チャットへ返してPromptの作成または発行を依頼し、発行されたら既存担当へ割り振ってください。後者は待つ相手、再開条件、回答先をこのチャットに返し、条件か待つ相手が変わるまでは照合し直さないでください。保留と関係しないラインの割り振りや作成依頼は、この対応を理由に止めないでください。", "owner": "agent" },
-    { "id": "check-shared-slot", "name": "枠の空きだけ確認", "body": "VastCoreの共有Unity・GPU枠の状態だけを確かめてください。docs/OPERATOR_WORKFLOW.md の「共有Unity・GPU枠」に従い、厳密計測枠と視覚確認枠それぞれの割当と待ち列、ローカル交通整理の最新記録、Unityの起動状況を前回の報告と比べてください。交通整理の直前のターンが中断・本人待ち・終了時刻超過で終わっていれば、その枠だけを終えて復元・返却し次の担当へ進めるよう交通整理へ依頼してください。変化が無ければ、ラインの照合や親チャットへの依頼をせずに、待っている枠・待つ相手・再開の合図だけを返してください。視覚確認を他プロジェクトのEditorの返却待ちにしている担当があれば、交通整理へ視覚確認枠の割当を依頼してください。枠が動いたラインがあれば、そのラインだけを依頼確認と同じ手順で照合し、割り振りまで進めてください。", "owner": "agent" },
-    { "id": "prepare-user-review", "name": "確認資料と操作", "body": "私の確認や判断が必要な項目を、前回までに示して未回答のものを先頭に、先に開く比較資料・監修返信のリンク、対象版と比較条件、画面で行う操作と見る箇所、判断する一点と選択肢ごとの差、回答先とともにまとめてください。回答先は項目ごとに一つにしてください。Unityの実操作が必要なら、通常の起動入口、地点、キー操作、期待結果を付けてください。ローカル資料には使える端末を添え、Webから見せる資料は開ける添付またはリンクを案内してください。技術検収・監修受領・私の採否の状況を示し、本人の作業がなければその旨を返してください。", "owner": "agent" },
-    { "id": "review-design", "name": "調査とデザイン提示", "body": "従来どおり、調査とデザイン提示のループを回してください。", "owner": "agent" },
+    { "id": "route-web-prompts", "name": "各ライン依頼割振り", "body": "このCodexチャットから、まず docs/OPERATOR_WORKFLOW.md の「共有Unity・GPU枠」に従い共有枠の割当と待ち列を確かめてください。視覚確認は他プロジェクトのEditorの返却を待たずに割り当てられます。次に、VastCoreの各ラインの親チャット（個別Web監修・ローカル親）の最新投稿と既存担当チャットを照合し、各ラインのPrompt配布・作成ループを回してください。Web統括は、複数ラインにまたがる依存と共有Unity・GPU枠の投稿だけを照合してください。判定はラインごとに行い、同じ回で全ラインを処理してください。実行用Promptがあり未送達が確認できたものだけを割り振り、条件待ちは止めている条件と解消する人を分けて示してください。割り振れるPromptも新しい条件待ちも無いラインは、そのラインの親チャットへ前回報告からの差分と待ち条件を伝え、次工程Prompt作成を依頼してください。本人が確認するものは前回未回答を先頭に、リンク・操作・回答先をまとめてください。", "owner": "agent" },
+    { "id": "inspect-web-prompts", "name": "未送達だけ調べる", "body": "VastCoreの各ラインの親チャット（個別Web監修・ローカル親）、複数ラインにかかわるWeb統括の投稿、既存担当チャットを読み、実行用Promptの原文投稿と担当側の指示・受領・着手の有無を照合してください。未送達・条件待ち（止めている条件と解消する人）・送達済み・提案・照合不可を、ラインごとにリンク付きで返してください。今回は読み取り調査のみをお願いします。", "owner": "agent" },
+    { "id": "assign-web-prompt", "name": "既存担当へ割振る", "body": "確認済みの未送達実行用Promptを、対象Mission・版・既存担当の最新指示と照合したうえで、該当の担当チャットへ原文と親チャット出典リンクを付けて送ってください。Unity作業を含む場合は共有枠の種類と画面操作を奪わない規約の要約を必ず添えてください。送信受付・読み戻し・受領/着手をリンク付きで返してください。", "owner": "agent" },
+    { "id": "request-web-prompt", "name": "親へ次Prompt依頼", "body": "割り振れる実行用Promptも新しい条件待ちも無いラインごとに、そのラインの親チャット（個別Web監修・ローカル親）へ前回報告からの差分・未達・待ち条件と根拠を報告し、次工程の実行用Prompt作成を依頼してください。複数ライン横断依存と共有Unity・GPU枠調整だけはWeb統括へ依頼し、Unity作業には枠種別・画面操作規約の要約を添えてください。", "owner": "agent" },
+    { "id": "resolve-held-prompt", "name": "保留条件を解消", "body": "保留としたPromptについて、このチャットで照合解消できる条件（編集境界・作業重複・既存実装有無・対象版特定）と、本人承認・共有枠割当・他工程完了待ちに分けてください。前者は合意・事実確認後に親チャットへ返して発行を依頼し、後者は待つ相手・再開条件・回答先を返してください。", "owner": "agent" },
+    { "id": "check-shared-slot", "name": "枠の空きだけ確認", "body": "VastCoreの共有Unity・GPU枠の状態だけを確かめてください。docs/OPERATOR_WORKFLOW.md の「共有Unity・GPU枠」に従い、厳密計測枠と視覚確認枠の割当・待ち列・ローカル交通整理の最新記録・Unity起動状況を前回と比較し、中断・終了時刻超過の枠があれば復元返却して次担当へ進めるよう交通整理へ依頼してください。", "owner": "agent" },
+    { "id": "prepare-user-review", "name": "確認資料と操作案内", "body": "私の確認や判断が必要な項目を、前回未回答を先頭に、比較資料・監修返信リンク・対象版・比較条件・操作と見る箇所・判断する一点と選択肢差・回答先（項目ごとに1つ）でまとめてください。Recordinator の判断待ち（V1〜V5 等）と突き合わせ、技術検収・監修受領・私の採否を分けて返してください。", "owner": "agent" },
+    { "id": "review-design", "name": "3-Track設計と方向案", "body": "DS-015 と docs/REPO_LOCAL_RULES.md に従い、Track A 先行調達・round0・2〜3 方向の比較案と proof slice の方針を設計してください。実装に進む前に差と推奨を整理してください。", "owner": "agent" },
+    { "id": "present-concept-first", "name": "想定図先出し待ち", "body": "新規環境パッケージの方針について、参照画像と完成想定図を先に提示し、実装へ入らずにターンを終えて私の返事を待ってください。", "owner": "agent" },
     { "id": "proceed-recommended", "name": "推奨対応で進める", "body": "その推奨で進めてください。", "owner": "agent" },
-    { "id": "same-view-compare", "name": "想定図と実機を比較", "body": "実機画像を完成想定図と並べて見せてください。", "owner": "agent" },
-    { "id": "diagnose-visible-gap", "name": "見た目の差の原因修正", "body": "実際の画面で最も目立つ差を選び、原因を切り分けてから直してください。", "owner": "agent" },
-    { "id": "assess-development", "name": "試作とレビューを評価", "body": "ここまでの試作、レビュー、ガイドライン整備を総合的に分析し、現状を詳しく評価してください。", "owner": "agent" },
-    { "id": "report-to-coordinator", "name": "作業結果を統括へ報告", "body": "作業後、適切なWeb統括Chatへ報告を送ってください。", "owner": "agent" }
+    { "id": "run-foundation-check", "name": "基盤・コンパイル検査", "body": "Unity を使わない単一入口 ./scripts/check-foundation.ps1、および必要に応じて check-compile.ps1 / run-tests.ps1 を実行し、終了コード 0（合格）/ 1（失敗）/ 2（検査できず）を区別して報告してください。", "owner": "agent" },
+    { "id": "run-env-preflight", "name": "環境比較と資産監査", "body": "変更した環境パッケージについて env_asset_kit_preflight.py・check-textures.ps1・env_look_preflight.py（round0/compare/baseline）・env_package_code_audit.py・build-env-review-page.py・check-env-package-review.ps1・build-work-hub.py を必要な範囲で実行してください。技術・資産検査の結果と本人の美術採択は明確に分けて報告してください。", "owner": "agent" },
+    { "id": "same-view-compare", "name": "想定図と実機を比較", "body": "配置とカメラ条件を固定し、実機画像を完成想定図・前回版と並べて見せてください。", "owner": "agent" },
+    { "id": "diagnose-visible-gap", "name": "見た目差の原因修正", "body": "実際の画面で最も目立つ差を選び、原因を切り分けてから直してください。Track C の反復上限（2 巡）を超える場合は方針見直しへ戻してください。", "owner": "agent" },
+    { "id": "assess-development", "name": "試作とレビュー評価", "body": "ここまでの試作、レビュー、ガイドライン整備を総合的に分析し、現状を詳しく評価してください。", "owner": "agent" },
+    { "id": "report-to-line-parent", "name": "個別監修へ返却報告", "body": "docs/OPERATOR_WORKFLOW.md の Worker Output Contract に従い、Return Packet・Delivery Receipt・必要時の単一 Transferable Payload を整えて、このラインの個別 Web 監修チャットへ報告してください。Web 統括へは複数ライン横断依存や共有枠調整がある場合のみ報告してください。文書上限（runtime-state.md 100行/24KB、02_design 40KB）も確認してください。", "owner": "agent" },
+    { "id": "traffic-check-gpu", "name": "GPU・VRAMと枠確認", "body": "ローカル交通整理として、厳密計測枠の他プロセス GPU 1% 以下条件、視覚確認枠の nvidia-smi 空き VRAM、分離コピー D:/vcv/VastCore の状態と待ち列を確認し、今割り当てられる枠を判定してください。", "owner": "agent" },
+    { "id": "traffic-assign-slot", "name": "共有枠を割当て見張", "body": "対象担当へ共有枠（厳密計測または視覚確認）を割り当て、画面操作を奪わない規約と 10 分見張り・返却時刻を記録してください。", "owner": "agent" },
+    { "id": "traffic-release-slot", "name": "中断枠を復元し次へ", "body": "完了・中断・終了時刻超過した共有枠について、分離コピーや Unity 状態を復元して枠を返却し、待ち列の次の担当へ割り当てを進めてください。", "owner": "agent" }
   ],
   "loops": [
     {
@@ -25,14 +31,14 @@
         { "id": "web-check", "name": "依頼確認", "prompts": ["route-web-prompts", "inspect-web-prompts"],
           "next": [
             { "to": "web-dispatch", "when": "未送達あり" },
-            { "to": "web-request", "when": "0件のラインあり" },
-            { "to": "hold-resolve", "when": "新しい条件待ち" },
+            { "to": "web-request", "when": "0件ラインあり" },
+            { "to": "hold-resolve", "when": "新規条件待ち" },
             { "to": "slot-wait", "when": "全ライン枠待ち" },
             { "to": "user-review", "when": "本人確認あり" }
           ] },
         { "id": "web-dispatch", "name": "割り振り", "prompts": ["assign-web-prompt"],
           "next": [
-            { "to": "web-request", "when": "0件のラインあり" },
+            { "to": "web-request", "when": "0件ラインあり" },
             { "to": "user-review", "when": "本人確認あり" },
             { "to": "web-check", "prompts": ["route-web-prompts"] }
           ] },
@@ -54,13 +60,14 @@
         { "id": "slot-wait", "name": "枠待ち", "prompts": ["check-shared-slot"],
           "next": [
             { "to": "web-dispatch", "when": "枠が動いた" },
+            { "to": "traffic/status", "when": "交通整理へ", "prompts": ["traffic-check-gpu"] },
             { "to": "user-review", "when": "本人確認あり" },
-            { "to": "web-check", "when": "ラインに差分", "prompts": ["route-web-prompts"] }
+            { "to": "web-check", "when": "ライン差分", "prompts": ["route-web-prompts"] }
           ] },
         { "id": "user-review", "name": "本人確認", "prompts": ["prepare-user-review"],
           "next": [
             { "to": "dev/build", "when": "修正方針確定", "prompts": ["proceed-recommended"] },
-            { "to": "dev/ship", "when": "検収済み・反映可", "prompts": ["global:atomic-20261203-push-remote-done"] },
+            { "to": "dev/ship", "when": "検収済・反映可", "prompts": ["global:atomic-20261203-push-remote-done"] },
             { "to": "web-check", "prompts": ["route-web-prompts"] }
           ] }
       ]
@@ -70,30 +77,54 @@
       "name": "制作",
       "entry": "plan",
       "steps": [
-        { "id": "plan", "name": "計画", "prompts": ["global:recommend-prompt", "review-design"],
+        { "id": "plan", "name": "計画・想定図", "prompts": ["review-design", "present-concept-first"],
           "next": [
-            { "to": "build", "when": "方針が決まった" },
+            { "to": "build", "when": "方針確定", "prompts": ["proceed-recommended"] },
             { "to": "investigate", "when": "原因調査が先" }
           ] },
         { "id": "build", "name": "制作", "prompts": ["proceed-recommended", "global:atomic-20261203-continue-attached"],
-          "next": [{ "to": "review", "when": "候補あり" }] },
-        { "id": "review", "name": "結果確認", "prompts": ["global:atomic-20261203-same-view-compare", "same-view-compare"],
+          "next": [{ "to": "verify", "when": "実装完了" }] },
+        { "id": "verify", "name": "機械検証・比較", "prompts": ["run-foundation-check", "run-env-preflight"],
           "next": [
-            { "to": "coordination/user-review", "when": "本人の採否・操作" },
-            { "to": "ship", "when": "検収済み・反映可", "prompts": ["global:atomic-20261203-push-remote-done"] },
-            { "to": "build", "when": "修正点が明確", "prompts": ["proceed-recommended"] },
-            { "to": "investigate", "when": "原因が未特定", "prompts": ["diagnose-visible-gap"] },
-            { "to": "plan", "when": "方式を見直す", "prompts": ["review-design"] }
+            { "to": "review", "when": "比較生成済" },
+            { "to": "build", "when": "検証失敗", "prompts": ["proceed-recommended"] }
+          ] },
+        { "id": "review", "name": "結果確認", "prompts": ["same-view-compare"],
+          "next": [
+            { "to": "coordination/user-review", "when": "本人採否・操作" },
+            { "to": "ship", "when": "検収済・反映可", "prompts": ["global:atomic-20261203-push-remote-done"] },
+            { "to": "build", "when": "修正点明確", "prompts": ["proceed-recommended"] },
+            { "to": "investigate", "when": "原因未特定", "prompts": ["diagnose-visible-gap"] },
+            { "to": "plan", "when": "方式見直し", "prompts": ["review-design"] }
           ] },
         { "id": "investigate", "name": "不具合調査", "prompts": ["diagnose-visible-gap", "assess-development"],
           "next": [
-            { "to": "build", "when": "修正方針が決まった" },
-            { "to": "plan", "when": "方針を見直す" }
+            { "to": "build", "when": "修正方針確定" },
+            { "to": "plan", "when": "方針見直し" }
           ] },
-        { "id": "ship", "name": "反映", "prompts": ["global:atomic-20261203-push-remote-done", "report-to-coordinator"],
+        { "id": "ship", "name": "記録・反映", "prompts": ["global:atomic-20261203-record-canonical", "global:atomic-20261203-push-remote-done", "report-to-line-parent"],
           "next": [
             { "to": "coordination/web-check", "prompts": ["route-web-prompts"] },
             { "to": "plan", "when": "次を設計", "prompts": ["review-design"] }
+          ] }
+      ]
+    },
+    {
+      "id": "traffic",
+      "name": "交通整理",
+      "entry": "status",
+      "steps": [
+        { "id": "status", "name": "枠・GPU確認", "prompts": ["traffic-check-gpu"],
+          "next": [
+            { "to": "assign", "when": "空きあり" },
+            { "to": "release", "when": "中断・超過あり" }
+          ] },
+        { "id": "assign", "name": "割当・見張り", "prompts": ["traffic-assign-slot"],
+          "next": [{ "to": "release", "when": "終了・中断" }] },
+        { "id": "release", "name": "復元・返却", "prompts": ["traffic-release-slot"],
+          "next": [
+            { "to": "status", "when": "次担当確認" },
+            { "to": "coordination/web-dispatch", "when": "割振りへ戻る" }
           ] }
       ]
     }
