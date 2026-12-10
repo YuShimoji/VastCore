@@ -204,7 +204,7 @@
     "pct": 100,
     "cat": "system",
     "file": "docs/WORKFLOW_STATE_SSOT.md",
-    "summary": "現在のミッション・Done条件・フェーズ進捗を定義"
+    "summary": "旧WORKFLOW_STATE_SSOT（履歴資料。現在の状態所有者は docs/runtime-state.md）"
   },
   {
     "id": "SP-015",

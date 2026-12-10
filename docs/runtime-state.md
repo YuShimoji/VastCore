@@ -38,8 +38,9 @@ Last Updated: 2026-12-10
 ## Current Trust Assessment
 
 - 再開確認（PLANNER007、2026-12-08、Loop1〜5反映）：`check-assemblies.py`（error 0・warning 0）、`check-textures.ps1`（error 0・warning 45、TX003/Voyage UI重複解消）、`check-compile.ps1` PASS、EditMode `RegionEcologyScatter` 10/10・`RegionMapTests` 39/39 PASS。`RegionMapPreview` 2D細部はSHA-256一致のまま17.2s→16.0s短縮。段9-3 GPU計測は他Unity稼働中のため未実施。
-- 2026-11-29〜12-02 の詳細記録（thank 再開確認、Rural Coastal、段9 独立パッケージ10件、3トラック刷新、AlpineRiverReach Track C-2/C-3、草原着地負荷）は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-12-10-文書の容量のために正本から移した行原文のまま) へ移動。
-- 2026-11-21〜28 の探索画面・拡大表示・軸E/F/H・命名・3D砂岩初期確認・本人回答（サーチ・動き）・DS-011 Props・シームレス移動の検査記録と草原の再制作（2026-11-29）は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) へ原文のまま移した（2026-11-30）。今も効く選択は SP-021 9節。
+- 再開確認（thank、2026-11-30、`0b93a9e9` を取り込み）：状態・LFS 検査と RegionMapPreview Release ビルドは通過。素材検査の残りは Voyage の既存 UI 画像25枚の出所記録（TX002）。Unity 6000.3.6f1 は Package Manager の `path` undefined でコンパイル前に終了（exit 1）。この端末の Unity テストと PC Player 計測は未確認。[既知の症状](restart/VC_RESTART_20261101_HISTORY.md#2026-11-21-thank版sp-017再開準備--状態本文原文)
+
+- [Rural Coastal・環境パッケージ10件・3トラック刷新・AlpineRiverReach・着地の負荷（2026-11-29〜12-02）](archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-12-10-文書の容量のために正本から移した行原文のまま) は履歴へ原文のまま移動。
 
 ## Next Action
 
@@ -59,12 +60,12 @@ Last Updated: 2026-12-10
 5. 進め方：問いは、答えで方式が分かれる時だけ送る（[INTERACTION_NOTES](INTERACTION_NOTES.md)、[INVARIANTS](INVARIANTS.md)）。本人が Unity Editor を開いている間は写し `D:\vcv\VastCore` で確かめて1回で戻し、写しの Unity が動いている間は写しの C# を編集しない。
 6. 砂岩の3Dはアルコーブ・光と空気・表面の段3まで。晴れは Weather Maker、砂塵は自作。本人の選択は Linear・雲量上限0.8（形を優先）・夕方の雲は今の淡さ（2026-11-27、sky-trial m36）。空・雲・霞の作業は終了。終了後の追加は本人の選択「模様を2Dの風で流す」で、塊が2Dと同じ向き・速さで流れる（一周で戻さない。m43）。thank 端末にも Weather Maker を導入し、PC・Mobile の描画設定を維持した。探索から地上へ地点と雲の時刻を渡せる。個々の雲の輪郭の照合には差が残る。[通常の入口と確認結果](02_design/REGION_TERRAIN_LOOK_SPEC.md#scene-workflow)・[本人の選択](USER_REQUEST_LEDGER.md)。砂岩表面/崖/Props/地表被覆/水DS-013の旧記録は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-11-30-文書の容量のために-runtime-state-から移した行原文のまま) へ移した。
 - 3D空間表現・シェーダー統一・積乱雲HDR（2026-11-30）および初回精度・機械監査ゲート（2026-11-30〜12-01）の記録は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-12-08-文書の容量のために正本から移した行原文のまま) へ移動。
-- [Voyage SP-022](02_design/VOYAGE_SPEC.md) とゲームプレイ総点検（2026-11-30）：全9領域を実装・検証（EditMode 751/759・関連27/27全通、詳細は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-12-10-文書の容量のために正本から移した行原文のまま)）。未確認：`Voyage.unity`再保存、実機目視/試聴。
+- [Voyage SP-022](02_design/VOYAGE_SPEC.md) とゲームプレイ総点検（2026-11-30〜12-01）の詳細は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-12-10-文書の容量のために正本から移した行原文のまま) へ原文のまま移動。
 
 - 水（2026-12-09 本人選択 W1）：厳格評価で、地域探索の3Dに海・湖・川の水面が無いこと（色分けのみ）を最重大とした。W1 は湖・川の水面をチャンクごとに作り、海をカメラ追従の同心リングで水平線まで覆う。合格線と評価は [DS-013 末尾](02_design/COASTAL_WATER_SPEC.md#2026-12-09-厳格評価とw1本流へ水を通す)。Hydrology Mission 03・04 と海岸 M05 は本人の美術採否待ちのまま。
 - 都市の路面（2026-12-09 本人承認 R1）：街路を立体の道路にする R1 を実装した（`-regionStreets true`、既定は切）。評価・実装・残りは [DS-011 6.2節](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md#62-都市の路面の厳格評価と-r12026-12-09)。残りは、空いた機械での着地の負荷の再計測（その後に既定を入れる）。
 - 崖（2026-12-09 本人承認 案1）：メサを作り直した（柱状図の3層・段々・帽子の厚さ 86/66/48 m・黒い筋・転石の質感・天井の渦の解消、RegionMapTests 39/39、負荷 場面+5%・CPU+16%で合格）。追加（Unity 未確認）：縦線＝法線の中心差分→急な面は5×5で向き、崩落跡と真下の岩の山。次：交通整理の視覚確認枠で seed 8・9 撮影比較。[SP-021 5.5節](02_design/REGION_TERRAIN_LOOK_SPEC.md#55-2026-12-09-崖の厳格評価と案1)。
-- 2D鳥瞰図（2026-12-09 本人承認 案A）：厳格評価で、中域（×4〜×64）と街の外を最重大とした。案A（中域の土地被覆層）を `54b6af10` で実装後、2026-12-10（round4）で残り不足4点を解消：広域川溝の局所平滑化＋滑らかな川筋沿いの谷断面（灰色の帯を除去）、乾燥地の被覆拡充（乾燥灌木・赤土・淡色礫原・河畔木/緑帯・乾燥露岩）、280 m 中林班・55 m 群落・個体連続色による 4 m/px 林の一様さ解消、湖岸符号場（`lakeSign`）3次補間・岸辺すり合わせによる段差0（`RegionMapPreview` で seed 7/8/9・湖 8 km を目視確認、窓の作成＋描画比 1.15〜1.19、既定フラグ off は不変）。Unity の EditMode は別 Unity 稼働中のため未実行。都市の見分け・幹線の行き止まりは案B（未承認）。評価・合格線は [SP-021 4.3節](02_design/REGION_MAP_EXPLORATION_SPEC.md#43-2026-12-09-2d鳥瞰図の厳格評価と案a)。
+- 2D鳥瞰図（2026-12-09 本人承認 案A）：厳格評価で、中域（×4〜×64）と街の外を最重大とした。案A（中域の土地被覆層）を `54b6af10` で実装後、2026-12-10（round4）で残り不足4点を解消：広域川溝の局所平滑化＋滑らかな川筋沿いの谷断面（灰色の帯を除去）、乾燥地の被覆拡充（乾燥灌木・赤土・淡色礫原・河畔木/緑帯・乾燥露岩）、280 m 中林班・55 m 群落・個体連続色による 4 m/px 林の一様さ解消、湖岸符号場（`lakeSign`）3次補間・岸辺すり合わせによる段差0（`RegionMapPreview` で seed 7/8/9・湖 8 km 目視確認、窓の作成＋描画比 1.15〜1.19、既定フラグ off 不変）。Unity EditMode は別 Unity 稼働中のため未実行。都市の見分け・幹線の行き止まりは案B（未承認）。評価・合格線は [SP-021 4.3節](02_design/REGION_MAP_EXPLORATION_SPEC.md#43-2026-12-09-2d鳥瞰図の厳格評価と案a)。
 
 ## External Pulse And Remote Resume
 

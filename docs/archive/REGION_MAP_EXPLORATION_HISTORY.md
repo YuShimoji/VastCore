@@ -1697,25 +1697,25 @@ flowchart TD
 - 具体性：横断歩道・停止線・街灯・標識・信号は通常の経路に0。
 - 素材：`UrbanMainStreet` などのパッケージ4件と ModernCity のキットに、縁石・標示・マンホール・街灯・信号柱が揃う。ただ実行時の経路から読まれない。見本も補修跡がシールに見え、わだちがない。
 
+
+
 ## 2026-12-10 文書の容量のために正本から移した行（原文のまま）
 
 ### runtime-state.md より
 
-- 再開確認（thank、2026-11-30、`0b93a9e9` を取り込み）：状態・LFS 検査と RegionMapPreview Release ビルドは通過。素材検査の残りは Voyage の既存 UI 画像25枚の出所記録（TX002）。Unity 6000.3.6f1 は Package Manager の `path` undefined でコンパイル前に終了（exit 1）。この端末の Unity テストと PC Player 計測は未確認。[既知の症状](restart/VC_RESTART_20261101_HISTORY.md#2026-11-21-thank版sp-017再開準備--状態本文原文)
 - [Rural Coastal](02_design/ENVIRONMENT_PACKAGE_CATALOG.md#湿地崖錐畑と畦港の岸壁) はA案の4区画を個別Prefab化。Unity 6000.3.6f1の通常メニューで全区画を完走。日照4条件の撮影とEditorのGPU計測（地上1.63〜10.15ms）は [比較ページ](<D:/AI-Runs/VastCore/environment-packages/RuralCoastal/index.html>)。台帳に想定図との差を記録。Windows Playerと本編配置時の負荷は未計測。
 - 段9の [独立環境パッケージ10件](02_design/ENVIRONMENT_PACKAGE_CATALOG.md)（都市3件 101 FBX を含む）は共通 `Package Browser` で開き、`layout.json` の `decals`・`grassScatter`・3層 Height Blend を反映（2026-12-01、`de18ad0`/`254d4b4`、C#追加なし）。Track A 第1バッチ（`7f1a1b7`、CC0岩7種＋デカール10種）と `env_asset_kit_preflight.py`・`env_package_code_audit.py` を導入。[撮影](<D:/AI-Runs/VastCore/environment-rig-20261201/all>)・[Work Hub（環境4系統の現在地・履歴・成果物）](<D:/AI-Runs/VastCore/work-hub/index.html>)。
   2026-12-01：`RegionSky.shader` の16刻みとジッター、草の `accent` と `tint #A8D699`、`UrbanMainStreet` の `grassScatter` で横縞・白い穂・単色芝を修正。[after3](<D:/AI-Runs/VastCore/environment-rig-20261201/after3>)の `RoadDrainage`・`UrbanMainStreet` の `ground-38` はコード監査 ERROR 0。同時点で他8件の再撮影・想定図受入・PC Player GPU は未実施。
 - 環境制作体制の回収・3トラック刷新（2026-12-01）：旧ワンオフ C# 試作（`AlpineRiverVignette`・`SeaCliffCove` 計24パス）を [salvage-20261201](<D:/AI-Runs/VastCore/salvage-20261201/>) へ完全退避して隔離し、共有 `_CLUSTER_LIGHT_LOOP` 修正と `RegionAlpineRiver`（Seed 9 渓流）は保持（旧2行の原文は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-12-01-文書の容量とワンオフ試作回収のために-runtime-state-から移した行原文のまま)）。以降は [DS-015 §6](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md#6-3トラック分離データ駆動パイプライン規約2026-12-01-刷新) と [再キックスタート手順書](<D:/AI-Runs/VastCore/kickstart-overhaul-20261130/README-KICKSTART-PLAYBOOK.md>) に従う。
 - AlpineRiverReach：Track C-2（`54257faa`）は Track A-3（`654a405`、角岩・節理崖）と B-3（`6545173`、斜面 Triplanar・Detail Normal）を反映。被覆近79.5%・中65.6%、detailGap 0.206。草の十字と近景の暗さを直した共有改修は TD-032。共有 B-4 の宣言値は [CATALOG](02_design/ENVIRONMENT_PACKAGE_CATALOG.md)。Claude既定モデルは `.claude/settings.json` の `sonnet`。
   Track C-3（2026-12-02）は明灰色花崗岩3種・成木/中木/群落5種、崖の接続岩、太陽方位45°・対岸反射・草縁を反映。2巡・C#/Shader変更0、太陽高度4条件と48.92 m歩行、detailGap 0.178。積雲の輪郭、草縁の板の筋、斜面の林に差が残り `escalated_boundary`。[最終比較](<D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html>)を独立検収へ。PC Player GPUは未計測（RES-011）。
+- 2026-11-21〜28 の探索画面・拡大表示・軸E/F/H・命名・3D砂岩初期確認・本人回答（サーチ・動き）・DS-011 Props・シームレス移動の検査記録と草原の再制作（2026-11-29）は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) へ原文のまま移した（2026-11-30）。今も効く選択は SP-021 9節。
 - 着地の負荷（2026-11-29、seed 8 の草原、Editor）：草のタイルと遠景の継ぎ目をワーカーで作り、着地後の計画を降下中に前倒し。着地後2秒の 33 ms 超 5→0、草が出そろうまで 1.36→0.1〜0.2 秒、着地画面は画素一致。降下の最初の1秒に 33 ms 超が 11〜16 残る（GC と Editor 側）。本人選択の合格線「着地後2秒の最長33 ms以下・草2秒以内」を満たす。計測法は [DS-015 §3.4](02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md)。2026-11-29：草原の地表をチャンク中心1点の判定で付けていたため、湖岸のチャンクとの間に直線の境界が出た（本人報告、seed 9 X59.30 Y68.41）。草原を含むチャンクは草原の地表にし、被覆は頂点の草地度合いで混ぜた。撮影は `-DroneLook 'x,y'`（[前後](<D:/AI-Runs/VastCore/drone-chunk-seam/>)）。3Dのチャンクの街・道路は、`72d5fddf` 以後は2Dの地図を地形の色に焼いて描く（2026-11-29 本人「描き方は段9 の組込で決める」）。
 - [Voyage SP-022](02_design/VOYAGE_SPEC.md) とゲームプレイ総点検（2026-11-30）：
   - 音・機体・屋内・会話：①環境音（機関音3重鳴り解消・5点バイオーム/昼夜/AGL風/洞窟残響/移動音連動）、②SE（実`.ogg`橋渡し、`Pick()`偏り・クールダウン・カスタム減衰・`forceToMono`）、③飛空艇（ロフト気嚢・NACA尾翼・カテナリー索・ナセル＋CNT PBR）、④屋内（部屋別Flush・陰影5灯・ReflectionProbe 4基・動的室内光・ラグコライダ・建具トリム）、⑤会話・UI（NonAlloc視線・対話カメラ・ロボ回避・JSONキャッシュ・UIプーリング・`cook`分岐、`Packages/com.yushimoji.narrativegen`＋`VoyageNarrativeSession`で`ScreenFrameBuilder`直結、2026-12-01 `D:\vcv\VastCore` Unity 6000.3.6f1 EditMode `VoyageNarrativeTests` 5/5 PASS）。
   - 探索・洞窟・移動：⑥移動・探索（3レイ壁滑り/コヨーテ/しゃがみ/バギー安定・衝突音/手動ドローン・240mスキャン/建物コライダ）、⑦洞窟（`layered-cave`統合＋物体空間PBR＋Near崖口・実ダイブ進入）、⑧2D地図（`RegionDungeons`表示）、⑨ファストトラベル統一（`FastTravelRegistry`・発見カード・永続化）。`RegionMapPreview` 0エラー、`D:\vcv-gp\VastCore` コンパイル通、EditMode 751/759（新規4/4・関連27/27全通、失敗8件は既存/非グラフィック固有。`CaveMouth` TXエラー0）。未確認：`Voyage.unity`再保存、実機目視/試聴。
 
-### ENVIRONMENT_PROPS_CATALOG_SPEC.md より
-
-### 8.1 比較の結果（2026-11-27、PLANNER007、Unity 6000.3.6f1、Linear、PC 品質、自前の空）
+### DS-011 8.1 初回比較結果（2026-11-27、正本から原文のまま移動）
 
 GLB 71 個を Blender 5.2 で FBX に変換し（`scripts/glb-to-fbx.py`）、`Assets/Art/Models/` に置いて撮った（この FBX を7節の選択の後に commit した）。seed 9 は既定の場所、seed 8 は `-lookCenter 82.93144,62.38425`。
 
@@ -1739,24 +1739,27 @@ GLB 71 個を Blender 5.2 で FBX に変換し（`scripts/glb-to-fbx.py`）、`A
 
 平たい岩（Warm）は地形の岩に近い赤みのある橙になった（seed 9 の手前の範囲で r/g 1.57）。欠片の上面が淡いのは V7 の砂塵の色（Desert は既定 (0.72,0.56,0.40)）と、V7 を切った絵（`props-rubble-mask-nov7.png`）で確かめた。2026-11-30 に Desert の `GroundSkirt` を T5 後の灰褐色の礫の画面の色から (0.65,0.49,0.36) にして Desert でも渡し、seed 8 の欠片は r/g 1.32→1.46・輝度 0.56→0.52（地形の岩 1.37）。画像は `artifacts/region-map/ds011-rubble-fix-20261130/`。
 
-### REGION_MAP_EXPLORATION_SPEC.md より
+### SP-021 写真の縮尺の細部（2026-11-24、正本から原文のまま移動）
 
-### 命名の仕組み（`RegionNaming`、第3版 2026-11-25）
+依頼は [USER_REQUEST_LEDGER](../USER_REQUEST_LEDGER.md) の「現代試作の建物の見え方」。窓の 1 画素が 3 m 以下の時だけ働き、それより粗い窓（広域・8 km）の絵は変えない。探索画面では ×128 以上の窓が当たる（2026-11-25）。配置（`RegionDevelopment`）は足さず、街区と建物の枠の中身を世界座標のハッシュから毎回同じ形に展開する。
 
-受入 `01M847PRXSXYDYJC00SH7ZDYYS` の差し戻し（「生成システムの問題」）を受け、数えられる欠陥を規則1〜5で止めた。第2版と出典は [履歴](../archive/REGION_MAP_EXPLORATION_HISTORY.md) の「2026-11-25 命名の第3版」。中身は仮で、採否は本人（9節）。
-作る順は、①土地の経緯 → ②骨格（事実→意味→型。音は使わない）→ ③音の質感から語根を割り当てる → ④名前と由来。音の質感を付け替えても骨格は変わらない（骨格から作り直した地域を除く）。
+- 街区を 3×3 の区画に割り、間に細い道を通す。枠のある区画は、中心からの近さで塔（低層部と高層部、周りに低い建物の列）・中層の板状の棟・戸建ての宅地（2行を背中合わせにした帯と路地、車寄せ、物置、庭木）・倉庫型の建物と駐車場に分ける。枠の無い区画は、中心部では駐車場・緑地、外側では草地・林・空き地。
+- 街路と幹線は、歩道・路肩、路面、車線、車、並木の順に描く。幹線は街区の上を通るので両脇を草の帯で覆う。
+- 色と一緒に物の高さを書き、太陽（従来の落ち影と同じ北西、高度38度）へ向けて辿って影を落とす。最後に隣の画素と少し混ぜる。行の帯ごとの並列と、影を辿る時の升飛ばしで速くした（絵は同じ）。
+- 中身の種類・割合・色・寸法は開発担当が置いた仮の値で、本人の採用ではない。
 
-| 層 | 中身 | 規則の節 |
-|---|---|---|
-| 土地の経緯 | 未踏／文明あり／古い文明。既定は「地域ごと」（seed が地域全体の経緯を1つ選ぶ。`7/地域 = 古い文明` で人が決める）。仮の割合と峰の規則は9節 | `[土地の経緯]` |
-| 名前の種類 | 1つの場所が `Names`（記号名・土地の名・古い呼び名・決めた名前）を持ち、先頭が画面に出る。未踏＝記号名、文明あり＝土地の名・記号名、古い文明＝土地の名・古い呼び名・記号名 | `[経緯と名前]` `[記号名]` `[種類の記号]` `[決めた名前]` |
-| 骨格 | 土地の事実→意味→型。部品は `{特徴}` `{地形}` `{雰囲気}` `{人名}` `{出来事}` `{古名}` `{エリア}` `{山}` `{川}`。エリアで種類に最も合う1地点だけがエリアの名を負う | `[事実と意味]` `[雰囲気]` `[出来事]` `[人物]` `[…の型]` `[類の語]` |
-| 音の質感 | 語根の材料と、つなぐ時の音の変化。標準・やわらか・かたい。既定は「自動」で、seed が地域ごとに1つ選ぶ。古い呼び名は別の質感の語根の並び | `[全体]` `[音 名前]` `[語根]` |
+## 2026-12-10 REGION_TERRAIN_LOOK_SPEC 5.2節後半（2026-11-26〜27 雲・砂礫・Weather Maker 検証記録）から移した行（原文のまま）
 
-規則（開発担当の案）: 1 `{地形}` と `{類}` を1つの型に並べない（`ReadPattern`）。2 語根の意味と人物は地域で1つの場所だけが持ち、共有はエリア・川・山の名を負う関係だけで由来に書く（`Compose`）。3 分ける事実は同じ種類の中での違いから選び、方角・中央はほかに無い時だけ使う（`Distinguishing`）。4 同じことばの語根と人名で、1字の置き換え・足し・抜きで同じになる組を断る（`TryRoot`）。5 問題が残れば語根を8回、骨格を4回まで作り直し、残った地域は `Problems` に数と理由を残す（`Apply`）。意味が尽きた場所は記号名だけを付け、由来に理由を書く。
-対象は地域・エリア・地点と、地形から取り出す川・峰・湾（`RegionFeatureBuilder`。川6・峰6・湾4まで、`RegionData.Features`）。座標の記号名（例 `AR-5736`）は、その位置でサーチすると当たる。
-規則はテキスト（`RegionNamingRules.Parse`、既定は `DefaultText`、`RegionSpec.NamingRulesText` で差し替える）。書かれていない節は既定で補う。書き間違いは行番号つきで `Problems` に入る。
-名前ごとに骨格（`Skeleton`）・由来（`Origin`）・画面用の短い由来（`Gloss`）を残す。語根と人物の表は `RegionData.Naming`。
-探索画面は `Systematic` を初期値にし（`RegionSpec` の既定は `Descriptive` のまま）、見出しに地域の名前と「経緯・ことばの音」の行、地図にエリア・川・峰・湾の名前、一覧に由来の行、発見カードに別名と由来を出す。
+2026-11-27、thank 端末の正本に Weather Maker を導入し URP を設定。PC・Mobile の描画設定を維持した。seed 9・X43.61／Y76.92 で `85c2730` の69・75秒と `fb4a838` の69秒を通常の探索入口から撮影。大きな雲帯と晴れ間は対応するが、個々の輪郭は追いにくい。日陰では砂礫の差が弱く、崖の縞が目立つ。編集モードの撮影では空が黒く、比較は再生中に実施した。[画面・計測（thank 端末）](../../artifacts/region-map/mesa-cloud-20261126/weather-maker-installed/)
 
+seed 9 では両層を含む空を、同じ地図を使って2Dと地上の空で69秒・75秒に撮った。比較の3D画像は地上の5方向を低層雲の高さへ投影し、地図と同じ向きにしたもの。砂・礫を段3の取り込み口に仮置きして、PC品質・GTX 1650 Ti・1600×900の同期描画を各48回測った。素材ありの中央値は31.84〜43.08ms、中景・近景で切より2.72・2.50ms長い。CPU・GPUを含む読み戻しまでの値。[2時刻の雲](../../artifacts/region-map/mesa-cloud-20261126/readiness-final-seed9/cloud-two-times.jpg)・[描画時間](../../artifacts/region-map/mesa-cloud-20261126/readiness-final-seed9/surface-timing.txt)
 
+2Dと3Dは32×32の流れの格子を同じ三角形で補間し、同じ濃度画像を画素の中心から双線形で読む。従来の3Dの計算と地図の濃度をseed 9の近傍400点で比べると、低い雲の差は0〜1の尺度で最大0.12247だった。修正後は地図との差が0.00005未満（69秒・75秒、上下両層）。
+
+別地点のseed 8（X82.93144／Y62.38425）でも、PC品質で遠景・中景・崖下を撮影できた。砂・礫の素材は比較用に置き、既定への採用は本人の判断。[seed 8 の遠景・中景・崖下](../../artifacts/region-map/mesa-cloud-20261126/readiness-final-seed8/mesa-views.jpg)
+
+通常の探索メニューから、seed 9の崖下（X43.61／Y76.92、69秒）とseed 8の平地（X82.93144／Y62.38425、75秒）を開いた。各動画は同条件の地図1.5秒とGameビューでカメラを75度回した3秒をつないだもの。Ground054（砂）とGround081（礫）は比較用に適用。自作の空、PC品質、GTX 1650 Ti、1600×900、VSyncなしで撮影前の120フレームを測り、中央値／95パーセンタイルはseed 9で21.44／25.92ms、seed 8で12.61／16.84ms。Unity Editorのフレーム間隔。[崖下の動画](../../artifacts/region-map/mesa-cloud-20261126/normal-route/mesa-route-seed9.mp4)・[平地の動画](../../artifacts/region-map/mesa-cloud-20261126/normal-route/mesa-route-seed8.mp4)
+
+Weather Makerを使う通常の見回しでは、立ち上がりを待った後、地平線の2方向を手動描画し、同じ更新内で見回し中の視点、地形、描画先、後処理を復元する。空の色を読めなければ条件の霞を使う。自作の空の小さな試験シーンで両方向の色の取得と状態復元を確認し、計測前後の画像はバイト一致した。Weather Maker本体での色と見回しは未確認。[Unity Camera.Render](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Camera.Render.html)・[検証ログ](../../artifacts/region-map/mesa-cloud-20261126/haze-transition/result.txt)
+
+地形シェーダーの照り返し係数は、上を向く地面で0.10、垂直な岩壁で0.55。他の条件が同じでも壁に多く届く。床の礫を見せるには、壁の照り返しを増やす試験に加え、地面に届く間接光と溝・岩の接点での陰影を場面内で確かめる。[地形シェーダー](../../Assets/Resources/RegionMap3D/RegionTerrain.shader)・[Canyonlandsのアルコーブ写真](https://www.nps.gov/places/alcove-spring-trail.htm)

@@ -646,4 +646,4 @@ if ($errors.Count -gt 0) {
     throw "Environment package review check failed with $($errors.Count) error(s)."
 }
 
-Write-Host "Environment package review OK: packageId=$($m.packageId) rounds=$($iters.Count) reused=$($reused.Count) stopReason=$stopReason"
+Write-Host "Environment package review OK (technical/asset check only; human art acceptance separate): packageId=$($m.packageId) rounds=$($iters.Count) reused=$($reused.Count) stopReason=$stopReason"

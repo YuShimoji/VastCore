@@ -244,9 +244,11 @@ Props Proof は同じ配置に `DS011_Props_Proof`（仮形状）と `DS011_Prop
 
 配置の傾きの符号を直した（`RegionPropPlacementSolver.ResolveTilt`）。前と右の向きを Core の座標で取り違えていて、斜面の向きによって下り側が浮いていた（プレースホルダも同じ）。
 
-### 8.1 比較の結果（2026-11-27、PLANNER007）
+### 8.1 比較の結果（2026-11-27）
 
-GLB 71 個の FBX 変換・seed 8/9 比較撮影（EditMode 717/717）と赤い砂岩への色合わせ数値詳細は [履歴](../archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-12-10-文書の容量のために正本から移した行原文のまま) へ移動。通常メニューでの再撮影と、地上探索の Player 計測は §8.2。
+2026-11-27 の初回 GLB→FBX 比較結果と色合わせの数値記録は [履歴](../archive/REGION_MAP_EXPLORATION_HISTORY.md#ds-011-81-初回比較結果2026-11-27-正本から原文のまま移動) へ移動。
+
+通常メニューでの再撮影と、地上探索の Player 計測は §8.2。
 
 ### 8.2 木箱・木樽・瓦礫・野営具の通常配置
 
