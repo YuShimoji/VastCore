@@ -144,8 +144,11 @@ the same version, entry point, and conditions. Limit other reads to the relevant
   the change.
 - Before Unity verification, confirm the candidate checkout, actual
   `-projectPath`, Editor process and `Temp/UnityLockfile`, and parallel edits
-  that affect compilation or capture. Coordinate use of an existing
-  verification copy with its active owner and sync only the candidate files.
+  that affect compilation or capture. Take the shared copy / GPU slot yourself
+  with `pwsh scripts/unity-slot.ps1 acquire` and release it after restoring the
+  copy ([共有Unity・GPU枠](OPERATOR_WORKFLOW.md#共有unitygpu枠)); a request to
+  the traffic-control chat is not a precondition. Another project's Editor or a
+  stale lockfile is not a reason to wait. Sync only the candidate files.
   During contention, continue independent work and retain valid evidence.
 - Multi-element play-experience requests (controls, transitions, audio, UI art,
   rooms, dialogue; e.g. SP-022 Voyage) follow the `build-game-experience` skill.

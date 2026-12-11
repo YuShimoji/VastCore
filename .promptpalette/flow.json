@@ -7,7 +7,7 @@
     { "id": "assign-web-prompt", "name": "既存担当へ割振る", "body": "確認済みの未送達実行用Promptを、対象Mission・版・既存担当の最新指示と照合したうえで、該当の担当チャットへ原文と親チャット出典リンクを付けて送ってください。Unity作業を含む場合は共有枠の種類と画面操作を奪わない規約の要約を必ず添えてください。送信受付・読み戻し・受領/着手をリンク付きで返してください。", "owner": "agent" },
     { "id": "request-web-prompt", "name": "親へ次Prompt依頼", "body": "割り振れる実行用Promptも新しい条件待ちも無いラインごとに、そのラインの親チャット（個別Web監修・ローカル親）へ前回報告からの差分・未達・待ち条件と根拠を報告し、次工程の実行用Prompt作成を依頼してください。複数ライン横断依存と共有Unity・GPU枠調整だけはWeb統括へ依頼し、Unity作業には枠種別・画面操作規約の要約を添えてください。", "owner": "agent" },
     { "id": "resolve-held-prompt", "name": "保留条件を解消", "body": "保留としたPromptについて、このチャットで照合解消できる条件（編集境界・作業重複・既存実装有無・対象版特定）と、本人承認・共有枠割当・他工程完了待ちに分けてください。前者は合意・事実確認後に親チャットへ返して発行を依頼し、後者は待つ相手・再開条件・回答先を返してください。", "owner": "agent" },
-    { "id": "check-shared-slot", "name": "枠の空きだけ確認", "body": "VastCoreの共有Unity・GPU枠の状態だけを確かめてください。docs/OPERATOR_WORKFLOW.md の「共有Unity・GPU枠」に従い、厳密計測枠と視覚確認枠の割当・待ち列・ローカル交通整理の最新記録・Unity起動状況を前回と比較し、中断・終了時刻超過の枠があれば復元返却して次担当へ進めるよう交通整理へ依頼してください。", "owner": "agent" },
+    { "id": "check-shared-slot", "name": "枠の空きだけ確認", "body": "VastCoreの共有Unity・GPU枠の状態だけを確かめてください。docs/OPERATOR_WORKFLOW.md の「共有Unity・GPU枠」に従い、pwsh scripts/unity-slot.ps1 status を前回と比較し、期限切れの貸出は表示された復元命令で写しを戻して照合してから返却し、空いた枠は待ち列の先頭の担当へ自分で取るよう知らせてください。", "owner": "agent" },
     { "id": "prepare-user-review", "name": "確認資料と操作案内", "body": "私の確認や判断が必要な項目を、前回未回答を先頭に、比較資料・監修返信リンク・対象版・比較条件・操作と見る箇所・判断する一点と選択肢差・回答先（項目ごとに1つ）でまとめてください。Recordinator の判断待ち（V1〜V5 等）と突き合わせ、技術検収・監修受領・私の採否を分けて返してください。", "owner": "agent" },
     { "id": "review-design", "name": "3-Track設計と方向案", "body": "DS-015 と docs/REPO_LOCAL_RULES.md に従い、Track A 先行調達・round0・2〜3 方向の比較案と proof slice の方針を設計してください。実装に進む前に差と推奨を整理してください。", "owner": "agent" },
     { "id": "present-concept-first", "name": "想定図先出し待ち", "body": "新規環境パッケージの方針について、参照画像と完成想定図を先に提示し、実装へ入らずにターンを終えて私の返事を待ってください。", "owner": "agent" },
@@ -18,9 +18,9 @@
     { "id": "diagnose-visible-gap", "name": "見た目差の原因修正", "body": "実際の画面で最も目立つ差を選び、原因を切り分けてから直してください。Track C の反復上限（2 巡）を超える場合は方針見直しへ戻してください。", "owner": "agent" },
     { "id": "assess-development", "name": "試作とレビュー評価", "body": "ここまでの試作、レビュー、ガイドライン整備を総合的に分析し、現状を詳しく評価してください。", "owner": "agent" },
     { "id": "report-to-line-parent", "name": "個別監修へ返却報告", "body": "docs/OPERATOR_WORKFLOW.md の Worker Output Contract に従い、Return Packet・Delivery Receipt・必要時の単一 Transferable Payload を整えて、このラインの個別 Web 監修チャットへ報告してください。Web 統括へは複数ライン横断依存や共有枠調整がある場合のみ報告してください。文書上限（runtime-state.md 100行/24KB、02_design 40KB）も確認してください。", "owner": "agent" },
-    { "id": "traffic-check-gpu", "name": "GPU・VRAMと枠確認", "body": "ローカル交通整理として、厳密計測枠の他プロセス GPU 1% 以下条件、視覚確認枠の nvidia-smi 空き VRAM、分離コピー D:/vcv/VastCore の状態と待ち列を確認し、今割り当てられる枠を判定してください。", "owner": "agent" },
-    { "id": "traffic-assign-slot", "name": "共有枠を割当て見張", "body": "対象担当へ共有枠（厳密計測または視覚確認）を割り当て、画面操作を奪わない規約と 10 分見張り・返却時刻を記録してください。", "owner": "agent" },
-    { "id": "traffic-release-slot", "name": "中断枠を復元し次へ", "body": "完了・中断・終了時刻超過した共有枠について、分離コピーや Unity 状態を復元して枠を返却し、待ち列の次の担当へ割り当てを進めてください。", "owner": "agent" }
+    { "id": "traffic-check-gpu", "name": "GPU・VRAMと枠確認", "body": "ローカル交通整理として、pwsh scripts/unity-slot.ps1 status で視覚確認・厳密計測の貸出と期限、projectPath ごとの Unity 起動、写しのロック、空き VRAM、他プロセスの GPU 負荷、待ち列を確かめ、今取れる枠と止めている理由を返してください。", "owner": "agent" },
+    { "id": "traffic-assign-slot", "name": "空き枠を先頭へ通知", "body": "空いた共有枠を待ち列の先頭の担当へ知らせ、担当が pwsh scripts/unity-slot.ps1 acquire で自分で取ったことを確かめてください。準備待ちの担当は飛ばして次へ知らせ、画面操作を奪わない規約を添えてください。", "owner": "agent" },
+    { "id": "traffic-release-slot", "name": "中断枠を復元し次へ", "body": "完了・中断・終了時刻超過した共有枠について、写しの Unity を終え、貸出に記録された復元命令で写しを戻して照合し、pwsh scripts/unity-slot.ps1 release -Force で返却して、待ち列の次の担当へ再開を知らせてください。", "owner": "agent" }
   ],
   "loops": [
     {
@@ -119,7 +119,7 @@
             { "to": "assign", "when": "空きあり" },
             { "to": "release", "when": "中断・超過あり" }
           ] },
-        { "id": "assign", "name": "割当・見張り", "prompts": ["traffic-assign-slot"],
+        { "id": "assign", "name": "先頭へ通知", "prompts": ["traffic-assign-slot"],
           "next": [{ "to": "release", "when": "終了・中断" }] },
         { "id": "release", "name": "復元・返却", "prompts": ["traffic-release-slot"],
           "next": [
