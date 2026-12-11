@@ -23,6 +23,10 @@ param(
   [switch]$Force,
   [string]$Note = '',
   [double]$GpuMaxPercent = 1.0,
+  # acquire: keep checking for up to this many minutes until the slot can be taken (run it in the background).
+  # For the strict slot this is how a measurement starts once the user has closed remote desktop, browsers and other Editors.
+  [int]$WaitMinutes = 0,
+  [int]$PollSeconds = 30,
   [switch]$Json
 )
 
@@ -31,6 +35,7 @@ param(
 #
 #   pwsh scripts/unity-slot.ps1 status
 #   pwsh scripts/unity-slot.ps1 acquire -Kind visual -Holder 'VastCore 崖' -Purpose 'seed 8/9 撮影' -Minutes 40 -Restore 'python D:/AI-Runs/.../slot.py restore' -Resume '<session link>'
+#   pwsh scripts/unity-slot.ps1 acquire -Kind strict -Holder 'VastCore 段9-3' -Purpose '着地計測' -WaitMinutes 720   # background; exits 0 once taken
 #   pwsh scripts/unity-slot.ps1 extend  -Kind visual -Holder 'VastCore 崖' -Minutes 20
 #   pwsh scripts/unity-slot.ps1 release -Kind visual -Holder 'VastCore 崖' -Note 'restore 照合済み'
 #
@@ -182,6 +187,20 @@ function Show-State($state) {
 }
 
 function Require([string]$name, [string]$value) { if (-not $value) { throw "$name を指定してください" } }
+
+if ($Action -eq 'acquire' -and $WaitMinutes -gt 0) {
+  Require '-Holder' $Holder; Require '-Purpose' $Purpose
+  $deadline = (Now).AddMinutes($WaitMinutes)
+  Add-Event 'waiting' @{ kind = $Kind; holder = $Holder; purpose = $Purpose; until = (Stamp $deadline) }
+  $first = $true
+  while ($true) {
+    # Read-only probe without the ledger lock; the locked acquire below checks again.
+    $t = Test-Slot $Kind (Get-State ($Kind -eq 'strict')) $TakeOverExpired.IsPresent
+    if ($t.code -eq 0 -or (Now) -ge $deadline) { break }
+    if ($first) { $t.reasons | ForEach-Object { Write-Output "待つ: $_" }; Write-Output "条件がそろうまで $PollSeconds 秒ごとに確かめる（$(Stamp $deadline) まで）"; $first = $false }
+    Start-Sleep -Seconds $PollSeconds
+  }
+}
 
 $mutex = [Threading.Mutex]::new($false, 'Global\VastCoreUnitySlot')
 if (-not $mutex.WaitOne(15000)) { throw '台帳のロックを15秒以内に取れない' }
