@@ -43,6 +43,18 @@ float BiomeNoise(float2 uv)
         f.y);
 }
 
+// 写真の明るさから、その層の粒の高さ（0..1）を推す。明るい粒ほど上に出ている、という近似（EnvironmentPackageGround と同じ考え方）
+half BiomeLayerRelief(half3 linearColor)
+{
+    return saturate(sqrt(dot(linearColor, half3(0.2126h, 0.7152h, 0.0722h))) * 1.25h - 0.10h);
+}
+
+// 遷移帯（0 と 1 の間）だけで割合を揺らし、メッシュの格子に沿った直線の境を崩す。0 と 1 の所は変えない
+half BiomeWarpShare(half share, half warp, half amount)
+{
+    return saturate(share + warp * amount * 4.0h * share * (1.0h - share));
+}
+
 half3 BiomeBlendWorldNormal(half3 geomNormal, half3 tangentNormal, half strength)
 {
     half3 up = abs(geomNormal.y) < 0.99h ? half3(0, 1, 0) : half3(1, 0, 0);
@@ -80,6 +92,7 @@ half3 EvaluateBiomeSurface(
     half3 baseAlbedoLinear,
     float4 biomeChannels,
     half tintAlpha,
+    half openness,
     float viewDistance,
     out BiomeSurfaceExtra extra)
 {
@@ -231,16 +244,72 @@ half3 EvaluateBiomeSurface(
         half3 loam1 = RegionToLinear(SAMPLE_TEXTURE2D_GRAD(_BiomeSubsoilMap, sampler_BiomeGroundMap, sUv1, sDx * 0.31, sDy * 0.31).rgb);
         half3 loamTex = lerp(loam0, loam1, 0.34h);
 
-        half3 groundTex = lerp(loamTex, turfTex, turfShare);
+        // 岩肌の写真（横の2面と、平らな岩棚は真上）。岩の粒の高さにも使うので先に読む
+        half3 cliffX = RegionToLinear(SAMPLE_TEXTURE2D_GRAD(_BiomeCliffMap, sampler_BiomeGroundMap, cUvX, cXDx, cXDy).rgb);
+        half3 cliffZ = RegionToLinear(SAMPLE_TEXTURE2D_GRAD(_BiomeCliffMap, sampler_BiomeGroundMap, cUvZ, cZDx, cZDy).rgb);
+        half3 cliffTex = lerp(cliffZ, cliffX, cliffProjWeight);
+        if (shelfProjection * rockMask > 0.04h)
+            cliffTex = lerp(cliffTex, RegionToLinear(SAMPLE_TEXTURE2D_GRAD(_BiomeCliffMap, sampler_BiomeGroundMap, cUvY, cYDx, cYDy).rgb), shelfProjection);
+        half cliffLuma = max(dot(cliffTex, half3(0.2126h, 0.7152h, 0.0722h)), 0.05h);
+        half3 rockSurface = lerp(cliffTint * (cliffTex / cliffLuma), cliffTex * (0.78h + 0.22h * tintAlpha), 0.45h);
+
+        // 崖錐：岩と地面の遷移帯（崖の根元・岩場の縁）に、上から見た岩の写真を細かく敷いて岩屑にし、土の層に混ぜる。
+        // 空の開けが小さい所（崖下・凹み）ほど多く溜まる
+        half footZone = smoothstep(0.05h, 0.30h, rockMask) * (1.0h - smoothstep(0.62h, 0.94h, rockMask));
+        footZone = saturate(footZone * lerp(0.85h, 1.45h, 1.0h - openness) + (1.0h - normalWS.y) * 0.25h * step(0.04h, rockMask));
+        half rubbleShare = footZone * (0.55h + 0.45h * mid);
+        half3 rubbleTex = loamTex;
+        half3 rubbleN = half3(0.0h, 0.0h, 1.0h);
+        float2 rUv = positionWS.xz * (cliffScale * 2.7) + float2(1.3, 7.9);
+        [branch]
+        if (rubbleShare > 0.01h)
+        {
+            half3 rubbleRaw = RegionToLinear(SAMPLE_TEXTURE2D_GRAD(_BiomeCliffMap, sampler_BiomeGroundMap, rUv, cYDx * 2.7, cYDy * 2.7).rgb);
+            half rubbleLuma = max(dot(rubbleRaw, half3(0.2126h, 0.7152h, 0.0722h)), 0.05h);
+            rubbleTex = lerp(cliffTint * (rubbleRaw / rubbleLuma), rubbleRaw, 0.45h) * 0.84h;
+            rubbleN = UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(_BiomeCliffNormal, sampler_BiomeGroundMap, rUv, cYDx * 2.7, cYDy * 2.7), _RegionBiomeParams.z * 1.3);
+        }
+        half3 soilTex = lerp(loamTex, rubbleTex, rubbleShare);
+
+        // 境界の揺らぎ：幅 1〜5 m の模様で遷移帯の割合をずらす（草と土、地面と岩で模様を変える）
+        half turfWarp = BiomeNoise(geographic * 0.83 + float2(9.1, 2.6)) * 0.62h + micro * 0.38h - 0.5h;
+        half rockWarp = mid * 0.55h + BiomeNoise(positionWS.xz * 0.61 + positionWS.y * 0.37 + float2(3.3, 0.7)) * 0.45h - 0.5h;
+        half turfW = BiomeWarpShare(turfShare, turfWarp, 0.42h);
+        half rockW = BiomeWarpShare(rockMask, rockWarp, 0.36h);
+
+        // 高さによる混合：遷移帯の中では、粒の高い層が先に表へ出る（_RegionBiomeGroundBlend.z が深さ。0 で既定、負で従来の線形）
+        half hSoil = lerp(0.35h + 0.25h * BiomeLayerRelief(loamTex), 0.45h + 0.50h * BiomeLayerRelief(rubbleTex), rubbleShare);
+        half hTurf = 0.42h + 0.38h * BiomeLayerRelief(turfTex);
+        half hRock = 0.45h + 0.50h * BiomeLayerRelief(cliffTex);
+        half3 weights;
+        if (_RegionBiomeGroundBlend.z < -0.5)
+        {
+            weights = half3((1.0h - turfShare) * (1.0h - rockMask), turfShare * (1.0h - rockMask), rockMask);
+            soilTex = loamTex;
+            rubbleShare = 0.0h;
+        }
+        else
+        {
+            half blendDepth = _RegionBiomeGroundBlend.z > 0.001 ? (half)_RegionBiomeGroundBlend.z : 0.12h;
+            half3 linearWeights = half3((1.0h - turfW) * (1.0h - rockW), turfW * (1.0h - rockW), rockW);
+            weights = VastcoreHeightBlend3(linearWeights, half3(hSoil, hTurf, hRock), blendDepth);
+        }
+        half groundShare = max(weights.x + weights.y, 1e-3h);
+        half turfBlend = weights.y / groundShare;
+
+        half3 groundTex = lerp(soilTex, turfTex, turfBlend);
         // 広域マップ（_BaseMap）の気候色調を保ちながら、近景のテクスチャ細部を乗せる
         half texLuma = max(dot(groundTex, half3(0.2126h, 0.7152h, 0.0722h)), 0.04h);
         half3 tintedGround = lerp(baseAlbedoLinear * (groundTex / texLuma) * 0.86h, groundTex * 0.92h, _RegionBiomeGroundBlend.x);
         tintedGround *= 0.90h + 0.18h * macro;
+        // 凹地の湿り：空の開けが小さく湿り気のある所の土は暗く、少し滑らかになる（草と岩屑は変えない）
+        half damp = saturate((1.0h - openness) * 1.6h - 0.15h) * (0.35h + 0.65h * (half)biomeChannels.y) * (1.0h - turfBlend) * (1.0h - rubbleShare);
+        tintedGround *= 1.0h - 0.26h * damp;
         if (meadow)
         {
             // Cooler, darker litter under the leaves. Worn soil catches light through the open tread.
             tintedGround *= lerp(1.0h, lerp(half3(0.65h, 0.60h, 0.72h), 0.89h, trailWear), meadowMask);
-            tintedGround = lerp(tintedGround, canopy, 0.39h * turfShare * meadowMask);
+            tintedGround = lerp(tintedGround, canopy, 0.39h * turfBlend * meadowMask);
             if (continuous)
             {
                 half understory = lerp(0.56h, 0.38h, growth);
@@ -251,26 +320,19 @@ half3 EvaluateBiomeSurface(
             }
         }
 
-        half3 cliffX = RegionToLinear(SAMPLE_TEXTURE2D_GRAD(_BiomeCliffMap, sampler_BiomeGroundMap, cUvX, cXDx, cXDy).rgb);
-        half3 cliffZ = RegionToLinear(SAMPLE_TEXTURE2D_GRAD(_BiomeCliffMap, sampler_BiomeGroundMap, cUvZ, cZDx, cZDy).rgb);
-        half3 cliffTex = lerp(cliffZ, cliffX, cliffProjWeight);
-        if (shelfProjection * rockMask > 0.04h)
-            cliffTex = lerp(cliffTex, RegionToLinear(SAMPLE_TEXTURE2D_GRAD(_BiomeCliffMap, sampler_BiomeGroundMap, cUvY, cYDx, cYDy).rgb), shelfProjection);
-        half cliffLuma = max(dot(cliffTex, half3(0.2126h, 0.7152h, 0.0722h)), 0.05h);
-        half3 rockSurface = lerp(cliffTint * (cliffTex / cliffLuma), cliffTex * (0.78h + 0.22h * tintAlpha), 0.45h);
-
-        half3 detailed = lerp(tintedGround, rockSurface, rockMask);
+        half3 detailed = lerp(tintedGround, rockSurface, weights.z);
         resultAlbedo = lerp(baseAlbedoLinear, detailed, detailFade * saturate(_RegionBiomeParams.y));
 
         half3 turfN = UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(_BiomeGroundNormal, sampler_BiomeGroundMap, gUv0, gDx, gDy), _RegionBiomeParams.z);
         half3 loamN = UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(_BiomeSubsoilNormal, sampler_BiomeGroundMap, sUv0, sDx, sDy), _RegionBiomeParams.z);
         half3 cliffNX = UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(_BiomeCliffNormal, sampler_BiomeGroundMap, cUvX, cXDx, cXDy), _RegionBiomeParams.z);
         half3 cliffNZ = UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(_BiomeCliffNormal, sampler_BiomeGroundMap, cUvZ, cZDx, cZDy), _RegionBiomeParams.z);
-        half3 groundN = normalize(lerp(loamN, turfN, turfShare));
+        half3 soilN = normalize(lerp(loamN, rubbleN, rubbleShare));
+        half3 groundN = normalize(lerp(soilN, turfN, turfBlend));
         half3 cliffN = normalize(lerp(cliffNZ, cliffNX, cliffProjWeight));
         if (shelfProjection * rockMask > 0.04h)
             cliffN = normalize(lerp(cliffN, UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(_BiomeCliffNormal, sampler_BiomeGroundMap, cUvY, cYDx, cYDy), _RegionBiomeParams.z), shelfProjection));
-        half3 combinedN = normalize(lerp(groundN, cliffN, rockMask));
+        half3 combinedN = normalize(lerp(groundN, cliffN, weights.z));
 
         extra.normalWS = normalize(lerp(groundNormal, BiomeBlendWorldNormal(groundNormal, combinedN, nearFade), detailFade));
 
@@ -278,9 +340,13 @@ half3 EvaluateBiomeSurface(
         half loamR = SAMPLE_TEXTURE2D_GRAD(_BiomeSubsoilRoughness, sampler_BiomeGroundMap, sUv0, sDx, sDy).r;
         half cliffRX = SAMPLE_TEXTURE2D_GRAD(_BiomeCliffRoughness, sampler_BiomeGroundMap, cUvX, cXDx, cXDy).r;
         half cliffRZ = SAMPLE_TEXTURE2D_GRAD(_BiomeCliffRoughness, sampler_BiomeGroundMap, cUvZ, cZDx, cZDy).r;
-        half rSample = lerp(lerp(loamR, turfR, turfShare), lerp(cliffRZ, cliffRX, cliffProjWeight), rockMask);
+        half soilR = lerp(lerp(loamR, 0.92h, rubbleShare), 0.62h, damp * 0.5h);
+        half rSample = lerp(lerp(soilR, turfR, turfBlend), lerp(cliffRZ, cliffRX, cliffProjWeight), weights.z);
         extra.roughness = lerp(extra.roughness, clamp(rSample, 0.35h, 1.0h), nearFade);
         extra.specular = detailFade * _RegionBiomeParams.w;
+        // 層の継ぎ目の陰：草の縁が土へ、岩の縁が地面へ落とす細い陰と、岩屑の隙間の暗さ
+        half seam = saturate(4.0h * weights.y * weights.x) * 0.16h + saturate(4.0h * weights.z * groundShare) * 0.20h;
+        extra.occlusion *= 1.0h - nearFade * (seam + rubbleShare * (1.0h - BiomeLayerRelief(rubbleTex)) * 0.22h);
     }
     else
     {

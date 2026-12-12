@@ -103,6 +103,7 @@ Shader "Vastcore/RegionTerrain"
             #include "RegionSandstone.hlsl"
             #endif
             #if defined(REGION_BIOME_SURFACE)
+            #include "VastcoreSurfaceTech.hlsl"
             #include "RegionBiomeSurface.hlsl"
             #endif
 
@@ -191,7 +192,7 @@ Shader "Vastcore/RegionTerrain"
                     BiomeSurfaceExtra bExtra;
                     half coastalRock = _CoastalRockDetail > 0.5h ? max(rock, input.biomeSurface.x) : rock;
                     half3 biomeAlbedo = EvaluateBiomeSurface(
-                        input.positionWS, normal, coastalRock, albedo, input.biomeSurface, input.color.a, biomeDist, bExtra);
+                        input.positionWS, normal, coastalRock, albedo, input.biomeSurface, input.color.a, input.color.r, biomeDist, bExtra);
                     if (_CoastalRockDetail > 0.5h)
                     {
                         half wet = saturate(input.biomeSurface.y);
