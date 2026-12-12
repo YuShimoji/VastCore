@@ -179,12 +179,17 @@ Shader "Vastcore/RegionOpenSea"
                 // Shore foam: thin broken lines where the water over the bed gets shallow, pushed in by the swell.
                 float2 p = input.sea;
                 float lace = VastcoreNoise2D(p * 0.61 + time * 0.07) * 0.6 + VastcoreNoise2D(p * 2.3 - time * 0.11) * 0.4;
-                float surge = sin(depth * 2.6 - time * 1.4 + VastcoreNoise2D(p * 0.05) * 6.0) * 0.5 + 0.5;
-                half shallow = 1.0h - smoothstep(0.0h, 1.35h, (half)depth);
-                half edge = 1.0h - smoothstep(0.0h, 0.22h, (half)depth);
-                half foam = saturate(shallow * smoothstep(0.42h, 0.78h, (half)(lace * 0.55 + surge * 0.55)) + edge * (half)lace);
-                // Whitecaps on the highest crests near the camera only.
-                foam = saturate(foam + smoothstep(0.82h, 0.98h, crest) * smoothstep(0.55h, 0.85h, (half)lace) * 0.5h);
+                // Depth below the resting sea level: the swell only moves the vertices near the camera, so foam read from
+                // the moving surface would gather in a disc around the camera over a shallow shelf.
+                float rest = max(0.0, depth - input.swellHeight);
+                float surge = sin(rest * 2.6 - time * 1.4 + VastcoreNoise2D(p * 0.05) * 6.0) * 0.5 + 0.5;
+                // Gently sloping beaches stay shallow for tens of metres: keep the foam to the last half metre of depth
+                // and to thin surge lines, so it does not spread into cloud-like patches over the shelf.
+                half shallow = 1.0h - smoothstep(0.0h, 0.5h, (half)rest);
+                half edge = 1.0h - smoothstep(0.0h, 0.12h, (half)rest);
+                half surgeLine = smoothstep(0.62h, 0.9h, (half)(lace * 0.45 + surge * 0.65));
+                half foam = saturate(shallow * surgeLine + edge * (half)lace * 0.8h);
+                // No whitecaps in W1: crests are only displaced near the camera, so they would also form a disc there.
                 half3 foamColour = half3(0.80h, 0.85h, 0.86h) * (sun.color * sunlit * 0.5h + RegionIndirectDiffuse(half3(0, 1, 0), sun.direction, sunlit, 1.0h));
                 colour = lerp(colour, foamColour, foam * 0.9h);
 
