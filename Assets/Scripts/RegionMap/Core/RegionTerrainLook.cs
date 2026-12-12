@@ -237,6 +237,15 @@ namespace Vastcore.RegionMap
         /// </summary>
         public float[] Surface;
 
+        /// <summary>
+        /// 地形だけ（台地の壁を切った時、RegionMesaWall.Apply）。頂点ごとに、地形の値（Talus・層の境など）を読む格子の番号。
+        /// null の時は頂点の番号がそのまま格子の番号。
+        /// </summary>
+        public int[] GridIndex;
+
+        /// <summary>地形だけ（台地の壁を切った時）。頂点ごとの、崩落跡の新しい面の度合い（0〜1）。null は崩落跡なし。</summary>
+        public float[] Scar;
+
         public int VertexCount
         {
             get { return Positions.Length / 3; }
@@ -280,6 +289,12 @@ namespace Vastcore.RegionMap
 
         /// <summary>場面の中心（RegionLookSpec.CenterMapX・Y）の、場面の座標。</summary>
         public float CenterX, CenterZ;
+
+        /// <summary>
+        /// 崩落跡を正面やや斜めから見る視点（中景 70 m・近景 30 m、目の高さ 1.7 m）。中心に近く、目が崩落跡より低い所に立てる崩落跡を選ぶ。
+        /// 崩落跡の無い場面は null。
+        /// </summary>
+        public RegionLookViewpoint[] ScarViews;
 
         /// <summary>地図の 1 単位の長さ（m）と、地域の seed・解像度（RegionSpec）。3D の空の雲を 2D の雲に合わせる時に使う（RegionCloudSky）。</summary>
         public float MetersPerMapUnit;
@@ -471,6 +486,9 @@ namespace Vastcore.RegionMap
 
             scene.OuterTerrain = TerrainPart("Outer Terrain", outer.Data, 0.5f * outerCell, 0.5f * outerCell, outerCell, outerSun, outerSky, ka, ka + k, la, la + k);
             scene.InnerTerrain = TerrainPart("Inner Terrain", inner.Data, minX, minZ, innerCell, innerSun, innerSky, -1, -1, -1, -1);
+            // 台地の崖の壁に縦の頂点を足し、層の出入りと崩落跡を刻む（高さ場の壁は全高 1 枚の面になるため）
+            RegionMesaWall.Apply(scene.InnerTerrain, inner.Data, minX, minZ, innerCell);
+            scene.ScarViews = ScarViewpoints(scene, inner.Data, minX, minZ, innerCell);
             if (spec.Rocks)
             {
                 scene.Rocks = RockPart(scene.InnerRocks, plainSun, plainSky, m, minX, minZ, innerCell,
@@ -545,6 +563,41 @@ namespace Vastcore.RegionMap
         /// 高さの格子を地形の部品にする。頂点 (i, j) は (minX + i * cell, 高さ, minZ + j * cell)。
         /// hole を渡すと、頂点の番号がその範囲に入る四角を抜く（内側の地形が入る所）。
         /// </summary>
+        private static RegionLookViewpoint[] ScarViewpoints(RegionLookScene scene, RegionData data, float minX, float minZ, float cell)
+        {
+            float[] sites = data?.MesaScarSites;
+            if (sites == null) return null;
+            int best = -1;
+            float bestScore = float.MaxValue;
+            for (int s = 0; s < sites.Length; s += RegionMesaWall.SiteStride)
+            {
+                float x = minX + sites[s + RegionMesaWall.SiteX] * cell, z = minZ + sites[s + RegionMesaWall.SiteZ] * cell;
+                float inX = sites[s + RegionMesaWall.SiteInX], inZ = sites[s + RegionMesaWall.SiteInZ];
+                bool fits = true;
+                foreach (float distance in new[] { 70f, 30f })
+                {
+                    float ex = x - inX * distance - inZ * 0.25f * distance, ez = z - inZ * distance + inX * 0.25f * distance;
+                    if (ex < scene.InnerMinX + 20f || ez < scene.InnerMinZ + 20f || ex > scene.InnerMaxX - 20f || ez > scene.InnerMaxZ - 20f) fits = false;
+                    else if (scene.HeightAt(ex, ez) > sites[s + RegionMesaWall.SiteY] - 0.5f * sites[s + RegionMesaWall.SiteHeight]) fits = false;
+                }
+                if (!fits) continue;
+                float dx = x - scene.CenterX, dz = z - scene.CenterZ;
+                float score = dx * dx + dz * dz;
+                if (score < bestScore) { bestScore = score; best = s; }
+            }
+            if (best < 0) return null;
+            float sx = minX + sites[best + RegionMesaWall.SiteX] * cell, sz = minZ + sites[best + RegionMesaWall.SiteZ] * cell;
+            float nx = sites[best + RegionMesaWall.SiteInX], nz = sites[best + RegionMesaWall.SiteInZ];
+            float tx = sx - nx * 1.5f, tz = sz - nz * 1.5f;
+            float above = sites[best + RegionMesaWall.SiteY] - scene.HeightAt(tx, tz);
+            RegionLookViewpoint View(string name, float distance, float fov)
+            {
+                float ex = sx - nx * distance - nz * 0.25f * distance, ez = sz - nz * distance + nx * 0.25f * distance;
+                return new RegionLookViewpoint(name, ex - scene.CenterX, ez - scene.CenterZ, 1.7f, tx - scene.CenterX, tz - scene.CenterZ, above, fov);
+            }
+            return new[] { View("scar-mid", 70f, 50f), View("scar-near", 30f, 62f) };
+        }
+
         private static RegionLookPart TerrainPart(string name, RegionData data, float minX, float minZ, float cell, float[] sun, float[] sky,
             int holeX0, int holeX1, int holeZ0, int holeZ1)
         {

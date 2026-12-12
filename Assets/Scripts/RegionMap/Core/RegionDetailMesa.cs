@@ -145,8 +145,6 @@ namespace Vastcore.RegionMap
             }
 
             var standing = new byte[n * n];
-            // 崩落跡：岩が剥がれ落ちて奥へ下がった壁（MesaScarDepth）。印は崩落跡の新しい面と、その前の床
-            var scar = new byte[n * n];
             var outside = new byte[n * n];
             var capTop = new float[n * n];
             var capLevel = new float[n * n];
@@ -414,15 +412,6 @@ namespace Vastcore.RegionMap
                     // 上面の段の境は割れ目に沿う。上の層が削られた台地は、残った硬い層の上面が平らな上面になる
                     if (drop < topCut) drop = topCut;
 
-                    // 崩落跡：縁の柱の一部は、壁が 2〜5 m 奥へ下がって新しい面を見せる（その下に崩れた岩の山ができる）。
-                    // 1 m 前後の格子だけ（粗い格子では 1 セルより浅い）
-                    float scarDepth = MesaScarDepth(bu, bv, mu, mv, seed);
-                    if (scarDepth > 0f && slotScale >= 1f && columnEdge < 10f)
-                    {
-                        if (edge < scarDepth) drop = MesaCapThickness;
-                        if (edge < scarDepth + 4f) scar[j] = 1;
-                    }
-
                     // 縁の線：崖の線は割れ目の向き（格子に斜め）に走るので、セルの有無だけで決めると 1 セルの階段になり、
                     // 段ごとに光の向きが変わって、全高を通る細い縦縞に見える。外に接するセルは、割れ目の線がセルの中の
                     // どこを通るかで高さを中間にして、壁の位置を格子より細かく置く
@@ -600,17 +589,13 @@ namespace Vastcore.RegionMap
                     if (steep > cliff[i]) cliff[i] = steep;
                 }
             });
-            // 崩落跡からの近さ（1 で崩落跡、35 m で 0）。崩落跡の面の色と、真下の大きい岩の山に使う
-            float[] toScar = MesaDistance(scar, n, null, null, cell);
-            var scarNear = new float[res * res];
-            for (int y = 0; y < res; y++)
-                for (int x = 0; x < res; x++)
-                    scarNear[x + y * res] = RegionNoise.Smooth(35f, 3f, toScar[x + pad + (y + pad) * n]);
-            data.MesaScar = scarNear;
             data.Cliff = cliff;
             data.Talus = talus;
             data.Caprock = caprock;
             data.MesaContactHeight = contactHeight;
+            // 崩落跡は壁の網（RegionMesaWall）が刻むので、1 m 前後の格子の窓だけ（粗い格子では壁を切らない）
+            if (cell <= 2.2f)
+                data.MesaScarSites = RegionMesaWall.ScarSites(data, worldLeft + pad * (double)cell, worldTop + pad * (double)cell, seed + 340u);
         }
 
         /// <summary>
@@ -636,17 +621,6 @@ namespace Vastcore.RegionMap
             offset += rim;
             height += MesaRimThickness * RegionNoise.Clamp01(0.5f + (wall - offset) / cell);
             return height;
-        }
-
-        /// <summary>
-        /// 柱ごとの崩落跡の深さ（m、0 で無し）。柱（9×12.5 m）の約 1 割。板（34×48 m）ごとに少し偏らせ、
-        /// 崩落跡が並ぶ壁と少ない壁ができる。
-        /// </summary>
-        private static float MesaScarDepth(int bu, int bv, int mu, int mv, uint seed)
-        {
-            float chance = 0.05f + 0.12f * RegionNoise.Hash01(mu, mv, seed + 341u);
-            if (RegionNoise.Hash01(bu, bv, seed + 340u) >= chance) return 0f;
-            return 2f + 3f * RegionNoise.Hash01(bu, bv, seed + 342u);
         }
 
         /// <summary>

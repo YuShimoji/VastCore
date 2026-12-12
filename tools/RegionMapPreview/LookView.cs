@@ -157,6 +157,7 @@ namespace Vastcore.RegionMap.Preview
                 else if (name == "near") views.Add(spec.Near);
                 else if (name == "map") map = true;
             }
+            if (look.Split(',')[0] == "all" && scene.ScarViews != null) views.AddRange(scene.ScarViews);
             if (lookAt != null)
             {
                 int index = 1;

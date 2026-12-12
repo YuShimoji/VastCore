@@ -101,7 +101,6 @@ namespace Vastcore.RegionMap
                 int n = data.Resolution;
                 float cell = data.CellMeters;
                 uint seed = unchecked((uint)data.Spec.Seed * 2654435761u + 977u);
-                float[] scarMap = data.MesaScar;
                 double span = (n - 1) * (double)cell;
                 for (int tier = 0; tier < TierCount; tier++)
                 {
@@ -128,13 +127,6 @@ namespace Vastcore.RegionMap
                             float clump = 0.35f + 1.3f * RegionNoise.Smooth(-0.35f, 0.45f,
                                 RegionNoise.Fbm((float)(wx / 33.0) + tier * 5.1f, (float)(wz / 33.0) - tier * 3.7f, 2, seed + 31u));
                             float density = coarse < 0f ? Density(tier, amount) : SortedDensity(tier, amount, coarse);
-                            // 崩落跡の真下は、剥がれ落ちた岩の山：背丈を超える岩（段 3〜5）を 3 倍まで増やし、まとまりのむらを消す
-                            if (scarMap != null && tier >= 3 && amount > 0.05f)
-                            {
-                                float pile = Sample(scarMap, n, lx, lz);
-                                density *= 1f + 2f * pile;
-                                if (pile > 0.3f && clump < 1f) clump = 1f;
-                            }
                             if (RegionNoise.Hash01(ix, iz, tierSeed + 3u) >= density * clump) continue;
 
                             int cx = (int)(lx + 0.5f), cz = (int)(lz + 0.5f);
@@ -184,6 +176,9 @@ namespace Vastcore.RegionMap
                 }
             }
 
+            if (data.MesaScarSites != null)
+                AppendScarPiles(data, worldX, worldZ, originX, originZ, minSize, skip, positions, normals, tint, lift, rocks);
+
             var field = new RegionRockField
             {
                 Positions = positions.ToArray(),
@@ -196,6 +191,80 @@ namespace Vastcore.RegionMap
             field.Indices = new int[field.VertexCount];
             for (int i = 0; i < field.Indices.Length; i++) field.Indices[i] = i;
             return field;
+        }
+
+        /// <summary>
+        /// 崩落跡（RegionData.MesaScarSites）ごとに、1 回の崩落で落ちた岩の山を置く。塊の数は崩落跡の体積の半分から決め、大きさは
+        /// 0.4〜7 m（大きい物ほど少なく、遠くまで転がる）。壁の足もとから外へ扇形に広げ、幅は崩落跡の幅から遠くほど広がる。
+        /// 塊は崩落跡と同じ新しい岩なので、色のむらを明るい側に寄せる（Tint 0.8〜1）。平たい板の形が多い（板状に割れる砂岩）。
+        /// 場所と大きさは崩落跡の位置（地域全体の座標）から決まり、窓を変えても同じ。
+        /// </summary>
+        private static void AppendScarPiles(RegionData data, double worldX, double worldZ, float originX, float originZ, float minSize, float[] skip,
+            List<float> positions, List<float> normals, List<float> tint, List<float> lift, List<RegionRock> rocks)
+        {
+            float[] sites = data.MesaScarSites;
+            int n = data.Resolution;
+            float cell = data.CellMeters;
+            Shape[] shapes = Shapes(false);
+            for (int s = 0; s < sites.Length; s += RegionMesaWall.SiteStride)
+            {
+                float fx = sites[s + RegionMesaWall.SiteX], fz = sites[s + RegionMesaWall.SiteZ];
+                float inX = sites[s + RegionMesaWall.SiteInX], inZ = sites[s + RegionMesaWall.SiteInZ];
+                float width = sites[s + RegionMesaWall.SiteWidth], height = sites[s + RegionMesaWall.SiteHeight];
+                float depth = sites[s + RegionMesaWall.SiteDepth];
+                int keyX = (int)Math.Round(worldX + fx * cell), keyZ = (int)Math.Round(worldZ + fz * cell);
+                uint key = unchecked((uint)(keyX * 73856093) ^ (uint)(keyZ * 19349663));
+                float volume = 0.5f * width * height * depth;
+                int count = Math.Max(10, Math.Min(70, (int)(volume / 6f)));
+                // 壁の足もと：縁のセルから外へ、崖の下の斜面が始まる所まで
+                float footX = fx, footZ = fz;
+                for (int k = 0; k < 6; k++)
+                {
+                    float nx = footX - inX, nz = footZ - inZ;
+                    if (nx < 1f || nz < 1f || nx >= n - 2 || nz >= n - 2) break;
+                    footX = nx; footZ = nz;
+                    if (Sample(data.Height, n, footX, footZ) < Sample(data.Height, n, fx, fz) - 0.8f * height) break;
+                }
+                float reach = 6f + 0.6f * height;
+                for (int r = 0; r < count; r++)
+                {
+                    float h0 = RegionNoise.Hash01(r, 1, key), h1 = RegionNoise.Hash01(r, 2, key), h2 = RegionNoise.Hash01(r, 3, key);
+                    float h3 = RegionNoise.Hash01(r, 4, key), h4 = RegionNoise.Hash01(r, 5, key);
+                    // 大きさは冪の分布（0.4〜7 m）。大きい物ほど遠く
+                    float size = 0.4f * (float)Math.Pow(17.5, h0 * h0 * h0);
+                    if (size < minSize) continue;
+                    float far = Math.Min(1f, 0.15f + 0.55f * h1 + 0.3f * (size / 7f));
+                    float distance = far * reach / cell;
+                    float side = (h2 - 0.5f) * (width + 0.8f * far * reach) / cell;
+                    float lx = footX - inX * distance + -inZ * side;
+                    float lz = footZ - inZ * distance + inX * side;
+                    if (lx < 1f || lz < 1f || lx >= n - 2 || lz >= n - 2) continue;
+                    int c = (int)(lx + 0.5f) + (int)(lz + 0.5f) * n;
+                    if (data.Height[c] <= 0f) continue;
+                    if (data.WaterCoverage != null && data.WaterCoverage[c] > 0f) continue;
+                    float x = originX + lx * cell, z = originZ + lz * cell;
+                    if (skip != null && x > skip[0] && z > skip[1] && x < skip[2] && z < skip[3]) continue;
+                    float gx = (Sample(data.Height, n, lx + 1f, lz) - Sample(data.Height, n, lx - 1f, lz)) / (2f * cell);
+                    float gz = (Sample(data.Height, n, lx, lz + 1f) - Sample(data.Height, n, lx, lz - 1f)) / (2f * cell);
+                    if (gx * gx + gz * gz > 1.6f) continue;
+                    Shape shape = shapes[(int)(RegionNoise.Hash(r, 6, key) % ShapeCount)];
+                    // 板状に割れた塊：厚さは大きさの 3〜6 割
+                    float sx = size, sy = size * (0.3f + 0.3f * h3), sz = size * (0.55f + 0.45f * h4);
+                    float sink = sy * (0.2f + 0.15f * h2);
+                    float ground = Sample(data.Height, n, lx, lz);
+                    var rock = new RegionRock { X = x, Y = ground, Z = z, Size = size, Top = sy - sink, FirstVertex = positions.Count / 3 };
+                    Append(shape, positions, normals, x, ground + sy * 0.5f - sink, z, sx, sy, sz,
+                        h4 * 6.2831853f, -gx * 0.7f, -gz * 0.7f, (h1 - 0.5f) * 0.9f, (h3 - 0.5f) * 0.9f);
+                    rock.VertexCount = positions.Count / 3 - rock.FirstVertex;
+                    float shade = 0.8f + 0.2f * h1;
+                    for (int v = 0; v < rock.VertexCount; v++)
+                    {
+                        tint.Add(shade);
+                        lift.Add(shape.Positions[v * 3 + 1] + 0.5f);
+                    }
+                    rocks.Add(rock);
+                }
+            }
         }
 
         /// <summary>

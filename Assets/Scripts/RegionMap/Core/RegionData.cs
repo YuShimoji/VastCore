@@ -90,8 +90,11 @@ namespace Vastcore.RegionMap
         /// <summary>台地を作る窓での、帽子の砂岩と下の軟らかい層の境界標高（m）。材質に地形と同じ層準を渡す。</summary>
         public float[] MesaContactHeight;
 
-        /// <summary>崩落跡からの近さ（台地を入れた窓だけ。1 で崩落跡、35 m 離れて 0）。崩落跡の面の色と、真下の大きい岩の山に使う。</summary>
-        public float[] MesaScar;
+        /// <summary>
+        /// 崩落跡（台地を入れた 1 m 前後の格子の窓だけ。無ければ null）。RegionMesaWall.SiteStride 個ずつ並ぶ（並びは RegionMesaWall.Site*）。
+        /// 壁の網（RegionMesaWall.Apply）が凹みと新しい面を刻み、RegionRockField が真下に崩れた岩の山を置く。
+        /// </summary>
+        public float[] MesaScarSites;
 
         // 土砂の場の地図（各 0〜1）。台地を入れ、土砂の場（RegionDetailSpec.Sediment）を流した窓だけが持ち、それ以外は null。
         // 材質の層を選ぶのに使う（色をそのまま描かない）。帽子の岩・水面のセルは 0。

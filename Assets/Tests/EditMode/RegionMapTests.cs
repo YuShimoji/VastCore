@@ -645,8 +645,10 @@ namespace Vastcore.Tests.EditMode
             float waterEnd = scene.CenterX - 75f, occupiedStart = scene.CenterX + 65f;
             foreach (RegionLookPart part in new[] { scene.InnerTerrain, scene.OuterTerrain })
             {
-                part.Data.StructureCoverage = new float[part.VertexCount];
-                for (int i = 0; i < part.VertexCount; i++)
+                // 地形の値は格子点ごと（台地の壁の網が足した頂点は、格子点の後ろに並ぶ）
+                int grid = part.Data.Resolution * part.Data.Resolution;
+                part.Data.StructureCoverage = new float[grid];
+                for (int i = 0; i < grid; i++)
                 {
                     float x = part.Positions[3 * i];
                     if (x < waterEnd) part.Data.WaterCoverage[i] = 1f;

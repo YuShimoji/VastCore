@@ -310,6 +310,16 @@ namespace Vastcore.RegionMap.Editor
                 camera.fieldOfView = viewpoint.FovDegrees;
                 RegionTerrainViewMenu.Capture(camera, folder, "look-" + viewpoint.Name + ".png");
             }
+            // 崩落跡（台地の壁の網、RegionMesaWall）を正面やや斜めから
+            if (look.Scene.ScarViews != null)
+            {
+                foreach (RegionLookViewpoint viewpoint in look.Scene.ScarViews)
+                {
+                    RegionTerrainView.PlaceLook(camera.transform, look.Scene, viewpoint);
+                    camera.fieldOfView = viewpoint.FovDegrees;
+                    RegionTerrainViewMenu.Capture(camera, folder, "look-" + viewpoint.Name + ".png");
+                }
+            }
             if (look.Alcove == null) return;
             foreach (bool mid in new[] { true, false })
             {
