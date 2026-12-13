@@ -200,19 +200,23 @@ function Show-State($state) {
 
 function Require([string]$name, [string]$value) { if (-not $value) { throw "$name を指定してください" } }
 
-if ($Action -eq 'acquire' -and $WaitMinutes -gt 0) {
+$waiting = $Action -eq 'acquire' -and $WaitMinutes -gt 0
+if ($waiting) {
   Require '-Holder' $Holder; Require '-Purpose' $Purpose
   $deadline = (Now).AddMinutes($WaitMinutes)
   Add-Event 'waiting' @{ kind = $Kind; holder = $Holder; purpose = $Purpose; until = (Stamp $deadline) }
   $first = $true
-  while ($true) {
+}
+
+# One pass, except while waiting: the locked acquire can lose what the probe saw, and then the wait goes on.
+while ($true) {
+  while ($waiting) {
     # Read-only probe without the ledger lock; the locked acquire below checks again.
     $t = Test-Slot $Kind (Get-State ($Kind -eq 'strict')) $TakeOverExpired.IsPresent
     if ($t.code -eq 0 -or (Now) -ge $deadline) { break }
     if ($first) { $t.reasons | ForEach-Object { Write-Output "待つ: $_" }; Write-Output "条件がそろうまで $PollSeconds 秒ごとに確かめる（$(Stamp $deadline) まで）"; $first = $false }
     Start-Sleep -Seconds $PollSeconds
   }
-}
 
 $mutex = [Threading.Mutex]::new($false, 'Global\VastCoreUnitySlot')
 if (-not $mutex.WaitOne(15000)) { throw '台帳のロックを15秒以内に取れない' }
@@ -229,6 +233,7 @@ try {
       Require '-Holder' $Holder; Require '-Purpose' $Purpose
       $state = Get-State ($Kind -eq 'strict')
       $t = Test-Slot $Kind $state $TakeOverExpired.IsPresent
+      if ($t.code -ne 0 -and $waiting -and (Now) -lt $deadline) { break }
       if ($t.code -ne 0) {
         $t.reasons | ForEach-Object { Write-Output "取れない: $_" }
         if ($Resume) {
@@ -287,3 +292,5 @@ try {
     }
   }
 } finally { $mutex.ReleaseMutex(); $mutex.Dispose() }
+Start-Sleep -Seconds $PollSeconds
+}
