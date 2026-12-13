@@ -52,20 +52,49 @@ namespace Vastcore.RegionMap.Editor
                 plants[i] = plant.AddComponent<MeshFilter>();
                 plant.AddComponent<MeshRenderer>().sharedMaterial = mat;
             }
-            for (int pass=0;pass<2;pass++)
+            for (int i=0;i<plants.Length;i++)
+                plants[i].sharedMesh = RegionOrchardGrass.BuildStudy(roots[i].Instance.VariantHash);
+            var trace = new System.Collections.Generic.List<string> { "frame,metres,yaw,morph,all,thinned" };
+            for (int frame=0;frame<=48;frame++)
             {
-                for (int i=0;i<plants.Length;i++)
-                    plants[i].sharedMesh = RegionOrchardGrass.Build(roots[i].Instance.VariantHash,pass==0);
-                foreach (float distance in new float[] { 6, 12 })
+                float t = frame/48f;
+                float distance = Mathf.Lerp(12,6,Mathf.SmoothStep(0,1,t));
+                float yaw = 12+90*t;
+                float blend = Mathf.SmoothStep(0,1,Mathf.InverseLerp(7,11,distance));
+                camera.transform.rotation = Quaternion.Euler(65,yaw,0);
+                camera.transform.position = -camera.transform.forward*distance;
+                int kept = 0;
+                for (int pass=0;pass<3;pass++)
                 {
-                    camera.transform.rotation = Quaternion.Euler(65,12,0);
-                    camera.transform.position = -camera.transform.forward*distance;
-                    RegionTerrainViewMenu.Capture(camera,output,$"roots-{pass}-{distance}.png");
+                    // Adjacent panels isolate shape (0-1), then root thinning (1-2).
+                    mat.SetFloat("_Morph",pass==0?0:blend);
+                    for (int i=0;i<plants.Length;i++)
+                    {
+                        bool keep = pass!=2 || (roots[i].Instance.VariantHash & 3u)!=0;
+                        plants[i].gameObject.SetActive(keep);
+                        if (pass==2 && keep) kept++;
+                    }
+                    RegionTerrainViewMenu.Capture(camera,output,$"lod-{pass}-{frame:D3}.png",768,432);
                 }
+                trace.Add(FormattableString.Invariant($"{frame},{distance:R},{yaw:R},{blend:R},{roots.Length},{kept}"));
             }
+            File.WriteAllLines(Path.Combine(output,"lod.csv"),trace);
         }
 
-
+        static void CaptureCoverPath(Camera camera, string output, Vector3 from, Quaternion initial)
+        {
+            Vector3 end = camera.transform.position;
+            Quaternion ground = camera.transform.rotation;
+            for (int i=0;i<=60;i++)
+            {
+                float t = Mathf.SmoothStep(0,1,i/40f);
+                float turn = Mathf.SmoothStep(0,1,(i-40)/20f);
+                camera.transform.SetPositionAndRotation(Vector3.Lerp(from,end,t),
+                    Quaternion.Euler(0,110*turn,0)*Quaternion.Slerp(initial,ground,t));
+                camera.fieldOfView = Mathf.Lerp(55,62,t);
+                RegionTerrainViewMenu.Capture(camera,output,$"descent-{i:D3}.png",960,540);
+            }
+        }
 
         // Command-line inspection only. No changes to the saved package or its ecology.
         public static void CapturePlant()
@@ -85,10 +114,19 @@ namespace Vastcore.RegionMap.Editor
                 SetPreviewSun(sun,38,azimuth);
                 void Shot(string name) => RegionTerrainViewMenu.Capture(camera,output,name+".png");
                 RegionTerrainViewMenu.Capture(camera,output,null);
+                bool sequence = RegionMapMenu.Argument("-plantPath","false") == "true";
+                SetView(camera,layout.views[1]);
+                Vector3 from = camera.transform.position;
+                Quaternion initial = camera.transform.rotation;
                 foreach (var view in layout.views)
                 {
                     SetView(camera,view);
                     Shot(view.id+"-38");
+                }
+                if (sequence)
+                {
+                    SetView(camera,layout.views[0]);
+                    CaptureCoverPath(camera,output,from,initial);
                 }
                 Physics.SyncTransforms();
                 if (!Physics.Raycast(Vector3.up*20,Vector3.down,out RaycastHit hit,40))
@@ -102,7 +140,10 @@ namespace Vastcore.RegionMap.Editor
                 var filter = plant.AddComponent<MeshFilter>();
                 var mat = new Material(Shader.Find("Vastcore/RegionPlant"));
                 plant.AddComponent<MeshRenderer>().sharedMaterial = mat;
-                filter.sharedMesh = RegionOrchardGrass.Build(8);
+                bool study = RegionMapMenu.Argument("-plantStudy","false")=="true";
+                Mesh Specimen(uint seed) => study ? RegionOrchardGrass.BuildStudy(seed) : RegionOrchardGrass.Build(seed);
+                mat.SetFloat("_OrganStudy",study?1:0);
+                filter.sharedMesh = Specimen(8);
                 void Pose(float yaw, float pitch, float distance, Vector3 focus)
                 {
                     camera.fieldOfView = 34;
@@ -125,6 +166,22 @@ namespace Vastcore.RegionMap.Editor
                 Shot("top");
                 Pose(azimuth,12,.36f,Vector3.up*.082f);
                 Shot("base");
+                SetPreviewSun(sun,38,azimuth+180);
+                Shot("base-back");
+                if (study)
+                {
+                    // Same organ mesh and camera. Restore the original pigment and root response alone.
+                    mat.SetFloat("_OrganStudy",0);
+                    Shot("base-back-legacy-material");
+                    SetPreviewSun(sun,38,azimuth);
+                    Shot("base-legacy-material");
+                    mat.SetFloat("_OrganStudy",1);
+                }
+                SetPreviewSun(sun,38,azimuth);
+                Pose(azimuth,3,.63f,Vector3.up*.55f);
+                Shot("head-fixed");
+                Pose(azimuth+70,4,.5f,Vector3.up*.25f);
+                Shot("joint");
                 Vector3 tip = Vector3.zero;
                 foreach (var point in filter.sharedMesh.vertices)
                     if (point.y>tip.y) tip = point;
@@ -133,24 +190,24 @@ namespace Vastcore.RegionMap.Editor
                 Pose(azimuth,10,1.56f,Vector3.up*.32f);
                 foreach (uint seed in new uint[] { 19, 27 })
                 {
-                    filter.sharedMesh = RegionOrchardGrass.Build(seed);
+                    filter.sharedMesh = Specimen(seed);
                     Shot("variant-"+seed);
                 }
-                filter.sharedMesh = RegionOrchardGrass.Build(8);
+                filter.sharedMesh = Specimen(8);
                 Pose(azimuth,10,1.27f,Vector3.up*.32f);
                 Shot("matched");
                 // Match the foreground crop (left bank). Only the grass silhouette is in scope.
                 Pose(azimuth,16,3.75f,Vector3.up*.58f+Quaternion.Euler(0,azimuth,0)*Vector3.right*.82f);
                 Shot("left-bank");
                 Pose(azimuth,10,1.56f,Vector3.up*.32f);
-                for (int frame=0; frame<72; frame++)
+                for (int frame=0; sequence && frame<72; frame++)
                 {
                     mat.SetFloat("_Phase",2+frame/18f);
                     RegionTerrainViewMenu.Capture(camera,output,$"plant-{frame:D3}.png",960,540);
                 }
                 mat.SetFloat("_Phase",2);
                 plant.SetActive(false);
-                CapturePopulation(camera,mat,output);
+                if (sequence) CapturePopulation(camera,mat,output);
                 if (ShaderUtil.ShaderHasError(mat.shader)) throw new InvalidOperationException("Plant shader");
                 EditorApplication.Exit(0);
             }

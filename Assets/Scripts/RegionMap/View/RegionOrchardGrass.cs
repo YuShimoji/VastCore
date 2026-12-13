@@ -4,9 +4,10 @@ using UnityEngine;
 namespace Vastcore.RegionMap
 {
     /// <summary>Orchard grass in metres. Local origin is the crown, not the bounding box centre.</summary>
-    public sealed class RegionOrchardGrass
+    public sealed partial class RegionOrchardGrass
     {
         readonly List<Vector3> vertices = new();
+        readonly List<Vector3> farPositions = new();
         readonly List<Vector2> uv = new();
         readonly List<Color> pigment = new();
         readonly List<int> indices = new();
@@ -27,6 +28,7 @@ namespace Vastcore.RegionMap
         {
             int i = vertices.Count;
             vertices.Add(p);
+            farPositions.Add(p);
             pigment.Add(color);
             uv.Add(new Vector2(across, along));
             if (!join) return;
@@ -147,11 +149,24 @@ namespace Vastcore.RegionMap
         {
             var plant = new RegionOrchardGrass(seed,detail);
             plant.Grow();
+            return plant.Bake(seed);
+        }
+
+        public static Mesh BuildStudy(uint seed)
+        {
+            var plant = new RegionOrchardGrass(seed,true);
+            plant.GrowFromStudy();
+            return plant.Bake(seed);
+        }
+
+        Mesh Bake(uint seed)
+        {
             var mesh = new Mesh { name = "Dactylis " + seed, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-            mesh.SetVertices(plant.vertices);
-            mesh.SetColors(plant.pigment);
-            mesh.SetUVs(0,plant.uv);
-            mesh.SetTriangles(plant.indices,0);
+            mesh.SetVertices(vertices);
+            mesh.SetColors(pigment);
+            mesh.SetUVs(0,uv);
+            mesh.SetUVs(1,farPositions);
+            mesh.SetTriangles(indices,0);
             mesh.RecalculateNormals();
             mesh.bounds = new Bounds(Up*.35f,new Vector3(1.4f,1,1.4f));
             return mesh;
