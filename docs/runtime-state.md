@@ -37,6 +37,8 @@ Last Updated: 2026-12-13
 
 ## Current Trust Assessment
 
+- 人の痕跡12（独立部品・未採択）[玄関への近道](<D:/AI-Runs/VastCore/human-shortcut/r2/index.html>)。Unity 9条件×4構図を2巡。独立評価で裸土だけでも読め、裸土＋縁の摩耗が最も自然。斜めの均幅感と草株の反復が残る。次は地表・植生の分布改善、厳密枠で別計測。道路・玄関との合流は05・07確定後。
+
 - 再開確認（PLANNER007、2026-12-08、Loop1〜5反映）：`check-assemblies.py`（error 0・warning 0）、`check-textures.ps1`（error 0・warning 45、TX003/Voyage UI重複解消）、`check-compile.ps1` PASS、EditMode `RegionEcologyScatter` 10/10・`RegionMapTests` 39/39 PASS。`RegionMapPreview` 2D細部はSHA-256一致のまま17.2s→16.0s短縮。段9-3 GPU計測は他Unity稼働中のため未実施。
 - 再開確認（thank、2026-11-30、`0b93a9e9` を取り込み）：状態・LFS 検査と RegionMapPreview Release ビルドは通過。素材検査の残りは Voyage の既存 UI 画像25枚の出所記録（TX002）。Unity 6000.3.6f1 は Package Manager の `path` undefined でコンパイル前に終了（exit 1）。この端末の Unity テストと PC Player 計測は未確認。[既知の症状](restart/VC_RESTART_20261101_HISTORY.md#2026-11-21-thank版sp-017再開準備--状態本文原文)
 
