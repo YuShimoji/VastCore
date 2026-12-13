@@ -175,3 +175,16 @@ A の固有値は体積の中心 (−140, 154, 5190) m、寸法 5600 × 356 × 1
 - **単一統合 `CumulonimbusSuper` と極限多段散乱（`Volume.shader` / `WeatherPreset.cs`）**: 分割ボック構成から単一統合ボックスの `WeatherShape.CumulonimbusSuper`（`shape == 9`、連続対流斜塔＋右方向へ広がるかなとこ＋微小ベール雲・84ステップ・周辺積雲 `CumulusField`＋暗色 `RainCurtain`）へ転換し、上部のかなとこが下部の塔体と嵐心へ直接自己影を落とすようにした。8段の実寸光線マーチ（非等方スケールを保つ `_WeatherSun` 行列変換）・微細勾配法線（`microSlope`）・2タップ上向き空遮蔽・高度別大気霞・Beer-Powder・Dual-Lobe Henyey-Greenstein 位相・HDR ラジアンス出力（`_CloudHDR`）・内部雷発光を組み合わせ、Round 4 調整により `CumulonimbusAcrossSea` で全画面輝度 `p50=111.4 / p99=234.9 / std=35.5`（目標 `target.png`: `p50=111.9 / p99=234.6`）へ収束させた。
 - **ワールド照明・空・地形/海面・URP ACES 連携（`SampleSky.shader` / `SampleSurface.shader` / `WeatherSampleGeometry.cs` / `WeatherField.cs` / `WeatherEnvironmentSample.cs`）**: `Vastcore.Weather.asmdef` に URP Runtime 参照を追加し、積乱雲・風系サンプル限定（`IsDramaticCloudSite`）で URP `Volume`（`ACES` Tonemapping・`ColorAdjustments`・`SplitToning`・`Bloom`・`Vignette`）および HDR 出力（`_WeatherCloudHDR`）を有効化した（`StreetThunderstorm` と `MountainValleyFog` は `renderPostProcessing = false` / `_WeatherCloudHDR = 0` で非回帰）。`WeatherField` が積乱雲の座標・強さ（`_WeatherCloudShadow` / `_WeatherCloudShadowStrength`）をグローバル配信し、`SampleSky.shader` の Rayleigh＋Mie HDR 空・流れる高層巻雲と、`SampleSurface.shader`＋`WeatherSampleGeometry.cs` の稜線 FBM 山岳・地形落影・4オクターブ Fresnel 海面・HDR 水面閃光を雲のコントラストと同期させた。
 - **生きた対流運動・画面操作・Unity 検証**: 積乱雲・スーパーセル・ロール雲・レンズ雲で上昇対流・頂部放射発散・かなとこ高度シア・Curl ドメインワープおよび移動ドリフトを有効化し、72秒間で29.4%の画素変化（全体平均RGB差 9.40 / 上部領域 11.64）を確認した。`WeatherEnvironmentSample` は PlayMode 自動進行・速度切替（`1x / 4x / 12x`）・太陽切替（`3/4 Day / Noon / Golden / Backlit`）・`Dramatic Grade` 切替を備える。入口は `Vastcore > Weather > Open Cumulonimbus Sample`（および `Open Environment Sample`）。`CaptureCumulonimbusComparisonFromCommandLine`（Unity 6000.3.6f1 / D3D11 / RTX 4060 Ti / 1600×900 同期ReadPixels込み中央値: `CumulonimbusBeyondRidge` 7.89 ms、`GreatPlainsSupercell` 5.55 ms、`MorningGlory` 8.02 ms、`RidgeCloudBands` 3.18 ms、`CumulonimbusAcrossSea` 初回常駐+84-step+HDR込み 22.14 ms）および `VerifyValleyPlayFromCommandLine`（街路雷雨・山岳谷霧・海上積乱雲の PlayMode 非回帰）を `ExitCode=0` で確認済み。[積乱雲比較・動きGIF・太陽スイープ](<D:/AI-Runs/VastCore/cumulonimbus-realism/index.html>)
+
+## 11. 湖岸・川・住宅の局所気象比較
+
+既存の `LakesideRetreat`、`AlpineRiverReach`、`UrbanSuburbanResidential` を使う Editor 試作。固定視点、反射の基準、比較する各コマの元の流水位相を揃える。再撮影は `Vastcore.RegionMap.Editor.RegionWeatherResponseReview.CaptureFromCommandLine` に `-weatherOut <出力先>` を渡し、対象は `-weatherResponse all|lake|river|rain`、連写は `-weatherFrames true` で指定する。[参考写真・撮影条件・動画](<D:/AI-Runs/VastCore/weather-environments/local-response-review/index.html>)
+
+| 再利用する入力 | 代表場面での調整 |
+|---|---|
+| 水平風の世界座標方向、風速、到達時刻。草の曲がりと水面の細波に別の応答を与える。 | 静穏、1.25 m/s、最大2.4 m/sを比較。草は既存の描画タイルへ入力し、水は既存の水面へ細波を重ねる。反射は静穏で固定し、川では元の流れと白波を風の入力から独立させる。時定数0.22秒と0.93秒は試作値。連写で見える順序には画面内の位置差も含まれる。 |
+| 雨の強さ・進行方向、屋根の捕捉面、地表の高さと材質。雨の露出、水膜、土が吸った水を別々に持つ。 | カーポート1か所、30 mm/hで180秒、98×98セル。屋根は直達雨を減らし、接地後の水は地表の勾配に沿って移る。裸土の判定は地面の頂点塗りを使う。薄い水膜の光沢と輪、土の湿りの暗さは同じカメラで照合する。 |
+
+描画が出ない場合は、固定カメラで水面・地面の単色表示と入力チャネルを確認する。風紋と濡れで画素を破棄する条件は明示的に分岐する。濡れは表示先の色に直接減衰と光沢を合成し、影と地面の細部を保つ。`-weatherQuick true -weatherDiagnostics true` で初回確認用の比較と地面の診断を再生成できる。
+
+通常メニューの Play で谷霧3視点と谷床の霧なし、街路の降雨と残留水、海上積乱雲から谷霧への復帰を確認した。湖の波の規則性、川の弱い風紋、日陰の裸土の色差を次の比較へ残す。GPU 時間は専有枠で測る。
