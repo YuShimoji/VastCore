@@ -115,12 +115,66 @@ namespace Vastcore.RegionMap
             }
             root.AddComponent<MeshFilter>().sharedMesh = mesh;
             root.AddComponent<MeshRenderer>().sharedMaterial = material;
-            root.AddComponent<MeshCollider>().sharedMesh = mesh;
+            var collider = root.AddComponent<MeshCollider>();
+            collider.sharedMesh = mesh;
+            if (bedrockChamber && refine)
+            {
+                material.SetFloat("_PassageFinish", 1f);
+                BindGravelDetail(material);
+                if (SystemInfo.SupportsTextureFormat(TextureFormat.RFloat))
+                    cave.BakeSkylight(collider, material);
+            }
             cave.mesh = mesh;
             cave.material = material;
             cave.vertices.Clear();
             cave.triangles.Clear();
             return cave;
+        }
+
+        private static void BindGravelDetail(Material target)
+        {
+            const string gravel = "MapGenerator/Textures/Ground081_1K-JPG/Ground081_1K-JPG_";
+            var normal = Resources.Load<Texture2D>(gravel + "NormalGL");
+            var roughness = Resources.Load<Texture2D>(gravel + "Roughness");
+            var occlusion = Resources.Load<Texture2D>(gravel + "AmbientOcclusion");
+            if (!normal || !roughness || !occlusion) return;
+            target.SetTexture("_GravelNormal", normal);
+            target.SetTexture("_GravelRoughness", roughness);
+            target.SetTexture("_GravelOcclusion", occlusion);
+            target.SetFloat("_GravelDetail", 1f);
+        }
+
+        private void BakeSkylight(MeshCollider collider, Material target)
+        {
+            // Trace from just inside the roof opening against the same stone the player collides with.
+            const int resolution = 320;
+            const float cone = 2.3f;
+            const float farDepth = 56f;
+            var origin = new Vector3(RoofWindow.x, 12.55f, RoofWindow.y + 0.45f);
+            var depths = new float[resolution * resolution];
+            float slopePerTexel = 2f * cone / resolution;
+            Physics.SyncTransforms();
+            for (int z = 0; z < resolution; z++)
+            {
+                float slopeZ = (z + 0.5f) * slopePerTexel - cone;
+                for (int x = 0; x < resolution; x++)
+                {
+                    var direction = new Vector3((x + 0.5f) * slopePerTexel - cone, -1f, slopeZ).normalized;
+                    depths[z * resolution + x] = collider.Raycast(new Ray(origin, direction), out var hit, farDepth)
+                        ? origin.y - hit.point.y : farDepth;
+                }
+            }
+
+            skylightDepth = new Texture2D(resolution, resolution, TextureFormat.RFloat, false, true)
+            {
+                name = "Cave skylight visibility",
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            skylightDepth.SetPixelData(depths, 0);
+            skylightDepth.Apply(false, true);
+            target.SetTexture("_SkylightDepth", skylightDepth);
+            target.SetVector("_SkylightProjection", new Vector4(origin.x, origin.y, origin.z, 0.5f / cone));
         }
 
         private static float Noise(float x, float z) => Mathf.PerlinNoise(26.1f + x, 19.6f + z) - 0.5f;
@@ -239,6 +293,8 @@ namespace Vastcore.RegionMap
         private void AddRing(Socket section, bool bedrock)
         {
             float z = section.Z;
+            float entranceShoulder = bedrock && refineRockfall
+                ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-14.5f, -19.5f, z)) : 0f;
             for (int i = 0; i <= FloorSteps; i++)
             {
                 float x = section.Center + section.HalfWidth * (2f * i / FloorSteps - 1f);
@@ -252,6 +308,15 @@ namespace Vastcore.RegionMap
                 float irregular = Noise(i * 0.29f, z * 0.34f) + 1.35f * Noise(i * 0.11f, z * 0.15f);
                 float ledge = Mathf.Sin(sin * section.Rise * 3.1f + z * 0.19f);
                 float fracture = Mathf.Pow(Mathf.Abs(Noise(i * 0.18f, z * 0.24f)) * 2f, 3f);
+                if (entranceShoulder > 0f)
+                {
+                    // Low, long fractures carry mass through the bend without thin hanging points.
+                    float broad = 1.32f * Noise(i * 0.10f + 4.6f, z * 0.13f)
+                        + 0.33f * Noise(i * 0.24f, z * 0.29f + 8.4f);
+                    irregular = Mathf.Lerp(irregular, broad, 0.87f * entranceShoulder);
+                    ledge *= 1f - 0.62f * entranceShoulder;
+                    fracture *= 1f - 0.75f * entranceShoulder;
+                }
                 float x = section.Center + cos * (section.HalfWidth + sin * (irregular * 2.7f + ledge * 0.53f));
                 if (bedrock)
                 {
@@ -263,6 +328,13 @@ namespace Vastcore.RegionMap
                     x -= Mathf.Sign(cos) * local * band * (2.25f + 1.30f * irregular);
                 }
                 float y = Floor(x, z) + sin * (section.Rise + 2.9f * irregular - fracture * 0.82f);
+                if (entranceShoulder > 0f)
+                {
+                    float overhang = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.40f, 0.84f, sin));
+                    float run = 1f - Mathf.SmoothStep(0f, 1f,
+                        Mathf.InverseLerp(0.28f, 2.25f, Mathf.Abs(z + 22.8f + 0.85f * cos)));
+                    y -= 0.30f * entranceShoulder * overhang * run;
+                }
                 if (refineRockfall && y > 8.5f)
                     y += 2.25f * Scar(x, z);
                 vertices.Add(new Vector3(x, y, z));
@@ -739,8 +811,10 @@ namespace Vastcore.RegionMap
 
         private Mesh mesh;
         private Material material;
+        private Texture2D skylightDepth;
         private void OnDestroy()
         {
+            if (skylightDepth) Destroy(skylightDepth);
             Destroy(mesh);
             Destroy(material);
         }
