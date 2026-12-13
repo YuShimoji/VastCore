@@ -97,6 +97,7 @@ function Get-VramFree {
 }
 
 # Other processes' GPU 3D / Compute utilisation, averaged over 3 one-second samples (Windows GPU Engine counters).
+# $null = counters unreadable; an empty array = measured, nobody is using the GPU (the leading comma keeps it an array).
 function Get-GpuLoad {
   try {
     $samples = Get-Counter '\GPU Engine(*)\Utilization Percentage' -SampleInterval 1 -MaxSamples 3 -ErrorAction Stop
@@ -110,11 +111,12 @@ function Get-GpuLoad {
     }
   }
   $n = [Math]::Max(1, @($samples).Count)
-  $acc.GetEnumerator() | ForEach-Object {
+  $load = $acc.GetEnumerator() | ForEach-Object {
     $procId = [int]$_.Key
     $name = (Get-Process -Id $procId -ErrorAction SilentlyContinue).ProcessName
     [pscustomobject]@{ pid = $procId; name = $name; percent = [Math]::Round($_.Value / $n, 1) }
   } | Where-Object { $_.percent -gt 0 } | Sort-Object percent -Descending
+  return , @($load)
 }
 
 function Get-Lease([string]$k) {
@@ -155,13 +157,16 @@ function Test-Slot([string]$k, $state, [bool]$takeOver) {
 }
 
 function Get-State([bool]$withGpu) {
+  # Assigned directly: an if-expression would turn an empty array (idle GPU) into $null, read as "cannot measure".
+  $gpu = $null
+  if ($withGpu) { $gpu = Get-GpuLoad }
   @{
     leases   = @{ visual = (Get-Lease 'visual'); strict = (Get-Lease 'strict') }
     editors  = @(Get-UnityEditors)
     copyLock = Get-LockState $CopyPath
     repoLock = Get-LockState $RepoPath
     vram     = Get-VramFree
-    gpu      = if ($withGpu) { @(Get-GpuLoad) } else { $null }
+    gpu      = $gpu
     queue    = @(Get-Queue)
   }
 }
