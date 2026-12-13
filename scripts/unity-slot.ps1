@@ -78,7 +78,14 @@ function Get-LockState([string]$project) {
 
 function Get-UnityEditors {
   $copy = NormPath $CopyPath; $repo = NormPath $RepoPath
-  Get-CimInstance Win32_Process -Filter "Name='Unity.exe'" | Where-Object { $_.CommandLine -notmatch 'AssetImportWorker' } | ForEach-Object {
+  try { $found = @(Get-CimInstance Win32_Process -Filter "Name='Unity.exe'") }
+  catch {
+    # WMI can fail for hours (2026-12-13). The project is then unknown: strict still refuses any Editor, and the
+    # copy stays guarded by its UnityLockfile.
+    return Get-Process -Name Unity -ErrorAction SilentlyContinue |
+      ForEach-Object { [pscustomobject]@{ pid = $_.Id; project = '(WMI 不調でプロジェクト不明)'; where = 'unknown'; batch = $false } }
+  }
+  $found | Where-Object { $_.CommandLine -notmatch 'AssetImportWorker' } | ForEach-Object {
     $proj = ''
     if ($_.CommandLine -match '(?i)-projectpath\s+"([^"]+)"') { $proj = $Matches[1] }
     elseif ($_.CommandLine -match '(?i)-projectpath\s+(\S+)') { $proj = $Matches[1] }
