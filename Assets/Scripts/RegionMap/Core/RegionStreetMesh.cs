@@ -36,9 +36,14 @@ namespace Vastcore.RegionMap
         private static readonly float[] ProfileOffset = { -RegionStreetNetwork.GutterWidth, 0f, 0.03f, 0.15f, RegionStreetNetwork.FootpathWidth, RegionStreetNetwork.FootpathWidth };
         private static readonly float[] ProfileHeight = { GutterLift, GutterLift, RegionStreetNetwork.KerbHeight, RegionStreetNetwork.KerbHeight, RegionStreetNetwork.KerbHeight + 0.02f, -0.12f };
         private static readonly RegionStreetSurface[] ProfileSurface = { RegionStreetSurface.Concrete, RegionStreetSurface.Concrete, RegionStreetSurface.Concrete, RegionStreetSurface.Footpath, RegionStreetSurface.Footpath };
+        private static readonly float[] EntranceOffset = { -RegionStreetNetwork.GutterWidth, 0f, 0.03f, 0.15f, 0.575f, RegionStreetEntrances.RampDepth, RegionStreetNetwork.FootpathWidth, RegionStreetNetwork.FootpathWidth };
+        private static readonly RegionStreetSurface[] EntranceSurface = { RegionStreetSurface.Concrete, RegionStreetSurface.Concrete, RegionStreetSurface.Concrete, RegionStreetSurface.Footpath, RegionStreetSurface.Footpath, RegionStreetSurface.Footpath, RegionStreetSurface.Footpath };
 
         public static RegionStreetMeshData Build(RegionStreetNetwork network, RegionStreetLevel level,
-            double minEast, double minSouth, float size)
+            double minEast, double minSouth, float size) => Build(network, level, minEast, minSouth, size, null);
+
+        internal static RegionStreetMeshData Build(RegionStreetNetwork network, RegionStreetLevel level,
+            double minEast, double minSouth, float size, RegionStreetEntrances entrances)
         {
             if (network == null || level == null) return null;
             var b = new Builder(level, minEast, minSouth);
@@ -51,7 +56,7 @@ namespace Vastcore.RegionMap
             foreach (RegionStreetNetwork.Span span in sorted)
             {
                 Carriageway(b, span, x0, y0, x1, y1);
-                SideKerbs(b, span, x0, y0, x1, y1);
+                SideKerbs(b, span, x0, y0, x1, y1, entrances?.On(span));
                 CentreLine(b, span, x0, y0, x1, y1);
             }
 
@@ -120,31 +125,114 @@ namespace Vastcore.RegionMap
 
         // ---- 縁石・側溝・歩道 ----
 
-        private static void SideKerbs(Builder b, RegionStreetNetwork.Span s, float x0, float y0, float x1, float y1)
+        private static void SideKerbs(Builder b, RegionStreetNetwork.Span s, float x0, float y0, float x1, float y1,
+            IReadOnlyList<RegionStreetEntrances.Entry> entries)
         {
             float nx = -s.Uy, ny = s.Ux;
             // 右（-n）は A→B の向きで車道が左。左（+n）は B→A の向きで車道が左
-            KerbLine(b, s.A.X - nx * s.Half, s.A.Y - ny * s.Half, s.Ux, s.Uy, s.ArmA.TanRight, s.Length - s.ArmB.TanLeft, x0, y0, x1, y1);
-            KerbLine(b, s.B.X + nx * s.Half, s.B.Y + ny * s.Half, -s.Ux, -s.Uy, s.ArmB.TanRight, s.Length - s.ArmA.TanLeft, x0, y0, x1, y1);
+            KerbLine(b, s.A.X - nx * s.Half, s.A.Y - ny * s.Half, s.Ux, s.Uy, s.ArmA.TanRight, s.Length - s.ArmB.TanLeft, x0, y0, x1, y1, s.Length, -1, entries);
+            KerbLine(b, s.B.X + nx * s.Half, s.B.Y + ny * s.Half, -s.Ux, -s.Uy, s.ArmB.TanRight, s.Length - s.ArmA.TanLeft, x0, y0, x1, y1, s.Length, 1, entries);
         }
 
         private static void KerbLine(Builder b, float ox, float oy, float ux, float uy, float from, float to,
-            float x0, float y0, float x1, float y1)
+            float x0, float y0, float x1, float y1, float length, int side, IReadOnlyList<RegionStreetEntrances.Entry> entries)
         {
             if (to - from < 0.05f) return;
             if (!Clip(ox, oy, ux, uy, from, to, x0, y0, x1, y1, out float c0, out float c1)) return;
-            var points = new List<float>();
-            foreach (float t in Stations(c0, c1))
+            var stations = new List<float>(Stations(c0, c1));
+            List<RegionStreetEntrances.Entry> openings = null;
+            if (entries != null)
+            foreach (RegionStreetEntrances.Entry entry in entries)
             {
+                if (entry.Side != side) continue;
+                float center = side < 0 ? entry.Along : length - entry.Along;
+                float end = entry.HalfWidth + RegionStreetEntrances.Wing;
+                if (center + end <= c0 || center - end >= c1) continue;
+                if (openings == null) openings = new List<RegionStreetEntrances.Entry>();
+                openings.Add(entry);
+                AddStations(center, entry.HalfWidth - RegionStreetEntrances.ApronEdgeWidth);
+                AddStations(center, entry.HalfWidth);
+                AddStations(center, entry.HalfWidth + RegionStreetEntrances.Wing * 0.5f);
+                AddStations(center, end);
+                Apron(b, ox, oy, ux, uy, center, entry, c0, c1);
+            }
+            if (openings != null) stations.Sort();
+            var points = new List<float>();
+            var cuts = openings == null ? null : new List<float>();
+            float previous = float.NegativeInfinity;
+            foreach (float t in stations)
+            {
+                if (t - previous < 0.002f) continue;
+                previous = t;
                 points.Add(ox + ux * t);
                 points.Add(oy + uy * t);
+                if (cuts == null) continue;
+                float along = side < 0 ? t : length - t;
+                float cut = 0f;
+                foreach (RegionStreetEntrances.Entry entry in openings) cut = Math.Max(cut, entry.CutAt(along));
+                cuts.Add(cut);
             }
             float[] line = points.ToArray();
-            Kerb(b, line, 0, line.Length / 2, c0);
+            // 切下げ前後で断面列を切らず、車寄せと同じ直線の法線で歩道の外端を合わせる。
+            (float, float)? straightRight = cuts == null ? null : (uy, -ux);
+            Kerb(b, line, 0, line.Length / 2, c0, cuts, straightRight);
+
+            void AddStations(float center, float offset)
+            {
+                if (center - offset > c0 + 0.002f && center - offset < c1 - 0.002f) stations.Add(center - offset);
+                if (center + offset > c0 + 0.002f && center + offset < c1 - 0.002f) stations.Add(center + offset);
+            }
+        }
+
+        private static void Apron(Builder b, float ox, float oy, float ux, float uy, float center,
+            RegionStreetEntrances.Entry entry, float c0, float c1)
+        {
+            float left = center - entry.HalfWidth, right = center + entry.HalfWidth;
+            float from = Math.Max(left, c0), to = Math.Min(right, c1);
+            if (to - from <= 0.01f) return;
+            float nx = uy, ny = -ux;
+            int previous = -1;
+            var surface = RegionStreetSurface.Concrete;
+            float pathEdge = RegionStreetNetwork.FootpathWidth;
+            float[] offsets = { pathEdge, pathEdge + RegionStreetEntrances.ApronEdgeRun, entry.Depth };
+            var stations = new List<float>(Stations(from, to));
+            foreach (float t in new[] { left + RegionStreetEntrances.ApronEdgeWidth, right - RegionStreetEntrances.ApronEdgeWidth })
+                if (t > from && t < to) stations.Add(t);
+            stations.Sort();
+            foreach (float t in stations)
+            {
+                float x = ox + ux * t, y = oy + uy * t;
+                float fromCenter = Math.Abs(t - center);
+                int row = b.Count;
+                foreach (float offset in offsets) b.WorldUv(Vertex(offset, 0f));
+                if (previous >= 0)
+                    for (int k = 1; k < offsets.Length; k++)
+                        b.QuadUp(surface, previous + k - 1, previous + k, row + k, row + k - 1);
+                previous = row;
+
+                // 路肩側は、舗装の内側で地面の高さへ落としてから埋める。チャンクの切り口には側面を作らない。
+                if (t != left && t != right) continue;
+                const float thickness = 0.08f;
+                int edge = b.Count;
+                foreach (float offset in offsets)
+                {
+                    b.SetUv(Vertex(offset, -thickness), offset - pathEdge, 0f);
+                    b.SetUv(Vertex(offset, 0f), offset - pathEdge, thickness);
+                }
+                for (int k = 0; k < offsets.Length - 1; k++)
+                {
+                    int a = edge + k * 2;
+                    b.QuadFacing(surface, a, a + 2, a + 3, a + 1, t == left ? -1f : 1f, ux, uy);
+                }
+
+                int Vertex(float offset, float lift) => b.Vertex(x + nx * offset, y + ny * offset,
+                    entry.ApronHeight(fromCenter, offset) + lift);
+            }
         }
 
         /// <summary>縁石の線（車道を左に見る向き）に沿って断面を押し出す。右が街区の側。</summary>
-        private static void Kerb(Builder b, float[] line, int start, int count, float along0 = 0f)
+        private static void Kerb(Builder b, float[] line, int start, int count, float along0 = 0f,
+            IReadOnlyList<float> cuts = null, (float X, float Y)? straightRight = null)
         {
             if (count < 2) return;
             var lat = new float[count * 2];
@@ -170,8 +258,8 @@ namespace Vastcore.RegionMap
                         if (cos > 0.3f) scale = 1f / cos;
                     }
                 }
-                lat[i * 2] = rx * scale;
-                lat[i * 2 + 1] = ry * scale;
+                lat[i * 2] = straightRight?.X ?? rx * scale;
+                lat[i * 2 + 1] = straightRight?.Y ?? ry * scale;
                 if (i > 0)
                 {
                     float dx = line[(start + i) * 2] - line[(start + i - 1) * 2], dy = line[(start + i) * 2 + 1] - line[(start + i - 1) * 2 + 1];
@@ -179,23 +267,26 @@ namespace Vastcore.RegionMap
                 }
             }
 
-            for (int seg = 0; seg < ProfileSurface.Length; seg++)
+            float[] offsets = cuts == null ? ProfileOffset : EntranceOffset;
+            var surfaces = cuts == null ? ProfileSurface : EntranceSurface;
+            var uvAcross = new float[offsets.Length];
+            for (int k = 1; k < offsets.Length; k++)
+                uvAcross[k] = uvAcross[k - 1] + Distance(offsets[k] - offsets[k - 1], Height(k, 0f) - Height(k - 1, 0f));
+
+            for (int seg = 0; seg < surfaces.Length; seg++)
             {
-                RegionStreetSurface surface = ProfileSurface[seg];
-                bool vertical = Math.Abs(ProfileOffset[seg + 1] - ProfileOffset[seg]) < 0.05f;
-                float across0 = 0f;
-                for (int k = 0; k < seg; k++)
-                    across0 += Distance(ProfileOffset[k + 1] - ProfileOffset[k], ProfileHeight[k + 1] - ProfileHeight[k]);
-                float across1 = across0 + Distance(ProfileOffset[seg + 1] - ProfileOffset[seg], ProfileHeight[seg + 1] - ProfileHeight[seg]);
+                RegionStreetSurface surface = surfaces[seg];
+                bool vertical = Math.Abs(offsets[seg + 1] - offsets[seg]) < 0.05f;
                 int previous = -1;
                 for (int i = 0; i < count; i++)
                 {
                     float px = line[(start + i) * 2], py = line[(start + i) * 2 + 1];
-                    float ax = px + lat[i * 2] * ProfileOffset[seg], ay = py + lat[i * 2 + 1] * ProfileOffset[seg];
-                    float bx = px + lat[i * 2] * ProfileOffset[seg + 1], by = py + lat[i * 2 + 1] * ProfileOffset[seg + 1];
+                    float ax = px + lat[i * 2] * offsets[seg], ay = py + lat[i * 2 + 1] * offsets[seg];
+                    float bx = px + lat[i * 2] * offsets[seg + 1], by = py + lat[i * 2 + 1] * offsets[seg + 1];
                     // 高さは頂点ごとの道路の高さから（側溝の内の縁が、隣の車道の面より必ず上に来る）
-                    int va = b.Vertex(ax, ay, ProfileHeight[seg]);
-                    int vb = b.Vertex(bx, by, ProfileHeight[seg + 1]);
+                    float cut = cuts == null ? 0f : cuts[start + i];
+                    int va = b.Vertex(ax, ay, Height(seg, cut));
+                    int vb = b.Vertex(bx, by, Height(seg + 1, cut));
                     if (surface == RegionStreetSurface.Footpath && !vertical)
                     {
                         b.WorldUv(va);
@@ -203,18 +294,26 @@ namespace Vastcore.RegionMap
                     }
                     else
                     {
-                        b.SetUv(va, along[i], across0);
-                        b.SetUv(vb, along[i], across1);
+                        b.SetUv(va, along[i], uvAcross[seg]);
+                        b.SetUv(vb, along[i], uvAcross[seg + 1]);
                     }
                     if (previous >= 0)
                     {
                         if (vertical)
-                            b.QuadFacing(surface, previous, previous + 1, vb, va, seg == ProfileSurface.Length - 1 ? 1f : -1f, lat[i * 2], lat[i * 2 + 1]);
+                            b.QuadFacing(surface, previous, previous + 1, vb, va, seg == surfaces.Length - 1 ? 1f : -1f, lat[i * 2], lat[i * 2 + 1]);
                         else
                             b.QuadUp(surface, previous, previous + 1, vb, va);
                     }
                     previous = va;
                 }
+            }
+
+            float Height(int index, float cut)
+            {
+                if (cuts == null) return ProfileHeight[index];
+                if (index < 2) return GutterLift;
+                if (index == offsets.Length - 1) return ProfileHeight[ProfileHeight.Length - 1];
+                return RegionStreetEntrances.RampHeight(offsets[index], cut);
             }
         }
 

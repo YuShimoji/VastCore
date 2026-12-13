@@ -417,6 +417,36 @@ namespace Vastcore.RegionMap
             return spans.Count > 0;
         }
 
+        internal bool TryMatchFrontage(RegionStreetFrontage frontage, out Span span, out RegionStreetEntrances.Entry entry)
+        {
+            span = null;
+            entry = default;
+            if (!_spanBuckets.TryGetValue(BucketKey(frontage.X, frontage.Y), out List<Span> list)) return false;
+            float best = float.MaxValue;
+            float halfWidth = frontage.Width * 0.5f;
+            foreach (Span s in list)
+            {
+                // 住宅の区画道路。広い集散路、交差点の隅切り、行き止まりは元の断面。
+                if (s.Width > 10.05f) continue;
+                float dx = frontage.X - s.A.X, dy = frontage.Y - s.A.Y;
+                float across = -dx * s.Uy + dy * s.Ux;
+                int side = across < 0f ? -1 : 1;
+                float direction = side * (-s.Uy * frontage.IntoX + s.Ux * frontage.IntoY);
+                if (direction < 0.998f) continue;
+                float depth = Math.Abs(across) - s.Half;
+                if (depth < FootpathWidth + 0.4f || depth > FootpathWidth + FlatBeyondFootpath - 0.1f || depth >= best) continue;
+                float along = dx * s.Ux + dy * s.Uy;
+                float from = side < 0 ? s.ArmA.TanRight : s.ArmA.TanLeft;
+                float to = s.Length - (side < 0 ? s.ArmB.TanLeft : s.ArmB.TanRight);
+                float clearance = halfWidth + RegionStreetEntrances.Wing + 2f;
+                if (along < from + clearance || along > to - clearance) continue;
+                best = depth;
+                span = s;
+                entry = new RegionStreetEntrances.Entry(side, along, halfWidth, depth);
+            }
+            return span != null;
+        }
+
         /// <summary>
         /// 地形の頂点の高さを道路に合わせる。車道の下は道路の高さより少し下、歩道と外の帯は歩道より少し下、
         /// その外は自然の高さへ滑らかに戻す。level は道路の高さ（<see cref="RegionStreetLevel"/>）、natural は元の高さ。
@@ -461,7 +491,9 @@ namespace Vastcore.RegionMap
         /// 路面（車道・側溝・縁石・歩道・交差点の板と隅切りの歩道）から margin 以内か。地形の頂点ごとに草・植物を止める所に使う。
         /// 交差点の側の端は、隅切りの歩道を含めるため区間の端より先まで丸く測る。行き止まりの端は区間の端で切る。
         /// </summary>
-        public bool Covers(float x, float y, float margin)
+        public bool Covers(float x, float y, float margin) => Covers(x, y, margin, null);
+
+        internal bool Covers(float x, float y, float margin, RegionStreetEntrances entrances)
         {
             if (!_spanBuckets.TryGetValue(BucketKey(x, y), out List<Span> list)) return false;
             foreach (Span s in list)
@@ -475,6 +507,7 @@ namespace Vastcore.RegionMap
                 float ca = Math.Max(0f, Math.Min(s.Length, along));
                 float qx = px - s.Ux * ca, qy = py - s.Uy * ca;
                 if (qx * qx + qy * qy <= limit * limit) return true;
+                if (entrances != null && entrances.CoversApron(s, along, -px * s.Uy + py * s.Ux, margin)) return true;
             }
             return NearPlate(x, y, margin);
         }
@@ -484,21 +517,30 @@ namespace Vastcore.RegionMap
         /// 側溝・縁石・歩道は断面の高さ。交差点の板の中は最も近い区間の車道の高さ。街路の外は false。
         /// 隅切りの円弧の歩道は最も近い区間からの距離で測るので、外れた所は地形（歩道の 7 cm 下）を使う。
         /// </summary>
-        public bool SurfaceAt(float x, float y, float level, out float surface)
+        public bool SurfaceAt(float x, float y, float level, out float surface) =>
+            SurfaceAt(x, y, level, null, out surface);
+
+        internal bool SurfaceAt(float x, float y, float level, RegionStreetEntrances entrances, out float surface)
         {
             surface = level;
             if (!_spanBuckets.TryGetValue(BucketKey(x, y), out List<Span> list)) return false;
             float best = float.MaxValue, half = 0f;
+            Span selected = null;
+            float selectedAlong = 0f, selectedAcross = 0f;
             foreach (Span s in list)
             {
                 float px = x - s.A.X, py = y - s.A.Y;
                 float along = px * s.Ux + py * s.Uy;
                 if (along < 0f || along > s.Length) continue;
-                float d = Math.Abs(px * -s.Uy + py * s.Ux);
+                float across = px * -s.Uy + py * s.Ux;
+                float d = Math.Abs(across);
                 if (d - s.Half < best - half)
                 {
                     best = d;
                     half = s.Half;
+                    selected = s;
+                    selectedAlong = along;
+                    selectedAcross = across;
                 }
             }
             if (best == float.MaxValue)
@@ -510,6 +552,8 @@ namespace Vastcore.RegionMap
             float beyond = best - half;
             if (beyond <= -GutterWidth || (beyond > 0.03f && NearPlate(x, y, 0f)))
                 surface = level + CrossFall * Math.Max(0f, -beyond);
+            else if (entrances != null && entrances.TryHeight(selected, selectedAlong, selectedAcross, out float lift))
+                surface = level + lift;
             else if (beyond <= 0.03f)
                 surface = level + (beyond <= 0f ? 0.02f : KerbHeight);
             else if (beyond <= FootpathWidth)

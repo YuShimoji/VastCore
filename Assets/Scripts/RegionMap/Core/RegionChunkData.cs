@@ -34,6 +34,7 @@ namespace Vastcore.RegionMap
         // 路面の上面の高さを HeightAt が返すため（車・建物の足元・接地。地形は車道の下 8 cm に下げてある）
         internal RegionStreetNetwork StreetNetwork;
         internal RegionStreetLevel StreetLevel;
+        internal RegionStreetEntrances StreetEntrances;
 
         /// <summary>チャンク内の任意絶対座標における地面標高（m、海は 0）。</summary>
         public float HeightAt(double eastM, double southM)
@@ -49,7 +50,7 @@ namespace Vastcore.RegionMap
                 ? height
                 : Math.Max(0f, SampleBilinear(TerrainData.Height, Resolution, gx, gz));
             if (StreetNetwork != null && StreetNetwork.SurfaceAt((float)(MinEastM + x), (float)(MinSouthM + z),
-                    StreetLevel.At(MinEastM + x, MinSouthM + z), out float surface) && surface > ground)
+                    StreetLevel.At(MinEastM + x, MinSouthM + z), StreetEntrances, out float surface) && surface > ground)
                 return surface;
             return ground;
         }
@@ -131,6 +132,7 @@ namespace Vastcore.RegionMap
 
             RegionStreetNetwork streets = null;
             RegionStreetLevel streetLevel = null;
+            RegionStreetEntrances entrances = null;
             if (id.Ring == RegionChunkRing.Near && StreetMeshes && region.Development != null)
             {
                 RegionStreetNetwork network = RegionStreetNetwork.For(region.Development);
@@ -140,6 +142,8 @@ namespace Vastcore.RegionMap
                         (float)(minEastM + sizeMeters) + reach, (float)(minSouthM + sizeMeters) + reach))
                 {
                     streets = network;
+                    entrances = RegionDevelopmentSiteRendering.CollectStreetEntrances(terrainData, streets,
+                        (float)minEastM, (float)minSouthM, (float)(minEastM + sizeMeters), (float)(minSouthM + sizeMeters));
                     streetLevel = new RegionStreetLevel(minEastM - StreetLevelMargin, minSouthM - StreetLevelMargin,
                         minEastM + sizeMeters + StreetLevelMargin, minSouthM + sizeMeters + StreetLevelMargin,
                         RegionStreetLevel.Natural(region));
@@ -172,7 +176,7 @@ namespace Vastcore.RegionMap
                 albedo = RegionMapRenderer.Render(terrainData, plain, id.X * (n - 1), id.Z * (n - 1), sampleOutside);
                 albedoSize = terrainData.Resolution;
                 CopyPavedShare(terrainData, albedo);
-                if (streets != null) CoverUnderStreets(terrainData, n, cell, minEastM, minSouthM, streets);
+                if (streets != null) CoverUnderStreets(terrainData, n, cell, minEastM, minSouthM, streets, entrances);
             }
 
             var chunk = new RegionChunkData
@@ -195,14 +199,15 @@ namespace Vastcore.RegionMap
             // 地図の屋根と同じ場所へ建物を立てる。近景は建物と木、中景は建物だけ（遠景は地図の色だけ）
             chunk.StreetNetwork = streets;
             chunk.StreetLevel = streetLevel;
+            chunk.StreetEntrances = entrances;
             if (id.Ring == RegionChunkRing.Near && region.Development != null)
                 chunk.Town = RegionTownSolids.Build(chunk, drawParkedCarModels);
             else if (id.Ring == RegionChunkRing.Mid && region.Development != null)
                 chunk.TownCells = RegionTownSolids.BuildCells(chunk);
             if (streets != null)
             {
-                RegionStreetMeshData mesh = RegionStreetMesh.Build(streets, streetLevel, minEastM, minSouthM, sizeMeters);
-                if (mesh.TriangleCount > 0) chunk.Streets = mesh;
+                RegionStreetMeshData mesh = RegionStreetMesh.Build(streets, streetLevel, minEastM, minSouthM, sizeMeters, entrances);
+                if (mesh != null && mesh.TriangleCount > 0) chunk.Streets = mesh;
             }
             return chunk;
         }
@@ -404,7 +409,7 @@ namespace Vastcore.RegionMap
         /// <see cref="StreetEdgeCover"/> にする。草の葉と植物は止まり、頂点の草の質感はほぼそのまま残る（淡い帯を作らない）。
         /// </summary>
         private static void CoverUnderStreets(RegionData data, int n, float cell, double minEastM, double minSouthM,
-            RegionStreetNetwork streets)
+            RegionStreetNetwork streets, RegionStreetEntrances entrances)
         {
             float[] cover = data.StructureCoverage ?? (data.StructureCoverage = new float[n * n]);
             float margin = cell * 0.7072f;
@@ -415,8 +420,8 @@ namespace Vastcore.RegionMap
                 {
                     float worldX = (float)(minEastM + x * (double)cell);
                     int i = x + y * n;
-                    float value = streets.Covers(worldX, worldY, 0f) ? 1f
-                        : streets.Covers(worldX, worldY, margin) ? StreetEdgeCover : 0f;
+                    float value = streets.Covers(worldX, worldY, 0f, entrances) ? 1f
+                        : streets.Covers(worldX, worldY, margin, entrances) ? StreetEdgeCover : 0f;
                     if (value > cover[i]) cover[i] = value;
                 }
             });

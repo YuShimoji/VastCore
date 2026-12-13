@@ -90,6 +90,7 @@ namespace Vastcore.RegionMap
         private List<RegionTownSolid> _solids;
         private List<RegionTownTree> _trees;
         private List<RegionTownParkedCar> _parkedCars;
+        private List<RegionStreetFrontage> _streetFrontages;
         private bool _skipParkedCarPaint;
         private bool _skipStreetPaint;
         // 中層棟（Midrise）が出している間だけ立てる。近景の中層棟の部品（View の RegionMidrise）が選ぶ印
@@ -217,6 +218,35 @@ namespace Vastcore.RegionMap
             return x >= _ownMinX && x < _ownMaxX && y >= _ownMinY && y < _ownMaxY;
         }
 
+        internal static RegionStreetEntrances CollectStreetEntrances(RegionData data, RegionStreetNetwork network,
+            float minX, float minY, float maxX, float maxY)
+        {
+            // 縁石の切り口と敷地端が別チャンクでも、両方から同じ車寄せを見つける。
+            const float margin = 18f;
+            RegionDevelopment plan = data.Development;
+            var site = new RegionDevelopmentSiteRendering(data, false)
+            {
+                _streetFrontages = new List<RegionStreetFrontage>(),
+                _ownMinX = minX - margin, _ownMinY = minY - margin,
+                _ownMaxX = maxX + margin, _ownMaxY = maxY + margin,
+            };
+            foreach (RegionDevelopmentFeature block in plan.Features)
+            {
+                if (block.Kind != RegionDevelopmentFeatureKind.Block || block.Use != RegionBlockUse.Houses) continue;
+                float reach = (block.LengthMeters + block.WidthMeters) * 0.5f;
+                if (block.Center.X + reach < site._ownMinX || block.Center.X - reach >= site._ownMaxX ||
+                    block.Center.Y + reach < site._ownMinY || block.Center.Y - reach >= site._ownMaxY) continue;
+                site.DrawBlock(plan, block);
+            }
+            if (site._streetFrontages.Count == 0) return null;
+
+            site._trees = new List<RegionTownTree>();
+            site.CollectRoads(plan);
+            foreach (Road road in site._roads)
+                if (!road.Highway) site.StreetTrees(road);
+            return RegionStreetEntrances.Build(network, site._streetFrontages, site._trees);
+        }
+
         // ---- 街区 ----
 
         private bool AnyBlockNear(RegionDevelopment plan)
@@ -287,8 +317,11 @@ namespace Vastcore.RegionMap
         /// </summary>
         private void HousesBlock(Frame f, float hl, float hw, uint key, float era)
         {
-            Rect(f, -hl - Verge, -hw - Verge, hl + Verge, hw + Verge, Surface.Grass, 112f, 116f, 74f, 0f);
-            Fence(f, -hl, 0f, hl, 0f);
+            if (_streetFrontages == null)
+            {
+                Rect(f, -hl - Verge, -hw - Verge, hl + Verge, hw + Verge, Surface.Grass, 112f, 116f, 74f, 0f);
+                Fence(f, -hl, 0f, hl, 0f);
+            }
             for (int half = 0; half < 2; half++)
             {
                 float q0 = half == 0 ? -hw : 0f, q1 = half == 0 ? 0f : hw;
@@ -298,7 +331,7 @@ namespace Vastcore.RegionMap
                     uint lot = key + (uint)(half * 977 + k) * 2654435761u;
                     float w = 15f + 6f * Unit(lot, 1);
                     if (hl - (u + w) < 12f) w = hl - u;
-                    if (k > 0) Fence(f, u, q0, u, q1);
+                    if (k > 0 && _streetFrontages == null) Fence(f, u, q0, u, q1);
                     HouseLot(f, u, q0, u + w, q1, half == 0, lot, era);
                     u += w;
                 }
@@ -310,10 +343,11 @@ namespace Vastcore.RegionMap
             float frontage = p1 - p0, depth = q1 - q0;
             // 芝の色は宅地ごとに少し変える（乾いた庭・水をやった庭）
             float dry = Unit(lot, 20);
-            Rect(f, p0 + 0.4f, q0 + 0.4f, p1 - 0.4f, q1 - 0.4f, Surface.Grass, 104f + 26f * dry, 118f + 6f * dry, 66f + 12f * dry, 0f);
+            if (_streetFrontages == null)
+                Rect(f, p0 + 0.4f, q0 + 0.4f, p1 - 0.4f, q1 - 0.4f, Surface.Grass, 104f + 26f * dry, 118f + 6f * dry, 66f + 12f * dry, 0f);
             if (Unit(lot, 2) < 0.04f)
             {
-                Trees(f, p0, q0, p1, q1, 3, lot + 3u, 3.5f, 2.5f, 4f);
+                if (_streetFrontages == null) Trees(f, p0, q0, p1, q1, 3, lot + 3u, 3.5f, 2.5f, 4f);
                 return;
             }
 
@@ -327,7 +361,15 @@ namespace Vastcore.RegionMap
 
             // 家の脇の車寄せと車
             float du = left ? p1 - 3.9f : p0 + 0.9f;
-            Rect(f, du, faceLow ? q0 : hv + d - 7f, du + 3f, faceLow ? hv + 7f : q1, Surface.Paving, 152f, 150f, 144f, 0f);
+            const float driveWidth = 3f;
+            if (_streetFrontages != null)
+            {
+                ToWorld(f, du + driveWidth * 0.5f, faceLow ? q0 : q1, out float x, out float y);
+                float sign = faceLow ? 1f : -1f;
+                if (Owns(x, y)) _streetFrontages.Add(new RegionStreetFrontage(x, y, -f.Sin * sign, f.Cos * sign, driveWidth));
+                return;
+            }
+            Rect(f, du, faceLow ? q0 : hv + d - 7f, du + driveWidth, faceLow ? hv + 7f : q1, Surface.Paving, 152f, 150f, 144f, 0f);
             if (Unit(lot, 12) < 0.6f)
             {
                 ToWorld(f, du + 1.5f, faceLow ? q0 + 4f : q1 - 4f, out float cx, out float cy);

@@ -147,6 +147,38 @@ namespace Vastcore.Tests.EditMode
             Assert.IsFalse(net.Covers(Cx + 150f + 3f, Cy, 0f), "行き止まりの先");
         }
 
+        [Test]
+        public void ResidentialEntrance_KeepsWalkingBandAndMatchesAtTheChunkEdge()
+        {
+            RegionData region = RegionGenerator.Generate(new RegionSpec { Seed = 9, ModernDevelopment = true });
+            var planner = new RegionChunkPlanner();
+            bool before = RegionChunkBuilder.StreetMeshes;
+            try
+            {
+                RegionChunkBuilder.StreetMeshes = true;
+                // この車寄せは敷地境界が北側、縁石が南側のチャンクにある。
+                var north = RegionChunkBuilder.Build(region, planner, new RegionChunkId(RegionChunkRing.Near, 296, 341), false);
+                var south = RegionChunkBuilder.Build(region, planner, new RegionChunkId(RegionChunkRing.Near, 296, 342), false);
+                Assert.That(north.Streets, Is.Not.Null);
+                Assert.That(south.Streets, Is.Not.Null);
+                double east = 151837.03, southEdge = 175104;
+                Assert.That(north.HeightAt(east, southEdge), Is.EqualTo(south.HeightAt(east, southEdge)).Within(0.004f));
+
+                const double kerbX = 151837.03 - 0.082 * 5.05, kerbY = 175103.79 + 0.997 * 5.05;
+                float Height(double along, double outward) => south.HeightAt(
+                    kerbX + along * 0.997 + outward * 0.082,
+                    kerbY + along * 0.082 - outward * 0.997);
+                // 道路に縦断勾配があるため、それぞれ直近の側溝を基準に測る。
+                float FromGutter(double along, double outward) => Height(along, outward) - Height(along, -0.25);
+                Assert.That(FromGutter(2.9, 0.16) - FromGutter(0, 0.16), Is.InRange(0.09f, 0.15f), "車道側に切下げがある");
+                Assert.That(FromGutter(0, 2) - FromGutter(2.9, 2), Is.EqualTo(0f).Within(0.02f), "敷地側の歩行帯は連続する");
+            }
+            finally
+            {
+                RegionChunkBuilder.StreetMeshes = before;
+            }
+        }
+
         // 東の腕の中ほど（x が中心から 50〜120 m）の頂点の、中心線からの横の距離の最大
         private static float LateralExtent(RegionStreetMeshData mesh, RegionStreetSurface surface)
         {
