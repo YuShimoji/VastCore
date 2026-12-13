@@ -68,6 +68,12 @@ Shader "Vastcore/RegionPlant"
                 float3 lighting = max(SampleSH(n)*.79,float3(.19,.21,.23)) + sun.color*sun.shadowAttenuation*
                     (.08+.8*saturate(nl)+transmission*float3(1.1,1,.55));
                 lighting += _OrganStudy*float3(.105,.109,.081)*(1-saturate(nl));
+                // Membranous ligules (negative UV tag) thin towards their torn margin.
+                if (s < -1.5 && _OrganStudy > .5)
+                {
+                    float transmitted = saturate(dot(-v,sun.direction));
+                    lighting += float3(.36,.39,.31)*i.uv.y*(.44+transmitted*sun.shadowAttenuation);
+                }
                 float gloss = pow(saturate(dot(n,SafeNormalize(v+sun.direction))),32);
                 return half4(pigment*lighting + sun.color*sun.shadowAttenuation*gloss*.034,1);
             }

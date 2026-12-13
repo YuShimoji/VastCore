@@ -41,29 +41,31 @@ namespace Vastcore.RegionMap
 
         void Raceme(Vector3 foot, Vector3 tip, float yaw, Color tint)
         {
-            // Bare lower branch and an asymmetric envelope of paired, overlapping florets.
-            Vector3 axis = tip-foot;
+            // A compressed ovoid glomerule: construct the envelope in the local branch
+            // frame, then give each embedded spikelet its own alternating floret pair.
+            Vector3 axis = (tip-foot).normalized;
+            Vector3 sideAxis = Vector3.Cross(axis,Axis(yaw+1.35f)).normalized;
+            Vector3 back = Vector3.Cross(sideAxis,axis);
             int count = random.Next(19,35);
+            float depth = .0041f+.00011f*(count-19);
             for (int i=0;i<count;i++)
             {
                 float t = (i+Range(0,.75f))/count;
-                // Pack florets into short lateral lobes instead of a uniform comb.
-                float lobe = i%3-1;
-                Vector3 lateral = Axis(yaw+1.57f);
-                Vector3 a = foot+axis*(.61f+t*.39f);
-                Vector3 shoulder = lateral*(lobe*.0032f)+Axis(yaw)*(.0023f*Mathf.Sin(3.14f*t));
-                Vector3 outwards = Axis(yaw+Range(-1.64f,1.64f));
-                Vector3 dir = (axis.normalized+outwards*Range(.22f,1.18f)*(1-.71f*t)).normalized;
-                float length = Range(.006f,.011f);
-                Vector3 b = a + dir*length + shoulder;
-                dir = (b-a).normalized;
+                float theta = 2.39996f*i+Range(-.36f,.36f);
+                float width = depth*Mathf.Sqrt(Mathf.Max(0,4*t*(1-t)))*Range(.73f,1.09f);
+                Vector3 outward = sideAxis*Mathf.Cos(theta)+back*(.69f*Mathf.Sin(theta)+.32f);
+                Vector3 outwards = outward.normalized;
+                Vector3 a = Vector3.Lerp(foot,tip,.60f+.40f*t);
+                float length = Range(.0054f,.0086f);
+                Vector3 b = tip + axis*((t-.48f)*.012f+.46f*length) + outward*width;
+                Vector3 dir = (b-a).normalized;
                 Color hue = Color.Lerp(tint,new Color(.43f,.29f,.135f),Range(.02f,.44f));
                 Floret(a,b,outwards,hue);
                 for (int j=1;j<4;j++)
                 {
-                    Vector3 side = Axis(yaw+1.43f+j*3.14f);
-                    Vector3 basePoint = a+dir*(j*.00124f);
-                    Floret(basePoint,basePoint+dir*(length*.73f)+side*.00136f,side,hue*1.16f);
+                    Vector3 side = (j%2==0 ? 1 : -1)*Vector3.Cross(dir,outwards).normalized;
+                    Vector3 basePoint = Vector3.Lerp(a,b,j*.16f);
+                    Floret(basePoint,basePoint+(b-a)*.61f+side*.00107f,side,hue*1.16f);
                 }
             }
         }
@@ -163,10 +165,10 @@ namespace Vastcore.RegionMap
                 float s = (k-4)*.25f;
                 Vector3 rim = vertices[start+k];
                 float tear = row==4 ? Range(.47f,1) : .43f;
-                float height = (.00034f+.0056f*(1-s*s)*tear)*t;
+                float height = (.00042f+.0072f*(1-s*s)*tear)*t;
                 Vector3 outer = rim + Up*height - outward*(.0014f*curl[k]*t*t)
                     - right*(t*t*breadth*.27f*s);
-                Point(outer,Color.Lerp(tone,new Color(.51f,.46f,.25f),t*t),-1,t,cols,row>0 && k>0);
+                Point(outer,Color.Lerp(tone,new Color(.51f,.46f,.25f),t),-2,t,cols,row>0 && k>0);
             }
         }
 
