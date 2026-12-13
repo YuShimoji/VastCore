@@ -2,7 +2,7 @@ Shader "Vastcore/RegionOpenSea"
 {
     // 地域探索の海。カメラに付いて動く同心の格子を海面の高さ 0 に置き、陸の地形が手前を隠す。
     // 近くだけ波で頂点を動かし（外側の粗い格子との継ぎ目を出さない）、遠くは法線だけの波にする。
-    // 水深は深度テクスチャの差から読むので、任意の海岸線で浅瀬の色・海底の透け・岸の泡が出る。
+    // 浅瀬の透けは深度差から、岸の泡は海底の勾配と近くの陸地から求める。
     Properties
     {
         [HideInInspector] _FixedTime ("Fixed review time", Float) = -1
@@ -132,12 +132,99 @@ Shader "Vastcore/RegionOpenSea"
                 return normalize(half3(-slope.x, 1.0h, -slope.y));
             }
 
+            float3 SeaBedPosition(float2 screen, float rawDepth, out float valid)
+            {
+                #if UNITY_REVERSED_Z
+                    valid = step(1e-7, rawDepth);
+                #else
+                    valid = 1.0 - step(0.9999999, rawDepth);
+                    rawDepth = lerp(UNITY_NEAR_CLIP_VALUE, 1.0, rawDepth);
+                #endif
+                return ComputeWorldSpacePosition(screen, rawDepth, UNITY_MATRIX_I_VP);
+            }
+
+            // A foam fragment on a flat shelf needs nearby emerged terrain to count as shore.
+            // Check the reconstructed point in metres to reject silhouettes across the water.
+            float DryShoreSample(float2 positionXZ, float probeTolerance)
+            {
+                float4 clipPosition = TransformWorldToHClip(float3(positionXZ.x, 0.0, positionXZ.y));
+                if (clipPosition.w < 0.15) return 0.0;
+                float4 screen = ComputeScreenPos(clipPosition);
+                float2 uv = screen.xy / screen.w;
+                if (any(uv <= 0.001) || any(uv >= 0.999)) return 0.0;
+                float valid;
+                float3 raisedBed = SeaBedPosition(uv, SampleSceneDepth(uv), valid);
+                float nearby = 1.0 - smoothstep(probeTolerance * 0.65, probeTolerance, distance(raisedBed.xz, positionXZ));
+                return valid * nearby * smoothstep(0.018, 0.13, raisedBed.y);
+            }
+
+            float DryShoreSupport(float2 surfaceXZ, float radius, float pixelMetres)
+            {
+                // Four axis pairs keep the search approximately circular instead of following the terrain grid.
+                float width = 1.65 + min(2.4, pixelMetres);
+                float diagonal = radius * 0.70710678;
+                float2 a = float2(radius, 0);
+                float2 b = float2(0, radius);
+                float2 c = float2(diagonal, diagonal);
+                float2 d = float2(diagonal, -diagonal);
+                float support = max(DryShoreSample(surfaceXZ + a, width), DryShoreSample(surfaceXZ - a, width));
+                support = max(support, max(DryShoreSample(surfaceXZ + b, width), DryShoreSample(surfaceXZ - b, width)));
+                support = max(support, max(DryShoreSample(surfaceXZ + c, width), DryShoreSample(surfaceXZ - c, width)));
+                support = max(support, max(DryShoreSample(surfaceXZ + d, width), DryShoreSample(surfaceXZ - d, width)));
+                return support;
+            }
+
+            half SeaShoreFoam(float3 bed, float valid, float3 surface, float2 p, float time, float pixelMetres)
+            {
+                // The local bed slope gives a distance estimate where the opaque bed slopes through sea level.
+                float2 x = ddx(bed.xz);
+                float2 y = ddy(bed.xz);
+                float hx = ddx(bed.y);
+                float hy = ddy(bed.y);
+                float det = x.x * y.y - x.y * y.x;
+                float2 rise = float2(hx * y.y - hy * x.y, x.x * hy - y.x * hx);
+                float slope = length(rise) / max(abs(det), 1e-5);
+                float rest = -bed.y;
+                float across = max(0.0, rest) / max(0.001, slope);
+                float slopeConfidence = step(1e-5, abs(det)) * smoothstep(0.003, 0.014, slope)
+                    * (1.0 - smoothstep(0.75, 2.0, slope));
+                [branch]
+                if (valid < 0.5 || rest < -0.24 || rest > 0.55 || pixelMetres > 5.0) return 0.0h;
+
+                float2 direction; float waveK, waveAmp, waveRate;
+                SeaWave(0, direction, waveK, waveAmp, waveRate);
+                float phase = waveK * dot(direction, p) - waveRate * time;
+                float crest = cos(phase) * 0.5 + 0.5;
+                float width = lerp(0.75, 2.85, crest * crest);
+                float footprint = min(1.3, max(0.10, pixelMetres * 0.55));
+                float waterSide = (1.0 - smoothstep(0.26, 0.55, rest)) * smoothstep(-0.24, 0.015, rest);
+                float slopeEdge = slopeConfidence * waterSide * (1.0 - smoothstep(width * 0.33, width + footprint, across));
+
+                // A zero-height shelf gives no trustworthy slope. Search only the immediate contact zone.
+                // Keep its radius in metres and independent of phase to prevent detached blooms on the shelf.
+                float flatEdge = 0.0;
+                [branch]
+                if (abs(rest) < 0.20 && slopeConfidence < 0.80)
+                {
+                    flatEdge = DryShoreSupport(surface.xz, 3.25, pixelMetres)
+                        * (1.0 - smoothstep(0.04, 0.20, abs(rest)));
+                }
+
+                float broad = VastcoreNoise2D(p * 0.26 + float2(time * 0.09, 0.0));
+                float lace = VastcoreNoise2D((p - direction * time * 0.38) * 1.42);
+                lace = lerp(lace, 0.5, smoothstep(0.25, 1.25, pixelMetres));
+                float brokenLace = 0.20 + 0.80 * smoothstep(0.36, 0.69, 0.57 * broad + 0.43 * lace);
+                return (half)(max(slopeEdge * 0.82, flatEdge * 0.62) * brokenLace * lerp(0.32, 1.0, crest)
+                    * (1.0 - smoothstep(2.8, 5.0, pixelMetres)));
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 float time = SeaTime();
                 float2 screen = GetNormalizedScreenSpaceUV(input.clip);
                 float eye = -TransformWorldToView(input.world).z;
-                float back = LinearEyeDepth(SampleSceneDepth(screen), _ZBufferParams);
+                float rawDepth = SampleSceneDepth(screen);
+                float back = LinearEyeDepth(rawDepth, _ZBufferParams);
                 float gap = max(0.0, back - eye);
                 half3 view = GetWorldSpaceNormalizeViewDir(input.world);
                 // Vertical water depth over the bed, estimated from the view ray (deep where nothing is behind).
@@ -176,20 +263,9 @@ Shader "Vastcore/RegionOpenSea"
                 half roughness = VastcoreSpecularAA(n, 0.09h + 0.12h * saturate(pixelMetres * 0.02h));
                 colour += RegionDirectSpecular(n, view, sun.direction, sun.color, sunlit, roughness, half3(0.02h, 0.02h, 0.02h));
 
-                // Shore foam: thin broken lines where the water over the bed gets shallow, pushed in by the swell.
-                float2 p = input.sea;
-                float lace = VastcoreNoise2D(p * 0.61 + time * 0.07) * 0.6 + VastcoreNoise2D(p * 2.3 - time * 0.11) * 0.4;
-                // Depth below the resting sea level: the swell only moves the vertices near the camera, so foam read from
-                // the moving surface would gather in a disc around the camera over a shallow shelf.
-                float rest = max(0.0, depth - input.swellHeight);
-                float surge = sin(rest * 2.6 - time * 1.4 + VastcoreNoise2D(p * 0.05) * 6.0) * 0.5 + 0.5;
-                // Gently sloping beaches stay shallow for tens of metres: keep the foam to the last half metre of depth
-                // and to thin surge lines, so it does not spread into cloud-like patches over the shelf.
-                half shallow = 1.0h - smoothstep(0.0h, 0.5h, (half)rest);
-                half edge = 1.0h - smoothstep(0.0h, 0.12h, (half)rest);
-                half surgeLine = smoothstep(0.62h, 0.9h, (half)(lace * 0.45 + surge * 0.65));
-                half foam = saturate(shallow * surgeLine + edge * (half)lace * 0.8h);
-                // No whitecaps in W1: crests are only displaced near the camera, so they would also form a disc there.
+                float hasBed;
+                float3 worldBed = SeaBedPosition(screen, rawDepth, hasBed);
+                half foam = SeaShoreFoam(worldBed, hasBed, input.world, input.sea, time, pixelMetres);
                 half3 foamColour = half3(0.80h, 0.85h, 0.86h) * (sun.color * sunlit * 0.5h + RegionIndirectDiffuse(half3(0, 1, 0), sun.direction, sunlit, 1.0h));
                 colour = lerp(colour, foamColour, foam * 0.9h);
 
