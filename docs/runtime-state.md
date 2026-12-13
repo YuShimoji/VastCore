@@ -1,6 +1,6 @@
 # VastCore Runtime State
 
-Last Updated: 2026-12-10
+Last Updated: 2026-12-13
 
 ## Current Position
 
@@ -48,7 +48,7 @@ Last Updated: 2026-12-10
 
 - 段9 の街の完成想定図は、本人が方向2（豪州・北米の地方都市）を選び（2026-11-29）、2D 街区を作り直して3視点で出し直した。街区は 201×101 m（NSW の町割り）で、用途（目抜き通り・店・大型店・工場・公園・学校・川沿いの林・住宅）を持つ。中景の建物は 3×3 チャンクで約3倍（三角形 9.5万→30万）。本人が受け入れた（2026-11-29）。[比較](<D:/AI-Runs/VastCore/stage9-town-round4/index.html>)・[参照](<D:/AI-Runs/VastCore/stage9-town-reference/index.html>)
 - 段9 の街路 prop（2026-12-09、本人選択は方向3 混成、CC0 は形の参考だけ）：P1 表面・P2 prop 14種は `138bba33`、P3 の Core（`street-props.json` の規則で歩道上に配置、seed 9 で車道上0）は `beb09303`。View・結線・prefab 作成は Unity 枠待ちの [パッチ](<D:/AI-Runs/VastCore/stage9-street-props-p3/p3-view-editor.patch>)。次は枠で向き・接地・33 ms を確認→P4→P5。
-- 生態の層（2026-12-08）：草タイル接続（`d579f12a`）・多バイオーム（`7112ba12`）・B-2 デカール（`af9f6491`）完了。草の段1（12-09、本人「夏の混生草原」）は風・中景の塊・色・上空の間引き・遠景の細板（`b2a7d284`、[比較](<D:/AI-Runs/VastCore/grass-quality/index.html>)）。本人「全工程」で段3（16種の専用アトラス、`89ebae0b`）と段2の Core（15 m 内の本物の葉、`e4f1bb4d`）を commit。View・シェーダーと段3を板で使う変更（12-12）は枠待ちの2つの [パッチと再開手順](<D:/AI-Runs/VastCore/grass-quality/stage2/README.md>)。残りは木の層の素材、レジストリ再焼き込み、`UrbanMainStreet` 再撮影。
+- 生態の層（2026-12-08）：草タイル接続（`d579f12a`）・多バイオーム（`7112ba12`）・B-2 デカール（`af9f6491`）完了。草の段1（12-09、本人「夏の混生草原」）は風・中景の塊・色・上空の間引き・遠景の細板（`b2a7d284`、[比較](<D:/AI-Runs/VastCore/grass-quality/index.html>)）。本人「全工程」で段3（16種の専用アトラス、`89ebae0b`）と段2の Core（15 m 内の本物の葉、`e4f1bb4d`）を commit。[段2・3](<D:/AI-Runs/VastCore/grass-quality/stage2/README.md>)は本人不合格、適用しない。[SP-011 植生共通基盤](02_design/ECOSYSTEM_GENERATION_SPEC.md)を独立ラインとして開始（12-13）。[構造試作](<D:/AI-Runs/VastCore/VC-20261212-GRASS-QUALITY-RECOVERY/index.html>)は群落の平坦化・横段・別視点の板で差し戻し、性能未検証。次は G0 の素材参照 V-007・008 と、俯瞰の群落分布 V-020・025。残りは木の層の素材、レジストリ再焼き込み、`UrbanMainStreet` 再撮影。
 - 地表の第1段（2026-12-09 着手、2026-12-12 完了）：本編の `RegionBiomeSurface.hlsl` の草・土・岩の線形混合を `VastcoreHeightBlend3` の高さ混合に替えた（`cae923c5`）。2026-12-12 の視覚確認枠（写し、HEAD `a959fce5` に当てて前後比較）でコンパイルが通り、草原・川・湖で退行なし。本人「合格線を見直す」で直線の境界を合格線から外して閉じた。道・岩と草の境に残る直線（草の被りの切り口と、草と共有の `GrasslandTrailWear`）は持ち主未定の見た目の課題として [README](<D:/AI-Runs/VastCore/ground-blend-stage1/README.md>) の合格線の節に残す。水際の濡れの帯（Core `RegionShoreBand` は `8a6d00ed`、接続は `stage2-shore.patch`・`stage2-core-r2.patch`）は2巡で不合格で、本人の判断待ち：川では岸に崩れた暗い帯が出たが、湖では岸の外に幅30 m 前後の暗い斑と空を映す青い四角が出た。水面の描かれない平らな岸まで「水の頂点」と判定していると見ており、直すなら水面メッシュの範囲と判定を揃える。待ち列には戻していない。
 - 段9-3は遠景LODの通常ダイブ検証。12月7日、Playerと計測DLLのSHA-256一致、厳密GPU枠未割当、実測0回。既存担当が枠割当と他プロセスGPU負荷1%以下を確認後、seed 9の2地点で着地33 ms・草2秒以内とLOD切替を確認。厳密計測順は段9-3→車室直上→段9-5。[再開手順](<D:/AI-Runs/VastCore/stage9-tree-lod/resume.md>)
 1. 写真の縮尺の細部は `dotnet run --project tools/RegionMapPreview -c Release -- --seed 9 --development-details --development-size 8,1,0.5 --development-at "110.8:202.5" --out <出力>` で出す（`--development-size` は窓の一辺 km の並び、`--development-at` は追加で切り出す位置 km を `x:y;x:y`）。探索画面で見るには `./scripts/region-map.ps1 -Mode play -ModernDevelopment -Seed 9` で開き、街の上でホイールを回して ×128 以上へ寄る（`-Mode explore` に付けると4か所を撮る）。
@@ -64,7 +64,7 @@ Last Updated: 2026-12-10
 
 - 水（2026-12-09 本人選択 W1）：厳格評価で、地域探索の3Dに海・湖・川の水面が無いこと（色分けのみ）を最重大とした。W1 は湖・川の水面をチャンクごとに作り、海をカメラ追従の同心リングで水平線まで覆う。合格線と評価は [DS-013 末尾](02_design/COASTAL_WATER_SPEC.md#2026-12-09-厳格評価とw1本流へ水を通す)。Hydrology Mission 03・04 と海岸 M05 は本人の美術採否待ちのまま。
 - 都市の路面（2026-12-09 本人承認 R1）：街路を立体の道路にする R1 を実装した（`-regionStreets true`、既定は切）。評価・実装・残りは [DS-011 6.2節](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md#62-都市の路面の厳格評価と-r12026-12-09)。残りは、空いた機械での着地の負荷の再計測（その後に既定を入れる）。
-- 崖（12-09 本人承認 案1）：r3・方式 A 試作 2b2c5bf4 は不合格（試作は view3d に残る）。方式 C の想定図（AI-Runs cliff-overhaul/method-c）は3巡で一部合格が続き停止。12-14 本人が合格線（4項目 11点、SP-021 5.5節）を決定、次は3巡目をこの点で判定。残り：Unity への移し方、方式 A のコードの扱い。[SP-021 5.5節](02_design/REGION_TERRAIN_LOOK_SPEC.md#55-2026-12-09-崖の厳格評価と案1)。
+- 崖：r3・方式 A 試作は不合格。12-14 本人決定：合格線（11点、SP-021 5.5節）、素材は取得より生成（新規取得は事前相談）。方式 C 想定図 3巡目（AI-Runs cliff-overhaul/method-c）は本人が合格線で判定中、生成物は DS-015 2.3節の比較試作扱い。製品採用には DS-015 6節（自然岩は実写スキャンのみ）の書き換え案の承認が要る。[SP-021 5.5節](02_design/REGION_TERRAIN_LOOK_SPEC.md#55-2026-12-09-崖の厳格評価と案1)。
 - 2D鳥瞰図（2026-12-09 本人承認 案A）：厳格評価で、中域（×4〜×64）と街の外を最重大とした。案A（中域の土地被覆層）を `54b6af10` で実装後、2026-12-10（round4）で残り不足4点を解消：広域川溝の局所平滑化＋滑らかな川筋沿いの谷断面（灰色の帯を除去）、乾燥地の被覆拡充（乾燥灌木・赤土・淡色礫原・河畔木/緑帯・乾燥露岩）、280 m 中林班・55 m 群落・個体連続色による 4 m/px 林の一様さ解消、湖岸符号場（`lakeSign`）3次補間・岸辺すり合わせによる段差0（`RegionMapPreview` で seed 7/8/9・湖 8 km 目視確認、窓の作成＋描画比 1.15〜1.19、既定フラグ off 不変）。Unity EditMode は別 Unity 稼働中のため未実行。都市の見分け・幹線の行き止まりは案B（未承認）。評価・合格線は [SP-021 4.3節](02_design/REGION_MAP_EXPLORATION_SPEC.md#43-2026-12-09-2d鳥瞰図の厳格評価と案a)。
 
 ## External Pulse And Remote Resume
