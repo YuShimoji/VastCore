@@ -105,14 +105,17 @@ function Get-VramFree {
 
 # Other processes' GPU 3D / Compute utilisation, averaged over 3 one-second samples (Windows GPU Engine counters).
 # $null = counters unreadable; an empty array = measured, nobody is using the GPU (the leading comma keeps it an array).
+# A process that ends during a sample makes that instance invalid and Get-Counter reports a non-terminating error
+# (2026-12-14 01:57 it stopped a measurement); valid sets are still returned, so drop the invalid instances and go on.
 function Get-GpuLoad {
   try {
-    $samples = Get-Counter '\GPU Engine(*)\Utilization Percentage' -SampleInterval 1 -MaxSamples 3 -ErrorAction Stop
+    $samples = @(Get-Counter '\GPU Engine(*)\Utilization Percentage' -SampleInterval 1 -MaxSamples 3 -ErrorAction SilentlyContinue -ErrorVariable counterErrors)
   } catch { return $null }
+  if (-not $samples.Count) { return $null }
   $acc = @{}
   foreach ($s in $samples) {
     foreach ($c in $s.CounterSamples) {
-      if ($c.InstanceName -notmatch 'pid_(\d+)_.*engtype_(3d|compute)') { continue }
+      if ($c.Status -ne 0 -or $c.InstanceName -notmatch 'pid_(\d+)_.*engtype_(3d|compute)') { continue }
       $key = $Matches[1]
       $acc[$key] = ($acc[$key] ?? 0) + $c.CookedValue
     }

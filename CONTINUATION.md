@@ -10,12 +10,12 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 
 ## 現在地
 
-- 対象: `codex/vc-development-readiness-20260711` @ `f27a0d6d`（読書室・作業室・屋外の細部）。
+- 対象: `codex/vc-development-readiness-20260711`（HEAD はこの文書を更新した commit。見た目の基準は `f27a0d6d` の読書室・作業室・屋外の細部）。
 - 通常入口: `./scripts/region-map.ps1 -Mode play -ModernDevelopment -Seed 9`。Unity 6000.3.6f1（Hub 必須）。
 - 段9 は素材が先（2026-11-29 本人）。近景の街路樹2種・戸建て・2〜8階の中層棟・物置・駐車車両は着地確認済み。
 - PC Player の街（seed 9）は着地後2秒の最大 15.4〜20.9 ms・草 0.847〜1.238秒で合格。
 - 巨大構造物は形の画像の道具待ち（記名ノート `01M826EJVYAQ286JCV61M303BM`）。
-- 基盤（2026-12-05）: Unity を使わない検査は `./scripts/check-foundation.ps1` の1コマンドで、同じ検査が CI（Foundation Checks、テクスチャは Texture Audit）でも走る。状態・[アセンブリ構成](docs/02_design/ASSEMBLY_ARCHITECTURE.md)・構造・RegionMap Core は通過、Texture Audit の既報 TX002 2件は出所を回復し、ローカル静的監査で解消を確認。CI・Unity EditMode は修正後未実行。Unity の検査の終了コードは 0 通過・1 問題あり・2 検査できず（[手順](docs/03_guides/COMPILATION_GUARD_PROTOCOL.md)）。
+- 基盤（2026-12-05）: Unity を使わない検査は `./scripts/check-foundation.ps1` の1コマンドで、同じ検査が CI（Foundation Checks、テクスチャは Texture Audit）でも走る。2026-12-14 のローカル実行は6項目（状態・[アセンブリ構成](docs/02_design/ASSEMBLY_ARCHITECTURE.md)・構造・RegionMap Core・テクスチャ・model-trials）すべて通過。CI は 2026-12-13〜14 の push で Foundation Checks・Texture Audit・Project State and Pulse がすべて success（TX002 は解消済み）。全件の Unity EditMode は 2026-12-05 以後は未実行。Unity の検査の終了コードは 0 通過・1 問題あり・2 検査できず（[手順](docs/03_guides/COMPILATION_GUARD_PROTOCOL.md)）。
 
 ## 判断待ち
 
@@ -25,6 +25,7 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 | V2 | 平野の筋を減らすしきい値 `RegionSpec.IncisionThreshold` | 0／0.05／0.08／0.12 | 0.05 で seed 9 の都市が移り、0.08 以上では都市を置けない | 既定値の変更（決まるまで 0） | `01M8ZG2TGRQWTVM966SVCRBR5N` |
 | V3 | 段9 近景の駐車車両の個別美術 | 受け入れる／直す点を書く／未確認 | 他の街区へ展開するか | 車の美術の確定 | `01M8ZG0W9K19EX6NWGC6ZEG6WV` |
 | V4 | 写真の縮尺の細部と Voyage 手動操作・物理パッドの本人確認 | 項目ごとに受け入れる／直す点を書く／未確認 | 受入済みとして記録するか | 両機能の受入記録 | `01M8ZG2VYJJZ3B3FY9MTJEF7N1` |
+| V6 | 段9-3 の計測 Player（12-03版）を写しから作り直すか（2026-12-14、4回とも近景の木・草が出ない。[診断](<D:/AI-Runs/VastCore/stage9-tree-lod/diag-1214-2000>)） | 作り直す／12-03版の原因を先に調べる／段9-3 を待ち列から外す | 計測対象の版が変わり、段9-5 と揃える基準も変わる | 段9-3 の採用1回目（runner は段9-3 を中断して次へ進む） | — |
 | V5 | Hydrology（住宅の流下・河川の増減水）の美術 | 採用／直す点を書く／保留 | Mission 03・04 の美術が確定する | Hydrology の美術確定 | `01M8ZG2Y7P9HH64FAMVEJ63473` |
 
 止めているもの（動き・音・サーチのゲーム性・命名・段6）は本人の再開指示を待つ停止で、判断の問いではないため表に入れない。
@@ -49,7 +50,7 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 ## 引き継ぎ
 
 - 実装commit: 見た目は `f27a0d6d`。基盤は `319dd411`（アセンブリ検査と正本）・`3a22f7f3`（Unity の検査）・`f7ba755d`（検査の入口と CI）・`3626f506`（自動スキャンの停止）。HEAD はこの文書を更新したcommit。
-- テスト（2026-12-05、メインの checkout、Unity 6000.3.6f1）: コンパイル通過。EditMode 766件中 765 合格、失敗は `TexturePipelineTests.StaticAudit_ProjectHasNoErrors` の1件（次の一手の TX002）。以前の「751/759・失敗8件」は写しでの値で、この checkout では再現しない。PlayMode と PC Player の計測は今回再実行していない（段9 の計測は 2026-12-01 の値）。
-- 上流: push 済み（2026-12-05、本人の指示。他担当の20件を含む）。`c533d533` の CI は Foundation Checks（初回、状態・アセンブリ・構造・RegionMap Core が通過）と Project State and Pulse が成功、Texture Audit は次の一手の TX002 2件だけで失敗。CodeQL・Markdown lint は 2026-02-09 から更新の無い `develop` だけで走る設定だったため削除した（本人決定。`.markdownlint.json` は編集器用に残す）。
+- テスト（2026-12-05、メインの checkout、Unity 6000.3.6f1）: コンパイル通過。EditMode 766件中 765 合格、失敗は `TexturePipelineTests.StaticAudit_ProjectHasNoErrors` の1件（TX002。その後に解消、Texture Audit の CI は success）。以前の「751/759・失敗8件」は写しでの値で、この checkout では再現しない。PlayMode と PC Player の計測は今回再実行していない（段9 の計測は 2026-12-01 の値）。
+- 上流: push 済み（2026-12-05、本人の指示。他担当の20件を含む）。`c533d533` の CI は Foundation Checks（初回、状態・アセンブリ・構造・RegionMap Core が通過）と Project State and Pulse が成功、Texture Audit は TX002 2件だけで失敗した（その後に解消。2026-12-13〜14 の push では3種とも success）。CodeQL・Markdown lint は 2026-02-09 から更新の無い `develop` だけで走る設定だったため削除した（本人決定。`.markdownlint.json` は編集器用に残す）。
 - 作業ツリー: 他担当の未コミット変更（ModernCity の material・QualitySettings・packages-lock など20件）を保持し、基盤のcommitに含めていない。そのうち内容のある追跡中の変更13件は、Unity の実行前後でハッシュが同じ。
 - 注意（2026-12-05 に実際に起きた）: 未追跡の `Assets/Resources/Stamps/` は空フォルダ3つと `.meta` 4件だけで、EditMode を全件回すと `StampExporterPersistenceTests` の後始末（空のフォルダだけ消す）が丸ごと消す。この日の全件実行で消えたため、同じ構成を写し `D:\vcv\VastCore` から戻した（写しと `props-catalog-foundation` で GUID が一致。元のハッシュは取っておらず同一性は未確認）。この checkout で全件を回す前に、未追跡も含めて退避する。
