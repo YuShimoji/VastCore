@@ -17,6 +17,7 @@ Label: wayfinder:map
 ## Decisions so far
 
 - [残タスクは重複を除くと何件で、どれが今着手できるか](issues/01-inventory.md)　未完は51件。担当なしで今取れるのは6件だけで、残りは枠待ち11・他の作業待ち13・本人の回答待ち13・担当あり7・この地図1。
+- [3種の担当は票の置き場の候補を読み書きできるか](issues/02-worker-access.md)　書けるのは Codex のスレッドと Claude。新規の外部起動 Codex は書けず、Antigravity は実績が無い。二重取りを止められるのは Recordinator（版の明示が条件）と git 外の台帳で、どちらも同じ端末の中だけ。
 
 ## Not yet specified
 
