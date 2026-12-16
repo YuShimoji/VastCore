@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 
 namespace Vastcore.RegionMap
 {
@@ -21,6 +22,7 @@ namespace Vastcore.RegionMap
             }
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static uint Hash(int x, int y, uint seed)
         {
             unchecked
@@ -47,12 +49,14 @@ namespace Vastcore.RegionMap
             return (Hash(x, y, seed) >> 8) * (1f / 16777216f);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static int FastFloor(float v)
         {
             int i = (int)v;
             return v < i ? i - 1 : i;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static float Corner(int ix, int iy, float dx, float dy, uint seed)
         {
             uint h = Hash(ix, iy, seed) & (GradientCount - 1);

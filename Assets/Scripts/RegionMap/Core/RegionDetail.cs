@@ -303,8 +303,10 @@ namespace Vastcore.RegionMap
 
                     float coast = Cubic(sign, w, h, qx, qy, false);
                     if (coast > 1f) coast = 1f; else if (coast < -1f) coast = -1f;
-                    coast += 0.34f * RegionNoise.Fbm((float)(worldX / 300.0), (float)(worldY / 300.0), 5, seed + 205u)
-                        * (1f - Math.Abs(coast));
+                    // 海陸の符号が飽和した内陸・沖では、海岸線を揺らす重みがゼロ。
+                    if (Math.Abs(coast) < 1f)
+                        coast += 0.34f * RegionNoise.Fbm((float)(worldX / 300.0), (float)(worldY / 300.0), 5, seed + 205u)
+                            * (1f - Math.Abs(coast));
 
                     float broad = RegionNoise.Fbm((float)(worldX / 420.0), (float)(worldY / 420.0), 5, seed + 211u);
                     float nearT = Bilinear(temperature, w, h, qx, qy);
@@ -542,6 +544,11 @@ namespace Vastcore.RegionMap
             float cellHectares = cell * cell / 10000f;
             // 流れ先を決め直すのは 3 回に 1 回。その間は同じ流れ先のまま削る（流れ先の計算がいちばん重い）
             const int SweepsPerRoute = 3;
+            // 集水量は経路を更新するまで一定。1 ha 未満のセルを毎回走査せず、
+            // 下流からの順序を保って、削る可能性があるセルだけを残す。
+            // Accumulate 後の Order は次の Route で再作成されるので、先頭に詰めて使う。
+            int[] candidates = router.Order;
+            int candidateCount = 0;
 
             for (int pass = 0; pass < passes; pass++)
             {
@@ -549,19 +556,24 @@ namespace Vastcore.RegionMap
                 {
                     router.Route(h, land);
                     router.Accumulate(null, land, area);
+                    candidateCount = 0;
+                    for (int o = 0; o < router.Count; o++)
+                    {
+                        int i = router.Order[o];
+                        if (area[i] * cellHectares >= 1f && water[i] <= 0.05f && router.Receiver[i] >= 0)
+                            candidates[candidateCount++] = i;
+                    }
+                    if (candidateCount == 0) break;
                 }
-                for (int o = 0; o < router.Count; o++)
+                for (int o = 0; o < candidateCount; o++)
                 {
-                    int i = router.Order[o];
+                    int i = candidates[o];
                     int r = router.Receiver[i];
-                    if (r < 0 || water[i] > 0.05f) continue;
                     float downstream = land[r] ? h[r] : 0f;
                     if (h[i] <= downstream) continue;
                     int diff = r - i;
                     bool diagonal = diff == n + 1 || diff == n - 1 || diff == -n + 1 || diff == -n - 1;
                     float hectares = area[i] * cellHectares;
-                    // 1 ha より少ない水は削らない（尾根や斜面の上はそのまま）
-                    if (hectares < 1f) continue;
                     float f = 0.6f * (float)Math.Sqrt(hectares);
                     if (diagonal) f *= 0.70710678f;
                     if (f > 5f) f = 5f;

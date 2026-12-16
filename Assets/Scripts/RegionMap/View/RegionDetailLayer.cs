@@ -47,7 +47,7 @@ namespace Vastcore.RegionMap
         /// <summary>細部の絵の起伏の強調。広域と同じ 2.6 倍のままだと、影が実際の 2.6 倍に伸びる。</summary>
         public const float DetailExaggeration = 1.5f;
 
-        private const float SettleSeconds = 0.5f;
+        private const float SettleSeconds = 0.18f;
         private const float FadeSeconds = 0.4f;
         // 窓の縁が溶ける幅（窓の一辺に対する割合）
         private const float FeatherFraction = 0.035f;
