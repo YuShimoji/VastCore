@@ -1,6 +1,6 @@
 # VastCore Runtime State
 
-Last Updated: 2026-12-16
+Last Updated: 2026-12-17
 
 ## Current Position
 
@@ -12,7 +12,7 @@ Last Updated: 2026-12-16
 | Active outcome | SP-021 現代試作。2都市・都市間幹線・空港・郊外を同じ座標で広域と拡大に描く。×4 で地形、×128〜512（1画素3 m未満）で敷地・屋根・屋上設備・樹木・車・車線・影を描く。[道路パッケージ](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md#61-平野田園の高速道路と一般幹線)は3プリセットと幹線から敷地への入口を持つ。路肩の短草・礫と舗装際を2 seedで確認（通常生成・接地・負荷）。 |
 | Active artifact | `docs/02_design/REGION_MAP_EXPLORATION_SPEC.md` |
 | Next mission | 段9は素材が先（2026-11-29 本人「素材の工程を先にして、写実寄りで進めたいです。」）。工程は [SP-021 4.2節](02_design/REGION_MAP_EXPLORATION_SPEC.md#42-段9-の工程素材が先)、品質・再開は[台帳](02_design/environment-readiness.json)の RES-009・`quality`（`python scripts/build-work-hub.py --summary` の [2]）。本人が推奨方式を採用（2026-11-29、[比較](<D:/AI-Runs/VastCore/asset-pipeline/method-comparison.md>)）。近景の街路樹2種（jacaranda・自作プラタナス）と方向2の戸建て（2026-11-30）、2〜8階の中層棟・物置（2026-12-01）は着地確認済み。近景の駐車車両を追加し、個別美術は本人確認待ち。段9-3は通常ダイブ実測待ち。本人確認待ちは写真の縮尺の細部（[依頼](USER_REQUEST_LEDGER.md)）、Voyageの手動操作・物理パッド。旧版は [履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md) の「2026-11-29 段9 を素材の工程へ組み替えたとき…」。 |
-| Current bottleneck | 段9 は、基準部品（街路樹2種・戸建て）を着地の負荷の範囲で出し、3地点の比較で樹冠は想定図の7〜10割（2026-11-30、[比較](<D:/AI-Runs/VastCore/stage9-base-parts/compare3/index.html>)）。2〜8階の中層棟も近景に立つ（2026-12-01、[比較](<D:/AI-Runs/VastCore/stage9-midrise/index.html>)、見た目は本人受入、9〜10階の板は箱のまま）。物置は Blender の小屋（Player で箱比 +0.4〜1.2 ms・見回しの最長 24 ms（箱 23）、[比較](<D:/AI-Runs/VastCore/cabin-pilot/index.html>)）。駐車車両は CC0 の5ドア車を車室・車寄せに配置。PC Playerの街（seed 9、着地後2秒の最大15.4〜20.9 ms・草0.847〜1.238秒、3回）で合格。中心街の駐車場通路も2回合格。車室直上に着地した参考試験は37.0 ms。個別美術は本人確認待ち（[比較](<D:/AI-Runs/VastCore/stage9-car/index.html>)）。2Dの写真の縮尺の細部は寄ってから絵が出るまで 10〜36 秒、街区・空港・郊外の粗さと他時代・施設への展開が残る（SP-021 8節）。地域の規模と採用解像度、平野の筋を減らすしきい値は未決（SP-021 9節）。巨大構造物は形の画像の道具待ち（`01M821KYJMRRFKP1VY1F6Q1HS2`）。 |
+| Current bottleneck | 段9 は、基準部品（街路樹2種・戸建て）を着地の負荷の範囲で出し、3地点の比較で樹冠は想定図の7〜10割（2026-11-30、[比較](<D:/AI-Runs/VastCore/stage9-base-parts/compare3/index.html>)）。2〜8階の中層棟も近景に立つ（2026-12-01、[比較](<D:/AI-Runs/VastCore/stage9-midrise/index.html>)、見た目は本人受入、9〜10階の板は箱のまま）。物置は Blender の小屋（Player で箱比 +0.4〜1.2 ms・見回しの最長 24 ms（箱 23）、[比較](<D:/AI-Runs/VastCore/cabin-pilot/index.html>)）。駐車車両は CC0 の5ドア車を車室・車寄せに配置。PC Playerの街（seed 9、着地後2秒の最大15.4〜20.9 ms・草0.847〜1.238秒、3回）で合格。中心街の駐車場通路も2回合格。車室直上に着地した参考試験は37.0 ms。個別美術は本人確認待ち（[比較](<D:/AI-Runs/VastCore/stage9-car/index.html>)）。2D拡大は段階表示済み。街区・空港・郊外の粗さと他時代への展開が残る（SP-021 8節）。地域の規模と採用解像度、平野の筋を減らすしきい値は未決（SP-021 9節）。巨大構造物は形の画像の道具待ち（`01M821KYJMRRFKP1VY1F6Q1HS2`）。 |
 | Change relation | 訂正（2026-11-24、本人「今現在のこのプロジェクトで間違った方向に進みつつあるので訂正してほしいです。」。本人が選んだ訂正は作業対象と進め方の2つ）。同日の差し戻し3件・動きの回答・段6の「保留」と所見「色々ゲーム部分を勝手に決めすぎ」も同じ向き。2026-11-22 の依頼「複数のタスクの軸が考えられるため整理して、そのまま可能なら開発を継続」で開発担当が作った軸 A〜H の順（SP-021 4.1節）は、次の作業の順として使わない |
 
 目的は [SSOT_WORLD](SSOT_WORLD.md) 1節と1.1節。目標アンカー：
@@ -37,7 +37,7 @@ Last Updated: 2026-12-16
 
 ## Current Trust Assessment
 
-- 2026-12-16：`FlowRouter` の流れ先選択を行単位で並列化。RegionMapPreview Release で変更前後の標高・流量・流れ先など8配列（seed 7/128²・8/512²・9/1024²）と seed 9 の鳥瞰図 PNG が一致。Unity での所要時間は未計測。
+- 12-17 Unity・seed 9：`FlowRouter` 並列化で生成5.64→4.03秒（各3回の中央値、標高・流量・流れ先一致）。拡大8場面は中間0.93秒・完成2.20秒、完成画像一致。連続操作も通過（SP-021 8節）。
 - 人の痕跡12（独立部品・未採択）[玄関への近道](<D:/AI-Runs/VastCore/human-shortcut/r2/index.html>)。Unity 9条件×4構図を2巡。独立評価で裸土だけでも読め、裸土＋縁の摩耗が最も自然。斜めの均幅感と草株の反復が残る。次は地表・植生の分布改善、厳密枠で別計測。道路・玄関との合流は05・07確定後。
 
 - 再開確認（PLANNER007、2026-12-08、Loop1〜5反映）：`check-assemblies.py`（error 0・warning 0）、`check-textures.ps1`（error 0・warning 45、TX003/Voyage UI重複解消）、`check-compile.ps1` PASS、EditMode `RegionEcologyScatter` 10/10・`RegionMapTests` 39/39 PASS。`RegionMapPreview` 2D細部はSHA-256一致のまま17.2s→16.0s短縮。段9-3 GPU計測は他Unity稼働中のため未実施。

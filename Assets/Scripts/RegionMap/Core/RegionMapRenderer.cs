@@ -75,7 +75,7 @@ namespace Vastcore.RegionMap
         }
 
         internal static byte[] Render(RegionData data, RegionRenderOptions options, int originX, int originY,
-            Func<int, int, float> sampleOutside)
+            Func<int, int, float> sampleOutside, byte[] developmentLayer = null, bool preview = false)
         {
             if (options == null) options = new RegionRenderOptions();
             int n = data.Resolution;
@@ -93,7 +93,7 @@ namespace Vastcore.RegionMap
             float lx = -horizontal;
             float ly = -horizontal;
 
-            float[] shadow = options.CastShadow > 0f ? BuildShadow(data, options, altitude) : null;
+            float[] shadow = !preview && options.CastShadow > 0f ? BuildShadow(data, options, altitude) : null;
             bool satellite = options.Style == RegionMapStyle.Satellite;
             bool clouds = satellite && options.CloudCover > 0f;
             int cloudSize = (n + 1) / 2;
@@ -106,12 +106,12 @@ namespace Vastcore.RegionMap
             float[] river = detailWater != null ? detailWater : (satellite && options.Rivers ? BuildRiverCoverage(data, riverThreshold) : null);
             float[] structure = data.StructureCoverage;
             byte[] hard = options.GroundShareInAlpha && data.Development != null ? new byte[count] : null;
-            byte[] development = RegionDevelopmentRendering.Draw(data, hard, options.DevelopmentSiteDetail, options.SkipParkedCarPaint,
+            byte[] development = developmentLayer ?? RegionDevelopmentRendering.Draw(data, hard, options.DevelopmentSiteDetail, options.SkipParkedCarPaint,
                 options.SkipStreetPaint);
             float castStrength = Math.Min(1f, options.CastShadow * 2.2f);
 
             // 土地被覆（案A）。色と林の密度を先に全画素で決める（樹冠は隣の画素の林の密度を読む）
-            bool landCover = satellite && options.LandCover;
+            bool landCover = satellite && options.LandCover && !preview;
             float[] coverR = null, coverG = null, coverB = null, canopy = null;
             float[] coniferMix = null, standTone = null;
             bool crowns = false;
@@ -225,7 +225,12 @@ namespace Vastcore.RegionMap
                                 ReliefLand(data, i, height, slope, out r, out g, out b);
                                 break;
                             default:
-                                if (landCover)
+                                if (preview)
+                                {
+                                    // 川・湖・街は同じ画素で描き、地表の細かな模様と樹冠は完成時に重ねる。
+                                    ClimateColor(data.Temperature[i], data.Moisture[i], out r, out g, out b);
+                                }
+                                else if (landCover)
                                 {
                                     r = coverR[i];
                                     g = coverG[i];

@@ -48,6 +48,7 @@ namespace Vastcore.RegionMap
         public const float DetailExaggeration = 1.5f;
 
         private const float SettleSeconds = 0.18f;
+        private const float PreviewFadeSeconds = 0.16f;
         private const float FadeSeconds = 0.4f;
         // 窓の縁が溶ける幅（窓の一辺に対する割合）
         private const float FeatherFraction = 0.035f;
@@ -86,6 +87,8 @@ namespace Vastcore.RegionMap
         private Slot _front;
         private Slot _back;
         private Task<Result> _task;
+        private Result _pendingPreview;
+        private bool _showingPreview;
         private bool _taskRestyle;
         private int _generation;
         private float _startedAt;
@@ -120,7 +123,8 @@ namespace Vastcore.RegionMap
         /// <summary>出ている窓（無ければ null）。</summary>
         public RegionDetail Current
         {
-            get { return _front != null ? _front.Detail : null; }
+            // 中間画像の標高はまだ別スレッドで加工中。照会には完成した窓だけを返す。
+            get { return !_showingPreview && _front != null ? _front.Detail : null; }
         }
 
         /// <summary>作っている最中の経過秒。作っていなければ 0。</summary>
@@ -224,7 +228,26 @@ namespace Vastcore.RegionMap
         /// <summary>窓を作って描く（別スレッドで呼ぶ。Unity の API は使わない）。</summary>
         public static Result Make(RegionData region, float centerX, float centerY, float windowKm, int resolution, RegionRenderOptions render)
         {
+            return Make(region, centerX, centerY, windowKm, resolution, render, null);
+        }
+
+        private static Result Make(RegionData region, float centerX, float centerY, float windowKm, int resolution,
+            RegionRenderOptions render, Action<Result> publish)
+        {
             var watch = Stopwatch.StartNew();
+            RegionRenderOptions options = DetailOptions(render);
+            byte[] streets = null;
+            long previewMs = 0;
+            void Preview(RegionDetail surface)
+            {
+                long start = watch.ElapsedMilliseconds;
+                // 水域と街の位置はここで確定。街区の描画結果も完成版へ引き継ぐ。
+                streets = RegionDevelopmentRendering.Draw(surface.Data);
+                byte[] image = RegionMapRenderer.Render(surface.Data, options, 0, 0, null, streets, preview: true);
+                Feather(image, surface.Data.Resolution);
+                publish(new Result { Detail = surface, Pixels = image, Style = options.Style });
+                previewMs = watch.ElapsedMilliseconds - start;
+            }
             RegionDetail detail = RegionDetailBuilder.Build(region, new RegionDetailSpec
             {
                 CenterMapX = centerX,
@@ -233,12 +256,12 @@ namespace Vastcore.RegionMap
                 Resolution = resolution,
                 // 粗いセルの段々と川のジグザグを消す（2D の窓だけ。3D の地形は今までどおり）
                 SmoothRelief = true,
-            });
-            long buildMs = watch.ElapsedMilliseconds;
+            }, publish != null && options.Style == RegionMapStyle.Satellite ? Preview : null);
+            long buildMs = watch.ElapsedMilliseconds - previewMs;
             watch.Restart();
-            byte[] pixels = RegionMapRenderer.Render(detail.Data, DetailOptions(render));
+            byte[] pixels = RegionMapRenderer.Render(detail.Data, options, 0, 0, null, streets);
             Feather(pixels, detail.Data.Resolution);
-            return new Result { Detail = detail, Pixels = pixels, BuildMs = buildMs, RenderMs = watch.ElapsedMilliseconds, Style = render.Style };
+            return new Result { Detail = detail, Pixels = pixels, BuildMs = buildMs, RenderMs = previewMs + watch.ElapsedMilliseconds, Style = render.Style };
         }
 
         /// <summary>同じ窓を別の描き方で描き直す（別スレッドで呼ぶ）。</summary>
@@ -258,8 +281,32 @@ namespace Vastcore.RegionMap
         /// </summary>
         public void Tick(RegionData region, RegionRenderOptions render, float centerX, float centerY, float halfWidth, float halfHeight, float zoom, float deltaTime)
         {
-            Collect(zoom);
             bool show = region != null && Enabled && zoom >= MinZoom;
+            int level = LevelOf(zoom);
+            bool Matches(RegionDetail d, int targetLevel, RegionMapStyle style) =>
+                show && d.Region == region && targetLevel == level && style == render.Style
+                && Covers(d, centerX, centerY, halfWidth, halfHeight);
+
+            if (_showingPreview && !Matches(_front.Detail, _front.Level, _front.Style))
+            {
+                DestroySlotTexture(_front);
+                _showingPreview = false;
+            }
+            Result next = Collect(out bool preview);
+            if (next != null && next.Generation == _generation && Matches(next.Detail, next.Level, next.Style))
+            {
+                if (!preview)
+                {
+                    if (!next.Restyled)
+                    {
+                        LastBuildMs = next.BuildMs;
+                        BuildCount++;
+                    }
+                    LastRenderMs = next.RenderMs;
+                }
+                _showingPreview = preview;
+                Swap(next);
+            }
             UpdateFade(show, deltaTime);
             if (!show)
             {
@@ -269,11 +316,10 @@ namespace Vastcore.RegionMap
                 return;
             }
 
-            int level = LevelOf(zoom);
             float windowKm = WindowKmFor(region.SizeKm, level);
             float windowMap = windowKm / region.SizeKm * RegionData.MapUnits;
             Slot front = _front;
-            bool covers = front.Detail != null && front.Level == level && Covers(front.Detail, centerX, centerY, halfWidth, halfHeight);
+            bool covers = !_showingPreview && front.Detail != null && front.Level == level && Covers(front.Detail, centerX, centerY, halfWidth, halfHeight);
 
             if (covers && front.Style == render.Style)
             {
@@ -336,7 +382,12 @@ namespace Vastcore.RegionMap
             {
                 _task = Task.Factory.StartNew(() =>
                 {
-                    Result r = Make(region, centerX, centerY, windowKm, Resolution, options);
+                    Result r = Make(region, centerX, centerY, windowKm, Resolution, options, image =>
+                    {
+                        image.Level = level;
+                        image.Generation = generation;
+                        Interlocked.Exchange(ref _pendingPreview, image);
+                    });
                     r.Level = level;
                     r.Generation = generation;
                     return r;
@@ -358,9 +409,17 @@ namespace Vastcore.RegionMap
         }
 
         /// <summary>終わった作成を受け取り、窓を差し替える。古くなった結果は捨てる。</summary>
-        private void Collect(float zoom)
+        private Result Collect(out bool preview)
         {
-            if (_task == null || !_task.IsCompleted) return;
+            preview = false;
+            if (_task == null) return null;
+            if (!_task.IsCompleted)
+            {
+                preview = true;
+                return Interlocked.Exchange(ref _pendingPreview, null);
+            }
+            // 同じフレームに両方届いたときは完成画像だけを使う。
+            Interlocked.Exchange(ref _pendingPreview, null);
             Task<Result> finished = _task;
             _task = null;
             if (finished.IsFaulted)
@@ -371,23 +430,10 @@ namespace Vastcore.RegionMap
                 _failedX = _wantX;
                 _failedY = _wantY;
                 Phase = RegionDetailPhase.Failed;
-                return;
+                return null;
             }
             Result result = finished.Result;
-            // 地域が変わった、細部を出さない縮尺になった、段が2つ以上ずれた結果は使わない
-            if (result.Generation != _generation || zoom < MinZoom || Math.Abs(result.Level - LevelOf(zoom)) > 1) return;
-            if (result.Restyled)
-            {
-                // 描き直した間に窓が差し替わっていたら捨てる
-                if (_front.Detail != result.Detail) return;
-            }
-            else
-            {
-                LastBuildMs = result.BuildMs;
-                BuildCount++;
-            }
-            LastRenderMs = result.RenderMs;
-            Swap(result);
+            return result.Restyled && _front.Detail != result.Detail ? null : result;
         }
 
         private void Swap(Result result)
@@ -415,7 +461,7 @@ namespace Vastcore.RegionMap
 
         private void UpdateFade(bool show, float deltaTime)
         {
-            float step = FadeSeconds > 0f ? deltaTime / FadeSeconds : 1f;
+            float step = deltaTime / (_showingPreview && show ? PreviewFadeSeconds : FadeSeconds);
             float target = show ? 1f : 0f;
             if (_front.Texture != null) _front.Alpha = Mathf.MoveTowards(_front.Alpha, target, step);
             if (_back.Texture != null)
@@ -462,6 +508,8 @@ namespace Vastcore.RegionMap
         public void Reset()
         {
             _generation++;
+            _showingPreview = false;
+            Interlocked.Exchange(ref _pendingPreview, null);
             DestroySlotTexture(_front);
             DestroySlotTexture(_back);
             _front.Detail = null;

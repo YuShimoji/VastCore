@@ -142,6 +142,12 @@ namespace Vastcore.RegionMap
 
         public static RegionDetail Build(RegionData region, RegionDetailSpec spec)
         {
+            return Build(region, spec, null);
+        }
+
+        // 水際が決まった時点で同期的に中間画像を作る。標高と流量はこの後も更新される。
+        internal static RegionDetail Build(RegionData region, RegionDetailSpec spec, Action<RegionDetail> onSurface)
+        {
             if (region == null) throw new ArgumentNullException("region");
             spec = spec != null ? spec.Clone() : new RegionDetailSpec();
             if (spec.SizeKm > region.SizeKm) spec.SizeKm = region.SizeKm;
@@ -439,6 +445,7 @@ namespace Vastcore.RegionMap
                 }
             });
 
+            onSurface?.Invoke(detail);
             if (spec.GullyPasses > 0) CarveGullies(data, spec.GullyPasses, seed);
             if (spec.Mesa > 0f)
             {
