@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 
 namespace Vastcore.RegionMap
 {
@@ -124,38 +125,55 @@ namespace Vastcore.RegionMap
                 }
             }
 
-            for (int o = 0; o < Count; o++)
+            // 水面は確定済み。流れ先は隣の流れ先に依存しないので、行ごとに独立して決められる。
+            // 陸が少ないときは全域の走査と並列化を避ける。集水に使う Order はどちらも変えない。
+            if (Count < 128 * 128)
             {
-                int i = Order[o];
-                int cx = i % n;
-                int cy = i / n;
-                float fi = Filled[i];
-                int best = -1;
-                float bestSlope = 0f;
-                uint bits = Jitter > 0f ? _jitterBits[i] : 0u;
-                for (int k = 0; k < 8; k++)
+                for (int o = 0; o < Count; o++)
                 {
-                    int nx = cx + Dx[k];
-                    int ny = cy + Dy[k];
-                    if (nx < 0 || ny < 0 || nx >= n || ny >= n) continue;
-                    int j = nx + ny * n;
-                    float s = fi - (land[j] ? Filled[j] : 0f);
-                    if (s <= 0f) continue;
-                    if ((k & 1) != 0) s *= 0.70710678f;
-                    if (Jitter > 0f)
-                    {
-                        // 8 方向それぞれに 4 ビットずつ使い、傾きの比べ方をセルごとに少しずらす
-                        float roll = (((bits >> (k * 4)) & 15u) + 0.5f) * (1f / 8f) - 1f;
-                        s *= 1f + Jitter * roll;
-                    }
-                    if (s > bestSlope)
-                    {
-                        bestSlope = s;
-                        best = j;
-                    }
+                    int i = Order[o];
+                    Receiver[i] = SelectReceiver(i, i % n, i / n, land);
                 }
-                Receiver[i] = best;
+                return;
             }
+
+            Parallel.For(0, n, y =>
+            {
+                for (int x = 0, i = y * n; x < n; x++, i++)
+                {
+                    if (land[i]) Receiver[i] = SelectReceiver(i, x, y, land);
+                }
+            });
+        }
+
+        private int SelectReceiver(int i, int cx, int cy, bool[] land)
+        {
+            float fi = Filled[i];
+            int best = -1;
+            float bestSlope = 0f;
+            uint bits = Jitter > 0f ? _jitterBits[i] : 0u;
+            for (int k = 0; k < 8; k++)
+            {
+                int nx = cx + Dx[k];
+                int ny = cy + Dy[k];
+                if (nx < 0 || ny < 0 || nx >= _n || ny >= _n) continue;
+                int j = nx + ny * _n;
+                float s = fi - (land[j] ? Filled[j] : 0f);
+                if (s <= 0f) continue;
+                if ((k & 1) != 0) s *= 0.70710678f;
+                if (Jitter > 0f)
+                {
+                    // 8 方向それぞれに 4 ビットずつ使い、傾きの比べ方をセルごとに少しずらす
+                    float roll = (((bits >> (k * 4)) & 15u) + 0.5f) * (1f / 8f) - 1f;
+                    s *= 1f + Jitter * roll;
+                }
+                if (s > bestSlope)
+                {
+                    bestSlope = s;
+                    best = j;
+                }
+            }
+            return best;
         }
 
         private void PrepareSeeds(bool[] land)
