@@ -1,0 +1,553 @@
+{
+ "kit": "quality-kit/1",
+ "project": "VastCore",
+ "note": "品質の基準の台帳。しきい値は provenance=agent_proposal（開発担当の案）。本人が値を決めたら human にする（human に変えるのは本人だけ）。形と運用は docs/quality/README.md。",
+ "probes": {
+  "vastcore.terrain": {
+   "command": "python scripts/quality/run.py",
+   "unity": false,
+   "haiku": true,
+   "what": "tools/QualityProbe（Player と同じ RegionChunkBuilder）で、地域全体から選んだ地点の継ぎ目・起伏・規模"
+  },
+  "vastcore.coverage": {
+   "command": "python scripts/quality/run.py",
+   "unity": false,
+   "haiku": true,
+   "what": "scripts/quality/probe_coverage.py。バイオームの面積と環境パッケージの組み込み"
+  },
+  "vastcore.assets": {
+   "command": "python scripts/quality/run.py",
+   "unity": false,
+   "haiku": true,
+   "what": "scripts/quality/probe_assets.py。FBX の大きさ・細かさ・UV・マテリアル（git LFS の実体が要る）"
+  }
+ },
+ "criteria": [
+  {
+   "id": "terrain.seam.near_height",
+   "kind": "seam",
+   "title": "近景チャンクの境で地面の高さがずれない",
+   "metric": "seam.near.height_gap_m",
+   "probe": "vastcore.terrain",
+   "direction": "max",
+   "warn": 0.02,
+   "fail": 0.1,
+   "provenance": "agent_proposal",
+   "basis": "隣のチャンクと共有する辺の頂点は同じ高さのはず。スカートで穴は隠れるが段は見える。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "自動生成のマップにも切れ目のようなものが有りました",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 1,
+   "fix": {
+    "owner": "upper",
+    "where": "Assets/Scripts/RegionMap/Core/RegionChunkData.cs（RegionChunkBuilder.BuildDetailData の sampleOutside と辺の高さ）",
+    "approach": "両側のチャンクが辺の上で同じ式・同じ座標で高さを出しているかを揃える"
+   }
+  },
+  {
+   "id": "terrain.seam.mid_height",
+   "kind": "seam",
+   "title": "中景チャンクの境で地面の高さがずれない",
+   "metric": "seam.mid.height_gap_m",
+   "probe": "vastcore.terrain",
+   "direction": "max",
+   "warn": 0.02,
+   "fail": 0.1,
+   "provenance": "agent_proposal",
+   "basis": "近景と同じ。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "自動生成のマップにも切れ目のようなものが有りました",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 2,
+   "fix": {
+    "owner": "upper",
+    "where": "Assets/Scripts/RegionMap/Core/RegionChunkData.cs",
+    "approach": "近景と同じ"
+   }
+  },
+  {
+   "id": "terrain.seam.near_albedo",
+   "kind": "seam",
+   "title": "近景チャンクの境で地面の色・模様が切れない",
+   "metric": "seam.near.albedo_line",
+   "probe": "vastcore.terrain",
+   "direction": "max",
+   "warn": 1.4,
+   "fail": 1.8,
+   "provenance": "agent_proposal",
+   "basis": "チャンクの辺の線で、輝度の隣の列との差（128画素の区間の平均）が、左右3〜16列の中央値の何倍か。模様が辺で切れる・色が段になるとその線だけ跳ねる。自然な模様なら1.2前後（2026-12-20の43地点の中央値1.16）。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "自動生成のマップにも切れ目のようなものが有りました",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 1,
+   "fix": {
+    "owner": "upper",
+    "where": "Assets/Scripts/RegionMap/Core/RegionChunkData.cs（RegionMapRenderer.Render に渡す窓と、窓ごとに決まる値）",
+    "approach": "地面の色をチャンクの窓の中だけで決めている値（窓の中の最大・最小、窓ごとの乱数の起点など）を、世界座標だけで決まる値に置き換える"
+   }
+  },
+  {
+   "id": "terrain.seam.mid_albedo",
+   "kind": "seam",
+   "title": "中景チャンクの境で地面の色・模様が切れない",
+   "metric": "seam.mid.albedo_line",
+   "probe": "vastcore.terrain",
+   "direction": "max",
+   "warn": 1.4,
+   "fail": 1.8,
+   "provenance": "agent_proposal",
+   "basis": "近景と同じ測り方を中景の東隣どうしの辺で。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "自動生成のマップにも切れ目のようなものが有りました",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 2,
+   "fix": {
+    "owner": "upper",
+    "where": "Assets/Scripts/RegionMap/Core/RegionChunkData.cs",
+    "approach": "近景と同じ"
+   }
+  },
+  {
+   "id": "terrain.texture.patch_lines",
+   "kind": "seam",
+   "title": "地面の色に四角い継ぎはぎの直線が出ない",
+   "metric": "texture.straight_line_ratio",
+   "probe": "vastcore.terrain",
+   "applies_to": {
+    "town": 0
+   },
+   "direction": "max",
+   "warn": 2.0,
+   "fail": 3.0,
+   "provenance": "agent_proposal",
+   "basis": "チャンクの辺以外の全部の縦横の線で、近景と同じ跳ね方の最大。街・道路の無い所で直線の切れ目が出るのは、土地の被覆を250 m格子の最寄りの升で決めているため（四角い継ぎはぎ）。自然な模様なら1.2前後。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "自動生成のマップにも切れ目のようなものが有りました",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 1,
+   "fix": {
+    "owner": "upper",
+    "where": "Assets/Scripts/RegionMap/Core/RegionChunkData.cs（BuildDetailData の sx・sy＝最寄りの升の値）と RegionMapRenderer.cs",
+    "approach": "原因の候補（2026-12-20 コードを読んだ所見）: BuildDetailData が面積（area）を最寄りの升（sx・sy）で決め、DetailHeight の振幅も最寄りの升で決めるので、升の形の四角い継ぎはぎが出る。値を周りの升の重みで混ぜる（分類の値は重みでのディザ）"
+   }
+  },
+  {
+   "id": "terrain.seam.lod_step",
+   "kind": "seam",
+   "title": "近景と中景の境に段ができない",
+   "metric": "seam.near_mid.step_max_m",
+   "probe": "vastcore.terrain",
+   "direction": "max",
+   "warn": 2.0,
+   "fail": 5.0,
+   "provenance": "agent_proposal",
+   "basis": "近景（2 m格子）と中景（約12 m格子）の同じ地点の高さの差の最大。目の高さ1.7 mに対して5 mの段は壁として見える。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "自動生成のマップにも切れ目のようなものが有りました",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 2,
+   "fix": {
+    "owner": "upper",
+    "where": "Assets/Scripts/RegionMap/View/RegionChunkStreamer.cs（近景と中景の受け持ちの境）と RegionChunkData.cs",
+    "approach": "境の帯で近景の高さを中景の高さへ寄せる（ジオモーフ）か、中景の境の頂点を近景の値にそろえる"
+   }
+  },
+  {
+   "id": "terrain.seam.lod_color",
+   "kind": "seam",
+   "title": "近景と中景の境で地面の色が変わらない",
+   "metric": "seam.near_mid.color_delta",
+   "probe": "vastcore.terrain",
+   "direction": "max",
+   "warn": 8.0,
+   "fail": 15.0,
+   "provenance": "agent_proposal",
+   "basis": "同じ地点の近景と中景の地面の色の差（0〜255、RGBの平均）。広い地面では6%前後の差で境の線が見える。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "自動生成のマップにも切れ目のようなものが有りました",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 2,
+   "fix": {
+    "owner": "upper",
+    "where": "Assets/Scripts/RegionMap/Core/RegionMapRenderer.cs（解像度で変わる色の決め方）",
+    "approach": "格子の細かさで平均の色が変わる処理（細かい模様の足し方・閾値）を、どの解像度でも同じ平均になる形にする"
+   }
+  },
+  {
+   "id": "terrain.relief.fine_detail",
+   "kind": "relief",
+   "title": "山肌に歩く大きさの起伏（10〜30 m）がある",
+   "metric": "relief.fine_detail_index",
+   "probe": "vastcore.terrain",
+   "direction": "min",
+   "warn": 0.75,
+   "fail": 0.5,
+   "provenance": "agent_proposal",
+   "basis": "自然の地形は自己アフィン（Hurst指数 H は概ね0.5〜0.9）で、帯の起伏の大きさは波長の H 乗に比例する。10〜34 mの帯と66〜258 mの帯の比を、なめらかな側の H=0.8 の期待値で割った値。1 で自然のなめらかな地形と同じ、0.5 は細部の起伏がその半分。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "地面地形の山肌ものっぺりとしていて",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 1,
+   "allowed_fail_share": 0.1,
+   "fix": {
+    "owner": "upper",
+    "where": "Assets/Scripts/RegionMap/Core/RegionChunkData.cs（RegionChunkBuilder.DetailHeight）",
+    "approach": "細かい起伏が46 m波長のノイズ2段だけなので、10〜30 mの起伏（侵食の筋・岩の段・小さな尾根）を地形の向きに沿って足す。量はこの基準が pass になるまで"
+   }
+  },
+  {
+   "id": "terrain.relief.grid_crease",
+   "kind": "relief",
+   "title": "山肌に格子の直線の折れ目が出ない",
+   "metric": "relief.grid_crease_ratio",
+   "probe": "vastcore.terrain",
+   "direction": "max",
+   "warn": 1.3,
+   "fail": 1.8,
+   "provenance": "agent_proposal",
+   "basis": "近景の高さは250 m格子の双一次補間が土台で、格子の線の上で傾きが折れる。線から2 m以内の曲率 ÷ 線から20 m以上離れた所の曲率。自然の地形なら1前後。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "自動生成のマップにも切れ目のようなものが有りました",
+     "source": "Duet（チャット）"
+    },
+    {
+     "date": "2026-12-20",
+     "words": "地面地形の山肌ものっぺりとしていて",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 1,
+   "fix": {
+    "owner": "upper",
+    "where": "Assets/Scripts/RegionMap/Core/RegionChunkData.cs（SampleCoarseBilinear を使う BuildDetailData・sampleOutside）",
+    "approach": "原因の候補（2026-12-20 コードを読んだ所見）: DetailHeight の起伏の振幅を最寄りの升の CoarseRelief で決めているため、升の境で振幅が跳ねて段と折れ目になる。振幅を周りの4升の双一次の重みで混ぜ、粗い格子の補間も傾きまで連続な補間（双三次など）にする。遠景・中景・2Dの地図と高さが合うかを同時に確かめる"
+   }
+  },
+  {
+   "id": "terrain.relief.steep_faces",
+   "kind": "relief",
+   "title": "山地に岩場・崖の急な面がある",
+   "metric": "relief.steep_share",
+   "probe": "vastcore.terrain",
+   "applies_to": {
+    "biome": [
+     "rock",
+     "tundra",
+     "snow"
+    ]
+   },
+   "direction": "min",
+   "warn": 0.05,
+   "fail": 0.01,
+   "provenance": "agent_proposal",
+   "basis": "標高差200 m以上の地点で、2 m格子の傾斜35度超の面の割合。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "地面地形の山肌ものっぺりとしていて",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 3,
+   "fix": {
+    "owner": "upper",
+    "where": "Assets/Scripts/RegionMap/Core/RegionChunkData.cs・RegionMesaWall.cs",
+    "approach": "崖・段の生成（段階Bの崖と段）を山地のバイオームにも効かせる"
+   }
+  },
+  {
+   "id": "terrain.scale.mountain_relief",
+   "kind": "scale",
+   "title": "山として塗った所に山の起伏がある",
+   "metric": "scale.mountain_biome.kapos_share",
+   "probe": "vastcore.terrain",
+   "direction": "min",
+   "warn": 0.8,
+   "fail": 0.5,
+   "provenance": "agent_proposal",
+   "basis": "Kapos et al. (2000, UNEP-WCMC) の山地の定義（標高と半径7 kmの標高差300 mなど）を、岩・雪・ツンドラのバイオームの何割が満たすか。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "規模感もかなり足りませんでした",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 2,
+   "fix": {
+    "owner": "upper",
+    "where": "Assets/Scripts/RegionMap/Core/RegionGenerator.cs・RegionSpec.cs（UpliftMeters・MountainAmount とバイオームの決め方）",
+    "approach": "起伏の小さい所を岩・雪・ツンドラにしない（バイオームを起伏で決める）か、山地の起伏を大きくする"
+   }
+  },
+  {
+   "id": "terrain.scale.horizon",
+   "kind": "scale",
+   "title": "山地に立つと周りの山が大きく見える",
+   "metric": "scale.horizon_angle_p50_deg",
+   "probe": "vastcore.terrain",
+   "applies_to": {
+    "biome": [
+     "rock",
+     "tundra",
+     "snow"
+    ]
+   },
+   "direction": "min",
+   "warn": 5.0,
+   "fail": 2.0,
+   "allowed_fail_share": 0.25,
+   "provenance": "agent_proposal",
+   "basis": "地上（目の高さ1.7 m）から72方位を20 kmまで見た地平線の見上げ角の中央値。参照の実測が無いので、本人が「規模感が足りない」と見た2026-12-20の状態の中央値（約2度）を fail の線にした（指摘の状態を下限にする決め方）。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "規模感もかなり足りませんでした",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 2,
+   "fix": {
+    "owner": "upper",
+    "where": "Assets/Scripts/RegionMap/Core/RegionGenerator.cs",
+    "approach": "山地の谷を深く・尾根を高くする（谷と尾根の差）。地点の置き方が尾根の上に偏っていないかも見る"
+   }
+  },
+  {
+   "id": "world.coverage.dive_packages",
+   "kind": "coverage",
+   "title": "作り込んだ見た目が世界のどこでも効く",
+   "metric": "coverage.dive_package_share",
+   "probe": "vastcore.coverage",
+   "direction": "min",
+   "warn": 0.8,
+   "fail": 0.5,
+   "provenance": "agent_proposal",
+   "basis": "陸の面積のうち、そのバイオームを受け持つ環境パッケージが探索の世界に入っている（diveIntegrationStatus=done、partial は半分）割合。対応表は docs/quality/coverage-map.json。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "ワールドマップの作り込みが普遍化出来ていない",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 1,
+   "fix": {
+    "owner": "upper",
+    "where": "docs/02_design/environment-readiness.json の biomes（面積の大きい順に組み込む）",
+    "approach": "面積の大きいバイオームの受け持ちパッケージから探索の世界へ組み込む。部分は coverage.biome_dive_weight で順を見る"
+   }
+  },
+  {
+   "id": "world.coverage.biome_dive",
+   "kind": "coverage",
+   "title": "広いバイオームほど作り込みが入っている",
+   "metric": "coverage.biome_dive_weight",
+   "probe": "vastcore.coverage",
+   "direction": "min",
+   "warn": 1.0,
+   "fail": 0.5,
+   "provenance": "agent_proposal",
+   "basis": "バイオームごとの組み込みの度合い（done 1・partial 0.5・その他 0）。落ちた行は面積の大きい順に直す。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "ワールドマップの作り込みが普遍化出来ていない",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 2,
+   "fix": {
+    "owner": "upper",
+    "where": "docs/02_design/environment-readiness.json",
+    "approach": "同上"
+   }
+  },
+  {
+   "id": "world.coverage.ecology",
+   "kind": "coverage",
+   "title": "陸のどこでも3Dの植生・岩の散布が付く",
+   "metric": "coverage.ecology_profile_share",
+   "probe": "vastcore.terrain",
+   "direction": "min",
+   "warn": 0.95,
+   "fail": 0.8,
+   "provenance": "agent_proposal",
+   "basis": "陸の面積のうち、バイオームに生態の層（RegionBiomeEcology.ProfileIdFor）の定義がある割合。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "ワールドマップの作り込みが普遍化出来ていない",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 3,
+   "fix": {
+    "owner": "upper",
+    "where": "Assets/Scripts/RegionMap/Core/RegionBiomeEcology.cs と Assets/Resources/RegionMap3D/Biomes/",
+    "approach": "定義の無いバイオーム（砂漠・サバンナなど）の生態の層を足す"
+   }
+  },
+  {
+   "id": "asset.catalog_size",
+   "kind": "consistency",
+   "title": "モデルの大きさが目録（DS-011）の寸法と合う",
+   "metric": "asset.catalog_extent_ratio_log10",
+   "probe": "vastcore.assets",
+   "direction": "max",
+   "warn": 0.176,
+   "fail": 0.301,
+   "provenance": "agent_proposal",
+   "basis": "Lod0 の FBX の最大寸法と、目録の dimensionsM の最大寸法の比（log10）。1.5倍で warn、2倍で fail。倒れた・欠けた形の変種は小さくてよい場合があるので、落ちた行は変種の名前を見て判断する。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "モデル自体の差し替えの必要がより多くある",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 2,
+   "fix": {
+    "owner": "upper",
+    "where": "docs/02_design/environment-props-catalog.json（dimensionsM）か、Assets/Art/Models/ の該当 FBX",
+    "approach": "置き方の計算は目録の寸法を使うので、どちらが正しいかを決めてそろえる"
+   }
+  },
+  {
+   "id": "asset.lod_size",
+   "kind": "consistency",
+   "title": "LOD を切り替えても大きさが変わらない",
+   "metric": "asset.lod_extent_ratio_log10",
+   "probe": "vastcore.assets",
+   "direction": "max",
+   "warn": 0.05,
+   "fail": 0.1,
+   "provenance": "agent_proposal",
+   "basis": "Lod1 と Lod0 の最大寸法の比（log10）。12%で warn、26%で fail（切り替わる瞬間に大きさが跳ねて見える）。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "モデル自体の差し替えの必要がより多くある",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 2,
+   "fix": {
+    "owner": "upper",
+    "where": "Assets/Art/Models/ の該当 Lod1",
+    "approach": "Lod1 を Lod0 から作り直す（間引くだけで外形を保つ）"
+   }
+  },
+  {
+   "id": "asset.density_consistency",
+   "kind": "consistency",
+   "title": "同じ種類のモデルで細かさがそろう",
+   "metric": "asset.density_spread_log10",
+   "probe": "vastcore.assets",
+   "applies_to": {
+    "extent_m_max": 50
+   },
+   "direction": "max",
+   "warn": 0.7,
+   "fail": 1.0,
+   "provenance": "agent_proposal",
+   "basis": "同じフォルダ（種類）のモデルの面の細かさ（三角形/外接箱の表面 m²）の中央値からの離れ（log10）。5倍で warn、10倍で fail。粗いモデルと細かいモデルが並ぶと不揃いに見える。50 mを超える地面・水面は除く。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "モデル自体の差し替えの必要がより多くある",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 3,
+   "fix": {
+    "owner": "upper",
+    "where": "該当 FBX（粗い側を差し替えるか、細かすぎる側を間引く）",
+    "approach": "同じ種類で採用する細かさの幅を決め、外れたモデルを差し替える"
+   }
+  },
+  {
+   "id": "asset.untextured",
+   "kind": "consistency",
+   "title": "単色のマテリアルのままのモデルが無い",
+   "metric": "asset.untextured_material_share",
+   "probe": "vastcore.assets",
+   "direction": "max",
+   "warn": 0.0,
+   "fail": 0.5,
+   "provenance": "agent_proposal",
+   "basis": "FBX に割り当てた Unity のマテリアルのうち、基本色のテクスチャが無いものの割合（DS-015 のプリミティブ単色の最終利用禁止）。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "モデル自体の差し替えの必要がより多くある",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 3,
+   "fix": {
+    "owner": "upper",
+    "where": "該当 FBX の .meta が指すマテリアル",
+    "approach": "テクスチャを付けるか、共有の材質へ置き換える"
+   }
+  },
+  {
+   "id": "asset.uv",
+   "kind": "consistency",
+   "title": "模様を貼れる（UV がある）",
+   "metric": "asset.has_uv",
+   "probe": "vastcore.assets",
+   "direction": "min",
+   "fail": 0.5,
+   "provenance": "agent_proposal",
+   "basis": "UV の無いモデルは単色にしかならない。",
+   "origin": [
+    {
+     "date": "2026-12-20",
+     "words": "モデル自体の差し替えの必要がより多くある",
+     "source": "Duet（チャット）"
+    }
+   ],
+   "priority": 3,
+   "fix": {
+    "owner": "upper",
+    "where": "該当 FBX",
+    "approach": "UV を付けて書き出し直す"
+   }
+  }
+ ]
+}

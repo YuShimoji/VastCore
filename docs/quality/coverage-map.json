@@ -1,0 +1,23 @@
+{
+  "kit": "quality-kit/1",
+  "provenance": "agent_proposal",
+  "note": "地域のバイオーム（RegionBiome）と、その見た目を受け持つ環境パッケージ（environment-readiness.json の biomes[].id）の対応。2026-12-20 開発担当の案。本人が直したら provenance を human にする。",
+  "statusWeight": {
+    "done": 1.0,
+    "partial": 0.5,
+    "in_progress": 0.0,
+    "not_started": 0.0
+  },
+  "biomes": {
+    "desert": ["sandstone_mesa"],
+    "savanna": ["grassland", "sandstone_mesa"],
+    "grassland": ["grassland"],
+    "forest": ["woodland_park"],
+    "rainforest": ["woodland_park"],
+    "taiga": ["woodland_park"],
+    "tundra": ["alpine_river"],
+    "rock": ["alpine_river"],
+    "snow": ["alpine_river"],
+    "coast": ["coast_beach", "sea_cliff_cove", "water_shore"]
+  }
+}

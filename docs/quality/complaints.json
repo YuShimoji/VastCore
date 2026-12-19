@@ -1,0 +1,94 @@
+{
+ "kit": "quality-kit/1",
+ "project": "VastCore",
+ "note": "本人の指摘と、それを捉える基準の対応。指摘が来たら必ずここに1行足し、基準が無ければ基準を作る（基準が無い指摘は judge が「検査の穴」として盤に出す）。status は本人の確認で resolved にする。",
+ "complaints": [
+  {
+   "id": "C-20261220-1",
+   "date": "2026-12-20",
+   "words": "ワールドマップの作り込みが普遍化出来ていない",
+   "source": "Duet（チャット、探索版の画面を見て）",
+   "status": "open",
+   "criteria": [
+    "world.coverage.dive_packages",
+    "world.coverage.biome_dive",
+    "world.coverage.ecology"
+   ]
+  },
+  {
+   "id": "C-20261220-2",
+   "date": "2026-12-20",
+   "words": "モデル自体の差し替えの必要がより多くある",
+   "source": "Duet（チャット）",
+   "status": "open",
+   "criteria": [
+    "asset.catalog_size",
+    "asset.lod_size",
+    "asset.density_consistency",
+    "asset.untextured",
+    "asset.uv"
+   ]
+  },
+  {
+   "id": "C-20261220-3",
+   "date": "2026-12-20",
+   "words": "自動生成のマップにも切れ目のようなものが有りました",
+   "source": "Duet（チャット）",
+   "status": "open",
+   "criteria": [
+    "terrain.seam.near_height",
+    "terrain.seam.mid_height",
+    "terrain.seam.near_albedo",
+    "terrain.seam.mid_albedo",
+    "terrain.seam.lod_step",
+    "terrain.seam.lod_color",
+    "terrain.relief.grid_crease",
+    "terrain.texture.patch_lines"
+   ]
+  },
+  {
+   "id": "C-20261220-4",
+   "date": "2026-12-20",
+   "words": "地面地形の山肌ものっぺりとしていて",
+   "source": "Duet（チャット）",
+   "status": "open",
+   "criteria": [
+    "terrain.relief.fine_detail",
+    "terrain.relief.grid_crease",
+    "terrain.relief.steep_faces"
+   ]
+  },
+  {
+   "id": "C-20261220-5",
+   "date": "2026-12-20",
+   "words": "規模感もかなり足りませんでした",
+   "source": "Duet（チャット）",
+   "status": "open",
+   "criteria": [
+    "terrain.scale.mountain_relief",
+    "terrain.scale.horizon"
+   ]
+  },
+  {
+   "id": "C-20261125-1",
+   "date": "2026-11-25",
+   "words": "のっぺりしており初期状態のTerrainという感じなので直したいです。",
+   "source": "USER_REQUEST_LEDGER.md（3D化の試作のUnityの絵）",
+   "status": "open",
+   "criteria": [
+    "terrain.relief.fine_detail",
+    "terrain.relief.grid_crease"
+   ]
+  },
+  {
+   "id": "C-20261129-1",
+   "date": "2026-11-29",
+   "words": "木や建物が粗いポリゴンで、かなりチープな見た目になっています。",
+   "source": "USER_REQUEST_LEDGER.md（段9の素材）",
+   "status": "open",
+   "criteria": [
+    "asset.density_consistency"
+   ]
+  }
+ ]
+}

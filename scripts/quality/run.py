@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""品質の自動検査を1コマンドで回す（docs/quality/README.md）。Unity は使わない。
+
+  python scripts/quality/run.py                 # 測定 → 判定 → 盤（docs/quality/BOARD.md）の更新
+  python scripts/quality/run.py --no-assets     # モデルの測定を飛ばす（git LFS の実体が無い端末）
+  python scripts/quality/run.py --seed 9 --grid 6 --out D:/AI-Runs/VastCore/quality/<名前>
+
+出力先の既定は D:/AI-Runs/VastCore/quality/<日時>（D: が無い端末は artifacts/quality/<日時>）。
+前回の判定（同じ親フォルダの一番新しい judgment.json）と比べ、新しく落ちた・直った基準を出す。
+終了コード: 0 = fail なし、1 = fail あり、2 = 測定か入力の失敗。
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+def run(cmd, **kw):
+    print("$", " ".join(str(c) for c in cmd), flush=True)
+    return subprocess.run([str(c) for c in cmd], cwd=REPO, **kw)
+
+
+def dotnet_tfm_args():
+    try:
+        out = subprocess.run(["dotnet", "--list-sdks"], capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        print("dotnet SDK が見つからない（.NET 9 か 8 を入れる）", file=sys.stderr)
+        return None
+    majors = [int(m.group(1)) for m in re.finditer(r"^(\d+)\.", out, re.M)]
+    if not majors:
+        return None
+    return [] if max(majors) >= 9 else [f"-p:QpTfm=net{max(majors)}.0"]
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--seed", type=int, default=9)
+    ap.add_argument("--grid", type=int, default=6, help="地域を grid×grid に分けて各升から1地点")
+    ap.add_argument("--plain", action="store_true", help="現代の街・水路・道路を入れない（既定は探索版と同じく入れる）")
+    ap.add_argument("--no-assets", action="store_true")
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--no-board", action="store_true", help="docs/quality/BOARD.md を書き換えない")
+    a = ap.parse_args(argv)
+
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    base = Path("D:/AI-Runs/VastCore/quality") if Path("D:/").exists() else REPO / "artifacts" / "quality"
+    out = (a.out or base / f"{stamp}-seed{a.seed}").resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
+
+    tfm = dotnet_tfm_args()
+    if tfm is None:
+        return 2
+    if run(["dotnet", "build", "tools/QualityProbe", "-c", "Release", "-v", "q", "-nologo", *tfm]).returncode != 0:
+        return 2
+    dlls = sorted((REPO / "artifacts/quality-probe/bin/Release").glob("net*/QualityProbe.dll"), key=lambda p: p.stat().st_mtime)
+    if not dlls:
+        print("QualityProbe.dll が見つからない", file=sys.stderr)
+        return 2
+    probe = ["dotnet", dlls[-1], "--seed", a.seed, "--grid", a.grid, "--out", out / "terrain", "--commit", commit]
+    if not a.plain:
+        probe += ["--modern", "--water", "--streets"]
+    if run(probe).returncode != 0:
+        return 2
+    measurements = [out / "terrain/measurements.json"]
+    if run([sys.executable, "scripts/quality/probe_coverage.py", "--terrain", out / "terrain/measurements.json",
+            "--out", out / "coverage"]).returncode != 0:
+        return 2
+    measurements.append(out / "coverage/measurements.json")
+    if not a.no_assets:
+        if run([sys.executable, "scripts/quality/probe_assets.py", "--out", out / "assets", "--commit", commit]).returncode != 0:
+            return 2
+        measurements.append(out / "assets/measurements.json")
+
+    previous = None
+    for p in sorted(out.parent.glob("*/judgment/judgment.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+        if out not in p.parents:
+            previous = p
+            break
+    cmd = [sys.executable, "scripts/quality/judge.py", "--criteria", "docs/quality/criteria.json",
+           "--complaints", "docs/quality/complaints.json", "--out", out / "judgment"]
+    for m in measurements:
+        cmd += ["--measurements", m]
+    if previous:
+        cmd += ["--previous", previous]
+    if not a.no_board:
+        cmd += ["--board", "docs/quality/BOARD.md"]
+    code = run(cmd).returncode
+    print(f"結果: {out / 'judgment/report.md'}（直しの票は {out / 'judgment/fix-cards'}）")
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

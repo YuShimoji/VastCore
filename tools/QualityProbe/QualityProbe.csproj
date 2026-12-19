@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    品質の自動検査（docs/quality/README.md）の地形の測定。Unity を起動せずに、
+    Player と同じ RegionChunkBuilder でチャンクを作り、継ぎ目・起伏・規模・適用範囲を測る。
+    Assets/Scripts/RegionMap/Core のソースをそのままコンパイルする（複製しない）。
+    TargetFramework は既定 net9.0。.NET 8 SDK しか無い環境では -p:QpTfm=net8.0。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework Condition="'$(QpTfm)' == ''">net9.0</TargetFramework>
+    <TargetFramework Condition="'$(QpTfm)' != ''">$(QpTfm)</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Optimize>true</Optimize>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RollForward>Major</RollForward>
+    <NoWarn>$(NoWarn);CS0162;CS0414;CS0649;CS0169</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="TerrainProbes.cs" />
+    <Compile Include="..\RegionMapPreview\PngWriter.cs" Link="PngWriter.cs" />
+    <Compile Include="..\..\Assets\Scripts\RegionMap\Core\**\*.cs" LinkBase="Core" />
+  </ItemGroup>
+
+</Project>

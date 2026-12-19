@@ -1,0 +1,156 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Text;
+
+namespace Vastcore.RegionMap.Quality
+{
+    /// <summary>
+    /// 品質の自動検査の地形の測定（docs/quality/README.md）。
+    /// Player と同じ生成（RegionGenerator・RegionChunkBuilder）で、地域全体から層別に選んだ地点を測る。
+    /// 見せ場として作り込んだ地点だけでなく、地域のどこでも同じ質かを見るため、地点は格子から自動で選ぶ。
+    /// 出力は measurements.json（共通の形。合否は scripts/quality/judge.py が基準の台帳で付ける）。
+    ///
+    /// 使い方:
+    ///   dotnet run -c Release --project tools/QualityProbe -- --seed 9 --modern --water --streets --grid 6 --out D:/AI-Runs/VastCore/quality/run1
+    /// </summary>
+    internal static class Program
+    {
+        private static int Main(string[] args)
+        {
+            var spec = new RegionSpec { NameStyle = RegionNameStyle.Systematic };
+            string outDir = "artifacts/quality-probe/out";
+            int grid = 6;
+            bool sites = true;
+            string commit = "";
+            for (int a = 0; a < args.Length; a++)
+            {
+                string value = a + 1 < args.Length ? args[a + 1] : null;
+                switch (args[a])
+                {
+                    case "--seed": spec.Seed = int.Parse(value); a++; break;
+                    case "--res": spec.Resolution = int.Parse(value); a++; break;
+                    case "--modern": spec.ModernDevelopment = true; break;
+                    case "--water": RegionChunkBuilder.WaterChannels = true; break;
+                    case "--streets": RegionChunkBuilder.StreetMeshes = true; break;
+                    case "--grid": grid = int.Parse(value); a++; break;
+                    case "--no-sites": sites = false; break;
+                    case "--out": outDir = value; a++; break;
+                    case "--commit": commit = value; a++; break;
+                    default:
+                        Console.Error.WriteLine("unknown argument: " + args[a]);
+                        return 2;
+                }
+            }
+
+            Directory.CreateDirectory(outDir);
+            var clock = Stopwatch.StartNew();
+            Console.WriteLine($"generate seed {spec.Seed} res {spec.Resolution} modern {spec.ModernDevelopment}");
+            RegionData region = RegionGenerator.Generate(spec);
+            Console.WriteLine($"  {clock.Elapsed.TotalSeconds:F1}s");
+
+            var sink = new MeasurementSink();
+            string tag = "seed" + spec.Seed;
+
+            // 1. 地域全体（規模と適用範囲）
+            RegionScaleProbe.Measure(region, tag, sink, outDir);
+            Console.WriteLine($"  region measured {clock.Elapsed.TotalSeconds:F1}s");
+
+            // 2. 地点（継ぎ目と起伏）。格子の各升から陸の点を1つ、加えて地点（遺構など）すべて
+            var points = SamplePoints.Pick(region, grid, sites);
+            Console.WriteLine($"  {points.Count} sample points");
+            var chunkProbe = new ChunkProbe(region, tag, sink, outDir);
+            foreach (var p in points)
+            {
+                chunkProbe.Measure(p);
+                Console.WriteLine($"  {p.Label} {clock.Elapsed.TotalSeconds:F1}s");
+            }
+            chunkProbe.WriteEvidence();
+
+            var run = new Dictionary<string, string>
+            {
+                ["seed"] = spec.Seed.ToString(CultureInfo.InvariantCulture),
+                ["resolution"] = spec.Resolution.ToString(CultureInfo.InvariantCulture),
+                ["modern"] = spec.ModernDevelopment ? "true" : "false",
+                ["water"] = RegionChunkBuilder.WaterChannels ? "true" : "false",
+                ["streets"] = RegionChunkBuilder.StreetMeshes ? "true" : "false",
+                ["grid"] = grid.ToString(CultureInfo.InvariantCulture),
+                ["samples"] = points.Count.ToString(CultureInfo.InvariantCulture),
+                ["commit"] = commit,
+                ["seconds"] = clock.Elapsed.TotalSeconds.ToString("F1", CultureInfo.InvariantCulture),
+            };
+            string file = Path.Combine(outDir, "measurements.json");
+            sink.Write(file, "vastcore.terrain", "1", run);
+            Console.WriteLine("wrote " + file);
+            return 0;
+        }
+    }
+
+    /// <summary>測定値1件。合否は付けない（judge.py が基準の台帳で付ける）。</summary>
+    internal sealed class Measurement
+    {
+        public string Metric;
+        public string Subject;
+        public double Value;
+        public string Unit;
+        public string Where;
+        public string Evidence;
+    }
+
+    internal sealed class MeasurementSink
+    {
+        private readonly List<Measurement> _items = new List<Measurement>();
+
+        public void Add(string metric, string subject, double value, string unit, string where = null, string evidence = null)
+        {
+            if (double.IsNaN(value) || double.IsInfinity(value)) return;
+            _items.Add(new Measurement { Metric = metric, Subject = subject, Value = value, Unit = unit, Where = where, Evidence = evidence });
+        }
+
+        public void Write(string file, string probe, string version, Dictionary<string, string> run)
+        {
+            var sb = new StringBuilder();
+            sb.Append("{\n  \"kit\": \"quality-kit/1\",\n");
+            sb.Append("  \"probe\": ").Append(Json(probe)).Append(",\n");
+            sb.Append("  \"probe_version\": ").Append(Json(version)).Append(",\n");
+            sb.Append("  \"measured_at\": ").Append(Json(DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture))).Append(",\n");
+            sb.Append("  \"run\": {");
+            bool first = true;
+            foreach (var kv in run)
+            {
+                sb.Append(first ? "\n" : ",\n").Append("    ").Append(Json(kv.Key)).Append(": ").Append(Json(kv.Value));
+                first = false;
+            }
+            sb.Append("\n  },\n  \"measurements\": [");
+            for (int i = 0; i < _items.Count; i++)
+            {
+                var m = _items[i];
+                sb.Append(i == 0 ? "\n" : ",\n").Append("    {\"metric\": ").Append(Json(m.Metric))
+                    .Append(", \"subject\": ").Append(Json(m.Subject))
+                    .Append(", \"value\": ").Append(m.Value.ToString("0.######", CultureInfo.InvariantCulture))
+                    .Append(", \"unit\": ").Append(Json(m.Unit));
+                if (m.Where != null) sb.Append(", \"where\": ").Append(Json(m.Where));
+                if (m.Evidence != null) sb.Append(", \"evidence\": ").Append(Json(m.Evidence));
+                sb.Append("}");
+            }
+            sb.Append("\n  ]\n}\n");
+            File.WriteAllText(file, sb.ToString(), new UTF8Encoding(false));
+        }
+
+        private static string Json(string s)
+        {
+            if (s == null) return "null";
+            var sb = new StringBuilder("\"");
+            foreach (char c in s)
+            {
+                if (c == '"' || c == '\\') sb.Append('\\').Append(c);
+                else if (c == '\n') sb.Append("\\n");
+                else if (c < 0x20) sb.Append("\\u").Append(((int)c).ToString("x4"));
+                else sb.Append(c);
+            }
+            return sb.Append('"').ToString();
+        }
+    }
+}

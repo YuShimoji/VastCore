@@ -33,6 +33,9 @@ infer current acceptance or compile status from historical notes in this file.
 - World-level product purpose: `docs/SSOT_WORLD.md`
 - Spec registry: `docs/spec-index.json`
 - Task index: `docs/tasks/TASK_INDEX.md`
+- Automatic quality checks (terrain seams/relief/scale, coverage, model
+  consistency; no Unity): `docs/quality/README.md`, current failures in
+  `docs/quality/BOARD.md`, run `python scripts/quality/run.py`
 - Document map: `docs/NAV.md`
 
 ## Architecture Anchors
