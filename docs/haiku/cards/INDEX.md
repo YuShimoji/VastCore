@@ -18,10 +18,10 @@
 
 | ID | 種類 | 終わると分かること | Status |
 |---|---|---|---|
-| [HK-VC-002](HK-VC-002.md) | 調査 | Unity なしで地図を作る RegionMapPreview の全オプションと使い方 | open |
+| [HK-VC-002](HK-VC-002.md) | 調査 | Unity なしで地図を作る RegionMapPreview の全オプションと使い方 | taken（12-20 04:56） |
 | [HK-VC-005](HK-VC-005.md) | 定型の検証 | `check-foundation.ps1` の6検査の所要時間と、失敗したときの読み方 | open |
 | [HK-VC-004](HK-VC-004.md) | 調査 | `scripts/` の道具44本が何をし、Unity や GPU 枠が要るか | open |
-| [HK-VC-001](HK-VC-001.md) | 構造の書き出し | 29個のアセンブリの依存地図 | open |
+| [HK-VC-001](HK-VC-001.md) | 構造の書き出し | 29個のアセンブリの依存地図 | done（U9 の Haiku が最初に回した。結果は out） |
 | [HK-VC-006](HK-VC-006.md) | 調査 | 再開時に読む文書の参照切れ | open |
 
 ## 後回し

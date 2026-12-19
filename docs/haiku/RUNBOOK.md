@@ -15,6 +15,10 @@
 6. カードの「確認方法」を実行し、「完了条件」を満たすか自分で確かめる。
 7. カードの `Status:` を `done <日時>`（満たさないときは `returned <日時> <理由の分類>`）にし、カードと結果の2ファイルだけを commit して push する。メッセージは `haiku: <ID> <結論の一言>`。
 
+## 日時の取り方
+
+日時は日本時間で書く。Git Bash では `TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M'`、PowerShell では `[TimeZoneInfo]::ConvertTimeBySystemTimeZoneId((Get-Date), 'Tokyo Standard Time').ToString('yyyy-MM-dd HH:mm')` で取る（`date` だけだと UTC が出る端末がある）。
+
 ## 全カード共通でしてはいけないこと
 
 - カードの「書いてよい場所」以外を変える。特に、状態文書（`CONTINUATION.md`・`docs/runtime-state.md` など）、`AGENTS.md`、規則文書、ソースコード、設定、`.meta`。
