@@ -1,6 +1,6 @@
 # HK-VC-003 判断待ち V2 の4案で seed 9 の都市がどう動くかを並べる
 
-Status: open
+Status: hold 2026-12-20 探索 v1 の計画で V2 を 0 に仮決めしたため後回し（本人が V2 を見直すときに open に戻す）
 種類: 試作（比較材料づくり）
 基準: branch `codex/vc-development-readiness-20260711`（commit `0921218` 以降）
 大きさ: 読むファイル2本、実行4回、30分以内の想定
