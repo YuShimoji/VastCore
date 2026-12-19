@@ -1,6 +1,6 @@
 # 品質の盤（自動生成。手で書き換えない）
 
-2026-12-19 21:01 の判定（seed=9, samples=43, commit=0e3c598）。上から順に直す。生成は `judge.py --board`。直したら同じ測定を回し直し、行が消えることを確かめる。
+2026-12-19 21:07 の判定。測定: vastcore.terrain（seed=9, samples=43, commit=b291cf8）、vastcore.coverage（seed=9）、vastcore.assets（fbx=556, commit=b291cf8）。上から順に直す。生成は `judge.py --board`。直したら同じ測定を回し直し、行が消えることを確かめる。
 
 | 順 | 判定 | 基準 | 落ちた数 | 最悪 | 担当 | 直す場所 |
 |---|---|---|---|---|---|---|

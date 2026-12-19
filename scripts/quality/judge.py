@@ -325,9 +325,12 @@ def write_cards(out: Path, results):
 
 def write_board(board: Path, results, gaps, runs):
     stamp = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M")
-    run = runs[0].get("run", {}) if runs else {}
+    probes = []
+    for run in runs:
+        info = ", ".join(f"{k}={v}" for k, v in run.get("run", {}).items() if k in ("seed", "commit", "samples", "videos", "recipes", "fbx") and v)
+        probes.append(f"{run.get('probe')}" + (f"（{info}）" if info else ""))
     lines = ["# 品質の盤（自動生成。手で書き換えない）", "",
-             f"{stamp} の判定（{', '.join(f'{k}={v}' for k, v in run.items() if k in ('seed', 'commit', 'samples') and v)}）。"
+             f"{stamp} の判定。測定: {'、'.join(probes)}。"
              "上から順に直す。生成は `judge.py --board`。直したら同じ測定を回し直し、行が消えることを確かめる。", "",
              "| 順 | 判定 | 基準 | 落ちた数 | 最悪 | 担当 | 直す場所 |", "|---|---|---|---|---|---|---|"]
     for i, r in enumerate(board_lines(results), 1):
