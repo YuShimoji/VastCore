@@ -1,6 +1,6 @@
 # HK-VC-104 地図の生成と拡大の待ち時間を Unity なしで測る
 
-Status: open
+Status: taken claude-haiku-5-5 2026-12-20 05:14 JST
 種類: 定型の検証
 基準: branch `codex/vc-development-readiness-20260711`（commit `e068fab` 以降）
 大きさ: 実行9〜12回、30分以内の想定
