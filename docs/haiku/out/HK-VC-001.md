@@ -1,7 +1,7 @@
 # HK-VC-001 結果
 
 Status: done
-実行: Claude Haiku 5.5 (claude-haiku-5-5) 2026-12-19 19:54 JST（機器の時計。カードの日付 2026-12-20 とは1日ずれている） / 基準 commit 7096bad7
+実行: Claude Haiku 5.5 (claude-haiku-5-5) 2026-12-20 04:54 JST（当初 UTC を JST と書いていたのを上位が直した） / 基準 commit 7096bad7
 
 ## 結論
 - `check-assemblies.py` は asmdef 29 件、error 0・warning 0、終了コード 0。Mermaid 出力も終了コード 0。

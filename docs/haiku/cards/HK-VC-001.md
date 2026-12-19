@@ -1,6 +1,6 @@
 # HK-VC-001 アセンブリの依存地図を書き出す
 
-Status: done 2026-12-19 19:55 JST
+Status: accepted 2026-12-20 05:10 JST（done 2026-12-20 04:55 JST。当初 UTC を JST と書いていたのを上位が直した）
 種類: 構造の書き出し
 基準: branch `codex/vc-development-readiness-20260711`（commit `0921218` 以降）
 大きさ: 読むファイル2本、15分以内の想定
