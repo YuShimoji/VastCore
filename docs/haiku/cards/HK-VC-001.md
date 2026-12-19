@@ -1,6 +1,6 @@
 # HK-VC-001 アセンブリの依存地図を書き出す
 
-Status: taken Claude Haiku 5.5 (claude-haiku-5-5) 2026-12-19 19:54 JST
+Status: done 2026-12-19 19:55 JST
 種類: 構造の書き出し
 基準: branch `codex/vc-development-readiness-20260711`（commit `0921218` 以降）
 大きさ: 読むファイル2本、15分以内の想定
