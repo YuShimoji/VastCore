@@ -1,6 +1,6 @@
 # HK-VC-103 記録に残っている探索を止める不具合の候補を洗い出す
 
-Status: taken Haiku 5.5 2026-12-20 05:11 JST
+Status: done Haiku 5.5 2026-12-20 05:13 JST
 種類: 調査
 基準: branch `codex/vc-development-readiness-20260711`（commit `e068fab` 以降）
 大きさ: 読むファイル6本前後、30分以内の想定
