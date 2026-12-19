@@ -22,12 +22,12 @@ Status: open
 2. GPU の枠を取る（Player は GPU を使うので、他の撮影と重ねない）。
    `pwsh scripts/unity-slot.ps1 acquire -Kind visual -Holder 'Haiku HK-VC-106' -Purpose '探索版 Player の通し試験2回' -Minutes 30 -Restore '戻す物なし（Player の実行だけ）' -Resume 'docs/haiku/cards/HK-VC-106.md'`
    取れなかったら（終了コードが0でない）、出力の最後10行を結果に書いて returned（待ち）にする。
-3. 試験を2回回す。1回ごとに終わるまで待つ（約3分、15分で打ち切り）。
+3. 試験を2回回す。1回ごとに終わるまで待つ（約5〜8分、20分で打ち切り）。
    `pwsh scripts/exploration-player.ps1 -Mode smoke -Out D:/AI-Runs/VastCore/haiku/HK-VC-106/run1`
    `pwsh scripts/exploration-player.ps1 -Mode smoke -Out D:/AI-Runs/VastCore/haiku/HK-VC-106/run2`
-   それぞれの終了コード（0 通過・1 止める不具合あり・2 試験できず）を記録する。
+   それぞれの終了コード（0 通過・1 止める不具合あり、または完了条件 K1〜K8 に不合格あり・2 試験できず）を記録する。2026-12-20 から試験は一巡のあとに水の下の地点と散らした地点にも降りるので、1回 約5〜8分かかる。
 4. 枠を返す：`pwsh scripts/unity-slot.ps1 release -Kind visual -Holder 'Haiku HK-VC-106' -Note '通し試験2回'`
-5. 2回の `results.md` を読み、表にする：巡ごとに「サーチ・降下（秒）・徒歩（m）・バギー（m）・チャンクの境（回）・ドローン・地面（最小の高さ）・帰還（秒）・発見済み・保存と復元」の結果と、「止める」の付いた行の全文。区間の表からは各巡の「降下」と「徒歩」の最長フレーム ms を写す。エラーのログがあれば先頭5行を写す。
+5. 2回の `results.md` を読み、表にする：巡ごとに「サーチ・降下（秒）・徒歩（m）・バギー（m）・チャンクの境（回）・ドローン・地面（最小の高さ）・帰還（秒）・発見済み・保存と復元」の結果と、「止める」の付いた行の全文。区間の表からは各巡の「降下」と「徒歩」の最長フレーム ms を写す。エラーのログがあれば先頭5行を写す。`results.md` の先頭の「完了条件（K1〜K8）」の表も、回ごとに値と合否を写す。
 
 ## やってはいけないこと
 

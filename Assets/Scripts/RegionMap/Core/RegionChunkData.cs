@@ -104,6 +104,9 @@ namespace Vastcore.RegionMap
         /// </summary>
         public static bool WaterChannels;
 
+        /// <summary>探索版の起伏の強さ（0 で既定のまま）。<c>RegionChunkStreamer</c> が起動引数 <c>-terrainRelief</c> から決める。</summary>
+        internal static float ExtraRelief;
+
         /// <summary>
         /// 近景のチャンクで、2D の地図と同じ街路を立体の道路（車道・縁石・側溝・歩道・標示）にし、その下の地形を道路の高さへ下げるか。
         /// 地域探索では <c>RegionChunkStreamer</c> が起動引数 <c>-regionStreets</c> から決める。Unity での確認が済むまでは既定で切る。
@@ -466,9 +469,13 @@ namespace Vastcore.RegionMap
             float ridged = RegionNoise.Ridged((float)(worldX / 260.0), (float)(worldY / 260.0), 3, seed + 212u);
             float fine = RegionNoise.Fbm((float)(worldX / 46.0), (float)(worldY / 46.0), 2, seed + 213u);
             float coastRamp = RegionNoise.Smooth(0f, 18f, baseH);
-            float amp = (0.8f + 0.24f * localRelief) * coastRamp;
+            float amp = (0.8f + 0.24f * localRelief) * coastRamp * (1f + 0.5f * ExtraRelief);
             float height = baseH + amp * (0.65f * broad + 0.55f * (ridged - 0.45f)) +
                 (0.4f + 0.04f * localRelief) * coastRamp * fine;
+            // 探索版の起伏（-terrainRelief）：山肌の 8〜30 m の凹凸を足し、中くらいの起伏を強める。既定は 0 で変えない
+            if (ExtraRelief > 0f)
+                height += ExtraRelief * (0.5f + 0.03f * localRelief) * coastRamp *
+                          RegionNoise.Fbm((float)(worldX / 14.0), (float)(worldY / 14.0), 3, seed + 214u);
             return Math.Max(0.1f, height);
         }
 
@@ -481,9 +488,17 @@ namespace Vastcore.RegionMap
 
             int coarse = region.Resolution;
             float coarseCell = region.CellMeters;
-            sampleOutside = (x, y) => SampleCoarseBilinear(region.Height, coarse,
-                (float)((minEastM + x * (double)cell) / coarseCell - 0.5),
-                (float)((minSouthM + y * (double)cell) / coarseCell - 0.5));
+            uint seed = unchecked((uint)region.Spec.Seed * 1597334677u + 3812015801u);
+            // 遠景も中景・近景と同じ起伏の式で高さを作る。補間だけだと、細かい輪との境で数十 m の差を
+            // 遠景の1マスで埋める壁（切れ目に見える段）ができていた（2026-12-20 探索 v1 の所見）
+            Func<double, double, float> heightAt = (worldX, worldY) =>
+            {
+                WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
+                int sx = ClampInt((int)Math.Floor(qx + 0.5f), 0, coarse - 1);
+                int sy = ClampInt((int)Math.Floor(qy + 0.5f), 0, coarse - 1);
+                return DetailHeight(SampleCoarseBilinear(region.Height, coarse, qx, qy), region.Height, coarse, sx, sy, worldX, worldY, seed);
+            };
+            sampleOutside = (x, y) => heightAt(minEastM + x * (double)cell, minSouthM + y * (double)cell);
 
             Parallel.For(0, n, y =>
             {
@@ -492,7 +507,7 @@ namespace Vastcore.RegionMap
                 {
                     int idx = x + y * n;
                     float gx = (float)((minEastM + x * (double)cell) / coarseCell - 0.5);
-                    float h = SampleCoarseBilinear(region.Height, coarse, gx, gy);
+                    float h = heightAt(minEastM + x * (double)cell, minSouthM + y * (double)cell);
                     data.Height[idx] = h;
                     data.Temperature[idx] = SampleCoarseBilinear(region.Temperature, coarse, gx, gy);
                     data.Moisture[idx] = SampleCoarseBilinear(region.Moisture, coarse, gx, gy);

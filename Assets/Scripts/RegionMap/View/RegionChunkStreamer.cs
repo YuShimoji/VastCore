@@ -39,6 +39,22 @@ namespace Vastcore.RegionMap
         public RegionTraversalSpec TraversalSpec { get; private set; } = new RegionTraversalSpec();
 
         public int LoadedChunkCount { get { return _loaded.Count; } }
+        /// <summary>読み込み済みのチャンク（探索の通し試験の計測用）。</summary>
+        /// <summary>
+        /// 探索版の起伏の強さ。起動引数 <c>-terrainRelief 1</c> で入れる（2026-12-20 所見「山肌がのっぺり」）。
+        /// 見た目の採否は本人が決めるので、既定は 0 で他のラインの撮影を変えない。
+        /// </summary>
+        private static float TerrainReliefArgument()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i + 1 < args.Length; i++)
+                if (args[i] == "-terrainRelief" &&
+                    float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v))
+                    return Mathf.Clamp(v, 0f, 3f);
+            return 0f;
+        }
+
+        internal IEnumerable<RegionChunkView> LoadedViews { get { return _loaded.Values; } }
         public int PendingBuildCount { get { return _inFlight.Count + _buildOrder.Count + _scheduledCoverage.Count + _propUploads.Count; } }
         /// <summary>直近の TickStreaming がメインスレッドで使った時間（ms）。</summary>
         public float LastStreamMs { get; private set; }
@@ -163,6 +179,7 @@ namespace Vastcore.RegionMap
                 _chunkRoot = rootGo.transform;
             }
             RegionChunkBuilder.WaterChannels = RegionWaterView.Enabled;
+            RegionChunkBuilder.ExtraRelief = TerrainReliefArgument();
             RegionChunkBuilder.StreetMeshes = RegionStreetView.Enabled;
             if (RegionWaterView.Enabled && _openSea == null) _openSea = RegionOpenSea.AddTo(transform, () => Coordinates);
             RegionWaterView.SetOrigin(Coordinates);

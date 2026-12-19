@@ -122,6 +122,8 @@ namespace Vastcore.RegionMap
         internal readonly string EcologyProfileId;
 
         private readonly Mesh _mesh;
+        /// <summary>描いている地形のメッシュ（探索の通し試験で輪の境の段差を数える）。</summary>
+        internal Mesh SurfaceMesh { get { return _mesh; } }
         private readonly Texture2D _albedo;
         private readonly Material _material;
         private readonly Vertex[] _sourceVertices;

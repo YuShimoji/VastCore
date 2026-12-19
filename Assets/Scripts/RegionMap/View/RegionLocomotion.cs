@@ -938,23 +938,36 @@ namespace Vastcore.RegionMap
             _streamer.Coordinates.LocalToWorld(refPos.x, refPos.y, refPos.z,
                 out double we, out _, out double ws);
 
-            if (!RegionLocomotionMath.FindNearestStandable(we, ws, 5f, 30f, 3f,
-                    LoadedGround, out double be, out double bs))
+            // 先に乗れる距離の内側を探し、無い時だけ 30 m まで広げる（崖寄りの所で 6 m の外に出て乗れなかった。2026-12-20 探索 v1）
+            if (!RegionLocomotionMath.FindNearestStandable(we, ws, 4f, MountRangeMeters - 0.5f, 2f,
+                    LoadedGround, out double be, out double bs) &&
+                !RegionLocomotionMath.FindNearestStandable(we, ws, 5f, 30f, 3f,
+                    LoadedGround, out be, out bs))
                 return Reject("近くにバギーを呼び出せる地面がありません。");
             float gy = _streamer.SampleGroundHeight(be, bs);
             _streamer.Coordinates.WorldToLocal(be, gy, bs, out float lx, out float ly, out float lz);
             Buggy.Teleport(new Vector3(lx, ly, lz), ActiveAgent.Root.eulerAngles.y);
+            _summonedFrom = refPos;
+            _hasSummonedFrom = true;
             return true;
         }
+
+        /// <summary>呼んだ場所から動いていなければ、乗れる距離の外に出た車にもそのまま乗れる。</summary>
+        private Vector3 _summonedFrom;
+        private bool _hasSummonedFrom;
 
         public bool ToggleMountVehicle()
         {
             if (!IsEnabled || RegionHost.InsideCave) return false;
             if (Mode == LocomotionMode.OnFoot)
             {
+                // 呼んだ車には、呼んだ場所から動いていなければそのまま乗る（崖寄りの所では乗れる距離の外に
+                // 出ることがあり、歩いて寄らせていた。2026-12-20 探索 v1 の所見「コラの塔のバギー位置」）
                 if (!Buggy.IsSpawned && !SummonBuggyNearby()) return false;
                 float dist = Vector3.Distance(Foot.Root.position, Buggy.Root.position);
-                if (dist > MountRangeMeters) return Reject("バギーに近づくと乗車できます。");
+                bool justSummoned = _hasSummonedFrom && Vector3.Distance(Foot.Root.position, _summonedFrom) < 3f;
+                if (dist > MountRangeMeters && !justSummoned) return Reject("バギーに近づくと乗車できます。");
+                _hasSummonedFrom = false;
 
                 Foot.SetActive(false);
                 Buggy.SetActive(true);
@@ -1021,6 +1034,7 @@ namespace Vastcore.RegionMap
         public void ApplyOriginShift(Vector3 localDelta)
         {
             if (Foot != null) Foot.ApplyOriginShift(localDelta);
+            _summonedFrom += localDelta;
             if (Buggy != null && Buggy.IsSpawned) Buggy.ApplyOriginShift(localDelta);
         }
 

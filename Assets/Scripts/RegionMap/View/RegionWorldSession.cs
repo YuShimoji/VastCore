@@ -284,21 +284,20 @@ namespace Vastcore.RegionMap
             if (!PrepareWorldAt(mapX, mapY, out double targetE, out double targetS)) return false;
             if (destination == RegionWorldMode.OpenWorld3D)
             {
-                if (DefinitelyCannotLand(targetE, targetS))
-                {
-                    ReportStatus(CannotLand);
-                    return false;
-                }
-                // 事前標高・湖・勾配チェックで明らかに不可なら19チャンク構築前に拒否（地点名がある時は近傍80mを検索）
-                if (_explorer != null && _explorer.Region != null)
+                // 事前標高・湖・勾配チェックで明らかに不可なら19チャンク構築前に拒否
+                bool wet = DefinitelyCannotLand(targetE, targetS);
+                if (!wet && _explorer != null && _explorer.Region != null)
                 {
                     float h = _explorer.Region.HeightAtMap(mapX, mapY);
                     int cell = _explorer.Region.CellFromMap(mapX, mapY);
-                    if (h <= 0.2f || _explorer.Region.LakeDepth[cell] > 0f)
-                    {
-                        ReportStatus(CannotLand);
-                        return false;
-                    }
+                    wet = h <= 0.2f || _explorer.Region.LakeDepth[cell] > 0f;
+                }
+                // 名前のある地点（沈んだ遺構など）が水の下なら、いちばん近い岸（2 km 以内）へ降りる（2026-12-20 探索 v1）
+                if (wet && (string.IsNullOrEmpty(destinationLabel) || _explorer == null || _explorer.Region == null ||
+                            !FindShore(mapX, mapY, out targetE, out targetS)))
+                {
+                    ReportStatus(CannotLand);
+                    return false;
                 }
             }
 
@@ -409,6 +408,32 @@ namespace Vastcore.RegionMap
             Mode = RegionWorldMode.DroneRecon3D;
             SetHudVisible(true);
             UpdatePipVisibility();
+        }
+
+        /// <summary>水の下の地点から、陸で湖でなく崖でもない、いちばん近い所（2 km 以内）。</summary>
+        private bool FindShore(float mapX, float mapY, out double east, out double south)
+        {
+            RegionData region = _explorer.Region;
+            Streamer.Coordinates.MapToWorldMeters(mapX, mapY, out double cx, out double cs);
+            east = cx;
+            south = cs;
+            for (float r = 40f; r <= 2000f; r += 40f)
+            {
+                int angles = Math.Max(16, (int)(r / 25f));
+                for (int i = 0; i < angles; i++)
+                {
+                    double a = i * (Math.PI * 2.0 / angles);
+                    double e = cx + Math.Cos(a) * r, s = cs + Math.Sin(a) * r;
+                    if (DefinitelyCannotLand(e, s)) continue;
+                    Streamer.Coordinates.WorldMetersToMap(e, s, out float mx, out float my);
+                    if (region.HeightAtMap(mx, my) <= 0.2f || region.LakeDepth[region.CellFromMap(mx, my)] > 0f) continue;
+                    if (!CanLandAt(e, s)) continue;
+                    east = e;
+                    south = s;
+                    return true;
+                }
+            }
+            return false;
         }
 
         private bool CanLandAt(double east, double south)

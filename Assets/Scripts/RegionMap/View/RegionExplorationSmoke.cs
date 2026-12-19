@@ -55,6 +55,29 @@ namespace Vastcore.RegionMap
         private bool _hasChunk;
         private int _chunkCrossings;
         private string _lastRejection = "";
+        private int _survey;
+        private bool _buggyOnePress = true;
+        private int _buggyTried;
+
+        private sealed class Landing
+        {
+            public string Label, Place, Biome;
+            public float SiteDistance = -1f;
+            public RegionExplorationMeasure.Seams Seams;
+            public RegionExplorationMeasure.Relief Relief;
+            public RegionExplorationMeasure.Scale Scale;
+            public RegionExplorationMeasure.Objects Objects;
+            public float DiveMaxMs;
+            public string DiveSpikes;
+        }
+
+        private readonly List<Landing> _landings = new List<Landing>();
+        private readonly List<(string Site, bool Landed, float Distance, string Detail)> _sunken = new List<(string, bool, float, string)>();
+        private bool _diveTrack;
+        private double _diveStart;
+        private float _diveMax;
+        private int _diveLoaded, _diveGc;
+        private readonly List<string> _diveSpikes = new List<string>();
         private bool _listening;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -68,7 +91,9 @@ namespace Vastcore.RegionMap
             var smoke = host.AddComponent<RegionExplorationSmoke>();
             smoke._output = Path.GetFullPath(output);
             if (int.TryParse(Argument("-explorationRounds", "3"), NumberStyles.Integer, Invariant, out int rounds))
-                smoke._rounds = Mathf.Clamp(rounds, 1, 9);
+                smoke._rounds = Mathf.Clamp(rounds, 0, 9);
+            if (int.TryParse(Argument("-explorationSurvey", "0"), NumberStyles.Integer, Invariant, out int survey))
+                smoke._survey = Mathf.Clamp(survey, 0, 24);
         }
 
         private static string Argument(string name, string fallback)
@@ -107,7 +132,7 @@ namespace Vastcore.RegionMap
                 }
             }
             EndPhase();
-            if (status == 0 && _checks.Any(c => c.Blocking)) status = 1;
+            if (status == 0 && (_checks.Any(c => c.Blocking) || Criteria().Any(c => c.Pass == false))) status = 1;
             Application.logMessageReceived -= OnLog;
             WriteResults(status);
             if (_pad != null) InputSystem.RemoveDevice(_pad);
@@ -148,6 +173,59 @@ namespace Vastcore.RegionMap
                 if (ms > 100f) _phase.Hitches++;
             }
             WatchGround();
+            if (_diveTrack)
+            {
+                float ms = Time.unscaledDeltaTime * 1000f;
+                _diveMax = Math.Max(_diveMax, ms);
+                RegionWorldSession ws = _map != null ? _map.WorldSession : null;
+                int loaded = ws != null && ws.Streamer != null ? ws.Streamer.LoadedChunkCount : 0;
+                int gc = GC.CollectionCount(0);
+                if (ms > 50f && _diveSpikes.Count < 12)
+                    _diveSpikes.Add(string.Format(Invariant, "{0:0.00}s {1:0}ms {2} 読込+{3}{4}", Time.realtimeSinceStartupAsDouble - _diveStart, ms,
+                        ws != null ? ws.Mode.ToString() : "?", loaded - _diveLoaded, gc != _diveGc ? " GC" : ""));
+                _diveLoaded = loaded;
+                _diveGc = gc;
+            }
+        }
+
+        private void BeginDiveTrack()
+        {
+            _diveStart = Time.realtimeSinceStartupAsDouble;
+            _diveMax = 0f;
+            _diveSpikes.Clear();
+            _diveTrack = true;
+        }
+
+        /// <summary>着地のあと2秒の重さまで記録し、チャンク・切れ目・起伏・規模・物の種類を数え、地上を撮る。</summary>
+        private IEnumerable<object> AfterLanding(RegionWorldSession world, string label, Vector2 map, RegionSite site)
+        {
+            for (double end = Time.realtimeSinceStartupAsDouble + 2.0; Time.realtimeSinceStartupAsDouble < end;) yield return null;
+            _diveTrack = false;
+            foreach (object step in CheckChunks(world, "着地後")) yield return step;
+            if (world.Mode != RegionWorldMode.OpenWorld3D) yield break;
+            RegionChunkStreamer streamer = world.Streamer;
+            Vector3 p = world.Locomotion.ActiveAgent.Root.position;
+            streamer.Coordinates.LocalToWorld(p.x, p.y, p.z, out double east, out _, out double south);
+            var landing = new Landing
+            {
+                Label = label,
+                Place = site != null ? site.Name : string.Format(Invariant, "({0:0.0},{1:0.0})", map.x, map.y),
+                Biome = _map.Region.BiomeAtMap(map.x, map.y).ToString(),
+                Seams = RegionExplorationMeasure.CountSeams(streamer),
+                Relief = RegionExplorationMeasure.MeasureRelief(streamer, east, south),
+                Scale = RegionExplorationMeasure.MeasureScale(streamer, world.WorldCamera, east, south),
+                Objects = RegionExplorationMeasure.CountObjects(streamer, p, 300f),
+                DiveMaxMs = _diveMax,
+                DiveSpikes = string.Join("・", _diveSpikes),
+            };
+            if (site != null)
+            {
+                streamer.Coordinates.MapToWorldMeters(site.MapX, site.MapY, out double se, out double ss);
+                landing.SiteDistance = (float)Math.Sqrt((se - east) * (se - east) + (ss - south) * (ss - south));
+            }
+            _landings.Add(landing);
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(_output, label + "-ground.png"));
+            for (int i = 0; i < 4; i++) yield return null;
         }
 
         private void Release()
@@ -264,6 +342,9 @@ namespace Vastcore.RegionMap
                 _map.MoveCursor(target.x, target.y);
                 yield return null;
                 int daysBefore = _map.Expedition != null ? _map.Expedition.DaysLeft : -1;
+                // 地図（鳥瞰図）も撮る（本人の所見「自動生成のマップに切れ目」が地図の側かを見分ける）
+                ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(_output, "r" + _round + "-map.png"));
+                for (int i = 0; i < 3; i++) yield return null;
                 SearchResult search = _map.SearchAtCursor();
                 yield return null;
                 if (site != null)
@@ -284,6 +365,7 @@ namespace Vastcore.RegionMap
                 // 降下
                 BeginPhase("降下");
                 double diveStart = Time.realtimeSinceStartupAsDouble;
+                BeginDiveTrack();
                 bool started = site != null && _map.Session.IsDiscovered(site) ? _map.DiveToFocusedOrCursor() : _map.DiveToOpenWorldAtCursor();
                 if (!started)
                 {
@@ -314,7 +396,7 @@ namespace Vastcore.RegionMap
                 _groundBreaks = 0;
                 _chunkCrossings = 0;
                 _hasChunk = false;
-                foreach (object step in CheckChunks(world, "着地後")) yield return step;
+                foreach (object step in AfterLanding(world, "r" + _round, target, site)) yield return step;
 
                 // 徒歩
                 Vector3 heading = PickHeading(world.Streamer, world.Locomotion.ActiveAgent.Root.position);
@@ -334,6 +416,7 @@ namespace Vastcore.RegionMap
 
                 // バギー
                 BeginPhase("バギー");
+                _buggyTried++;
                 _lastRejection = "";
                 foreach (object step in Press(GamepadButton.DpadDown)) yield return step;
                 foreach (object step in Press(GamepadButton.West)) yield return step;
@@ -354,6 +437,7 @@ namespace Vastcore.RegionMap
                     float left = Vector3.Distance(world.Locomotion.Foot.Root.position, world.Locomotion.Buggy.Root.position);
                     foreach (object step in Press(GamepadButton.West)) yield return step;
                     foreach (object step in Wait(() => world.Locomotion.Mode == LocomotionMode.Vehicle, 3f, ok)) yield return step;
+                    _buggyOnePress = false;
                     Add("バギーの呼び出し", "遠くに出た", string.Format(Invariant, "車まで {0:0.0} m（乗れる距離 {1:0} m）。歩いて {2:0.0} m まで寄った・足元 {3}",
                         away, world.Locomotion.MountRangeMeters, left, GroundHere(world)), false);
                 }
@@ -450,6 +534,109 @@ namespace Vastcore.RegionMap
                 Add("保存と復元", same ? "一致" : "不一致", ids.Count + " 地点・洞窟 " + dungeons.Count + "・日数 " + days, !same);
             }
             _round = 0;
+            foreach (object step in SunkenSites(region)) yield return step;
+            foreach (object step in Survey(region, landings)) yield return step;
+            _round = 0;
+        }
+
+        /// <summary>水の下の地点（沈んだ遺構など）を発見済みにし、カードから降りて、地点から何 m の所に立てるかを見る。</summary>
+        private IEnumerable<object> SunkenSites(RegionData region)
+        {
+            bool[] ok = { false };
+            RegionWorldSession world = _map.WorldSession;
+            foreach (RegionSite site in region.Sites.Where(s => !Landable(region, s.MapX, s.MapY)).Take(3).ToList())
+            {
+                _round++;
+                _map.DiscoverFromWorld(site, null);
+                _map.OpenDiscovered(site);
+                yield return null;
+                BeginDiveTrack();
+                if (!_map.DiveToFocusedOrCursor())
+                {
+                    _diveTrack = false;
+                    _sunken.Add((site.Name, false, -1f, "降下を拒んだ"));
+                    Add("水の下の地点", "降りられない", site.Name, false);
+                    _map.CloseCard();
+                    continue;
+                }
+                foreach (object step in Wait(() => world.Mode == RegionWorldMode.OpenWorld3D, 90f, ok)) yield return step;
+                if (!ok[0])
+                {
+                    _diveTrack = false;
+                    _sunken.Add((site.Name, false, -1f, "90 秒で着かない"));
+                    world.AscendToOverview2D();
+                    foreach (object step in Wait(() => world.Mode == RegionWorldMode.Overview2D, 30f, ok)) yield return step;
+                    continue;
+                }
+                foreach (object step in AfterLanding(world, "w" + _round, new Vector2(site.MapX, site.MapY), site)) yield return step;
+                float distance = _landings.Count > 0 ? _landings[_landings.Count - 1].SiteDistance : -1f;
+                _sunken.Add((site.Name, true, distance, ""));
+                Add("水の下の地点", "降りた", string.Format(Invariant, "{0}・地点から {1:0} m", site.Name, distance), false);
+                foreach (object step in Press(GamepadButton.East)) yield return step;
+                foreach (object step in Wait(() => world.Mode == RegionWorldMode.Overview2D, 30f, ok)) yield return step;
+            }
+        }
+
+        /// <summary>地図の上に散らした任意の地点（生物群を順に替える）へ降りて数えるだけの巡。地上とドローンから撮る。</summary>
+        private IEnumerable<object> Survey(RegionData region, List<Vector2> used)
+        {
+            if (_survey <= 0) yield break;
+            bool[] ok = { false };
+            RegionWorldSession world = _map.WorldSession;
+            var byBiome = new Dictionary<RegionBiome, List<Vector2>>();
+            for (float y = 6f; y <= 94f; y += 2.75f)
+                for (float x = 6f; x <= 94f; x += 2.75f)
+                {
+                    if (!Landable(region, x, y)) continue;
+                    RegionBiome b = region.BiomeAtMap(x, y);
+                    if (!byBiome.TryGetValue(b, out List<Vector2> list)) byBiome[b] = list = new List<Vector2>();
+                    list.Add(new Vector2(x, y));
+                }
+            var random = new System.Random(region.Spec.Seed * 131 + 7);
+            var picks = new List<Vector2>();
+            var biomes = byBiome.Keys.OrderBy(b => b).ToList();
+            for (int guard = 0; picks.Count < _survey && guard < 400; guard++)
+            {
+                List<Vector2> list = byBiome[biomes[guard % biomes.Count]];
+                Vector2 c = list[random.Next(list.Count)];
+                if (picks.Concat(used).Any(q => Vector2.Distance(q, c) < 8f)) continue;
+                picks.Add(c);
+            }
+            foreach (Vector2 c in picks)
+            {
+                _round++;
+                _map.CloseCard();
+                _map.MoveCursor(c.x, c.y);
+                yield return null;
+                BeginDiveTrack();
+                if (!_map.DiveToOpenWorldAtCursor())
+                {
+                    _diveTrack = false;
+                    Add("調査の降下", "拒んだ", string.Format(Invariant, "({0:0.0},{1:0.0}) {2}", c.x, c.y, region.BiomeAtMap(c.x, c.y)), false);
+                    continue;
+                }
+                foreach (object step in Wait(() => world.Mode == RegionWorldMode.OpenWorld3D, 90f, ok)) yield return step;
+                if (!ok[0])
+                {
+                    _diveTrack = false;
+                    Add("調査の降下", "時間切れ", world.Mode.ToString(), true);
+                    world.AscendToOverview2D();
+                    foreach (object step in Wait(() => world.Mode == RegionWorldMode.Overview2D, 30f, ok)) yield return step;
+                    continue;
+                }
+                foreach (object step in AfterLanding(world, "s" + _round, c, null)) yield return step;
+                foreach (object step in Press(GamepadButton.North)) yield return step;
+                foreach (object step in Wait(() => world.Mode == RegionWorldMode.DroneRecon3D, 30f, ok)) yield return step;
+                if (ok[0])
+                {
+                    for (double end = Time.realtimeSinceStartupAsDouble + 3.0; Time.realtimeSinceStartupAsDouble < end;) yield return null;
+                    ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(_output, "s" + _round + "-drone.png"));
+                    for (int i = 0; i < 4; i++) yield return null;
+                }
+                foreach (object step in Press(GamepadButton.East)) yield return step;
+                foreach (object step in Wait(() => world.Mode == RegionWorldMode.Overview2D, 30f, ok)) yield return step;
+                if (!ok[0]) Add("調査の帰還", "戻らない", world.Mode.ToString(), true);
+            }
         }
 
         /// <summary>読み込みが落ち着くのを待ち、足元の 3×3 の近景チャンクの欠けと、同じチャンクの重複を数える。</summary>
@@ -608,6 +795,68 @@ namespace Vastcore.RegionMap
 
         // ---- 結果 ----
 
+        private sealed class Criterion
+        {
+            public string Id, Name, Line, Value;
+            public bool? Pass;
+        }
+
+        /// <summary>
+        /// 探索 v1 の完了条件のうち、2026-12-20 本人の所見から足した8つ（K1〜K8）。線は仮で、
+        /// docs/haiku/EXPLORATION_PLAN.md の表が正本。対象の着地が無い条件は「対象なし」。
+        /// </summary>
+        private List<Criterion> Criteria()
+        {
+            var list = new List<Criterion>();
+            void C(string id, string name, string line, string value, bool? pass) =>
+                list.Add(new Criterion { Id = id, Name = name, Line = line, Value = value, Pass = pass });
+            List<Landing> all = _landings;
+            bool any = all.Count > 0;
+
+            int nearBreaks = all.Sum(l => l.Seams.NearEdgeBreaks), ringSteps = all.Sum(l => l.Seams.RingSteps);
+            int gaps = all.Sum(l => l.Seams.Gaps), overlaps = all.Sum(l => l.Seams.Overlaps);
+            C("K1", "切れ目", "描いている地面の、チャンクの縁の両側の段（0.5 m 超）・隙間・重なりがどれも 0（近景の縁の食い違い 0.05 m 超も 0）",
+                string.Format(Invariant, "段 {0}（外が上に最大 {1:0.0} m・下に最大 {2:0.0} m）・隙間 {3}・重なり {4}・近景の縁 {5}（縁の点 {6}）",
+                    ringSteps, any ? all.Max(l => l.Seams.RingAboveMax) : 0f, any ? all.Max(l => l.Seams.RingBelowMax) : 0f,
+                    gaps, overlaps, nearBreaks, all.Sum(l => l.Seams.RingVertices)),
+                any ? nearBreaks == 0 && ringSteps == 0 && gaps == 0 && overlaps == 0 : (bool?)null);
+
+            var hills = all.Where(l => l.Relief.LocalRelief5Km >= 300f).ToList();
+            C("K2", "起伏の細かさ", "半径5 kmの高低差300 m以上の着地で、1〜32 mの起伏 RMS ≥ 1.0 m・32〜512 m ≥ 15 m（仮）",
+                hills.Count == 0 ? "対象の着地なし" : string.Format(Invariant, "{0} 着地・1〜32 m 最小 {1:0.00} m・32〜512 m 最小 {2:0.0} m",
+                    hills.Count, hills.Min(l => l.Relief.FineRms), hills.Min(l => l.Relief.MesoRms)),
+                hills.Count == 0 ? (bool?)null : hills.All(l => l.Relief.FineRms >= 1f && l.Relief.MesoRms >= 15f));
+
+            C("K3", "見える範囲の規模", "地形が全方向に20 km以上読み込まれ、描く距離も20 km以上（仮）",
+                any ? string.Format(Invariant, "読み込みの最短方向 {0:0.0} km・描く距離 {1:0} km・20 km 以内の最高 +{2:0} m",
+                    all.Min(l => l.Scale.LoadedMinKm), all.Min(l => l.Scale.FarClipKm), all.Max(l => l.Scale.PeakAboveM)) : "着地なし",
+                any ? all.All(l => l.Scale.LoadedMinKm >= 20f && l.Scale.FarClipKm >= 20f) : (bool?)null);
+
+            int Kinds(Landing l) => l.Objects.Kinds.Count + (l.Objects.Ecology > 0 ? 1 : 0) + (l.Objects.GrassTiles > 0 ? 1 : 0);
+            Landing poorest = any ? all.OrderBy(Kinds).First() : null;
+            C("K4", "作り込みの普遍化", "どの着地でも半径300 mに4種類以上の物（建物・木・草・岩・道の部品など）（仮）",
+                any ? string.Format(Invariant, "{0} 着地・最少 {1} 種（{2} {3}）", all.Count, Kinds(poorest), poorest.Label, poorest.Biome) : "着地なし",
+                any ? all.All(l => Kinds(l) >= 4) : (bool?)null);
+
+            int placeholders = all.Sum(l => l.Objects.Placeholders.Values.Sum());
+            C("K5", "差し替えが要るモデル", "着地点の半径300 mに Unity 標準の形（箱・球・カプセル・円柱・板）のままの物 0",
+                string.Format(Invariant, "{0} 個・{1} 種（一覧は下）", placeholders, all.SelectMany(l => l.Objects.Placeholders.Keys).Distinct().Count()),
+                any ? placeholders == 0 : (bool?)null);
+
+            C("K6", "水の下の地点", "見つけた地点はすべて降りられ、水の下の地点はいちばん近い岸（地点から2 km以内）に立てる",
+                _sunken.Count == 0 ? "水の下の地点なし" : string.Join("・", _sunken.Select(w => w.Site + (w.Landed ? string.Format(Invariant, " {0:0} m", w.Distance) : " " + w.Detail))),
+                _sunken.Count == 0 ? (bool?)null : _sunken.All(w => w.Landed && w.Distance <= 2000f));
+
+            C("K7", "バギーの呼び出し", "乗車ボタン1回で乗れる（呼んだ車まで歩かない）",
+                _buggyTried == 0 ? "試していない" : _buggyOnePress ? _buggyTried + " 着地とも1回で乗れた" : "歩いて寄った着地あり",
+                _buggyTried == 0 ? (bool?)null : _buggyOnePress);
+
+            C("K8", "降下直後のカクつき", "降下の開始から着地後2秒まで、100 msを超えるフレーム0（厳密計測の33 msは別）",
+                any ? string.Format(Invariant, "最長 {0:0} ms（{1}）", all.Max(l => l.DiveMaxMs), all.OrderByDescending(l => l.DiveMaxMs).First().Label) : "着地なし",
+                any ? all.All(l => l.DiveMaxMs <= 100f) : (bool?)null);
+            return list;
+        }
+
         private void WriteResults(int status)
         {
             var md = new StringBuilder();
@@ -615,6 +864,48 @@ namespace Vastcore.RegionMap
             md.AppendLine();
             md.AppendLine(string.Format(Invariant, "- 終了 {0}（0 通過・1 探索を止める不具合あり・2 試験できず）", status));
             md.AppendLine("- 日時 " + DateTime.Now.ToString("yyyy-MM-dd HH:mm", Invariant) + "・引数 " + string.Join(" ", Environment.GetCommandLineArgs().Skip(1)));
+            md.AppendLine();
+            md.AppendLine("## 完了条件（所見から足した K1〜K8）");
+            md.AppendLine();
+            md.AppendLine("| ID | 条件 | 線 | 値 | 合否 |");
+            md.AppendLine("|---|---|---|---|---|");
+            foreach (Criterion c in Criteria())
+                md.AppendLine("| " + c.Id + " | " + c.Name + " | " + Cell(c.Line) + " | " + Cell(c.Value) + " | " + (c.Pass == null ? "対象なし" : c.Pass.Value ? "合格" : "**不合格**") + " |");
+            md.AppendLine();
+            md.AppendLine("## 着地ごとの値");
+            md.AppendLine();
+            md.AppendLine("| 着地 | 地点 | 生物群 | 近景の縁/段/隙間/重なり | 起伏 1〜32 m / 32〜512 m / 5 km | 読み込み最短 km | 物の種類 | 仮の形 | 降下の最長 ms | 地点まで m |");
+            md.AppendLine("|---|---|---|---|---|---|---|---|---|---|");
+            foreach (Landing l in _landings)
+                md.AppendLine(string.Format(Invariant, "| {0} | {1} | {2} | {3}/{4} | {5:0.00} / {6:0.0} / {7:0} | {8:0.0} | {9} | {10} | {11:0}{12} | {13} |",
+                    l.Label, Cell(l.Place), l.Biome, l.Seams.NearEdgeBreaks, l.Seams.RingSteps + "/" + l.Seams.Gaps + "/" + l.Seams.Overlaps, l.Relief.FineRms, l.Relief.MesoRms, l.Relief.LocalRelief5Km,
+                    l.Scale.LoadedMinKm, l.Objects.Kinds.Count + (l.Objects.Ecology > 0 ? 1 : 0) + (l.Objects.GrassTiles > 0 ? 1 : 0),
+                    l.Objects.Placeholders.Values.Sum(), l.DiveMaxMs, string.IsNullOrEmpty(l.DiveSpikes) ? "" : "（" + Cell(l.DiveSpikes) + "）",
+                    l.SiteDistance >= 0f ? l.SiteDistance.ToString("0", Invariant) : ""));
+            md.AppendLine();
+            md.AppendLine("隙間と段の内訳（内側の輪→外側の点を含むチャンク）: " + Cell(string.Join("・", _landings.SelectMany(l => l.Seams.GapKinds)
+                .GroupBy(k => k.Key).Select(g => g.Key + " " + g.Sum(k => k.Value)))));
+            md.AppendLine();
+            md.AppendLine("段の例: " + Cell(string.Join("・", _landings.SelectMany(l => l.Seams.Examples.Select(e => l.Label + " " + e)).Take(12))));
+            md.AppendLine();
+            md.AppendLine("## 差し替えが要るモデル（Unity 標準の形のまま、着地点の半径300 m）");
+            md.AppendLine();
+            md.AppendLine("| 物（親/子） | 個数の合計 | 出た着地 |");
+            md.AppendLine("|---|---|---|");
+            foreach (string key in _landings.SelectMany(l => l.Objects.Placeholders.Keys).Distinct().OrderBy(k => k, StringComparer.Ordinal))
+                md.AppendLine("| " + Cell(key) + " | " + _landings.Sum(l => l.Objects.Placeholders.TryGetValue(key, out int n) ? n : 0) + " | " +
+                    string.Join(" ", _landings.Where(l => l.Objects.Placeholders.ContainsKey(key)).Select(l => l.Label)) + " |");
+            md.AppendLine();
+            md.AppendLine("## 物の種類（着地点の半径300 m に出た着地の数）");
+            md.AppendLine();
+            md.AppendLine("| 種類 | 着地の数 | 描画の数の合計 |");
+            md.AppendLine("|---|---|---|");
+            foreach (string key in _landings.SelectMany(l => l.Objects.Kinds.Keys).Distinct().OrderBy(k => k, StringComparer.Ordinal))
+                md.AppendLine("| " + Cell(key) + " | " + _landings.Count(l => l.Objects.Kinds.ContainsKey(key)) + " | " + _landings.Sum(l => l.Objects.Kinds.TryGetValue(key, out int n) ? n : 0) + " |");
+            md.AppendLine(string.Format(Invariant, "| （生態の層・インスタンス描画） | {0} | {1} |", _landings.Count(l => l.Objects.Ecology > 0), _landings.Sum(l => l.Objects.Ecology)));
+            md.AppendLine(string.Format(Invariant, "| （草のタイル） | {0} | {1} |", _landings.Count(l => l.Objects.GrassTiles > 0), _landings.Sum(l => l.Objects.GrassTiles)));
+            md.AppendLine();
+            md.AppendLine("## 手順");
             md.AppendLine();
             md.AppendLine("| 巡 | 手順 | 結果 | 止める | 詳細 |");
             md.AppendLine("|---|---|---|---|---|");
@@ -635,7 +926,7 @@ namespace Vastcore.RegionMap
             File.WriteAllText(Path.Combine(_output, "results.md"), md.ToString(), new UTF8Encoding(false));
 
             var json = new StringBuilder();
-            json.Append("{\"status\":").Append(status).Append(",\"checks\":[");
+            json.Append("{\"status\":").Append(status).Append(",\"criteria\":[").Append(string.Join(",", Criteria().Select(c => "{\"id\":" + Quote(c.Id) + ",\"value\":" + Quote(c.Value) + ",\"pass\":" + (c.Pass == null ? "null" : c.Pass.Value ? "true" : "false") + "}"))).Append("],\"checks\":[");
             for (int i = 0; i < _checks.Count; i++)
             {
                 Check c = _checks[i];
