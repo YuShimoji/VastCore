@@ -1,6 +1,6 @@
 # HK-VC-002 RegionMapPreview の全オプションと使い方をまとめる
 
-Status: taken claude-haiku-5-5 2026-12-20 04:56 JST
+Status: done 2026-12-20 04:58 JST
 種類: 調査
 基準: branch `codex/vc-development-readiness-20260711`（commit `0921218` 以降）
 大きさ: 読むファイル3本（`Program.cs` は約560行）、30分以内の想定
