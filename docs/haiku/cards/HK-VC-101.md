@@ -1,6 +1,6 @@
 # HK-VC-101 探索の一巡の状態遷移と入口のコードを書き出す
 
-Status: open
+Status: taken claude-haiku-5-5 2026-12-20 05:05
 種類: 構造の書き出し
 基準: branch `codex/vc-development-readiness-20260711`（commit `e068fab` 以降）
 大きさ: 検索が主、読む範囲は各ファイルの該当メソッドだけ、30分以内の想定
