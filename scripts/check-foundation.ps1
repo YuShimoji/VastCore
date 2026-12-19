@@ -21,6 +21,7 @@ param(
 #   region-core  RegionMap/Core compiles without UnityEngine, C# 9   (tools/RegionMapPreview)
 #   textures     static texture rules                                (check-textures.ps1)
 #   model-trials model comparison loop self-test (numpy, Pillow)     (model_trial_loop.py)
+#   quality      quality ledgers (criteria / complaints) are well formed (quality/judge.py)
 #
 # Exit code: 0 = all passed, 1 = at least one check found problems,
 # 2 = nothing failed but at least one check could not run (tool missing).
@@ -81,6 +82,10 @@ $checks['textures'].Runs.Add(@('-NoProfile', '-File', $texturesScript))
 
 $checks['model-trials'] = New-Check -Tool $python -Missing 'python not found'
 $checks['model-trials'].Runs.Add(@((Join-Path $PSScriptRoot 'model_trial_loop.py'), 'selftest'))
+
+# 品質の自動検査の台帳の形（docs/quality/README.md）。測定そのものは scripts/quality/run.py
+$checks['quality'] = New-Check -Tool $python -Missing 'python not found'
+$checks['quality'].Runs.Add(@((Join-Path $PSScriptRoot 'quality/judge.py'), 'check', '--criteria', (Join-Path $repoRoot 'docs/quality/criteria.json'), '--complaints', (Join-Path $repoRoot 'docs/quality/complaints.json')))
 
 # `-File script.ps1 -Only a,b` hands the list over as one string, so split it here.
 $Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
