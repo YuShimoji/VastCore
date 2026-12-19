@@ -1,6 +1,6 @@
 # HK-VC-102 Player の起動引数のうち探索に効くものと既定を一覧にする
 
-Status: open
+Status: taken claude-haiku-5-5 2026-12-20 05:08 JST
 種類: 調査
 基準: branch `codex/vc-development-readiness-20260711`（commit `e068fab` 以降）
 大きさ: 検索が主、30分以内の想定
