@@ -57,3 +57,10 @@ one-line pointer; do not move them into another active document.
 
 Global files under `C:\Users\thank\.codex\` are fallback helpers, not VastCore
 authority.
+
+## Haiku 作業レーン
+
+- 調査・構造の書き出し・試作・定型の検証は、`docs/haiku/` の作業カードにして Claude Haiku に回せる。設計メモは `docs/haiku/README.md`、カードの一覧は `docs/haiku/cards/INDEX.md`、Haiku が毎回読むのは `docs/haiku/RUNBOOK.md`。
+- カードを書く・検収する・状態文書へ反映するのは上位モデル。Haiku はカード1枚とその結果ファイルだけを変える。
+- 取得・配置・変換・実行はAIが行う。本人に回すのはログインなど本人にしかできない一歩だけ（2026-12-20 本人）。
+- 3Dモデル・景観の品質判断はカードにしない。Haiku のカードは Unity Editor と共有 GPU 枠を使わない（2026-12-20 本人「3Dモデルのクオリティに直接影響させるのではなく、うまい使い方と効率化を図りたい」）。
