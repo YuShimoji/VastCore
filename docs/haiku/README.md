@@ -58,6 +58,8 @@ docs/haiku/RUNBOOK.md を読んでから、docs/haiku/cards/<ID>.md を実行し
 
 ## VastCore での決まり
 
+- 2026-12-20 本人「VastCoreは早くまともにワールドマップ探索できるようにしたいです。」により、カードは探索 v1（地図→サーチ→降下→地上の移動→帰還の一巡）を先にする。道筋・仮決め・上位と Haiku の分担は [EXPLORATION_PLAN.md](EXPLORATION_PLAN.md)。
+
 - 狙いは使い方の調査・効率化の試作・構造の理解（2026-12-20 本人「3Dモデルのクオリティに直接影響させるのではなく、うまい使い方と効率化を図りたい」）。3Dモデル・景観・テクスチャの品質判断、Look-Dev、受入の判定はカードにしない。
 - Haiku のカードでは Unity Editor を開かず、`scripts/unity-slot.ps1` の枠（共有 Unity・GPU 枠）を取らない。厳密計測の待ち列を Haiku で埋めないため。
 - `Assets/`・`ProjectSettings/`・`Packages/`・`docs/runtime-state.md`・`CONTINUATION.md` は Haiku が変えない。状態の反映は上位が、現在の成果を持つ branch で行う（`docs/REPO_LOCAL_RULES.md` の State Sync）。

@@ -1,14 +1,37 @@
 # VastCore の Haiku 作業カード一覧
 
-回す順は上から。最初の3枚（HK-VC-001〜003）は互いに依存しない。基準 branch は `codex/vc-development-readiness-20260711`。
+基準 branch は `codex/vc-development-readiness-20260711`。2026-12-20 から、ワールドマップ探索 v1 を先にする（[計画](../EXPLORATION_PLAN.md)）。
+
+## 先に回す：探索 v1 の材料（計画の順1）
+
+上から順に。5枚は互いに依存しないので、並べて回してもよい。終わったら上位が計画の順2〜4（探索版の設定・通し試験・修正）へ進む。
 
 | ID | 種類 | 終わると分かること | Status |
 |---|---|---|---|
-| [HK-VC-001](HK-VC-001.md) | 構造の書き出し | 29個のアセンブリの依存地図（形の確かめ用の小さいカード） | open |
-| [HK-VC-002](HK-VC-002.md) | 調査 | Unity なしで地図を作る RegionMapPreview の全オプションと使い方 | open |
-| [HK-VC-003](HK-VC-003.md) | 試作 | 判断待ち V2（`IncisionThreshold`）の4案で seed 9 の都市がどう動くかの数値と画像 | open |
-| [HK-VC-004](HK-VC-004.md) | 調査 | `scripts/` の道具44本が何をし、Unity や GPU 枠が要るか | open |
+| [HK-VC-101](HK-VC-101.md) | 構造の書き出し | 一巡の状態遷移と、それぞれの操作・入口のコード | open |
+| [HK-VC-102](HK-VC-102.md) | 調査 | Player の起動引数のうち探索に効くものと既定、計測の状態 | open |
+| [HK-VC-103](HK-VC-103.md) | 調査 | 記録に残っている「探索を止める」不具合の候補 | open |
+| [HK-VC-104](HK-VC-104.md) | 定型の検証 | seed 7〜9 の地図の生成と拡大の待ち時間（Unity なし） | open |
+| [HK-VC-105](HK-VC-105.md) | 試作 | seed 9 の地点と、通し試験に使う降下地点の候補 | open |
+
+## その次：使い方と効率化
+
+| ID | 種類 | 終わると分かること | Status |
+|---|---|---|---|
+| [HK-VC-002](HK-VC-002.md) | 調査 | Unity なしで地図を作る RegionMapPreview の全オプションと使い方 | taken（12-20 04:56） |
 | [HK-VC-005](HK-VC-005.md) | 定型の検証 | `check-foundation.ps1` の6検査の所要時間と、失敗したときの読み方 | open |
+| [HK-VC-004](HK-VC-004.md) | 調査 | `scripts/` の道具44本が何をし、Unity や GPU 枠が要るか | open |
+| [HK-VC-001](HK-VC-001.md) | 構造の書き出し | 29個のアセンブリの依存地図 | done（U9 の Haiku が最初に回した。結果は out） |
 | [HK-VC-006](HK-VC-006.md) | 調査 | 再開時に読む文書の参照切れ | open |
+
+## 後回し
+
+| ID | 種類 | 終わると分かること | Status |
+|---|---|---|---|
+| [HK-VC-003](HK-VC-003.md) | 試作 | 判断待ち V2 の4案で seed 9 の都市がどう動くか | hold（V2 は 0 に仮決め） |
+
+## 計画の順5で上位が足すカード
+
+通し試験（計画の順3）ができたら、上位が「探索版の Player で通し試験を再実行して記録する」カードを足す。そのカードに限り、Player の実行のために `scripts/unity-slot.ps1` の枠の取り方をカードに書く（Unity Editor は開かない）。
 
 カードを足すときは `../CARD_TEMPLATE.md` から作り、この表に1行足す。Status は各カードの `Status:` 行が正本で、この表は検収のときに上位が合わせる。
