@@ -1,6 +1,6 @@
 # HK-VC-105 seed 9 の地点と、通し試験に使う降下地点の候補を表にする
 
-Status: taken claude-haiku-5-5 2026-12-20 05:17
+Status: done 2026-12-20 05:18
 種類: 試作（試験の材料づくり）
 基準: branch `codex/vc-development-readiness-20260711`（commit `e068fab` 以降）
 大きさ: 実行1〜2回、20分以内の想定
