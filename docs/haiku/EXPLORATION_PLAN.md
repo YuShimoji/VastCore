@@ -40,6 +40,15 @@ Windows の Player（`./scripts/region-map.ps1 -Mode build-windows`）で、seed
 
 段9（部品の品質）の作業は並行で続けてよいが、探索 v1 の条件には入れない。
 
+## 到達（2026-12-20、順2〜4）
+
+- 順2 探索版の設定：`scripts/exploration-player.ps1`。既定値は変えず、起動引数の組（`-regionSeed 9 -regionModern true -regionWater true -regionStreets true`）で入れる。HK-VC-102 の「探索に効く7引数」のうち既定で切られている物と一致。`-Mode build` で組み、`-Mode play` で人が一巡する。
+- 順3 通し試験：`scripts/exploration-player.ps1 -Mode smoke`（約3分）。Player 内の `RegionExplorationSmoke` が地図→サーチ→降下→徒歩12秒→バギー（チャンクの境を越えるまで）→ドローン→地上→帰還を3巡（地点2つ＋任意の地点1つ）回し、`results.md` の1枚の表に出す。地上の操作は仮想ゲームパッドの入力で、人の操作と同じ入口を通す。
+- 順4 直した不具合：探索画面の演出の時計（`RegionMotion`）が、破棄済みの一覧の行の光に触ると Player では `NullReferenceException` になり、`RegionExplorer.Update` が光の約3秒の間、毎フレーム途中で止まっていた（地図の入力と生成の進みが止まる。発見済みを戻す・遠征をやり直す時に起きる。1回の試験で500件）。対象の生死を先に見る形に直し、0件。
+- 結果：直したあとの2回（各3巡）とも止める行0・例外0（`D:/AI-Runs/VastCore/exploration-v1/run3`・`run4`）。鳥瞰図まで約4〜5秒、降下 2.5〜2.9 秒、帰還 1.6 秒、近景 3×3 チャンクの欠け・重複0、地面の抜け0、発見済みと遠征日数は帰還後も残り、保存→復元で一致。
+- 止めない所見：降りられない地点が2つ（沈んだ遺構2件、水の下）。「コラの塔」では呼んだバギーが乗れる距離 6 m の外（約11 m、崖寄りの地面）に出るので、歩いて寄ってから乗る。降下の最初の数フレームに 160〜320 ms が1〜5回。Player だけの範囲で、タイトルからの外枠（Voyage）は Player に入っていない。
+- 残り：順5 は HK-VC-106、順6 は本人の一巡（`./scripts/exploration-player.ps1 -Mode play`）。
+
 ## 仮決めしたもの（推奨で決め、本人の回答で変える）
 
 | 判断 | 仮決め | 理由 |

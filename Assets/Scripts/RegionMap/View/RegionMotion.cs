@@ -52,6 +52,14 @@ namespace Vastcore.RegionMap
                 _work[i] = null;
                 // 途中で止められた動き（同じ鍵で始め直した等）は飛ばす
                 if (!_tweens.Contains(tween)) continue;
+                // 鍵の物（行・印・光）が破棄済みなら捨てる。Player では破棄済みの UI に触ると
+                // MissingReferenceException ではなく NullReferenceException になり、下の catch を素通りして
+                // RegionExplorer.Update が毎フレーム途中で止まる（2026-12-20 探索 v1 の通し試験）
+                if (tween.Key is UnityEngine.Object owner && owner == null)
+                {
+                    _tweens.Remove(tween);
+                    continue;
+                }
                 float t = (Time - tween.Start) / tween.Duration;
                 if (t < 0f) continue;
                 try
