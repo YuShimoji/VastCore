@@ -20,6 +20,9 @@ namespace Vastcore.RegionMap.Editor
         private const string DevelopmentMode = "development";
         private const string GrasslandGroundMode = "grassland-ground";
         private const string DroneLookMode = "drone-look";
+        // 地図の指定地点へダイブし、着地して読み込みが落ち着いた地上を撮る（-groundLook x,y。地点は DroneLookKey に持つ）。
+        // 地表の見え方の小さな確認（段1、DS-017「テストの効率」）に使う
+        private const string GroundLookMode = "ground-look";
         private const string DroneLookKey = "Vastcore.RegionMap.Smoke.DroneLook";
         private const int FramesBetweenSteps = 45;
         private const double TimeoutSeconds = 240.0;
@@ -78,8 +81,10 @@ namespace Vastcore.RegionMap.Editor
             bool development = ApplyRegionArguments();
             // ドローンを地図の指定地点へ派遣し、到着して旋回する上空の画面を撮る（-droneLook x,y）
             string droneLook = RegionMapMenu.Argument("-droneLook", "");
-            SessionState.SetString(DroneLookKey, droneLook);
-            SessionState.SetString(ModeKey, droneLook.Length > 0 ? DroneLookMode
+            string groundLook = RegionMapMenu.Argument("-groundLook", "");
+            SessionState.SetString(DroneLookKey, groundLook.Length > 0 ? groundLook : droneLook);
+            SessionState.SetString(ModeKey, groundLook.Length > 0 ? GroundLookMode
+                : droneLook.Length > 0 ? DroneLookMode
                 : grassland ? GrasslandGroundMode : development ? DevelopmentMode : "");
             if (grassland) RegionTerrainViewMenu.UseBuildQuality();
             SessionState.SetString(OutputKey, output);
@@ -243,6 +248,11 @@ namespace Vastcore.RegionMap.Editor
             if (SessionState.GetString(ModeKey, "") == DroneLookMode)
             {
                 DroneLookStep(explorer, step, output);
+                return;
+            }
+            if (SessionState.GetString(ModeKey, "") == GroundLookMode)
+            {
+                GroundLookStep(explorer, step, output);
                 return;
             }
 
@@ -1015,6 +1025,49 @@ namespace Vastcore.RegionMap.Editor
                 case 5:
                     if (!File.Exists(Path.Combine(output, "drone-look-2.png"))) return;
                     Finish(output, "PASS: ドローンを派遣し、到着して旋回する上空を2枚撮影", 0);
+                    return;
+            }
+            SessionState.SetInt(StepKey, step + 1);
+        }
+
+        private static void GroundLookStep(RegionExplorer explorer, int step, string output)
+        {
+            RegionWorldSession world = explorer.WorldSession;
+            if (EditorApplication.timeSinceStartup - _readyAt > 180.0)
+            {
+                Finish(output, "FAIL: 着地と地上の撮影が時間内に終わらなかった（手順 " + step + "）", 1);
+                return;
+            }
+            switch (step)
+            {
+                case 0:
+                    string[] point = SessionState.GetString(DroneLookKey, "").Split(',');
+                    if (point.Length != 2 ||
+                        !float.TryParse(point[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float x) ||
+                        !float.TryParse(point[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float y))
+                    {
+                        Finish(output, "FAIL: -groundLook の地点を読めない（x,y の地図座標で書く）", 1);
+                        return;
+                    }
+                    explorer.MoveCursor(x, y);
+                    if (!explorer.DiveToOpenWorldAtCursor())
+                    {
+                        Finish(output, "FAIL: 地点へダイブを開始できなかった", 1);
+                        return;
+                    }
+                    break;
+                case 1:
+                    if (world.Mode != RegionWorldMode.OpenWorld3D || world.Streamer.PendingBuildCount != 0) return;
+                    _wait = 180;
+                    break;
+                case 2:
+                    Capture(output, "ground-look.png");
+                    Debug.Log(string.Format("[RegionMap] 地上 {0}: チャンク {1} 枚、生成待ち {2}",
+                        SessionState.GetString(DroneLookKey, ""), world.Streamer.LoadedChunkCount, world.Streamer.PendingBuildCount));
+                    break;
+                case 3:
+                    if (!File.Exists(Path.Combine(output, "ground-look.png"))) return;
+                    Finish(output, "PASS: 地点へダイブし、着地した地上を撮影", 0);
                     return;
             }
             SessionState.SetInt(StepKey, step + 1);

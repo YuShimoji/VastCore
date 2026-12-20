@@ -266,11 +266,12 @@ namespace Vastcore.RegionMap
             material.SetColor("_RockColor", new Color(profile.CliffR, profile.CliffG, profile.CliffB, 1f));
             material.SetFloat("_BandAmount", RegionLookScene.BandAmount);
             material.EnableKeyword("REGION_BIOME_SURFACE");
+            // 地表の写真の質感は全部のチャンクが同じ組・同じ値で貼り、頂点の重みで混ぜる（チャンクの辺で質感を切り替えない。
+            // 品質の盤 terrain.surface.layer_jump、DS-017 課題1）
+            if (RegionBiomeSurface.ChunkBindsSurface(data))
+                RegionSurfaceMaterials.BindBiomeSurfaces(material, RegionBiomeSurface.BlendSurfaceProfile());
             if (profile.Biome == RegionBiome.Grassland)
-            {
-                RegionSurfaceMaterials.BindBiomeSurfaces(material, profile);
                 RegionGrasslandCover.BindGround(material, (float)data.MinEastM, (float)data.MinSouthM);
-            }
 
             var filter = go.AddComponent<MeshFilter>();
             filter.sharedMesh = mesh;

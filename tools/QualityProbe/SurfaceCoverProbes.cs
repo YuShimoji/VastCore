@@ -114,14 +114,34 @@ namespace Vastcore.RegionMap.Quality
             int k = RegionBiomeSurface.SurfaceMaterialCount;
             var w = new float[bn * bn * k];
             var tmp = new float[k];
+            var water = new bool[bn * bn];
             for (int z = 0; z < bn; z++)
             for (int x = 0; x < bn; x++)
             {
                 RegionChunkData c = Chunk(near, n, x, z, out int lx, out int lz);
                 RegionBiomeSurface.SurfaceWeightsAt(c, lx, lz, tmp);
                 Array.Copy(tmp, 0, w, (x + z * bn) * k, k);
+                // 水と道・町（構造物の地面）とその際 1 頂点は外す（水際・道の縁の切り替わりは生物群の境ではない）
+                RegionData td = c.TerrainData;
+                int ti = lx + lz * n;
+                water[x + z * bn] = RegionBiomeSurface.IsWaterVertex(td, ti) ||
+                                    (td.StructureCoverage != null && td.StructureCoverage[ti] > 0.05f);
+            }
+            var nearWater = new bool[bn * bn];
+            for (int z = 0; z < bn; z++)
+            for (int x = 0; x < bn; x++)
+            {
+                bool any = false;
+                for (int dz = -1; dz <= 1 && !any; dz++)
+                for (int dx = -1; dx <= 1 && !any; dx++)
+                {
+                    int xx = x + dx, zz = z + dz;
+                    if (xx >= 0 && zz >= 0 && xx < bn && zz < bn && water[xx + zz * bn]) any = true;
+                }
+                nearWater[x + z * bn] = any;
             }
             double maxJump = 0;
+            string jumpAt = "";
             var widths = new List<double>();
             for (int z = 0; z < bn; z++)
             for (int x = 0; x < bn; x++)
@@ -129,15 +149,24 @@ namespace Vastcore.RegionMap.Quality
                 foreach (var (nx, nz) in new[] { (x + 1, z), (x, z + 1) })
                 {
                     if (nx >= bn || nz >= bn) continue;
+                    if (nearWater[x + z * bn] || nearWater[nx + nz * bn]) continue;
                     int a = (x + z * bn) * k, b = (nx + nz * bn) * k;
                     double jump = 0;
-                    for (int m = 0; m < k; m++) jump = Math.Max(jump, Math.Abs(w[a + m] - w[b + m]));
-                    maxJump = Math.Max(maxJump, jump);
+                    int jm = 0;
+                    for (int m = 0; m < k; m++)
+                        if (Math.Abs(w[a + m] - w[b + m]) > jump) { jump = Math.Abs(w[a + m] - w[b + m]); jm = m; }
+                    if (jump > maxJump)
+                    {
+                        maxJump = jump;
+                        bool edge = (x < n) != (nx < n) || (z < n) != (nz < n) || x == n - 1 || z == n - 1;
+                        RegionChunkData ca = Chunk(near, n, x, z, out int ax, out int az);
+                        jumpAt = ";jump=m" + jm + (edge ? "/chunk_edge" : "") + "/h" + ca.TerrainData.Height[ax + az * n].ToString("F0");
+                    }
                     if (Argmax(w, a, k) != Argmax(w, b, k))
                         widths.Add(0.8 / Math.Max(1e-6, jump / cell)); // 重みが 0.1→0.9 に変わる距離（この傾きのまま）
                 }
             }
-            _sink.Add("surface.layer_jump", subject, maxJump, "weight", where);
+            _sink.Add("surface.layer_jump", subject, maxJump, "weight", where + jumpAt);
             if (widths.Count > 0)
             {
                 widths.Sort();

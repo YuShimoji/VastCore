@@ -55,6 +55,8 @@
   [switch]$RegionStreets,
   # explore: ドローンを地図の地点（'x,y'。例 '59.30,68.41'）へ派遣し、到着して旋回する上空を drone-look-1/2.png に撮る
   [string]$DroneLook = '',
+  # explore: 地図の地点（'x,y'）へダイブし、着地して読み込みが落ち着いた地上を ground-look.png に撮る（地表の見え方の小さな確認）
+  [string]$GroundLook = '',
   [string]$LookBiome = '',
   [switch]$GrasslandCoverOff,
   [ValidateSet('Colonies','Tussocks','TussockGeometry','Continuous','Previous','Denser','Overlapping')] [string]$GrasslandStyle = 'Colonies',
@@ -80,6 +82,7 @@
 $ErrorActionPreference = 'Stop'
 if ($GrasslandGround -and $Mode -ne 'explore') { throw '-GrasslandGround は -Mode explore で使います。' }
 if ($DroneLook -and $Mode -ne 'explore') { throw '-DroneLook は -Mode explore で使います。' }
+if ($GroundLook -and $Mode -ne 'explore') { throw '-GroundLook は -Mode explore で使います。' }
 $ProjectPath = (Resolve-Path "$PSScriptRoot/..").Path
 # explore / play で探索シーンの地域を替える引数（RegionExplorerSmoke.ApplyRegionArguments が読む）
 $regionArgs = @()
@@ -193,6 +196,7 @@ if ($Mode -eq 'setup') {
     if ($LookCenter) { $unityArgs += @('-lookCenter', $LookCenter) }
   }
   if ($DroneLook) { $unityArgs += @('-droneLook', $DroneLook) }
+  if ($GroundLook) { $unityArgs += @('-groundLook', $GroundLook) }
 }
 
 Write-Host "Unity: $UnityPath"
@@ -210,8 +214,8 @@ if (Test-Path $log) {
   Select-String -Path $log -Pattern 'error CS\d+|\[RegionMap\]|Scripts have compiler errors' |
     Select-Object -First 30 | ForEach-Object { Write-Host $_.Line }
 }
-if (($grasslandCapture -or $GrasslandGround -or $DroneLook) -and $process.ExitCode -eq 0) {
-  $expected = if ($DroneLook) { @('drone-look-1.png', 'drone-look-2.png') }
+if (($grasslandCapture -or $GrasslandGround -or $DroneLook -or $GroundLook) -and $process.ExitCode -eq 0) {
+  $expected = if ($GroundLook) { @('ground-look.png') } elseif ($DroneLook) { @('drone-look-1.png', 'drone-look-2.png') }
     elseif ($GrasslandGround) { @('grassland-ground.png', 'grassland-return.png') } else { @('look-far.png', 'look-mid.png', 'look-near.png') }
   if ($GrasslandSample) { $expected += @('grassland-eye.png', 'grassland-foot.png', 'grassland-fence.png', 'grassland-panorama.png', 'grassland-outcrop.png', 'grassland-trail.png') }
   if ($GrasslandSample -and -not $GrasslandCoverOff) {

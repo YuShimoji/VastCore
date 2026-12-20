@@ -210,7 +210,7 @@ namespace Vastcore.RegionMap
                 : 0f;
 
             moisture = RegionNoise.Clamp01((data.Moisture[i] - 0.14f) / 0.46f);
-            float veg = BiomeVegetationFactor(biome, data.Moisture[i], data.Temperature[i]);
+            BlendedSurface(data.Temperature[i], data.Moisture[i], h, hasSandstone, out float veg, out float blendedBase);
             float wetFade = 1f - RegionNoise.Clamp01(water);
             float structure = data.StructureCoverage != null ? data.StructureCoverage[i] : 0f;
             float nonUrban = 1f - RegionNoise.Clamp01(structure);
@@ -219,14 +219,62 @@ namespace Vastcore.RegionMap
             subsoil = RegionNoise.Clamp01(1f - grass * 0.85f);
 
             // 砂岩表面が支配的な乾いた場所では 0 にして、既存の砂岩描画と 100% 互換を保つ
-            bool sandstoneOwned = hasSandstone && (biome == RegionBiome.Desert || biome == RegionBiome.Rock);
             float baseWeight = biome == RegionBiome.Ocean || biome == RegionBiome.Lake || biome == RegionBiome.River
                 ? 0f
-                : (sandstoneOwned ? 0f : 1f);
-            if (biome == RegionBiome.Desert && !hasSandstone)
-                baseWeight = 0.65f;
+                : blendedBase;
 
-            weight = baseWeight * wetFade * nonUrban * (1f - dryLand);
+            // 雪の所は焼いた色（雪）のまま。地図の雪（RegionMapRenderer.SatelliteLand）と同じ気温の幅で薄める
+            float snow = 1f - RegionNoise.Smooth(-4.5f, 1.5f, data.Temperature[i]);
+            weight = baseWeight * wetFade * nonUrban * (1f - dryLand) * (1f - snow);
+        }
+
+        // 生物群の判定の入力（気温 ℃・湿り・高さ m）を少しずつずらす 9 組。境の手前と奥の両方を数えて平均する
+        private static readonly float[] BlendDt = { 0f, -2.4f, 2.4f, -1.2f, 1.2f, -2.0f, 2.0f, -0.6f, 0.6f };
+        private static readonly float[] BlendDm = { 0f, 0.03f, -0.03f, -0.07f, 0.07f, 0.05f, -0.05f, 0.09f, -0.09f };
+        private static readonly float[] BlendDh = { 0f, 3f, -3f, -6f, 6f, 1.5f, -1.5f, 4.5f, -4.5f };
+
+        /// <summary>
+        /// 植生の量（0..1）と写真の質感の基の重みを、生物群の境で 1 頂点で跳ばずに漸移させた値。判定の入力を少しずつ
+        /// ずらした 9 組の生物群の値の平均（境の帯は気温 ±2.4 ℃・湿り ±0.09 の幅）。世界の値だけで決まり、チャンクに
+        /// 依らない（品質の盤 terrain.surface.layer_jump、DS-017 課題1）。傾きは入れない：近景の 2〜8 m の傾きは侵食の筋で
+        /// 細かく揺れ、岩の生物群が 1 頂点ずつ切り替わる。急な所の岩はシェーダーの面の傾きと頂点の岩の量（崖の質感）で連続に出す。
+        /// </summary>
+        public static void BlendedSurface(float temperature, float moisture, float height, bool hasSandstone,
+            out float vegetation, out float baseWeight)
+        {
+            float veg = 0f, weight = 0f;
+            for (int k = 0; k < BlendDt.Length; k++)
+            {
+                float t = temperature + BlendDt[k], m = moisture + BlendDm[k];
+                RegionBiome b = RegionGenerator.LandBiome(t, m, 0f, height + BlendDh[k]);
+                veg += BiomeVegetationFactor(b, moisture, temperature);
+                // 砂岩の描き方の所は 0（今の砂岩の描画と同じ）、砂漠は 0.65
+                bool sandstoneOwned = hasSandstone && (b == RegionBiome.Desert || b == RegionBiome.Rock);
+                weight += sandstoneOwned || b == RegionBiome.Snow ? 0f : (b == RegionBiome.Desert && !hasSandstone ? 0.65f : 1f);
+            }
+            vegetation = veg / BlendDt.Length;
+            baseWeight = weight / BlendDt.Length;
+        }
+
+        /// <summary>
+        /// チャンクが地表の写真の質感（芝・土・崖）を貼るか。全部のチャンクが同じ組と同じ値（<see cref="BlendSurfaceProfile"/>）で
+        /// 貼り、頂点ごとの重み（<see cref="ComputeTerrainChannels"/>）で混ぜる（チャンクの辺で切り替えない）。砂岩の描き方の所は
+        /// 頂点の重みが 0 なので今の砂岩の描画のまま。
+        /// </summary>
+        public static bool ChunkBindsSurface(RegionChunkData chunk)
+        {
+            return chunk != null && chunk.TerrainData != null;
+        }
+
+        /// <summary>
+        /// 写真の質感を貼るチャンクが共通に使う値。草原の値のうち、写真の色を混ぜる割合だけ 0.3 に下げる：色は地図の焼いた色
+        /// （気候で連続に変わる）を主にし、写真は粒と明暗を足す。草原の 0.9 のままだと森も凍土も同じ芝の緑になる。
+        /// </summary>
+        public static RegionBiomeSurfaceProfile BlendSurfaceProfile()
+        {
+            RegionBiomeSurfaceProfile profile = ProfileFor(RegionBiome.Grassland);
+            profile.GroundPhotoColor = 0.3f;
+            return profile;
         }
 
         internal static float BiomeVegetationFactor(RegionBiome biome, float moisture, float temperature)
@@ -312,15 +360,29 @@ namespace Vastcore.RegionMap
         public const int SurfaceMaterialCount = 16;
 
         /// <summary>
-        /// チャンクの頂点 (vx, vz) で混ぜる地表の素材の重み（合計 1、素材はバイオームの番号）。品質の盤の
-        /// surface.layer_jump・transition_width はこの値で測る（DS-017 課題1）。今はチャンクごとに素材 1 つ
-        /// （<see cref="ChunkSurfaceBiome"/>）で、チャンクの辺で切り替わる。
+        /// チャンクの頂点 (vx, vz) で、生物群によって変わる地表の素材の重み（合計 1）。0 芝・1 土・2 焼いた色だけ（写真の質感なし）。
+        /// シェーダー（RegionBiomeSurface.hlsl）と同じく、写真の質感の重みは頂点の weight、芝と土は草地の量で分ける。
+        /// 傾きで出る崖（岩）は生物群に依らないので含めない。品質の盤の surface.layer_jump・transition_width はこの値で
+        /// 測る（DS-017 課題1）。
         /// </summary>
         public static void SurfaceWeightsAt(RegionChunkData chunk, int vx, int vz, float[] weights)
         {
             Array.Clear(weights, 0, weights.Length);
-            RegionBiome b = chunk.BiomeSurface != null ? chunk.BiomeSurface.Biome : chunk.PrimaryBiome;
-            weights[(int)b] = 1f;
+            int i = vx + vz * chunk.Resolution;
+            float textured = 0f, grass = 0f;
+            if (ChunkBindsSurface(chunk) && chunk.TerrainData != null)
+                ComputeTerrainChannels(chunk.TerrainData, i, chunk.TerrainData.MesaContactHeight != null,
+                    out grass, out _, out _, out textured);
+            weights[0] = textured * grass;
+            weights[1] = textured * (1f - grass);
+            weights[2] = 1f - textured;
+        }
+
+        /// <summary>頂点が水（海・湖・川）か。水際の切り替わりは自然なので、境の測定から外す。</summary>
+        public static bool IsWaterVertex(RegionData data, int i)
+        {
+            return data.Height[i] <= 0f || (data.LakeDepth != null && data.LakeDepth[i] > 0f) ||
+                   (data.WaterCoverage != null && data.WaterCoverage[i] >= 0.5f);
         }
 
         public static bool IsLandBiome(RegionBiome biome)
