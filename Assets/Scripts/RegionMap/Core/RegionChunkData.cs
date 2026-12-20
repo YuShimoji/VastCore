@@ -107,10 +107,11 @@ namespace Vastcore.RegionMap
         /// <summary>探索版の起伏の強さ（0 で既定のまま）。<c>RegionChunkStreamer</c> が起動引数 <c>-terrainRelief</c> から決める。</summary>
         internal static float ExtraRelief;
         // 探索版の起伏の重みと振幅（m）。値は Unity なしの起伏の道具で、K2 の帯の RMS と斜面の割合を見て決める。
-        // HillFineM は品質の盤の terrain.relief.fine_detail（10〜34 m 帯 / 66〜258 m 帯）を不合格から外す下限。
-        // 7 m で着地点の 54°（歩行の上限）超は最大 2.4%、9 m では 45° 超が 17% に増える
+        // HillFineM は品質の盤の terrain.relief.fine_detail（10〜34 m 帯 / 66〜258 m 帯）を合格線 0.75 に乗せる強さ。
+        // 細部は波長 28 m の 1 オクターブ（12 m の 2 オクターブ目は斜面だけ急にする）。9 m で全 40 区画が 0.81 以上、
+        // 着地点の 54°（歩行の上限）超は最大 2.7%
         internal static float HillReliefFrom = 10f, HillReliefFull = 25f, HillReliefFadeFrom = 70f, HillReliefFadeTo = 120f;
-        internal static float HillMesoM = 70f, HillFineM = 7f, MountainFineCut = 0f;
+        internal static float HillMesoM = 70f, HillFineM = 9f, MountainFineCut = 0f;
         /// <summary>半径約 5 km の高低差（m）がこの範囲で、平地にも探索版の起伏を入れ始める・入れ切る。</summary>
         internal static float BroadReliefFrom = 180f, BroadReliefFull = 300f;
         /// <summary>探索版の起伏を足さない所（町・空港・幹線の周り）。0〜1。null なら全部 1。</summary>
@@ -564,7 +565,7 @@ namespace Vastcore.RegionMap
                 (0.4f + 0.04f * localRelief) * coastRamp * fine;
             // 探索版の起伏（-terrainRelief）。既定は 0 で変えない。
             // 山（隣の粗いマスとの差 localRelief が約 80 m 超）は既に起伏が足りていて急なので足さず、のっぺりした丘
-            // （10〜70 m）に中くらい（約 260 m 波長）と細かい（約 24 m 波長）の凹凸を足す。山には細かい凹凸だけ7割足す。町の平地（約 10 m）は変えない。
+            // （10〜70 m）に中くらい（約 260 m 波長）と細かい（約 28 m 波長）の凹凸を足す。山にも細かい凹凸は同じだけ足す。町の平地（約 10 m）は変えない。
             // 波長を長めに取り、斜面が歩ける角度（キャラクターの登れる 54° 未満）に収まるようにする（2026-12-20 探索 v1 の K2。
             // 前の版は山ほど強める式で、コラの塔で歩けなくなった）
             // 平地でも、半径 5 km に 300 m 前後の高低差がある所（山の麓・谷底）は足す。町・空港・幹線の周り（ReliefMask）は除く
@@ -577,7 +578,7 @@ namespace Vastcore.RegionMap
                 float mountain = RegionNoise.Smooth(HillReliefFadeFrom, HillReliefFadeTo, localRelief);
                 if (hillIn > 0f)
                     height += hillIn * ((1f - mountain) * HillMesoM * RegionNoise.Fbm((float)(worldX / 260.0), (float)(worldY / 260.0), 2, seed + 215u) +
-                                        (1f - MountainFineCut * mountain) * HillFineM * RegionNoise.Fbm((float)(worldX / 24.0), (float)(worldY / 24.0), 2, seed + 216u));
+                                        (1f - MountainFineCut * mountain) * HillFineM * RegionNoise.Fbm((float)(worldX / 28.0), (float)(worldY / 28.0), 1, seed + 216u));
             }
             return Math.Max(0.1f, height);
         }
