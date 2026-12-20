@@ -11,6 +11,8 @@ truth for rules, status, or implementation details. Updated 2026-11-26.
 
 Stop there unless the task needs more evidence.
 
+Kanban: `board/README.md` - cards any agent on any device takes one at a time (Haiku cards in `docs/haiku/cards/` and quality-board cards `VCQ-*` in `board/cards/`, 2026-12-20).
+
 ## Next Work Entry
 
 The current work is SP-021: generate a region from a seed, draw it as a bird's-eye
