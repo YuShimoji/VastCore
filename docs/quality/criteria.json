@@ -634,10 +634,10 @@
     "metric": "relief.curvature_tail",
     "probe": "vastcore.terrain",
     "direction": "min",
-    "warn": 6.0,
-    "fail": 5.0,
+    "warn": 9.0,
+    "fail": 7.0,
     "provenance": "agent_proposal",
-    "basis": "起伏 200 m 以上の地点で、8 m 格子（2 m を 4×4 平均）の曲率の絶対値の 99 パーセンタイル ÷ 中央値。ノイズを重ねただけの面（正規分布）は約 3.8、尖った稜・岩の段は曲がりが稜と段の縁に集まり大きくなる。2026-12-20 は 4.7〜5.4。水の抜けない窪み（drainage）と 54° 超の割合は合格のまま保つ。設計 DS-017 課題2",
+    "basis": "起伏 200 m 以上の地点で、8 m 格子（2 m を 4×4 平均）の曲率の絶対値の 99 パーセンタイル ÷ 中央値。線は実在の地形から取った（swisstopo swissALTI3D 2 m を同じ 1 km 区画・同じ測り方で、2026-12-20 本人の選択「実在の標高データで基準を決める」）：森の前山リギ 9.2〜11.7、岩山マッターホルン 16.5〜22.9。生成の地形（HEAD）は 4.7〜6.0 で、曲がりの最大はリギ並み、斜面一面の細かい波打ち（中央値）が約 2 倍。細部を消すと比は上がるが p99 も下がるので crest_strength と組で見る。水の抜けない窪み（drainage）と 54° 超の割合は合格のまま保つ。設計 DS-017 課題2",
     "origin": [
       {
         "date": "2026-12-20",
@@ -650,7 +650,33 @@
     "fix": {
       "owner": "upper",
       "where": "Assets/Scripts/RegionMap/Core/RegionChunkData.cs（DetailHeight）",
-      "approach": "侵食の筋を尾根側で尖らせ、岩・山の 35° 超の面に段丘を足す（DS-017）"
+      "approach": "斜面一面の細かい波打ちを減らし、曲がりを稜と谷筋の線に集める。稜は下る向きに沿わせて窪みを作らない（DS-017 2 節）"
+    }
+  },
+  {
+    "id": "terrain.relief.crest_strength",
+    "kind": "relief",
+    "title": "稜と谷筋の曲がりが実在の山並みに届く（細部を消して比だけ上げない）",
+    "metric": "relief.curvature_p99",
+    "probe": "vastcore.terrain",
+    "direction": "min",
+    "warn": 0.18,
+    "fail": 0.15,
+    "provenance": "agent_proposal",
+    "basis": "起伏 200 m 以上の地点で、8 m 格子の曲率の絶対値の 99 パーセンタイル（1/m）。実在の地形（swissALTI3D 2 m）でリギ 0.18〜0.29、マッターホルン 0.35〜1.34。生成の地形（HEAD）は 0.17〜0.23。侵食の筋を消して crest_sharpness の比だけ上げると 0.12 まで下がる。設計 DS-017 課題2",
+    "origin": [
+      {
+        "date": "2026-12-20",
+        "words": "繰り返しテストしていたが効率が良いのかわからなかった。以下の課題から包括的に設計できるか",
+        "source": "別のチャット経由（本人の原文）"
+      }
+    ],
+    "priority": 1,
+    "allowed_fail_share": 0.1,
+    "fix": {
+      "owner": "upper",
+      "where": "Assets/Scripts/RegionMap/Core/RegionChunkData.cs（DetailHeight）",
+      "approach": "斜面一面の細かい波打ちを減らし、曲がりを稜と谷筋の線に集める。稜は下る向きに沿わせて窪みを作らない（DS-017 2 節）"
     }
   },
   {

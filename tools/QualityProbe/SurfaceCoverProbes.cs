@@ -222,6 +222,9 @@ namespace Vastcore.RegionMap.Quality
             double med = lap[lap.Count / 2];
             if (med <= 1e-6) return;
             _sink.Add("relief.curvature_tail", subject, lap[(int)(0.99 * (lap.Count - 1))] / med, "ratio", where);
+            // 実在の地形（swissALTI3D 2 m）と同じ物差しで比べる絶対値（1/m）：リギ 0.18〜0.29、マッターホルン 0.35〜1.3
+            _sink.Add("relief.curvature_p99", subject, lap[(int)(0.99 * (lap.Count - 1))], "1/m", where);
+            _sink.Add("relief.curvature_median", subject, med, "1/m", where);
         }
 
         private static float Slope(float[] h, int bn, int x, int z, float cell)
