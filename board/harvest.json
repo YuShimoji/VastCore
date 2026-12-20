@@ -8,5 +8,6 @@
  ],
  "quality_prefix": "VCQ",
  "junit": [],
- "questions_since": "2026-12-20T00:00:00Z"
+ "questions_since": "2026-12-20T00:00:00Z",
+ "audit_since": "2026-12-20T00:00:00Z"
 }
