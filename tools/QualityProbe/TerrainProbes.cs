@@ -647,13 +647,16 @@ namespace Vastcore.RegionMap.Quality
                 for (int k = 0; k < segs; k++)
                 {
                     double sum = 0;
+                    int valid = 0;
                     for (int t = k * seg; t < (k + 1) * seg; t++)
                     {
                         int a = columns ? l + t * w : t + l * w;
                         int b = columns ? (l + 1) + t * w : t + (l + 1) * w;
+                        if (float.IsNaN(lum[a]) || float.IsNaN(lum[b])) continue; // 水と岸（Luminance が NaN にした画素）は数えない
                         sum += Math.Abs(lum[b] - lum[a]);
+                        valid++;
                     }
-                    sv[l * segs + k] = sum / seg;
+                    sv[l * segs + k] = valid >= seg / 2 ? sum / valid : double.NaN;
                 }
                 var nb = new List<double>(2 * reach);
                 for (int l = reach; l < lines - reach; l++)
@@ -662,12 +665,14 @@ namespace Vastcore.RegionMap.Quality
                     bool lineFlag = false;
                     for (int k = 0; k < segs; k++)
                     {
+                        if (double.IsNaN(sv[l * segs + k])) continue;
                         nb.Clear();
                         for (int d = 3; d <= reach; d++)
                         {
-                            nb.Add(sv[(l - d) * segs + k]);
-                            nb.Add(sv[(l + d) * segs + k]);
+                            if (!double.IsNaN(sv[(l - d) * segs + k])) nb.Add(sv[(l - d) * segs + k]);
+                            if (!double.IsNaN(sv[(l + d) * segs + k])) nb.Add(sv[(l + d) * segs + k]);
                         }
+                        if (nb.Count < reach) continue;
                         nb.Sort();
                         double baseLine = Math.Max(0.25, nb[nb.Count / 2]);
                         double ratio = sv[l * segs + k] / baseLine;
@@ -695,6 +700,32 @@ namespace Vastcore.RegionMap.Quality
                 int lz = z - Math.Min(rows - 1, z / (n - 1)) * (n - 1);
                 int i = 4 * (lx + lz * n);
                 lum[x + z * w] = 0.299f * c.AlbedoPixels[i] + 0.587f * c.AlbedoPixels[i + 1] + 0.114f * c.AlbedoPixels[i + 2];
+            }
+            // 川・湖・海とその岸（3 画素）は地面の模様の線ではないので NaN にして、線の検査から外す
+            // （まっすぐな川の区間が「四角い継ぎはぎの直線」として最悪値になっていた。2026-12-20 VCQ-001）
+            var water = new bool[w * h];
+            for (int z = 0; z < h; z++)
+            for (int x = 0; x < w; x++)
+            {
+                RegionChunkData c = chunks[Math.Min(cols - 1, x / (n - 1)), Math.Min(rows - 1, z / (n - 1))];
+                int lx = x - Math.Min(cols - 1, x / (n - 1)) * (n - 1);
+                int lz = z - Math.Min(rows - 1, z / (n - 1)) * (n - 1);
+                int j = lx + lz * n;
+                RegionData d = c.TerrainData;
+                if (d.Height[j] <= 0f || d.LakeDepth[j] > 0f || (d.WaterCoverage != null && d.WaterCoverage[j] > 0.02f))
+                    water[x + z * w] = true;
+            }
+            const int bank = 3;
+            for (int z = 0; z < h; z++)
+            for (int x = 0; x < w; x++)
+            {
+                if (!water[x + z * w]) continue;
+                for (int dz = -bank; dz <= bank; dz++)
+                for (int dx = -bank; dx <= bank; dx++)
+                {
+                    int xx = x + dx, zz = z + dz;
+                    if (xx >= 0 && xx < w && zz >= 0 && zz < h) lum[xx + zz * w] = float.NaN;
+                }
             }
             return lum;
         }
