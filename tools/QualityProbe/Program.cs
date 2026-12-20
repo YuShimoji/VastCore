@@ -35,6 +35,8 @@ namespace Vastcore.RegionMap.Quality
                     case "--modern": spec.ModernDevelopment = true; break;
                     case "--water": RegionChunkBuilder.WaterChannels = true; break;
                     case "--streets": RegionChunkBuilder.StreetMeshes = true; break;
+                    // 探索版の起伏（Player の -terrainRelief と同じ。町・空港・幹線の周りは足さない）
+                    case "--relief": RegionChunkBuilder.ExtraRelief = float.Parse(value, CultureInfo.InvariantCulture); a++; break;
                     case "--grid": grid = int.Parse(value); a++; break;
                     case "--no-sites": sites = false; break;
                     case "--out": outDir = value; a++; break;
@@ -49,6 +51,8 @@ namespace Vastcore.RegionMap.Quality
             var clock = Stopwatch.StartNew();
             Console.WriteLine($"generate seed {spec.Seed} res {spec.Resolution} modern {spec.ModernDevelopment}");
             RegionData region = RegionGenerator.Generate(spec);
+            if (RegionChunkBuilder.ExtraRelief > 0f)
+                RegionChunkBuilder.ReliefMask = RegionChunkBuilder.DevelopmentReliefMask(region.Development);
             Console.WriteLine($"  {clock.Elapsed.TotalSeconds:F1}s");
 
             var sink = new MeasurementSink();

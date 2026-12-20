@@ -43,7 +43,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--seed", type=int, default=9)
     ap.add_argument("--grid", type=int, default=6, help="地域を grid×grid に分けて各升から1地点")
-    ap.add_argument("--plain", action="store_true", help="現代の街・水路・道路を入れない（既定は探索版と同じく入れる）")
+    ap.add_argument("--plain", action="store_true", help="現代の街・水路・道路・探索版の起伏を入れない（既定は探索版と同じく入れる）")
     ap.add_argument("--no-assets", action="store_true")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--no-board", action="store_true", help="docs/quality/BOARD.md を書き換えない")
@@ -66,7 +66,7 @@ def main(argv=None) -> int:
         return 2
     probe = ["dotnet", dlls[-1], "--seed", a.seed, "--grid", a.grid, "--out", out / "terrain", "--commit", commit]
     if not a.plain:
-        probe += ["--modern", "--water", "--streets"]
+        probe += ["--modern", "--water", "--streets", "--relief", "1"]
     if run(probe).returncode != 0:
         return 2
     measurements = [out / "terrain/measurements.json"]

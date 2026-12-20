@@ -106,9 +106,11 @@ namespace Vastcore.RegionMap
 
         /// <summary>探索版の起伏の強さ（0 で既定のまま）。<c>RegionChunkStreamer</c> が起動引数 <c>-terrainRelief</c> から決める。</summary>
         internal static float ExtraRelief;
-        // 探索版の起伏の重みと振幅（m）。値は Unity なしの起伏の道具で、K2 の帯の RMS と斜面の割合を見て決める
+        // 探索版の起伏の重みと振幅（m）。値は Unity なしの起伏の道具で、K2 の帯の RMS と斜面の割合を見て決める。
+        // HillFineM は品質の盤の terrain.relief.fine_detail（10〜34 m 帯 / 66〜258 m 帯）を不合格から外す下限。
+        // 7 m で着地点の 54°（歩行の上限）超は最大 2.4%、9 m では 45° 超が 17% に増える
         internal static float HillReliefFrom = 10f, HillReliefFull = 25f, HillReliefFadeFrom = 70f, HillReliefFadeTo = 120f;
-        internal static float HillMesoM = 70f, HillFineM = 5f, MountainFineCut = 0.3f;
+        internal static float HillMesoM = 70f, HillFineM = 7f, MountainFineCut = 0f;
         /// <summary>半径約 5 km の高低差（m）がこの範囲で、平地にも探索版の起伏を入れ始める・入れ切る。</summary>
         internal static float BroadReliefFrom = 180f, BroadReliefFull = 300f;
         /// <summary>探索版の起伏を足さない所（町・空港・幹線の周り）。0〜1。null なら全部 1。</summary>
