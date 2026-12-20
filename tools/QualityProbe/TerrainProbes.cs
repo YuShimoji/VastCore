@@ -399,11 +399,13 @@ namespace Vastcore.RegionMap.Quality
                     if (!double.IsNaN(vr)) _sink.Add("texture.vegetation_steep_ratio", subject, vr, "ratio", where, "samples/" + p.Label + "-albedo.png");
                 }
             }
-            SlopeShares(block, bn, cell, out double steepShare, out double slopeP99);
+            SlopeShares(block, bn, cell, out double steepShare, out double slopeP99, out double walkBlockShare);
             if (blockRelief >= 200.0)
             {
                 _sink.Add("relief.steep_share", subject, steepShare, "share", where + ";block_relief_m=" + blockRelief.ToString("F0", CultureInfo.InvariantCulture));
                 _sink.Add("relief.slope_p99_deg", subject, slopeP99, "deg", where);
+                // キャラクターの登れない 54° 超の割合（DS-017 課題2 の守り。段丘の蹴上げで増えすぎないかを見る）
+                _sink.Add("relief.over54_share", subject, walkBlockShare, "share", where);
             }
 
             _csv.AppendLine(string.Join(",", p.Label, p.Origin, p.Biome.ToString().ToLowerInvariant(),
@@ -622,10 +624,10 @@ namespace Vastcore.RegionMap.Quality
         }
 
         /// <summary>2 m の格子で、傾斜 35 度を超える面の割合と、傾斜の 99 パーセンタイル（度）。崖・岩場が地形にあるかの目安。</summary>
-        internal static void SlopeShares(float[] h, int n, float cell, out double steepShare, out double p99)
+        internal static void SlopeShares(float[] h, int n, float cell, out double steepShare, out double p99, out double over54Share)
         {
             var slopes = new List<float>((n - 2) * (n - 2));
-            int steep = 0;
+            int steep = 0, over54 = 0;
             for (int z = 1; z < n - 1; z++)
             for (int x = 1; x < n - 1; x++)
             {
@@ -634,8 +636,10 @@ namespace Vastcore.RegionMap.Quality
                 float deg = (float)(Math.Atan(Math.Sqrt(gx * gx + gz * gz)) * 180.0 / Math.PI);
                 slopes.Add(deg);
                 if (deg > 35f) steep++;
+                if (deg > 54f) over54++;
             }
             steepShare = slopes.Count > 0 ? steep / (double)slopes.Count : double.NaN;
+            over54Share = slopes.Count > 0 ? over54 / (double)slopes.Count : double.NaN;
             slopes.Sort();
             p99 = slopes.Count > 0 ? slopes[(int)(0.99 * (slopes.Count - 1))] : double.NaN;
         }
