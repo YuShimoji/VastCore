@@ -501,7 +501,14 @@ namespace Vastcore.RegionMap
                     landCount++;
                     if (lake[i] > 0f) { biome[i] = RegionBiome.Lake; continue; }
                     if (water[i] > 0.5f) { biome[i] = RegionBiome.River; continue; }
-                    float slope = RegionGenerator.SlopeAt(height, n, x, y, cell);
+                    // 縁では隣のチャンクと同じ外側の標本で中心差分を取る（片側だけだと縁の画素の斜面が半分になり、
+                    // 縁の線だけ生物群が変わって地面の質感に筋が出ていた。品質の盤の terrain.seam.near_albedo・VCQ-013）
+                    float a0 = Math.Max(0f, x > 0 ? height[i - 1] : sampleOutside(x - 1, y));
+                    float b0 = Math.Max(0f, x < n - 1 ? height[i + 1] : sampleOutside(x + 1, y));
+                    float c0 = Math.Max(0f, y > 0 ? height[i - n] : sampleOutside(x, y - 1));
+                    float d0 = Math.Max(0f, y < n - 1 ? height[i + n] : sampleOutside(x, y + 1));
+                    float sgx = (b0 - a0) / (2f * cell), sgy = (d0 - c0) / (2f * cell);
+                    float slope = (float)Math.Sqrt(sgx * sgx + sgy * sgy);
                     biome[i] = RegionGenerator.LandBiome(temp[i], moist[i], slope, height[i]);
                 }
             }
