@@ -1,0 +1,156 @@
+{
+  "schemaVersion": "1",
+  "id": "desert",
+  "biomeTag": "desert",
+  "biomes": [
+    "Desert"
+  ],
+  "seed": 8106,
+  "grass": {
+    "heightScale": 0.5,
+    "coverage": 0.2,
+    "patchContrast": 1.0
+  },
+  "layers": [
+    {
+      "id": "outcrop",
+      "drawM": 420,
+      "lod1M": 85,
+      "role": "outcrop",
+      "rings": [
+        "near",
+        "mid"
+      ],
+      "spacingM": 26,
+      "density": 0.25,
+      "patchScaleM": 170,
+      "patchContrast": 0.75,
+      "cluster": [
+        1,
+        3
+      ],
+      "clusterRadiusM": 6,
+      "keepOutM": 3.5,
+      "ecotoneM": 16,
+      "capTileM": 64,
+      "capPerTile": 3,
+      "scale": [
+        0.7,
+        1.5
+      ],
+      "maxTiltDeg": 6,
+      "response": {
+        "slope": [
+          0.0,
+          0.06,
+          0.5,
+          0.75
+        ]
+      }
+    },
+    {
+      "id": "deadwood",
+      "drawM": 160,
+      "lod1M": 40,
+      "role": "deadwood",
+      "rings": [
+        "near"
+      ],
+      "spacingM": 18,
+      "density": 0.12,
+      "patchScaleM": 120,
+      "patchContrast": 0.8,
+      "cluster": [
+        1,
+        2
+      ],
+      "clusterRadiusM": 3,
+      "keepOutM": 1.5,
+      "ecotoneM": 12,
+      "capTileM": 32,
+      "capPerTile": 2,
+      "scale": [
+        0.8,
+        1.2
+      ],
+      "maxTiltDeg": 6,
+      "response": {
+        "slope": [
+          -1,
+          0,
+          0.3,
+          0.5
+        ]
+      }
+    },
+    {
+      "id": "drift",
+      "drawM": 200,
+      "lod1M": 50,
+      "role": "drift",
+      "rings": [
+        "near"
+      ],
+      "spacingM": 20,
+      "density": 0.18,
+      "patchScaleM": 150,
+      "patchContrast": 0.8,
+      "cluster": [
+        1,
+        2
+      ],
+      "clusterRadiusM": 5,
+      "keepOutM": 2,
+      "ecotoneM": 12,
+      "capTileM": 64,
+      "capPerTile": 3,
+      "scale": [
+        0.8,
+        1.3
+      ],
+      "maxTiltDeg": 3,
+      "response": {
+        "slope": [
+          -1,
+          0,
+          0.2,
+          0.35
+        ]
+      }
+    },
+    {
+      "id": "pebbles",
+      "drawM": 50,
+      "lod1M": 15,
+      "role": "pebbles",
+      "rings": [
+        "near"
+      ],
+      "spacingM": 5,
+      "density": 0.2,
+      "patchScaleM": 55,
+      "patchContrast": 0.65,
+      "cluster": [
+        1,
+        2
+      ],
+      "clusterRadiusM": 1.5,
+      "keepOutM": 0,
+      "ecotoneM": 8,
+      "capTileM": 32,
+      "capPerTile": 8,
+      "scale": [
+        0.8,
+        1.25
+      ],
+      "response": {
+        "slope": [
+          0.0,
+          0.05,
+          0.6,
+          0.8
+        ]
+      }
+    }
+  ]
+}

@@ -76,6 +76,40 @@
         "moisture": [0.10, 0.30, 1.0, 1.01],
         "slope": [-1, 0, 0.38, 0.55]
       }
+    },
+    {
+      "id": "pebbles",
+      "drawM": 50,
+      "lod1M": 15,
+      "role": "pebbles",
+      "rings": [
+        "near"
+      ],
+      "spacingM": 6,
+      "density": 0.12,
+      "patchScaleM": 60,
+      "patchContrast": 0.65,
+      "cluster": [
+        1,
+        2
+      ],
+      "clusterRadiusM": 1.5,
+      "keepOutM": 0,
+      "ecotoneM": 8,
+      "capTileM": 32,
+      "capPerTile": 6,
+      "scale": [
+        0.8,
+        1.2
+      ],
+      "response": {
+        "slope": [
+          0.02,
+          0.08,
+          0.6,
+          0.8
+        ]
+      }
     }
   ]
 }

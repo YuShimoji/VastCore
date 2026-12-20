@@ -190,6 +190,37 @@ namespace Vastcore.RegionMap
 
         internal void Clear() => _batches.Clear();
 
+        /// <summary>
+        /// 水平の半径 radius の中に置いた個体を、層の役割（<see cref="RegionEcologyLayer.Role"/>、無ければ層 ID）ごとに数える。
+        /// 層の描く距離（DrawM）より遠い個体は、その場に立っても見えないので数えない。探索 v1 の K4 の材料。
+        /// </summary>
+        internal void CountRoles(Vector3 center, float radius, IDictionary<string, int> into)
+        {
+            foreach (var pair in _batches)
+            {
+                if (pair.Key == null || pair.Key.Root == null) continue;
+                Vector3 origin = pair.Key.Root.transform.position;
+                List<Cell>[] layers = pair.Value.Layers;
+                for (int l = 0; l < layers.Length; l++)
+                {
+                    if (layers[l] == null) continue;
+                    RegionEcologyLayer layer = _profile.Layers[l];
+                    float reach = Mathf.Min(radius, layer.DrawM), reach2 = reach * reach;
+                    int n = 0;
+                    foreach (Cell cell in layers[l])
+                        foreach (Matrix4x4 pose in cell.Poses)
+                        {
+                            float dx = origin.x + pose.m03 - center.x, dz = origin.z + pose.m23 - center.z;
+                            if (dx * dx + dz * dz <= reach2) n++;
+                        }
+                    if (n == 0) continue;
+                    string role = string.IsNullOrEmpty(layer.Role) ? layer.Id : layer.Role;
+                    into.TryGetValue(role, out int c);
+                    into[role] = c + n;
+                }
+            }
+        }
+
         private AssetParts Parts(int layer, int asset)
         {
             AssetParts parts = _parts[layer][asset];

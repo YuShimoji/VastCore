@@ -82,7 +82,7 @@ namespace Vastcore.RegionMap
     /// </summary>
     public sealed class RegionBiomeEcologyProfile
     {
-        public static readonly string[] DefaultProfileIds = { "grassland", "alpine", "forest", "coast", "taiga" };
+        public static readonly string[] DefaultProfileIds = { "grassland", "alpine", "forest", "coast", "taiga", "desert" };
 
         public string Id = "";
         public string BiomeTag = "";
@@ -110,6 +110,8 @@ namespace Vastcore.RegionMap
                     return "coast";
                 case RegionBiome.Taiga:
                     return "taiga";
+                case RegionBiome.Desert:
+                    return "desert";
                 default:
                     return null;
             }

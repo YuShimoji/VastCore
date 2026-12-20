@@ -239,6 +239,7 @@ namespace Vastcore.Tests.EditMode
                 { "forest", RegionBiome.Forest },
                 { "coast", RegionBiome.Coast },
                 { "taiga", RegionBiome.Taiga },
+                { "desert", RegionBiome.Desert },
             };
 
             foreach (string id in RegionBiomeEcologyProfile.DefaultProfileIds)
@@ -258,7 +259,8 @@ namespace Vastcore.Tests.EditMode
                 int resolvedLayers = 0;
                 for (int i = 0; i < pools.Fill.Length; i++)
                     if (pools.Fill[i] != RegionEcologyFill.Empty) resolvedLayers++;
-                Assert.That(resolvedLayers, Is.GreaterThanOrEqualTo(1), id + " のカタログ解決層が 0");
+                // 層を宣言しても部品のタグが無いと空の層になる（2026-12-20 探索 v1 の K4：taiga は木だけ、forest は低木だけだった）
+                Assert.That(resolvedLayers, Is.GreaterThanOrEqualTo(3), id + " のカタログ解決層が 3 未満");
 
                 // 決定性チェック: 同じプロファイル・地面で 2 回同じ配置になる
                 var synthetic = new SyntheticGround();
