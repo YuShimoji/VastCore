@@ -1,0 +1,12 @@
+{
+ "prefix": "VC",
+ "projects": [
+  "VastCore"
+ ],
+ "quality_boards": [
+  "docs/quality/BOARD.md"
+ ],
+ "quality_prefix": "VCQ",
+ "junit": [],
+ "questions_since": "2026-12-20T00:00:00Z"
+}
