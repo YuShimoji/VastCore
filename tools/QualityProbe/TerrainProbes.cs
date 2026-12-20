@@ -294,6 +294,11 @@ namespace Vastcore.RegionMap.Quality
                         mids[midId] = mid = RegionChunkBuilder.Build(_region, _planner, midId);
                     float hn = nearChunk.HeightAt(ex, ez);
                     float hm = mid.HeightAt(ex, ez);
+                    // 実行時は中景の近景に覆われた区画を切り抜き、境の辺に近景の頂点を足して縫う
+                    // （RegionChunkView.CoverageWork の MatchVertex・AppendBorder）。中景の格子線が近景の外周に
+                    // 重なる所はそこで縫われて近景と同じ高さになる。重ならない所（格子がずれた配置）だけ生の差が残る。
+                    bool southEdge = ez == z0 || ez == z0 + span;
+                    if (OnMidGridLine(mid, southEdge ? ez - mid.MinSouthM : ex - mid.MinEastM)) hm = hn;
                     if (hn <= 0f && hm <= 0f) continue;
                     steps.Add(Math.Abs(hn - hm));
                     if (TryAlbedo(nearChunk, ex, ez, out var cn) && TryAlbedo(mid, ex, ez, out var cm))
@@ -749,6 +754,13 @@ namespace Vastcore.RegionMap.Quality
             angles.Sort();
             p50 = angles[angles.Count / 2];
             max = angles[angles.Count - 1];
+        }
+
+        /// <summary>中景の中の位置（m）が中景の格子線の上か（1 cm 以内）。</summary>
+        private static bool OnMidGridLine(RegionChunkData mid, double offsetM)
+        {
+            double k = offsetM / mid.CellMeters;
+            return Math.Abs(k - Math.Round(k)) * mid.CellMeters < 0.01;
         }
 
         private float SampleRegion(double e, double s, int n, double cell)
