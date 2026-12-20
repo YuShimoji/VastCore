@@ -15,8 +15,6 @@ namespace Vastcore.RegionMap.Quality
 
         // 斜面を覆う物の役割（露岩・小石・岩屑）。植生は scatter で見る
         private static readonly HashSet<string> CoverRoles = new HashSet<string> { "outcrop", "pebbles", "talus", "scree", "boulder" };
-        // 重なると破綻が見える固い物（幹・枝張り・岩）。草株・小石は重なってよい
-        private static readonly HashSet<string> SolidRoles = new HashSet<string> { "tree", "shrub", "outcrop", "deadwood", "drift", "boulder" };
         // 互いに場所を取り合う植生（自然の林は最近接距離がランダムより広がる）
         private static readonly HashSet<string> CanopyRoles = new HashSet<string> { "tree", "shrub" };
 
@@ -204,11 +202,10 @@ namespace Vastcore.RegionMap.Quality
             return (float)Math.Sqrt(gx * gx + gz * gz);
         }
 
-        // 物の足元の半径（m）：排除半径の半分、無い層は間隔の 1/4。大きさの倍率を掛ける
+        // 物の足元の半径（m）。散布と同じ定義（RegionEcologyScatter.Footprint）
         private static double Footprint(RegionEcologyInstance inst, RegionEcologyLayer layer)
         {
-            double r = layer.KeepOutM > 0f ? 0.5 * layer.KeepOutM : 0.25 * layer.SpacingM;
-            return r * Math.Max(0.1f, inst.Scale);
+            return RegionEcologyScatter.Footprint(layer, inst.Scale);
         }
 
         // 3. 斜面の被覆：傾き 30° 超の陸のうち、被覆の物の足元に入らない割合と、崖下（凹）と稜（凸）の被覆の比
@@ -272,7 +269,7 @@ namespace Vastcore.RegionMap.Quality
             {
                 var a = items[i];
                 double ra = Footprint(a.inst, a.layer);
-                bool hit = false, solid = SolidRoles.Contains(a.layer.Role);
+                bool hit = false, solid = RegionEcologyScatter.IsSolid(a.layer);
                 if (solid) solidCount++;
                 int bx = (int)Math.Floor(a.inst.East / bucket), bz = (int)Math.Floor(a.inst.South / bucket);
                 for (int dz = -1; dz <= 1 && !hit && solid; dz++)
@@ -283,7 +280,7 @@ namespace Vastcore.RegionMap.Quality
                     {
                         if (j == i) continue;
                         var b = items[j];
-                        if (!SolidRoles.Contains(b.layer.Role)) continue;
+                        if (!RegionEcologyScatter.IsSolid(b.layer)) continue;
                         double de = a.inst.East - b.inst.East, ds = a.inst.South - b.inst.South;
                         double rs = ra + Footprint(b.inst, b.layer);
                         if (de * de + ds * ds < rs * rs) { hit = true; break; }
@@ -302,9 +299,11 @@ namespace Vastcore.RegionMap.Quality
             if (solidCount >= 20) _sink.Add("scatter.overlap_share", subject, overlapped / (double)solidCount, "share", where);
             _sink.Add("scatter.rule_breach_share", subject, breach / (double)items.Count, "share", where);
 
-            // Clark–Evans（木・低木の層）：内側（外周 40 m を除く）の点の最近接距離の平均 ÷ 同じ密度のランダム配置の期待値 0.5/√ρ。
-            // 1 でランダム、格子は 2.15、山積み（群れの重なり）は 1 より小さい。層ごとの最小を出す
+            // 局所の Clark–Evans（木・低木の層）：内側（外周 40 m を除く）の各点で、最近接距離 ÷ 局所の密度のランダム配置の期待値。
+            // 局所の密度は 8 番目に近い点までの距離から（(k-1)/(π d_k²)）。群落のまだら（広い濃淡）は数えず、細かい山積みだけを見る。
+            // 1 でランダム、格子は 2.15、山積みは 1 未満。層ごとの平均の最小を出す
             double minR = double.NaN;
+            string minLayer = "";
             var byLayer = new Dictionary<string, List<(double e, double s)>>();
             foreach (var it in items)
             {
@@ -313,45 +312,45 @@ namespace Vastcore.RegionMap.Quality
                 if (!byLayer.TryGetValue(key, out var l)) byLayer[key] = l = new List<(double, double)>();
                 l.Add((it.inst.East, it.inst.South));
             }
+            // 木・低木の数（陸 1 ha あたり）。散布の作り替えで密度が変わっていないかを見る
+            int canopy = 0;
+            foreach (var it in items) if (CanopyRoles.Contains(it.layer.Role)) canopy++;
+            _sink.Add("scatter.canopy_per_ha", subject, canopy / (span * span / 10000.0), "count", where);
             const double edge = 40.0;
-            double innerArea = (span - 2 * edge) * (span - 2 * edge);
-            foreach (var pts in byLayer.Values)
+            const int kth = 8;
+            foreach (var pair in byLayer)
             {
+                var pts = pair.Value;
                 var inner = new List<int>();
                 for (int i = 0; i < pts.Count; i++)
                     if (pts[i].e > x0 + edge && pts[i].e < x0 + span - edge && pts[i].s > z0 + edge && pts[i].s < z0 + span - edge) inner.Add(i);
                 if (inner.Count < 30) continue;
-                double cellSize = Math.Max(4.0, Math.Sqrt(innerArea / inner.Count));
-                var g2 = new Dictionary<long, List<int>>();
-                for (int i = 0; i < pts.Count; i++)
-                {
-                    long key = Key(pts[i].e, pts[i].s, cellSize);
-                    if (!g2.TryGetValue(key, out var list)) g2[key] = list = new List<int>();
-                    list.Add(i);
-                }
                 double sum = 0;
+                int used = 0;
+                var d2 = new List<double>(pts.Count);
                 foreach (int i in inner)
                 {
-                    double best = double.MaxValue;
-                    int bx = (int)Math.Floor(pts[i].e / cellSize), bz = (int)Math.Floor(pts[i].s / cellSize);
-                    for (int ring = 1; ring <= 4 && best == double.MaxValue; ring++)
-                    for (int dz = -ring; dz <= ring; dz++)
-                    for (int dx = -ring; dx <= ring; dx++)
+                    d2.Clear();
+                    for (int j = 0; j < pts.Count; j++)
                     {
-                        if (!g2.TryGetValue(((long)(bx + dx) << 32) ^ (uint)(bz + dz), out var list)) continue;
-                        foreach (int j in list)
-                        {
-                            if (j == i) continue;
-                            double de = pts[i].e - pts[j].e, ds = pts[i].s - pts[j].s;
-                            best = Math.Min(best, de * de + ds * ds);
-                        }
+                        if (j == i) continue;
+                        double de = pts[i].e - pts[j].e, ds = pts[i].s - pts[j].s;
+                        d2.Add(de * de + ds * ds);
                     }
-                    if (best < double.MaxValue) sum += Math.Sqrt(best);
+                    if (d2.Count < kth) continue;
+                    d2.Sort();
+                    // 8 番目までの円が 2×2 の外に出る点は、外の点を数えられず密度を低く見るので使わない
+                    double toEdge = Math.Min(Math.Min(pts[i].e - x0, x0 + span - pts[i].e), Math.Min(pts[i].s - z0, z0 + span - pts[i].s));
+                    if (d2[kth - 1] > toEdge * toEdge) continue;
+                    double rho = (kth - 1) / (Math.PI * d2[kth - 1]);
+                    sum += Math.Sqrt(d2[0]) * 2.0 * Math.Sqrt(rho);
+                    used++;
                 }
-                double r = (sum / inner.Count) / (0.5 / Math.Sqrt(inner.Count / innerArea));
-                minR = double.IsNaN(minR) ? r : Math.Min(minR, r);
+                if (used < 20) continue;
+                double r = sum / used;
+                if (double.IsNaN(minR) || r < minR) { minR = r; minLayer = pair.Key; }
             }
-            if (!double.IsNaN(minR)) _sink.Add("scatter.clark_evans", subject, minR, "ratio", where);
+            if (!double.IsNaN(minR)) _sink.Add("scatter.clark_evans", subject, minR, "ratio", where + ";layer=" + minLayer);
         }
 
         private static long Key(double e, double s, double size)

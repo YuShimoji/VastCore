@@ -119,7 +119,11 @@ namespace Vastcore.RegionMap
     /// <list type="bullet">
     /// <item>位置は世界の格子と種だけで決まる。隣り合う2つの矩形の結果は、合わせた矩形の結果と一致する。</item>
     /// <item>上限は世界の格子（CapTileM 四方）ごとで、矩形の切り方に依らない。</item>
-    /// <item>上の層の個体の KeepOutM の内側には、下の層を置かない。境の外の上の層も数えるため、層ごとに余白を広げて計算する。</item>
+    /// <item>上の層の個体の KeepOutM の内側には、下の層を置かない。固い物（<see cref="RegionEcologyScatter.IsSolid"/>）どうしは
+    /// 足元の半径の和の内側に置かない。境の外の上の層も数えるため、層ごとに余白を広げて計算する。</item>
+    /// <item>同じ層の中は、候補の順位で間引く硬い円（Matérn II、半径が変わるポアソン円盤の局所版）：固い物は半径を
+    /// 0.45 × 間隔 ÷ √(その位置の目標の密度) とし、内側により小さい順位の候補があれば置かない。間引きで減る分、候補は
+    /// 目標の約 2.8 倍を出す。近くの候補だけで決まるので矩形の切り方に依らない（DS-017 課題4）。</item>
     /// <item>アセットの数は位置に影響しない（<see cref="RegionEcologyInstance.VariantHash"/> で後から選ぶ）。</item>
     /// </list>
     /// </summary>
@@ -174,9 +178,92 @@ namespace Vastcore.RegionMap
             return kept.ToArray();
         }
 
+        /// <summary>固い物（幹・枝張り・岩）。足元どうしを重ねない。草株・小石は重なってよい。</summary>
+        public static bool IsSolid(RegionEcologyLayer layer)
+        {
+            switch (layer.Role)
+            {
+                case "tree": case "shrub": case "outcrop": case "deadwood": case "drift": case "boulder": return true;
+                default: return false;
+            }
+        }
+
+        /// <summary>足元の半径（m）：排除半径の半分、無い層は間隔の 1/4。大きさの倍率を掛ける。品質の盤の scatter.overlap もこの値で測る。</summary>
+        public static double Footprint(RegionEcologyLayer layer, float scale)
+        {
+            double r = layer.KeepOutM > 0f ? 0.5 * layer.KeepOutM : 0.25 * layer.SpacingM;
+            return r * Math.Max(0.1f, scale);
+        }
+
+        /// <summary>
+        /// 同じ層の個体どうしの最小距離（m）。固い物は足元が重ならず、間隔の 0.4 倍は空ける（林の木は競合で間が開く）。
+        /// 草株・小石など地面を覆う物は 0（重なってよく、間引かない）。
+        /// </summary>
+        public static double SelfSpacing(RegionEcologyLayer layer)
+        {
+            if (!IsSolid(layer)) return 0.0;
+            double fp = Footprint(layer, Math.Max(layer.ScaleMin, layer.ScaleMax));
+            return Math.Max(2.0 * fp, 0.4 * layer.SpacingM);
+        }
+
+        /// <summary>固い物の硬い円の半径の上限（m）。疎らな所でも間隔の 3 倍まで。</summary>
+        public static double MaxSelfSpacing(RegionEcologyLayer layer)
+        {
+            return IsSolid(layer) ? Math.Max(SelfSpacing(layer), 3.0 * layer.SpacingM) : SelfSpacing(layer);
+        }
+
+        /// <summary>硬い円で減る分を補う候補の倍率（半径 0.45/√ρ の Matérn II と升ごとの上限で、作り替え前の木・低木の数に戻る値。2026-12-20 測定）。</summary>
+        private const float CandidateBoost = 2.8f;
+
+        /// <summary>上の層 upper の個体が、下の層 lower の候補を退ける最大の距離（m）。</summary>
+        private static double ExclusionReach(RegionEcologyLayer upper, RegionEcologyLayer lower)
+        {
+            double r = upper.KeepOutM;
+            if (IsSolid(upper) && IsSolid(lower))
+                r = Math.Max(r, Footprint(upper, Math.Max(upper.ScaleMin, upper.ScaleMax)) + Footprint(lower, Math.Max(lower.ScaleMin, lower.ScaleMax)));
+            return r;
+        }
+
+        private struct Candidate
+        {
+            public double East, South, Radius;
+            public float Scale;
+            public int Ix, Iz;
+            public uint Seed, Rank;
+        }
+
+        private static long BucketKey(double e, double s, double size)
+        {
+            return ((long)(int)Math.Floor(e / size) << 32) ^ (uint)(int)Math.Floor(s / size);
+        }
+
+        // 候補 i と、2 つの半径の大きい方より近い候補のうちに、順位の小さい（同じなら位置の小さい）ものがあるか
+        private static bool Dominated(List<Candidate> pool, Dictionary<long, List<int>> buckets, double bucket, int i)
+        {
+            Candidate a = pool[i];
+            int bx = (int)Math.Floor(a.East / bucket), bz = (int)Math.Floor(a.South / bucket);
+            for (int dz = -1; dz <= 1; dz++)
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                if (!buckets.TryGetValue(((long)(bx + dx) << 32) ^ (uint)(bz + dz), out var list)) continue;
+                foreach (int k in list)
+                {
+                    if (k == i) continue;
+                    Candidate b = pool[k];
+                    double de = a.East - b.East, ds = a.South - b.South;
+                    double r = Math.Max(a.Radius, b.Radius);
+                    if (de * de + ds * ds >= r * r) continue;
+                    if (b.Rank < a.Rank || (b.Rank == a.Rank && (b.South < a.South || (b.South == a.South && b.East < a.East)))) return true;
+                }
+            }
+            return false;
+        }
+
         private struct Parent
         {
             public double East, South;
+            /// <summary>この位置の目標の密度（間隔の升あたりの個体数、密度×まだら×適性）。</summary>
+            public float Target;
             public uint Rank;
             public int Ix, Iz;
         }
@@ -192,10 +279,11 @@ namespace Vastcore.RegionMap
                 if (RegionBiomeEcologyProfile.InRing(layers[i], ring)) last = i;
             if (last < 0) return Array.Empty<RegionEcologyInstance>();
 
-            // 層 j を求める範囲の余白：下の層の範囲に、層 j の排除半径を足したもの
+            // 層 k を求める範囲の余白：下の層 j の候補の範囲（j の余白＋j の硬い円）に、k が j を排除する距離を足したもの
             var margin = new double[last + 1];
-            for (int j = last - 1; j >= 0; j--)
-                margin[j] = margin[j + 1] + layers[j].KeepOutM;
+            for (int k = last - 1; k >= 0; k--)
+                for (int j = k + 1; j <= last; j++)
+                    margin[k] = Math.Max(margin[k], margin[j] + layers[j].CapTileM + MaxSelfSpacing(layers[j]) + ExclusionReach(layers[k], layers[j]));
 
             uint seed = unchecked(worldSeed * 2246822519u ^ profile.Seed * 3266489917u ^ 0x5bd1e995u);
             var perLayer = new List<RegionEcologyInstance>[last + 1];
@@ -209,10 +297,19 @@ namespace Vastcore.RegionMap
                 uint layerSeed = unchecked(seed + (uint)(j + 1) * 0x9E3779B9u);
                 var instances = new List<RegionEcologyInstance>();
                 ExclusionIndex exclusion = ExclusionIndex.Build(layers, perLayer, j);
+                double self = SelfSpacing(layer), selfMax = MaxSelfSpacing(layer);
+                bool solid = IsSolid(layer);
+                // 上限の升ごとに数えるため、求める範囲を升の境にそろえて広げる。候補はさらに硬い円の半径だけ広く取る
+                // （境の外の候補も間引きの相手になる）
+                double tile = Math.Max(1.0, layer.CapTileM);
+                double tMinE = Math.Floor(reqMinE / tile) * tile, tMinS = Math.Floor(reqMinS / tile) * tile;
+                double tMaxE = (Math.Floor(reqMaxE / tile) + 1) * tile, tMaxS = (Math.Floor(reqMaxS / tile) + 1) * tile;
+                double poolMinE = tMinE - selfMax, poolMinS = tMinS - selfMax, poolMaxE = tMaxE + selfMax, poolMaxS = tMaxS + selfMax;
+                var pool = new List<Candidate>();
 
                 foreach (Parent parent in Parents(ground, profile, layer, layerSeed,
-                             reqMinE - layer.ClusterRadiusM, reqMinS - layer.ClusterRadiusM,
-                             reqMaxE + layer.ClusterRadiusM, reqMaxS + layer.ClusterRadiusM))
+                             poolMinE - layer.ClusterRadiusM, poolMinS - layer.ClusterRadiusM,
+                             poolMaxE + layer.ClusterRadiusM, poolMaxS + layer.ClusterRadiusM))
                 {
                     int count = layer.ClusterMin + (int)(RegionNoise.Hash01(parent.Ix, parent.Iz, layerSeed + 17u) *
                         (layer.ClusterMax - layer.ClusterMin + 1));
@@ -228,26 +325,69 @@ namespace Vastcore.RegionMap
                             east += Math.Cos(angle) * radius;
                             south += Math.Sin(angle) * radius;
                         }
-                        if (east < reqMinE || east >= reqMaxE || south < reqMinS || south >= reqMaxS) continue;
+                        if (east < poolMinE || east >= poolMaxE || south < poolMinS || south >= poolMaxS) continue;
+                        float target = parent.Target;
                         if (c > 0)
                         {
                             float suit = Suitability(ground, profile, layer, east, south, parent.Ix + c * 31, parent.Iz, layerSeed);
                             if (RegionNoise.Hash01(parent.Ix, parent.Iz, childSeed + 2u) >= suit) continue;
                         }
-                        if (exclusion.Blocks(east, south)) continue;
+                        float scale = RegionNoise.Lerp(layer.ScaleMin, layer.ScaleMax, RegionNoise.Hash01(parent.Ix, parent.Iz, childSeed + 4u));
+                        if (exclusion.Blocks(east, south, solid, Footprint(layer, scale))) continue;
+                        double hardCore = solid
+                            ? Math.Min(selfMax, Math.Max(self, 0.45 * layer.SpacingM / Math.Sqrt(Math.Max(1e-4f, target))))
+                            : self;
+                        pool.Add(new Candidate { East = east, South = south, Scale = scale, Ix = parent.Ix, Iz = parent.Iz, Radius = hardCore,
+                            Seed = childSeed, Rank = RegionNoise.Hash(parent.Ix, parent.Iz, childSeed + 8u) });
+                    }
+                }
 
-                        float tiltU = RegionNoise.Hash01(parent.Ix, parent.Iz, childSeed + 5u);
+                // 硬い円で間引く：半径 self の内側に順位の小さい候補があれば置かない
+                var buckets = new Dictionary<long, List<int>>();
+                double bucket = Math.Max(0.5, solid ? selfMax : self);
+                for (int i = 0; i < pool.Count; i++)
+                {
+                    long key = BucketKey(pool[i].East, pool[i].South, bucket);
+                    if (!buckets.TryGetValue(key, out var list)) buckets[key] = list = new List<int>();
+                    list.Add(i);
+                }
+                // 間引いた後、上限の升ごとに順位の小さい順に、親の上限 × 群れの最大の数まで（作り替え前に取り得た数。
+                // アセットが増えても描く数が変わらない）
+                int finalCap = layer.CapPerTile * Math.Max(1, layer.ClusterMax);
+                var kept = new Dictionary<long, List<int>>();
+                for (int i = 0; i < pool.Count; i++)
+                {
+                    Candidate cand = pool[i];
+                    if (cand.East < tMinE || cand.East >= tMaxE || cand.South < tMinS || cand.South >= tMaxS) continue;
+                    if (self > 0.0 && Dominated(pool, buckets, bucket, i)) continue;
+                    long key = BucketKey(cand.East, cand.South, tile);
+                    if (!kept.TryGetValue(key, out var list)) kept[key] = list = new List<int>();
+                    list.Add(i);
+                }
+                foreach (List<int> list in kept.Values)
+                {
+                    if (list.Count > finalCap)
+                    {
+                        list.Sort((x, y) => pool[x].Rank != pool[y].Rank ? pool[x].Rank.CompareTo(pool[y].Rank)
+                            : (pool[x].South != pool[y].South ? pool[x].South.CompareTo(pool[y].South) : pool[x].East.CompareTo(pool[y].East)));
+                        list.RemoveRange(finalCap, list.Count - finalCap);
+                    }
+                    foreach (int i in list)
+                    {
+                        Candidate cand = pool[i];
+                        if (cand.East < reqMinE || cand.East >= reqMaxE || cand.South < reqMinS || cand.South >= reqMaxS) continue;
+                        float tiltU = RegionNoise.Hash01(cand.Ix, cand.Iz, cand.Seed + 5u);
                         instances.Add(new RegionEcologyInstance
                         {
                             Layer = j,
-                            East = east,
-                            South = south,
-                            Height = ground.HeightAt(east, south),
-                            YawDeg = 360f * RegionNoise.Hash01(parent.Ix, parent.Iz, childSeed + 3u),
-                            Scale = RegionNoise.Lerp(layer.ScaleMin, layer.ScaleMax, RegionNoise.Hash01(parent.Ix, parent.Iz, childSeed + 4u)),
+                            East = cand.East,
+                            South = cand.South,
+                            Height = ground.HeightAt(cand.East, cand.South),
+                            YawDeg = 360f * RegionNoise.Hash01(cand.Ix, cand.Iz, cand.Seed + 3u),
+                            Scale = cand.Scale,
                             TiltDeg = layer.MaxTiltDeg * tiltU * tiltU,
-                            TiltAzimuthDeg = 360f * RegionNoise.Hash01(parent.Ix, parent.Iz, childSeed + 6u),
-                            VariantHash = RegionNoise.Hash(parent.Ix, parent.Iz, childSeed + 7u),
+                            TiltAzimuthDeg = 360f * RegionNoise.Hash01(cand.Ix, cand.Iz, cand.Seed + 6u),
+                            VariantHash = RegionNoise.Hash(cand.Ix, cand.Iz, cand.Seed + 7u),
                         });
                     }
                 }
@@ -288,22 +428,29 @@ namespace Vastcore.RegionMap
                 for (int iz = cz0; iz <= cz1; iz++)
                 for (int ix = cx0; ix <= cx1; ix++)
                 {
-                    double east = (ix + .1 + .8 * RegionNoise.Hash01(ix, iz, seed)) * spacing;
-                    double south = (iz + .1 + .8 * RegionNoise.Hash01(ix, iz, seed + 1u)) * spacing;
+                    double east = (ix + RegionNoise.Hash01(ix, iz, seed)) * spacing;
+                    double south = (iz + RegionNoise.Hash01(ix, iz, seed + 1u)) * spacing;
                     if (Math.Floor(east / tile) != tx || Math.Floor(south / tile) != tz) continue;
 
                     float u = RegionNoise.Hash01(ix, iz, seed + 2u);
                     float upper = layer.Density * PatchFactor(layer, east, south, seed);
-                    if (u >= upper) continue;
+                    // 固い物は硬い円で減る分、候補を多めに出す（u の判定に倍率を掛ける）
+                    float boost = RegionEcologyScatter.IsSolid(layer) ? CandidateBoost : 1f;
+                    if (u >= upper * boost) continue;
                     float suit = Suitability(ground, profile, layer, east, south, ix, iz, seed);
-                    if (u >= upper * suit) continue;
-                    accepted.Add(new Parent { East = east, South = south, Ix = ix, Iz = iz, Rank = RegionNoise.Hash(ix, iz, seed + 3u) });
+                    if (u >= upper * suit * boost) continue;
+                    // 目標の密度には群れの平均の数を掛ける（群れの子も硬い円で間引くので、親子で目標に届くよう半径を決める）
+                    float meanCluster = 0.5f * (Math.Max(1, layer.ClusterMin) + Math.Max(1, layer.ClusterMax));
+                    accepted.Add(new Parent { East = east, South = south, Ix = ix, Iz = iz, Target = upper * suit * meanCluster,
+                        Rank = RegionNoise.Hash(ix, iz, seed + 3u) });
                 }
-                if (accepted.Count > layer.CapPerTile)
+                // 候補の上限は倍率の分だけ広げる（間引いた後にもう一度、元の上限で切る）
+                int cap = RegionEcologyScatter.IsSolid(layer) ? (int)Math.Ceiling(layer.CapPerTile * CandidateBoost) : layer.CapPerTile;
+                if (accepted.Count > cap)
                 {
                     accepted.Sort((a, b) => a.Rank != b.Rank ? a.Rank.CompareTo(b.Rank)
                         : (a.Iz != b.Iz ? a.Iz.CompareTo(b.Iz) : a.Ix.CompareTo(b.Ix)));
-                    accepted.RemoveRange(layer.CapPerTile, accepted.Count - layer.CapPerTile);
+                    accepted.RemoveRange(cap, accepted.Count - cap);
                 }
                 for (int i = 0; i < accepted.Count; i++)
                 {
@@ -333,8 +480,14 @@ namespace Vastcore.RegionMap
                 se += Math.Cos(a) * r;
                 ss += Math.Sin(a) * r;
             }
-            if (!ground.TrySample(se, ss, out RegionGroundSample s)) return 0f;
-            if (profile.Biomes.Length > 0 && !profile.Covers(s.Biome)) return 0f;
+            // 生物群はずらした位置で見て境を点描にし、傾き・高さ・湿り・草地の規則は立つ位置で見る（規則の外に立たない）
+            if (!ground.TrySample(east, south, out RegionGroundSample s)) return 0f;
+            if (profile.Biomes.Length > 0)
+            {
+                RegionBiome biome = s.Biome;
+                if ((se != east || ss != south) && ground.TrySample(se, ss, out RegionGroundSample shifted)) biome = shifted.Biome;
+                if (!profile.Covers(biome)) return 0f;
+            }
             return layer.Grass.Evaluate(s.Grass) * layer.Moisture.Evaluate(s.Moisture) *
                    layer.Slope.Evaluate(s.Slope) * layer.Height.Evaluate(s.Height);
         }
@@ -342,11 +495,11 @@ namespace Vastcore.RegionMap
         /// <summary>上の層の個体の排除円を引く格子。</summary>
         private sealed class ExclusionIndex
         {
-            private readonly Dictionary<long, List<(double e, double s, double r2)>> _cells;
+            private readonly Dictionary<long, List<(double e, double s, double keep, double fp)>> _cells;
             private readonly double _cell;
             private static readonly ExclusionIndex None = new ExclusionIndex(null, 1.0);
 
-            private ExclusionIndex(Dictionary<long, List<(double, double, double)>> cells, double cell)
+            private ExclusionIndex(Dictionary<long, List<(double, double, double, double)>> cells, double cell)
             {
                 _cells = cells;
                 _cell = cell;
@@ -354,28 +507,34 @@ namespace Vastcore.RegionMap
 
             public static ExclusionIndex Build(List<RegionEcologyLayer> layers, List<RegionEcologyInstance>[] perLayer, int below)
             {
+                // 上の層の個体は、KeepOutM（全部の下の層に）と、固い物なら足元の半径（固い下の層に、足元の和で）を持つ
                 double cell = 0.0;
-                for (int k = 0; k < below; k++) cell = Math.Max(cell, layers[k].KeepOutM);
+                for (int k = 0; k < below; k++)
+                    if (perLayer[k] != null) cell = Math.Max(cell, ExclusionReach(layers[k], layers[below]));
                 if (cell <= 0.0) return None;
-                var cells = new Dictionary<long, List<(double, double, double)>>();
+                var cells = new Dictionary<long, List<(double, double, double, double)>>();
                 for (int k = 0; k < below; k++)
                 {
-                    double r = layers[k].KeepOutM;
-                    if (r <= 0.0 || perLayer[k] == null) continue;
+                    if (perLayer[k] == null) continue;
+                    double keep = layers[k].KeepOutM;
+                    bool solid = IsSolid(layers[k]);
+                    if (keep <= 0.0 && !solid) continue;
                     foreach (RegionEcologyInstance inst in perLayer[k])
                     {
                         long key = Key((int)Math.Floor(inst.East / cell), (int)Math.Floor(inst.South / cell));
-                        if (!cells.TryGetValue(key, out var list)) cells[key] = list = new List<(double, double, double)>();
-                        list.Add((inst.East, inst.South, r * r));
+                        if (!cells.TryGetValue(key, out var list)) cells[key] = list = new List<(double, double, double, double)>();
+                        list.Add((inst.East, inst.South, keep, solid ? Footprint(layers[k], inst.Scale) : -1.0));
                     }
                 }
                 return new ExclusionIndex(cells, cell);
             }
 
-            public bool Blocks(double east, double south)
+            /// <param name="solid">候補が固い物か。固い物どうしは足元の和の内側を退ける</param>
+            /// <param name="footprint">候補の足元の半径（m）</param>
+            public bool Blocks(double east, double south, bool solid, double footprint)
             {
                 if (_cells == null) return false;
-                // セルの一辺は最大の排除半径なので、周囲1セルまで見れば足りる
+                // セルの一辺は最大の排除の距離なので、周囲1セルまで見れば足りる
                 int cx = (int)Math.Floor(east / _cell), cz = (int)Math.Floor(south / _cell);
                 for (int dz = -1; dz <= 1; dz++)
                 for (int dx = -1; dx <= 1; dx++)
@@ -384,7 +543,9 @@ namespace Vastcore.RegionMap
                     for (int i = 0; i < list.Count; i++)
                     {
                         double de = east - list[i].e, ds = south - list[i].s;
-                        if (de * de + ds * ds < list[i].r2) return true;
+                        double r = list[i].keep;
+                        if (solid && list[i].fp >= 0.0) r = Math.Max(r, list[i].fp + footprint);
+                        if (de * de + ds * ds < r * r) return true;
                     }
                 }
                 return false;
