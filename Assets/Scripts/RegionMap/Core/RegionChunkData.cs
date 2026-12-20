@@ -108,10 +108,10 @@ namespace Vastcore.RegionMap
         internal static float ExtraRelief;
         // 探索版の起伏の重みと振幅（m）。値は Unity なしの起伏の道具で、K2 の帯の RMS と斜面の割合を見て決める。
         // HillFineM は品質の盤の terrain.relief.fine_detail（10〜34 m 帯 / 66〜258 m 帯）を合格線 0.75 に乗せる強さ。
-        // 細部は波長 28 m の 1 オクターブ（12 m の 2 オクターブ目は斜面だけ急にする）。9 m で全 40 区画が 0.81 以上、
+        // 細部は波長 28 m の 1 オクターブ（12 m の 2 オクターブ目は斜面だけ急にする）。9.5 m で全 40 区画が合格線以上（土台を双三次にした後）、
         // 着地点の 54°（歩行の上限）超は最大 2.7%
         internal static float HillReliefFrom = 10f, HillReliefFull = 25f, HillReliefFadeFrom = 70f, HillReliefFadeTo = 120f;
-        internal static float HillMesoM = 70f, HillFineM = 9f, MountainFineCut = 0f;
+        internal static float HillMesoM = 70f, HillFineM = 9.5f, MountainFineCut = 0f;
         /// <summary>半径約 5 km の高低差（m）がこの範囲で、平地にも探索版の起伏を入れ始める・入れ切る。</summary>
         internal static float BroadReliefFrom = 180f, BroadReliefFull = 300f;
         /// <summary>探索版の起伏を足さない所（町・空港・幹線の周り）。0〜1。null なら全部 1。</summary>
@@ -376,7 +376,7 @@ namespace Vastcore.RegionMap
                 double worldX = minEastM + x * (double)cell;
                 double worldY = minSouthM + y * (double)cell;
                 WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
-                float baseH = SampleCoarseBilinear(coarseHeight, coarse, qx, qy);
+                float baseH = SampleCoarseHeight(coarseHeight, coarse, qx, qy);
                 float outside = DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed);
                 // 共有辺の外側の標高も同じ川床・湖底にする（法線と色がチャンクの境目で揃う）
                 if (window != null)
@@ -393,7 +393,7 @@ namespace Vastcore.RegionMap
                     double worldX = minEastM + x * (double)cell;
                     WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
 
-                    float baseH = SampleCoarseBilinear(coarseHeight, coarse, qx, qy);
+                    float baseH = SampleCoarseHeight(coarseHeight, coarse, qx, qy);
                     float nearT = SampleCoarseBilinear(coarseTemp, coarse, qx, qy);
                     float nearM = SampleCoarseBilinear(coarseMoist, coarse, qx, qy);
                     float nearLake = SampleCoarseBilinear(coarseLake, coarse, qx, qy);
@@ -548,14 +548,14 @@ namespace Vastcore.RegionMap
 
         /// <summary>
         /// 細部の標高。<paramref name="qx"/>・<paramref name="qy"/> は <see cref="WarpDetailPoint"/> の粗い格子上の位置。
-        /// 起伏の強さは周りの4マスから補間する（最寄りの1マスで取ると、マスの境で高さが最大 25 m 跳び、
+        /// 起伏の強さは周りのマスから双三次で補間する（最寄りの1マスで取ると、マスの境で高さが最大 25 m 跳び、
         /// 山の斜面に黒い段の線として見えていた。2026-12-20 探索 v1 の K1）。
         /// </summary>
         internal static float DetailHeight(float baseH, float[] coarseHeight, int coarse, float qx, float qy,
             double worldX, double worldY, uint seed)
         {
             if (baseH <= 0f) return baseH;
-            float localRelief = CoarseReliefBilinear(coarseHeight, coarse, qx, qy);
+            float localRelief = CoarseReliefSmooth(coarseHeight, coarse, qx, qy);
             float broad = RegionNoise.Fbm((float)(worldX / 420.0), (float)(worldY / 420.0), 4, seed + 211u);
             float ridged = RegionNoise.Ridged((float)(worldX / 260.0), (float)(worldY / 260.0), 3, seed + 212u);
             float fine = RegionNoise.Fbm((float)(worldX / 46.0), (float)(worldY / 46.0), 2, seed + 213u);
@@ -598,7 +598,7 @@ namespace Vastcore.RegionMap
             Func<double, double, float> heightAt = (worldX, worldY) =>
             {
                 WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
-                return DetailHeight(SampleCoarseBilinear(region.Height, coarse, qx, qy), region.Height, coarse, qx, qy, worldX, worldY, seed);
+                return DetailHeight(SampleCoarseHeight(region.Height, coarse, qx, qy), region.Height, coarse, qx, qy, worldX, worldY, seed);
             };
             sampleOutside = (x, y) => heightAt(minEastM + x * (double)cell, minSouthM + y * (double)cell);
 
@@ -820,8 +820,13 @@ namespace Vastcore.RegionMap
             return top + (bottom - top) * fy;
         }
 
-        /// <summary><see cref="CoarseRelief"/> を周りの4マスから双線形に補間する（位置について連続）。</summary>
-        internal static float CoarseReliefBilinear(float[] h, int n, float x, float y)
+        /// <summary>
+        /// 地面の高さの土台。粗い格子の値を Catmull-Rom の双三次で補間する（格子点の値はそのまま通り、傾きも連続）。
+        /// 双線形だと傾きが格子の線で折れ、山肌に 250 m 間隔の直線の折れ目として見えていた（品質の盤の
+        /// terrain.relief.grid_crease、VCQ-002）。行き過ぎは周りの 16 マスの最高・最低で止める。
+        /// 地面の高さに使う所（近景・中景・遠景・植生・道）はすべてこれを使い、同じ場所で同じ高さにする。
+        /// </summary>
+        internal static float SampleCoarseHeight(float[] values, int n, float x, float y)
         {
             if (x < 0f) x = 0f; else if (x > n - 1) x = n - 1;
             if (y < 0f) y = 0f; else if (y > n - 1) y = n - 1;
@@ -829,9 +834,45 @@ namespace Vastcore.RegionMap
             int y0 = Math.Min((int)y, n - 2);
             float fx = x - x0;
             float fy = y - y0;
-            float top = CoarseRelief(h, n, x0, y0) + (CoarseRelief(h, n, x0 + 1, y0) - CoarseRelief(h, n, x0, y0)) * fx;
-            float bottom = CoarseRelief(h, n, x0, y0 + 1) + (CoarseRelief(h, n, x0 + 1, y0 + 1) - CoarseRelief(h, n, x0, y0 + 1)) * fx;
-            return top + (bottom - top) * fy;
+            int xa = Math.Max(x0 - 1, 0), xb = x0, xc = x0 + 1, xd = Math.Min(x0 + 2, n - 1);
+            float lo = float.MaxValue, hi = float.MinValue;
+            float r0 = 0f, r1 = 0f, r2 = 0f, r3 = 0f;
+            for (int j = 0; j < 4; j++)
+            {
+                int row = ClampInt(y0 - 1 + j, 0, n - 1) * n;
+                float a = values[xa + row], b = values[xb + row], c = values[xc + row], d = values[xd + row];
+                lo = Math.Min(lo, Math.Min(Math.Min(a, b), Math.Min(c, d)));
+                hi = Math.Max(hi, Math.Max(Math.Max(a, b), Math.Max(c, d)));
+                float r = CatmullRom(a, b, c, d, fx);
+                if (j == 0) r0 = r; else if (j == 1) r1 = r; else if (j == 2) r2 = r; else r3 = r;
+            }
+            float v = CatmullRom(r0, r1, r2, r3, fy);
+            return v < lo ? lo : (v > hi ? hi : v);
+        }
+
+        private static float CatmullRom(float p0, float p1, float p2, float p3, float t)
+        {
+            return p1 + 0.5f * t * (p2 - p0 + t * (2f * p0 - 5f * p1 + 4f * p2 - p3 + t * (3f * (p1 - p2) + p3 - p0)));
+        }
+
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<float[], float[]> CoarseReliefCache =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<float[], float[]>();
+
+        /// <summary>
+        /// <see cref="CoarseRelief"/> を高さと同じ双三次で補間する（起伏の振幅に掛かるので、双線形だと振幅の傾きが
+        /// 格子の線で折れ、ノイズ×振幅の折れ目になる）。各マスの値は格子ごとに一度だけ作る。
+        /// </summary>
+        internal static float CoarseReliefSmooth(float[] h, int n, float x, float y)
+        {
+            float[] relief = CoarseReliefCache.GetValue(h, a =>
+            {
+                var r = new float[n * n];
+                for (int yy = 0; yy < n; yy++)
+                for (int xx = 0; xx < n; xx++)
+                    r[xx + yy * n] = CoarseRelief(a, n, xx, yy);
+                return r;
+            });
+            return SampleCoarseHeight(relief, n, x, y);
         }
 
         internal static float CoarseRelief(float[] h, int n, int x, int y)

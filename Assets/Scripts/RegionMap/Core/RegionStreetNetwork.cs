@@ -742,7 +742,7 @@ namespace Vastcore.RegionMap
             return (worldX, worldY) =>
             {
                 RegionChunkBuilder.WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
-                float baseH = RegionChunkBuilder.SampleCoarseBilinear(coarseHeight, coarse, qx, qy);
+                float baseH = RegionChunkBuilder.SampleCoarseHeight(coarseHeight, coarse, qx, qy);
                 return RegionChunkBuilder.DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed);
             };
         }

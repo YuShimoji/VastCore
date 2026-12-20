@@ -72,7 +72,7 @@ namespace Vastcore.RegionMap
 
         private float Height(float qx, float qy, double eastM, double southM)
         {
-            float baseH = RegionChunkBuilder.SampleCoarseBilinear(_region.Height, _coarse, qx, qy);
+            float baseH = RegionChunkBuilder.SampleCoarseHeight(_region.Height, _coarse, qx, qy);
             return RegionChunkBuilder.DetailHeight(baseH, _region.Height, _coarse, qx, qy, eastM, southM, _seed);
         }
 
@@ -80,7 +80,7 @@ namespace Vastcore.RegionMap
         {
             sample = default;
             RegionChunkBuilder.WarpDetailPoint(eastM, southM, _coarseCell, _seed, out float qx, out float qy);
-            float baseH = RegionChunkBuilder.SampleCoarseBilinear(_region.Height, _coarse, qx, qy);
+            float baseH = RegionChunkBuilder.SampleCoarseHeight(_region.Height, _coarse, qx, qy);
             if (baseH <= 0f) return false;
             if (RegionChunkBuilder.SampleCoarseBilinear(_region.LakeDepth, _coarse, qx, qy) > 0.05f) return false;
             float flow = RegionChunkBuilder.SampleCoarseBilinear(_region.Flow, _coarse, qx, qy);

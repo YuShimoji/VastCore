@@ -753,7 +753,7 @@ namespace Vastcore.RegionMap.Quality
 
         private float SampleRegion(double e, double s, int n, double cell)
         {
-            return RegionChunkBuilder.SampleCoarseBilinear(_region.Height, n, (float)(e / cell - 0.5), (float)(s / cell - 0.5));
+            return RegionChunkBuilder.SampleCoarseHeight(_region.Height, n, (float)(e / cell - 0.5), (float)(s / cell - 0.5));
         }
 
         // 証拠：近景 2×2 の地面の色と、北西の光の陰影（1画素 = 2 m）
