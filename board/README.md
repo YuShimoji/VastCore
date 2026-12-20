@@ -25,6 +25,22 @@ Recordinatorがある端末では `recordinator board next --agent <担当> --de
 - 取得・配置・変換・実行は担当が行う。本人に回すのはログインなど本人にしかできない一歩だけ。
 - 自分では終えられないと分かったら、理由を履歴に書いて `status: ready` に戻す（`board release`）。
 
+## 自動で足す（収穫）
+
+- `recordinator board harvest --repo .` が、測れる所からカードを足し、測れたら閉じる。
+  - 品質の盤（`board/harvest.json` の `quality_boards`）: 不合格の基準1つにカード1枚。盤から行が消えたら閉じる。
+  - 試験の結果（`junit` のJUnit XML）: 落ちた試験1つにカード1枚。通ったら閉じる。
+  - Recordinatorで本人が答えた問い（`projects` のProject名、`questions_since` 以降）: 回答を作業に反映するカード1枚。問いのIDを書いたcommitがあれば閉じる。保留・後で・任せる等の回答はカードにしない。
+- `recordinator board harvest-all` は、この端末に `board register` したすべてのrepoで同じことをする。
+- 文章で書かれた次の一手（`CONTINUATION.md` など）は、担当が読んでカードにする（下の「AIでの収穫」）。
+
+## AIでの収穫
+
+1. `CONTINUATION.md`（無ければ状態文書）の「次の一手」と「未了」を読む。
+2. 1セッションで終わり、`done_when` を測れる形で書ける作業だけをカードにする。
+   本人の判断が要るもの、権利・公開・認証・支払い、取り返しのつかない操作はカードにしない。
+3. 1回に足すのは3枚まで。`recordinator board add ... --source continuation:<短い名前>` で足す（同じ出所・ほぼ同じ題名の2枚目は道具が断る）。
+
 ## カードを足す
 
 `recordinator board add --prefix <接頭辞> --title <題名> --done-when <測れる完了条件>`。
