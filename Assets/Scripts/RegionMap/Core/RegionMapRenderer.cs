@@ -426,10 +426,13 @@ namespace Vastcore.RegionMap
 
             // 急な斜面は岩肌。森の斜面は木に覆われるので出にくい
             float steep = RegionNoise.Smooth(0.3f, 0.62f, slope);
-            float rock = steep * (1f - 0.55f * forest);
-            r += (124f - r) * rock * 0.75f;
-            g += (116f - g) * rock * 0.75f;
-            b += (106f - b) * rock * 0.75f;
+            // 約 27°〜40° を超えると土が残らず、森でも岩が出る（品質の盤 terrain.texture.vegetation_slope・VCQ-018。
+            // 斜面と関係なく緑の斑点が塗られていた）
+            float cliff = RegionNoise.Smooth(0.5f, 0.85f, slope);
+            float rock = Math.Max(steep * (1f - 0.55f * forest) * 0.75f, cliff * 0.92f);
+            r += (124f - r) * rock;
+            g += (116f - g) * rock;
+            b += (106f - b) * rock;
 
             // 暖かい海岸の砂浜
             if (height < 8f)
