@@ -37,9 +37,14 @@ namespace Vastcore.RegionMap
             {
                 _tracePath = Path.GetFullPath(trace);
                 _trace = new GraphicsStateCollection();
-                _trace.BeginTrace();
+                // 場面の読み込み前は記録を始められないことがある（12-20 の fix7 で 0 状態）。断られたら読み込み後に取り直す
+                if (_trace.BeginTrace()) Note = "記録中 → " + _tracePath;
+                else
+                {
+                    Note = "記録を始められない（場面の読み込み前）";
+                    _retryTrace = true;
+                }
                 Application.quitting += SaveTrace;
-                Note = "記録中 → " + _tracePath;
                 return;
             }
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-noGraphicsWarmup") >= 0)
@@ -66,10 +71,25 @@ namespace Vastcore.RegionMap
             Note = Path.GetFileName(path);
         }
 
+        private static bool _retryTrace;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void RetryTrace()
+        {
+            if (!_retryTrace || _trace == null) return;
+            _retryTrace = false;
+            Note = _trace.BeginTrace() ? "記録中（場面の読み込み後から）→ " + _tracePath : "記録を始められない（この Player では記録できない）";
+        }
+
         /// <summary>記録を保存する（通し試験は終了の前に呼ぶ。終了時にも呼ばれる）。</summary>
         internal static void SaveTrace()
         {
             if (_trace == null) return;
+            if (!_trace.isTracing)
+            {
+                _trace = null;
+                return;
+            }
             _trace.EndTrace();
             Directory.CreateDirectory(Path.GetDirectoryName(_tracePath));
             _trace.SaveToFile(_tracePath);

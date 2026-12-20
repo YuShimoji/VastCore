@@ -724,7 +724,9 @@ namespace Vastcore.RegionMap
                     pos = Locomotion.ActiveAgent.Root.position;
                     Streamer.Coordinates.LocalToWorld(pos.x, pos.y, pos.z,
                         out double we, out _, out double ws);
-                    DroneTelemetry? pip = Drone.IsActive
+                    // 見えていないドローン（Hidden）の周りは読み込まない。前の場所に残ったドローンの中景・遠景が
+                    // 着地点の計画の外で約 100 枚残り、K1 の隙間の多くになっていた（2026-12-20 探索 v1）
+                    DroneTelemetry? pip = Drone.IsActive && Drone.CameraRig.DisplayMode != DroneDisplayMode.Hidden
                         ? Drone.Autopilot.Telemetry : (DroneTelemetry?)null;
                     Streamer.SetFocusWorld(we, ws, pip);
 
