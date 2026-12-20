@@ -16,8 +16,13 @@ namespace Vastcore.RegionMap
             public int NearEdgeSamples, NearEdgeBreaks;
             public float NearEdgeMax;
             public int RingVertices, RingSteps, Gaps, Overlaps;
+            /// <summary>地形の式そのものの跳び（着地点の半径 1.5 km の線の上で、1 mm 未満の間に 0.3 m 超）。斜面の黒い段の線になる。</summary>
+            public int FormulaJumps;
+            public float FormulaJumpMax;
             public float RingAboveMax, RingBelowMax;
             public readonly List<string> Examples = new List<string>();
+            /// <summary>隙間の例（どのチャンクの縁から、外のどのチャンクの、角から何 m の所に面が無いか）。</summary>
+            public readonly List<string> GapExamples = new List<string>();
             public readonly SortedDictionary<string, int> GapKinds = new SortedDictionary<string, int>(StringComparer.Ordinal);
         }
 
@@ -35,7 +40,11 @@ namespace Vastcore.RegionMap
         {
             public readonly SortedDictionary<string, int> Kinds = new SortedDictionary<string, int>(StringComparer.Ordinal);
             public readonly SortedDictionary<string, int> Placeholders = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            /// <summary>生態の層の個体を役割ごとに（半径の中、層の描く距離の内）。</summary>
+            public readonly SortedDictionary<string, int> EcologyRoles = new SortedDictionary<string, int>(StringComparer.Ordinal);
             public int Ecology, GrassTiles;
+            /// <summary>K4 の種類の数：描いている部品の種類と、生態の層の役割の数。</summary>
+            public int KindCount => Kinds.Count + EcologyRoles.Count;
         }
 
         // ---- 切れ目 ----
@@ -86,7 +95,8 @@ namespace Vastcore.RegionMap
                     for (float t = step * 0.5f; t < length; t += step)
                     {
                         Vector2 p = Vector2.Lerp(from, to, t / length);
-                        Vector2 inner = p - outward * 0.25f, outer = p + outward * 0.25f;
+                        // 縁のすぐ内と外（2 cm）。幅を広く取ると、急な斜面の傾きだけで段に数えてしまう
+                        Vector2 inner = p - outward * 0.02f, outer = p + outward * 0.02f;
                         if (outer.x < minX + 1f || outer.x > maxX - 1f || outer.y < minZ + 1f || outer.y > maxZ - 1f) continue;
                         if (!a.HeightAt(inner.x, inner.y, out float mine)) continue;
                         others.Clear();
@@ -103,6 +113,10 @@ namespace Vastcore.RegionMap
                             // 外側に読み込んだチャンクが無いのは、読み込みの外周（海の上で読まない遠景を含む）で切れ目ではない
                             if (owner == null) continue;
                             result.Gaps++;
+                            if (result.GapExamples.Count < 8)
+                                result.GapExamples.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0} の縁→{1}（外の点 {2:0.00},{3:0.00}、外のチャンクの角から {4}）", a.View.Data.Id, owner.Data.Id,
+                                    outer.x, outer.y, OffsetInChunk(owner, parent, outer)));
                             result.GapKinds.TryGetValue(key, out int g);
                             result.GapKinds[key] = g + 1;
                             continue;
@@ -127,6 +141,46 @@ namespace Vastcore.RegionMap
                 }
             }
             return result;
+        }
+
+        /// <summary>
+        /// 近景・中景と同じ自然の地形の式（<see cref="RegionStreetLevel.Natural"/>）を、着地点の半径 radius の
+        /// 東西・南北の線（100 m おき）の上で 2 m ごとに読み、1.5 m を超えて変わる所を二分して、1 mm 未満の間に
+        /// 0.3 m を超えて変わる所（式の跳び）を数える。崖のような急な斜面は二分で幅が縮むと差も縮むので数えない。
+        /// </summary>
+        internal static void CountFormulaJumps(RegionChunkStreamer streamer, double east, double south, float radius, Seams into)
+        {
+            if (streamer.Region == null) return;
+            Func<double, double, float> h = RegionStreetLevel.Natural(streamer.Region);
+            for (int dir = 0; dir < 2; dir++)
+                for (double o = -radius; o <= radius; o += 100.0)
+                {
+                    double x0 = dir == 0 ? east - radius : east + o, y0 = dir == 0 ? south + o : south - radius;
+                    float prev = h(x0, y0);
+                    for (double t = 2.0; t <= 2.0 * radius; t += 2.0)
+                    {
+                        double x = dir == 0 ? x0 + t : x0, y = dir == 0 ? y0 : y0 + t;
+                        float cur = h(x, y);
+                        if (Math.Abs(cur - prev) > 1.5f)
+                        {
+                            double lo = t - 2.0, hi = t;
+                            float hl = prev, hh = cur;
+                            for (int k = 0; k < 12; k++)
+                            {
+                                double m = (lo + hi) * 0.5;
+                                float hm = h(dir == 0 ? x0 + m : x0, dir == 0 ? y0 : y0 + m);
+                                if (Math.Abs(hm - hl) > Math.Abs(hh - hm)) { hi = m; hh = hm; } else { lo = m; hl = hm; }
+                            }
+                            float jump = Math.Abs(hh - hl);
+                            if (jump > 0.3f)
+                            {
+                                into.FormulaJumps++;
+                                into.FormulaJumpMax = Math.Max(into.FormulaJumpMax, jump);
+                            }
+                        }
+                        prev = cur;
+                    }
+                }
         }
 
         /// <summary>チャンクの描いている面（垂れ下がりの帯を除く）。高さは三角形の上で読む。</summary>
@@ -211,6 +265,14 @@ namespace Vastcore.RegionMap
             Vector3 c = parent.InverseTransformPoint(v.Root.transform.position);
             float size = v.Data.SizeMeters;
             return p.x >= c.x && p.x <= c.x + size && p.y <= c.z && p.y >= c.z - size;
+        }
+
+        /// <summary>チャンクの北西の角から東へ・南へ何 m か（隙間の場所を書くため）。</summary>
+        private static string OffsetInChunk(RegionChunkView v, Transform parent, Vector2 p)
+        {
+            Vector3 c = parent.InverseTransformPoint(v.Root.transform.position);
+            return string.Format(System.Globalization.CultureInfo.InvariantCulture, "東 {0:0.0} m・南 {1:0.0} m（一辺 {2:0} m）",
+                p.x - c.x, c.z - p.y, v.Data.SizeMeters);
         }
 
         private static bool Overlaps(RegionChunkData a, RegionChunkData b)
@@ -334,6 +396,7 @@ namespace Vastcore.RegionMap
             var objects = new Objects { Ecology = streamer.EcologyDrawnInstances };
             Transform grass = streamer.transform.Find("Grassland Cover");
             objects.GrassTiles = grass != null ? grass.childCount : 0;
+            streamer.CountEcologyRoles(center, radius, objects.EcologyRoles);
             foreach (Renderer r in Resources.FindObjectsOfTypeAll<Renderer>())
             {
                 if (!r.gameObject.scene.IsValid() || !r.enabled || !r.gameObject.activeInHierarchy) continue;
@@ -359,13 +422,18 @@ namespace Vastcore.RegionMap
             return objects;
         }
 
-        /// <summary>チャンクの下ならチャンク直下の部品名、それ以外は一番上の物の名前（数字と括弧の番号は除く）。</summary>
+        /// <summary>
+        /// チャンクの下ならチャンク直下の部品名とその下の役割の名前（町の街路樹・戸建て・中層棟・駐車車両など）、
+        /// それ以外は一番上の物の名前（数字と括弧の番号は除く）。
+        /// </summary>
         private static string Kind(Transform t, Transform streamer)
         {
-            Transform cur = t;
+            Transform cur = t, below = null;
             while (cur.parent != null)
             {
-                if (cur.parent.name.StartsWith("Chunk ", StringComparison.Ordinal)) return Clean(cur.name);
+                if (cur.parent.name.StartsWith("Chunk ", StringComparison.Ordinal))
+                    return below != null ? Clean(cur.name) + "/" + Clean(below.name) : Clean(cur.name);
+                below = cur;
                 if (cur.parent == streamer) return Clean(cur.name);
                 cur = cur.parent;
             }

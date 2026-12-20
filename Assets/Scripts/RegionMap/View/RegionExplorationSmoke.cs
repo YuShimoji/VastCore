@@ -69,6 +69,8 @@ namespace Vastcore.RegionMap
             public RegionExplorationMeasure.Objects Objects;
             public float DiveMaxMs;
             public string DiveSpikes;
+            /// <summary>着地点の計画（近景・中景・遠景の輪）に無いのに読み込まれているチャンクと、ドローンの状態。</summary>
+            public string Stale;
         }
 
         private readonly List<Landing> _landings = new List<Landing>();
@@ -134,6 +136,7 @@ namespace Vastcore.RegionMap
             EndPhase();
             if (status == 0 && (_checks.Any(c => c.Blocking) || Criteria().Any(c => c.Pass == false))) status = 1;
             Application.logMessageReceived -= OnLog;
+            RegionGraphicsStateWarmup.SaveTrace();
             WriteResults(status);
             if (_pad != null) InputSystem.RemoveDevice(_pad);
             Application.Quit(status);
@@ -218,6 +221,15 @@ namespace Vastcore.RegionMap
                 DiveMaxMs = _diveMax,
                 DiveSpikes = string.Join("・", _diveSpikes),
             };
+            RegionExplorationMeasure.CountFormulaJumps(streamer, east, south, 1500f, landing.Seams);
+            {
+                var plan = new HashSet<RegionChunkId>(streamer.Planner.PlanRequiredChunks(east, south, streamer.Coordinates.WorldSizeMeters));
+                List<RegionChunkId> stale = streamer.LoadedViews.Select(v => v.Data.Id).Where(id => !plan.Contains(id)).ToList();
+                string drone = world.Drone != null && world.Drone.IsActive
+                    ? string.Format(Invariant, "ドローン出ている（着地点から {0:0} m）", Math.Sqrt(Math.Pow(world.Drone.Autopilot.Telemetry.EastM - east, 2) + Math.Pow(world.Drone.Autopilot.Telemetry.SouthM - south, 2)))
+                    : "ドローンなし";
+                landing.Stale = stale.Count + " 個" + (stale.Count > 0 ? "（" + string.Join(" ", stale.Take(8)) + (stale.Count > 8 ? " ほか" : "") + "）" : "") + "・" + drone;
+            }
             if (site != null)
             {
                 streamer.Coordinates.MapToWorldMeters(site.MapX, site.MapY, out double se, out double ss);
@@ -815,11 +827,12 @@ namespace Vastcore.RegionMap
 
             int nearBreaks = all.Sum(l => l.Seams.NearEdgeBreaks), ringSteps = all.Sum(l => l.Seams.RingSteps);
             int gaps = all.Sum(l => l.Seams.Gaps), overlaps = all.Sum(l => l.Seams.Overlaps);
-            C("K1", "切れ目", "描いている地面の、チャンクの縁の両側の段（0.5 m 超）・隙間・重なりがどれも 0（近景の縁の食い違い 0.05 m 超も 0）",
-                string.Format(Invariant, "段 {0}（外が上に最大 {1:0.0} m・下に最大 {2:0.0} m）・隙間 {3}・重なり {4}・近景の縁 {5}（縁の点 {6}）",
+            int jumps = all.Sum(l => l.Seams.FormulaJumps);
+            C("K1", "切れ目", "地形の式の跳び（半径1.5 km、1 mm 未満で 0.3 m 超）0、描いている地面のチャンクの縁の両側（2 cm）の段（0.5 m 超）・隙間・重なりがどれも 0（近景の縁の食い違い 0.05 m 超も 0）",
+                string.Format(Invariant, "式の跳び {7}（最大 {8:0.0} m）・段 {0}（外が上に最大 {1:0.0} m・下に最大 {2:0.0} m）・隙間 {3}・重なり {4}・近景の縁 {5}（縁の点 {6}）",
                     ringSteps, any ? all.Max(l => l.Seams.RingAboveMax) : 0f, any ? all.Max(l => l.Seams.RingBelowMax) : 0f,
-                    gaps, overlaps, nearBreaks, all.Sum(l => l.Seams.RingVertices)),
-                any ? nearBreaks == 0 && ringSteps == 0 && gaps == 0 && overlaps == 0 : (bool?)null);
+                    gaps, overlaps, nearBreaks, all.Sum(l => l.Seams.RingVertices), jumps, any ? all.Max(l => l.Seams.FormulaJumpMax) : 0f),
+                any ? jumps == 0 && nearBreaks == 0 && ringSteps == 0 && gaps == 0 && overlaps == 0 : (bool?)null);
 
             var hills = all.Where(l => l.Relief.LocalRelief5Km >= 300f).ToList();
             C("K2", "起伏の細かさ", "半径5 kmの高低差300 m以上の着地で、1〜32 mの起伏 RMS ≥ 1.0 m・32〜512 m ≥ 15 m（仮）",
@@ -832,9 +845,9 @@ namespace Vastcore.RegionMap
                     all.Min(l => l.Scale.LoadedMinKm), all.Min(l => l.Scale.FarClipKm), all.Max(l => l.Scale.PeakAboveM)) : "着地なし",
                 any ? all.All(l => l.Scale.LoadedMinKm >= 20f && l.Scale.FarClipKm >= 20f) : (bool?)null);
 
-            int Kinds(Landing l) => l.Objects.Kinds.Count + (l.Objects.Ecology > 0 ? 1 : 0) + (l.Objects.GrassTiles > 0 ? 1 : 0);
+            int Kinds(Landing l) => l.Objects.KindCount;
             Landing poorest = any ? all.OrderBy(Kinds).First() : null;
-            C("K4", "作り込みの普遍化", "どの着地でも半径300 mに4種類以上の物（建物・木・草・岩・道の部品など）（仮）",
+            C("K4", "作り込みの普遍化", "どの着地でも半径300 mに4種類以上の物（描いている部品はチャンク直下とその下の役割ごと、生態の層は層の役割ごとに、層の描く距離の内で数える）（仮）",
                 any ? string.Format(Invariant, "{0} 着地・最少 {1} 種（{2} {3}）", all.Count, Kinds(poorest), poorest.Label, poorest.Biome) : "着地なし",
                 any ? all.All(l => Kinds(l) >= 4) : (bool?)null);
 
@@ -864,6 +877,9 @@ namespace Vastcore.RegionMap
             md.AppendLine();
             md.AppendLine(string.Format(Invariant, "- 終了 {0}（0 通過・1 探索を止める不具合あり・2 試験できず）", status));
             md.AppendLine("- 日時 " + DateTime.Now.ToString("yyyy-MM-dd HH:mm", Invariant) + "・引数 " + string.Join(" ", Environment.GetCommandLineArgs().Skip(1)));
+            md.AppendLine(RegionGraphicsStateWarmup.WarmedStates >= 0
+                ? string.Format(Invariant, "- 描画状態の温め {0} 状態・{1:0} ms（{2}）", RegionGraphicsStateWarmup.WarmedStates, RegionGraphicsStateWarmup.WarmupMs, RegionGraphicsStateWarmup.Note)
+                : "- 描画状態の温め " + RegionGraphicsStateWarmup.Note);
             md.AppendLine();
             md.AppendLine("## 完了条件（所見から足した K1〜K8）");
             md.AppendLine();
@@ -874,12 +890,12 @@ namespace Vastcore.RegionMap
             md.AppendLine();
             md.AppendLine("## 着地ごとの値");
             md.AppendLine();
-            md.AppendLine("| 着地 | 地点 | 生物群 | 近景の縁/段/隙間/重なり | 起伏 1〜32 m / 32〜512 m / 5 km | 読み込み最短 km | 物の種類 | 仮の形 | 降下の最長 ms | 地点まで m |");
+            md.AppendLine("| 着地 | 地点 | 生物群 | 式の跳び/近景の縁/段/隙間/重なり | 起伏 1〜32 m / 32〜512 m / 5 km | 読み込み最短 km | 物の種類 | 仮の形 | 降下の最長 ms | 地点まで m |");
             md.AppendLine("|---|---|---|---|---|---|---|---|---|---|");
             foreach (Landing l in _landings)
                 md.AppendLine(string.Format(Invariant, "| {0} | {1} | {2} | {3}/{4} | {5:0.00} / {6:0.0} / {7:0} | {8:0.0} | {9} | {10} | {11:0}{12} | {13} |",
-                    l.Label, Cell(l.Place), l.Biome, l.Seams.NearEdgeBreaks, l.Seams.RingSteps + "/" + l.Seams.Gaps + "/" + l.Seams.Overlaps, l.Relief.FineRms, l.Relief.MesoRms, l.Relief.LocalRelief5Km,
-                    l.Scale.LoadedMinKm, l.Objects.Kinds.Count + (l.Objects.Ecology > 0 ? 1 : 0) + (l.Objects.GrassTiles > 0 ? 1 : 0),
+                    l.Label, Cell(l.Place), l.Biome, l.Seams.FormulaJumps + "/" + l.Seams.NearEdgeBreaks, l.Seams.RingSteps + "/" + l.Seams.Gaps + "/" + l.Seams.Overlaps, l.Relief.FineRms, l.Relief.MesoRms, l.Relief.LocalRelief5Km,
+                    l.Scale.LoadedMinKm, l.Objects.KindCount,
                     l.Objects.Placeholders.Values.Sum(), l.DiveMaxMs, string.IsNullOrEmpty(l.DiveSpikes) ? "" : "（" + Cell(l.DiveSpikes) + "）",
                     l.SiteDistance >= 0f ? l.SiteDistance.ToString("0", Invariant) : ""));
             md.AppendLine();
@@ -887,6 +903,10 @@ namespace Vastcore.RegionMap
                 .GroupBy(k => k.Key).Select(g => g.Key + " " + g.Sum(k => k.Value)))));
             md.AppendLine();
             md.AppendLine("段の例: " + Cell(string.Join("・", _landings.SelectMany(l => l.Seams.Examples.Select(e => l.Label + " " + e)).Take(12))));
+            md.AppendLine();
+            md.AppendLine("隙間の例: " + Cell(string.Join("・", _landings.SelectMany(l => l.Seams.GapExamples.Select(e => l.Label + " " + e)).Take(16))));
+            md.AppendLine();
+            md.AppendLine("着地点の計画の外で読み込まれているチャンク（着地の2秒後）: " + Cell(string.Join("・", _landings.Select(l => l.Label + " " + l.Stale))));
             md.AppendLine();
             md.AppendLine("## 差し替えが要るモデル（Unity 標準の形のまま、着地点の半径300 m）");
             md.AppendLine();
@@ -902,7 +922,10 @@ namespace Vastcore.RegionMap
             md.AppendLine("|---|---|---|");
             foreach (string key in _landings.SelectMany(l => l.Objects.Kinds.Keys).Distinct().OrderBy(k => k, StringComparer.Ordinal))
                 md.AppendLine("| " + Cell(key) + " | " + _landings.Count(l => l.Objects.Kinds.ContainsKey(key)) + " | " + _landings.Sum(l => l.Objects.Kinds.TryGetValue(key, out int n) ? n : 0) + " |");
-            md.AppendLine(string.Format(Invariant, "| （生態の層・インスタンス描画） | {0} | {1} |", _landings.Count(l => l.Objects.Ecology > 0), _landings.Sum(l => l.Objects.Ecology)));
+            foreach (string role in _landings.SelectMany(l => l.Objects.EcologyRoles.Keys).Distinct().OrderBy(k => k, StringComparer.Ordinal))
+                md.AppendLine("| （生態の層）" + Cell(role) + " | " + _landings.Count(l => l.Objects.EcologyRoles.ContainsKey(role)) + " | " +
+                    _landings.Sum(l => l.Objects.EcologyRoles.TryGetValue(role, out int n) ? n : 0) + " |");
+            md.AppendLine(string.Format(Invariant, "| （参考）生態の層の描画・画面全体 | {0} | {1} |", _landings.Count(l => l.Objects.Ecology > 0), _landings.Sum(l => l.Objects.Ecology)));
             md.AppendLine(string.Format(Invariant, "| （草のタイル） | {0} | {1} |", _landings.Count(l => l.Objects.GrassTiles > 0), _landings.Sum(l => l.Objects.GrassTiles)));
             md.AppendLine();
             md.AppendLine("## 手順");
