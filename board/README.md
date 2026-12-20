@@ -14,6 +14,18 @@
 
 Recordinatorがある端末では `recordinator board next --agent <担当> --device <端末>` が1から4をまとめて行う。
 
+## 振り分けの決まり（2026-12-20 本人「Claudeに作業が集中するのを防ぎ、他のAI IDEにも取らせたい」）
+
+- カードの `prefer` に、向く担当を書く。
+  - `codex`: 試験で確かめられるコードの直し・試験を足す・機械的な置き換え。
+  - `antigravity`: 素材・画面・調べもの・実機で動かして確かめる作業。
+  - `claude`: 設計の判断・方針の比較・複数repoにまたがる直し・他の担当の結果の確認。
+- `prefer` が自分でないカードは、readyになってから24時間は `board next` が渡さない（その担当に残す）。24時間を過ぎたら誰でも取れる。
+- Claudeは確かめる側。`board next` はClaudeにまず確認待ち（review）を渡し、次に `prefer: claude` のカードを渡す。
+  `prefer` の無いカードもCodex・Antigravityに先に回す。
+- 確認待ちを渡されたら、取る手続きは要らない。結果を確かめて `board accept` か `board reject --note <足りない点>` で閉じる。
+- IDを名指しした `board take` はこの決まりに縛られない。急ぐときや本人の指示があるときに使う。
+
 ## 進める・終える・止まる
 
 - 1度に持つのは1枚だけ。
