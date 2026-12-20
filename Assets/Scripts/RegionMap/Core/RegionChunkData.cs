@@ -111,6 +111,15 @@ namespace Vastcore.RegionMap
         // 細部は波長 28 m の 1 オクターブ（12 m の 2 オクターブ目は斜面だけ急にする）。9.5 m で全 40 区画が合格線以上（土台を双三次にした後）、
         // 着地点の 54°（歩行の上限）超は最大 2.7%
         internal static float HillReliefFrom = 10f, HillReliefFull = 25f, HillReliefFadeFrom = 70f, HillReliefFadeTo = 120f;
+        /// <summary>升ごとの値（流量・広い高低差）を読む位置の細かい歪め（粗い升の単位）と波長（m）。境を格子の直線にしない。</summary>
+        internal static float AreaEdgeWarp = 1.2f, AreaEdgeWaveM = 150f;
+
+        internal static void EdgeWarp(double worldX, double worldY, uint seed, out float ex, out float ey)
+        {
+            float ax = (float)(worldX / AreaEdgeWaveM), ay = (float)(worldY / AreaEdgeWaveM);
+            ex = AreaEdgeWarp * RegionNoise.Fbm(ax, ay, 3, seed + 221u);
+            ey = AreaEdgeWarp * RegionNoise.Fbm(ax + 17.3f, ay + 5.1f, 3, seed + 222u);
+        }
         internal static float HillMesoM = 70f, HillFineM = 9.5f, MountainFineCut = 0f;
         /// <summary>半径約 5 km の高低差（m）がこの範囲で、平地にも探索版の起伏を入れ始める・入れ切る。</summary>
         internal static float BroadReliefFrom = 180f, BroadReliefFull = 300f;
@@ -158,7 +167,43 @@ namespace Vastcore.RegionMap
                     }
                     result[x + y * n] = hi - lo;
                 }
+            // 正方形の窓の最高・最低は四角い形の場になり、しきい値で切ると起伏の入る所の境が格子の直線になる
+            // （品質の盤の terrain.texture.patch_lines・VCQ-001）。半径 6 マスの箱ぼかしを 2 回かけて丸める
+            for (int pass = 0; pass < 2; pass++)
+            {
+                result = BoxBlur(result, n, 6, true);
+                result = BoxBlur(result, n, 6, false);
+            }
             return result;
+        }
+
+        private static float[] BoxBlur(float[] src, int n, int r, bool alongX)
+        {
+            var dst = new float[n * n];
+            for (int a = 0; a < n; a++)
+            {
+                double sum = 0;
+                int count = 0;
+                for (int k = 0; k <= Math.Min(n - 1, r); k++)
+                {
+                    sum += alongX ? src[k + a * n] : src[a + k * n];
+                    count++;
+                }
+                for (int b = 0; b < n; b++)
+                {
+                    if (alongX) dst[b + a * n] = (float)(sum / count); else dst[a + b * n] = (float)(sum / count);
+                    int add = b + r + 1, drop = b - r;
+                    if (add < n) { sum += alongX ? src[add + a * n] : src[a + add * n]; count++; }
+                    if (drop >= 0) { sum -= alongX ? src[drop + a * n] : src[a + drop * n]; count--; }
+                }
+            }
+            return dst;
+        }
+
+        private static float SampleBroadRelief(float[] coarseHeight, int coarse, float qx, float qy, double worldX, double worldY, uint seed)
+        {
+            EdgeWarp(worldX, worldY, seed, out float ex, out float ey);
+            return SampleCoarseHeight(BroadRelief(coarseHeight, coarse), coarse, qx + ex, qy + ey);
         }
 
         /// <summary>
@@ -394,10 +439,15 @@ namespace Vastcore.RegionMap
                     WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
 
                     float baseH = SampleCoarseHeight(coarseHeight, coarse, qx, qy);
-                    float nearT = SampleCoarseBilinear(coarseTemp, coarse, qx, qy);
-                    float nearM = SampleCoarseBilinear(coarseMoist, coarse, qx, qy);
+
                     float nearLake = SampleCoarseBilinear(coarseLake, coarse, qx, qy);
-                    float nearFlow = SampleCoarseBilinear(coarseFlow, coarse, qx, qy);
+                    // 流量（谷の草の色）は升ごとに尖った値なので、双一次だと升の形の四角い緑の塊になる
+                    // （品質の盤の terrain.texture.patch_lines・VCQ-001）。読む位置を細かく歪め、双三次で読む
+                    EdgeWarp(worldX, worldY, seed, out float ex, out float ey);
+                    // 気温・湿り気も同じ（森・雪・バイオームの境が格子の直線にならない）
+                    float nearT = SampleCoarseHeight(coarseTemp, coarse, qx + ex, qy + ey);
+                    float nearM = SampleCoarseHeight(coarseMoist, coarse, qx + ex, qy + ey);
+                    float nearFlow = Math.Max(0f, SampleCoarseHeight(coarseFlow, coarse, qx + ex, qy + ey));
 
                     int sx = ClampInt((int)Math.Floor(qx + 0.5f), 0, coarse - 1);
                     int sy = ClampInt((int)Math.Floor(qy + 0.5f), 0, coarse - 1);
@@ -572,13 +622,13 @@ namespace Vastcore.RegionMap
             if (ExtraRelief > 0f)
             {
                 float nearHills = RegionNoise.Smooth(BroadReliefFrom, BroadReliefFull,
-                    SampleCoarseBilinear(BroadRelief(coarseHeight, coarse), coarse, qx, qy));
+                    SampleBroadRelief(coarseHeight, coarse, qx, qy, worldX, worldY, seed));
                 float hillIn = ExtraRelief * coastRamp * Math.Max(RegionNoise.Smooth(HillReliefFrom, HillReliefFull, localRelief), nearHills);
                 if (hillIn > 0f && ReliefMask != null) hillIn *= ReliefMask(worldX, worldY);
                 float mountain = RegionNoise.Smooth(HillReliefFadeFrom, HillReliefFadeTo, localRelief);
                 if (hillIn > 0f)
                     height += hillIn * ((1f - mountain) * HillMesoM * RegionNoise.Fbm((float)(worldX / 260.0), (float)(worldY / 260.0), 2, seed + 215u) +
-                                        (1f - MountainFineCut * mountain) * HillFineM * RegionNoise.Fbm((float)(worldX / 28.0), (float)(worldY / 28.0), 1, seed + 216u));
+                                        (1f - MountainFineCut * mountain) * HillFineM * RegionNoise.FbmTurned((float)(worldX / 28.0), (float)(worldY / 28.0), 1, seed + 216u));
             }
             return Math.Max(0.1f, height);
         }
@@ -823,7 +873,7 @@ namespace Vastcore.RegionMap
         /// <summary>
         /// 地面の高さの土台。粗い格子の値を Catmull-Rom の双三次で補間する（格子点の値はそのまま通り、傾きも連続）。
         /// 双線形だと傾きが格子の線で折れ、山肌に 250 m 間隔の直線の折れ目として見えていた（品質の盤の
-        /// terrain.relief.grid_crease、VCQ-002）。行き過ぎは周りの 16 マスの最高・最低で止める。
+        /// terrain.relief.grid_crease、VCQ-002）。行き過ぎは 1 次元ごとに区間の両端の値で止める。
         /// 地面の高さに使う所（近景・中景・遠景・植生・道）はすべてこれを使い、同じ場所で同じ高さにする。
         /// </summary>
         internal static float SampleCoarseHeight(float[] values, int n, float x, float y)
@@ -835,18 +885,25 @@ namespace Vastcore.RegionMap
             float fx = x - x0;
             float fy = y - y0;
             int xa = Math.Max(x0 - 1, 0), xb = x0, xc = x0 + 1, xd = Math.Min(x0 + 2, n - 1);
-            float lo = float.MaxValue, hi = float.MinValue;
             float r0 = 0f, r1 = 0f, r2 = 0f, r3 = 0f;
             for (int j = 0; j < 4; j++)
             {
                 int row = ClampInt(y0 - 1 + j, 0, n - 1) * n;
-                float a = values[xa + row], b = values[xb + row], c = values[xc + row], d = values[xd + row];
-                lo = Math.Min(lo, Math.Min(Math.Min(a, b), Math.Min(c, d)));
-                hi = Math.Max(hi, Math.Max(Math.Max(a, b), Math.Max(c, d)));
-                float r = CatmullRom(a, b, c, d, fx);
+                float r = CatmullRomBounded(values[xa + row], values[xb + row], values[xc + row], values[xd + row], fx);
                 if (j == 0) r0 = r; else if (j == 1) r1 = r; else if (j == 2) r2 = r; else r3 = r;
             }
-            float v = CatmullRom(r0, r1, r2, r3, fy);
+            return CatmullRomBounded(r0, r1, r2, r3, fy);
+        }
+
+        /// <summary>
+        /// 1 次元の Catmull-Rom を区間の両端（p1・p2）の間に止める。止める範囲は区間の両端だけで決まるので、
+        /// 升をまたいでも値は連続する（周り 16 マスの範囲で止めると、升の境で範囲が入れ替わって最大 8.6 m 跳んだ。
+        /// 2026-12-20 探索 v1 fix8 の K1）。新しい山頂・窪みも作らない。
+        /// </summary>
+        private static float CatmullRomBounded(float p0, float p1, float p2, float p3, float t)
+        {
+            float v = CatmullRom(p0, p1, p2, p3, t);
+            float lo = p1 < p2 ? p1 : p2, hi = p1 < p2 ? p2 : p1;
             return v < lo ? lo : (v > hi ? hi : v);
         }
 
