@@ -385,6 +385,17 @@ namespace Vastcore.RegionMap.Quality
             _sink.Add("scale.horizon_angle_p50_deg", subject, horizonP50, "deg", where);
             _sink.Add("scale.horizon_angle_max_deg", subject, horizonMax, "deg", where);
             if (coarseRms >= 3.0) _sink.Add("relief.grid_crease_ratio", subject, crease, "ratio", where, "samples/" + p.Label + "-shade.png");
+            if (blockRelief >= 200.0)
+            {
+                // 山肌の水の抜けない窪み：侵食された山は谷がつながり、雨はどこからでも外へ抜ける。
+                // ノイズを重ねただけの山はこぶの間に閉じた窪みが散らばる（卵ケース状）。深さ 1 m 以上の窪みの面積の割合。
+                _sink.Add("relief.closed_basin_share", subject, ClosedBasinShare(block, bn, 1.0f), "share", where, "samples/" + p.Label + "-shade.png");
+                if (near[0, 0].AlbedoPixels != null && near[0, 0].AlbedoSize == n)
+                {
+                    double vr = VegetationSlopeRatio(near, n, block, bn, cell);
+                    if (!double.IsNaN(vr)) _sink.Add("texture.vegetation_steep_ratio", subject, vr, "ratio", where, "samples/" + p.Label + "-albedo.png");
+                }
+            }
             SlopeShares(block, bn, cell, out double steepShare, out double slopeP99);
             if (blockRelief >= 200.0)
             {
@@ -686,6 +697,73 @@ namespace Vastcore.RegionMap.Quality
                     if (lineFlag) otherLines++;
                 }
             }
+        }
+
+        /// <summary>深さ minDepth 以上の閉じた窪みの面積の割合（外周から水を満たす priority-flood）。高さ 0 以下（水）は数えない。</summary>
+        internal static double ClosedBasinShare(float[] h, int n, float minDepth)
+        {
+            var filled = new float[h.Length];
+            var done = new bool[h.Length];
+            var queue = new PriorityQueue<int, float>();
+            for (int i = 0; i < n; i++)
+            {
+                foreach (int k in new[] { i, i + (n - 1) * n, i * n, (n - 1) + i * n })
+                {
+                    if (done[k]) continue;
+                    done[k] = true; filled[k] = h[k]; queue.Enqueue(k, h[k]);
+                }
+            }
+            while (queue.TryDequeue(out int k, out float level))
+            {
+                int x = k % n, z = k / n;
+                for (int dz = -1; dz <= 1; dz++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int xx = x + dx, zz = z + dz;
+                    if ((dx == 0 && dz == 0) || xx < 0 || zz < 0 || xx >= n || zz >= n) continue;
+                    int j = xx + zz * n;
+                    if (done[j]) continue;
+                    done[j] = true;
+                    filled[j] = Math.Max(h[j], level);
+                    queue.Enqueue(j, filled[j]);
+                }
+            }
+            int land = 0, basin = 0;
+            for (int i = 0; i < h.Length; i++)
+            {
+                if (h[i] <= 0f) continue;
+                land++;
+                if (filled[i] - h[i] >= minDepth) basin++;
+            }
+            return land > 0 ? basin / (double)land : 0.0;
+        }
+
+        /// <summary>
+        /// 急な斜面（35°超）の植生の割合 ÷ 緩い斜面（20°未満）の植生の割合。植生は緑が赤・青の平均より 12 以上強い画素。
+        /// 実際の山は急な所ほど岩が出て植生が減る（1 よりかなり小さい）。斜面と関係なく斑点を塗ると 1 前後になる。
+        /// どちらかが 5% 未満、または緩い側の植生が 5% 未満なら比べない。
+        /// </summary>
+        internal static double VegetationSlopeRatio(RegionChunkData[,] near, int n, float[] block, int bn, float cell)
+        {
+            double t35 = Math.Tan(35 * Math.PI / 180), t20 = Math.Tan(20 * Math.PI / 180);
+            int steep = 0, steepVeg = 0, gentle = 0, gentleVeg = 0;
+            for (int z = 1; z < bn - 1; z++)
+            for (int x = 1; x < bn - 1; x++)
+            {
+                int i = x + z * bn;
+                if (block[i] <= 0f) continue;
+                double gx = (block[i + 1] - block[i - 1]) / (2 * cell), gz = (block[i + bn] - block[i - bn]) / (2 * cell);
+                double g = Math.Sqrt(gx * gx + gz * gz);
+                RegionChunkData c = near[x < n ? 0 : 1, z < n ? 0 : 1];
+                int lx = x < n ? x : x - (n - 1), lz = z < n ? z : z - (n - 1);
+                int k = 4 * (lx + lz * n);
+                bool veg = c.AlbedoPixels[k + 1] - 0.5 * (c.AlbedoPixels[k] + c.AlbedoPixels[k + 2]) > 12;
+                if (g > t35) { steep++; if (veg) steepVeg++; }
+                else if (g < t20) { gentle++; if (veg) gentleVeg++; }
+            }
+            int all = (bn - 2) * (bn - 2);
+            if (steep < all * 0.05 || gentle < all * 0.05 || gentleVeg < gentle * 0.05) return double.NaN;
+            return (steepVeg / (double)steep) / (gentleVeg / (double)gentle);
         }
 
         internal static float[] Luminance(RegionChunkData[,] chunks, int cols, int rows, int n)

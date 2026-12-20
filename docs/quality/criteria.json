@@ -548,6 +548,58 @@
     "where": "該当 FBX",
     "approach": "UV を付けて書き出し直す"
    }
+  },
+  {
+    "id": "terrain.relief.drainage",
+    "kind": "relief",
+    "title": "山肌の谷がつながり、水の抜けない窪みが散らばらない",
+    "metric": "relief.closed_basin_share",
+    "probe": "vastcore.terrain",
+    "direction": "max",
+    "warn": 0.02,
+    "fail": 0.05,
+    "provenance": "agent_proposal",
+    "basis": "近景 2×2（約1 km四方・2 m格子）で起伏 200 m 以上の地点。外周から水を満たし（priority-flood）、深さ 1 m 以上の閉じた窪みになる陸の割合。侵食された山は谷が下流へつながり窪みはほぼ無い（湖は水として除く）。ノイズを重ねただけの山はこぶの間に窪みが散らばり、卵ケースのように見える。2026-12-20 の24地点で 0.2～12%。",
+    "origin": [
+      {
+        "date": "2026-12-20",
+        "words": "特に山岳地帯など自然地形の風景がしょぼすぎるのでなんとかしたいです。",
+        "source": "別のチャット経由（本人の原文）"
+      }
+    ],
+    "priority": 1,
+    "allowed_fail_share": 0.1,
+    "fix": {
+      "owner": "upper",
+      "where": "Assets/Scripts/RegionMap/Core/RegionChunkData.cs（RegionChunkBuilder.DetailHeight）",
+      "approach": "等方なこぶのノイズを、斜面の向きに沿って谷を刻む侵食のノイズ（勾配に沿った筋・尾根の鋭い ridged）に替え、谷が下へつながる形にする"
+    }
+  },
+  {
+    "id": "terrain.texture.vegetation_slope",
+    "kind": "texture",
+    "title": "急な斜面ほど岩が出て、植生が斜面と関係なく斑点に塗られない",
+    "metric": "texture.vegetation_steep_ratio",
+    "probe": "vastcore.terrain",
+    "direction": "max",
+    "warn": 0.6,
+    "fail": 0.8,
+    "provenance": "agent_proposal",
+    "basis": "起伏 200 m 以上の地点の地面の色で、35°超の斜面の植生（緑が赤・青の平均より 12 以上強い画素）の割合 ÷ 20°未満の斜面の植生の割合。実際の山は急な所ほど土が薄く岩が出る。斜面と関係なく塗ると 1 前後。2026-12-20 は森林・一部のタイガで 0.8～1.0。",
+    "origin": [
+      {
+        "date": "2026-12-20",
+        "words": "特に山岳地帯など自然地形の風景がしょぼすぎるのでなんとかしたいです。",
+        "source": "別のチャット経由（本人の原文）"
+      }
+    ],
+    "priority": 1,
+    "allowed_fail_share": 0.1,
+    "fix": {
+      "owner": "upper",
+      "where": "Assets/Scripts/RegionMap/Core/RegionBiomeSurface.cs・RegionMapRenderer.cs（地面の色）",
+      "approach": "植生の濃さを斜面・凹凸（谷に多く尾根に少ない）・標高（森林限界）で決め、急斜面は岩の色にする"
+    }
   }
  ]
 }
