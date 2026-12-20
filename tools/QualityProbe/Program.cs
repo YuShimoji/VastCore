@@ -37,6 +37,15 @@ namespace Vastcore.RegionMap.Quality
                     case "--streets": RegionChunkBuilder.StreetMeshes = true; break;
                     // 探索版の起伏（Player の -terrainRelief と同じ。町・空港・幹線の周りは足さない）
                     case "--relief": RegionChunkBuilder.ExtraRelief = float.Parse(value, CultureInfo.InvariantCulture); a++; break;
+                    case "--set":
+                        {
+                            // 地形の式の調整用：--set GullyM=14 で RegionChunkBuilder の static な float を上書きする
+                            string[] kv = value.Split('=');
+                            var field = typeof(RegionChunkBuilder).GetField(kv[0], System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+                            if (field == null || field.FieldType != typeof(float)) throw new ArgumentException("--set: RegionChunkBuilder に float の " + kv[0] + " が無い");
+                            field.SetValue(null, float.Parse(kv[1], CultureInfo.InvariantCulture));
+                            a++; break;
+                        }
                     case "--mountain": spec.MountainAmount = float.Parse(value, CultureInfo.InvariantCulture); a++; break;
                     case "--uplift": spec.UpliftMeters = float.Parse(value, CultureInfo.InvariantCulture); a++; break;
                     case "--grid": grid = int.Parse(value); a++; break;

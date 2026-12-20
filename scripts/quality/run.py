@@ -46,6 +46,7 @@ def main(argv=None) -> int:
     ap.add_argument("--plain", action="store_true", help="現代の街・水路・道路・探索版の起伏を入れない（既定は探索版と同じく入れる）")
     ap.add_argument("--no-assets", action="store_true")
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--set", action="append", default=[], help="地形の式の調整（例 --set GullyM=14）。盤は書き換えない時に使う")
     ap.add_argument("--no-board", action="store_true", help="docs/quality/BOARD.md を書き換えない")
     a = ap.parse_args(argv)
 
@@ -67,6 +68,8 @@ def main(argv=None) -> int:
     probe = ["dotnet", dlls[-1], "--seed", a.seed, "--grid", a.grid, "--out", out / "terrain", "--commit", commit]
     if not a.plain:
         probe += ["--modern", "--water", "--streets", "--relief", "1"]
+    for kv in a.set:
+        probe += ["--set", kv]
     if run(probe).returncode != 0:
         return 2
     measurements = [out / "terrain/measurements.json"]

@@ -73,7 +73,7 @@ namespace Vastcore.RegionMap
         private float Height(float qx, float qy, double eastM, double southM)
         {
             float baseH = RegionChunkBuilder.SampleCoarseHeight(_region.Height, _coarse, qx, qy);
-            return RegionChunkBuilder.DetailHeight(baseH, _region.Height, _coarse, qx, qy, eastM, southM, _seed);
+            return RegionChunkBuilder.DetailHeight(baseH, _region.Height, _coarse, qx, qy, eastM, southM, _seed, _coarseCell);
         }
 
         public bool TrySample(double eastM, double southM, out RegionGroundSample sample)

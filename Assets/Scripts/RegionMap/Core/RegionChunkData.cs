@@ -107,9 +107,10 @@ namespace Vastcore.RegionMap
         /// <summary>探索版の起伏の強さ（0 で既定のまま）。<c>RegionChunkStreamer</c> が起動引数 <c>-terrainRelief</c> から決める。</summary>
         internal static float ExtraRelief;
         // 探索版の起伏の重みと振幅（m）。値は Unity なしの起伏の道具で、K2 の帯の RMS と斜面の割合を見て決める。
-        // HillFineM は品質の盤の terrain.relief.fine_detail（10〜34 m 帯 / 66〜258 m 帯）を合格線 0.75 に乗せる強さ。
-        // 細部は波長 28 m の 1 オクターブ（12 m の 2 オクターブ目は斜面だけ急にする）。9.5 m で全 40 区画が合格線以上（土台を双三次にした後）、
-        // 着地点の 54°（歩行の上限）超は最大 2.7%
+        // 2026-12-20 山の見え方（本人の所見「山岳地帯など自然地形の風景がしょぼすぎる」）：上下に振れるこぶ（Fbm）は
+        // こぶの間に水の抜けない窪みを作り卵ケースに見えるので、細部は侵食の筋（GullyM）と盛り上がりだけの小山（HillFineM の Hummock）、
+        // 中くらいの丘（HillMesoM）は 70→40 m。品質の盤で窪み（drainage）0 地点・fine_detail は悪化なし、
+        // 着地点の 54°（歩行の上限）超は最大 6.0%（s4 の森、前は 4.3%）、K2 の 1〜32 m 帯は町の外で 1.4 m 以上
         internal static float HillReliefFrom = 10f, HillReliefFull = 25f, HillReliefFadeFrom = 70f, HillReliefFadeTo = 120f;
         /// <summary>升ごとの値（流量・広い高低差）を読む位置の細かい歪め（粗い升の単位）と波長（m）。境を格子の直線にしない。</summary>
         internal static float AreaEdgeWarp = 1.2f, AreaEdgeWaveM = 150f;
@@ -120,7 +121,7 @@ namespace Vastcore.RegionMap
             ex = AreaEdgeWarp * RegionNoise.Fbm(ax, ay, 3, seed + 221u);
             ey = AreaEdgeWarp * RegionNoise.Fbm(ax + 17.3f, ay + 5.1f, 3, seed + 222u);
         }
-        internal static float HillMesoM = 70f, HillFineM = 9.5f, MountainFineCut = 0f;
+        internal static float HillMesoM = 40f, HillFineM = 9.5f, MountainFineCut = 0.3f;
         /// <summary>半径約 5 km の高低差（m）がこの範囲で、平地にも探索版の起伏を入れ始める・入れ切る。</summary>
         internal static float BroadReliefFrom = 180f, BroadReliefFull = 300f;
         /// <summary>探索版の起伏を足さない所（町・空港・幹線の周り）。0〜1。null なら全部 1。</summary>
@@ -422,7 +423,7 @@ namespace Vastcore.RegionMap
                 double worldY = minSouthM + y * (double)cell;
                 WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
                 float baseH = SampleCoarseHeight(coarseHeight, coarse, qx, qy);
-                float outside = DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed);
+                float outside = DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed, coarseCell);
                 // 共有辺の外側の標高も同じ川床・湖底にする（法線と色がチャンクの境目で揃う）
                 if (window != null)
                     RegionDetailBuilder.SampleWater(window, qx, qy, cell, ref outside, out _, out _, out _, out _, out _);
@@ -454,7 +455,7 @@ namespace Vastcore.RegionMap
                     int src = sx + sy * coarse;
                     area[idx] = coarseArea[src];
 
-                    float h = DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed);
+                    float h = DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed, coarseCell);
                     if (window != null)
                     {
                         RegionWaterKind kind = RegionDetailBuilder.SampleWater(window, qx, qy, cell, ref h,
@@ -603,23 +604,88 @@ namespace Vastcore.RegionMap
                 0.35f * RegionNoise.Fbm(ax + 7.3f, ay + 44.2f, 3, seed + 202u);
         }
 
+        /// <summary>侵食の筋の深さ（m）・1 段目の間隔（m）。探索版（ExtraRelief）の時だけ刻む。</summary>
+        internal static float GullyM = 8f, GullyWaveM = 90f, GullySlopeK = 0.5f, GullyFine2 = 0.6f, GullyFine3 = 0.3f, GullyStretch = 2f, GullyValleyFade = 0.01f;
+
+        /// <summary>探索版で、全モード共通の等方な細かい起伏（46 m 波長）を侵食の筋に置き換える割合。</summary>
+        internal static float GullyReplacesFine = 1f;
+
+        private static float BroadShape(double worldX, double worldY, uint seed)
+        {
+            float broad = RegionNoise.Fbm((float)(worldX / 420.0), (float)(worldY / 420.0), 4, seed + 211u);
+            float ridged = RegionNoise.Ridged((float)(worldX / 260.0), (float)(worldY / 260.0), 3, seed + 212u);
+            return 0.65f * broad + 0.55f * (ridged - 0.45f);
+        }
+
+        private static float Meso(double worldX, double worldY, uint seed)
+        {
+            return RegionNoise.Fbm((float)(worldX / 260.0), (float)(worldY / 260.0), 2, seed + 215u);
+        }
+
+        /// <summary>
+        /// 細かい起伏を、盛り上がる側だけの散らばった小山にする（0 以上）。上下に振れるこぶは間に水の抜けない
+        /// 窪みを作るが、離れて散らばる盛り上がりは水が脇を回って抜ける（品質の盤 terrain.relief.drainage）。
+        /// </summary>
+        private static float Hummock(float n)
+        {
+            float v = n - HummockFrom;
+            return v > 0f ? v * HummockGain : 0f;
+        }
+
+        internal static float HummockFrom = 0.15f, HummockGain = 1.6f;
+
+        /// <summary>cos の値（-1〜1）を、谷底が V 字で尾根が丸い形（-1〜0.35 前後）にする。</summary>
+        private static float Valley(float c)
+        {
+            float t = 0.5f * (1f - c); // 0（尾根）〜1（谷底）
+            return 0.35f - 1.35f * (float)Math.Sqrt(t);
+        }
+
+        /// <summary>
+        /// 斜面の下る向き (ux, uy) に沿って伸びる筋。ずらした格子の点ごとに、斜面と直角の向きに cos の波を置き、
+        /// 距離のガウスで重み付けて混ぜる。値は -1〜1。
+        /// </summary>
+        private static float Gullies(double worldX, double worldY, float ux, float uy, float wave, uint seed)
+        {
+            double px = worldX / wave, py = worldY / wave;
+            int ix = (int)Math.Floor(px), iy = (int)Math.Floor(py);
+            double fx = px - ix, fy = py - iy;
+            double sum = 0, weight = 0;
+            // 重みのガウスを斜面の向きに GullyStretch 倍伸ばす。筋に沿って混ざり方が変わる速さが落ち、
+            // 谷底が下りの途中で浅くなる（窪みになる）のを防ぐ
+            double invStretch2 = 1.0 / (GullyStretch * GullyStretch);
+            int reach = GullyStretch > 1.5f ? 2 : 1;
+            for (int oy = -reach; oy <= reach + 1; oy++)
+            for (int ox = -reach; ox <= reach + 1; ox++)
+            {
+                double jx = 0.5 * RegionNoise.Hash01(ix + ox, iy + oy, seed);
+                double jy = 0.5 * RegionNoise.Hash01(ix + ox, iy + oy, seed + 7u);
+                double dx = fx - ox - jx, dy = fy - oy - jy;
+                double across = -dx * uy + dy * ux; // 斜面と直角の向きの位置
+                double along = dx * ux + dy * uy;
+                double w = Math.Exp(-2.0 * (across * across + along * along * invStretch2));
+                sum += Math.Cos(across * 2.0 * Math.PI) * w;
+                weight += w;
+            }
+            return (float)(sum / weight);
+        }
+
         /// <summary>
         /// 細部の標高。<paramref name="qx"/>・<paramref name="qy"/> は <see cref="WarpDetailPoint"/> の粗い格子上の位置。
         /// 起伏の強さは周りのマスから双三次で補間する（最寄りの1マスで取ると、マスの境で高さが最大 25 m 跳び、
         /// 山の斜面に黒い段の線として見えていた。2026-12-20 探索 v1 の K1）。
         /// </summary>
         internal static float DetailHeight(float baseH, float[] coarseHeight, int coarse, float qx, float qy,
-            double worldX, double worldY, uint seed)
+            double worldX, double worldY, uint seed, float coarseCell)
         {
             if (baseH <= 0f) return baseH;
             float localRelief = CoarseReliefSmooth(coarseHeight, coarse, qx, qy);
-            float broad = RegionNoise.Fbm((float)(worldX / 420.0), (float)(worldY / 420.0), 4, seed + 211u);
-            float ridged = RegionNoise.Ridged((float)(worldX / 260.0), (float)(worldY / 260.0), 3, seed + 212u);
             float fine = RegionNoise.Fbm((float)(worldX / 46.0), (float)(worldY / 46.0), 2, seed + 213u);
             float coastRamp = RegionNoise.Smooth(0f, 18f, baseH);
             float amp = (0.8f + 0.24f * localRelief) * coastRamp;
-            float height = baseH + amp * (0.65f * broad + 0.55f * (ridged - 0.45f)) +
-                (0.4f + 0.04f * localRelief) * coastRamp * fine;
+            float fineAmp = (0.4f + 0.04f * localRelief) * coastRamp;
+            if (ExtraRelief > 0f) fineAmp *= 1f - ExtraRelief * GullyReplacesFine;
+            float height = baseH + amp * BroadShape(worldX, worldY, seed) + fineAmp * fine;
             // 探索版の起伏（-terrainRelief）。既定は 0 で変えない。
             // 山（隣の粗いマスとの差 localRelief が約 80 m 超）は既に起伏が足りていて急なので足さず、のっぺりした丘
             // （10〜70 m）に中くらい（約 260 m 波長）と細かい（約 28 m 波長）の凹凸を足す。山にも細かい凹凸は同じだけ足す。町の平地（約 10 m）は変えない。
@@ -633,9 +699,47 @@ namespace Vastcore.RegionMap
                 float hillIn = ExtraRelief * coastRamp * Math.Max(RegionNoise.Smooth(HillReliefFrom, HillReliefFull, localRelief), nearHills);
                 if (hillIn > 0f && ReliefMask != null) hillIn *= ReliefMask(worldX, worldY);
                 float mountain = RegionNoise.Smooth(HillReliefFadeFrom, HillReliefFadeTo, localRelief);
+                float mesoAmp = hillIn * (1f - mountain) * HillMesoM;
                 if (hillIn > 0f)
-                    height += hillIn * ((1f - mountain) * HillMesoM * RegionNoise.Fbm((float)(worldX / 260.0), (float)(worldY / 260.0), 2, seed + 215u) +
-                                        (1f - MountainFineCut * mountain) * HillFineM * RegionNoise.FbmTurned((float)(worldX / 28.0), (float)(worldY / 28.0), 1, seed + 216u));
+                    height += mesoAmp * Meso(worldX, worldY, seed) +
+                              hillIn * (1f - MountainFineCut * mountain) * HillFineM * Hummock(RegionNoise.FbmTurned((float)(worldX / 28.0), (float)(worldY / 28.0), 1, seed + 216u));
+                // 侵食の筋：斜面を下る向きに伸びる谷を刻む（Clay John・runevision の erosion noise の考え方）。
+                // こぶのノイズだけだと、こぶの間に水の抜けない窪みが散らばり卵ケースのように見える
+                // （品質の盤 terrain.relief.drainage・VCQ-017。本人の所見「山岳地帯など自然地形の風景がしょぼすぎる」）。
+                // 谷は斜面の向きに沿って一定なので、下流へつながったまま窪みを作らない。平らな所（斜面 3° 未満）には刻まない。
+                float gullyIn = ExtraRelief * coastRamp;
+                if (gullyIn > 0f && ReliefMask != null) gullyIn *= ReliefMask(worldX, worldY);
+                if (gullyIn > 0f && GullyM > 0f)
+                {
+                    // 向きは前後 24 m の差で取る（細かい起伏で向きが回ると、筋が渦を巻く）
+                    const double d = 24.0;
+                    float cq = (float)(d / coarseCell);
+                    float h0 = baseH + amp * BroadShape(worldX, worldY, seed) + mesoAmp * Meso(worldX, worldY, seed);
+                    float hxp = SampleCoarseHeight(coarseHeight, coarse, qx + cq, qy) + amp * BroadShape(worldX + d, worldY, seed) + mesoAmp * Meso(worldX + d, worldY, seed);
+                    float hxm = SampleCoarseHeight(coarseHeight, coarse, qx - cq, qy) + amp * BroadShape(worldX - d, worldY, seed) + mesoAmp * Meso(worldX - d, worldY, seed);
+                    float hyp = SampleCoarseHeight(coarseHeight, coarse, qx, qy + cq) + amp * BroadShape(worldX, worldY + d, seed) + mesoAmp * Meso(worldX, worldY + d, seed);
+                    float hym = SampleCoarseHeight(coarseHeight, coarse, qx, qy - cq) + amp * BroadShape(worldX, worldY - d, seed) + mesoAmp * Meso(worldX, worldY - d, seed);
+                    float gx = (float)((hxp - hxm) / (2.0 * d)), gy = (float)((hyp - hym) / (2.0 * d));
+                    // 谷底（くぼんだ所）は両側の筋がぶつかって窪みになるので、土砂が埋めたように筋を消す
+                    float concave = (float)((hxp + hxm + hyp + hym - 4f * h0) / (d * d));
+                    gullyIn *= 1f - RegionNoise.Smooth(0f, GullyValleyFade, concave);
+                    float slope = (float)Math.Sqrt(gx * gx + gy * gy);
+                    if (slope > 1e-4f)
+                    {
+                        float ux = gx / slope, uy = gy / slope;
+                        // 筋の深さは、筋に沿って下る間に変わる量が斜面の下りより小さくなるよう斜面に比例させる
+                        // （そうしないと谷底に水の抜けない窪みができる）。上限は GullyM
+                        float wave2 = GullyWaveM * 0.42f, wave3 = GullyWaveM * 0.18f;
+                        float a1 = Math.Min(GullyM, GullySlopeK * slope * GullyWaveM);
+                        float a2 = Math.Min(GullyFine2 * GullyM, GullySlopeK * slope * wave2);
+                        float a3 = Math.Min(GullyFine3 * GullyM, GullySlopeK * slope * wave3);
+                        float g1 = Gullies(worldX, worldY, ux, uy, GullyWaveM, seed + 231u);
+                        float g2 = Gullies(worldX, worldY, ux, uy, wave2, seed + 232u);
+                        float g3 = a3 > 0.05f ? Gullies(worldX, worldY, ux, uy, wave3, seed + 233u) : 1f;
+                        // 谷底を V 字に、尾根を丸く（cos の谷側を深く）
+                        height += gullyIn * (a1 * Valley(g1) + a2 * Valley(g2) + a3 * Valley(g3));
+                    }
+                }
             }
             return Math.Max(0.1f, height);
         }
@@ -655,7 +759,7 @@ namespace Vastcore.RegionMap
             Func<double, double, float> heightAt = (worldX, worldY) =>
             {
                 WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
-                return DetailHeight(SampleCoarseHeight(region.Height, coarse, qx, qy), region.Height, coarse, qx, qy, worldX, worldY, seed);
+                return DetailHeight(SampleCoarseHeight(region.Height, coarse, qx, qy), region.Height, coarse, qx, qy, worldX, worldY, seed, coarseCell);
             };
             sampleOutside = (x, y) => heightAt(minEastM + x * (double)cell, minSouthM + y * (double)cell);
 
@@ -907,11 +1011,25 @@ namespace Vastcore.RegionMap
         /// 升をまたいでも値は連続する（周り 16 マスの範囲で止めると、升の境で範囲が入れ替わって最大 8.6 m 跳んだ。
         /// 2026-12-20 探索 v1 fix8 の K1）。新しい山頂・窪みも作らない。
         /// </summary>
+        /// <summary>
+        /// 単調な 3 次エルミート補間（Fritsch–Carlson）。各点の傾きは両隣だけで決まり、山・谷の点では 0、
+        /// 割線の 3 倍までに抑えるので、区間の両端の値を超えず（行き過ぎない）、傾きも区間の境で連続する。
+        /// 値を区間の範囲で切る方式は、切り始める所で斜面が折れ、粗い格子に沿った縦横の筋になっていた（2026-12-20）。
+        /// </summary>
         private static float CatmullRomBounded(float p0, float p1, float p2, float p3, float t)
         {
-            float v = CatmullRom(p0, p1, p2, p3, t);
-            float lo = p1 < p2 ? p1 : p2, hi = p1 < p2 ? p2 : p1;
-            return v < lo ? lo : (v > hi ? hi : v);
+            float d0 = p1 - p0, d1 = p2 - p1, d2 = p3 - p2;
+            float m1 = MonotoneTangent(d0, d1), m2 = MonotoneTangent(d1, d2);
+            float t2 = t * t, t3 = t2 * t;
+            return (2f * t3 - 3f * t2 + 1f) * p1 + (t3 - 2f * t2 + t) * m1 + (-2f * t3 + 3f * t2) * p2 + (t3 - t2) * m2;
+        }
+
+        private static float MonotoneTangent(float before, float after)
+        {
+            if (before * after <= 0f) return 0f;
+            float m = 0.5f * (before + after);
+            float limit = 3f * Math.Min(Math.Abs(before), Math.Abs(after));
+            return m > limit ? limit : (m < -limit ? -limit : m);
         }
 
         private static float CatmullRom(float p0, float p1, float p2, float p3, float t)
