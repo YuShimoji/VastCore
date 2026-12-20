@@ -403,5 +403,14 @@
     "cat": "system",
     "file": "docs/02_design/SPATIAL_RENDERING_TECH_SPEC.md",
     "summary": "5層16技術(PBRフル配線/POM+PDO/Biplanar+HeightBlend/DBuffer Decal/Directional Weathering/間接光+SpecularOcclusion/InteriorMapping/TrimSheet/Streaming等)の標準レシピと自律適用・能動提案規則"
+  },
+  {
+    "id": "DS-017",
+    "title": "地形の境目・斜面の鋭さ・斜面の被覆・植生の散布",
+    "status": "draft",
+    "pct": 0,
+    "cat": "system",
+    "file": "docs/02_design/TERRAIN_SURFACE_COVER_DESIGN.md",
+    "summary": "生物群の境のスプラット混合（配列テクスチャ・頂点の重み）、尖った稜と岩の段丘、傾き・曲率マスクの岩屑被覆、ポアソン円盤＋密度＋規則の散布。各課題の品質の盤の基準と、小さな測定と通し試験の分け方。カード VCQ-020〜025"
   }
 ]
