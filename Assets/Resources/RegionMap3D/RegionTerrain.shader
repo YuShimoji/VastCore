@@ -149,8 +149,12 @@ Shader "Vastcore/RegionTerrain"
                 half3 albedo = groundMap.rgb;
 
                 // 急な面と、頂点が岩と指定した所を、岩の色にする。岩には、高さに沿った地層の縞を薄く入れる
-                half rock = max(saturate((_RockStart - normal.y) / max(0.001, _RockStart - _RockFull)), 1.0 - input.color.b);
-                half band = (1.0 - _BandAmount) + _BandAmount * sin(input.positionWS.y * 0.55 + 1.3 * sin(input.positionWS.y * 0.13));
+                half slopeRock = saturate((_RockStart - normal.y) / max(0.001, _RockStart - _RockFull));
+                half rock = max(slopeRock, 1.0 - input.color.b);
+                // 地層の縞は急な岩の面だけに入れ、高さを横に揺らす（緩い斜面に等間隔の横縞が出て、等高線のように見えていた）
+                half bandAmount = _BandAmount * slopeRock;
+                float strataY = input.positionWS.y + 3.0 * sin(input.positionWS.x * 0.021 + 1.7 * sin(input.positionWS.z * 0.017));
+                half band = (1.0 - bandAmount) + bandAmount * sin(strataY * 0.55 + 1.3 * sin(strataY * 0.13));
                 band *= 0.66 + 0.34 * input.color.a;
                 albedo = RegionToLinear(lerp(albedo, _RockColor.rgb * band, rock));
 

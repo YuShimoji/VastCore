@@ -29,6 +29,8 @@ namespace Vastcore.RegionMap
         internal sealed class Relief
         {
             public float FineRms, MesoRms, LocalRelief5Km;
+            /// <summary>粗い升の起伏（m）と、町・空港・幹線の周りの起伏の抑え（1 で抑えない）。K2 の対象を分ける</summary>
+            public float CoarseRelief, TownFree;
         }
 
         internal sealed class Scale
@@ -290,12 +292,20 @@ namespace Vastcore.RegionMap
         /// </summary>
         internal static Relief MeasureRelief(RegionChunkStreamer streamer, double east, double south)
         {
-            return new Relief
+            var relief = new Relief
             {
                 FineRms = ResidualRms(streamer, east, south, 1f, 129, 16),
                 MesoRms = ResidualRms(streamer, east, south, 16f, 129, 16),
                 LocalRelief5Km = LocalRelief(streamer, east, south, 5000f, 50f),
             };
+            if (streamer.Region != null)
+            {
+                RegionChunkBuilder.ReliefContext(streamer.Region, east, south, out float coarseRelief, out float townFree);
+                relief.CoarseRelief = coarseRelief;
+                relief.TownFree = townFree;
+            }
+            else relief.TownFree = 1f;
+            return relief;
         }
 
         private static float ResidualRms(RegionChunkStreamer streamer, double east, double south, float step, int n, int half)

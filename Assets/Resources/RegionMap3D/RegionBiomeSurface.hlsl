@@ -118,7 +118,10 @@ half3 EvaluateBiomeSurface(
     half grassBias = saturate(biomeChannels.x * (0.75h + 0.35h * macro) * (1.0h - 0.65h * rockMask));
     half subsoilShare = saturate(biomeChannels.z * 0.65h + (1.0h - grassBias) * 0.45h + (1.0h - normalWS.y) * 0.55h);
     // 草原の地面は湿り気と広さの違う分布から、草のまとまりと土の露出を作る。
-    half patch = smoothstep(0.30h, 0.72h, macro * 0.55h + mid * 0.45h + (biomeChannels.y - 0.5h) * 0.24h);
+    // 草のまとまりは地形に従う：緩い所に草、急な所は土が出る。ノイズは境を崩すだけにする
+    // （ノイズだけで決めると、斜面と関係ない緑の斑点が山肌一面に散っていた。2026-12-20 本人の所見「山岳地帯の風景がしょぼい」）
+    half flatness = (half)(normalWS.y - 0.88) * 2.4h;
+    half patch = smoothstep(0.30h, 0.72h, 0.5h + flatness + (macro - 0.5h) * 0.30h + (mid - 0.5h) * 0.22h + (biomeChannels.y - 0.5h) * 0.24h);
     subsoilShare = max(subsoilShare, (1.0h - patch) * _RegionBiomeGroundBlend.y);
     half turfShare = 1.0h - subsoilShare;
     #if defined(REGION_WOODLAND_TRAIL)

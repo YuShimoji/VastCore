@@ -593,6 +593,17 @@ namespace Vastcore.RegionMap
             return data;
         }
 
+        /// <summary>
+        /// 着地点の判定用：その地点の粗い升の起伏（周りの升との差、m）と、町・空港・幹線の周りで探索版の起伏を抑える割合（1 で抑えない）。
+        /// </summary>
+        internal static void ReliefContext(RegionData region, double worldX, double worldY, out float localRelief, out float reliefMask)
+        {
+            uint seed = unchecked((uint)region.Spec.Seed * 1597334677u + 3812015801u);
+            WarpDetailPoint(worldX, worldY, region.CellMeters, seed, out float qx, out float qy);
+            localRelief = CoarseReliefSmooth(region.Height, region.Resolution, qx, qy);
+            reliefMask = ReliefMask != null ? ReliefMask(worldX, worldY) : 1f;
+        }
+
         internal static void WarpDetailPoint(double worldX, double worldY, float coarseCell, uint seed,
             out float qx, out float qy)
         {

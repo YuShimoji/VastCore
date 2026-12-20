@@ -834,11 +834,15 @@ namespace Vastcore.RegionMap
                     gaps, overlaps, nearBreaks, all.Sum(l => l.Seams.RingVertices), jumps, any ? all.Max(l => l.Seams.FormulaJumpMax) : 0f),
                 any ? jumps == 0 && nearBreaks == 0 && ringSteps == 0 && gaps == 0 && overlaps == 0 : (bool?)null);
 
-            var hills = all.Where(l => l.Relief.LocalRelief5Km >= 300f).ToList();
-            C("K2", "起伏の細かさ", "半径5 kmの高低差300 m以上の着地で、1〜32 mの起伏 RMS ≥ 1.0 m・32〜512 m ≥ 15 m（仮）",
-                hills.Count == 0 ? "対象の着地なし" : string.Format(Invariant, "{0} 着地・1〜32 m 最小 {1:0.00} m・32〜512 m 最小 {2:0.0} m",
-                    hills.Count, hills.Min(l => l.Relief.FineRms), hills.Min(l => l.Relief.MesoRms)),
-                hills.Count == 0 ? (bool?)null : hills.All(l => l.Relief.FineRms >= 1f && l.Relief.MesoRms >= 15f));
+            // 町・空港・幹線の周り（探索版の起伏を足さない所）は数えない。32〜512 m 帯は山（粗い升の起伏 70 m 以上）だけで見る。
+            // 緩い丘・低地のこの帯は 260 m の丘の項が作るが、強めると丘の間に水の抜けない窪みが戻る（品質の盤 terrain.relief.drainage）ので、
+            // 丘は弱めたまま低地を判定から外す（2026-12-20、線 15 m は仮の値で担当が決めた）
+            var hills = all.Where(l => l.Relief.LocalRelief5Km >= 300f && l.Relief.TownFree >= 0.99f).ToList();
+            var peaks = hills.Where(l => l.Relief.CoarseRelief >= RegionChunkBuilder.HillReliefFadeFrom).ToList();
+            C("K2", "起伏の細かさ", "半径5 kmの高低差300 m以上で町の外の着地で、1〜32 mの起伏 RMS ≥ 1.0 m、うち山（粗い升の起伏70 m以上）で 32〜512 m ≥ 15 m（仮）",
+                hills.Count == 0 ? "対象の着地なし" : string.Format(Invariant, "{0} 着地・1〜32 m 最小 {1:0.00} m・山 {2} 着地の 32〜512 m 最小 {3:0.0} m",
+                    hills.Count, hills.Min(l => l.Relief.FineRms), peaks.Count, peaks.Count > 0 ? peaks.Min(l => l.Relief.MesoRms) : 0f),
+                hills.Count == 0 ? (bool?)null : hills.All(l => l.Relief.FineRms >= 1f) && peaks.All(l => l.Relief.MesoRms >= 15f));
 
             C("K3", "見える範囲の規模", "地形が全方向に20 km以上読み込まれ、描く距離も20 km以上（仮）",
                 any ? string.Format(Invariant, "読み込みの最短方向 {0:0.0} km・描く距離 {1:0} km・20 km 以内の最高 +{2:0} m",
