@@ -20,6 +20,7 @@ Recordinatorがある端末では `recordinator board next --agent <担当> --de
   - `codex`: 試験で確かめられるコードの直し・試験を足す・機械的な置き換え。
   - `antigravity`: 素材・画面・調べもの・実機で動かして確かめる作業。
   - `claude`: 設計の判断・方針の比較・複数repoにまたがる直し・他の担当の結果の確認。
+- カードを足すときは `--prefer` を必ず付ける（収穫・AIでの収穫も同じ）。迷ったら `codex`。
 - `prefer` が自分でないカードは、readyになってから24時間は `board next` が渡さない（その担当に残す）。24時間を過ぎたら誰でも取れる。
 - Claudeは確かめる側。`board next` はClaudeにまず確認待ち（review）を渡し、次に `prefer: claude` のカードを渡す。
   `prefer` の無いカードもCodex・Antigravityに先に回す。
