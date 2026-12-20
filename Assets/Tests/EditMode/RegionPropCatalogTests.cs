@@ -73,6 +73,15 @@ namespace Vastcore.Tests.EditMode
             RegionPropDefinition slab = catalog.GetProp("nat_stratified_slab");
             Assert.AreEqual(RegionPropPivotRule.NaturalEmbed, slab.PivotRule);
             Assert.AreEqual(14f, slab.VariationRules.V1_Transform.MaxTiltDeg, 1e-4f);
+
+            RegionPropDimensions longCrate = crate.DimensionsFor("long_crate_15x05m");
+            Assert.AreEqual(1.5f, longCrate.X, 1e-4f);
+            Assert.AreEqual(0.5f, longCrate.Y, 1e-4f);
+            Assert.AreEqual(1.0f, crate.DimensionsFor("plank_closed_1m").X, 1e-4f);
+
+            RegionPropDefinition pillar = catalog.GetProp("str_ruin_pillar");
+            Assert.AreEqual(1.3f, pillar.DimensionsFor("stump_base_only").Y, 1e-4f);
+            Assert.AreEqual(4.0f, pillar.DimensionsFor("intact_column").Y, 1e-4f);
         }
 
         [Test]

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "specId": "DS-011",
-  "lastUpdated": "2026-12-08",
+  "lastUpdated": "2026-12-21",
   "project": "VastCore",
   "technicalStandards": {
     "unitScale": "1_unit_eq_1_meter",
@@ -58,6 +58,12 @@
       "ecologyRole": "outcrop",
       "structureTags": { "primitive": 0.9, "organic": 0.6, "weathered": 0.8 },
       "dimensionsM": { "x": 3.5, "y": 1.2, "z": 2.4 },
+      "variantDimensionsM": {
+        "fractured_boulder__split_cleft": { "x": 1.7, "y": 0.82, "z": 1.3 },
+        "fractured_boulder__wedge_monolith": { "x": 1.45, "y": 1.18, "z": 1.05 },
+        "weathered_slab__stepped_plate": { "x": 1.25, "y": 0.42, "z": 1.05 },
+        "weathered_slab__tapered_shale": { "x": 1.45, "y": 0.28, "z": 0.78 }
+      },
       "pivotRule": "natural_embed",
       "lodTier": "tierL",
       "meshVariants": ["horizontal_step", "fractured_edge", "stepped_ledge"],
@@ -160,7 +166,7 @@
       "eraTags": ["natural"],
       "biomeTags": ["mesa", "canyon"],
       "structureTags": { "massive": 0.9, "primitive": 0.8 },
-      "dimensionsM": { "x": 8.0, "y": 6.0, "z": 5.0 },
+      "dimensionsM": { "x": 2.2, "y": 2.7, "z": 1.8 },
       "pivotRule": "natural_embed",
       "lodTier": "tierXL",
       "meshVariants": ["vertical_jointed_column", "undercut_caprock_block", "stepped_buttress_rock"],
@@ -220,7 +226,7 @@
       "eraTags": ["ancient", "medieval"],
       "biomeTags": ["all"],
       "structureTags": { "weathered": 0.9, "massive": 0.5, "fortified": 0.4 },
-      "dimensionsM": { "x": 1.2, "y": 0.6, "z": 0.8 },
+      "dimensionsM": { "x": 4.4, "y": 0.7, "z": 1.8 },
       "pivotRule": "rubble_scatter",
       "lodTier": "tierM",
       "meshVariants": ["dressed_ashlar_chipped", "split_corner_block", "cornice_fragment", "stepped_lintel_broken"],
@@ -321,6 +327,10 @@
       "biomeTags": ["all"],
       "structureTags": { "column": 0.95, "weathered": 0.85, "sacred": 0.6, "massive": 0.6 },
       "dimensionsM": { "x": 1.0, "y": 4.0, "z": 1.0 },
+      "variantDimensionsM": {
+        "str_ruin_pillar__stump_base_only": { "x": 1.1, "y": 1.3, "z": 1.1 },
+        "str_ruin_pillar__fallen_drum_segment": { "x": 1.3, "y": 0.86, "z": 1.8 }
+      },
       "pivotRule": "stackable_upright",
       "lodTier": "tierL",
       "meshVariants": ["intact_column", "broken_mid_diagonal", "stump_base_only", "fallen_drum_segment"],
@@ -496,6 +506,11 @@
       "biomeTags": ["all"],
       "structureTags": { "functional": 0.95, "primitive": 0.4 },
       "dimensionsM": { "x": 1.0, "y": 1.0, "z": 1.0 },
+      "variantDimensionsM": {
+        "lid_open_1m": { "x": 1.0, "y": 1.87, "z": 1.0 },
+        "broken_slat_open": { "x": 1.0, "y": 1.0, "z": 1.51 },
+        "long_crate_15x05m": { "x": 1.5, "y": 0.5, "z": 0.5 }
+      },
       "pivotRule": "stackable_upright",
       "lodTier": "tierM",
       "meshVariants": [
@@ -891,6 +906,10 @@
       "biomeTags": ["all"],
       "structureTags": { "functional": 0.9, "primitive": 0.4 },
       "dimensionsM": { "x": 0.6, "y": 2.2, "z": 0.6 },
+      "variantDimensionsM": {
+        "marker-intact": { "x": 0.82, "y": 0.93, "z": 0.59 },
+        "marker-damaged": { "x": 1.02, "y": 0.65, "z": 0.69 }
+      },
       "pivotRule": "stackable_upright",
       "lodTier": "tierM",
       "meshVariants": ["wooden_direction_post", "stone_cairn_marker", "metal_warning_sign", "expedition_flag_pole"],
@@ -990,7 +1009,7 @@
       "eraTags": ["modern", "future"],
       "biomeTags": ["all"],
       "structureTags": { "functional": 0.95, "geometric": 0.7 },
-      "dimensionsM": { "x": 0.8, "y": 1.8, "z": 0.8 },
+      "dimensionsM": { "x": 0.8, "y": 0.26, "z": 0.8 },
       "pivotRule": "stackable_upright",
       "lodTier": "tierM",
       "meshVariants": ["tripod_theodolite_beacon", "anchored_metal_pylon", "ground_benchmark_plate"],
@@ -1041,7 +1060,7 @@
       "biomeTags": ["grassland", "meadow", "savanna"],
       "ecologyRole": "tussock",
       "structureTags": {},
-      "dimensionsM": { "x": 0.6, "y": 0.5, "z": 0.6 },
+      "dimensionsM": { "x": 1.15, "y": 0.85, "z": 1.15 },
       "pivotRule": "natural_embed",
       "lodTier": "tierS",
       "meshVariants": ["nat_grass_tussock__lush_meadow_clump", "nat_grass_tussock__seeded_tall_grass", "nat_grass_tussock__trailside_short_tuft"],
@@ -1083,7 +1102,7 @@
       "biomeTags": ["grassland", "meadow"],
       "ecologyRole": "outcrop",
       "structureTags": {},
-      "dimensionsM": { "x": 3.0, "y": 1.2, "z": 2.6 },
+      "dimensionsM": { "x": 2.15, "y": 0.95, "z": 1.6 },
       "pivotRule": "natural_embed",
       "lodTier": "tierL",
       "meshVariants": ["nat_grassland_outcrop__moss_capped_boulder", "nat_grassland_outcrop__rounded_granite_shelf", "nat_grassland_outcrop__split_fieldstone_cluster"],
@@ -1124,7 +1143,7 @@
       "biomeTags": ["grassland", "riparian", "alpine", "coast", "taiga", "forest"],
       "ecologyRole": "pebbles",
       "structureTags": {},
-      "dimensionsM": { "x": 1.4, "y": 0.15, "z": 1.4 },
+      "dimensionsM": { "x": 2.05, "y": 0.13, "z": 2.05 },
       "pivotRule": "rubble_scatter",
       "lodTier": "tierS",
       "meshVariants": ["nat_river_pebble_patch__dry_trail_pebbles", "nat_river_pebble_patch__waterline_cobbles"],
@@ -1145,7 +1164,7 @@
       "biomeTags": ["alpine", "riparian", "taiga", "forest"],
       "ecologyRole": "outcrop",
       "structureTags": {},
-      "dimensionsM": { "x": 3.2, "y": 0.9, "z": 2.4 },
+      "dimensionsM": { "x": 2.6, "y": 1.2, "z": 2.1 },
       "pivotRule": "natural_embed",
       "lodTier": "tierL",
       "meshVariants": ["nat_granite_slab__granite_flat_block", "nat_granite_slab__granite_lichen_slab", "nat_granite_slab__granite_waterline_slab"],
@@ -1167,6 +1186,9 @@
       "ecologyRole": "outcrop",
       "structureTags": {},
       "dimensionsM": { "x": 2.6, "y": 1.6, "z": 2.2 },
+      "variantDimensionsM": {
+        "nat_scan_boulder__mossy_rock_group": { "x": 8.3, "y": 1.36, "z": 3.4 }
+      },
       "pivotRule": "natural_embed",
       "lodTier": "tierL",
       "meshVariants": ["nat_scan_boulder__angular_rock_slab", "nat_scan_boulder__craggy_weathered_boulder", "nat_scan_boulder__lichen_granite_boulder", "nat_scan_boulder__low_waterline_slab", "nat_scan_boulder__mossy_rock_group"],
@@ -1207,6 +1229,13 @@
       "biomeTags": ["alpine", "coast", "mountain"],
       "structureTags": {},
       "dimensionsM": { "x": 20.0, "y": 14.0, "z": 6.0 },
+      "variantDimensionsM": {
+        "nat_scan_cliff_face__mossy_layered_face": { "x": 2.7, "y": 2.5, "z": 2.1 },
+        "nat_scan_cliff_face__upright_sedimentary_wall": { "x": 7.1, "y": 7.0, "z": 2.5 },
+        "nat_scan_cliff_face__mountainside_buttress": { "x": 10.2, "y": 10.5, "z": 5.3 },
+        "nat_scan_cliff_face__continuous_coastal_wall": { "x": 26.0, "y": 10.0, "z": 9.1 },
+        "nat_scan_cliff_face__jointed_rock_wall": { "x": 41.0, "y": 10.1, "z": 8.6 }
+      },
       "pivotRule": "natural_embed",
       "lodTier": "tierXL",
       "meshVariants": ["nat_scan_cliff_face__continuous_coastal_wall", "nat_scan_cliff_face__jointed_rock_wall", "nat_scan_cliff_face__mossy_layered_face", "nat_scan_cliff_face__mountainside_buttress", "nat_scan_cliff_face__upright_sedimentary_wall"],
@@ -1248,6 +1277,10 @@
       "ecologyRole": "tree",
       "structureTags": {},
       "dimensionsM": { "x": 6.0, "y": 18.0, "z": 6.0 },
+      "variantDimensionsM": {
+        "nat_alpine_conifer__far_fir_stand_9": { "x": 23.6, "y": 18.8, "z": 20.7 },
+        "nat_alpine_conifer__far_fir_ridge_14": { "x": 44.5, "y": 18.8, "z": 16.3 }
+      },
       "pivotRule": "natural_embed",
       "lodTier": "tierXL",
       "meshVariants": ["nat_alpine_conifer__far_fir_ridge_14", "nat_alpine_conifer__far_fir_stand_9", "nat_alpine_conifer__fir_b", "nat_alpine_conifer__fir_c", "nat_alpine_conifer__mature_fir_a"],
@@ -1268,7 +1301,7 @@
       "biomeTags": ["alpine", "riparian", "taiga", "forest"],
       "ecologyRole": "tree",
       "structureTags": {},
-      "dimensionsM": { "x": 5.0, "y": 16.0, "z": 5.0 },
+      "dimensionsM": { "x": 5.0, "y": 8.8, "z": 5.3 },
       "pivotRule": "natural_embed",
       "lodTier": "tierXL",
       "meshVariants": ["nat_riparian_fir__alpine_fir"],
@@ -1289,7 +1322,7 @@
       "biomeTags": ["coast"],
       "ecologyRole": "shrub",
       "structureTags": {},
-      "dimensionsM": { "x": 1.8, "y": 0.9, "z": 1.8 },
+      "dimensionsM": { "x": 1.05, "y": 1.03, "z": 0.72 },
       "pivotRule": "natural_embed",
       "lodTier": "tierM",
       "meshVariants": ["nat_coastal_shrub__low_searsia"],

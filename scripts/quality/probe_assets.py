@@ -357,12 +357,17 @@ def main(argv=None) -> int:
     a.out.mkdir(parents=True, exist_ok=True)
 
     catalog = {}
+    catalog_variants = {}
     if a.catalog.exists():
         doc = json.loads(a.catalog.read_text(encoding="utf-8"))
         for p in doc.get("props", []):
+            cid = p["id"].lower()
             d = p.get("dimensionsM") or {}
             if d:
-                catalog[p["id"].lower()] = max(float(d.get(k, 0)) for k in ("x", "y", "z"))
+                catalog[cid] = max(float(d.get(k, 0)) for k in ("x", "y", "z"))
+            for vname, vd in (p.get("variantDimensionsM") or {}).items():
+                if vd:
+                    catalog_variants[(cid, vname.lower())] = max(float(vd.get(k, 0)) for k in ("x", "y", "z"))
     # 目録の部品 → 実際の FBX（RegionPropAssetRegistry の Lod0・Lod1）
     registry = []
     if a.registry.exists() and not is_lfs_pointer(a.registry):
@@ -499,7 +504,13 @@ def main(argv=None) -> int:
                 where + f";catalog_extent_m={r['catalog_extent_m']:.2f}")
     for v, r0, r1 in registry_rows:
         subject = f"{v['catalog']}/{v['variant']}"
-        cat_extent = catalog.get((v["catalog"] or "").lower())
+        cid = (v["catalog"] or "").lower()
+        var = (v["variant"] or "").lower()
+        cat_extent = (
+            catalog_variants.get((cid, var))
+            or catalog_variants.get((cid, f"{cid}__{var}"))
+            or catalog.get(cid)
+        )
         if r0 and cat_extent:
             add("asset.catalog_extent_ratio_log10", subject, abs(math.log10(max(r0["extent_m"], 1e-4) / cat_extent)), "log10",
                 f"path={r0['path']};extent_m={r0['extent_m']:.2f};catalog_extent_m={cat_extent:.2f}")

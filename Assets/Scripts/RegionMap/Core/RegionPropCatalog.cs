@@ -230,12 +230,28 @@ namespace Vastcore.RegionMap
         public string EcologyRole = "";
         public readonly Dictionary<string, float> StructureTags = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
         public RegionPropDimensions DimensionsM = new RegionPropDimensions();
+        /// <summary>破損・倒壊・群落・別規模モジュールなど、原型代表と異なる寸法を持つ変種の寸法（m）。</summary>
+        public readonly Dictionary<string, RegionPropDimensions> VariantDimensionsM = new Dictionary<string, RegionPropDimensions>(StringComparer.OrdinalIgnoreCase);
         public RegionPropPivotRule PivotRule = RegionPropPivotRule.StackableUpright;
         public string LodTier = "tierM";
         public string[] MeshVariants = Array.Empty<string>();
         public string[] MaterialVariants = Array.Empty<string>();
         public RegionPropVariationRules VariationRules = new RegionPropVariationRules();
         public RegionPropSpawningRules SpawningRules = new RegionPropSpawningRules();
+
+        /// <summary>変種専用の寸法があればそれを、無ければ原型代表の <see cref="DimensionsM"/> を返す。</summary>
+        public RegionPropDimensions DimensionsFor(string variant)
+        {
+            if (!string.IsNullOrEmpty(variant) && VariantDimensionsM.Count > 0)
+            {
+                if (VariantDimensionsM.TryGetValue(variant, out RegionPropDimensions exact))
+                    return exact;
+                if (!string.IsNullOrEmpty(Id) &&
+                    VariantDimensionsM.TryGetValue(Id + "__" + variant, out RegionPropDimensions prefixed))
+                    return prefixed;
+            }
+            return DimensionsM;
+        }
 
         /// <summary>SP-018 RotationMode 互換名（Fixed / Step90 / Free）を返す。</summary>
         public string Sp018RotationMode()
@@ -460,6 +476,20 @@ namespace Vastcore.RegionMap
                     Y = GetFloat(dim, "y", 1f),
                     Z = GetFloat(dim, "z", 1f)
                 };
+            }
+
+            if (TryGetDict(p, "variantDimensionsM", out Dictionary<string, object> vdims))
+            {
+                foreach (var pair in vdims)
+                {
+                    if (!(pair.Value is Dictionary<string, object> vd)) continue;
+                    def.VariantDimensionsM[pair.Key] = new RegionPropDimensions
+                    {
+                        X = GetFloat(vd, "x", def.DimensionsM.X),
+                        Y = GetFloat(vd, "y", def.DimensionsM.Y),
+                        Z = GetFloat(vd, "z", def.DimensionsM.Z)
+                    };
+                }
             }
 
             if (TryGetDict(p, "variationRules", out Dictionary<string, object> vr))

@@ -432,7 +432,7 @@
    "warn": 0.176,
    "fail": 0.301,
    "provenance": "agent_proposal",
-   "basis": "Lod0 の FBX の最大寸法と、目録の dimensionsM の最大寸法の比（log10）。1.5倍で warn、2倍で fail。倒れた・欠けた形の変種は小さくてよい場合があるので、落ちた行は変種の名前を見て判断する。",
+   "basis": "Lod0 の FBX の最大寸法と、目録の dimensionsM の最大寸法の比（log10）。1.5倍で warn、2倍で fail。倒れた・欠けた形、遠景群落、別規模のスキャンモジュールなど設計上寸法が異なる変種は目録の variantDimensionsM の最大寸法と比べる。",
    "origin": [
     {
      "date": "2026-12-20",
