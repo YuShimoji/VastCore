@@ -218,11 +218,11 @@
   {
     "id": "SP-011",
     "title": "Ecosystem Generation",
-    "status": "todo",
+    "status": "partial",
     "pct": 0,
     "cat": "core",
     "file": "docs/02_design/ECOSYSTEM_GENERATION_SPEC.md",
-    "summary": "バイオーム/気候駆動の植生自動配置。IDensityField パイプライン統合"
+    "summary": "重点ライン・植生共通基盤。夏の混生草原を単体から本編まで段階検証し、他植生に展開。§7〜8、V-001〜067。"
   },
   {
     "id": "SP-012",

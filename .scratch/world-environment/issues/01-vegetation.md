@@ -1,7 +1,8 @@
 # 夏草一株の地際と穂をどう再判定するか
 Type: prototype
 Label: wayfinder:prototype
-Status: open
+Status: claimed
+Assignee: YuShimoji
 
 ## Question
 

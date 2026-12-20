@@ -242,6 +242,8 @@
 
 - 2026-12-06（Work Hub の Unity 確認・操作）。本人は、本人確認待ちなどの要所をプロジェクト内に集め、日付・作業区切りで絞り込んでデバッグ中に確認できること、画面内の開閉式説明とダッシュなどの移動操作を希望。`Vastcore > Debug > Work Hub` は環境台帳の `workHub.tracks[].targets[].history` を読み込む。「表示」を「すべて」にすると過去の区切りも表示する。Unity で再現できる地点は [確認地点一覧](../Assets/Scripts/RegionMap/Editor/RegionWorkHubRoutes.json) に対象 ID と版を指定して登録する。草地 Hybrid と V6 は端末にある収録用 Windows Player を起動し、他の試作や過去版の収録結果は台帳の比較資料で参照する。Editor の Game 画面は `F1` で操作説明を開き、徒歩は左右いずれかの `Shift` でダッシュできる。
 
+- 2026-12-07（草地のモデル選定と比較）。本人原文「本来であれば草のモデルをより取り揃えつつ、その草のモデルもWeb調査で特徴を分析しどのようなモデルであればどのような見え方になるかを推測して取り入れるべきです。」 [草原での適用手順](OPERATOR_WORKFLOW.md#草原での適用固有コマンドベイク手順) に反映。AlpineRiverReach は `03b02c08` の Hybrid を直接の対照とし、低い地被・細葉の株・疎らな穂立ちを候補にする。7〜10 m の株間の帯は地表と分布、17 m の色の境目は試作範囲と LOD の各対照で診断する。
+
 ## Standing Reporting Preferences
 
 - Use Japanese for normal project reports.
