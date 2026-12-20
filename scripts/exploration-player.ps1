@@ -14,9 +14,13 @@ param(
   # 探索版で入れる計測待ちの機能（既定値は変えず、この起動でだけ入れる。docs/haiku/EXPLORATION_PLAN.md の仮決め）
   [switch]$NoWater,
   [switch]$NoStreets,
-  # 山肌の起伏を強める試し（-terrainRelief 1）。山で歩けなくなる（コラの塔で12秒12 m）ので既定では入れない。
-  # 強さと採否は本人が決める（2026-12-20）
-  [switch]$Relief,
+  # 探索版の起伏（-terrainRelief 1）。のっぺりした丘に中くらい・細かい凹凸を足し、山は細かい凹凸だけ少し足す。
+  # 2026-12-20 本人「起伏は歩ける強さに弱めて歩けることを試験で確かめながら再試作」。切って比べる時は -NoRelief
+  [switch]$NoRelief,
+  # 描画状態（PSO）の記録を取る（smoke の出力先に explore-<API>.graphicsstate）。取った記録は
+  # Assets/StreamingAssets/RegionMap/ に置いて組み直すと、起動時に温める（K8）。-NoWarmup で温めを切る
+  [switch]$TraceGraphicsStates,
+  [switch]$NoWarmup,
   [int]$TimeoutMinutes = 20
 )
 
@@ -36,7 +40,8 @@ if (-not (Test-Path -LiteralPath $Exe)) { throw "Player が無い: $Exe（先に
 $playerArgs = @('-regionSeed', $Seed, '-regionModern', 'true')
 $playerArgs += @('-regionWater', $(if ($NoWater) { 'false' } else { 'true' }))
 $playerArgs += @('-regionStreets', $(if ($NoStreets) { 'false' } else { 'true' }))
-if ($Relief) { $playerArgs += @('-terrainRelief', '1') }
+if (-not $NoRelief) { $playerArgs += @('-terrainRelief', '1') }
+if ($NoWarmup) { $playerArgs += @('-noGraphicsWarmup') }
 
 if ($Mode -eq 'play') {
   $p = Start-Process -FilePath $Exe -ArgumentList $playerArgs -PassThru
@@ -53,6 +58,7 @@ $smokeArgs = $playerArgs + @(
   '-screen-fullscreen', '0', '-screen-width', '1600', '-screen-height', '900',
   '-logFile', "`"$log`""
 )
+if ($TraceGraphicsStates) { $smokeArgs += @('-traceGraphicsStates', "`"$(Join-Path $Out 'explore-Direct3D12.graphicsstate')`"") }
 Write-Host "Player: $Exe"
 Write-Host "出力:   $Out"
 # 隠れたウィンドウは描画されず、草や着地の負荷が出ない（2026-12-14）。通常のウィンドウで開く

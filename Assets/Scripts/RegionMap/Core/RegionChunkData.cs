@@ -106,6 +106,91 @@ namespace Vastcore.RegionMap
 
         /// <summary>探索版の起伏の強さ（0 で既定のまま）。<c>RegionChunkStreamer</c> が起動引数 <c>-terrainRelief</c> から決める。</summary>
         internal static float ExtraRelief;
+        // 探索版の起伏の重みと振幅（m）。値は Unity なしの起伏の道具で、K2 の帯の RMS と斜面の割合を見て決める
+        internal static float HillReliefFrom = 10f, HillReliefFull = 25f, HillReliefFadeFrom = 70f, HillReliefFadeTo = 120f;
+        internal static float HillMesoM = 70f, HillFineM = 5f, MountainFineCut = 0.3f;
+        /// <summary>半径約 5 km の高低差（m）がこの範囲で、平地にも探索版の起伏を入れ始める・入れ切る。</summary>
+        internal static float BroadReliefFrom = 180f, BroadReliefFull = 300f;
+        /// <summary>探索版の起伏を足さない所（町・空港・幹線の周り）。0〜1。null なら全部 1。</summary>
+        internal static Func<double, double, float> ReliefMask;
+
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<float[], float[]> BroadReliefCache =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<float[], float[]>();
+
+        /// <summary>
+        /// 粗い格子の各マスの周り（±20 マス、約 5 km 四方）の最高と最低の差（海は 0 m とみなす）。格子ごとに一度だけ作る。
+        /// </summary>
+        internal static float[] BroadRelief(float[] h, int n)
+        {
+            return BroadReliefCache.GetValue(h, a => ComputeBroadRelief(a, n));
+        }
+
+        private static float[] ComputeBroadRelief(float[] h, int n)
+        {
+            const int r = 20;
+            var rowMax = new float[n * n];
+            var rowMin = new float[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float hi = float.MinValue, lo = float.MaxValue;
+                    for (int k = Math.Max(0, x - r); k <= Math.Min(n - 1, x + r); k++)
+                    {
+                        float v = Math.Max(0f, h[k + y * n]);
+                        if (v > hi) hi = v;
+                        if (v < lo) lo = v;
+                    }
+                    rowMax[x + y * n] = hi;
+                    rowMin[x + y * n] = lo;
+                }
+            var result = new float[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float hi = float.MinValue, lo = float.MaxValue;
+                    for (int k = Math.Max(0, y - r); k <= Math.Min(n - 1, y + r); k++)
+                    {
+                        if (rowMax[x + k * n] > hi) hi = rowMax[x + k * n];
+                        if (rowMin[x + k * n] < lo) lo = rowMin[x + k * n];
+                    }
+                    result[x + y * n] = hi - lo;
+                }
+            return result;
+        }
+
+        /// <summary>
+        /// 町（中心から半径＋800 m）・空港（4.3 km）・郊外の建物（1.5 km）・幹線と空港への道（250 m）の内で 0、
+        /// そこから 600 m で 1 に戻る重み。座標は東・南のメートル。
+        /// </summary>
+        internal static Func<double, double, float> DevelopmentReliefMask(RegionDevelopment dev)
+        {
+            if (dev == null) return null;
+            var discs = new System.Collections.Generic.List<(double X, double Y, double R)>
+            {
+                (dev.PrimaryCity.X, dev.PrimaryCity.Y, RegionDevelopmentBuilder.PrimaryRadius + 800.0),
+                (dev.SecondaryCity.X, dev.SecondaryCity.Y, RegionDevelopmentBuilder.SecondaryRadius + 800.0),
+                (dev.Airport.Center.X, dev.Airport.Center.Y, 4300.0),
+                (dev.RuralBuildings.X, dev.RuralBuildings.Y, 1500.0),
+            };
+            var segments = new System.Collections.Generic.List<(double Ax, double Ay, double Bx, double By)>();
+            foreach (var line in new[] { dev.Highway, dev.AirportAccess })
+                for (int i = 0; i + 1 < line.Count; i++)
+                    segments.Add((line[i].X, line[i].Y, line[i + 1].X, line[i + 1].Y));
+            return (east, south) =>
+            {
+                double nearest = double.MaxValue;
+                foreach (var d in discs)
+                    nearest = Math.Min(nearest, Math.Sqrt((east - d.X) * (east - d.X) + (south - d.Y) * (south - d.Y)) - d.R);
+                foreach (var g in segments)
+                {
+                    double vx = g.Bx - g.Ax, vy = g.By - g.Ay, len2 = vx * vx + vy * vy;
+                    double t = len2 > 0 ? Math.Max(0, Math.Min(1, ((east - g.Ax) * vx + (south - g.Ay) * vy) / len2)) : 0;
+                    double px = g.Ax + vx * t - east, py = g.Ay + vy * t - south;
+                    nearest = Math.Min(nearest, Math.Sqrt(px * px + py * py) - 250.0);
+                }
+                return RegionNoise.Smooth(0f, 600f, (float)nearest);
+            };
+        }
 
         /// <summary>
         /// 近景のチャンクで、2D の地図と同じ街路を立体の道路（車道・縁石・側溝・歩道・標示）にし、その下の地形を道路の高さへ下げるか。
@@ -288,10 +373,8 @@ namespace Vastcore.RegionMap
                 double worldX = minEastM + x * (double)cell;
                 double worldY = minSouthM + y * (double)cell;
                 WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
-                int sx = ClampInt((int)Math.Floor(qx + 0.5f), 0, coarse - 1);
-                int sy = ClampInt((int)Math.Floor(qy + 0.5f), 0, coarse - 1);
                 float baseH = SampleCoarseBilinear(coarseHeight, coarse, qx, qy);
-                float outside = DetailHeight(baseH, coarseHeight, coarse, sx, sy, worldX, worldY, seed);
+                float outside = DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed);
                 // 共有辺の外側の標高も同じ川床・湖底にする（法線と色がチャンクの境目で揃う）
                 if (window != null)
                     RegionDetailBuilder.SampleWater(window, qx, qy, cell, ref outside, out _, out _, out _, out _, out _);
@@ -318,7 +401,7 @@ namespace Vastcore.RegionMap
                     int src = sx + sy * coarse;
                     area[idx] = coarseArea[src];
 
-                    float h = DetailHeight(baseH, coarseHeight, coarse, sx, sy, worldX, worldY, seed);
+                    float h = DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed);
                     if (window != null)
                     {
                         RegionWaterKind kind = RegionDetailBuilder.SampleWater(window, qx, qy, cell, ref h,
@@ -460,22 +543,40 @@ namespace Vastcore.RegionMap
                 0.35f * RegionNoise.Fbm(ax + 7.3f, ay + 44.2f, 3, seed + 202u);
         }
 
-        internal static float DetailHeight(float baseH, float[] coarseHeight, int coarse, int sx, int sy,
+        /// <summary>
+        /// 細部の標高。<paramref name="qx"/>・<paramref name="qy"/> は <see cref="WarpDetailPoint"/> の粗い格子上の位置。
+        /// 起伏の強さは周りの4マスから補間する（最寄りの1マスで取ると、マスの境で高さが最大 25 m 跳び、
+        /// 山の斜面に黒い段の線として見えていた。2026-12-20 探索 v1 の K1）。
+        /// </summary>
+        internal static float DetailHeight(float baseH, float[] coarseHeight, int coarse, float qx, float qy,
             double worldX, double worldY, uint seed)
         {
             if (baseH <= 0f) return baseH;
-            float localRelief = CoarseRelief(coarseHeight, coarse, sx, sy);
+            float localRelief = CoarseReliefBilinear(coarseHeight, coarse, qx, qy);
             float broad = RegionNoise.Fbm((float)(worldX / 420.0), (float)(worldY / 420.0), 4, seed + 211u);
             float ridged = RegionNoise.Ridged((float)(worldX / 260.0), (float)(worldY / 260.0), 3, seed + 212u);
             float fine = RegionNoise.Fbm((float)(worldX / 46.0), (float)(worldY / 46.0), 2, seed + 213u);
             float coastRamp = RegionNoise.Smooth(0f, 18f, baseH);
-            float amp = (0.8f + 0.24f * localRelief) * coastRamp * (1f + 0.5f * ExtraRelief);
+            float amp = (0.8f + 0.24f * localRelief) * coastRamp;
             float height = baseH + amp * (0.65f * broad + 0.55f * (ridged - 0.45f)) +
                 (0.4f + 0.04f * localRelief) * coastRamp * fine;
-            // 探索版の起伏（-terrainRelief）：山肌の 8〜30 m の凹凸を足し、中くらいの起伏を強める。既定は 0 で変えない
+            // 探索版の起伏（-terrainRelief）。既定は 0 で変えない。
+            // 山（隣の粗いマスとの差 localRelief が約 80 m 超）は既に起伏が足りていて急なので足さず、のっぺりした丘
+            // （10〜70 m）に中くらい（約 260 m 波長）と細かい（約 24 m 波長）の凹凸を足す。山には細かい凹凸だけ7割足す。町の平地（約 10 m）は変えない。
+            // 波長を長めに取り、斜面が歩ける角度（キャラクターの登れる 54° 未満）に収まるようにする（2026-12-20 探索 v1 の K2。
+            // 前の版は山ほど強める式で、コラの塔で歩けなくなった）
+            // 平地でも、半径 5 km に 300 m 前後の高低差がある所（山の麓・谷底）は足す。町・空港・幹線の周り（ReliefMask）は除く
             if (ExtraRelief > 0f)
-                height += ExtraRelief * (0.5f + 0.03f * localRelief) * coastRamp *
-                          RegionNoise.Fbm((float)(worldX / 14.0), (float)(worldY / 14.0), 3, seed + 214u);
+            {
+                float nearHills = RegionNoise.Smooth(BroadReliefFrom, BroadReliefFull,
+                    SampleCoarseBilinear(BroadRelief(coarseHeight, coarse), coarse, qx, qy));
+                float hillIn = ExtraRelief * coastRamp * Math.Max(RegionNoise.Smooth(HillReliefFrom, HillReliefFull, localRelief), nearHills);
+                if (hillIn > 0f && ReliefMask != null) hillIn *= ReliefMask(worldX, worldY);
+                float mountain = RegionNoise.Smooth(HillReliefFadeFrom, HillReliefFadeTo, localRelief);
+                if (hillIn > 0f)
+                    height += hillIn * ((1f - mountain) * HillMesoM * RegionNoise.Fbm((float)(worldX / 260.0), (float)(worldY / 260.0), 2, seed + 215u) +
+                                        (1f - MountainFineCut * mountain) * HillFineM * RegionNoise.Fbm((float)(worldX / 24.0), (float)(worldY / 24.0), 2, seed + 216u));
+            }
             return Math.Max(0.1f, height);
         }
 
@@ -494,9 +595,7 @@ namespace Vastcore.RegionMap
             Func<double, double, float> heightAt = (worldX, worldY) =>
             {
                 WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
-                int sx = ClampInt((int)Math.Floor(qx + 0.5f), 0, coarse - 1);
-                int sy = ClampInt((int)Math.Floor(qy + 0.5f), 0, coarse - 1);
-                return DetailHeight(SampleCoarseBilinear(region.Height, coarse, qx, qy), region.Height, coarse, sx, sy, worldX, worldY, seed);
+                return DetailHeight(SampleCoarseBilinear(region.Height, coarse, qx, qy), region.Height, coarse, qx, qy, worldX, worldY, seed);
             };
             sampleOutside = (x, y) => heightAt(minEastM + x * (double)cell, minSouthM + y * (double)cell);
 
@@ -715,6 +814,20 @@ namespace Vastcore.RegionMap
             int i = x0 + y0 * n;
             float top = values[i] + (values[i + 1] - values[i]) * fx;
             float bottom = values[i + n] + (values[i + n + 1] - values[i + n]) * fx;
+            return top + (bottom - top) * fy;
+        }
+
+        /// <summary><see cref="CoarseRelief"/> を周りの4マスから双線形に補間する（位置について連続）。</summary>
+        internal static float CoarseReliefBilinear(float[] h, int n, float x, float y)
+        {
+            if (x < 0f) x = 0f; else if (x > n - 1) x = n - 1;
+            if (y < 0f) y = 0f; else if (y > n - 1) y = n - 1;
+            int x0 = Math.Min((int)x, n - 2);
+            int y0 = Math.Min((int)y, n - 2);
+            float fx = x - x0;
+            float fy = y - y0;
+            float top = CoarseRelief(h, n, x0, y0) + (CoarseRelief(h, n, x0 + 1, y0) - CoarseRelief(h, n, x0, y0)) * fx;
+            float bottom = CoarseRelief(h, n, x0, y0 + 1) + (CoarseRelief(h, n, x0 + 1, y0 + 1) - CoarseRelief(h, n, x0, y0 + 1)) * fx;
             return top + (bottom - top) * fy;
         }
 

@@ -111,7 +111,8 @@ namespace Vastcore.RegionMap
                     Ring = RegionChunkRing.Far,
                     ChunkMeters = 6144f,
                     Resolution = 133, // 132 cells: 11 per 512 m near chunk.
-                    RadiusChunks = 3, // 7x7 = 43008m x 43008m
+                    // 9x9 = 55296m x 55296m。全方向に約 25 km 読み込む（探索 v1 の K3、20 km 以上。2026-12-20 本人「遠景を7×7から9×9に」）
+                    RadiusChunks = 4,
                     HasCollider = false,
                     HasDetails = false,
                     SkirtDepthMeters = 60f,

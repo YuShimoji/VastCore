@@ -169,6 +169,24 @@ namespace Vastcore.Tests.EditMode
             }
         }
 
+        /// <summary>
+        /// 地形の式は位置について連続（粗いマスの境で跳ばない）。起伏の強さを最寄りの1マスで取っていた時は、
+        /// コラの塔（地図 45.8, 52.4）の山の斜面で 1 mm 未満の間に最大 25 m 跳んでいた（2026-12-20 探索 v1 の K1）。
+        /// </summary>
+        [Test]
+        public void TerrainFormula_HasNoJumpAcrossCoarseCells()
+        {
+            RegionData region = GetTestRegion();
+            Func<double, double, float> h = RegionStreetLevel.Natural(region);
+            double mpu = region.SizeKm * 1000.0 / RegionData.MapUnits;
+            double east0 = 45.8 * mpu - 1000.0, south = 52.4 * mpu;
+            int jumps = 0;
+            for (double row = -1000.0; row <= 1000.0; row += 250.0)
+                for (double t = 0.0; t < 2000.0; t += 0.01)
+                    if (Math.Abs(h(east0 + t + 0.01, south + row) - h(east0 + t, south + row)) > 0.3f) jumps++;
+            Assert.That(jumps, Is.EqualTo(0));
+        }
+
         // ---- Phase 2: Dive Transition Curve ----
 
         [Test]

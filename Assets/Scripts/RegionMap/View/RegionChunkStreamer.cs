@@ -123,6 +123,14 @@ namespace Vastcore.RegionMap
         private RegionOpenSea _openSea;
         internal RegionEcologyLayers EcologyLayers => _ecologyLayersById.TryGetValue(EcologyProfile, out RegionEcologyLayers l) ? l : null;
 
+        /// <summary>生態の層の個体を、役割ごとに水平の半径の中で数える（全プロファイル）。</summary>
+        internal void CountEcologyRoles(Vector3 center, float radius, IDictionary<string, int> into)
+        {
+            if (!EcologyEnabled) return;
+            foreach (RegionEcologyLayers layer in _ecologyLayersById.Values)
+                if (layer != null) layer.CountRoles(center, radius, into);
+        }
+
         private int CountEcologyDrawnInstances()
         {
             if (_ecologyLayersById.Count == 0) return 0;
@@ -180,6 +188,10 @@ namespace Vastcore.RegionMap
             }
             RegionChunkBuilder.WaterChannels = RegionWaterView.Enabled;
             RegionChunkBuilder.ExtraRelief = TerrainReliefArgument();
+            // 探索版の起伏：町・空港・幹線の周りは足さない。5 km の高低差の表は最初のチャンクの前に作っておく
+            RegionChunkBuilder.ReliefMask = RegionChunkBuilder.ExtraRelief > 0f
+                ? RegionChunkBuilder.DevelopmentReliefMask(region.Development) : null;
+            if (RegionChunkBuilder.ExtraRelief > 0f) RegionChunkBuilder.BroadRelief(region.Height, region.Resolution);
             RegionChunkBuilder.StreetMeshes = RegionStreetView.Enabled;
             if (RegionWaterView.Enabled && _openSea == null) _openSea = RegionOpenSea.AddTo(transform, () => Coordinates);
             RegionWaterView.SetOrigin(Coordinates);
