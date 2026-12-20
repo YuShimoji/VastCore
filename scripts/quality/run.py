@@ -48,6 +48,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path)
     ap.add_argument("--set", action="append", default=[], help="地形の式の調整（例 --set GullyM=14）。盤は書き換えない時に使う")
     ap.add_argument("--no-board", action="store_true", help="docs/quality/BOARD.md を書き換えない")
+    ap.add_argument("--only", help="地形の被覆（DS-017）の組だけ測る（surface,sharp,cover,scatter のカンマ区切り）。盤・素材・被覆の集計は回さない")
     a = ap.parse_args(argv)
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -70,13 +71,18 @@ def main(argv=None) -> int:
         probe += ["--modern", "--water", "--streets", "--relief", "1"]
     for kv in a.set:
         probe += ["--set", kv]
+    if a.only:
+        probe += ["--only", a.only]
+        a.no_board = True
+        a.no_assets = True
     if run(probe).returncode != 0:
         return 2
     measurements = [out / "terrain/measurements.json"]
-    if run([sys.executable, "scripts/quality/probe_coverage.py", "--terrain", out / "terrain/measurements.json",
+    if not a.only and run([sys.executable, "scripts/quality/probe_coverage.py", "--terrain", out / "terrain/measurements.json",
             "--out", out / "coverage"]).returncode != 0:
         return 2
-    measurements.append(out / "coverage/measurements.json")
+    if not a.only:
+        measurements.append(out / "coverage/measurements.json")
     if not a.no_assets:
         if run([sys.executable, "scripts/quality/probe_assets.py", "--out", out / "assets", "--commit", commit]).returncode != 0:
             return 2

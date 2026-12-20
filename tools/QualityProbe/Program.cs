@@ -25,6 +25,7 @@ namespace Vastcore.RegionMap.Quality
             int grid = 6;
             bool sites = true;
             string commit = "";
+            HashSet<string> only = null;
             for (int a = 0; a < args.Length; a++)
             {
                 string value = a + 1 < args.Length ? args[a + 1] : null;
@@ -52,6 +53,12 @@ namespace Vastcore.RegionMap.Quality
                     case "--no-sites": sites = false; break;
                     case "--out": outDir = value; a++; break;
                     case "--commit": commit = value; a++; break;
+                    // 地形の被覆（DS-017）の組だけ測る：--only surface,sharp,cover,scatter。地域全体と継ぎ目は測らない
+                    case "--only":
+                        only = new HashSet<string>(value.Split(','));
+                        foreach (string g in only)
+                            if (Array.IndexOf(SurfaceCoverProbe.Groups, g) < 0) throw new ArgumentException("--only: 組は " + string.Join(",", SurfaceCoverProbe.Groups));
+                        a++; break;
                     default:
                         Console.Error.WriteLine("unknown argument: " + args[a]);
                         return 2;
@@ -69,20 +76,30 @@ namespace Vastcore.RegionMap.Quality
             var sink = new MeasurementSink();
             string tag = "seed" + spec.Seed;
 
+            var points = SamplePoints.Pick(region, grid, sites);
+            var cover = new SurfaceCoverProbe(region, tag, sink, only);
+            if (only != null)
+            {
+                Console.WriteLine($"  only {string.Join(",", only)}: {points.Count} sample points");
+                System.Threading.Tasks.Parallel.ForEach(points, p => cover.MeasureAlone(p));
+                goto write;
+            }
+
             // 1. 地域全体（規模と適用範囲）
             RegionScaleProbe.Measure(region, tag, sink, outDir);
             Console.WriteLine($"  region measured {clock.Elapsed.TotalSeconds:F1}s");
 
             // 2. 地点（継ぎ目と起伏）。格子の各升から陸の点を1つ、加えて地点（遺構など）すべて
-            var points = SamplePoints.Pick(region, grid, sites);
             Console.WriteLine($"  {points.Count} sample points");
-            var chunkProbe = new ChunkProbe(region, tag, sink, outDir);
+            var chunkProbe = new ChunkProbe(region, tag, sink, outDir) { Cover = cover };
             foreach (var p in points)
             {
                 chunkProbe.Measure(p);
                 Console.WriteLine($"  {p.Label} {clock.Elapsed.TotalSeconds:F1}s");
             }
             chunkProbe.WriteEvidence();
+
+            write:
 
             var run = new Dictionary<string, string>
             {
@@ -92,6 +109,7 @@ namespace Vastcore.RegionMap.Quality
                 ["water"] = RegionChunkBuilder.WaterChannels ? "true" : "false",
                 ["streets"] = RegionChunkBuilder.StreetMeshes ? "true" : "false",
                 ["grid"] = grid.ToString(CultureInfo.InvariantCulture),
+                ["only"] = only == null ? "" : string.Join(",", only),
                 ["samples"] = points.Count.ToString(CultureInfo.InvariantCulture),
                 ["commit"] = commit,
                 ["seconds"] = clock.Elapsed.TotalSeconds.ToString("F1", CultureInfo.InvariantCulture),
@@ -121,7 +139,7 @@ namespace Vastcore.RegionMap.Quality
         public void Add(string metric, string subject, double value, string unit, string where = null, string evidence = null)
         {
             if (double.IsNaN(value) || double.IsInfinity(value)) return;
-            _items.Add(new Measurement { Metric = metric, Subject = subject, Value = value, Unit = unit, Where = where, Evidence = evidence });
+            lock (_items) _items.Add(new Measurement { Metric = metric, Subject = subject, Value = value, Unit = unit, Where = where, Evidence = evidence });
         }
 
         public void Write(string file, string probe, string version, Dictionary<string, string> run)

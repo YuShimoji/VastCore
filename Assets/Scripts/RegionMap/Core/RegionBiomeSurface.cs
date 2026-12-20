@@ -308,6 +308,21 @@ namespace Vastcore.RegionMap
             return grassland * 100 >= data.Biome.Length ? RegionBiome.Grassland : primary;
         }
 
+        /// <summary>地表の素材の種類の数（重みの配列の長さ）。</summary>
+        public const int SurfaceMaterialCount = 16;
+
+        /// <summary>
+        /// チャンクの頂点 (vx, vz) で混ぜる地表の素材の重み（合計 1、素材はバイオームの番号）。品質の盤の
+        /// surface.layer_jump・transition_width はこの値で測る（DS-017 課題1）。今はチャンクごとに素材 1 つ
+        /// （<see cref="ChunkSurfaceBiome"/>）で、チャンクの辺で切り替わる。
+        /// </summary>
+        public static void SurfaceWeightsAt(RegionChunkData chunk, int vx, int vz, float[] weights)
+        {
+            Array.Clear(weights, 0, weights.Length);
+            RegionBiome b = chunk.BiomeSurface != null ? chunk.BiomeSurface.Biome : chunk.PrimaryBiome;
+            weights[(int)b] = 1f;
+        }
+
         public static bool IsLandBiome(RegionBiome biome)
         {
             return biome != RegionBiome.Ocean && biome != RegionBiome.River && biome != RegionBiome.Lake;

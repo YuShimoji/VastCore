@@ -600,6 +600,110 @@
       "where": "Assets/Scripts/RegionMap/Core/RegionBiomeSurface.cs・RegionMapRenderer.cs（地面の色）",
       "approach": "植生の濃さを斜面・凹凸（谷に多く尾根に少ない）・標高（森林限界）で決め、急斜面は岩の色にする"
     }
+  },
+  {
+    "id": "terrain.surface.layer_jump",
+    "kind": "texture",
+    "title": "生物群の境で地面のテクスチャが急に切り替わらない",
+    "metric": "surface.layer_jump",
+    "probe": "vastcore.terrain",
+    "direction": "max",
+    "warn": 0.25,
+    "fail": 0.5,
+    "provenance": "agent_proposal",
+    "basis": "近景 2×2 の隣り合う頂点（2 m）で、地表の素材の重み（RegionBiomeSurface.SurfaceWeightsAt）の差の最大。0.5 を超えると画素で混ぜても線に見える。0.25 なら 8 m 以上かけて変わる。2026-12-20 はチャンクごとに素材 1 つで、生物群の境に掛かる地点は 1.0。推移の幅（surface.transition_width_m、16 m 以上）はカード VCQ-022 の終わりの条件で見る。設計 DS-017 課題1",
+    "origin": [
+      {
+        "date": "2026-12-20",
+        "words": "繰り返しテストしていたが効率が良いのかわからなかった。以下の課題から包括的に設計できるか",
+        "source": "別のチャット経由（本人の原文）"
+      }
+    ],
+    "priority": 1,
+    "allowed_fail_share": 0.1,
+    "fix": {
+      "owner": "upper",
+      "where": "Assets/Scripts/RegionMap/Core/RegionBiomeSurface.cs・RegionChunkView・RegionBiomeSurface.hlsl",
+      "approach": "素材を配列テクスチャにまとめ、頂点に上位 2 素材の番号と重みを書いて高さブレンドで混ぜる（DS-017）"
+    }
+  },
+  {
+    "id": "terrain.relief.crest_sharpness",
+    "kind": "relief",
+    "title": "斜面が滑らかすぎず、稜線と岩の段に鋭さがある",
+    "metric": "relief.curvature_tail",
+    "probe": "vastcore.terrain",
+    "direction": "min",
+    "warn": 6.0,
+    "fail": 5.0,
+    "provenance": "agent_proposal",
+    "basis": "起伏 200 m 以上の地点で、8 m 格子（2 m を 4×4 平均）の曲率の絶対値の 99 パーセンタイル ÷ 中央値。ノイズを重ねただけの面（正規分布）は約 3.8、尖った稜・岩の段は曲がりが稜と段の縁に集まり大きくなる。2026-12-20 は 4.7〜5.4。水の抜けない窪み（drainage）と 54° 超の割合は合格のまま保つ。設計 DS-017 課題2",
+    "origin": [
+      {
+        "date": "2026-12-20",
+        "words": "繰り返しテストしていたが効率が良いのかわからなかった。以下の課題から包括的に設計できるか",
+        "source": "別のチャット経由（本人の原文）"
+      }
+    ],
+    "priority": 1,
+    "allowed_fail_share": 0.1,
+    "fix": {
+      "owner": "upper",
+      "where": "Assets/Scripts/RegionMap/Core/RegionChunkData.cs（DetailHeight）",
+      "approach": "侵食の筋を尾根側で尖らせ、岩・山の 35° 超の面に段丘を足す（DS-017）"
+    }
+  },
+  {
+    "id": "terrain.cover.bare_slope",
+    "kind": "texture",
+    "title": "急な斜面がむき出しでなく、岩屑・露岩・小石で覆われる",
+    "metric": "cover.bare_slope_share",
+    "probe": "vastcore.terrain",
+    "direction": "max",
+    "warn": 0.8,
+    "fail": 0.9,
+    "provenance": "agent_proposal",
+    "basis": "起伏 200 m 以上の地点の近景 2×2 で、傾き 30° 超の陸のうち被覆の物（露岩・小石・岩屑）の足元に入らない割合。2 割以上を覆う。2026-12-20 は 0.98〜1.0。崖下（凹）÷稜（凸）の被覆の比（cover.foot_vs_face、1.5 以上）はカード VCQ-024 の終わりの条件で見る。設計 DS-017 課題3",
+    "origin": [
+      {
+        "date": "2026-12-20",
+        "words": "繰り返しテストしていたが効率が良いのかわからなかった。以下の課題から包括的に設計できるか",
+        "source": "別のチャット経由（本人の原文）"
+      }
+    ],
+    "priority": 1,
+    "allowed_fail_share": 0.1,
+    "fix": {
+      "owner": "upper",
+      "where": "Assets/Scripts/RegionMap/Core/RegionEcologyScatter.cs・Assets/Resources/RegionMap3D/Biomes/*.json",
+      "approach": "散布に被覆の層（岩屑・露岩・小石）と曲率の規則を足す（DS-017）"
+    }
+  },
+  {
+    "id": "ecology.scatter.overlap",
+    "kind": "ecology",
+    "title": "植生と岩が互いに刺さらず、一般的な散布ツールのように間を空けて置かれる",
+    "metric": "scatter.overlap_share",
+    "probe": "vastcore.terrain",
+    "direction": "max",
+    "warn": 0.01,
+    "fail": 0.03,
+    "provenance": "agent_proposal",
+    "basis": "近景 2×2 の散布で、固い物（木・低木・露岩・枯れ木・流木）のうち、足元（排除半径の半分×大きさ）が他の固い物と重なる割合。2026-12-20 は 0.18〜0.45。木・低木の Clark–Evans 指数（scatter.clark_evans、0.8 以上）と規則を破る個体の割合（scatter.rule_breach_share、0.5% 以下）はカード VCQ-021 の終わりの条件で見る。設計 DS-017 課題4",
+    "origin": [
+      {
+        "date": "2026-12-20",
+        "words": "繰り返しテストしていたが効率が良いのかわからなかった。以下の課題から包括的に設計できるか",
+        "source": "別のチャット経由（本人の原文）"
+      }
+    ],
+    "priority": 1,
+    "allowed_fail_share": 0.1,
+    "fix": {
+      "owner": "upper",
+      "where": "Assets/Scripts/RegionMap/Core/RegionEcologyScatter.cs",
+      "approach": "ポアソン円盤＋密度の地図＋規則＋層の占有で散布する（DS-017）"
+    }
   }
  ]
 }

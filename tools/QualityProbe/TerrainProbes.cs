@@ -236,6 +236,8 @@ namespace Vastcore.RegionMap.Quality
         private readonly RegionChunkPlanner _planner = new RegionChunkPlanner();
         private readonly StringBuilder _csv = new StringBuilder();
         private readonly double _world;
+        /// <summary>地形の被覆（DS-017）の測定。近景 2×2 を共有して測る。</summary>
+        internal SurfaceCoverProbe Cover;
 
         // 自己アフィンな地形（Hurst 指数 H）なら、帯の RMS は波長の H 乗に比例する。
         // 自然の地形の H は概ね 0.5〜0.9（なめらかな側の 0.8 を基準にする）。帯の中心は 18.4 m と 130.5 m。
@@ -269,6 +271,7 @@ namespace Vastcore.RegionMap.Quality
             bool town = false;
             foreach (var c in near) town |= c.Town != null || c.Streets != null;
             where += ";town=" + (town ? "1" : "0");
+            Cover?.Measure(p, near, subject, where);
 
             // 近景どうしの継ぎ目（4本の辺）
             var edge = new EdgeStats();

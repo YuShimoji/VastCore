@@ -22,6 +22,7 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="TerrainProbes.cs" />
+    <Compile Include="SurfaceCoverProbes.cs" />
     <Compile Include="..\RegionMapPreview\PngWriter.cs" Link="PngWriter.cs" />
     <Compile Include="..\..\Assets\Scripts\RegionMap\Core\**\*.cs" LinkBase="Core" />
   </ItemGroup>
