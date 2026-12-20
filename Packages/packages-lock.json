@@ -361,6 +361,14 @@
         "com.unity.render-pipelines.universal": "17.3.0"
       }
     },
+    "com.yushimoji.narrativegen": {
+      "version": "file:com.yushimoji.narrativegen",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.unity.nuget.newtonsoft-json": "3.2.1"
+      }
+    },
     "com.unity.modules.accessibility": {
       "version": "1.0.0",
       "depth": 0,
