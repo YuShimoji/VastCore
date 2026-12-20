@@ -72,6 +72,15 @@ foreach ($field in @('packageId', 'specPath', 'entryMenu', 'targetConceptImage',
     }
 }
 
+$gate = Join-Path $PSScriptRoot 'review_gate.py'
+$gateArgs = @($manifestPath)
+if ($ManifestName -ne 'package-review.json' -and (Test-Path (Join-Path $ReviewDir 'package-review.json'))) {
+    $canonical = Get-Content -Raw -Encoding utf8 (Join-Path $ReviewDir 'package-review.json') | ConvertFrom-Json
+    if ($canonical.reviewCase -or $canonical.reviewRequired) { Add-Err 'Review case requires the canonical manifest.' }
+}
+& python $gate @gateArgs
+if ($LASTEXITCODE -ne 0) { Add-Err 'Issue review is incomplete. See the development action above.' }
+
 $strictGround = $RequireGroundEvidence -or $m.PSObject.Properties['groundEvidence']
 $imageFields = @('targetConceptImage', 'unityBeforeImage', 'unityAfterImage')
 $beforeHash = $null

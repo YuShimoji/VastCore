@@ -1512,10 +1512,24 @@ def execution_state(state: dict, names: list | None = None) -> str:
 
 # ---------------------------------------------------------------- status / ledger / page
 
-def status_lines(case_dir: Path) -> list[str]:
+def issue_review(case_dir, case):
+    from review_gate import evaluate
+    manifest = case_dir / case.get("reviewDir", ".") / "package-review.json"
+    if manifest.exists() or case.get("reviewRequired") or case.get("reviewDir"):
+        return evaluate(manifest, bool(case.get("reviewRequired") or case.get("reviewDir")))
+    return None
+
+
+def status_lines(case_dir: Path, *, result=None) -> list[str]:
     case = read_json(case_dir / "case.json")
     sp = case_dir / "trial-loop.json"
     lines = [f"# {case.get('caseId')} — {case.get('title', '')}", f"  case: {case_dir}"]
+    review = result if result is not None else issue_review(case_dir, case)
+    if review:
+        from review_gate import describe
+        lines.append(describe(review))
+    if not sp.is_file() and review:
+        return lines
     if not sp.is_file():
         return lines + ["  not run yet. Next: python scripts/model_trial_loop.py run " + str(case_dir)]
     state = read_json(sp)
@@ -1619,6 +1633,10 @@ def render_page(ctx: Ctx, summary: dict) -> str:
         return ("<table><tr>" + "".join(f"<th>{e(h)}</th>" for h in head) + "</tr>" +
                 "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in body) + "</table>")
 
+    review = issue_review(ctx.dir, case)
+    if review:
+        from review_gate import describe
+        rows.append("<p>" + e(describe(review)) + "</p>")
     issue = case["issue"]
     rows.append(f"<h1>{e(case.get('title', ''))}</h1><p class=m>{e(case.get('caseId', ''))} · 更新 {e(summary['updated'])}</p>")
     v = summary.get("verdict") or {}
@@ -2148,7 +2166,10 @@ def main() -> int:
             return 0
         if a.cmd == "run":
             code = run_steps(Ctx(a.case_dir, a), a.only, a.force)
-            print("\n".join(status_lines(a.case_dir)))
+            review = issue_review(a.case_dir, read_json(a.case_dir / "case.json"))
+            print("\n".join(status_lines(a.case_dir, result=review)))
+            if code == EXIT_ESTABLISHED and review and not review.get("technical"):
+                return EXIT_OPEN
             return code
         if a.cmd == "status":
             dirs = sorted(p.parent for p in CASES_ROOT.glob("*/case.json")) if a.all else [a.case_dir]

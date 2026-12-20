@@ -544,14 +544,54 @@ def main() -> None:
     rdir = args.review_dir.resolve()
     manifest_path = rdir / "package-review.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+    from review_gate import evaluate, describe
+    result = evaluate(manifest_path)
     metrics = build_image_metrics(rdir, manifest)
     if metrics:
         manifest["imageMetrics"] = metrics
-        if not args.no_write_metrics:
+        if not args.no_write_metrics and result is None:
             manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"imageMetrics: gap {metrics['gap']} verdict={metrics['verdict']} pivotRecommended={metrics['pivotRecommended']}")
     out = rdir / "index.html"
-    out.write_text(build_html(rdir, manifest, args.inventory_url, args.props3d, args.hub_url), encoding="utf-8")
+    page = build_html(rdir, manifest, args.inventory_url, args.props3d, args.hub_url)
+    if result:
+        text = describe(result)
+        print(text)
+        links = " · ".join(f'<a href="{esc(ev["file"])}">{esc(role)}</a>'
+                           for role, ev in manifest.get("reviewCase", {}).get("evidence", {}).items()
+                           if ev.get("file") and ":" not in ev["file"])
+        rows = []
+        # Import prior comparison rows as read-only evidence, never as acceptance events.
+        for prior in manifest.get("reviewCase", {}).get("priorComparisons", []):
+            folder = rdir / prior["folder"]
+            tiles = []
+            for name in prior["shots"]:
+                file = folder / name
+                if file.is_file():
+                    tiles.append(f'<a href="{esc(file.resolve().as_uri())}">{esc(name)}</a>')
+            rows.append(f'<p>{esc(prior["label"])} · {" · ".join(tiles)}</p>')
+        for row in manifest.get("reviewCase", {}).get("comparisons", []):
+            tiles = []
+            for role in row["roles"]:
+                ev = manifest["reviewCase"]["evidence"].get(role, {})
+                src = ev.get("file", "")
+                if src and ":" not in src and (rdir / src).is_file():
+                    tiles.append(f'<figure><a href="{esc(src)}"><img loading="lazy" width="100%" src="{esc(src)}"></a>'
+                                 f'<figcaption>{esc(role)}</figcaption></figure>')
+            rows.append(f'<h3>{esc(row["label"])}</h3><div class="grid3">{"".join(tiles)}</div>')
+        observations = "".join(f"<li>{esc(item)}</li>" for item in result.get("issues", []))
+        reasons = "、".join(dict.fromkeys(result["reasons"]))
+        panel = (
+            '<section style="max-width:1440px;margin:auto;padding:16px 24px;overflow-wrap:anywhere">'
+            f'<h2>{esc(manifest.get("packageId"))}　指摘別の検収</h2>'
+            f'<p><strong>{esc(result["next"])}</strong></p>'
+            f'<p>{esc(result.get("limits", ""))}</p>'
+            f'<details><summary>元の指摘・維持する景観・反証条件</summary><ol>{observations}</ol>'
+            f'<p>{esc(reasons)}</p></details>'
+            f'{"".join(rows)}<details><summary>証拠ファイル一覧</summary>{links}</details></section>'
+        )
+        page = page.replace("<body>", "<body>" + panel, 1)
+    out.write_text(page, encoding="utf-8")
     print(f"Wrote {out} ({out.stat().st_size} bytes)")
 
 

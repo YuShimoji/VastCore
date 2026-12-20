@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1",
-  "updated": "2026-12-02",
+  "updated": "2026-12-06",
   "ownerSpec": "docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md",
   "stageSpec": "docs/02_design/REGION_MAP_EXPLORATION_SPEC.md",
   "workHub": {
@@ -9,14 +9,14 @@
       {
         "id": "architecture",
         "title": "建築環境",
-        "coverage": "Phase Iの立ち上げ以降。先行した建築実験と、4件の最終美術・Player検証の結果は収録していません。",
+        "coverage": "Phase I 建築4件の細部改修（2026-12-04）、図書館 東翼ガラス2番区画 R2（12-05）、ARC-P05 高層オフィス 10階パイロット（12-06）までを収録。",
         "targets": [
           {
             "id": "architecture-phase",
             "title": "Phase I-B・建築4件",
             "owner": {
               "label": "建築4件の担当",
-            "url": "codex://threads/01a23a39-a110-71e2-8e9f-efb74ae80ea1"
+              "url": "codex://threads/01a23a39-a110-71e2-8e9f-efb74ae80ea1"
             },
             "supervisor": {
               "label": "VastCore分析と解説",
@@ -42,8 +42,8 @@
                 "summary": "4件を通常入口から起動し、代表動線と操作を確認。技術試作の段階まで到達。",
                 "links": [
                   {
-                  "label": "初回の図書館比較",
-                  "run": "environment-packages/architectural-phase-I/final/GeometricLibrary/index.html"
+                    "label": "初回の図書館比較",
+                    "run": "environment-packages/architectural-phase-I/final/GeometricLibrary/index.html"
                   },
                   {
                     "label": "Phase I 中間監修",
@@ -73,10 +73,9 @@
                 "version": "3f971385",
                 "kind": "代表区画を技術検収",
                 "summary": "4件の代表区画を修正。前後14組を撮影し、仮想入力で入口・階段・廊下・桟橋とオフィスの保存復元を確認。",
-              "headline": "代表区画4件の技術検収を完了。前後14組を比較できます。",
                 "links": [
                   {
-                    "label": "建築4件の比較",
+                    "label": "代表区画の比較",
                     "run": "environment-packages/architectural-phase-I/phase-I-B/representative-refinements/index.html"
                   },
                   {
@@ -88,35 +87,240 @@
                     "run": "environment-packages/architectural-phase-I/phase-I-B/component-trials/index.html"
                   }
                 ],
+                "media": [
+                  {
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/representative-refinements/baseline-overview.jpg",
+                    "label": "代表区画 全体比較"
+                  },
+                  {
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/representative-refinements/round-2-contact-1.jpg",
+                    "label": "Round2 コンタクトシート1"
+                  },
+                  {
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/representative-refinements/round-2-contact-2.jpg",
+                    "label": "Round2 コンタクトシート2"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-04",
+                "version": "f27a0d6d",
+                "kind": "細部改修・4件前後比較",
+                "summary": "読書室・作業室・屋外の細部を改修し、4件の前後比較と Editor GPU（1600×900 MSAA4, 2.216〜4.287 ms）および歩行・操作動画を収録。",
+                "headline": "細部改修版 f27a0d6d を収録。4件の比較スライダーと操作動画を確認できます。",
+                "links": [
+                  {
+                    "label": "建築4件 細部比較ページ",
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/index.html"
+                  },
+                  {
+                    "label": "3D Props 一覧（建築細部）",
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/props-inventory.html"
+                  },
+                  {
+                    "label": "監修返信",
+                    "url": "https://chatgpt.com/c/6b0e410a-8324-83e8-b90b-f4f7daad4be7?messageId=70707a3b-c8e4-4893-8c51-a8de1475886c"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/round-2-review-0.jpg",
+                    "label": "ARC-P01 幾何学的図書館 細部R2"
+                  },
+                  {
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/round-2-review-1.jpg",
+                    "label": "ARC-P04 内部探索オフィス 細部R2"
+                  },
+                  {
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/round-2-review-2.jpg",
+                    "label": "ARC-P02 立体複合住宅街区 細部R2"
+                  },
+                  {
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/round-2-review-3.jpg",
+                    "label": "ARC-P03 湖畔のロッジ 細部R2"
+                  },
+                  {
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/round-2/GeometricLibrary/ground-38.png",
+                    "label": "幾何学的図書館 地上38°"
+                  },
+                  {
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/office-corrected/InteractiveOffice/ground-38.png",
+                    "label": "内部探索オフィス 地上38°"
+                  }
+                ],
                 "status": "waiting-user",
-                "implementation": "代表区画の修正済み",
-                "verification": "代表区画の技術検収完了",
+                "implementation": "4件の細部改修済み (f27a0d6d)",
+                "verification": "Editor前後比較・操作動画完了（PC Player未測）",
                 "receipt": "受領済み",
                 "adoption": "4件の美術所見待ち",
                 "next": "建築担当は所見が返った対象から、採択された範囲を展開する。",
-                "decision": "建築4件の代表区画を比較し、気になった箇所の美術所見を返す。"
+                "decision": "建築4件の細部改修（f27a0d6d）を比較し、気になった箇所の美術所見を返す。"
               }
             ],
             "places": [
               {
                 "label": "幾何学的図書館",
-                "run": "environment-packages/architectural-phase-I/phase-I-B/representative-refinements/index.html",
-                "fragment": "GeometricLibrary"
+                "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/GeometricLibrary/index.html"
               },
               {
                 "label": "立体複合住宅街区",
-                "run": "environment-packages/architectural-phase-I/phase-I-B/representative-refinements/index.html",
-                "fragment": "ConnectedResidentialQuarter"
+                "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/ConnectedResidentialQuarter/index.html"
               },
               {
                 "label": "湖畔のロッジ",
-                "run": "environment-packages/architectural-phase-I/phase-I-B/representative-refinements/index.html",
-                "fragment": "LakesideRetreat"
+                "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/LakesideRetreat/index.html"
               },
               {
                 "label": "内部探索オフィス",
-                "run": "environment-packages/architectural-phase-I/phase-I-B/representative-refinements/index.html",
-                "fragment": "InteractiveOffice"
+                "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/InteractiveOffice/index.html"
+              }
+            ]
+          },
+          {
+            "id": "architecture-east-curtain-wall",
+            "title": "図書館 東翼ガラス2番区画 (R2)",
+            "owner": {
+              "label": "建築4件の担当",
+              "url": "codex://threads/01a23a39-a110-71e2-8e9f-efb74ae80ea1"
+            },
+            "supervisor": {
+              "label": "VastCore分析と解説",
+              "url": "https://chatgpt.com/c/6b0e410a-8324-83e8-b90b-f4f7daad4be7"
+            },
+            "history": [
+              {
+                "date": "2026-12-04",
+                "version": "f27a0d6d / Blender",
+                "kind": "Blender候補試作",
+                "summary": "図書館東翼カーテンウォールの細桟・床端見切りを Blender で試作し、原版との差分を確認。",
+                "links": [
+                  {
+                    "label": "Blender 原版画像",
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/east-curtain-wall/blender-baseline.png"
+                  },
+                  {
+                    "label": "Blender 候補画像",
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/east-curtain-wall/blender-candidate.png"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/east-curtain-wall/blender-baseline.png",
+                    "label": "Blender 原版"
+                  },
+                  {
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/east-curtain-wall/blender-candidate.png",
+                    "label": "Blender 候補"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-05",
+                "version": "R2 / 8eecb186",
+                "kind": "Unity同条件4視点比較・見切り修正",
+                "summary": "初回候補の床端暗帯を見切り2か所外し（R2）で解消し木部連続性を回復。4視点・影有無診断・仮想W歩行衝突を確認（Editor GPU 14.693 ms）。",
+                "headline": "見切り2か所を修正した R2 で床端の暗帯を解消。局所候補として推奨。",
+                "links": [
+                  {
+                    "label": "東翼ガラス2番区画 Unity比較",
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/east-curtain-wall/unity-20261205-201616/index.html"
+                  },
+                  {
+                    "label": "R2 歩行・衝突ログ",
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/east-curtain-wall/unity-20261205-201616/edge-r2/unity/candidate/GeometricLibrary/playmode-input-result.txt"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/east-curtain-wall/unity-20261205-201616/comparison-r2.jpg",
+                    "label": "原版・初回・R2 4視点比較"
+                  },
+                  {
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/east-curtain-wall/unity-20261205-201616/floor-edge-r2.jpg",
+                    "label": "床端暗帯の影切替診断"
+                  },
+                  {
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/east-curtain-wall/unity-20261205-201616/sun-shadow-comparison.jpg",
+                    "label": "太陽影の有無比較"
+                  },
+                  {
+                    "run": "environment-packages/architectural-phase-I/phase-I-B/architectural-details/east-curtain-wall/unity-20261205-201616/comparison.jpg",
+                    "label": "初回候補の4視点比較"
+                  }
+                ],
+                "status": "hold",
+                "implementation": "R2 FBX を別枠で試作済み",
+                "verification": "Unity 4視点・影診断・衝突確認済み",
+                "receipt": "比較ページ作成済み",
+                "adoption": "本人美術採択は保留（R2推奨）",
+                "next": "建築担当は R2 の採否判断を受け、採用時に本体図書館へ統合する。"
+              }
+            ]
+          },
+          {
+            "id": "architecture-arc-p05",
+            "title": "ARC-P05 内部探索型高層オフィス",
+            "owner": {
+              "label": "建築ライン担当",
+              "url": "https://chatgpt.com/c/6b0e410a-8324-83e8-b90b-f4f7daad4be7"
+            },
+            "supervisor": {
+              "label": "VastCore分析と解説",
+              "url": "https://chatgpt.com/c/6b0e410a-8324-83e8-b90b-f4f7daad4be7"
+            },
+            "history": [
+              {
+                "date": "2026-12-06",
+                "version": "ARC-P05 / Blender 45部材",
+                "kind": "想定図・断面計画・CPU検収",
+                "summary": "10階規模（1・4・9階重点＋屋上設備）の完成想定図、断面・平面計画、Blender 45部材と外装LOD1を制作し CPU 検収完了。",
+                "headline": "ARC-P05 10階高層オフィスの Blender 45部材・CPU検収まで完了。Unity Play 視覚枠待ち。",
+                "links": [
+                  {
+                    "label": "ARC-P05 パッケージレビューJSON",
+                    "run": "environment-packages/architectural-phase-I/ARC-P05-VerticalOfficePilot/package-review.json"
+                  },
+                  {
+                    "label": "CPU 幾何検収記録",
+                    "run": "environment-packages/architectural-phase-I/ARC-P05-VerticalOfficePilot/cpu-verification.json"
+                  },
+                  {
+                    "label": "Layout 定義",
+                    "run": "environment-packages/architectural-phase-I/ARC-P05-VerticalOfficePilot/VerticalOfficePilot/layout.json"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "environment-packages/architectural-phase-I/ARC-P05-VerticalOfficePilot/concept.png",
+                    "label": "完成想定図 (concept)"
+                  },
+                  {
+                    "run": "environment-packages/architectural-phase-I/ARC-P05-VerticalOfficePilot/section-and-plan.png",
+                    "label": "10階断面・平面計画"
+                  },
+                  {
+                    "run": "environment-packages/architectural-phase-I/ARC-P05-VerticalOfficePilot/blender-ground.png",
+                    "label": "Blender 地上外観"
+                  },
+                  {
+                    "run": "environment-packages/architectural-phase-I/ARC-P05-VerticalOfficePilot/blender-street-entry.png",
+                    "label": "Blender エントランス"
+                  },
+                  {
+                    "run": "environment-packages/architectural-phase-I/ARC-P05-VerticalOfficePilot/blender-stair-landing.png",
+                    "label": "Blender 折返し階段"
+                  },
+                  {
+                    "run": "environment-packages/architectural-phase-I/ARC-P05-VerticalOfficePilot/blender-roof.png",
+                    "label": "Blender 屋上設備と眺望"
+                  }
+                ],
+                "status": "testing",
+                "implementation": "Blender 45部材・layout.json 作成済み",
+                "verification": "CPU幾何・依存整合完了（Unity実画面待ち）",
+                "receipt": "初報データ出力済み",
+                "adoption": "Unity確認後に判定",
+                "next": "視覚枠の割り当て後に Unity Play で実歩行・階別操作を撮影し、報告ページを生成する。"
               }
             ]
           }
@@ -125,14 +329,14 @@
       {
         "id": "ground",
         "title": "地面表現",
-        "coverage": "Mission 01の立ち上げから都市路面の監修受領、自然地表の別作業ツリーでの試作まで。Mission前の地表試験、素材の再納品、最終合成検収は収録していません。",
+        "coverage": "Mission 01 都市路面・自然地表の立ち上げから、岩裾・対岸タラス（12-04）および連続遷移・粒径分布 D1〜D3 合成検証（12-06）までを収録。",
         "targets": [
           {
             "id": "urban-road",
             "title": "都市路面・路肩",
             "owner": {
               "label": "都市路面の担当",
-            "url": "codex://threads/01a23636-cc6a-7313-875d-60a8eb56052e"
+              "url": "codex://threads/01a23636-cc6a-7313-875d-60a8eb56052e"
             },
             "supervisor": {
               "label": "地面表現改善計画",
@@ -148,6 +352,12 @@
                   {
                     "label": "Mission 01 キックスタート",
                     "url": "https://chatgpt.com/c/6b0fd81f-e288-83ec-8390-90f152f99e6b?messageId=672eb101-9db1-4465-bbcf-871cfb039fec"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/urban-main-street-target.png",
+                    "label": "都市路面 完成想定図"
                   }
                 ]
               },
@@ -165,6 +375,20 @@
                     "label": "縁石の実機画像",
                     "run": "environment-packages/ground-surface-mission-01/delivery-main/UrbanMainStreet/kerb-close-38.png"
                   }
+                ],
+                "media": [
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/baseline-compare.jpg",
+                    "label": "都市路面 前後比較シート"
+                  },
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/delivery-main/UrbanMainStreet/ground-38.png",
+                    "label": "街路 地上38°"
+                  },
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/delivery-main/UrbanMainStreet/asphalt-close-38.png",
+                    "label": "舗装 近接38°"
+                  }
                 ]
               },
               {
@@ -172,7 +396,7 @@
                 "version": "5eeeb40d",
                 "kind": "成果返却・監修受領",
                 "summary": "監修が舗装・縁石際の欠け・砂礫の改善と歩行確認を受領。亀裂・補修跡・小礫は再制作待ち。",
-              "headline": "舗装・縁石・路肩の改善と歩行確認を監修が受領。",
+                "headline": "舗装・縁石・路肩の改善と歩行確認を監修が受領。",
                 "links": [
                   {
                     "label": "実機の前後比較",
@@ -191,12 +415,26 @@
                     "run": "environment-packages/ground-surface-mission-01/urban-surface-assets-prompt.md"
                   }
                 ],
+                "media": [
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/delivery-main/UrbanMainStreet/kerb-close-38.png",
+                    "label": "縁石の欠けと砂礫近接"
+                  },
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/delivery-main/UrbanMainStreet/asphalt-close-38.png",
+                    "label": "舗装表面と骨材"
+                  },
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/baseline-compare.jpg",
+                    "label": "前後比較全体"
+                  }
+                ],
                 "status": "received",
                 "implementation": "舗装・縁石・路肩を実装済み",
                 "verification": "通常入口で歩行確認済み",
                 "receipt": "受領済み・最終検収待ち",
-              "adoption": "最終美術採択は未判定",
-              "next": "都市路面担当が亀裂・補修跡・小礫の納品を確認し、Unityで合成検収する。"
+                "adoption": "最終美術採択は未判定",
+                "next": "都市路面担当が亀裂・補修跡・小礫の納品を確認し、Unityで合成検収する。"
               }
             ]
           },
@@ -205,7 +443,7 @@
             "title": "自然地表・露出土・礫・小道",
             "owner": {
               "label": "自然地表の担当",
-            "url": "codex://threads/01a23a39-0ac3-7123-a57f-9d191cc64b6e"
+              "url": "codex://threads/01a23a39-0ac3-7123-a57f-9d191cc64b6e"
             },
             "supervisor": {
               "label": "地面表現改善計画",
@@ -226,6 +464,12 @@
                     "label": "地表の完成想定図",
                     "run": "environment-packages/ground-surface-mission-01/alpine-river-reach-target.png"
                   }
+                ],
+                "media": [
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/alpine-river-reach-target.png",
+                    "label": "自然地表 完成想定図"
+                  }
                 ]
               },
               {
@@ -242,6 +486,12 @@
                     "label": "開発返却",
                     "url": "https://chatgpt.com/c/6b0e410a-8324-83e8-b90b-f4f7daad4be7?messageId=e71973ad-8918-46ca-8267-442f915ae8ee"
                   }
+                ],
+                "media": [
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/natural/baseline-compare.jpg",
+                    "label": "自然地表 前後比較 (c58e1012)"
+                  }
                 ]
               },
               {
@@ -249,14 +499,17 @@
                 "version": "e1593645 / 検収記録 f9260a83",
                 "kind": "試作検収・監修受領",
                 "summary": "小道を維持し、岩裾の残る丸礫を既存地形材へ特定。対岸のタラス3・4は固定配置で確認し、接地と粒径表現の課題が残った。",
-              "headline": "小道を維持。岩裾の丸礫と対岸の接地を試作で検証。",
                 "links": [
                   {
-                    "label": "岩裾と対岸タラスの比較",
+                    "label": "岩裾と対岸タラスの比較（座標補正反映済み）",
                     "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/index.html"
                   },
                   {
-                    "label": "監修返信",
+                    "label": "タラス4の交差面ペア訂正を含む開発返却",
+                    "url": "https://chatgpt.com/c/6b0fd81f-e288-83ec-8390-90f152f99e6b?messageId=9cffc585-8da9-4681-b571-0469a2b0d5d4"
+                  },
+                  {
+                    "label": "初回の監修返信",
                     "url": "https://chatgpt.com/c/6b0fd81f-e288-83ec-8390-90f152f99e6b?messageId=a4941803-ce00-4f30-9af8-55dbeae9619c"
                   },
                   {
@@ -264,12 +517,294 @@
                     "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/rockapron-transition-comparison.jpg"
                   }
                 ],
-                "status": "received",
-                "implementation": "局所材とタラスを別ツリーで試作",
-                "verification": "素材単体と固定配置を検収",
-                "receipt": "受領済み・最終合成は未実施",
-              "adoption": "最終美術採択は未判定",
-              "next": "自然地表担当が岩裾の材質を調整し、素材担当が対岸の接地を詰める。"
+                "media": [
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/rockapron-transition-comparison.jpg",
+                    "label": "岩裾遷移比較"
+                  },
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/talus-comparison.jpg",
+                    "label": "対岸タラス比較"
+                  },
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/rockapron-comparison.jpg",
+                    "label": "岩裾単体比較"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-04",
+                "version": "d5c7a450",
+                "kind": "個別タラスLOD・岩裾バインド",
+                "summary": "個別アルパインタラスLODと岩裾バインドを記録し、座標補正反映済みの比較ページを更新。",
+                "links": [
+                  {
+                    "label": "岩裾と対岸タラスの比較（座標補正反映済み）",
+                    "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/index.html"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/baseline-compare.jpg",
+                    "label": "全体ベースライン比較"
+                  },
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/rockapron-transition-comparison.jpg",
+                    "label": "岩裾遷移・座標補正後"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-06",
+                "version": "granular-distribution / D1〜D3",
+                "kind": "連続遷移・粒径分布 合成検証",
+                "summary": "連続遷移と粒径分布（D1〜D3）を独立・乾燥再試・合成条件で Unity 撮影し、地上・近接・距離・歩行視点の比較と広域分布マップ候補（E2）を生成。",
+                "headline": "D1〜D3 合成検証と広域分布マップ候補の撮影を完了（2026-12-06）。",
+                "links": [
+                  {
+                    "label": "合成比較数値 (granular-comparison.json)",
+                    "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/local-contact/continuous-transition/granular-distribution/unity-combined/granular-comparison.json"
+                  },
+                  {
+                    "label": "歩行再生ログ (play-result.txt)",
+                    "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/local-contact/continuous-transition/granular-distribution/unity-combined/AlpineRiverReach/play-result.txt"
+                  },
+                  {
+                    "label": "広域分布マップJSON",
+                    "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/local-contact/continuous-transition/granular-distribution/landscape-distribution/distribution-map.json"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/local-contact/continuous-transition/granular-distribution/unity-combined/ground-compare.jpg",
+                    "label": "地上視点 D1〜D3 合成比較"
+                  },
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/local-contact/continuous-transition/granular-distribution/unity-combined/near-source-compare.jpg",
+                    "label": "岩裾近接比較"
+                  },
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/local-contact/continuous-transition/granular-distribution/unity-combined/distance-compare.jpg",
+                    "label": "距離減衰比較"
+                  },
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/local-contact/continuous-transition/granular-distribution/unity-combined/walk-approach-compare.jpg",
+                    "label": "歩行接近比較"
+                  },
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/local-contact/continuous-transition/granular-distribution/unity-combined/walk-midpoint-compare.jpg",
+                    "label": "歩行中間比較"
+                  },
+                  {
+                    "run": "environment-packages/ground-surface-mission-01/supplemental/asset-side-revision/local-contact/continuous-transition/granular-distribution/landscape-distribution/candidate-distribution.png",
+                    "label": "広域分布マップ候補"
+                  }
+                ],
+                "status": "in-progress",
+                "implementation": "連続遷移・粒径分布 D1〜D3 試作済み",
+                "verification": "独立・乾燥再試・合成比較の撮影完了",
+                "receipt": "最新検証データ出力済み",
+                "adoption": "最終美術採択は未判定",
+                "next": "自然地表担当が D1〜D3 合成比較と広域分布マップの結果をまとめ、監修確認・本編統合へ進める。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "vegetation",
+        "title": "植生共通基盤",
+        "coverage": "SP-011 重点開発。草原から林床・河畔へ展開。過去の草地表現ラインとは候補と採択履歴を分離。",
+        "targets": [
+          {
+            "id": "landing-meadow",
+            "title": "夏の混生草原・GrasslandLanding",
+            "reviewDir": "vegetation-organs",
+            "reviewContract": {
+              "scope": [
+                "VastCore",
+                "GrasslandLanding",
+                "GrasslandLanding",
+                "codex/vc-development-readiness-20260711",
+                "81b95e74a6e39e1e3cb51eb28e59cf9370d8aca2"
+              ],
+              "conditions": "seed8/37.55,57.86/layout-ground62-overview55/sun38/phase2/terrain81b95e74/G0",
+              "issues": {
+                "scales": [
+                  "before",
+                  "overview",
+                  "noBoards",
+                  "layers",
+                  "depth"
+                ],
+                "alignment": [
+                  "ground",
+                  "oldGround",
+                  "holdout"
+                ],
+                "ridge": [
+                  "overview",
+                  "ground"
+                ],
+                "habitat": [
+                  "walk",
+                  "ground",
+                  "overview",
+                  "dive"
+                ],
+                "wind": [
+                  "wind0",
+                  "wind1",
+                  "wind2"
+                ],
+                "landing": [
+                  "frames",
+                  "failure",
+                  "strictFrames",
+                  "gpu"
+                ]
+              },
+              "distinct": [
+                [
+                  "wind0",
+                  "wind1",
+                  "wind2"
+                ]
+              ],
+              "tests": {
+                "landingSeconds": {
+                  "mode": "strict",
+                  "role": "strictFrames",
+                  "max": 2
+                },
+                "maxFrameMs": {
+                  "mode": "strict",
+                  "role": "strictFrames",
+                  "max": 33
+                },
+                "gpu": {
+                  "mode": "strict",
+                  "role": "gpu"
+                }
+              },
+              "window": {
+                "role": "strictFrames",
+                "mode": "OpenWorld3D",
+                "seconds": 2,
+                "ready": "landingSeconds",
+                "longest": "maxFrameMs"
+              }
+            },
+            "history": [
+              {
+                "date": "2026-12-13",
+                "version": "SP-011 · G0 / 対照 3d321978 + aa36e47d",
+                "kind": "重点ライン開始",
+                "summary": "夏の混生草原を植物単体から5m、30m、150m、本編へ拡張。旧試作は俯瞰の平坦化・横段・別視点の板で未達。",
+                "links": [
+                  {
+                    "label": "開発仕様と67タスク",
+                    "repo": "docs/02_design/ECOSYSTEM_GENERATION_SPEC.md"
+                  },
+                  {
+                    "label": "前回の比較",
+                    "run": "VC-20261212-GRASS-QUALITY-RECOVERY/index.html"
+                  },
+                  {
+                    "label": "独立評価",
+                    "run": "VC-20261212-GRASS-QUALITY-RECOVERY/independent.json"
+                  }
+                ],
+                "status": "in-progress",
+                "implementation": "検収を接続。草原の新構造は試作のみ",
+                "verification": "厳密計測待ち",
+                "receipt": "未受領",
+                "adoption": "未採択",
+                "next": "V-007・008 参考画像と実写からG0の種と不足画角を決める。V-020・025で遠近共通の群落を並行検討。"
+              },
+              {
+                "date": "2026-12-13",
+                "version": "G0 · 81b95e74 + 7ec39f55",
+                "kind": "単株制作・方式変更",
+                "summary": "カモガヤの葉鞘と葉を連続化し穎を曲面化。独立評価で地際と反復が未達。通常ダイブは既存草。",
+                "links": [
+                  {
+                    "label": "単株比較",
+                    "run": "vegetation-g0/index.html"
+                  },
+                  {
+                    "label": "独立評価",
+                    "run": "vegetation-g0/judge-verified.json"
+                  },
+                  {
+                    "label": "風",
+                    "run": "vegetation-g0/plant.mp4"
+                  },
+                  {
+                    "label": "通常ダイブ・仮想入力",
+                    "run": "vegetation-g0/dive.mp4"
+                  },
+                  {
+                    "label": "研究",
+                    "run": "vegetation-g0/sources.md"
+                  }
+                ],
+                "status": "in-progress",
+                "implementation": "V014〜018試作。V020〜024散布・描画分離",
+                "verification": "20株の再生成・区画分割一致。6/12m静止比較。strict未実施",
+                "receipt": "未受領",
+                "adoption": "未採択",
+                "next": "V019 地際の節・穎・葉面を実写に基づく別原本で比較。V025 連続切替。G1保留"
+              },
+              {
+                "date": "2026-12-13",
+                "version": "G0 · 28403615",
+                "kind": "実写観察に基づく部位別原本",
+                "summary": "葉鞘・節・葉舌と枝先の房を再制作。逆光の黒潰れ軽減。葉舌の白片・房の反復と俯瞰の横段で未達。",
+                "links": [
+                  {
+                    "label": "Unity比較",
+                    "run": "vegetation-organs/index.html"
+                  },
+                  {
+                    "label": "独立判定",
+                    "run": "vegetation-organs/independent.json"
+                  },
+                  {
+                    "label": "単株の風",
+                    "run": "vegetation-organs/third/wind.mp4"
+                  },
+                  {
+                    "label": "20株と間引きの比較",
+                    "run": "vegetation-organs/third/lod.mp4"
+                  },
+                  {
+                    "label": "群落の降下・旋回診断",
+                    "run": "vegetation-organs/third/descent.mp4"
+                  },
+                  {
+                    "label": "実写資料・研究",
+                    "run": "vegetation-organs/sources.md"
+                  },
+                  {
+                    "label": "CPU形状",
+                    "run": "vegetation-organs/study-c/cpu-whole.png"
+                  },
+                  {
+                    "label": "独立形態評価",
+                    "run": "vegetation-organs/study-c/review.json"
+                  },
+                  {
+                    "label": "形状検査",
+                    "run": "vegetation-organs/root-metrics.csv"
+                  }
+                ],
+                "status": "in-progress",
+                "implementation": "01 実写の断面と房の外形、14 根元を固定した連続変形と間引き対照",
+                "verification": "23個体×5段階のCPU検査で反転・地表下の移動なし。Unity 5回。旧版と20株の根元一致。49組で変形・間引きを分離。strict未計測。",
+                "receipt": "未受領",
+                "adoption": "未採択",
+                "next": "V019 葉舌と枯葉の接地を作り直し、V025 風と距離別の被覆を検証。G1保留。"
               }
             ]
           }
@@ -278,14 +813,14 @@
       {
         "id": "grass",
         "title": "草地表現",
-        "coverage": "草株の根元・主草層の立ち上げから、V6・候補A/CとHybridの比較まで。初期の草原全体、追加試作、最終採択は収録していません。",
+        "coverage": "本編ダイブ草原の 5巡目再制作（2026-11-29）と、AlpineRiverReach における草株の根元・裾と短草の Hybrid 比較（12-03）を収録。",
         "targets": [
           {
             "id": "grass-hybrid",
-            "title": "草株の根元・裾と短草",
+            "title": "草株の根元・裾と短草 (Hybrid)",
             "owner": {
               "label": "Hybrid比較・判断の担当",
-            "url": "codex://threads/01a23a07-553a-74b0-bce5-8a342d0cd92e"
+              "url": "codex://threads/01a23a07-553a-74b0-bce5-8a342d0cd92e"
             },
             "supervisor": {
               "label": "草地報告Prompt作成",
@@ -321,7 +856,7 @@
                 "version": "Hybrid 86da13d9 / 台帳 6affbcae",
                 "kind": "比較返却・保留",
                 "summary": "根元の暗い板は減少。同一PlayerでV0・V6・Hybridが各48.92 mを完歩。7〜10 mの地表露出と17 m付近の色境界が残る。",
-              "headline": "Hybridで根元の暗い板は減少。地表露出と色の境界が残る。",
+                "headline": "Hybridで根元の暗い板は減少。地表露出と色の境界が残る。",
                 "links": [
                   {
                     "label": "V6・Hybrid比較",
@@ -336,6 +871,32 @@
                     "run": "grassland-vegetation-integration/blade-geometry-pilot/hybrid-capture/package-review-final-check.log"
                   }
                 ],
+                "media": [
+                  {
+                    "run": "grassland-vegetation-integration/blade-geometry-pilot/hybrid-capture/first-look.jpg",
+                    "label": "V0/V6/Hybrid 初見比較"
+                  },
+                  {
+                    "run": "grassland-vegetation-integration/blade-geometry-pilot/hybrid-capture/roots.jpg",
+                    "label": "根元・裾の暗帯比較"
+                  },
+                  {
+                    "run": "grassland-vegetation-integration/blade-geometry-pilot/hybrid-capture/pc-lod.jpg",
+                    "label": "PC LOD 比較"
+                  },
+                  {
+                    "run": "grassland-vegetation-integration/blade-geometry-pilot/hybrid-capture/overdraw.jpg",
+                    "label": "オーバードロー確認"
+                  },
+                  {
+                    "run": "grassland-vegetation-integration/blade-geometry-pilot/hybrid-capture/walk-lod-slope.jpg",
+                    "label": "歩行・斜面LOD比較"
+                  },
+                  {
+                    "run": "grassland-vegetation-integration/blade-geometry-pilot/hybrid-capture/visual-walk-samples.jpg",
+                    "label": "歩行連続サンプル"
+                  }
+                ],
                 "status": "waiting-user",
                 "implementation": "別ツリーでHybridを試作",
                 "verification": "歩行確認済み・厳格検収は不通過",
@@ -345,20 +906,80 @@
                 "decision": "短草の疎密変更と試作区間の端をずらす案から、次の試作方式を指定する。"
               }
             ]
+          },
+          {
+            "id": "grass-meadow-rebuild",
+            "title": "本編ダイブ草原・5巡目再制作",
+            "owner": {
+              "label": "環境制作メイン",
+              "url": "https://chatgpt.com/space/page_f28eb54c6d408191add4d7209550be43"
+            },
+            "supervisor": {
+              "label": "環境台帳",
+              "url": "https://chatgpt.com/space/page_f28eb54c6d408191add4d7209550be43"
+            },
+            "history": [
+              {
+                "date": "2026-11-29",
+                "version": "Meadow Rebuild Round 5",
+                "kind": "5巡目改修完了",
+                "summary": "Blender Cycles で MeadowClumps（2048px）・MeadowFarCanopy（1024px）・nat_grass_tussock 3変種を再制作。三角形 847k→295k、着地後最大 8.8 ms、EditMode 28/28。",
+                "headline": "本編ダイブ草原の 5巡目改修を完了。着地 8.8 ms・EditMode 28/28。",
+                "links": [
+                  {
+                    "label": "草原 5巡目比較ページ",
+                    "run": "review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/index.html"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/landing/grassland-ground.png",
+                    "label": "地上着地視点"
+                  },
+                  {
+                    "run": "review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/landing/grassland-return.png",
+                    "label": "戻り視点"
+                  },
+                  {
+                    "run": "review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/asset/atlas-proof.jpg",
+                    "label": "2048px 草アトラス検証"
+                  },
+                  {
+                    "run": "review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/crops/crop-1-after.jpg",
+                    "label": "切抜き比較 1"
+                  },
+                  {
+                    "run": "review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/crops/crop-2-after.jpg",
+                    "label": "切抜き比較 2"
+                  },
+                  {
+                    "run": "review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/crops/crop-3-after.jpg",
+                    "label": "切抜き比較 3"
+                  }
+                ],
+                "status": "waiting-user",
+                "implementation": "本編ダイブに統合済み",
+                "verification": "PC測定・EditMode 28/28 通過",
+                "receipt": "比較ページ作成済み",
+                "adoption": "最終美術採否待ち",
+                "next": "刷新済み草原の完成図・3枚比較ページと実機確認に基づく最終美術採否。",
+                "decision": "本編ダイブ草原（5巡目再制作）の実機見え方を最終採択するか確認する。"
+              }
+            ]
           }
         ]
       },
       {
         "id": "water",
         "title": "水表現",
-        "coverage": "海面・住宅雨天から河川Mission 04の監修と海岸Mission 05の指示まで。先行の海岸各試作、Mission 02の監修返信本文、Mission 05の着手以後は今回の収録外です。",
+        "coverage": "住宅雨天・集水・流下・河川 Mission 01〜06（2026-12-05）および海岸 Mission 05 沖合波面・照明・反射法線比較（2026-12-06）までを収録。",
         "targets": [
           {
             "id": "water-hydrology",
-            "title": "海面・住宅雨天・河川水位",
+            "title": "住宅雨天・集水・流下・河川 (Mission 01〜06)",
             "owner": {
-              "label": "河川Mission 04の担当",
-            "url": "codex://threads/01a23a39-1b32-70f0-b08e-f404dd7974ab"
+              "label": "河川Mission 04/06の担当",
+              "url": "codex://threads/01a23a39-1b32-70f0-b08e-f404dd7974ab"
             },
             "supervisor": {
               "label": "水表現改善提案",
@@ -387,6 +1008,20 @@
                     "label": "海面の補足監修",
                     "url": "https://chatgpt.com/c/6b0fd4e4-26b4-83ee-8afb-3150e9c71543?messageId=f3a1e655-b818-47af-9389-12d1162ddbac"
                   }
+                ],
+                "media": [
+                  {
+                    "run": "hydrology-mission-01/coast-comparison.png",
+                    "label": "海面反射・浅瀬比較"
+                  },
+                  {
+                    "run": "hydrology-mission-01/rain-comparison.png",
+                    "label": "住宅降雨比較"
+                  },
+                  {
+                    "run": "hydrology-mission-01/residential-rain-interior-comparison.png",
+                    "label": "室内遮蔽・濡れ比較"
+                  }
                 ]
               },
               {
@@ -402,6 +1037,20 @@
                   {
                     "label": "水環境仕様",
                     "repo": "docs/02_design/COASTAL_WATER_SPEC.md"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "hydrology-mission-02/final/ResidentialHydrology/state-comparison.jpg",
+                    "label": "集水・貯留状態比較"
+                  },
+                  {
+                    "run": "hydrology-mission-02/final/ResidentialHydrology/tank-overflow.jpg",
+                    "label": "タンク越流時"
+                  },
+                  {
+                    "run": "hydrology-mission-02/final/ResidentialHydrology/road-overflow.jpg",
+                    "label": "路面凹地越流"
                   }
                 ]
               },
@@ -419,14 +1068,31 @@
                     "label": "監修返信",
                     "url": "https://chatgpt.com/c/6b0fd4e4-26b4-83ee-8afb-3150e9c71543?messageId=c028224b-f5d8-4f83-b5f9-8fbc0711ffe7"
                   }
+                ],
+                "media": [
+                  {
+                    "run": "hydrology-mission-03/verified/ResidentialHydrology/state-comparison.jpg",
+                    "label": "流下・貯留・減水比較"
+                  },
+                  {
+                    "run": "hydrology-mission-03/verified/ResidentialHydrology/tap-route-plan.png",
+                    "label": "流下経路平面図"
+                  },
+                  {
+                    "run": "hydrology-mission-03/verified/ResidentialHydrology/route-full.jpg",
+                    "label": "流下最大時"
+                  },
+                  {
+                    "run": "hydrology-mission-03/verified/ResidentialHydrology/receiver-full.jpg",
+                    "label": "凹地満水時"
+                  }
                 ]
               },
               {
                 "date": "2026-12-03",
                 "version": "Mission 04 / 774dbe64",
                 "kind": "河川を技術検収・監修受領",
-                "summary": "3区間の増水伝達、河岸浸水、雨停止後の残留増水と再露出を確認。監修は技術試験成立と判定し、次の海岸試作を提示。",
-              "headline": "河川Mission 04で増水・浸水・減水を確認。監修受領済み。",
+                "summary": "3区間の増水伝達、河岸浸水、雨停止後の残留増水と再露出を確認。監修は技術試験成立と判定。",
                 "links": [
                   {
                     "label": "河川の水位比較と計測",
@@ -439,18 +1105,343 @@
                   {
                     "label": "河岸の固定視点映像",
                     "run": "hydrology-mission-04/bank/river-bank.mp4"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "hydrology-mission-04/bank/base-bank.png",
+                    "label": "平常水位"
                   },
                   {
-                    "label": "水環境仕様",
-                    "repo": "docs/02_design/COASTAL_WATER_SPEC.md"
+                    "run": "hydrology-mission-04/bank/storm-bank.png",
+                    "label": "豪雨増水"
+                  },
+                  {
+                    "run": "hydrology-mission-04/bank/residual-bank.png",
+                    "label": "雨停止後残留増水"
+                  },
+                  {
+                    "run": "hydrology-mission-04/bank/receded-bank.png",
+                    "label": "減水再露出"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-05",
+                "version": "Mission 06 / field-20261205",
+                "kind": "河川 白水・濁度・水没跡・流水音応答",
+                "summary": "分離Unityで従来方式と河川パッチ（白水2スケール・水没跡減衰・視線方向濁度・48kHz流水音速度応答）を同条件42秒比較・音声再収録まで完了。",
+                "headline": "河川 Mission 06 の白水・濁度・水没跡・流水音応答を分離Unityで比較完了。",
+                "links": [
+                  {
+                    "label": "河川 Mission 06 比較ページ",
+                    "run": "hydrology-mission-06/index.html"
+                  },
+                  {
+                    "label": "固定河岸 比較動画 (42秒)",
+                    "run": "hydrology-mission-06/field-20261205/media/bank-comparison.mp4"
+                  },
+                  {
+                    "label": "探索＋流水ミックス動画 (42秒)",
+                    "run": "hydrology-mission-06/field-20261205/media/exploration-with-audio-reviewed.mp4"
+                  },
+                  {
+                    "label": "音声応答計測JSON",
+                    "run": "hydrology-mission-06/field-20261205/media/rapid-audio-response.json"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "hydrology-mission-06/field-20261205/media/bank-comparison.jpg",
+                    "label": "固定河岸 5時点比較"
+                  },
+                  {
+                    "run": "hydrology-mission-06/field-20261205/media/overview-comparison.jpg",
+                    "label": "同時点 俯瞰比較"
+                  },
+                  {
+                    "run": "hydrology-mission-06/field-20261205/media/foam-three-ways.jpg",
+                    "label": "白水3案比較"
+                  },
+                  {
+                    "run": "hydrology-mission-06/field-20261205/media/wetness-comparison.jpg",
+                    "label": "水没跡の表示切替"
+                  },
+                  {
+                    "run": "hydrology-mission-06/field-20261205/media/exploration-contact.jpg",
+                    "label": "小径探索抜粋"
+                  },
+                  {
+                    "run": "hydrology-mission-06/field-20261205/media/exploration-reviewed-preview.png",
+                    "label": "修正版ゲーム音付き探索"
                   }
                 ],
                 "status": "hold",
-                "implementation": "河川Pilotを実装済み",
-                "verification": "増水・浸水・減水の技術試験成立",
+                "implementation": "Mission 06 パッチ試作済み（19パス）",
+                "verification": "同条件42秒比較・AudioRenderer再収録完了",
+                "receipt": "比較ページ生成済み",
+                "adoption": "正本反映と本人美術採否は保留",
+                "next": "正本反映の交通整理・GPU性能単体計測と本人の美術採否を行う。"
+              }
+            ]
+          },
+          {
+            "id": "water-coastal-m05",
+            "title": "海岸 Mission 05・沖合波面と反射法線",
+            "owner": {
+              "label": "水表現ライン担当",
+              "url": "https://chatgpt.com/c/6b0fd4e4-26b4-83ee-8afb-3150e9c71543"
+            },
+            "supervisor": {
+              "label": "水表現改善提案",
+              "url": "https://chatgpt.com/c/6b0fd4e4-26b4-83ee-8afb-3150e9c71543"
+            },
+            "history": [
+              {
+                "date": "2026-12-06",
+                "version": "M05 / review-refined & lighting-probe",
+                "kind": "沖合波面候補比較・照明診断",
+                "summary": "Swell / Storm の眼・高視点で沖合波面と岸連続性を比較し、続いて照明プローブによる輝度・陰影診断を収録。",
+                "links": [
+                  {
+                    "label": "照明診断数値",
+                    "run": "coastal-water/mission-05-offshore-20261206/lighting-probe/review/diagnostic-numerics.json"
+                  },
+                  {
+                    "label": "候補比較画像",
+                    "run": "coastal-water/mission-05-offshore-20261206/review-refined/candidate-comparison.jpg"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "coastal-water/mission-05-offshore-20261206/review-refined/candidate-comparison.jpg",
+                    "label": "沖合波面 候補比較"
+                  },
+                  {
+                    "run": "coastal-water/mission-05-offshore-20261206/review-refined/offshore-comparison.jpg",
+                    "label": "沖合遠景比較"
+                  },
+                  {
+                    "run": "coastal-water/mission-05-offshore-20261206/review-refined/shore-continuity.jpg",
+                    "label": "岸側連続性確認"
+                  },
+                  {
+                    "run": "coastal-water/mission-05-offshore-20261206/lighting-probe/review/lighting-probe-comparison.jpg",
+                    "label": "照明プローブ診断"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-06",
+                "version": "M05 / reflection-normal",
+                "kind": "反射法線・フレネル角比較",
+                "summary": "baseline / distance / directional-footprint / coarse-wave / fresnel-angle の5条件を Swell・Storm 各4カメラ（eye/high/travel/contact）で撮影・数値計測。",
+                "headline": "海岸 Mission 05 反射法線5条件・時系列動画と数値計測を収録（2026-12-06）。",
+                "links": [
+                  {
+                    "label": "反射数値計測JSON",
+                    "run": "coastal-water/mission-05-offshore-20261206/reflection-normal/review/reflection-numerics.json"
+                  },
+                  {
+                    "label": "動画整合記録JSON",
+                    "run": "coastal-water/mission-05-offshore-20261206/reflection-normal/review/video-verification.json"
+                  },
+                  {
+                    "label": "Swell High 反射動画",
+                    "run": "coastal-water/mission-05-offshore-20261206/reflection-normal/review/swell-high-reflection.mp4"
+                  },
+                  {
+                    "run": "coastal-water/mission-05-offshore-20261206/reflection-normal/review/storm-high-reflection.mp4",
+                    "label": "Storm High 反射動画"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "coastal-water/mission-05-offshore-20261206/reflection-normal/review/reflection-comparison.jpg",
+                    "label": "反射法線 5条件比較"
+                  },
+                  {
+                    "run": "coastal-water/mission-05-offshore-20261206/reflection-normal/review/reflection-selected.jpg",
+                    "label": "候補選定抜粋"
+                  },
+                  {
+                    "run": "coastal-water/mission-05-offshore-20261206/reflection-normal/review/shore-continuity.jpg",
+                    "label": "岸側連続性確認"
+                  },
+                  {
+                    "run": "coastal-water/mission-05-offshore-20261206/reflection-normal/review/swell-high-temporal-samples.jpg",
+                    "label": "うねり高視点 時間サンプル"
+                  },
+                  {
+                    "run": "coastal-water/mission-05-offshore-20261206/reflection-normal/review/storm-high-temporal-samples.jpg",
+                    "label": "荒天高視点 時間サンプル"
+                  },
+                  {
+                    "run": "coastal-water/mission-05-offshore-20261206/reflection-normal/review/swell-travel-temporal-samples.jpg",
+                    "label": "うねり移動 時間サンプル"
+                  }
+                ],
+                "status": "in-progress",
+                "implementation": "沖合波面・反射法線5条件を試作済み",
+                "verification": "Unity動画・画素/輝度/時間安定性を計測完了",
+                "receipt": "最新検証データ出力済み",
+                "adoption": "候補選定・監修判定待ち",
+                "next": "反射法線・フレネル角5条件の比較結果から採用候補を絞り込み、個別報告ページ・監修へ返す。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "urban-equipment",
+        "title": "都市構造物・屋外設備",
+        "coverage": "Blender Phase 01 物置パイロット（12-01）、Phase 02 雨水タンク接続管検収（12-02）、別棟 BrickBungalow 流用配置の Unity 技術検収（12-05）までを収録。",
+        "targets": [
+          {
+            "id": "equipment-cabin",
+            "title": "Blender Phase 01・物置 (Cabin Pilot)",
+            "owner": {
+              "label": "都市構造物・屋外設備の担当",
+              "url": "codex://threads/01a235ae-c620-7772-affa-394d02405ea9"
+            },
+            "supervisor": {
+              "label": "屋外設備 個別監修",
+              "url": "https://chatgpt.com/c/6b0e46e4-56d0-83ec-bf71-b2eee32e0214"
+            },
+            "history": [
+              {
+                "date": "2026-12-01",
+                "version": "Cabin Pilot R1",
+                "kind": "着地負荷・見た目比較",
+                "summary": "Blender 小屋への差し替えを PC Player で検証。箱比 +0.4〜1.2 ms、見回し最長 24 ms（箱 23 ms）で合格。",
+                "headline": "Blender 物置パイロットの着地負荷・見た目比較を完了。",
+                "links": [
+                  {
+                    "label": "Cabin Pilot 比較ページ",
+                    "run": "cabin-pilot/index.html"
+                  },
+                  {
+                    "label": "Phase 01 統合レポート",
+                    "run": "cabin-pilot/VastCore-Blender-Phase01-Integration-Pilot-report.html"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "cabin-pilot/compare-views-r1.jpg",
+                    "label": "物置 複数視点比較 R1"
+                  },
+                  {
+                    "run": "cabin-pilot/lod-crop-r1.jpg",
+                    "label": "LOD 切抜き比較 R1"
+                  },
+                  {
+                    "run": "cabin-pilot/switch-main-r1.jpg",
+                    "label": "メイン切替比較 R1"
+                  }
+                ],
+                "status": "received",
+                "implementation": "物置差し替え統合済み",
+                "verification": "PC Player 着地計測完了",
                 "receipt": "受領済み",
-                "adoption": "河川の美術採否は保留",
-                "next": "水担当の次工程はMission 05。海岸の砕波と岩礁の相互作用を代表区画で検証する。"
+                "adoption": "美術採択待ち",
+                "next": "他街区・住宅設備への展開判断に合わせて最終採択する。"
+              }
+            ]
+          },
+          {
+            "id": "equipment-rainwater",
+            "title": "Phase 02・雨水タンク接続管＆別棟流用",
+            "owner": {
+              "label": "既存の接続管担当",
+              "url": "codex://threads/01a235ae-c620-7772-affa-394d02405ea9"
+            },
+            "supervisor": {
+              "label": "屋外設備 個別監修",
+              "url": "https://chatgpt.com/c/6b0e46e4-56d0-83ec-bf71-b2eee32e0214"
+            },
+            "history": [
+              {
+                "date": "2026-12-02",
+                "version": "Phase 02 / Connector 01",
+                "kind": "接続管検収・採用",
+                "summary": "縦樋集水器Aとタンク受水口Dの接続管を分離検証で検収。Bake Axis Conversion で軸ずれ解消、離隔 0.542〜11.463 mm、交差0。",
+                "links": [
+                  {
+                    "label": "雨水タンク接続管 検収ページ",
+                    "run": "blender-phase02-pilot/rainwater-connector-acceptance/index.html"
+                  },
+                  {
+                    "label": "Phase 02 ポータル",
+                    "run": "blender-phase02-pilot/index.html"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "blender-phase02-pilot/rainwater-connector-acceptance/candidate/walk-pair.jpg",
+                    "label": "歩行カメラ接続前後"
+                  },
+                  {
+                    "run": "blender-phase02-pilot/rainwater-connector-acceptance/candidate/close-pair.jpg",
+                    "label": "近接接続前後"
+                  },
+                  {
+                    "run": "blender-phase02-pilot/rainwater-connector-acceptance/candidate/A-lod-pair.jpg",
+                    "label": "A側 LOD0/LOD1比較"
+                  },
+                  {
+                    "run": "blender-phase02-pilot/rainwater-connector-acceptance/candidate/D-lod-pair.jpg",
+                    "label": "D側 LOD0/LOD1比較"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-05",
+                "version": "BrickBungalow 55.8m 流用",
+                "kind": "別棟流用・Unity技術検収通過",
+                "summary": "BrickBungalow / 55.8 m 検証用 Variant を通常 Open Selected Package → Play で検収。A/D連続、台座接地、自動LOD 22.81→45.95→22.81 m 一致を確認。",
+                "headline": "別棟 BrickBungalow 流用配置が Unity 技術検収を通過（2026-12-05）。",
+                "links": [
+                  {
+                    "label": "技術検収返却文 (dots-return.txt)",
+                    "run": "blender-phase02-pilot/residential-plot-reuse/dots-return.txt"
+                  },
+                  {
+                    "label": "LOD 検証JSON",
+                    "run": "blender-phase02-pilot/residential-plot-reuse/unity-detail/lod-verification.json"
+                  },
+                  {
+                    "label": "メディア照合JSON",
+                    "run": "blender-phase02-pilot/residential-plot-reuse/unity-media-verification.json"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "blender-phase02-pilot/residential-plot-reuse/unity-walk-comparison.jpg",
+                    "label": "Unity 歩行前後比較"
+                  },
+                  {
+                    "run": "blender-phase02-pilot/residential-plot-reuse/unity-joints.jpg",
+                    "label": "Unity A/D接続部近接"
+                  },
+                  {
+                    "run": "blender-phase02-pilot/residential-plot-reuse/unity-lod-comparison.jpg",
+                    "label": "Unity LOD0/LOD1比較"
+                  },
+                  {
+                    "run": "blender-phase02-pilot/residential-plot-reuse/unity-detail/tank-base.png",
+                    "label": "タンク台座の接地"
+                  },
+                  {
+                    "run": "blender-phase02-pilot/residential-plot-reuse/blender-joints-comparison.jpg",
+                    "label": "Blender 事前干渉確認"
+                  }
+                ],
+                "status": "hold",
+                "implementation": "別棟 BrickBungalow 流用 Variant 作成済み",
+                "verification": "Unity 技術検収通過（01:56 JST 返却）",
+                "receipt": "返却記録済み",
+                "adoption": "本人の美術採択・本編反映は保留",
+                "next": "通常探索の 90 mm 角縦樋への展開時は、角型集水器の壁側離隔と住宅 LOD1 での見え方を検証用区画1件で確認する。"
               }
             ]
           }
@@ -458,16 +1449,16 @@
       },
       {
         "id": "main",
-        "title": "本編の関連工程",
+        "title": "本編・段9と基盤",
         "related": true,
-        "coverage": "段9-3の前提となる近景パーツから、遠景LOD素材比較と計測準備まで。通常ダイブでの段9-3実測は収録していません。",
+        "coverage": "段9 街づくり・基準部品・中層棟・駐車車両（11-29〜12-02）、段9-3 街路樹遠景LOD（12-03）、基盤検査 CI・TX002 出所回復（12-05）を収録。",
         "targets": [
           {
-            "id": "street-trees",
-            "title": "段9-3・街路樹の遠景LOD",
+            "id": "stage9-town-parts",
+            "title": "段9・街区・基準部品・中層棟・駐車車両",
             "owner": {
-              "label": "段9-3の担当",
-            "url": "codex://threads/01a23a41-ee91-7c51-badd-29eb115a2008"
+              "label": "段9の担当",
+              "url": "codex://threads/01a23a41-ee91-7c51-badd-29eb115a2008"
             },
             "supervisor": {
               "label": "VastCore分析と解説",
@@ -475,42 +1466,141 @@
             },
             "history": [
               {
-                "date": "2026-11-30",
-                "version": "段9・基準部品",
-                "kind": "前工程・近景の着地確認",
-                "summary": "ジャカランダとプラタナスの2種を近景で比較し、着地負荷を確認。",
+                "date": "2026-11-29",
+                "version": "方向2 / 439a92b",
+                "kind": "完成想定図受入",
+                "summary": "方向2（豪州・北米の地方都市 201×101 m 街区）と完成想定図を本人が受入。",
                 "links": [
                   {
-                    "label": "街路樹と戸建ての3地点比較",
-                    "run": "stage9-base-parts/compare3/index.html"
+                    "label": "段9 街区比較 (round4)",
+                    "run": "stage9-town-round4/index.html"
                   },
                   {
-                    "label": "本編の工程・現在地",
-                    "repo": "docs/runtime-state.md"
+                    "label": "参照想定図",
+                    "run": "stage9-town-reference/index.html"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "stage9-target/stage9-before-target-after.png",
+                    "label": "段9 目標想定図比較"
+                  }
+                ]
+              },
+              {
+                "date": "2026-11-30",
+                "version": "段9-2 / 基準部品",
+                "kind": "街路樹2種・戸建て着地確認",
+                "summary": "近景の街路樹2種（ジャカランダ・自作プラタナス）と方向2戸建ての3地点比較と着地負荷を確認。",
+                "links": [
+                  {
+                    "label": "3地点比較ページ",
+                    "run": "stage9-base-parts/compare3/index.html"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "stage9-base-parts/compare3/compare3-sheet.png",
+                    "label": "基準部品 3地点比較シート"
+                  },
+                  {
+                    "run": "stage9-base-parts/compare3/lake-nw-crop-target-before-after.png",
+                    "label": "湖岸北西 想定図比較"
+                  },
+                  {
+                    "run": "stage9-base-parts/compare3/plane-tree-lods.png",
+                    "label": "プラタナス LOD一覧"
+                  }
+                ]
+              },
+              {
+                "date": "2026-12-01",
+                "version": "段9-2 / 中層棟",
+                "kind": "2〜8階中層棟比較",
+                "summary": "2〜8階の中層棟を近景へ配置し、見た目受入済み（9〜10階板は箱のまま）。",
+                "links": [
+                  {
+                    "label": "中層棟比較ページ",
+                    "run": "stage9-midrise/index.html"
+                  }
+                ],
+                "media": [
+                  {
+                    "run": "stage9-midrise/sheet-3views.png",
+                    "label": "中層棟 3視点比較"
+                  },
+                  {
+                    "run": "stage9-midrise/sheet-centre-5to8.jpg",
+                    "label": "中心街 5〜8階比較"
+                  },
+                  {
+                    "run": "stage9-midrise/sheet-town.png",
+                    "label": "街全体俯瞰"
                   }
                 ]
               },
               {
                 "date": "2026-12-02",
                 "version": "段9-2 / 3ed81204",
-                "kind": "前工程・駐車車両の成果",
-                "summary": "駐車車両を通常ダイブへ統合し、住宅地と中心街通路で着地条件を確認。",
+                "kind": "駐車車両 PC Player 着地合格",
+                "summary": "CC0 5ドア車を通常ダイブへ統合。住宅地3回（15.4〜20.9 ms, 草 0.847〜1.238秒）と中心街通路2回で合格。",
+                "headline": "駐車車両の通常ダイブ PC Player 着地合格。個別美術採択待ち。",
                 "links": [
                   {
-                    "label": "段9-2・車両の比較",
+                    "label": "段9-2 駐車車両比較ページ",
                     "run": "stage9-car/index.html"
                   },
                   {
-                    "label": "段9-2の監修返信",
+                    "label": "段9-2 監修返信",
                     "url": "https://chatgpt.com/c/6b0e410a-8324-83e8-b90b-f4f7daad4be7?messageId=aa21322c-9f62-48ce-92b0-81d3f04c5594"
                   }
-                ]
-              },
+                ],
+                "media": [
+                  {
+                    "run": "stage9-car/candidate-vista-opt-01/front.png",
+                    "label": "住宅地車寄せ 前方"
+                  },
+                  {
+                    "run": "stage9-car/candidate-vista-opt-01/rear.png",
+                    "label": "住宅地車寄せ 後方"
+                  },
+                  {
+                    "run": "stage9-car/candidate-centre-aisle-01/front.png",
+                    "label": "中心街 車体と路面"
+                  },
+                  {
+                    "run": "stage9-car/candidate-centre-aisle-01/lot.png",
+                    "label": "中心街 見下ろし"
+                  }
+                ],
+                "status": "waiting-user",
+                "implementation": "通常ダイブ統合済み (3ed81204)",
+                "verification": "PC Player 着地・負荷合格",
+                "receipt": "監修受領済み",
+                "adoption": "車の個別美術採択待ち (V3)",
+                "next": "本人が駐車車両の個別美術を確認し、受入または修正点を返す。",
+                "decision": "段9-2 近景駐車車両の個別美術を受け入れるか確認する（Recordinator Q: V3）。"
+              }
+            ]
+          },
+          {
+            "id": "street-trees",
+            "title": "段9-3・街路樹の遠景LOD",
+            "owner": {
+              "label": "段9-3の担当",
+              "url": "codex://threads/01a23a41-ee91-7c51-badd-29eb115a2008"
+            },
+            "supervisor": {
+              "label": "VastCore分析と解説",
+              "url": "https://chatgpt.com/c/6b0e410a-8324-83e8-b90b-f4f7daad4be7"
+            },
+            "history": [
               {
                 "date": "2026-12-03",
                 "version": "段9-3 / 素材LOD比較",
                 "kind": "中間返却・監修受領",
-                "summary": "街路樹2種でLOD別の輪郭・密度を比較し、通常ダイブの計測手順を準備。",
+                "summary": "ジャカランダ・プラタナス2種で LOD0〜2 輪郭・投影被覆を比較し、通常ダイブの計測手順（住宅地・中心街、3 px省略仮値）を準備。",
+                "headline": "街路樹2種の LOD0〜2 素材比較と通常ダイブ計測手順を準備済み。",
                 "links": [
                   {
                     "label": "街路樹の素材LOD比較",
@@ -529,12 +1619,79 @@
                     "repo": "docs/02_design/REGION_MAP_EXPLORATION_SPEC.md"
                   }
                 ],
+                "media": [
+                  {
+                    "run": "stage9-tree-lod/asset-comparison.png",
+                    "label": "2樹種 LOD0/1/2/省略比較"
+                  },
+                  {
+                    "run": "stage9-tree-lod/projected-size.png",
+                    "label": "24/12/6/3px 投影サイズ"
+                  },
+                  {
+                    "run": "stage9-tree-lod/jacaranda-dive-LOD0.png",
+                    "label": "ジャカランダ LOD0"
+                  },
+                  {
+                    "run": "stage9-tree-lod/jacaranda-dive-LOD2.png",
+                    "label": "ジャカランダ LOD2"
+                  },
+                  {
+                    "run": "stage9-tree-lod/plane-dive-LOD0.png",
+                    "label": "プラタナス LOD0"
+                  },
+                  {
+                    "run": "stage9-tree-lod/plane-dive-LOD2.png",
+                    "label": "プラタナス LOD2"
+                  }
+                ],
                 "status": "testing",
                 "implementation": "既存2樹種で計測準備済み",
                 "verification": "通常ダイブ実測待ち",
                 "receipt": "中間返却を受領済み",
                 "adoption": "未判定",
                 "next": "本編担当がUnityとGPUを単独で使えるときに、住宅地と中心街で通常ダイブを計測する。"
+              }
+            ]
+          },
+          {
+            "id": "main-foundation",
+            "title": "基盤検査・CI・テクスチャ監査",
+            "owner": {
+              "label": "基盤担当",
+              "url": "https://github.com/YuShimoji/VastCore"
+            },
+            "supervisor": {
+              "label": "CONTINUATION.md",
+              "url": "https://github.com/YuShimoji/VastCore"
+            },
+            "history": [
+              {
+                "date": "2026-12-05",
+                "version": "f7ba755d〜111ff985",
+                "kind": "CI統合・TX002出所回復",
+                "summary": "Unity不要検査を check-foundation.ps1 へ統合し CI 初回通過。住宅 Hydrology の TX002 2件を出所回復し静的監査 489枚 error 0 を確認（CI・Unity EditMode 再実行待ち）。",
+                "headline": "基盤検査 1コマンド化と TX002 出所回復（ローカル静的監査 error 0）。",
+                "links": [
+                  {
+                    "label": "再開先正本 (CONTINUATION.md)",
+                    "repo": "CONTINUATION.md"
+                  },
+                  {
+                    "label": "統合基盤検査スクリプト",
+                    "repo": "scripts/check-foundation.ps1"
+                  },
+                  {
+                    "label": "住宅 Hydrology 出所記録",
+                    "repo": "Assets/Art/EnvironmentPackages/UrbanSuburbanResidentialHydrology/texture-source.json"
+                  }
+                ],
+                "status": "verified",
+                "implementation": "検査統合・出所回復コミット済み (111ff985)",
+                "verification": "ローカル静的監査 error 0 (CI/Unity再実行待ち)",
+                "receipt": "CONTINUATION.md へ反映済み",
+                "adoption": "運用適用中",
+                "next": "統合の節目に状態文書を CONTINUATION.md 1本へまとめ、ProjectSettings 25件の LFS 除外を行う。"
               }
             ]
           }
@@ -3221,7 +4378,13 @@
       "result": "第1巡で白く飛んだ岩と黒く見えた樹冠が第2巡で改善。detailGap 0.280→0.178、色調差 0.072→0.024。LOD0三角形は Track C-2 の 5,777,941→3,719,509。積雲・草縁・樹冠の残差は既存環境との比較に記録。",
       "decision": "独立サンプルの提出版では第2巡の組み合わせを使用。中木と群落は Track A-4 の等倍を基準に配置。",
       "revisit": "地上38°の積雲、草縁、谷斜面の樹冠の独立検収後。本編反映の判断後にPC Playerの負荷を確認。",
-      "tags": ["alpine", "foliage", "rock", "lod", "pbr"],
+      "tags": [
+        "alpine",
+        "foliage",
+        "rock",
+        "lod",
+        "pbr"
+      ],
       "source": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html"
     },
     {
