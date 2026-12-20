@@ -165,9 +165,9 @@ the same version, entry point, and conditions. Limit other reads to the relevant
 
 ## Reporting Rule
 
-Reports should make the work usable without forcing the user to open files.
-State what changed, why it matters, what evidence supports it, what remains
-uncertain, and what the next concrete move is.
+Use [Operational Safe Mode](OPERATOR_WORKFLOW.md#operational-safe-mode) for routing.
+Before replying or returning work, apply the [Worker Output Contract](OPERATOR_WORKFLOW.md#worker-output-contract)
+to choose the output type and preserve its meaning and destination.
 
 When listing residual work, include each item's purpose, effect, requirements,
 current state, owner, and next move. Avoid bare path lists, priority codes, or

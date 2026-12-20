@@ -66,8 +66,14 @@ On hold (not the next work unless the user reopens it): SP-017 Arch round trip
 ## Folder Roles
 
 "History" means evidence from a past date. Do not read its status, test counts,
-branches, or next steps as current. Files stay in place because scripts, the
-spec viewer, Unity editor tools, and many docs link to them.
+branches, or next steps as current. Retain the owning evidence and active
+references. Use the Normal Restart entry above for current work.
+
+Use the root Work Hub listed under Core Owners for current environment status.
+A `work-hub.html` alongside a comparison is a snapshot of that run. Use the
+comparison page and its technical evidence for measurements, and the current
+line owner or Web review for the next instruction. When a worker report repeats
+the receipt, use the receipt for internal execution readback.
 
 | Path | Role |
 |---|---|
