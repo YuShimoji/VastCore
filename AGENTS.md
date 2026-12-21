@@ -64,3 +64,8 @@ authority.
 - カードを書く・検収する・状態文書へ反映するのは上位モデル。Haiku はカード1枚とその結果ファイルだけを変える。
 - 取得・配置・変換・実行はAIが行う。本人に回すのはログインなど本人にしかできない一歩だけ（2026-12-20 本人）。
 - 3Dモデル・景観の品質判断はカードにしない。Haiku のカードは Unity Editor と共有 GPU 枠を使わない（2026-12-20 本人「3Dモデルのクオリティに直接影響させるのではなく、うまい使い方と効率化を図りたい」）。
+
+## 作業の振り分け
+
+- 新しい作業は自分で始めず、`recordinator board add --kind <research|prep|implement|test|fetch|judge|design|accept>` でカードにしてから `board next` で振り分ける（2026-12-21 本人）。
+- Claude向けは判断・設計・検収（`judge`・`design`・`accept`）だけ。手順の決まった作業（調べもの・下準備・実装・試験の追加・取得や配置）はCodex・Antigravity・Haiku向けにする。
