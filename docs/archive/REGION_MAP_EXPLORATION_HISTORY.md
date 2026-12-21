@@ -1763,3 +1763,15 @@ seed 9 では両層を含む空を、同じ地図を使って2Dと地上の空�
 Weather Makerを使う通常の見回しでは、立ち上がりを待った後、地平線の2方向を手動描画し、同じ更新内で見回し中の視点、地形、描画先、後処理を復元する。空の色を読めなければ条件の霞を使う。自作の空の小さな試験シーンで両方向の色の取得と状態復元を確認し、計測前後の画像はバイト一致した。Weather Maker本体での色と見回しは未確認。[Unity Camera.Render](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Camera.Render.html)・[検証ログ](../../artifacts/region-map/mesa-cloud-20261126/haze-transition/result.txt)
 
 地形シェーダーの照り返し係数は、上を向く地面で0.10、垂直な岩壁で0.55。他の条件が同じでも壁に多く届く。床の礫を見せるには、壁の照り返しを増やす試験に加え、地面に届く間接光と溝・岩の接点での陰影を場面内で確かめる。[地形シェーダー](../../Assets/Resources/RegionMap3D/RegionTerrain.shader)・[Canyonlandsのアルコーブ写真](https://www.nps.gov/places/alcove-spring-trail.htm)
+
+## 2026-12-21 文書の容量のために正本から移した行（原文のまま）
+
+`docs/runtime-state.md` から。
+
+- 再開確認（PLANNER007、2026-12-08、Loop1〜5反映）：`check-assemblies.py`（error 0・warning 0）、`check-textures.ps1`（error 0・warning 45、TX003/Voyage UI重複解消）、`check-compile.ps1` PASS、EditMode `RegionEcologyScatter` 10/10・`RegionMapTests` 39/39 PASS。`RegionMapPreview` 2D細部はSHA-256一致のまま17.2s→16.0s短縮。段9-3 GPU計測は他Unity稼働中のため未実施。
+
+- 再開確認（thank、2026-11-30、`0b93a9e9` を取り込み）：状態・LFS 検査と RegionMapPreview Release ビルドは通過。素材検査の残りは Voyage の既存 UI 画像25枚の出所記録（TX002）。Unity 6000.3.6f1 は Package Manager の `path` undefined でコンパイル前に終了（exit 1）。この端末の Unity テストと PC Player 計測は未確認。[既知の症状](restart/VC_RESTART_20261101_HISTORY.md#2026-11-21-thank版sp-017再開準備--状態本文原文)
+
+- 地表の第1段（2026-12-09 着手、2026-12-12 完了）：本編の `RegionBiomeSurface.hlsl` の草・土・岩の線形混合を `VastcoreHeightBlend3` の高さ混合に替えた（`cae923c5`）。2026-12-12 の視覚確認枠（写し、HEAD `a959fce5` に当てて前後比較）でコンパイルが通り、草原・川・湖で退行なし。本人「合格線を見直す」で直線の境界を合格線から外して閉じた。道・岩と草の境に残る直線（草の被りの切り口と、草と共有の `GrasslandTrailWear`）は持ち主未定の見た目の課題として [README](<D:/AI-Runs/VastCore/ground-blend-stage1/README.md>) の合格線の節に残す。水際の濡れの帯（Core `RegionShoreBand` は `8a6d00ed`、接続は `stage2-shore.patch`・`stage2-core-r2.patch`）は2巡で不合格で、本人の判断待ち：川では岸に崩れた暗い帯が出たが、湖では岸の外に幅30 m 前後の暗い斑と空を映す青い四角が出た。水面の描かれない平らな岸まで「水の頂点」と判定していると見ており、直すなら水面メッシュの範囲と判定を揃える。待ち列には戻していない。
+
+- 2D鳥瞰図（2026-12-09 本人承認 案A）：厳格評価で、中域（×4〜×64）と街の外を最重大とした。案A（中域の土地被覆層）を `54b6af10` で実装後、2026-12-10（round4）で残り不足4点を解消：広域川溝の局所平滑化＋滑らかな川筋沿いの谷断面（灰色の帯を除去）、乾燥地の被覆拡充（乾燥灌木・赤土・淡色礫原・河畔木/緑帯・乾燥露岩）、280 m 中林班・55 m 群落・個体連続色による 4 m/px 林の一様さ解消、湖岸符号場（`lakeSign`）3次補間・岸辺すり合わせによる段差0（`RegionMapPreview` で seed 7/8/9・湖 8 km 目視確認、窓の作成＋描画比 1.15〜1.19、既定フラグ off 不変）。Unity EditMode は別 Unity 稼働中のため未実行。都市の見分け・幹線の行き止まりは案B（未承認）。評価・合格線は [SP-021 4.3節](02_design/REGION_MAP_EXPLORATION_SPEC.md#43-2026-12-09-2d鳥瞰図の厳格評価と案a)。

@@ -51,6 +51,19 @@ namespace Vastcore.RegionMap.Quality
             return list;
         }
 
+        /// <summary>地図座標の並び "x,y;x,y" をそのまま地点にする。</summary>
+        public static List<SamplePoint> At(RegionData region, string text)
+        {
+            var list = new List<SamplePoint>();
+            double mPerUnit = region.Spec.SizeKm * 1000.0 / RegionData.MapUnits;
+            foreach (string item in text.Split(';'))
+            {
+                string[] xy = item.Split(',');
+                list.Add(Make(region, double.Parse(xy[0], CultureInfo.InvariantCulture), double.Parse(xy[1], CultureInfo.InvariantCulture), mPerUnit, "grid"));
+            }
+            return list;
+        }
+
         private static SamplePoint Make(RegionData region, double mx, double my, double mPerUnit, string origin)
         {
             return new SamplePoint

@@ -26,6 +26,8 @@ namespace Vastcore.RegionMap.Quality
             bool sites = true;
             string commit = "";
             HashSet<string> only = null;
+            bool mid = false;
+            string at = null;
             for (int a = 0; a < args.Length; a++)
             {
                 string value = a + 1 < args.Length ? args[a + 1] : null;
@@ -42,11 +44,18 @@ namespace Vastcore.RegionMap.Quality
                         {
                             // 地形の式の調整用：--set GullyM=14 で RegionChunkBuilder の static な float を上書きする
                             string[] kv = value.Split('=');
-                            var field = typeof(RegionChunkBuilder).GetField(kv[0], System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
-                            if (field == null || field.FieldType != typeof(float)) throw new ArgumentException("--set: RegionChunkBuilder に float の " + kv[0] + " が無い");
+                            // 中間層の値は --set Mid.Incision=0.4
+                            Type owner = kv[0].StartsWith("Mid.", StringComparison.Ordinal) ? typeof(RegionMidTerrain) : typeof(RegionChunkBuilder);
+                            string name = owner == typeof(RegionMidTerrain) ? kv[0].Substring(4) : kv[0];
+                            var field = owner.GetField(name, System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+                            if (field == null || field.IsLiteral || field.FieldType != typeof(float)) throw new ArgumentException("--set: " + owner.Name + " に float の " + kv[0] + " が無い");
                             field.SetValue(null, float.Parse(kv[1], CultureInfo.InvariantCulture));
                             a++; break;
                         }
+                    // 中間層の試作（DS-017 6 節）
+                    case "--mid": mid = true; break;
+                    // 決まった地点だけを測る（地図座標）：--at "16.57,28.10;84.62,27.91"。同じ場所の前後を数十秒で比べる
+                    case "--at": at = value; a++; break;
                     case "--mountain": spec.MountainAmount = float.Parse(value, CultureInfo.InvariantCulture); a++; break;
                     case "--uplift": spec.UpliftMeters = float.Parse(value, CultureInfo.InvariantCulture); a++; break;
                     case "--grid": grid = int.Parse(value); a++; break;
@@ -73,10 +82,12 @@ namespace Vastcore.RegionMap.Quality
                 RegionChunkBuilder.ReliefMask = RegionChunkBuilder.DevelopmentReliefMask(region.Development);
             Console.WriteLine($"  {clock.Elapsed.TotalSeconds:F1}s");
 
+            if (mid) RegionChunkBuilder.MidTerrain = new RegionMidTerrain(region);
+
             var sink = new MeasurementSink();
             string tag = "seed" + spec.Seed;
 
-            var points = SamplePoints.Pick(region, grid, sites);
+            var points = at != null ? SamplePoints.At(region, at) : SamplePoints.Pick(region, grid, sites);
             var cover = new SurfaceCoverProbe(region, tag, sink, only);
             if (only != null)
             {
@@ -101,6 +112,14 @@ namespace Vastcore.RegionMap.Quality
 
             write:
 
+            if (mid)
+                foreach (var p in points)
+                {
+                    RegionChunkBuilder.MidTerrain.EdgeDisagreement(p.EastM, p.SouthM, out float p50, out float p95);
+                    sink.Add("mid.tile_disagreement_p50_m", tag + "/" + p.Label, p50, "m");
+                    sink.Add("mid.tile_disagreement_p95_m", tag + "/" + p.Label, p95, "m");
+                }
+            if (mid) Console.WriteLine($"  mid terrain: {RegionChunkBuilder.MidTerrain.TileCount} tiles, {RegionChunkBuilder.MidTerrain.BuildMilliseconds} ms (sum)");
             var run = new Dictionary<string, string>
             {
                 ["seed"] = spec.Seed.ToString(CultureInfo.InvariantCulture),
@@ -108,6 +127,7 @@ namespace Vastcore.RegionMap.Quality
                 ["modern"] = spec.ModernDevelopment ? "true" : "false",
                 ["water"] = RegionChunkBuilder.WaterChannels ? "true" : "false",
                 ["streets"] = RegionChunkBuilder.StreetMeshes ? "true" : "false",
+                ["mid"] = mid ? "true" : "false",
                 ["grid"] = grid.ToString(CultureInfo.InvariantCulture),
                 ["only"] = only == null ? "" : string.Join(",", only),
                 ["samples"] = points.Count.ToString(CultureInfo.InvariantCulture),

@@ -729,6 +729,18 @@ namespace Vastcore.RegionMap
             return (float)(sum / weight);
         }
 
+        /// <summary>約 8 m 格子の中間層（試作、DS-017 6 節）。null（既定）で今までの地形のまま。地域ごとに作る。</summary>
+        internal static RegionMidTerrain MidTerrain;
+
+        /// <summary>中間層が出発点にする形：広域の補間に、420 m・260 m の起伏だけを足したもの（細かい起伏と筋は入れない）。</summary>
+        internal static float BaseShape(float[] coarseHeight, int coarse, float qx, float qy, double worldX, double worldY, uint seed)
+        {
+            float baseH = SampleCoarseHeight(coarseHeight, coarse, qx, qy);
+            if (baseH <= 0f) return baseH;
+            float amp = (0.8f + 0.24f * CoarseReliefSmooth(coarseHeight, coarse, qx, qy)) * RegionNoise.Smooth(0f, 18f, baseH);
+            return Math.Max(0.1f, baseH + amp * BroadShape(worldX, worldY, seed));
+        }
+
         /// <summary>
         /// 細部の標高。<paramref name="qx"/>・<paramref name="qy"/> は <see cref="WarpDetailPoint"/> の粗い格子上の位置。
         /// 起伏の強さは周りのマスから双三次で補間する（最寄りの1マスで取ると、マスの境で高さが最大 25 m 跳び、
@@ -738,6 +750,11 @@ namespace Vastcore.RegionMap
             double worldX, double worldY, uint seed, float coarseCell)
         {
             if (baseH <= 0f) return baseH;
+            // 中間層の試作（既定は null）。町・空港・幹線の周りは今の式のまま混ぜる
+            RegionMidTerrain mid = MidTerrain;
+            float midShare = mid == null ? 0f : ReliefMask != null ? ReliefMask(worldX, worldY) : 1f;
+            float midHeight = midShare > 0f ? Math.Max(0.1f, mid.Height(worldX, worldY)) : 0f;
+            if (midShare >= 1f) return midHeight;
             float localRelief = CoarseReliefSmooth(coarseHeight, coarse, qx, qy);
             float fine = RegionNoise.Fbm((float)(worldX / 46.0), (float)(worldY / 46.0), 2, seed + 213u);
             float coastRamp = RegionNoise.Smooth(0f, 18f, baseH);
@@ -800,7 +817,8 @@ namespace Vastcore.RegionMap
                     }
                 }
             }
-            return Math.Max(0.1f, height);
+            height = Math.Max(0.1f, height);
+            return midShare > 0f ? height + (midHeight - height) * midShare : height;
         }
 
         /// <summary>Ring 2（遠景スカート）用：広域 RegionData を高速バイリニアサンプリングする。</summary>
