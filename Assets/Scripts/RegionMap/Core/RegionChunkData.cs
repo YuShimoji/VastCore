@@ -313,27 +313,51 @@ namespace Vastcore.RegionMap
                     SkipStreetPaint = streets != null };
                 (float, float, float)? groundPattern = null;
                 Func<int, int, float> sampleGroundSlope = null;
-                if (id.Ring == RegionChunkRing.Mid)
+                Func<int, int, float> sampleCoverSlope = null;
+                if (id.Ring != RegionChunkRing.Far)
                 {
                     RegionChunkRingSpec near = planner.GetSpec(RegionChunkRing.Near);
                     int nearResolution = Math.Max(17, near.Resolution);
                     float nearCell = near.ChunkMeters / (nearResolution - 1);
-                    groundPattern = (near.ChunkMeters, nearCell, RegionGenerator.RiverThreshold(nearResolution));
-                    sampleGroundSlope = (x, y) =>
+                    float SlopeAt(int x, int y, float step)
                     {
                         double east = minEastM + x * (double)cell;
                         double south = minSouthM + y * (double)cell;
-                        float west = Math.Max(0f, sampleDetailHeight(east - nearCell, south, nearCell));
-                        float eastHeight = Math.Max(0f, sampleDetailHeight(east + nearCell, south, nearCell));
-                        float north = Math.Max(0f, sampleDetailHeight(east, south - nearCell, nearCell));
-                        float southHeight = Math.Max(0f, sampleDetailHeight(east, south + nearCell, nearCell));
-                        float gx = (eastHeight - west) / (2f * nearCell);
-                        float gy = (southHeight - north) / (2f * nearCell);
+                        float west, eastHeight, north, southHeight;
+                        if (id.Ring == RegionChunkRing.Near)
+                        {
+                            int offset = (int)Math.Round(step / cell);
+                            float Height(int xx, int yy) => Math.Max(0f, xx >= 0 && xx < n && yy >= 0 && yy < n
+                                ? terrainData.Height[xx + yy * n] : sampleOutside(xx, yy));
+                            west = Height(x - offset, y);
+                            eastHeight = Height(x + offset, y);
+                            north = Height(x, y - offset);
+                            southHeight = Height(x, y + offset);
+                        }
+                        else
+                        {
+                            west = Math.Max(0f, sampleDetailHeight(east - step, south, nearCell));
+                            eastHeight = Math.Max(0f, sampleDetailHeight(east + step, south, nearCell));
+                            north = Math.Max(0f, sampleDetailHeight(east, south - step, nearCell));
+                            southHeight = Math.Max(0f, sampleDetailHeight(east, south + step, nearCell));
+                        }
+                        float gx = (eastHeight - west) / (2f * step);
+                        float gy = (southHeight - north) / (2f * step);
                         return (float)Math.Sqrt(gx * gx + gy * gy);
-                    };
+                    }
+
+                    if (id.Ring == RegionChunkRing.Mid)
+                    {
+                        groundPattern = (near.ChunkMeters, nearCell, RegionGenerator.RiverThreshold(nearResolution));
+                        sampleGroundSlope = (x, y) => SlopeAt(x, y, nearCell);
+                    }
+
+                    // Rock outcrops have a wider footprint than individual steep faces.
+                    // Use the same physical span in both rings, including across chunk edges.
+                    sampleCoverSlope = (x, y) => SlopeAt(x, y, nearCell * 4f);
                 }
                 albedo = RegionMapRenderer.Render(terrainData, plain, id.X * (n - 1), id.Z * (n - 1), sampleOutside,
-                    groundPattern: groundPattern, sampleGroundSlope: sampleGroundSlope);
+                    groundPattern: groundPattern, sampleGroundSlope: sampleGroundSlope, sampleCoverSlope: sampleCoverSlope);
                 albedoSize = terrainData.Resolution;
                 CopyPavedShare(terrainData, albedo);
                 if (streets != null) CoverUnderStreets(terrainData, n, cell, minEastM, minSouthM, streets, entrances);

@@ -77,7 +77,7 @@ namespace Vastcore.RegionMap
         internal static byte[] Render(RegionData data, RegionRenderOptions options, int originX, int originY,
             Func<int, int, float> sampleOutside, byte[] developmentLayer = null, bool preview = false,
             (float spanMeters, float grainCellMeters, float riverThreshold)? groundPattern = null,
-            Func<int, int, float> sampleGroundSlope = null)
+            Func<int, int, float> sampleGroundSlope = null, Func<int, int, float> sampleCoverSlope = null)
         {
             if (options == null) options = new RegionRenderOptions();
             int n = data.Resolution;
@@ -244,8 +244,10 @@ namespace Vastcore.RegionMap
                                 }
                                 else
                                 {
+                                    float fineSlope = sampleGroundSlope?.Invoke(x, y) ?? slope;
+                                    float? coverSlope = sampleCoverSlope?.Invoke(x, y);
                                     SatelliteLand(data, i, (int)Math.Round(worldX * grainStep), (int)Math.Round(worldY * grainStep),
-                                        worldX * patternStep, worldY * patternStep, height, sampleGroundSlope?.Invoke(x, y) ?? slope,
+                                        worldX * patternStep, worldY * patternStep, height, fineSlope, coverSlope,
                                         seed, groundRiverThreshold,
                                         out r, out g, out b);
                                 }
@@ -411,7 +413,7 @@ namespace Vastcore.RegionMap
             else { r = 38f; g = 74f; b = 98f; }
         }
 
-        private static void SatelliteLand(RegionData data, int i, int x, int y, float u, float v, float height, float slope,
+        private static void SatelliteLand(RegionData data, int i, int x, int y, float u, float v, float height, float slope, float? coverSlope,
             uint seed, float riverThreshold, out float r, out float g, out float b)
         {
             float t = data.Temperature[i];
@@ -437,7 +439,15 @@ namespace Vastcore.RegionMap
             // 約 27°〜40° を超えると土が残らず、森でも岩が出る（品質の盤 terrain.texture.vegetation_slope・VCQ-018。
             // 斜面と関係なく緑の斑点が塗られていた）
             float cliff = RegionNoise.Smooth(0.5f, 0.85f, slope);
-            float rock = Math.Max(steep * (1f - 0.55f * forest) * 0.75f, cliff * 0.92f);
+            float exposedRock = (1f - 0.55f * forest) * 0.75f;
+            float rock = Math.Max(steep * exposedRock, cliff * 0.92f);
+            if (coverSlope.HasValue)
+            {
+                float broadSteep = RegionNoise.Smooth(0.3f, 0.62f, coverSlope.Value);
+                float broadCliff = RegionNoise.Smooth(0.5f, 0.85f, coverSlope.Value);
+                // Keep the short-span response so exposed steep faces do not regain vegetation color.
+                rock = RegionNoise.Lerp(rock, Math.Max(broadSteep * exposedRock, broadCliff * 0.92f), 0.4f);
+            }
             r += (124f - r) * rock;
             g += (116f - g) * rock;
             b += (106f - b) * rock;
@@ -452,7 +462,12 @@ namespace Vastcore.RegionMap
             }
 
             // 雪は寒い所に積もる。境目はむらがあり、急な斜面では薄い
-            float snow = 1f - RegionNoise.Smooth(-4.5f, 1.5f, t + (grain - 0.5f) * 1.2f + fine * 1.6f + broad * 0.8f);
+            // Use continuous snow patches in both chunk rings so a coarser texel does
+            // not turn per-pixel grain into a jump in snow cover.
+            float snowPattern = coverSlope.HasValue
+                ? RegionNoise.Gradient(u * 21f, v * 21f, seed + 41u) * 1.6f
+                : (grain - 0.5f) * 1.2f + fine * 1.6f;
+            float snow = 1f - RegionNoise.Smooth(-4.5f, 1.5f, t + snowPattern + broad * 0.8f);
             snow *= 1f - steep * 0.4f;
             r += (240f - r) * snow;
             g += (243f - g) * snow;
