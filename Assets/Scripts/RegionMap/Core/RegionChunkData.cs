@@ -263,9 +263,10 @@ namespace Vastcore.RegionMap
 
             Func<int, int, float> sampleOutside;
             RegionChunkWater water;
+            Func<double, double, float, float> sampleDetailHeight = null;
             RegionData terrainData = id.Ring == RegionChunkRing.Far
                 ? BuildFarData(region, minEastM, minSouthM, sizeMeters, n, out sampleOutside, out water)
-                : BuildDetailData(region, minEastM, minSouthM, sizeMeters, n, cell, out sampleOutside, out water);
+                : BuildDetailData(region, minEastM, minSouthM, sizeMeters, n, cell, out sampleOutside, out water, out sampleDetailHeight);
 
             RegionStreetNetwork streets = null;
             RegionStreetLevel streetLevel = null;
@@ -310,7 +311,29 @@ namespace Vastcore.RegionMap
                 var plain = new RegionRenderOptions { CloudCover = 0f, Exaggeration = 0f, CastShadow = 0f,
                     GroundShareInAlpha = true, DevelopmentSiteDetail = true, SkipParkedCarPaint = drawParkedCarModels,
                     SkipStreetPaint = streets != null };
-                albedo = RegionMapRenderer.Render(terrainData, plain, id.X * (n - 1), id.Z * (n - 1), sampleOutside);
+                (float, float, float)? groundPattern = null;
+                Func<int, int, float> sampleGroundSlope = null;
+                if (id.Ring == RegionChunkRing.Mid)
+                {
+                    RegionChunkRingSpec near = planner.GetSpec(RegionChunkRing.Near);
+                    int nearResolution = Math.Max(17, near.Resolution);
+                    float nearCell = near.ChunkMeters / (nearResolution - 1);
+                    groundPattern = (near.ChunkMeters, nearCell, RegionGenerator.RiverThreshold(nearResolution));
+                    sampleGroundSlope = (x, y) =>
+                    {
+                        double east = minEastM + x * (double)cell;
+                        double south = minSouthM + y * (double)cell;
+                        float west = Math.Max(0f, sampleDetailHeight(east - nearCell, south, nearCell));
+                        float eastHeight = Math.Max(0f, sampleDetailHeight(east + nearCell, south, nearCell));
+                        float north = Math.Max(0f, sampleDetailHeight(east, south - nearCell, nearCell));
+                        float southHeight = Math.Max(0f, sampleDetailHeight(east, south + nearCell, nearCell));
+                        float gx = (eastHeight - west) / (2f * nearCell);
+                        float gy = (southHeight - north) / (2f * nearCell);
+                        return (float)Math.Sqrt(gx * gx + gy * gy);
+                    };
+                }
+                albedo = RegionMapRenderer.Render(terrainData, plain, id.X * (n - 1), id.Z * (n - 1), sampleOutside,
+                    groundPattern: groundPattern, sampleGroundSlope: sampleGroundSlope);
                 albedoSize = terrainData.Resolution;
                 CopyPavedShare(terrainData, albedo);
                 if (streets != null) CoverUnderStreets(terrainData, n, cell, minEastM, minSouthM, streets, entrances);
@@ -384,7 +407,8 @@ namespace Vastcore.RegionMap
         /// 隣接チャンクの共有辺は完全に同じ標高値になる。
         /// </summary>
         private static RegionData BuildDetailData(RegionData region, double minEastM, double minSouthM,
-            float sizeMeters, int n, float cell, out Func<int, int, float> sampleOutside, out RegionChunkWater waterOut)
+            float sizeMeters, int n, float cell, out Func<int, int, float> sampleOutside, out RegionChunkWater waterOut,
+            out Func<double, double, float, float> sampleDetailHeight)
         {
             var data = NewWindow(region, minEastM, minSouthM, n, cell);
             data.WaterCoverage = new float[n * n];
@@ -417,18 +441,18 @@ namespace Vastcore.RegionMap
             RegionBiome[] biome = data.Biome;
 
             // Light and terrain color use the same central difference on both sides of a shared edge.
-            sampleOutside = (x, y) =>
+            float HeightAt(double worldX, double worldY, float sampleCell)
             {
-                double worldX = minEastM + x * (double)cell;
-                double worldY = minSouthM + y * (double)cell;
                 WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
                 float baseH = SampleCoarseHeight(coarseHeight, coarse, qx, qy);
                 float outside = DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed, coarseCell);
                 // 共有辺の外側の標高も同じ川床・湖底にする（法線と色がチャンクの境目で揃う）
                 if (window != null)
-                    RegionDetailBuilder.SampleWater(window, qx, qy, cell, ref outside, out _, out _, out _, out _, out _);
+                    RegionDetailBuilder.SampleWater(window, qx, qy, sampleCell, ref outside, out _, out _, out _, out _, out _);
                 return outside;
-            };
+            }
+            sampleDetailHeight = HeightAt;
+            sampleOutside = (x, y) => HeightAt(minEastM + x * (double)cell, minSouthM + y * (double)cell, cell);
 
             Parallel.For(0, n, y =>
             {

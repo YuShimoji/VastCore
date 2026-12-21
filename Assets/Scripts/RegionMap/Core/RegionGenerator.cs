@@ -58,9 +58,11 @@ namespace Vastcore.RegionMap
         }
 
         /// <summary>川として描く流量の下限。解像度が変わっても同じ流域面積になるように換算する。</summary>
-        public static float RiverThreshold(RegionData data)
+        public static float RiverThreshold(RegionData data) => RiverThreshold(data.Resolution);
+
+        internal static float RiverThreshold(int resolution)
         {
-            float scale = data.Resolution / ReferenceResolution;
+            float scale = resolution / ReferenceResolution;
             return 320f * scale * scale;
         }
 

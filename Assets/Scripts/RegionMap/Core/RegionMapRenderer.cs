@@ -75,7 +75,9 @@ namespace Vastcore.RegionMap
         }
 
         internal static byte[] Render(RegionData data, RegionRenderOptions options, int originX, int originY,
-            Func<int, int, float> sampleOutside, byte[] developmentLayer = null, bool preview = false)
+            Func<int, int, float> sampleOutside, byte[] developmentLayer = null, bool preview = false,
+            (float spanMeters, float grainCellMeters, float riverThreshold)? groundPattern = null,
+            Func<int, int, float> sampleGroundSlope = null)
         {
             if (options == null) options = new RegionRenderOptions();
             int n = data.Resolution;
@@ -86,6 +88,10 @@ namespace Vastcore.RegionMap
             var pixels = new byte[count * 4];
             float inv = 1f / (n - 1);
             float riverThreshold = RegionGenerator.RiverThreshold(data);
+            // Chunk climate and flow come from the region, but each LOD samples them on a different grid.
+            float patternStep = groundPattern.HasValue ? cell / groundPattern.Value.spanMeters : inv;
+            float grainStep = groundPattern.HasValue ? cell / groundPattern.Value.grainCellMeters : 1f;
+            float groundRiverThreshold = groundPattern?.riverThreshold ?? riverThreshold;
 
             float altitude = options.SunAltitude * (float)Math.PI / 180f;
             float lz = (float)Math.Sin(altitude);
@@ -238,7 +244,9 @@ namespace Vastcore.RegionMap
                                 }
                                 else
                                 {
-                                    SatelliteLand(data, i, worldX, worldY, u, v, height, slope, seed, riverThreshold,
+                                    SatelliteLand(data, i, (int)Math.Round(worldX * grainStep), (int)Math.Round(worldY * grainStep),
+                                        worldX * patternStep, worldY * patternStep, height, sampleGroundSlope?.Invoke(x, y) ?? slope,
+                                        seed, groundRiverThreshold,
                                         out r, out g, out b);
                                 }
                                 break;
