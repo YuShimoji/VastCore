@@ -1,20 +1,18 @@
 # 品質の盤（自動生成。手で書き換えない）
 
-2026-12-21 17:06 の判定。測定: vastcore.terrain（seed=9, samples=43, commit=b610795）、vastcore.coverage（seed=9）、vastcore.assets（fbx=556, commit=fc836a80）。上から順に直す。生成は `judge.py --board`。直したら同じ測定を回し直し、行が消えることを確かめる。
+2026-12-22 05:48 の判定。測定: vastcore.terrain（seed=9, samples=43, commit=eb9614ee）、vastcore.coverage（seed=9）、vastcore.assets（fbx=556, commit=eb9614ee）。上から順に直す。生成は `judge.py --board`。直したら同じ測定を回し直し、行が消えることを確かめる。
 
 | 順 | 判定 | 基準 | 落ちた数 | 最悪 | 担当 | 直す場所 |
 |---|---|---|---|---|---|---|
-| 1 | fail | `terrain.texture.patch_lines` 地面の色に四角い継ぎはぎの直線が出ない（本人の指摘） | 27/43 | 8.24 ratio | upper | Assets/Scripts/RegionMap/Core/RegionChunkData.cs（BuildDetailData の sx・sy＝最寄りの升の値）と RegionMapRenderer.cs |
-| 2 | fail | `terrain.relief.crest_sharpness` 斜面が滑らかすぎず、稜線と岩の段に鋭さがある（本人の指摘） | 23/23 | 4.7 ratio | upper | Assets/Scripts/RegionMap/Core/RegionChunkData.cs（DetailHeight） |
-| 3 | fail | `terrain.cover.bare_slope` 急な斜面がむき出しでなく、岩屑・露岩・小石で覆われる（本人の指摘） | 23/23 | 1 share | upper | Assets/Scripts/RegionMap/Core/RegionEcologyScatter.cs・Assets/Resources/RegionMap3D/Biomes/*.json |
-| 4 | fail | `terrain.seam.near_albedo` 近景チャンクの境で地面の色・模様が切れない（本人の指摘） | 16/43 | 2.36 ratio | upper | Assets/Scripts/RegionMap/Core/RegionChunkData.cs（RegionMapRenderer.Render に渡す窓と、窓ごとに決まる値） |
-| 5 | fail | `world.coverage.dive_packages` 作り込んだ見た目が世界のどこでも効く（本人の指摘） | 1/1 | 0.309 share | upper | docs/02_design/environment-readiness.json の biomes（面積の大きい順に組み込む） |
-| 6 | fail | `terrain.scale.horizon` 山地に立つと周りの山が大きく見える（本人の指摘） | 11/19 | -4.87 deg | upper | Assets/Scripts/RegionMap/Core/RegionGenerator.cs |
-| 7 | fail | `world.coverage.biome_dive` 広いバイオームほど作り込みが入っている（本人の指摘） | 7/10 | 0 weight | upper | docs/02_design/environment-readiness.json |
-| 8 | fail | `asset.density_consistency` 同じ種類のモデルで細かさがそろう（本人の指摘） | 19/242 | 2.89 log10 | upper | 該当 FBX（粗い側を差し替えるか、細かすぎる側を間引く） |
-| 9 | warn | `terrain.relief.fine_detail` 山肌に歩く大きさの起伏（10〜30 m）がある（本人の指摘） | 8/38 | 0.654 ratio | upper | Assets/Scripts/RegionMap/Core/RegionChunkData.cs（RegionChunkBuilder.DetailHeight） |
-| 10 | warn | `terrain.relief.drainage` 山肌の谷がつながり、水の抜けない窪みが散らばらない（本人の指摘） | 8/23 | 0.0323 share | upper | Assets/Scripts/RegionMap/Core/RegionChunkData.cs（RegionChunkBuilder.DetailHeight） |
-| 11 | warn | `terrain.relief.crest_strength` 稜と谷筋の曲がりが実在の山並みに届く（細部を消して比だけ上げない）（本人の指摘） | 8/23 | 0.173 1/m | upper | Assets/Scripts/RegionMap/Core/RegionChunkData.cs（DetailHeight） |
-| 12 | warn | `terrain.seam.mid_height` 中景チャンクの境で地面の高さがずれない（本人の指摘） | 2/43 | 0.0615 m | upper | Assets/Scripts/RegionMap/Core/RegionChunkData.cs |
-| 13 | warn | `terrain.seam.mid_albedo` 中景チャンクの境で地面の色・模様が切れない（本人の指摘） | 1/43 | 1.41 ratio | upper | Assets/Scripts/RegionMap/Core/RegionChunkData.cs |
-| 14 | warn | `terrain.scale.mountain_relief` 山として塗った所に山の起伏がある（本人の指摘） | 1/1 | 0.607 share | upper | Assets/Scripts/RegionMap/Core/RegionGenerator.cs・RegionSpec.cs（UpliftMeters・MountainAmount とバイオームの決め方） |
+| 1 | fail | `terrain.relief.crest_sharpness` 斜面が滑らかすぎず、稜線と岩の段に鋭さがある（本人の指摘） | 23/23 | 4.7 ratio | upper | Assets/Scripts/RegionMap/Core/RegionChunkData.cs（DetailHeight） |
+| 2 | fail | `terrain.cover.bare_slope` 急な斜面がむき出しでなく、岩屑・露岩・小石で覆われる（本人の指摘） | 23/23 | 1 share | upper | Assets/Scripts/RegionMap/Core/RegionEcologyScatter.cs・Assets/Resources/RegionMap3D/Biomes/*.json |
+| 3 | fail | `world.coverage.dive_packages` 作り込んだ見た目が世界のどこでも効く（本人の指摘） | 1/1 | 0.309 share | upper | docs/02_design/environment-readiness.json の biomes（面積の大きい順に組み込む） |
+| 4 | fail | `terrain.scale.horizon` 山地に立つと周りの山が大きく見える（本人の指摘） | 11/19 | -4.87 deg | upper | Assets/Scripts/RegionMap/Core/RegionGenerator.cs |
+| 5 | fail | `world.coverage.biome_dive` 広いバイオームほど作り込みが入っている（本人の指摘） | 7/10 | 0 weight | upper | docs/02_design/environment-readiness.json |
+| 6 | fail | `asset.density_consistency` 同じ種類のモデルで細かさがそろう（本人の指摘） | 19/242 | 2.89 log10 | upper | 該当 FBX（粗い側を差し替えるか、細かすぎる側を間引く） |
+| 7 | warn | `terrain.relief.fine_detail` 山肌に歩く大きさの起伏（10〜30 m）がある（本人の指摘） | 8/38 | 0.654 ratio | upper | Assets/Scripts/RegionMap/Core/RegionChunkData.cs（RegionChunkBuilder.DetailHeight） |
+| 8 | warn | `terrain.relief.drainage` 山肌の谷がつながり、水の抜けない窪みが散らばらない（本人の指摘） | 8/23 | 0.0323 share | upper | Assets/Scripts/RegionMap/Core/RegionChunkData.cs（RegionChunkBuilder.DetailHeight） |
+| 9 | warn | `terrain.relief.crest_strength` 稜と谷筋の曲がりが実在の山並みに届く（細部を消して比だけ上げない）（本人の指摘） | 8/23 | 0.173 1/m | upper | Assets/Scripts/RegionMap/Core/RegionChunkData.cs（DetailHeight） |
+| 10 | warn | `terrain.seam.near_albedo` 近景チャンクの境で地面の色・模様が切れない（本人の指摘） | 1/43 | 1.42 ratio | upper | Assets/Scripts/RegionMap/Core/RegionChunkData.cs（RegionMapRenderer.Render に渡す窓と、窓ごとに決まる値） |
+| 11 | warn | `terrain.seam.mid_height` 中景チャンクの境で地面の高さがずれない（本人の指摘） | 2/43 | 0.0615 m | upper | Assets/Scripts/RegionMap/Core/RegionChunkData.cs |
+| 12 | warn | `terrain.scale.mountain_relief` 山として塗った所に山の起伏がある（本人の指摘） | 1/1 | 0.607 share | upper | Assets/Scripts/RegionMap/Core/RegionGenerator.cs・RegionSpec.cs（UpliftMeters・MountainAmount とバイオームの決め方） |
