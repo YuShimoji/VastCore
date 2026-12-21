@@ -429,7 +429,11 @@ namespace Vastcore.RegionMap
 
             // 森は木の粒で暗く、開けた土地は淡く
             float forest = RegionNoise.Smooth(0.42f, 0.7f, wet) * RegionNoise.Smooth(1f, 8f, t);
-            float tone = 1.07f + broad * 0.05f + fine * 0.06f + (grain - 0.5f) * 0.05f - forest * (0.13f * grain + 0.03f);
+            // Keep the same mean but avoid cancelling the grain at the forest margin.
+            float tone = 1.07f + broad * 0.05f + fine * 0.06f;
+            tone = coverSlope.HasValue
+                ? tone - forest * 0.095f - (grain - 0.5f) * 0.08f
+                : tone + (grain - 0.5f) * 0.05f - forest * (0.13f * grain + 0.03f);
             r *= tone;
             g *= tone;
             b *= tone;
@@ -441,16 +445,24 @@ namespace Vastcore.RegionMap
             float cliff = RegionNoise.Smooth(0.5f, 0.85f, slope);
             float exposedRock = (1f - 0.55f * forest) * 0.75f;
             float rock = Math.Max(steep * exposedRock, cliff * 0.92f);
+            float light = 0f;
+            float snowLoss = steep;
             if (coverSlope.HasValue)
             {
                 float broadSteep = RegionNoise.Smooth(0.3f, 0.62f, coverSlope.Value);
                 float broadCliff = RegionNoise.Smooth(0.5f, 0.85f, coverSlope.Value);
                 // Keep the short-span response so exposed steep faces do not regain vegetation color.
                 rock = RegionNoise.Lerp(rock, Math.Max(broadSteep * exposedRock, broadCliff * 0.92f), 0.4f);
+                // Let the wider hillside set brightness and snow retention.
+                // A gradual response avoids tracing individual ridges in the albedo.
+                float ground = 0.3f * r + 0.59f * g + 0.11f * b;
+                float exposure = coverSlope.Value / (coverSlope.Value + 0.7f);
+                light = (117f - ground) * (exposure - rock) * 0.9f - (grain - 0.5f) * 8f * rock;
+                snowLoss = exposure;
             }
-            r += (124f - r) * rock;
-            g += (116f - g) * rock;
-            b += (106f - b) * rock;
+            r += (124f - r) * rock + light;
+            g += (116f - g) * rock + light;
+            b += (106f - b) * rock + light;
 
             // 暖かい海岸の砂浜
             if (height < 8f)
@@ -468,7 +480,7 @@ namespace Vastcore.RegionMap
                 ? RegionNoise.Gradient(u * 21f, v * 21f, seed + 41u) * 1.6f
                 : (grain - 0.5f) * 1.2f + fine * 1.6f;
             float snow = 1f - RegionNoise.Smooth(-4.5f, 1.5f, t + snowPattern + broad * 0.8f);
-            snow *= 1f - steep * 0.4f;
+            snow *= 1f - snowLoss * 0.4f;
             r += (240f - r) * snow;
             g += (243f - g) * snow;
             b += (248f - b) * snow;
