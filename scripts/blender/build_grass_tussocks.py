@@ -28,12 +28,50 @@ def _blender_worker(out_dir: Path, preview_dir: str) -> None:
             bsdf.inputs["Roughness"].default_value = 0.74
         return mat
 
-    def build_variant(variant_name, seed, n_blades, n_heads, radius_xy, h_range, w_range, arch_range, lod1=False):
+    def build_variant(variant_name, seed, n_blades, n_heads, radius_xy, h_range, w_range, arch_range, lod1=False, keep_blades=None, keep_heads=None):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         rng = np.random.default_rng(seed)
 
         mat_blade = ensure_material("Mat_Grass_LushBlade", (0.28, 0.37, 0.14))
         mat_ochre = ensure_material("Mat_Grass_SeededOchre", (0.64, 0.56, 0.27))
+
+        def pick_lod1_specs(specs, keep_count):
+            if not specs or keep_count >= len(specs):
+                return list(specs)
+
+            def extents(spec):
+                rx, ry, rz, height, _base_w, arch_len, azim, _roll, is_head = spec
+                ca, sa = math.cos(azim), math.sin(azim)
+                xs, ys, zs = [], [], []
+                for j in range(7):
+                    t = j / 6
+                    z = rz + height * (t if is_head else t * (1.44 - 0.46 * t))
+                    bend = arch_len * (t ** 1.55)
+                    xs.append(rx + ca * bend)
+                    ys.append(ry + sa * bend)
+                    zs.append(z)
+                return min(xs), max(xs), min(ys), max(ys), min(zs), max(zs)
+
+            bounds = [extents(s) for s in specs]
+            chosen = set()
+            for axis_idx, use_max in ((0, False), (1, True), (2, False), (3, True), (4, False), (5, True)):
+                fn = max if use_max else min
+                best_i = fn(range(len(specs)), key=lambda idx: bounds[idx][axis_idx])
+                chosen.add(best_i)
+            step = max(1, len(specs) // max(1, keep_count))
+            for idx in range(0, len(specs), step):
+                if len(chosen) >= keep_count:
+                    break
+                chosen.add(idx)
+            for idx in range(len(specs)):
+                if len(chosen) >= keep_count:
+                    break
+                chosen.add(idx)
+            out = []
+            for idx in sorted(chosen):
+                rx, ry, rz, h, bw, arch, azim, roll, is_head = specs[idx]
+                out.append((rx, ry, rz, h, bw * 1.40, arch, azim, roll, is_head))
+            return out
 
         def create_blade_mesh(mesh_name, blades_spec, mat):
             verts = []
@@ -145,6 +183,12 @@ def _blender_worker(out_dir: Path, preview_dir: str) -> None:
             roll = rng.uniform(-0.4, 0.4)
             head_specs.append((rx, ry, rz, h, bw, arch, azim, roll, True))
 
+        if lod1:
+            if keep_blades is not None:
+                blade_specs = pick_lod1_specs(blade_specs, keep_blades)
+            if keep_heads is not None:
+                head_specs = pick_lod1_specs(head_specs, keep_heads)
+
         if "seeded" in variant_name:
             split = len(blade_specs) // 2
             create_blade_mesh(f"GrassBlades_{variant_name}", blade_specs[:split], mat_blade)
@@ -208,7 +252,11 @@ def _blender_worker(out_dir: Path, preview_dir: str) -> None:
     ]
     for vname, seed, nb, nh, rad, hr, wr, ar in configs:
         build_variant(vname, seed, nb, nh, rad, hr, wr, ar, lod1=False)
-        build_variant(vname, seed + 50, max(24, nb // 3), max(0, nh // 3), rad, hr, (wr[0] * 1.35, wr[1] * 1.45), ar, lod1=True)
+        build_variant(
+            vname, seed, nb, nh, rad, hr, wr, ar, lod1=True,
+            keep_blades=max(24, nb // 3),
+            keep_heads=max(1, nh // 3) if nh > 0 else 0,
+        )
 
 
 def main():

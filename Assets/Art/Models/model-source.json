@@ -1235,8 +1235,8 @@
     },
     {
       "fbx": "RUB/rub_concrete_debris/slab_with_rebar_lod1.fbx",
-      "fbxSha256": "804fb71d0d793fd527adaae89e6c25812c8a2e06b10c440f3159a6bc33deb69a",
-      "triangles": 948,
+      "fbxSha256": "fafe2c940776e71833f1be907b249fa91f3aeda494b03db55ffe0db0e009096f",
+      "triangles": 1068,
       "source": "VastCore original",
       "converter": "scripts/build-ds011-field-props.py (Blender 5.2.0 LTS)",
       "reference": "https://polyhaven.com/a/concrete_road_barrier_02"

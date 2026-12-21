@@ -56,12 +56,22 @@ def broken_concrete(lod):
     for i, (point, size) in enumerate(casts):
         dressed_block("Broken concrete slab", point, size,
                       ("Survey_Concrete", "Concrete_Fracture", "Survey_Concrete")[i % 3], rng, .075)
-    for i in range(21 if lod == 0 else 8):
+    chips = []
+    for i in range(21):
         t = rng.random() * math.tau
         radius = rng.uniform(.63, 1.27)
         width = rng.uniform(.10, .24)
-        dressed_block("Aggregate chip", (radius * math.cos(t), .83 * radius * math.sin(t), -.035),
-                      (width, width * .73, width * .57), "Concrete_Fracture", rng, .023)
+        chips.append(dressed_block("Aggregate chip", (radius * math.cos(t), .83 * radius * math.sin(t), -.035),
+                                   (width, width * .73, width * .57), "Concrete_Fracture", rng, .023))
+    if lod != 0:
+        chip_bounds = [bounds([c]) for c in chips]
+        keep = set(range(min(8, len(chips))))
+        for axis in range(3):
+            keep.add(min(range(len(chips)), key=lambda idx: chip_bounds[idx][0][axis]))
+            keep.add(max(range(len(chips)), key=lambda idx: chip_bounds[idx][1][axis]))
+        for idx, obj in enumerate(chips):
+            if idx not in keep:
+                bpy.data.objects.remove(obj, do_unlink=True)
     for i in range(3):
         x = -.78 + i * .28
         path = [(x, -.21, .37), (x + .04, -.32, .41), (x + .09, -.53, .35),
