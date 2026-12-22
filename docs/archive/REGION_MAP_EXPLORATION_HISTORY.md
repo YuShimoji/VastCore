@@ -1775,3 +1775,57 @@ Weather Makerを使う通常の見回しでは、立ち上がりを待った後�
 - 地表の第1段（2026-12-09 着手、2026-12-12 完了）：本編の `RegionBiomeSurface.hlsl` の草・土・岩の線形混合を `VastcoreHeightBlend3` の高さ混合に替えた（`cae923c5`）。2026-12-12 の視覚確認枠（写し、HEAD `a959fce5` に当てて前後比較）でコンパイルが通り、草原・川・湖で退行なし。本人「合格線を見直す」で直線の境界を合格線から外して閉じた。道・岩と草の境に残る直線（草の被りの切り口と、草と共有の `GrasslandTrailWear`）は持ち主未定の見た目の課題として [README](<D:/AI-Runs/VastCore/ground-blend-stage1/README.md>) の合格線の節に残す。水際の濡れの帯（Core `RegionShoreBand` は `8a6d00ed`、接続は `stage2-shore.patch`・`stage2-core-r2.patch`）は2巡で不合格で、本人の判断待ち：川では岸に崩れた暗い帯が出たが、湖では岸の外に幅30 m 前後の暗い斑と空を映す青い四角が出た。水面の描かれない平らな岸まで「水の頂点」と判定していると見ており、直すなら水面メッシュの範囲と判定を揃える。待ち列には戻していない。
 
 - 2D鳥瞰図（2026-12-09 本人承認 案A）：厳格評価で、中域（×4〜×64）と街の外を最重大とした。案A（中域の土地被覆層）を `54b6af10` で実装後、2026-12-10（round4）で残り不足4点を解消：広域川溝の局所平滑化＋滑らかな川筋沿いの谷断面（灰色の帯を除去）、乾燥地の被覆拡充（乾燥灌木・赤土・淡色礫原・河畔木/緑帯・乾燥露岩）、280 m 中林班・55 m 群落・個体連続色による 4 m/px 林の一様さ解消、湖岸符号場（`lakeSign`）3次補間・岸辺すり合わせによる段差0（`RegionMapPreview` で seed 7/8/9・湖 8 km 目視確認、窓の作成＋描画比 1.15〜1.19、既定フラグ off 不変）。Unity EditMode は別 Unity 稼働中のため未実行。都市の見分け・幹線の行き止まりは案B（未承認）。評価・合格線は [SP-021 4.3節](02_design/REGION_MAP_EXPLORATION_SPEC.md#43-2026-12-09-2d鳥瞰図の厳格評価と案a)。
+
+## 2026-12-22 文書の容量のために正本から移した行（原文のまま）
+
+`docs/runtime-state.md` から。
+
+- 生態の層（2026-12-08）：草タイル接続（`d579f12a`）・多バイオーム（`7112ba12`）・B-2 デカール（`af9f6491`）完了。草の段1（12-09、本人「夏の混生草原」）は風・中景の塊・色・上空の間引き・遠景の細板（`b2a7d284`、[比較](<D:/AI-Runs/VastCore/grass-quality/index.html>)）。本人「全工程」で段3（16種の専用アトラス、`89ebae0b`）と段2の Core（15 m 内の本物の葉、`e4f1bb4d`）を commit。[段2・3](<D:/AI-Runs/VastCore/grass-quality/stage2/README.md>)は本人不合格、適用しない。[SP-011 植生共通基盤](02_design/ECOSYSTEM_GENERATION_SPEC.md)を独立ラインとして開始（12-13）。[構造試作](<D:/AI-Runs/VastCore/VC-20261212-GRASS-QUALITY-RECOVERY/index.html>)は群落の平坦化・横段・別視点の板で差し戻し、性能未検証。[G0実写観察版](<D:/AI-Runs/VastCore/vegetation-organs/index.html>)（`28403615`）は逆光改善、葉舌の白片・房の反復・俯瞰の横段が残りG1保留。[12-22 SP-011・VCL-005](<D:/AI-Runs/VastCore/meadow-comparison/routes/index.html>)はDを制作基準に地表・麦の距離切替・丘の分割と通路を統合（fcd9c443）。38・49・39・22で通常地図から30m往復・再降下とOFFを確認。既定OFF、統合美術未採択。遠い草の反復と広い露岩が残る。厳密計測はHarvest-VCL005でGPU待ち（routes/harvestFinalを使用）。残りは木の層の素材、レジストリ再焼き込み、`UrbanMainStreet` 再撮影。
+
+`docs/02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md`（DS-011）9節から。相対リンクは `docs/02_design/` 基準。
+
+### 9. 現代の混在街路と入れる建物
+
+本人選択「混在街路を軸にする（推奨）」。[三軒茶屋の小区画の商業棟](https://www.keyoperation.com/en/archives/projects/the-city-sangenjaya/)から路面店・上階の間口と窓の奥行き、[虎ノ門の業務棟](https://www.mori.co.jp/en/projects/toranomonhills/business-tower/)からガラスの上階と低層部の使い分けを参照した。生成した[設計時の完成イメージ](<D:/AI-Runs/VastCore/modern-city-block/design-directions.png>)の右列が混在街路。
+
+#### 9.1 組み立てと確認
+
+- [Modern City Kit](../../Assets/Art/ModernCity/)の `ModernCity.unity` または `Vastcore > Modern City > Open Sample`。PlayしてGameビューをクリックし、WASDとマウス、または左右スティックで歩く。Escでマウス解放。
+- `Variants` の `Street block` はseed・街路形・Props密度、`Building` は間口・奥行き・階数・外装・屋根・階用途を選ぶ。`Assembled` と単体Prefabは直接置ける。
+- 幅・奥行き4 m、階高3 m。外装の底面中央が原点で正面は−Z。床上端に合わせ、階段上に4 m角の開口と柵、上り終端に床を置く。主要入口1.84 m、搬入口1.46 m。歩行カプセル幅0.68 m・高1.8 m。
+- `Export Asset Package` はキット内の部材・シーン・コード・画像を配布する。Unity 6000.3.6f1、URP 17.3.0、Input System 1.18.0。出所は `Modern City Kit.txt` と画像台帳。DS-011・SP-021は各入口から使う。
+- Unityに `-batchmode -projectPath <VastCore> -executeMethod Vastcore.ModernCity.Editor.CityReview.BuildCaptureAndPlayFromCommandLine -cityOutput <出力先>` を渡すと、再生成・撮影・書き出し・Playを確認できる。[CityReview](../../Assets/Art/ModernCity/Editor/CityReview.cs)
+
+#### 9.2 次の人工物キットへ持ち越す検証
+
+単色で輪郭・歩道・開口・床・階段を確認し、店頭・室内・搬入口・屋上を配置。車道の端・カフェの空床・階段灯の飽和は、小広場・客席と陳列・低い階段灯で直した。敷居との重なりを避ける舗装の差は28 mm。
+
+棚・椅子・照明で用途を表す。別配置を含む2地点の遠・中・近を同じカメラと日照で撮り、室内まで歩いて輪郭・仕上げ・通行・生成・描画を確認。
+
+初版は建築32・街路8・Props 71・組立見本3。seed 417／1031の各9棟で正面・搬入口と階の22／23接続を確認し、メニューからPlayしてカフェへ入った。Props拡充時の描画＋1画素読み戻し中央値の増分はRTX 4060 Ti・1600×900で0.93／1.03 ms。GPU単独は未計測。[初版比較](<D:/AI-Runs/VastCore/modern-city-block/review.html>)
+
+検証用作業ツリー `C:\Users\PLANNER007\.codex\worktrees\modern-city-block\VastCore` はチャット既定。正本へ反映済み（`803a724`）。既定解除後にアーカイブ可。
+
+#### 9.3 角のカフェ
+
+[前後と参考の比較](<D:/AI-Runs/VastCore/modern-city-block/corner-cafe/review.html>)はseed 417の4視点を同じ露出・太陽高度38°で撮影。窓約0.56 m・扉約0.67 mの引き込み、石目地、木の庇裏、敷居を調整。歩道から商品と席、入口から注文台と階段口を確認。Playで注文台を経由して+3 mに上がり、歩道に戻った。
+
+4 m幅・3 m高の部材を使い、16 mのカフェとseed 1031の12 mの店舗で窓・入口・庇・階段口・什器のPrefab 7種を共有した。配布版は建築36、街路8、Props 77、組立見本3。残差は石の色むら、映り込み、室内光。開口断面を先に撮り、什器を窓越しと入口から見て、別間口で視線と通行を確認。
+
+#### 9.4 街区全体と別プロジェクトへの配布
+
+[前後比較](<D:/AI-Runs/VastCore/modern-city-block/district-release/review.html>)は両seedの遠・中・近、太陽高度60／38／20／10°。4 m格子で9棟を裏道につなぎ、3棟の最上階を1ベイ後退。後退は俯瞰・見上げ、延長は東の歩道に効いた。木の庇と棚、水平庇と受付、荷役表示で用途を分け、樹木・下向き照明・反射を調整。[公開デモ](https://alleybits.itch.io/japan-street-modular-pack-low-poly-town/devlog/1772165/building-a-japanese-street-from-one-modular-kit)
+
+配布は建築41・街路12・Props 80・組立見本3。階段22／23接続、Playでカフェ・正面受付・搬入口から+3 m往復。別URPプロジェクトでPlayし、seed 1031に12 m受付と16 m物販を配置。材質が乱れた生成直後の画像は、保存・別起動で撮り直した。
+
+RTX 4060 Ti・1600×900で描画＋1画素読み戻しの中央値は俯瞰18.70→9.09 ms、交差点12.36→8.64 ms、受付7.70→8.82 ms。変更後の俯瞰で樹木を近景固定すると12.00 ms。見本の反射をベイク。残差は映り込み、石の濃淡、間接光、外周密度。
+
+#### 9.5 外周・屋根線と仕上げ
+
+[前回](<D:/AI-Runs/VastCore/modern-city-block/perimeter/review.html>)では東3棟と南の作業棟、店前広場、石の濃淡とUVずらし、街路4区間の反射と室内860点の間接光を追加。見込み35〜55分、別URPのPlayまで33分。
+
+[固定比較と配布](<D:/AI-Runs/VastCore/modern-city-block/street-finish/review.html>)。遠景専用の外壁2型を16配置。舗装と植栽をつなぎ、後退・コーニス・採光屋根に段違いの塔屋を追加。石の法線、樹冠、ガラスを調整し、中央の反射は256 px/面。棚と受付の光を分け、階段口のプローブを追加（計946点）。
+
+両seed13棟・階段30／32接続。東交差点から業務棟+3 mへPlayで往復し、別URPで12 m受付と16 m物販を保存・再オープン。東交差点で背景あり／なし7.04／7.05 ms（組内差中央値+0.37 ms、RTX 4060 Ti、描画と1画素読み戻し）。街路と背景の境目、映る細枝、什器の接地影に差が残る。
+
+単色の背景と屋根を撮り分け、空の反射と間接光の入切で原因を確かめる。別間口は保存・再起動し、固定撮影とPlayで通行を確認する。新配置の反射は初回Play、間接光は照明ウィンドウで焼く。

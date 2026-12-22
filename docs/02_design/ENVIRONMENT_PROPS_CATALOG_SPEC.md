@@ -263,48 +263,67 @@ Props Proof は同じ配置に `DS011_Props_Proof`（仮形状）と `DS011_Prop
 
 [seed 9の通常配置での撮影結果](<D:/AI-Runs/VastCore/ds011-glb-fbx-20261127/seed9-placement/props-proof-report.txt>)では、筋交い入り木箱の敷木2本と蓋の高さの差は最大0.043 cm。斜度30.6°の瓦礫は地面に触れる28片の最低点を地表から0.3〜1.2 cm下へ収め、上の2片は支持する石に追従させた。
 
-## 9. 現代の混在街路と入れる建物
+## 9. 現代の混在街路と入れる建物（移動）
 
-本人選択「混在街路を軸にする（推奨）」。[三軒茶屋の小区画の商業棟](https://www.keyoperation.com/en/archives/projects/the-city-sangenjaya/)から路面店・上階の間口と窓の奥行き、[虎ノ門の業務棟](https://www.mori.co.jp/en/projects/toranomonhills/business-tower/)からガラスの上階と低層部の使い分けを参照した。生成した[設計時の完成イメージ](<D:/AI-Runs/VastCore/modern-city-block/design-directions.png>)の右列が混在街路。
+制作・確認・配布の記録は[履歴](../archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-12-22-文書の容量のために正本から移した行原文のまま)へ原文のまま移した。入口は `Vastcore > Modern City > Open Sample`（`Assets/Art/ModernCity/`）。
 
-### 9.1 組み立てと確認
+## 10. モデルの使用・編集・補給（2026-12-22 本人承認）
 
-- [Modern City Kit](../../Assets/Art/ModernCity/)の `ModernCity.unity` または `Vastcore > Modern City > Open Sample`。PlayしてGameビューをクリックし、WASDとマウス、または左右スティックで歩く。Escでマウス解放。
-- `Variants` の `Street block` はseed・街路形・Props密度、`Building` は間口・奥行き・階数・外装・屋根・階用途を選ぶ。`Assembled` と単体Prefabは直接置ける。
-- 幅・奥行き4 m、階高3 m。外装の底面中央が原点で正面は−Z。床上端に合わせ、階段上に4 m角の開口と柵、上り終端に床を置く。主要入口1.84 m、搬入口1.46 m。歩行カプセル幅0.68 m・高1.8 m。
-- `Export Asset Package` はキット内の部材・シーン・コード・画像を配布する。Unity 6000.3.6f1、URP 17.3.0、Input System 1.18.0。出所は `Modern City Kit.txt` と画像台帳。DS-011・SP-021は各入口から使う。
-- Unityに `-batchmode -projectPath <VastCore> -executeMethod Vastcore.ModernCity.Editor.CityReview.BuildCaptureAndPlayFromCommandLine -cityOutput <出力先>` を渡すと、再生成・撮影・書き出し・Playを確認できる。[CityReview](../../Assets/Art/ModernCity/Editor/CityReview.cs)
+本人「レガシー化した草の一枚モデルなど使用し続けていることで景観に影響がでているため、モデルの使用を体系化してほしいです。」選択は、自作レシピ＋共通変形／草原の草と木から／旧い板草は先に外す。データの正本はカタログJSON。
 
-### 9.2 次の人工物キットへ持ち越す検証
+### 10.1 使用の規則
 
-単色で輪郭・歩道・開口・床・階段を確認し、店頭・室内・搬入口・屋上を配置。車道の端・カフェの空床・階段灯の飽和は、小広場・客席と陳列・低い階段灯で直した。敷居との重なりを避ける舗装の差は28 mm。
+| `lifecycle` | 意味 | 新規使用 |
+|---|---|---|
+| `accepted` | 本人の採択記録がある。`acceptance` に対象の変種と出典を書く | 可 |
+| `candidate` | 採択記録が無い既存品・新作 | 可（比較・試作） |
+| `legacy` | 置き換え対象。`replacedBy` と残りの使用数を `legacyLedger` に書く | 不可 |
+| `retired` | 使用0件。資産を消してよい | 不可 |
 
-棚・椅子・照明で用途を表す。別配置を含む2地点の遠・中・近を同じカメラと日照で撮り、室内まで歩いて輪郭・仕上げ・通行・生成・描画を確認。
+- `legacyLedger.assets[].uses` はファイルごとの出現数（`match` の語の合計）。検査は、一覧に無いファイルと増えた数を失敗にする。減ったら一覧も減らす。増やす変更はしない。
+- 素材名だけでなく GUID と呼び出し口（`RegionGrasslandCover.AddTo`・`grassScatter`・`RegionPlantView`）も数える。素材名を書かずに板を呼べるため。
+- 外す順：通常ダイブ → 環境パッケージ5件・道路・砂丘を、置き換え後に1件ずつ。
 
-初版は建築32・街路8・Props 71・組立見本3。seed 417／1031の各9棟で正面・搬入口と階の22／23接続を確認し、メニューからPlayしてカフェへ入った。Props拡充時の描画＋1画素読み戻し中央値の増分はRTX 4060 Ti・1600×900で0.93／1.03 ms。GPU単独は未計測。[初版比較](<D:/AI-Runs/VastCore/modern-city-block/review.html>)
+### 10.2 レシピ
 
-検証用作業ツリー `C:\Users\PLANNER007\.codex\worktrees\modern-city-block\VastCore` はチャット既定。正本へ反映済み（`803a724`）。既定解除後にアーカイブ可。
+`Assets/Art/PropRecipes/<id>.json`。焼いた結果は8節の `Assets/Art/Models/<Domain>/<CatalogId>/<変種>_lodN` に置く。
 
-### 9.3 角のカフェ
+```json
+{ "schemaVersion": 1, "id": "meadow_round_broadleaf", "family": "tree", "catalogId": "nat_meadow_broadleaf",
+  "seed": 1200, "variants": 4,
+  "params": { "heightM": [6.0, 9.0], "trunkRadiusM": [0.16, 0.24], "crownShape": "round" },
+  "deform": { "lean": [0.0, 0.15], "wind": 0.1 },
+  "lods": [ { "maxM": 60, "leafKeep": 1.0, "leafScale": 1.0 }, { "maxM": 250, "leafKeep": 0.3, "leafScale": 1.8 } ],
+  "sources": [ "https://..." ] }
+```
 
-[前後と参考の比較](<D:/AI-Runs/VastCore/modern-city-block/corner-cafe/review.html>)はseed 417の4視点を同じ露出・太陽高度38°で撮影。窓約0.56 m・扉約0.67 mの引き込み、石目地、木の庇裏、敷居を調整。歩道から商品と席、入口から注文台と階段口を確認。Playで注文台を経由して+3 mに上がり、歩道に戻った。
+| family | `params` |
+|---|---|
+| `tree` | `heightM` `trunkRadiusM` `crownBaseM` `crownShape`（round／oval／cone／flat／wind） `crownWidthM` `branchAngleDeg` `branchDensity` `upTropism` `leafSizeM` `leafAmount` `deadRatio` |
+| `shrub` | `heightM` `spreadM` `stems` `branchDensity` `leafSizeM` `leafAmount` `trim` `deadRatio` |
+| `grass` | `heightM` `tillers` `bladeWidthM` `bend` `panicleRatio` `dryRatio` `spreadM` |
 
-4 m幅・3 m高の部材を使い、16 mのカフェとseed 1031の12 mの店舗で窓・入口・庇・階段口・什器のPrefab 7種を共有した。配布版は建築36、街路8、Props 77、組立見本3。残差は石の色むら、映り込み、室内光。開口断面を先に撮り、什器を窓越しと入口から見て、別間口で視線と通行を確認。
+- 値は数値か `[最小, 最大]`。変種の値は `hash(seed, 変種番号, 引数名)` で引く。引数を足しても他の値を動かさない。
+- 未知の引数・範囲の逆転・`sources` の無いレシピは読み込みで拒否する。`leafKeep` を減らした分は `leafScale` で補い、葉の総面積を保つ。
+- 全LODは同じ骨格・同じ根元から作る。
 
-### 9.4 街区全体と別プロジェクトへの配布
+### 10.3 共通変形
 
-[前後比較](<D:/AI-Runs/VastCore/modern-city-block/district-release/review.html>)は両seedの遠・中・近、太陽高度60／38／20／10°。4 m格子で9棟を裏道につなぎ、3棟の最上階を1ベイ後退。後退は俯瞰・見上げ、延長は東の歩道に効いた。木の庇と棚、水平庇と受付、荷役表示で用途を分け、樹木・下向き照明・反射を調整。[公開デモ](https://alleybits.itch.io/japan-street-modular-pack-low-poly-town/devlog/1772165/building-a-japanese-street-from-one-modular-kit)
+量は0〜1。種類（各 props の `deformClass`）ごとの上限と、量1の実寸は `deformStandard`。上限の数値は開発担当の初期値で、本人の採用ではない。
 
-配布は建築41・街路12・Props 80・組立見本3。階段22／23接続、Playでカフェ・正面受付・搬入口から+3 m往復。別URPプロジェクトでPlayし、seed 1031に12 m受付と16 m物販を配置。材質が乱れた生成直後の画像は、保存・別起動で撮り直した。
+- 適用順は taper→twist→bend→lean→wind→sag→noise→wear→groundFit で固定。順を変えると形が変わるため、画面でも選ばせない。
+- 頂点の**位置と seed だけ**から移動量を決め、頂点番号を使わない。LODで頂点数が違っても輪郭が揃う。
+- 上限を超えた量は丸めずに拒否する。全て0なら入力と完全に一致する。法線は変形の局所の傾きから計算し直す。
+- 焼く時だけ掛ける。実行時の処理は増やさない。
 
-RTX 4060 Ti・1600×900で描画＋1画素読み戻しの中央値は俯瞰18.70→9.09 ms、交差点12.36→8.64 ms、受付7.70→8.82 ms。変更後の俯瞰で樹木を近景固定すると12.00 ms。見本の反射をベイク。残差は映り込み、石の濃淡、間接光、外周密度。
+### 10.4 `worldMatrix`（要る物の表）
 
-### 9.5 外周・屋根線と仕上げ
+1行＝土地×層×物。`id`・`biomes`・`landUse`・`layer`・`role`・`nameJa`・`example`（実在の種・型）・`sources`（URL）・`sizeM`（[最小, 最大]）・`densityPerHa`・`habitat`（湿り・傾斜・標高）・`bands`（0–18／18–60／60–150／150 m〜の表現）・`params`・`deformClass`・`supply`・`catalogId`・`route`・`priority`。
+層が要らない土地は `notNeeded` に `biome`・`layer`・`reason` を書く。`biomes` の全区分×全層が、行か `notNeeded` のどちらかに当たれば完了。未作成の物を `props` に入れない（`props` は実在する物の一覧）。
 
-[前回](<D:/AI-Runs/VastCore/modern-city-block/perimeter/review.html>)では東3棟と南の作業棟、店前広場、石の濃淡とUVずらし、街路4区間の反射と室内860点の間接光を追加。見込み35〜55分、別URPのPlayまで33分。
+### 10.5 補給と散布
 
-[固定比較と配布](<D:/AI-Runs/VastCore/modern-city-block/street-finish/review.html>)。遠景専用の外壁2型を16配置。舗装と植栽をつなぎ、後退・コーニス・採光屋根に段違いの塔屋を追加。石の法線、樹冠、ガラスを調整し、中央の反射は256 px/面。棚と受付の光を分け、階段口のプローブを追加（計946点）。
-
-両seed13棟・階段30／32接続。東交差点から業務棟+3 mへPlayで往復し、別URPで12 m受付と16 m物販を保存・再オープン。東交差点で背景あり／なし7.04／7.05 ms（組内差中央値+0.37 ms、RTX 4060 Ti、描画と1画素読み戻し）。街路と背景の境目、映る細枝、什器の接地影に差が残る。
-
-単色の背景と屋根を撮り分け、空の反射と間接光の入切で原因を確かめる。別間口は保存・再起動し、固定撮影とPlayで通行を確認する。新配置の反射は初回Play、間接光は照明ウィンドウで焼く。
+- 経路は `reuse`→`cc0`→`recipe` の順。`cc0` は Poly Haven と ambientCG。承認済みの取得12点は [VPR-008](../../board/cards/VPR-008.md)。それ以外と岩・崖は取得前に本人へ聞く。有料・クラウド生成は使わない。
+- 散布は `Biomes/*.json` の層のまま。層に `mix`（`[{ "catalogId": "...", "weight": 1.0 }]`）だけ足す。無ければ今の選び方。
+- 草原の距離分担：0〜18 m 立体の草と草花、18〜60 m 同じ根元の簡略株、60〜150 m 群落の低い塊と低木、150 m〜 地表と木の遠景（株は置かない）。
+- 作業は [VPR-001〜012](../../board/cards/VPR-001.md)。次のバイオームは草原の本人採否の後に決める。

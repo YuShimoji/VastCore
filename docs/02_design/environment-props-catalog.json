@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "specId": "DS-011",
-  "lastUpdated": "2026-12-21",
+  "lastUpdated": "2026-12-22",
   "project": "VastCore",
   "technicalStandards": {
     "unitScale": "1_unit_eq_1_meter",
@@ -46,9 +46,150 @@
     { "id": "SET", "nameJa": "生活痕・拠点・野営", "description": "テント・炉・作業机・道標・ランタン等のスケール感と物語性を与える要素" },
     { "id": "EXP", "nameJa": "探索目標・巨大構造物周辺", "description": "モノリス破片・祭壇・観測標・彫像碑等の探索ゲーム/ランドマーク連動要素" }
   ],
+  "deformStandard": {
+    "operations": ["taper", "twist", "bend", "lean", "wind", "sag", "noise", "wear", "groundFit"],
+    "atAmountOne": { "taper": "tip_scale_0.4", "twist": "90deg_over_height", "bend": "45deg_at_tip", "lean": "25deg", "wind": "0.35_height_offset_at_tip_quadratic", "sag": "0.15_span_drop_at_midspan", "noise": "0.08_of_largest_dimension", "wear": "0.06_of_smallest_dimension_at_bounds_corners", "groundFit": "base_follows_given_plane_fades_out_at_0.3_height" },
+    "maxAmount": {
+      "tree": { "taper": 0.3, "twist": 0.3, "bend": 0.5, "lean": 0.6, "wind": 1.0, "sag": 0.2, "noise": 0.2, "wear": 0.0, "groundFit": 0.5 },
+      "shrub": { "taper": 0.3, "twist": 0.4, "bend": 0.6, "lean": 0.6, "wind": 1.0, "sag": 0.4, "noise": 0.4, "wear": 0.0, "groundFit": 1.0 },
+      "grass": { "taper": 0.3, "twist": 0.6, "bend": 1.0, "lean": 0.6, "wind": 1.0, "sag": 0.6, "noise": 0.3, "wear": 0.0, "groundFit": 1.0 },
+      "rock": { "taper": 0.0, "twist": 0.0, "bend": 0.0, "lean": 0.0, "wind": 0.0, "sag": 0.0, "noise": 0.6, "wear": 1.0, "groundFit": 1.0, "stretch": 1.25 },
+      "masonry": { "taper": 0.0, "twist": 0.0, "bend": 0.0, "lean": 0.2, "wind": 0.0, "sag": 0.0, "noise": 0.2, "wear": 1.0, "groundFit": 0.0 },
+      "woodMember": { "taper": 0.2, "twist": 0.3, "bend": 0.4, "lean": 0.5, "wind": 0.0, "sag": 0.6, "noise": 0.3, "wear": 1.0, "groundFit": 0.3 },
+      "rigidBox": { "taper": 0.0, "twist": 0.0, "bend": 0.0, "lean": 0.0, "wind": 0.0, "sag": 0.3, "noise": 0.0, "wear": 1.0, "groundFit": 0.0 },
+      "metal": { "taper": 0.0, "twist": 0.1, "bend": 0.3, "lean": 0.3, "wind": 0.0, "sag": 0.3, "noise": 0.1, "wear": 0.5, "groundFit": 0.0 },
+      "fabric": { "taper": 0.2, "twist": 0.2, "bend": 0.3, "lean": 0.2, "wind": 0.5, "sag": 1.0, "noise": 0.6, "wear": 0.0, "groundFit": 1.0 },
+      "none": { "taper": 0.0, "twist": 0.0, "bend": 0.0, "lean": 0.0, "wind": 0.0, "sag": 0.0, "noise": 0.0, "wear": 0.0, "groundFit": 0.0 }
+    }
+  },
+  "legacyLedger": {
+    "scan": { "roots": ["Assets", "scripts"], "extensions": [".asset", ".cs", ".hlsl", ".json", ".mat", ".prefab", ".py", ".shader", ".unity"], "exclude": ["Assets/Resources/RegionMap3D/texture-source.json", "Assets/Resources/Stamps/", "scripts/check-prop-usage.py"] },
+    "assets": [
+      {
+        "id": "board_meadow_tussocks",
+        "nameJa": "旧い草株の板アトラス",
+        "kind": "texture",
+        "lifecycle": "legacy",
+        "match": ["MeadowTussocks", "dbb9535304ec468ab5d81ebf169265b5"],
+        "replacedBy": ["nat_grass_tussock"],
+        "uses": {
+          "Assets/Art/EnvironmentPackages/RiverGravelBar/Materials/LowGrass-9f0a4801be.mat": 1,
+          "Assets/Art/EnvironmentPackages/RiverGravelBar/Materials/StrawGrass-00053a9b5e.mat": 1,
+          "Assets/Art/EnvironmentPackages/RiverGravelBar/layout.json": 3,
+          "Assets/Art/EnvironmentPackages/RiverGravelBar/model-source.json": 1,
+          "Assets/Art/EnvironmentPackages/RoadDrainage/Materials/LowGrass-9f0a4801be.mat": 1,
+          "Assets/Art/EnvironmentPackages/RoadDrainage/Materials/StrawGrass-00053a9b5e.mat": 1,
+          "Assets/Art/EnvironmentPackages/RoadDrainage/layout.json": 3,
+          "Assets/Art/EnvironmentPackages/WoodlandDeadwood/layout.json": 1,
+          "Assets/Resources/RegionMap3D/RegionGrasslandCover.shader": 7,
+          "Assets/Scripts/RegionMap/View/RegionGrasslandCover.cs": 3,
+          "Assets/Scripts/RegionMap/View/RegionPlantView.cs": 2,
+          "Assets/Scripts/RegionMap/View/RegionWoodlandView.cs": 1,
+          "scripts/build-props-inventory.py": 2
+        }
+      },
+      {
+        "id": "board_meadow_clumps",
+        "nameJa": "草の塊の板アトラス（地域版を含む）",
+        "kind": "texture",
+        "lifecycle": "legacy",
+        "match": ["MeadowClumps", "5f97a12dc48b4ed7b6f310a9520c128d", "817a9d34296648b99b79a680199950d1"],
+        "replacedBy": ["nat_grass_tussock"],
+        "uses": {
+          "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/Materials/Grasses-e5ac30c6c5.mat": 1,
+          "Assets/Art/EnvironmentPackages/UrbanSuburbanResidential/layout.json": 152,
+          "Assets/Resources/RegionMap3D/RegionGrasslandCover.shader": 11,
+          "Assets/Scripts/RegionMap/View/RegionGrasslandCover.cs": 2,
+          "scripts/bake-meadow-clump.py": 7,
+          "scripts/build-urban-suburban-residential.py": 1
+        }
+      },
+      {
+        "id": "board_desert_plants",
+        "nameJa": "乾燥地の草・低木の板アトラス",
+        "kind": "texture",
+        "lifecycle": "legacy",
+        "match": ["DesertPlants", "2a9c48f8b12340d78e402f16096aec51"],
+        "replacedBy": ["nat_grass_tussock", "nat_meadow_shrub"],
+        "uses": {
+          "Assets/Scripts/RegionMap/View/RegionPlantView.cs": 1,
+          "scripts/bake-region-plants.py": 1
+        }
+      },
+      {
+        "id": "mesh_meadow_curtain",
+        "nameJa": "横長の草の幕",
+        "kind": "code",
+        "lifecycle": "legacy",
+        "match": ["MeadowCurtainMesh"],
+        "replacedBy": ["nat_grass_tussock"],
+        "uses": {
+          "Assets/Scripts/RegionMap/View/RegionAlpineRiver.cs": 1,
+          "Assets/Scripts/RegionMap/View/RegionGrasslandCover.cs": 4,
+          "Assets/Scripts/RegionMap/View/RegionPackageGrassScatter.cs": 8
+        }
+      },
+      {
+        "id": "entry_grassland_cover",
+        "nameJa": "板草の3つの呼び出し口",
+        "kind": "code",
+        "lifecycle": "legacy",
+        "match": ["RegionGrasslandCover.AddTo"],
+        "replacedBy": ["nat_grass_tussock"],
+        "uses": {
+          "Assets/Scripts/RegionMap/View/RegionChunkStreamer.cs": 1,
+          "Assets/Scripts/RegionMap/View/RegionPackageEcology.cs": 1,
+          "Assets/Scripts/RegionMap/View/RegionTerrainView.cs": 1
+        }
+      },
+      {
+        "id": "entry_package_grass_scatter",
+        "nameJa": "環境パッケージが板草を撒く欄",
+        "kind": "data",
+        "lifecycle": "legacy",
+        "match": ["\"grassScatter\""],
+        "replacedBy": ["nat_grass_tussock"],
+        "uses": {
+          "Assets/Art/EnvironmentPackages/AlpineRiverReach/layout.json": 1,
+          "Assets/Art/EnvironmentPackages/BasaltColumnCanyon/layout.json": 1,
+          "Assets/Art/EnvironmentPackages/LakesideRetreat/layout.json": 1,
+          "Assets/Art/EnvironmentPackages/RoadDrainage/layout.json": 1,
+          "Assets/Art/EnvironmentPackages/UrbanMainStreet/layout.json": 1,
+          "scripts/env_package_code_audit.py": 1
+        }
+      },
+      {
+        "id": "entry_plant_view",
+        "nameJa": "道路・砂丘・洞口などが板の草木を置く呼び出し口",
+        "kind": "code",
+        "lifecycle": "legacy",
+        "match": ["RegionPlantView.AddTo", "RegionPlantView.AddPlants", "RegionPlantView.AddMeadowTufts"],
+        "replacedBy": ["nat_grass_tussock", "nat_meadow_shrub"],
+        "uses": {
+          "Assets/Scripts/RegionMap/View/RegionAlcoveView.cs": 1,
+          "Assets/Scripts/RegionMap/View/RegionCaveMouth.cs": 1,
+          "Assets/Scripts/RegionMap/View/RegionDryCreekCover.cs": 1,
+          "Assets/Scripts/RegionMap/View/RegionDuneBeach.cs": 1,
+          "Assets/Scripts/RegionMap/View/RegionRoadLandscape.cs": 5,
+          "Assets/Scripts/RegionMap/View/RegionTerrainView.cs": 1
+        }
+      }
+    ]
+  },
+  "worldMatrix": {
+    "biomes": ["Ocean", "Coast", "Desert", "Savanna", "Grassland", "Forest", "Rainforest", "Taiga", "Tundra", "Snow", "Rock", "River", "Lake"],
+    "landUses": ["natural", "farmland", "village", "suburb", "city", "road", "industrial"],
+    "layers": ["canopyTree", "shrub", "herb", "groundCover", "rock", "deadwoodLitter", "waterEdge", "humanTrace", "structure", "distant"],
+    "supply": ["have", "legacy", "missing"],
+    "routes": ["reuse", "cc0", "recipe"],
+    "rows": [],
+    "notNeeded": []
+  },
   "props": [
     {
       "id": "nat_stratified_slab",
+      "lifecycle": "candidate",
+      "deformClass": "rock",
       "nameJa": "層状砂岩スラブ・棚岩",
       "domain": "NAT",
       "priority": "P0",
@@ -81,6 +222,8 @@
     },
     {
       "id": "nat_sand_drift",
+      "lifecycle": "candidate",
+      "deformClass": "rock",
       "nameJa": "吹きだまり砂丘・風紋マウンド",
       "domain": "NAT",
       "priority": "P0",
@@ -107,6 +250,8 @@
     },
     {
       "id": "nat_pebble_cluster",
+      "lifecycle": "candidate",
+      "deformClass": "rock",
       "nameJa": "角礫・小石散乱クラスター",
       "domain": "NAT",
       "priority": "P0",
@@ -133,6 +278,8 @@
     },
     {
       "id": "nat_dry_root_log",
+      "lifecycle": "candidate",
+      "deformClass": "woodMember",
       "nameJa": "枯れ木・漂白流木・根株",
       "domain": "NAT",
       "priority": "P0",
@@ -159,6 +306,8 @@
     },
     {
       "id": "nat_cliff_overhang_cap",
+      "lifecycle": "candidate",
+      "deformClass": "rock",
       "nameJa": "崖縁キャップ・割れ柱片",
       "domain": "NAT",
       "priority": "P0",
@@ -184,6 +333,8 @@
     },
     {
       "id": "rub_stone_rubble_pile",
+      "lifecycle": "candidate",
+      "deformClass": "rock",
       "nameJa": "石材瓦礫マウンド（3層セット）",
       "domain": "RUB",
       "priority": "P0",
@@ -219,6 +370,8 @@
     },
     {
       "id": "rub_masonry_blocks",
+      "lifecycle": "candidate",
+      "deformClass": "masonry",
       "nameJa": "崩落切石ブロック群",
       "domain": "RUB",
       "priority": "P0",
@@ -244,6 +397,8 @@
     },
     {
       "id": "rub_concrete_debris",
+      "lifecycle": "candidate",
+      "deformClass": "masonry",
       "nameJa": "コンクリート片・鉄筋露出瓦礫",
       "domain": "RUB",
       "priority": "P2",
@@ -269,6 +424,8 @@
     },
     {
       "id": "rub_wood_splinters",
+      "lifecycle": "candidate",
+      "deformClass": "woodMember",
       "nameJa": "破砕木材・折れ板スプリント",
       "domain": "RUB",
       "priority": "P1",
@@ -294,6 +451,8 @@
     },
     {
       "id": "rub_scrap_metal_pile",
+      "lifecycle": "candidate",
+      "deformClass": "metal",
       "nameJa": "スクラップ金属・波板残骸",
       "domain": "RUB",
       "priority": "P2",
@@ -319,6 +478,8 @@
     },
     {
       "id": "str_ruin_pillar",
+      "lifecycle": "candidate",
+      "deformClass": "masonry",
       "nameJa": "遺跡石柱・折れ柱キット",
       "domain": "STR",
       "priority": "P0",
@@ -348,6 +509,8 @@
     },
     {
       "id": "str_ruin_wall_segment",
+      "lifecycle": "candidate",
+      "deformClass": "masonry",
       "nameJa": "崩落石壁・遺構壁モジュール",
       "domain": "STR",
       "priority": "P0",
@@ -373,6 +536,8 @@
     },
     {
       "id": "str_stone_stair_slab",
+      "lifecycle": "candidate",
+      "deformClass": "masonry",
       "nameJa": "石段・スロープ導線モジュール",
       "domain": "STR",
       "priority": "P1",
@@ -398,6 +563,8 @@
     },
     {
       "id": "str_wooden_fence",
+      "lifecycle": "candidate",
+      "deformClass": "woodMember",
       "nameJa": "木柵・囲いモジュール",
       "domain": "STR",
       "priority": "P1",
@@ -423,6 +590,8 @@
     },
     {
       "id": "str_metal_barricade",
+      "lifecycle": "candidate",
+      "deformClass": "metal",
       "nameJa": "コンクリート/金属バリケード",
       "domain": "STR",
       "priority": "P2",
@@ -448,6 +617,8 @@
     },
     {
       "id": "str_scaffold_frame",
+      "lifecycle": "candidate",
+      "deformClass": "metal",
       "nameJa": "仮設足場・鉄骨フレーム",
       "domain": "STR",
       "priority": "P2",
@@ -473,6 +644,8 @@
     },
     {
       "id": "str_utility_pole",
+      "lifecycle": "candidate",
+      "deformClass": "woodMember",
       "nameJa": "電柱・街灯・誘導柱",
       "domain": "STR",
       "priority": "P2",
@@ -498,6 +671,8 @@
     },
     {
       "id": "cnt_wood_crate",
+      "lifecycle": "candidate",
+      "deformClass": "rigidBox",
       "nameJa": "木製クレート（汎用補給木箱キット）",
       "domain": "CNT",
       "priority": "P0",
@@ -548,6 +723,8 @@
     },
     {
       "id": "cnt_metal_cargo_container",
+      "lifecycle": "candidate",
+      "deformClass": "rigidBox",
       "nameJa": "金属カーゴ・規格輸送箱",
       "domain": "CNT",
       "priority": "P2",
@@ -573,6 +750,8 @@
     },
     {
       "id": "cnt_wood_barrel",
+      "lifecycle": "candidate",
+      "deformClass": "rigidBox",
       "nameJa": "木樽・貯蔵バレル",
       "domain": "CNT",
       "priority": "P0",
@@ -598,6 +777,8 @@
     },
     {
       "id": "cnt_steel_drum",
+      "lifecycle": "candidate",
+      "deformClass": "rigidBox",
       "nameJa": "スチールドラム缶",
       "domain": "CNT",
       "priority": "P2",
@@ -623,6 +804,8 @@
     },
     {
       "id": "cnt_fabric_sack",
+      "lifecycle": "candidate",
+      "deformClass": "fabric",
       "nameJa": "麻袋・物資サック群",
       "domain": "CNT",
       "priority": "P0",
@@ -648,6 +831,8 @@
     },
     {
       "id": "cnt_supply_pallet",
+      "lifecycle": "candidate",
+      "deformClass": "rigidBox",
       "nameJa": "荷役パレット・台板",
       "domain": "CNT",
       "priority": "P1",
@@ -673,6 +858,8 @@
     },
     {
       "id": "cnt_relic_chest",
+      "lifecycle": "candidate",
+      "deformClass": "rigidBox",
       "nameJa": "探検箱・遺物格納チェスト",
       "domain": "CNT",
       "priority": "P1",
@@ -698,6 +885,8 @@
     },
     {
       "id": "mac_field_generator",
+      "lifecycle": "candidate",
+      "deformClass": "none",
       "nameJa": "携帯発電機・動力ユニット",
       "domain": "MAC",
       "priority": "P2",
@@ -723,6 +912,8 @@
     },
     {
       "id": "mac_pipe_module",
+      "lifecycle": "candidate",
+      "deformClass": "metal",
       "nameJa": "産業配管・バルブモジュール",
       "domain": "MAC",
       "priority": "P2",
@@ -748,6 +939,8 @@
     },
     {
       "id": "mac_antenna_relay",
+      "lifecycle": "candidate",
+      "deformClass": "none",
       "nameJa": "観測アンテナ・通信中継塔",
       "domain": "MAC",
       "priority": "P2",
@@ -773,6 +966,8 @@
     },
     {
       "id": "mac_ore_cart_rail",
+      "lifecycle": "candidate",
+      "deformClass": "metal",
       "nameJa": "採掘トロッコ・木製枕木レール",
       "domain": "MAC",
       "priority": "P1",
@@ -798,6 +993,8 @@
     },
     {
       "id": "mac_solar_array",
+      "lifecycle": "candidate",
+      "deformClass": "none",
       "nameJa": "太陽光パネル架台",
       "domain": "MAC",
       "priority": "P2",
@@ -823,6 +1020,8 @@
     },
     {
       "id": "set_expedition_tent",
+      "lifecycle": "candidate",
+      "deformClass": "fabric",
       "nameJa": "調査天幕・野営テント",
       "domain": "SET",
       "priority": "P0",
@@ -848,6 +1047,8 @@
     },
     {
       "id": "set_campfire_hearth",
+      "lifecycle": "candidate",
+      "deformClass": "masonry",
       "nameJa": "石囲い焚き火・野営炉",
       "domain": "SET",
       "priority": "P0",
@@ -873,6 +1074,8 @@
     },
     {
       "id": "set_work_table_bench",
+      "lifecycle": "candidate",
+      "deformClass": "rigidBox",
       "nameJa": "作業台・調査テーブルと椅子",
       "domain": "SET",
       "priority": "P1",
@@ -898,6 +1101,8 @@
     },
     {
       "id": "set_trail_signpost",
+      "lifecycle": "candidate",
+      "deformClass": "woodMember",
       "nameJa": "道標・標識・経路マーカー",
       "domain": "SET",
       "priority": "P0",
@@ -927,6 +1132,8 @@
     },
     {
       "id": "set_lantern_beacon",
+      "lifecycle": "candidate",
+      "deformClass": "none",
       "nameJa": "ランタン・照明・信号灯",
       "domain": "SET",
       "priority": "P1",
@@ -952,6 +1159,8 @@
     },
     {
       "id": "exp_monolith_fragment",
+      "lifecycle": "candidate",
+      "deformClass": "masonry",
       "nameJa": "モノリス破片・幾何学巨石片",
       "domain": "EXP",
       "priority": "P0",
@@ -977,6 +1186,8 @@
     },
     {
       "id": "exp_stone_altar_pedestal",
+      "lifecycle": "candidate",
+      "deformClass": "masonry",
       "nameJa": "遺跡台座・儀式祭壇",
       "domain": "EXP",
       "priority": "P1",
@@ -1002,6 +1213,8 @@
     },
     {
       "id": "exp_survey_marker",
+      "lifecycle": "candidate",
+      "deformClass": "masonry",
       "nameJa": "探索測量標・座標ビーコン",
       "domain": "EXP",
       "priority": "P0",
@@ -1027,6 +1240,8 @@
     },
     {
       "id": "exp_carved_relief_stele",
+      "lifecycle": "candidate",
+      "deformClass": "masonry",
       "nameJa": "刻文石碑・境界碑",
       "domain": "EXP",
       "priority": "P1",
@@ -1052,6 +1267,8 @@
     },
     {
       "id": "nat_grass_tussock",
+      "lifecycle": "candidate",
+      "deformClass": "grass",
       "nameJa": "草株（牧草の株・穂立ち・道際の短い房）",
       "domain": "NAT",
       "priority": "P1",
@@ -1073,6 +1290,8 @@
     },
     {
       "id": "nat_meadow_shrub",
+      "lifecycle": "candidate",
+      "deformClass": "shrub",
       "nameJa": "草原の低木（生垣状の株・風衝の低い株）",
       "domain": "NAT",
       "priority": "P1",
@@ -1094,6 +1313,8 @@
     },
     {
       "id": "nat_grassland_outcrop",
+      "lifecycle": "candidate",
+      "deformClass": "rock",
       "nameJa": "草原の露岩（苔の載る転石・丸い岩棚・割れた野石）",
       "domain": "NAT",
       "priority": "P1",
@@ -1115,6 +1336,8 @@
     },
     {
       "id": "nat_meadow_turf_skirt",
+      "lifecycle": "candidate",
+      "deformClass": "grass",
       "nameJa": "芝の裾（岩まわりの芝の盛り上がり・踏み跡の縁）",
       "domain": "NAT",
       "priority": "P1",
@@ -1135,6 +1358,8 @@
     },
     {
       "id": "nat_river_pebble_patch",
+      "lifecycle": "candidate",
+      "deformClass": "rock",
       "nameJa": "礫の溜まり（小径の乾いた礫・水際の玉石）",
       "domain": "NAT",
       "priority": "P1",
@@ -1156,6 +1381,8 @@
     },
     {
       "id": "nat_granite_slab",
+      "lifecycle": "candidate",
+      "deformClass": "rock",
       "nameJa": "花崗岩の板石（平たい塊・地衣の板・水際の板）",
       "domain": "NAT",
       "priority": "P1",
@@ -1177,6 +1404,8 @@
     },
     {
       "id": "nat_scan_boulder",
+      "lifecycle": "candidate",
+      "deformClass": "rock",
       "nameJa": "実写の転石（角ばった板・風化した塊・地衣・苔の群れ）",
       "domain": "NAT",
       "priority": "P1",
@@ -1201,6 +1430,8 @@
     },
     {
       "id": "nat_scan_outcrop",
+      "lifecycle": "candidate",
+      "deformClass": "rock",
       "nameJa": "実写の岩峰（花崗岩のトア）",
       "domain": "NAT",
       "priority": "P1",
@@ -1221,6 +1452,8 @@
     },
     {
       "id": "nat_scan_cliff_face",
+      "lifecycle": "candidate",
+      "deformClass": "rock",
       "nameJa": "実写の崖面（海食・節理・苔・山腹・堆積岩の壁）",
       "domain": "NAT",
       "priority": "P1",
@@ -1248,6 +1481,8 @@
     },
     {
       "id": "nat_scan_coast_rock",
+      "lifecycle": "candidate",
+      "deformClass": "rock",
       "nameJa": "実写の海岸岩（波食の岩）",
       "domain": "NAT",
       "priority": "P1",
@@ -1268,6 +1503,9 @@
     },
     {
       "id": "nat_alpine_conifer",
+      "lifecycle": "accepted",
+      "deformClass": "tree",
+      "acceptance": { "variants": ["nat_alpine_conifer__mature_fir_a", "nat_alpine_conifer__fir_b", "nat_alpine_conifer__fir_c"], "source": "20b9c896 / 7628b81" },
       "nameJa": "高山の針葉樹（成木・中木・遠景の群落）",
       "domain": "NAT",
       "priority": "P1",
@@ -1293,6 +1531,8 @@
     },
     {
       "id": "nat_riparian_fir",
+      "lifecycle": "candidate",
+      "deformClass": "tree",
       "nameJa": "渓畔のモミ",
       "domain": "NAT",
       "priority": "P1",
@@ -1314,6 +1554,8 @@
     },
     {
       "id": "nat_coastal_shrub",
+      "lifecycle": "candidate",
+      "deformClass": "shrub",
       "nameJa": "海岸の低木（低いウルシ類）",
       "domain": "NAT",
       "priority": "P1",
@@ -1335,6 +1577,8 @@
     },
     {
       "id": "set_backyard_shed",
+      "lifecycle": "candidate",
+      "deformClass": "none",
       "nameJa": "裏庭の物置小屋",
       "domain": "SET",
       "priority": "P1",
@@ -1355,6 +1599,8 @@
     },
     {
       "id": "set_parked_hatchback",
+      "lifecycle": "candidate",
+      "deformClass": "none",
       "nameJa": "駐車中の5ドア車",
       "domain": "SET",
       "priority": "P1",

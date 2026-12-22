@@ -348,7 +348,7 @@
     "pct": 100,
     "cat": "system",
     "file": "docs/02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md",
-    "summary": "Megascans/Skyrim Mod系を分析し体系化した7ドメイン・38原型の環境Propsカタログと制作基準・7軸バリエーションデータ(environment-props-catalog.json)"
+    "summary": "Megascans/Skyrim Mod系を分析し体系化した7ドメイン・38原型の環境Propsカタログと制作基準・7軸バリエーションデータ(environment-props-catalog.json)。10節にモデルの使用規則・編集レシピ・共通変形・補給(実装はVPR-001〜012)"
   },
   {
     "id": "DS-012",
