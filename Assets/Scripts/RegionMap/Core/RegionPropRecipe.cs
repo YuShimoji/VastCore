@@ -29,15 +29,24 @@ namespace Vastcore.RegionMap
 
         private readonly Dictionary<string, (double Min, double Max)> _parameters = new();
         private readonly Dictionary<string, (double Min, double Max)> _deform = new();
+        public IReadOnlyDictionary<string, (double Min, double Max)> ParameterRanges => _parameters;
+        public IReadOnlyDictionary<string, (double Min, double Max)> DeformationRanges => _deform;
+        public static IReadOnlyList<string> DeformationOrder { get; } = Array.AsReadOnly(Operations);
+        public static IReadOnlyList<string> CrownShapes { get; } = Array.AsReadOnly(Shapes);
         private RegionPropRecipe() { }
 
         public static RegionPropRecipe Load(string path, RegionPropCatalog catalog) =>
             Parse(File.ReadAllText(path), catalog);
 
-        public static RegionPropRecipe Parse(string json, RegionPropCatalog catalog)
+        public static RegionPropRecipe Parse(string json, RegionPropCatalog catalog) =>
+            Parse(json, catalog, false);
+
+        // Studio can preserve additional metadata without admitting unknown shape or deform arguments.
+        public static RegionPropRecipe Parse(string json, RegionPropCatalog catalog, bool preserveMetadata)
         {
             var root = RegionJson.ParseObject(json);
-            CheckKeys(root, "schemaVersion", "id", "family", "catalogId", "seed", "variants", "params", "deform", "lods", "sources");
+            if (!preserveMetadata)
+                CheckKeys(root, "schemaVersion", "id", "family", "catalogId", "seed", "variants", "params", "deform", "lods", "sources");
             if (Integer(root, "schemaVersion") != 1) throw new FormatException("Unsupported schemaVersion");
             var recipe = new RegionPropRecipe
             {
@@ -88,7 +97,7 @@ namespace Vastcore.RegionMap
             foreach (var item in Required<List<object>>(root, "lods"))
             {
                 if (!(item is JsonObject lod)) throw new FormatException("Invalid LOD");
-                CheckKeys(lod, "maxM", "leafKeep", "leafScale");
+                if (!preserveMetadata) CheckKeys(lod, "maxM", "leafKeep", "leafScale");
                 double distance = Number(Required<double>(lod, "maxM"), "maxM");
                 double keep = lod.TryGetValue("leafKeep", out var k) ? Number(k, "leafKeep") : 1;
                 if (keep <= 0 || keep > 1 || distance <= (lods.Count == 0 ? 0 : lods[lods.Count - 1].MaxM))

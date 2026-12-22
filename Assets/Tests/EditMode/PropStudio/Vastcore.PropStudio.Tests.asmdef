@@ -1,0 +1,8 @@
+{
+    "name": "Vastcore.PropStudio.Tests",
+    "references": ["Vastcore.RegionMap", "Vastcore.RegionMap.Editor"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

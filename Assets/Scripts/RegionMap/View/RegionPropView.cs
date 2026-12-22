@@ -94,7 +94,7 @@ namespace Vastcore.RegionMap
         /// 生態の層（GPU インスタンシングで描く）の材質。GameObject で置く Props と同じ写真素材と色の読み替えを使う。
         /// 個体ごとの足元の帯（V7）は渡さない（インスタンスごとの値を持たないため）。
         /// </summary>
-        internal static Material InstancedMaterial(IRegionPropAssetSource source, RegionBiome biome, Material original)
+        public static Material InstancedMaterial(IRegionPropAssetSource source, RegionBiome biome, Material original)
         {
             if (!s_instancedContexts.TryGetValue(biome, out RealContext context) || context.Shader == null)
             {

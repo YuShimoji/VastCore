@@ -166,9 +166,14 @@ def inspect_meshes(r, index, policy, meshes, repeat):
                 f"{label} triangles outside {low*ratio}..{high*ratio} or nondecreasing")
         previous = mesh.triangles
         width_key = "spreadM" if r["family"] == "shrub" else "crownWidthM"
-        for name, value in (("heightM", size[1]), (width_key, max(size[0], size[2]))):
-            lo, hi = bounds(r["params"][name])
-            require(lo <= value <= hi, f"{label} {name}={value} outside {lo}..{hi}")
+        # The recipe range describes the plant itself (LOD0). Enlarged far cards may
+        # reach past it, so later LODs are held to the LOD0 outline instead.
+        if level == 0:
+            outline = size
+            for name, value in (("heightM", size[1]), (width_key, max(size[0], size[2]))):
+                lo, hi = bounds(r["params"][name])
+                require(lo <= value <= hi, f"{label} {name}={value} outside {lo}..{hi}")
+        require(np.max(np.abs(size/outline-1)) <= 0.1, f"{label} outline {size} differs from LOD0 {outline}")
         require(area > 0 and abs(area/base_area-1) <= 0.05, label+" leaf area drift >5%")
         inspect_canopy(r, p, level, mesh, label)
         if repeat is not None:

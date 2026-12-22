@@ -41,7 +41,7 @@ namespace Vastcore.RegionMap
     }
 
     /// <summary>
-    /// 散布の1層（露岩・低木・草株など）。アセットは ID ではなく役割とバイオームのタグでカタログから選ぶ。
+    /// 散布の1層。役割とバイオームのタグで候補を決め、mix があれば種ごとに重みを付ける。
     /// 位置は種と格子だけで決まり、アセットの数が増えても動かない（増えるのは変種の数）。
     /// </summary>
     public sealed class RegionEcologyLayer
@@ -51,6 +51,7 @@ namespace Vastcore.RegionMap
         public string Role = "";
         public float SpacingM = 8f;
         public float Density = 0.5f;
+        public readonly List<(string CatalogId, double Weight)> Mix = new();
         public bool Near = true;
         public bool Mid;
         public RegionEcologyResponse Grass, Moisture, Slope, Height;
@@ -188,6 +189,24 @@ namespace Vastcore.RegionMap
                         DrawM = Math.Max(1f, Num(l, "drawM", 120f)),
                         Lod1M = Math.Max(0f, Num(l, "lod1M", 30f)),
                     };
+                    if (l.TryGetValue("mix", out object mix))
+                    {
+                        if (!(mix is List<object> entries)) throw new FormatException("mix は配列です。");
+                        var seen = new HashSet<string>(StringComparer.Ordinal);
+                        double total = 0;
+                        foreach (object entry in entries)
+                        {
+                            if (!(entry is Dictionary<string, object> row)) throw new FormatException("mix の要素はオブジェクトです。");
+                            string id = Str(row, "catalogId");
+                            if (string.IsNullOrWhiteSpace(id) || !seen.Add(id) ||
+                                !row.TryGetValue("weight", out var raw) || !(raw is double weight) ||
+                                weight < 0 || double.IsNaN(weight) || double.IsInfinity(total + weight))
+                                throw new FormatException(layer.Id + ": mix の ID または重みが不正です。");
+                            total += weight;
+                            layer.Mix.Add((id, weight));
+                        }
+                        if (entries.Count > 0 && total <= 0) throw new FormatException("mix の重みの合計は正にしてください。");
+                    }
                     Pair(l, "cluster", 1f, 1f, out float cMin, out float cMax);
                     layer.ClusterMin = Math.Max(1, (int)cMin);
                     layer.ClusterMax = Math.Max(layer.ClusterMin, (int)cMax);
@@ -314,6 +333,9 @@ namespace Vastcore.RegionMap
                 foreach (RegionPropDefinition prop in candidates)
                 {
                     if (!string.Equals(prop.EcologyRole, role, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (profile.Layers[li].Mix.Count > 0 &&
+                        (prop.Lifecycle == "legacy" || prop.Lifecycle == "retired" ||
+                         !profile.Layers[li].Mix.Exists(m => m.CatalogId == prop.Id && m.Weight > 0))) continue;
                     foreach (string variant in prop.MeshVariants)
                         if (hasModel == null || hasModel(prop.Id, variant))
                             assets.Add(new RegionEcologyAsset(prop.Id, variant));
@@ -323,7 +345,7 @@ namespace Vastcore.RegionMap
                     int c = string.CompareOrdinal(a.PropId, b.PropId);
                     return c != 0 ? c : string.CompareOrdinal(a.Variant, b.Variant);
                 });
-                byLayer[li] = assets.ToArray();
+                byLayer[li] = WeightedPool(profile.Layers[li], assets);
 
                 if (assets.Count == 0) fill[li] = RegionEcologyFill.Empty;
                 else if (assets.Count == 1) fill[li] = RegionEcologyFill.Single;
@@ -336,6 +358,47 @@ namespace Vastcore.RegionMap
                 }
             }
             return new RegionEcologyPools(byLayer, fill);
+        }
+
+        // Attach also indexes ByLayer directly with hash % Length. Keep both paths identical.
+        // Find the smallest whole number of copies per variant for common ratios.
+        // For finer ratios round at 1024 slots, retaining every positive variant.
+        private static RegionEcologyAsset[] WeightedPool(RegionEcologyLayer layer, List<RegionEcologyAsset> assets)
+        {
+            if (layer.Mix.Count == 0 || assets.Count < 2) return assets.ToArray();
+            var counts = new Dictionary<string, int>();
+            foreach (var asset in assets)
+            {
+                counts.TryGetValue(asset.PropId, out int count);
+                counts[asset.PropId] = count + 1;
+            }
+            var shares = new Dictionary<string, double>();
+            double total = 0;
+            foreach (var item in layer.Mix)
+                if (counts.TryGetValue(item.CatalogId, out int count))
+                {
+                    shares[item.CatalogId] = item.Weight / count;
+                    total += item.Weight;
+                }
+            if (shares.Count < 2) return assets.ToArray();
+            int slots = assets.Count;
+            for (; slots < 1024; slots++)
+            {
+                bool exact = true;
+                foreach (double share in shares.Values)
+                {
+                    double n = share / total * slots;
+                    if (n < .5 || Math.Abs(n - Math.Round(n)) > 1e-8) { exact = false; break; }
+                }
+                if (exact) break;
+            }
+            var result = new List<RegionEcologyAsset>(slots);
+            foreach (var asset in assets)
+            {
+                int copies = Math.Max(1, (int)Math.Round(shares[asset.PropId] / total * slots));
+                for (int i = 0; i < copies; i++) result.Add(asset);
+            }
+            return result.ToArray();
         }
 
         /// <summary>個体の変種の割当。プールが空なら false。</summary>

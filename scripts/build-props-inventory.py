@@ -268,7 +268,81 @@ def collect_items(repo: Path, props3d_dir: Path) -> list[dict]:
     return items
 
 
-def render_html(items: list[dict]) -> str:
+MATRIX_LABELS = {
+    "Ocean": "海", "Coast": "海岸", "Desert": "砂漠", "Savanna": "サバンナ", "Grassland": "草原",
+    "Forest": "温帯林", "Rainforest": "熱帯雨林", "Taiga": "針葉樹林", "Tundra": "ツンドラ", "Snow": "雪氷",
+    "Rock": "岩場", "River": "川", "Lake": "湖",
+    "canopyTree": "高木", "shrub": "低木", "herb": "草本", "groundCover": "地表", "rock": "岩",
+    "deadwoodLitter": "倒木・落葉", "waterEdge": "水際", "humanTrace": "人の痕跡", "structure": "構造物", "distant": "遠景",
+    "missing": "無い", "legacy": "旧式だけ", "have": "ある",
+    "recipe": "レシピ生成", "reuse": "既存を使う", "cc0": "CC0素材",
+}
+
+
+def render_needs(matrix: dict) -> str:
+    """The needed-props table (catalog worldMatrix), filtered in the page by biome, layer and priority."""
+    esc, label = html.escape, lambda key: html.escape(MATRIX_LABELS.get(key, key))
+    order = {"missing": 0, "legacy": 0, "have": 1}
+    rows = sorted(matrix["rows"], key=lambda r: (order.get(r["supply"], 0), r["priority"],
+                                                 matrix["layers"].index(r["layer"]), r["id"]))
+    body = []
+    for row in rows:
+        low, high = row["sizeM"]
+        size = f"{low:g}" if low == high else f"{low:g}–{high:g}"
+        links = " ".join(f'<a href="{esc(url)}" target="_blank" rel="noreferrer">{i}</a>'
+                         for i, url in enumerate(row["sources"], 1))
+        have = row["supply"] == "have"
+        body.append(
+            f'<tr data-biomes="{" ".join(row["biomes"])}" data-layer="{row["layer"]}" '
+            f'data-priority="{esc(row["priority"])}" data-supply="{"have" if have else "need"}">'
+            f'<td>{esc(row["priority"])}</td><td><strong>{esc(row["nameJa"])}</strong><br>'
+            f'<span class="muted">{esc(row["example"])}</span></td>'
+            f'<td>{"・".join(label(b) for b in row["biomes"])}</td><td>{label(row["layer"])}</td><td>{size} m</td>'
+            f'<td><span class="badge {"ok" if have else "todo"}">{label(row["supply"])}</span>'
+            f'{"<br><code>" + esc(row["catalogId"]) + "</code>" if row.get("catalogId") else ""}</td>'
+            f'<td>{label(row["route"])}</td><td>{links}</td></tr>')
+    counted = Counter(b for row in rows for b in row["biomes"])
+    pending = [b for b in matrix["biomes"] if not counted[b]]
+
+    def options(keys, everything):
+        return f'<option value="all">{everything}</option>' + "".join(
+            f'<option value="{esc(k)}">{label(k)}</option>' for k in keys)
+
+    note = f'未調査の土地: {"・".join(label(b) for b in pending)}' if pending else "全区分を調査済み"
+    return f"""
+  <h2 id="needs">2. 必要な物と、まだ無い物</h2>
+  <p class="muted">実在の土地に要る物の表（カタログ <code>worldMatrix</code>）。{note}</p>
+  <div class="toolbar" id="needFilters">
+    <select data-key="supply" aria-label="有無"><option value="need">まだ無い物</option><option value="have">ある物</option><option value="all">すべて</option></select>
+    <select data-key="biomes" aria-label="土地">{options([b for b in matrix["biomes"] if counted[b]], "全ての土地")}</select>
+    <select data-key="layer" aria-label="層">{options(matrix["layers"], "全ての層")}</select>
+    <select data-key="priority" aria-label="優先度">{options(sorted({r["priority"] for r in rows}), "全ての優先度")}</select>
+    <span id="needCount" class="muted" role="status"></span>
+  </div>
+  <div style="overflow-x:auto"><table id="needTable">
+    <thead><tr><th>優先</th><th>物 / 実例</th><th>土地</th><th>層</th><th>実寸</th><th>現状</th><th>入手経路</th><th>出典</th></tr></thead>
+    <tbody>{"".join(body)}</tbody>
+  </table></div>
+  <script>
+  (() => {{
+    const selects = [...document.querySelectorAll('#needFilters select')];
+    const rows = [...document.querySelectorAll('#needTable tbody tr')];
+    const apply = () => {{
+      let shown = 0;
+      for (const row of rows) {{
+        row.hidden = !selects.every(s => s.value === 'all' || row.dataset[s.dataset.key].split(' ').includes(s.value));
+        if (!row.hidden) shown++;
+      }}
+      document.getElementById('needCount').textContent = shown ? `${{shown}} / ${{rows.length}} 件` : '該当なし';
+    }};
+    selects.forEach(s => s.addEventListener('change', apply));
+    apply();
+  }})();
+  </script>
+"""
+
+
+def render_html(items: list[dict], matrix: dict) -> str:
     pkg_labels = {
         **{package_id: details[0] for package_id, details in ENVIRONMENT_PACKAGES.items()},
         "ds011_props": "DS-011 共通Props",
@@ -393,7 +467,8 @@ def render_html(items: list[dict]) -> str:
     <tbody>{''.join(matrix_rows)}</tbody>
   </table>
 
-  <h2>2. 3D Props ライブラリ（バイオーム・パッケージ別）</h2>
+{render_needs(matrix)}
+  <h2>3. 3D Props ライブラリ（バイオーム・パッケージ別）</h2>
   <div class="muted">バイオーム:</div>
   <div class="filters" id="biomeFilters">{''.join(biome_buttons)}</div>
   <div class="muted">パッケージ:</div>
@@ -546,7 +621,8 @@ def main() -> None:
     items = collect_items(REPO_ROOT, args.props3d)
     out = args.output if args.output.is_absolute() else REPO_ROOT / args.output
     out.parent.mkdir(parents=True, exist_ok=True)
-    rendered = render_html(items)
+    catalog = json.loads((REPO_ROOT / "docs/02_design/environment-props-catalog.json").read_text(encoding="utf-8-sig"))
+    rendered = render_html(items, catalog["worldMatrix"])
     out.write_text("\n".join(line.rstrip(" \t") for line in rendered.splitlines()) + "\n", encoding="utf-8")
     print(f"Wrote {out} ({len(items)} items, {sum(1 for i in items if i['mesh3d'])} with realtime 3D viewer, {out.stat().st_size} bytes)")
 

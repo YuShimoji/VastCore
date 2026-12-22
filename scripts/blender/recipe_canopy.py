@@ -328,12 +328,21 @@ def build(recipe, index, policy, quick=False):
         delta = centers-attachment
         reach = p["leafSizeM"]*scale*(0.4 if level < 2 else 0.7)
         centers = attachment + unit(delta)*np.minimum(reach, np.linalg.norm(delta, axis=1, keepdims=True))
+        if level > 0:
+            # Lean and wind carry enlarged cards past the near plant's outline.
+            # Measure that after deformation and pull only those cards back in.
+            for _ in range(6):
+                cards = field.map((centers[:, None] + offsets).reshape(-1, 3)).reshape(-1, 4, 3)
+                centers = (centers + np.maximum(near_lo-cards.min(axis=1), 0)
+                           - np.maximum(cards.max(axis=1)-near_hi, 0))
         leaves = (centers[:, None] + offsets).reshape(-1, 3)
         positions = np.vstack((wood_v, leaves))
         if level == 0:
             # Include the actual trunk rings, excluding pruned growth nodes.
             field = Field(ops, phase, np.ptp(positions, axis=0))
         vertices, normals = field.apply(positions, np.vstack((wood_n, normal[:n].repeat(4, axis=0))))
+        if level == 0:
+            near_lo, near_hi = vertices.min(axis=0), vertices.max(axis=0)
         meshes.append(Mesh(vertices.astype(np.float32), normals.astype(np.float32),
                            np.vstack((wood_uv, uv[:n].reshape(-1, 2))), len(wood_v)//4,
                            sides, par[parent[edges]] < 0))

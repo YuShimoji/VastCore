@@ -4,7 +4,7 @@
   "family": "tree",
   "catalogId": "nat_meadow_wind_broadleaf",
   "seed": 1300,
-  "variants": 4,
+  "variants": 8,
   "params": {
     "heightM": [4, 7.8],
     "trunkRadiusM": [0.14, 0.21],

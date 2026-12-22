@@ -63,6 +63,7 @@ python scripts/check-assemblies.py --mermaid  # 実際の依存グラフを Merm
 | `Vastcore.ModernCity.Editor` | Editor | - | `Assets/Art/ModernCity/Editor/` | false | `Vastcore.ModernCity` |
 | `Vastcore.TexturePipeline.Editor` | Editor | - | `Assets/Scripts/TexturePipeline/Editor/` | false | - |
 | `Vastcore.Weather.Editor` | Editor | - | `Packages/com.vastcore.weather/Editor/` | false | `Vastcore.Weather` |
+| `Vastcore.PropStudio.Tests` | Test | - | `Assets/Tests/EditMode/PropStudio/` | false | `Vastcore.RegionMap`, `Vastcore.RegionMap.Editor` |
 | `Vastcore.Tests.EditMode` | Test | - | `Assets/Tests/EditMode/` | false | `NarrativeGen`, `Vastcore.Camera`, `Vastcore.Core`, `Vastcore.Editor.StructureGenerator`, `Vastcore.Generation`, `Vastcore.Player`, `Vastcore.RegionMap`, `Vastcore.Terrain`, `Vastcore.TexturePipeline.Editor`, `Vastcore.UI`, `Vastcore.Utilities`, `Vastcore.Voyage`, `Vastcore.WorldGen` |
 | `Vastcore.Tests.PlayMode` | Test | - | `Assets/Tests/PlayMode/` | false | `Vastcore.Core`, `Vastcore.Player`, `Vastcore.RegionMap`, `Vastcore.Terrain`, `Vastcore.UI` |
 <!-- assemblies:end -->

@@ -1636,7 +1636,7 @@
       "dimensionsM": {"x": 5.85, "y": 6.9, "z": 5.85},
       "pivotRule": "stackable_upright",
       "lodTier": "tierL",
-      "meshVariants": ["nat_meadow_broadleaf__0", "nat_meadow_broadleaf__1", "nat_meadow_broadleaf__2", "nat_meadow_broadleaf__3"],
+      "meshVariants": ["nat_meadow_broadleaf__0", "nat_meadow_broadleaf__1", "nat_meadow_broadleaf__2", "nat_meadow_broadleaf__3", "nat_meadow_broadleaf__4", "nat_meadow_broadleaf__5", "nat_meadow_broadleaf__6", "nat_meadow_broadleaf__7"],
       "materialVariants": [],
       "variationRules": {"V1_Transform": {"yawDeg": [0, 360], "maxTiltDeg": 6, "scaleRange": [0.85, 1.15], "nonUniformMax": 0}, "V6_ClusterSpread": {"pattern": "Single"}},
       "spawningRules": {"maxSlopeDeg": 30}
@@ -1656,7 +1656,7 @@
       "dimensionsM": {"x": 5.65, "y": 5.9, "z": 5.65},
       "pivotRule": "stackable_upright",
       "lodTier": "tierL",
-      "meshVariants": ["nat_meadow_wind_broadleaf__0", "nat_meadow_wind_broadleaf__1", "nat_meadow_wind_broadleaf__2", "nat_meadow_wind_broadleaf__3"],
+      "meshVariants": ["nat_meadow_wind_broadleaf__0", "nat_meadow_wind_broadleaf__1", "nat_meadow_wind_broadleaf__2", "nat_meadow_wind_broadleaf__3", "nat_meadow_wind_broadleaf__4", "nat_meadow_wind_broadleaf__5", "nat_meadow_wind_broadleaf__6", "nat_meadow_wind_broadleaf__7"],
       "materialVariants": [],
       "variationRules": {"V1_Transform": {"yawDeg": [0, 360], "maxTiltDeg": 6, "scaleRange": [0.85, 1.15], "nonUniformMax": 0}, "V6_ClusterSpread": {"pattern": "Single"}},
       "spawningRules": {"maxSlopeDeg": 30}
@@ -1676,7 +1676,7 @@
       "dimensionsM": {"x": 1.95, "y": 1.63, "z": 1.95},
       "pivotRule": "stackable_upright",
       "lodTier": "tierM",
-      "meshVariants": ["nat_meadow_thicket__0", "nat_meadow_thicket__1", "nat_meadow_thicket__2", "nat_meadow_thicket__3"],
+      "meshVariants": ["nat_meadow_thicket__0", "nat_meadow_thicket__1", "nat_meadow_thicket__2", "nat_meadow_thicket__3", "nat_meadow_thicket__4", "nat_meadow_thicket__5", "nat_meadow_thicket__6", "nat_meadow_thicket__7"],
       "materialVariants": [],
       "variationRules": {"V1_Transform": {"yawDeg": [0, 360], "maxTiltDeg": 6, "scaleRange": [0.85, 1.15], "nonUniformMax": 0}, "V6_ClusterSpread": {"pattern": "Single"}},
       "spawningRules": {"maxSlopeDeg": 30}
@@ -1696,7 +1696,7 @@
       "dimensionsM": {"x": 1.73, "y": 0.86, "z": 1.73},
       "pivotRule": "stackable_upright",
       "lodTier": "tierM",
-      "meshVariants": ["nat_meadow_cushion__0", "nat_meadow_cushion__1", "nat_meadow_cushion__2", "nat_meadow_cushion__3"],
+      "meshVariants": ["nat_meadow_cushion__0", "nat_meadow_cushion__1", "nat_meadow_cushion__2", "nat_meadow_cushion__3", "nat_meadow_cushion__4", "nat_meadow_cushion__5", "nat_meadow_cushion__6", "nat_meadow_cushion__7"],
       "materialVariants": [],
       "variationRules": {"V1_Transform": {"yawDeg": [0, 360], "maxTiltDeg": 6, "scaleRange": [0.85, 1.15], "nonUniformMax": 0}, "V6_ClusterSpread": {"pattern": "Single"}},
       "spawningRules": {"maxSlopeDeg": 30}

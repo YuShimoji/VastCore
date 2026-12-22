@@ -4,7 +4,7 @@
   "family": "shrub",
   "catalogId": "nat_meadow_thicket",
   "seed": 1400,
-  "variants": 4,
+  "variants": 8,
   "params": {
     "heightM": [0.95, 2.3],
     "spreadM": [1.1, 2.8],
