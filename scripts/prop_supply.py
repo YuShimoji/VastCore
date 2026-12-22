@@ -43,6 +43,11 @@ def select_rows(rows, biome=None, priority=None, limit=None):
     return sorted(matches, key=lambda r: (int(r["priority"][1:]), r["id"]))[:limit]
 
 
+# Roles whose form the tree, shrub and grass generators cannot grow.
+NO_GENERATOR = re.compile(r"(?i)cactus|succulent|palm|fern|moss|forb|clover|litter|thatch")
+CONIFER = re.compile(r"(?i)conifer|spruce|picea|pinus|(?:^|[_ (])(?:pine|fir|abies)(?:$|[_ )])")
+
+
 def reuse(row, props, matrix):
     # ecologyRole is the catalog key. Infer a layer only for unambiguous roles.
     layers = {r["layer"] for r in matrix if r["role"] == row["role"]}
@@ -63,7 +68,10 @@ def reuse(row, props, matrix):
         for variant, dimensions in sizes.items():
             height = dimensions.get("y")
             item = dict(id=p["id"], variant=variant, heightM=height, lifecycle=p["lifecycle"])
-            if height is None or not lo <= height <= hi:
+            if bool(CONIFER.search(p["id"])) != bool(CONIFER.search(row["example"])):
+                item["reason"] = "針葉樹と広葉樹の違い"
+                excluded.append(item)
+            elif height is None or not lo <= height <= hi:
                 item["reason"] = f"高さ {height} m は実物の範囲 {lo}–{hi} m 外または不明"
                 excluded.append(item)
             else:
@@ -74,7 +82,7 @@ def reuse(row, props, matrix):
 
 def recipe_for(row, recipes):
     family = row["deformClass"]
-    if family not in ("grass", "tree", "shrub"):
+    if family not in ("grass", "tree", "shrub") or NO_GENERATOR.search(row["role"]):
         return None
     lo, hi = row["sizeM"]
 
@@ -96,6 +104,14 @@ COMMON = {
     "achillea millefolium": "yarrow", "urtica dioica": "nettle",
     "trifolium repens": "clover", "juncus effusus": "rush", "carex stricta": "sedge",
     "festuca rubra": "fescue", "betula pendula": "birch",
+    "fagus sylvatica": "beech", "corylus avellana": "hazel", "alnus glutinosa": "alder",
+    "cornus sericea": "dogwood", "viburnum acerifolium": "viburnum", "quercus rubra": "oak",
+    "dryopteris filix-mas": "fern", "matteuccia struthiopteris": "fern",
+    "polytrichum commune": "moss", "asarum canadense": "asarum",
+    "prosopis glandulosa": "mesquite", "carnegiea gigantea": "cactus",
+    "opuntia basilaris": "cactus", "washingtonia filifera": "palm",
+    "chilopsis linearis": "willow", "larrea tridentata": "creosote",
+    "encelia farinosa": "brittlebush",
 }
 
 
@@ -297,7 +313,7 @@ def propose(row, catalog, recipes, api, root=kit.DEFAULT_CACHE):
         checks.append("既存レシピで必要な形と寸法を再現できるか")
     else:
         route, key = "research", None
-        reason = f"再利用・CC0 の確証なし。{row['deformClass']} は既存 family 外のため追加調査"
+        reason = "再利用・CC0 の確証なし。今の生成器（木・低木・草）では作れない形のため追加調査"
     return dict(id=row["id"], priority=row["priority"], nameJa=row["nameJa"],
                 supply=row["supply"], sizeM=row["sizeM"], terms=terms,
                 reuse=existing, excluded=excluded, cc0=assets, recipe=recipe,
@@ -374,6 +390,10 @@ def self_test():
 
     check([r["id"] for r in select_rows(rows)] == ["a", "b", "z"], "priority/id")
     check(select_rows(rows, "grassland", "P0", 1) == [rows[2]], "filters")
+    check(recipe_for(dict(row, role="riparianFern"), []) is None, "no fern generator")
+    tree = dict(row, example="Fagus sylvatica")
+    fir = [dict(prop, id="nat_riparian_fir")]
+    check(not reuse(tree, fir, rows)[0] and reuse(dict(tree, example="Picea abies"), fir, rows)[0], "conifer")
     fixed = [dict(id="one", family="shrub", params={"heightM": 1.5}),
              dict(id="far", family="shrub", params={"heightM": [5, 9]})]
     check(recipe_for(row, fixed)["id"] == "one", "scalar recipe height")
