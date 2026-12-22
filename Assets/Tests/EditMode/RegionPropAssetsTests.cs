@@ -22,8 +22,66 @@ namespace Vastcore.Tests.EditMode
             Assert.AreEqual("str_ruin_pillar__intact_column", groups[0].Variant);
             Assert.AreEqual("x/str_ruin_pillar__intact_column_lod0.fbx", groups[0].Lod0);
             Assert.AreEqual("x/str_ruin_pillar__intact_column_lod1.fbx", groups[0].Lod1);
+            Assert.AreEqual("", groups[0].Lod2);
             Assert.AreEqual("wall-intact", groups[1].Variant);
             Assert.AreEqual("", groups[1].Lod1);
+        }
+
+        [Test]
+        public void GroupModelFiles_Lod2BelongsToTheSameVariant()
+        {
+            var groups = RegionPropAssets.GroupModelFiles(new[] {
+                "a_LOD2.fbx", "b_lod2.fbx", "a_lod0.fbx", "a_lod1.fbx", "c_lod20.fbx"
+            });
+            Assert.AreEqual(2, groups.Count);
+            Assert.AreEqual("a", groups[0].Variant);
+            Assert.AreEqual("a_LOD2.fbx", groups[0].Lod2);
+            Assert.AreEqual("c_lod20", groups[1].Variant);
+        }
+
+        [TestCase(2)]
+        [TestCase(3)]
+        public void RuntimeRegistry_PropViewPreservesNearAndCullThresholds(int count)
+        {
+            var previous = RegionPropAssets.Source;
+            var registry = ScriptableObject.CreateInstance<RegionPropAssetRegistry>();
+            var root = new GameObject("lod_test");
+            try
+            {
+                GameObject Template()
+                {
+                    var template = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    template.transform.SetParent(root.transform, false);
+                    return template;
+                }
+                var variant = new RegionPropAssetRegistry.VariantEntry {
+                    Variant = "tree_a", Lod0 = Template(), Lod1 = Template(), Lod2 = count == 3 ? Template() : null
+                };
+                const string id = "nat_meadow_broadleaf";
+                registry.Catalogs.Add(new RegionPropAssetRegistry.CatalogEntry {
+                    Domain = "NAT", CatalogId = id, Variants = { variant }
+                });
+                RegionPropAssets.Source = registry;
+                Assert.AreSame(variant.Lod2, registry.Models("NAT", id)[0].Lod2);
+                var slice = new RegionPropProofSlice { UseRealAssets = true };
+                slice.Instances.Add(new RegionPropInstance { PropId = id, MeshVariant = variant.Variant });
+                var view = RegionPropView.AddTo(root.transform, slice);
+                var levels = view.RealRoot.GetComponentInChildren<LODGroup>(true).GetLODs();
+                Assert.AreEqual(count, levels.Length);
+                Assert.AreEqual(0.10f, levels[0].screenRelativeTransitionHeight);
+                Assert.AreEqual(0.012f, levels[count - 1].screenRelativeTransitionHeight);
+                for (int i = 0; i < count; i++)
+                {
+                    Assert.AreEqual("LOD" + i, levels[i].renderers[0].name);
+                    if (i > 0) Assert.Less(levels[i].screenRelativeTransitionHeight, levels[i-1].screenRelativeTransitionHeight);
+                }
+            }
+            finally
+            {
+                RegionPropAssets.Source = previous;
+                Object.DestroyImmediate(root);
+                Object.DestroyImmediate(registry);
+            }
         }
 
         [Test]
@@ -102,6 +160,19 @@ namespace Vastcore.Tests.EditMode
             var again = new RegionPropInstance { PropId = "rub_stone_rubble_pile", ClusterIndex = 10, MemberIndex = 2, DamageState = "scattered" };
             Assert.AreEqual(RegionPropAssets.PickVariant(again, rubble), RegionPropAssets.PickVariant(again, rubble), "決定的");
             Assert.AreEqual(-1, RegionPropAssets.PickVariant(again, new string[0]));
+        }
+
+        [Test]
+        public void SurfaceFor_RecipeTreesUseTheirOwnBarkAndCutOutLeaves()
+        {
+            RegionPropSurface leaves = RegionPropAssets.SurfaceFor("plane_tree_leaves");
+            RegionPropSurface bark = RegionPropAssets.SurfaceFor("broadleaf_bark");
+            Assert.AreEqual(RegionPropAssets.PlaneLeavesColor, leaves.ColorPath);
+            Assert.Greater(leaves.AlphaCutoff, 0f, "葉のカードは透明部分を抜く");
+            Assert.AreEqual(RegionPropAssets.BroadleafBarkColor, bark.ColorPath);
+            Assert.AreEqual(0f, bark.AlphaCutoff);
+            CollectionAssert.IsSubsetOf(new[] { leaves.ColorPath, bark.ColorPath, bark.NormalPath },
+                RegionPropAssets.AllSharedTexturePaths());
         }
 
         [Test]
@@ -203,7 +274,7 @@ namespace Vastcore.Tests.EditMode
             RegionPropAssetRegistry registry = RegionPropAssetRegistry.LoadFromResources();
             Assert.NotNull(registry);
             RegionPropCatalog catalog = RegionPropCatalog.Parse(registry.PlacementCatalogJson);
-            Assert.That(catalog.Props.Count, Is.EqualTo(38));
+            Assert.AreEqual(RegionPropCatalog.LoadDefault().Props.Count, catalog.Props.Count, "カタログを変えたら Rebuild DS-011 Runtime Prop Registry を実行する");
             foreach (RegionPropDefinition definition in catalog.Props)
                 Assert.That(registry.Models(definition.Domain, definition.Id), Is.Not.Empty, definition.Id);
         }

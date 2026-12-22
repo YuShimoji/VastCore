@@ -426,6 +426,7 @@ namespace Vastcore.RegionMap
             body.transform.SetParent(go.transform, false);
             GameObject lod0 = InstantiateModel(model.Lod0, body.transform, "LOD0");
             GameObject lod1 = model.Lod1 != null ? InstantiateModel(model.Lod1, body.transform, "LOD1") : null;
+            GameObject lod2 = lod1 != null && model.Lod2 != null ? InstantiateModel(model.Lod2, body.transform, "LOD2") : null;
 
             // カタログの寸法へ合わせる（足元の原点はモデルのまま。GameProjects のモデルは接地点が原点で、下へ少し埋まる分を持つ）
             Bounds bounds = LocalBounds(lod0, body.transform);
@@ -451,7 +452,7 @@ namespace Vastcore.RegionMap
                 warmth * 0.5f,
                 Mathf.Clamp01(inst.MossMask)));
 
-            foreach (GameObject part in new[] { lod0, lod1 })
+            foreach (GameObject part in new[] { lod0, lod1, lod2 })
             {
                 if (part == null) continue;
                 foreach (Renderer renderer in part.GetComponentsInChildren<Renderer>(true))
@@ -480,11 +481,18 @@ namespace Vastcore.RegionMap
             {
                 var group = go.AddComponent<LODGroup>();
                 Renderer[] close = lod0.GetComponentsInChildren<Renderer>(true);
-                group.SetLODs(lod1 == null ? new[] { new LOD(.018f, close) } : new[]
+                if (lod1 == null) group.SetLODs(new[] { new LOD(.018f, close) });
+                else
                 {
-                    new LOD(0.10f, close),
-                    new LOD(0.012f, lod1.GetComponentsInChildren<Renderer>(true))
-                });
+                    // Split the existing far interval in half in camera distance.
+                    const float near = 0.10f, cull = 0.012f;
+                    const float split = 2f * near * cull / (near + cull);
+                    var levels = new LOD[lod2 != null ? 3 : 2];
+                    levels[0] = new LOD(near, close);
+                    levels[1] = new LOD(lod2 != null ? split : cull, lod1.GetComponentsInChildren<Renderer>(true));
+                    if (lod2 != null) levels[2] = new LOD(cull, lod2.GetComponentsInChildren<Renderer>(true));
+                    group.SetLODs(levels);
+                }
                 group.RecalculateBounds();
             }
             bool isLargeProp = inst.PropId.StartsWith("cnt_") || inst.PropId.StartsWith("str_")
@@ -595,6 +603,15 @@ namespace Vastcore.RegionMap
             if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", surface.Metallic);
             if (mat.HasProperty("_PropPhoto"))
                 mat.SetVector("_PropPhoto", new Vector4(surface.StoneTileMetres, surface.TimberMapping, 0f, 0f));
+            if (surface.AlphaCutoff > 0f)
+            {
+                mat.SetFloat("_Cutoff", surface.AlphaCutoff);
+                mat.SetFloat("_AlphaClip", 1f);
+                mat.SetFloat("_Cull", (float)CullMode.Off);
+                mat.EnableKeyword("_ALPHATEST_ON");
+                mat.SetOverrideTag("RenderType", "TransparentCutout");
+                mat.renderQueue = (int)RenderQueue.AlphaTest;
+            }
             if (ctx.HasGroundColor && mat.HasProperty("_PropGroundColor"))
                 mat.SetVector("_PropGroundColor", ctx.GroundColor);
             if (mat.HasProperty("_PropMossColor"))

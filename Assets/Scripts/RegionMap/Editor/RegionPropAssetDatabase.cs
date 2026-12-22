@@ -43,7 +43,8 @@ namespace Vastcore.RegionMap.Editor
                     {
                         Variant = files.Variant,
                         Lod0 = AssetDatabase.LoadAssetAtPath<GameObject>(files.Lod0),
-                        Lod1 = files.Lod1.Length > 0 ? AssetDatabase.LoadAssetAtPath<GameObject>(files.Lod1) : null
+                        Lod1 = files.Lod1.Length > 0 ? AssetDatabase.LoadAssetAtPath<GameObject>(files.Lod1) : null,
+                        Lod2 = files.Lod2.Length > 0 ? AssetDatabase.LoadAssetAtPath<GameObject>(files.Lod2) : null
                     });
                 }
             }
@@ -103,7 +104,8 @@ namespace Vastcore.RegionMap.Editor
                             {
                                 Variant = files.Variant,
                                 Lod0 = lod0,
-                                Lod1 = lod1
+                                Lod1 = lod1,
+                                Lod2 = files.Lod2.Length > 0 ? AssetDatabase.LoadAssetAtPath<GameObject>(files.Lod2) : null
                             });
                         }
                         if (entry.Variants.Count > 0) catalogs.Add(entry);

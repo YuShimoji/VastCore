@@ -38,6 +38,7 @@ namespace Vastcore.RegionMap
         {
             internal Part[] Lod0;
             internal Part[] Lod1;
+            internal Part[] Lod2;
         }
 
         private sealed class Cell
@@ -238,6 +239,7 @@ namespace Vastcore.RegionMap
             {
                 Lod0 = Extract(model?.Lod0),
                 Lod1 = model?.Lod1 != null ? Extract(model.Lod1) : null,
+                Lod2 = model?.Lod2 != null ? Extract(model.Lod2) : null,
             };
             _parts[layer][asset] = parts;
             return parts;
@@ -294,7 +296,9 @@ namespace Vastcore.RegionMap
                 {
                     if (layers[l] == null) continue;
                     RegionEcologyLayer layer = _profile.Layers[l];
-                    float draw2 = layer.DrawM * layer.DrawM, lod2 = layer.Lod1M * layer.Lod1M;
+                    float draw2 = layer.DrawM * layer.DrawM, lod1Sq = layer.Lod1M * layer.Lod1M;
+                    float split = (layer.Lod1M + layer.DrawM) * 0.5f;
+                    float lod2Sq = split * split;
                     float reach = layer.DrawM + CellM;
                     foreach (Cell cell in layers[l])
                     {
@@ -311,8 +315,14 @@ namespace Vastcore.RegionMap
                             float dx = pose.m03 - eye.x, dy = pose.m13 - eye.y, dz = pose.m23 - eye.z;
                             float d2 = dx * dx + dy * dy + dz * dz;
                             if (d2 > draw2) continue;
-                            int lod = d2 > lod2 ? 1 : 0;
-                            int key = ((l << 16) | (cell.Assets[i] << 1)) | lod;
+                            int asset = cell.Assets[i];
+                            int lod = d2 > lod1Sq ? 1 : 0;
+                            if (lod == 1 && d2 > lod2Sq)
+                            {
+                                AssetParts candidate = Parts(l, asset);
+                                if (candidate.Lod1 is { Length: > 0 } && candidate.Lod2 is { Length: > 0 }) lod = 2;
+                            }
+                            int key = (l << 17) | (asset << 2) | lod;
                             if (!_draw.TryGetValue(key, out List<Matrix4x4> list)) _draw[key] = list = new List<Matrix4x4>(256);
                             list.Add(pose);
                             drawn++;
@@ -324,10 +334,12 @@ namespace Vastcore.RegionMap
             foreach (var pair in _draw)
             {
                 if (pair.Value.Count == 0) continue;
-                int layer = pair.Key >> 16, asset = (pair.Key & 0xFFFF) >> 1;
-                bool far = (pair.Key & 1) == 1;
+                int layer = pair.Key >> 17, asset = (pair.Key >> 2) & 0x7FFF;
+                int level = pair.Key & 3;
+                bool far = level != 0;
                 AssetParts parts = Parts(layer, asset);
-                Part[] lod = far && parts.Lod1 != null && parts.Lod1.Length > 0 ? parts.Lod1 : parts.Lod0;
+                Part[] lod = level == 2 ? parts.Lod2 :
+                    far && parts.Lod1 != null && parts.Lod1.Length > 0 ? parts.Lod1 : parts.Lod0;
                 ShadowCastingMode shadows = _profile.Layers[layer].KeepOutM > 0f && !far ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 foreach (Part part in lod) Draw(camera, part, pair.Value, shadows);
             }

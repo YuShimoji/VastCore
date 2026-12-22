@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "meadow_cushion",
+  "family": "shrub",
+  "catalogId": "nat_meadow_cushion",
+  "seed": 1500,
+  "variants": 4,
+  "params": {
+    "heightM": [0.52, 1.2],
+    "spreadM": [1, 2.45],
+    "stems": [7, 11],
+    "branchDensity": [0.25, 0.4],
+    "leafSizeM": [0.085, 0.115],
+    "leafAmount": [470, 570],
+    "trim": [0.55, 0.76],
+    "deadRatio": [0.03, 0.09]
+  },
+  "deform": {
+    "wind": 0.15,
+    "groundFit": 1
+  },
+  "lods": [
+    {
+      "maxM": 25,
+      "leafKeep": 1
+    },
+    {
+      "maxM": 85,
+      "leafKeep": 0.45
+    },
+    {
+      "maxM": 200,
+      "leafKeep": 0.16
+    }
+  ],
+  "sources": [
+    "https://ambientcg.com/a/LeafSet010",
+    "https://polyhaven.com/a/jacaranda_tree"
+  ]
+}

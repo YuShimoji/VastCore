@@ -24,14 +24,9 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
-from mathutils.kdtree import KDTree
 
-args = sys.argv[sys.argv.index("--") + 1:]
-LEAFSET, BARK, OUT = args[0], args[1], args[2]
-SEED = int(args[3]) if len(args) > 3 else 5
-TEXDIR = os.path.join(OUT, "textures")
-os.makedirs(TEXDIR, exist_ok=True)
-rng = random.Random(SEED)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tree_growth
 
 # Leaf boxes in LeafSet010_1K (pixels, y down): x0, y0, x1, y1, petiole end x, y
 LEAVES = [(69, 48, 478, 471, 220, 466), (582, 46, 922, 511, 762, 470),
@@ -236,75 +231,10 @@ def twig_atlas():
 
 # ---------- 2. skeleton ----------
 def grow():
-    lobes = []
-    for i in range(N_LOBES):
-        az = 2 * math.pi * (i + rng.uniform(-0.3, 0.3)) / N_LOBES
-        el = math.radians(rng.uniform(-5, 60))
-        d = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)))
-        lobes.append((CROWN_C + Vector((d.x * CROWN_R.x, d.y * CROWN_R.y, d.z * CROWN_R.z)) * 0.8 + CROWN_C * 0.2,
-                      rng.uniform(*LOBE_R)))
-    lo = CROWN_C - CROWN_R - Vector((3, 3, 3))
-    hi = CROWN_C + CROWN_R + Vector((3, 3, 3))
-    att = []
-    while len(att) < N_ATTRACT:
-        q = Vector((rng.uniform(lo.x, hi.x), rng.uniform(lo.y, hi.y), rng.uniform(lo.z, hi.z)))
-        e = q - CROWN_C
-        core = (e.x / CROWN_R.x) ** 2 + (e.y / CROWN_R.y) ** 2 + (e.z / CROWN_R.z) ** 2 <= 1
-        if q.z >= CROWN_BASE and (core or any((q - c).length <= r for c, r in lobes)):
-            att.append(q)
-    pos, par = [Vector((0, 0, 0))], [-1]
-    lean = Vector((rng.uniform(-0.04, 0.04), rng.uniform(-0.04, 0.04), 1)).normalized()
-    while pos[-1].z < TRUNK_H:
-        pos.append(pos[-1] + lean * SEG + Vector((rng.gauss(0, 0.012), rng.gauss(0, 0.012), 0)))
-        par.append(len(pos) - 2)
-    first = next(i for i, p in enumerate(pos) if p.z > TRUNK_H - 0.7)  # limbs start near the trunk top
-    taken = set()
-    for it in range(400):
-        if not att:
-            break
-        kd = KDTree(len(pos) - first)
-        for i in range(first, len(pos)):
-            kd.insert(pos[i], i)
-        kd.balance()
-        pull = {}
-        for a in att:
-            co, i, d = kd.find(a)
-            if d < INFLUENCE:
-                pull[i] = pull.get(i, Vector()) + (a - pos[i]).normalized()
-        n0 = len(pos)
-        for i, dv in pull.items():
-            dv = dv.normalized() + TROPISM + Vector((rng.gauss(0, 0.08), rng.gauss(0, 0.08), rng.gauss(0, 0.08)))
-            q = pos[i] + dv.normalized() * SEG
-            key = (round(q.x / 0.08), round(q.y / 0.08), round(q.z / 0.08))
-            if key in taken:
-                continue
-            taken.add(key)
-            pos.append(q)
-            par.append(i)
-        if len(pos) == n0:
-            break
-        kd2 = KDTree(len(pos))
-        for i, p in enumerate(pos):
-            kd2.insert(p, i)
-        kd2.balance()
-        att = [a for a in att if kd2.find(a)[2] > KILL]
-    kids = [[] for _ in pos]
-    for i, p in enumerate(par):
-        if p >= 0:
-            kids[p].append(i)
-    for _ in range(2):  # soften the zig-zag of the growth steps (keep the trunk)
-        new = [p.copy() for p in pos]
-        for i in range(first + 1, len(pos)):
-            if kids[i]:
-                m = sum((pos[c] for c in kids[i]), Vector()) / len(kids[i])
-                new[i] = pos[i] * 0.5 + pos[par[i]] * 0.25 + m * 0.25
-        pos = new
-    rad = [0.0] * len(pos)
-    for i in reversed(range(len(pos))):
-        rad[i] = 1.0 if not kids[i] else sum(rad[c] ** PIPE_EXP for c in kids[i]) ** (1 / PIPE_EXP)
-    k = BASE_R / rad[0]
-    rad = [r * k for r in rad]
-    return pos, par, kids, rad, it, len(att)
+    return tree_growth.grow(rng, CROWN_C=CROWN_C, CROWN_R=CROWN_R, N_LOBES=N_LOBES,
+                            LOBE_R=LOBE_R, CROWN_BASE=CROWN_BASE, TRUNK_H=TRUNK_H,
+                            N_ATTRACT=N_ATTRACT, SEG=SEG, INFLUENCE=INFLUENCE, KILL=KILL,
+                            TROPISM=TROPISM, PIPE_EXP=PIPE_EXP, BASE_R=BASE_R)
 
 
 # ---------- 3. wood and 4. leaves ----------
@@ -401,22 +331,30 @@ def build_tree(pos, par, kids, rad):
     return ob, len(chains), wood_faces, cards, len(twig_nodes)
 
 
-cover, mean_rgb = twig_atlas()
-shutil.copyfile(BARK, os.path.join(TEXDIR, "plane_tree_bark_diff_1k.png"))
-bpy.ops.wm.read_factory_settings(use_empty=True)
-pos, par, kids, rad, iters, left = grow()
-ob, nchains, wood_faces, cards, twig_nodes = build_tree(pos, par, kids, rad)
-bpy.ops.object.select_all(action="DESELECT")
-ob.select_set(True)
-bpy.context.view_layer.objects.active = ob
-bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, "plane_tree.fbx"), use_selection=True,
-                         mesh_smooth_type="OFF", path_mode="STRIP")
-zs = [p.z for p in pos]
-stats = {"seed": SEED, "twigAtlasCover": round(cover, 3), "twigMeanSRGB": [round(c) for c in mean_rgb],
-         "nodes": len(pos), "iterations": iters, "attractorsLeft": left, "chains": nchains,
-         "woodQuads": wood_faces, "twigNodes": twig_nodes, "cards": cards,
-         "baseRadius": round(rad[0], 3), "tipRadius": round(min(rad), 4), "heightM": round(max(zs), 2),
-         "crownRadiusM": round(max(math.hypot(p.x, p.y) for p in pos), 2)}
-with open(os.path.join(OUT, "plane_stats.json"), "w", encoding="utf-8") as f:
-    json.dump(stats, f, indent=2)
-print("PLANE", json.dumps(stats))
+if __name__ == "__main__":
+    args = sys.argv[sys.argv.index("--") + 1:]
+    LEAFSET, BARK, OUT = args[0], args[1], args[2]
+    SEED = int(args[3]) if len(args) > 3 else 5
+    TEXDIR = os.path.join(OUT, "textures")
+    os.makedirs(TEXDIR, exist_ok=True)
+    rng = random.Random(SEED)
+
+    cover, mean_rgb = twig_atlas()
+    shutil.copyfile(BARK, os.path.join(TEXDIR, "plane_tree_bark_diff_1k.png"))
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    pos, par, kids, rad, iters, left = grow()
+    ob, nchains, wood_faces, cards, twig_nodes = build_tree(pos, par, kids, rad)
+    bpy.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, "plane_tree.fbx"), use_selection=True,
+                             mesh_smooth_type="OFF", path_mode="STRIP")
+    zs = [p.z for p in pos]
+    stats = {"seed": SEED, "twigAtlasCover": round(cover, 3), "twigMeanSRGB": [round(c) for c in mean_rgb],
+             "nodes": len(pos), "iterations": iters, "attractorsLeft": left, "chains": nchains,
+             "woodQuads": wood_faces, "twigNodes": twig_nodes, "cards": cards,
+             "baseRadius": round(rad[0], 3), "tipRadius": round(min(rad), 4), "heightM": round(max(zs), 2),
+             "crownRadiusM": round(max(math.hypot(p.x, p.y) for p in pos), 2)}
+    with open(os.path.join(OUT, "plane_stats.json"), "w", encoding="utf-8") as f:
+        json.dump(stats, f, indent=2)
+    print("PLANE", json.dumps(stats))

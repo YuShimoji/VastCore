@@ -4,12 +4,13 @@ using UnityEngine;
 
 namespace Vastcore.RegionMap
 {
-    /// <summary>実モデルの1変種。LOD1 は無いこともある。</summary>
+    /// <summary>実モデルの1変種。LOD1・LOD2 は任意。</summary>
     public sealed class RegionPropModel
     {
         public string Variant = "";
         public GameObject Lod0;
         public GameObject Lod1;
+        public GameObject Lod2;
     }
 
     /// <summary>実モデルのファイルの組（ファイル名だけ。読み込みは IRegionPropAssetSource）。</summary>
@@ -18,6 +19,7 @@ namespace Vastcore.RegionMap
         public string Variant = "";
         public string Lod0 = "";
         public string Lod1 = "";
+        public string Lod2 = "";
     }
 
     /// <summary>
@@ -54,6 +56,8 @@ namespace Vastcore.RegionMap
         public bool PackedSurface;
         public float StoneTileMetres;
         public float TimberMapping;
+        /// <summary>0 より大きい時は、絵の透明部分を抜いて両面を描く（枝葉のカード）。</summary>
+        public float AlphaCutoff;
     }
 
     /// <summary>
@@ -106,7 +110,10 @@ namespace Vastcore.RegionMap
                 IronSet + "forged_weathered_iron_nor_gl_1k.jpg",
                 IronSet + "forged_weathered_iron_rough_1k.jpg",
                 ConcreteSet + "Concrete034_1K-JPG_Color.jpg",
-                ConcreteSet + "Concrete034_1K-JPG_NormalGL.jpg"
+                ConcreteSet + "Concrete034_1K-JPG_NormalGL.jpg",
+                BroadleafBarkColor,
+                BroadleafBarkNormal,
+                PlaneLeavesColor
             };
             foreach (KeyValuePair<string, string> item in BakedDomains)
             {
@@ -117,6 +124,11 @@ namespace Vastcore.RegionMap
             }
             return paths;
         }
+
+        // レシピの木・低木（scripts/blender/build_recipe_tree.py）が使う、街路樹と共通の絵
+        public const string BroadleafBarkColor = "Assets/Art/StreetTrees/Jacaranda/jacaranda_tree_trunk_diff_1k.jpg";
+        public const string BroadleafBarkNormal = "Assets/Art/StreetTrees/Jacaranda/jacaranda_tree_trunk_nor_gl_1k.jpg";
+        public const string PlaneLeavesColor = "Assets/Art/StreetTrees/Plane/plane_tree_leaves_rgba_1k.png";
 
         public const string ModelsRoot = "Assets/Art/Models";
         public const string WoodSet = "Assets/Art/Textures/CNT/weathered_pine_timber/";
@@ -277,7 +289,7 @@ namespace Vastcore.RegionMap
         }
 
         /// <summary>
-        /// ファイル名（拡張子つき・なしどちらでも）を変種ごとにまとめる。<c>名前_lod0</c>・<c>名前_lod1</c> は同じ変種の LOD、
+        /// ファイル名（拡張子つき・なしどちらでも）を変種ごとにまとめる。末尾の _lod0〜_lod2 は同じ変種の LOD、
         /// 末尾に lod の無いファイルは LOD0 だけの変種。並びは変種の名前の順。
         /// </summary>
         public static List<RegionPropModelFiles> GroupModelFiles(IEnumerable<string> fileNames)
@@ -290,7 +302,8 @@ namespace Vastcore.RegionMap
                 string lower = name.ToLowerInvariant();
                 int lod = 0;
                 string variant = name;
-                if (lower.EndsWith("_lod0", StringComparison.Ordinal) || lower.EndsWith("_lod1", StringComparison.Ordinal))
+                if (lower.EndsWith("_lod0", StringComparison.Ordinal) || lower.EndsWith("_lod1", StringComparison.Ordinal)
+                    || lower.EndsWith("_lod2", StringComparison.Ordinal))
                 {
                     lod = lower[lower.Length - 1] - '0';
                     variant = name.Substring(0, name.Length - 5);
@@ -301,7 +314,8 @@ namespace Vastcore.RegionMap
                     byVariant[variant] = entry;
                 }
                 if (lod == 0) entry.Lod0 = file;
-                else entry.Lod1 = file;
+                else if (lod == 1) entry.Lod1 = file;
+                else entry.Lod2 = file;
             }
             var result = new List<RegionPropModelFiles>();
             foreach (RegionPropModelFiles entry in byVariant.Values)
@@ -381,6 +395,20 @@ namespace Vastcore.RegionMap
                 string asset = n.Substring(BakedPrefix.Length);
                 if (BakedDomains.TryGetValue(asset, out string domain))
                     return BakedSurface(asset, domain);
+            }
+            if (n == "plane_tree_leaves")
+            {
+                s.ColorPath = PlaneLeavesColor;
+                s.AlphaCutoff = 0.45f;
+                s.Roughness = 0.72f;
+                return s;
+            }
+            if (n == "broadleaf_bark")
+            {
+                s.ColorPath = BroadleafBarkColor;
+                s.NormalPath = BroadleafBarkNormal;
+                s.Roughness = 0.92f;
+                return s;
             }
             if (n == "survey_concrete" || n == "concrete_fracture")
             {

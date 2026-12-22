@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "meadow_thicket",
+  "family": "shrub",
+  "catalogId": "nat_meadow_thicket",
+  "seed": 1400,
+  "variants": 4,
+  "params": {
+    "heightM": [0.95, 2.3],
+    "spreadM": [1.1, 2.8],
+    "stems": [5, 8],
+    "branchDensity": [0.3, 0.51],
+    "leafSizeM": [0.13, 0.17],
+    "leafAmount": [490, 620],
+    "trim": [0.04, 0.16],
+    "deadRatio": [0.02, 0.1]
+  },
+  "deform": {
+    "lean": 0.08,
+    "twist": 0.13,
+    "groundFit": 1
+  },
+  "lods": [
+    {
+      "maxM": 25,
+      "leafKeep": 1
+    },
+    {
+      "maxM": 85,
+      "leafKeep": 0.45
+    },
+    {
+      "maxM": 200,
+      "leafKeep": 0.16
+    }
+  ],
+  "sources": [
+    "https://ambientcg.com/a/LeafSet010",
+    "https://polyhaven.com/a/jacaranda_tree"
+  ]
+}

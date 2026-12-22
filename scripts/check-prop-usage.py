@@ -2,8 +2,15 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+
+# The runtime registry embeds a copy of the catalog, and with it the ledger's own
+# match words. Only that field is skipped; model and texture references still count.
+REGISTRY = "Assets/Resources/RegionMap3D/RegionPropAssetRegistry.asset"
+CATALOG_COPY = re.compile(rb"^  PlacementCatalogJson:.*?(?=^  \w|\Z)", re.M | re.S)
 
 
 def scan_files(root, scan):
@@ -19,7 +26,10 @@ def scan_files(root, scan):
             if any(relative.startswith(ex) if ex.endswith("/") else relative == ex
                    for ex in scan["exclude"]):
                 continue
-            yield relative, path.read_bytes()
+            content = path.read_bytes()
+            if relative == REGISTRY:
+                content = CATALOG_COPY.sub(b"", content)
+            yield relative, content
 
 
 def check(root, catalog):
@@ -91,6 +101,20 @@ def self_test():
             if len(errors) != 1 or f": {reason} (" not in errors[0]:
                 raise AssertionError(f"expected {reason}, got {errors}")
             print("PASS: rejected", errors[0])
+
+        original.write_bytes(b"Board guid")
+        (root / "Assets/B.cs").write_bytes(b"")
+        catalog["legacyLedger"]["scan"]["extensions"].append(".asset")
+        registry = root / REGISTRY
+        registry.parent.mkdir(parents=True)
+        copy = b'  PlacementCatalogJson: "Board\n    guid"\n'
+        registry.write_bytes(b"  Catalogs: []\n" + copy + b"  Textures: []\n")
+        if check(root, catalog):
+            raise AssertionError("embedded catalog copy counted as a use")
+        registry.write_bytes(copy + b"  Textures: guid\n")
+        if len(check(root, catalog)) != 1:
+            raise AssertionError("registry reference missed")
+        print("PASS: registry catalog copy skipped, registry references kept")
 
 
 def main():

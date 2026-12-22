@@ -19,6 +19,7 @@ namespace Vastcore.RegionMap
             public string Variant = "";
             public GameObject Lod0;
             public GameObject Lod1;
+            public GameObject Lod2;
         }
 
         [Serializable]
@@ -114,7 +115,8 @@ namespace Vastcore.RegionMap
                         {
                             Variant = v.Variant ?? "",
                             Lod0 = v.Lod0,
-                            Lod1 = v.Lod1
+                            Lod1 = v.Lod1,
+                            Lod2 = v.Lod2
                         });
                     }
                 }

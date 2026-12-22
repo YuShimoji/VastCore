@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "meadow_wind_broadleaf",
+  "family": "tree",
+  "catalogId": "nat_meadow_wind_broadleaf",
+  "seed": 1300,
+  "variants": 4,
+  "params": {
+    "heightM": [4, 7.8],
+    "trunkRadiusM": [0.14, 0.21],
+    "crownBaseM": [1.6, 2],
+    "crownShape": "wind",
+    "crownWidthM": [3.5, 7.8],
+    "branchAngleDeg": [55, 70],
+    "branchDensity": [0.55, 0.8],
+    "upTropism": [0.08, 0.16],
+    "leafSizeM": [0.32, 0.41],
+    "leafAmount": [1400, 1600],
+    "deadRatio": [0.08, 0.15]
+  },
+  "deform": {
+    "lean": [0.28, 0.41],
+    "wind": [0.26, 0.46],
+    "bend": 0.12,
+    "groundFit": 0.5
+  },
+  "lods": [
+    {
+      "maxM": 60,
+      "leafKeep": 1
+    },
+    {
+      "maxM": 250,
+      "leafKeep": 0.4
+    },
+    {
+      "maxM": 600,
+      "leafKeep": 0.12
+    }
+  ],
+  "sources": [
+    "https://ambientcg.com/a/LeafSet010",
+    "https://polyhaven.com/a/jacaranda_tree"
+  ]
+}
