@@ -805,6 +805,23 @@
                 "receipt": "未受領",
                 "adoption": "未採択",
                 "next": "V019 葉舌と枯葉の接地を作り直し、V025 風と距離別の被覆を検証。G1保留。"
+              },
+              {
+                "date": "2026-12-22",
+                "version": "SP-011 · G0 / VCL-005",
+                "kind": "草株・短草の比較と農地候補の地形診断",
+                "summary": "新規株は板の縁を解消。短草で隙間は減るが均一で端が四角く、細い茎も途切れる。通常ダイブへの適用なし。",
+                "links": [
+                  { "label": "Unity 4案と区画診断", "run": "meadow-comparison/index.html" },
+                  { "label": "20地点の形状", "run": "meadow-comparison/compare02/geometry.csv" },
+                  { "label": "通常ダイブと想定図", "run": "VCL-005/index.html" }
+                ],
+                "status": "in-progress",
+                "implementation": "CapturePlant -plantCompare true で現行方式・改修・新規・短草併用。別途 QualityProbe --parcels で005-Bの適地と畝方向を試算。",
+                "verification": "20根の分割・再生成一致。新規36.8万、短草併用52.8万三角形。移動は検証カメラ。strict未計測。区画はseed38・49各57,600点で範囲移動後も一致、砂漠seed22は0点。",
+                "receipt": "未受領",
+                "adoption": "未採択",
+                "next": "V019 独立評価、V025 風と距離別被覆。短草の密度差と外縁を見直す。G1保留。005-Bは農道と畑の接続を検証。"
               }
             ]
           }

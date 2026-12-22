@@ -7,7 +7,7 @@ namespace Vastcore.RegionMap.Editor
 {
     public static partial class RegionEnvironmentPackageMenu
     {
-        static void CapturePopulation(Camera camera, Material mat, string output)
+        static RegionPlantRoot[] ReviewRoots(string output, out double east, out double south)
         {
             var region = RegionGenerator.Generate(new RegionSpec { Seed = 8 });
             var coords = new RegionWorldCoordinates(region.SizeKm);
@@ -39,6 +39,14 @@ namespace Vastcore.RegionMap.Editor
             File.WriteAllLines(Path.Combine(output,"roots.csv"),rows);
             if (File.ReadAllLines(Path.Combine(output,"roots.csv")).Length != roots.Length+1)
                 throw new IOException("Incomplete population evidence");
+            east=x;
+            south=y;
+            return roots;
+        }
+
+        static void CapturePopulation(Camera camera, Material mat, string output)
+        {
+            var roots=ReviewRoots(output,out double x,out double y);
             var plants = new MeshFilter[roots.Length];
             for (int i=0;i<roots.Length;i++)
             {
@@ -96,6 +104,167 @@ namespace Vastcore.RegionMap.Editor
             }
         }
 
+        // Bake an inspection patch from the shared blade distribution. Each
+        // blade is seated on the scene collider rather than a flat ground plane.
+        static Mesh ReviewTurf(Vector3 center)
+        {
+            var patch=RegionMeadowPatch.Build(32000,4,8);
+            var vertices=new Vector3[patch.Roots.Length/3];
+            var colors=new Color[vertices.Length];
+            var uv=new Vector2[vertices.Length];
+            for(int i=0;i<vertices.Length;i+=RegionMeadowPatch.VerticesPerBlade)
+            {
+                float x=patch.Roots[3*i], z=patch.Roots[3*i+2];
+                if(!Physics.Raycast(center+new Vector3(x,3,z),Vector3.down,out var hit,6))
+                    throw new InvalidOperationException("Missing turf ground");
+                float patchiness=RegionMeadowField.ClumpHeight(x,z);
+                float tint=patch.Traits[4*i+3], angle=patch.Traits[4*i+2];
+                bool dry=tint<.20f;
+                Color pigment=dry ? new Color(.27f,.185f,.084f) :
+                    Color.Lerp(new Color(.074f,.097f,.024f),new Color(.235f,.257f,.082f),tint);
+                float height=patch.Traits[4*i]*Mathf.Lerp(.092f,.235f,patchiness);
+                float width=.0032f*patch.Traits[4*i+1];
+                var face=new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle));
+                var across=Vector3.Cross(Vector3.up,face);
+                var up=Quaternion.FromToRotation(Vector3.up,hit.normal);
+                for(int k=0;k<RegionMeadowPatch.VerticesPerBlade;k++)
+                {
+                    int j=i+k;
+                    float s=patch.Shape[2*j], t=patch.Shape[2*j+1];
+                    var lean=face*(dry?.79f:.35f)+new Vector3(.21f,0,-.3f);
+                    float rise=dry ? t*(1-.87f*t) : t*(1-.16f*t);
+                    var blade=Vector3.up*(height*rise-.005f)+lean*(height*t*t)
+                        +across*(width*s*(1-.43f*t));
+                    vertices[j]=hit.point-center+up*blade;
+                    colors[j]=pigment*(.56f+.49f*t);
+                    uv[j]=new Vector2(s*.5f+.5f,t);
+                }
+            }
+            var mesh=new Mesh { name="Grounded short blades",indexFormat=UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.vertices=vertices;
+            mesh.colors=colors;
+            mesh.uv=uv;
+            mesh.SetUVs(1,vertices);
+            mesh.triangles=patch.Indices;
+            mesh.RecalculateNormals();
+            return mesh;
+        }
+
+        // One set of ray hits and camera poses for every arm. The colony is a
+        // projection of a patch, not a botanical individual: also save the
+        // unmodified package view before isolating the controls.
+        static void CompareMeadow(Camera camera, Light sun, float azimuth, string output, RaycastHit center)
+        {
+            RegionColonyControl.HideCompanions();
+            var roots=ReviewRoots(output,out double east,out double south);
+            var transforms=new (Vector3 foot,Quaternion rotation,float scale,uint seed)[roots.Length];
+            for(int i=0;i<roots.Length;i++)
+            {
+                var item=roots[i].Instance;
+                var origin=new Vector3((float)(item.East-east),20,(float)(south-item.South));
+                if(!Physics.Raycast(origin,Vector3.down,out var hit,40)) throw new InvalidOperationException("Missing root "+i);
+                transforms[i]=(hit.point,Quaternion.FromToRotation(Vector3.up,hit.normal)*Quaternion.Euler(0,item.YawDeg,0),
+                    .54f+.54f*roots[i].Clump,item.VariantHash);
+            }
+            var rows=new System.Collections.Generic.List<string>{"arm,count,vertices,triangles"};
+            var root=center.point;
+            void Pose(float yaw,float pitch,float distance,float fov,Vector3 focus)
+            {
+                camera.fieldOfView=fov;
+                camera.transform.rotation=Quaternion.Euler(pitch,yaw,0);
+                camera.transform.position=root+focus-camera.transform.forward*distance;
+            }
+            foreach(string arm in new[]{"A","B","C","D"})
+            {
+                bool cards=arm=="A";
+                var mat=cards ? RegionColonyControl.CreateMaterial() : new Material(Shader.Find("Vastcore/RegionPlant"));
+                if(!mat || ShaderUtil.ShaderHasError(mat.shader)) throw new InvalidOperationException(arm+" shader");
+                if(!cards) mat.SetFloat("_OrganStudy",1);
+                void Phase(float t) => mat.SetFloat(cards?"_ReviewPhase":"_Phase",t);
+                void Shot(string label,int w=1280,int h=720) =>
+                    RegionTerrainViewMenu.Capture(camera,output,arm+"-"+label+".png",w,h);
+                var group=new GameObject("Comparison "+arm);
+                var meshes=new System.Collections.Generic.List<Mesh>();
+                void Place(Vector3 pos,Quaternion rotation,float scale,uint seed)
+                {
+                    var obj=new GameObject("Sample "+seed);
+                    obj.transform.SetParent(group.transform,false);
+                    obj.transform.SetPositionAndRotation(pos,rotation);
+                    obj.transform.localScale=Vector3.one*scale;
+                    var mesh=cards ? RegionColonyControl.Build(seed) : RegionOrchardGrass.BuildMeadow(seed,arm!="B");
+                    meshes.Add(mesh);
+                    obj.AddComponent<MeshFilter>().sharedMesh=mesh;
+                    obj.AddComponent<MeshRenderer>().sharedMaterial=mat;
+                }
+                void FinishGroup()
+                {
+                    long vertices=0, triangles=0;
+                    foreach(var mesh in meshes)
+                    {
+                        vertices+=mesh.vertexCount;
+                        triangles+=mesh.GetIndexCount(0)/3;
+                    }
+                    rows.Add($"{arm},{meshes.Count},{vertices},{triangles}");
+                    UnityEngine.Object.DestroyImmediate(group);
+                    foreach(var mesh in meshes) UnityEngine.Object.DestroyImmediate(mesh);
+                    meshes.Clear();
+                }
+                Phase(2);
+                Place(root,Quaternion.FromToRotation(Vector3.up,center.normal),1,8);
+                Pose(azimuth,10,1.56f,34,Vector3.up*.32f);
+                Shot("single");
+                SetPreviewSun(sun,38,azimuth+180);
+                Shot("back");
+                SetPreviewSun(sun,38,azimuth);
+                Pose(azimuth,12,.36f,34,Vector3.up*.082f);
+                Shot("base");
+                Pose(azimuth,3,.63f,34,Vector3.up*.55f);
+                Shot("head");
+                Pose(0,90,1.76f,34,Vector3.zero);
+                Shot("top");
+                FinishGroup();
+                group=new GameObject("Population "+arm);
+                foreach(var t in transforms) Place(t.foot,t.rotation,t.scale,t.seed);
+                if(arm=="D")
+                {
+                    var turf=new GameObject("Short turf");
+                    turf.transform.SetParent(group.transform,false);
+                    turf.transform.position=root;
+                    var mesh=ReviewTurf(root);
+                    meshes.Add(mesh);
+                    turf.AddComponent<MeshFilter>().sharedMesh=mesh;
+                    turf.AddComponent<MeshRenderer>().sharedMaterial=mat;
+                }
+                Pose(azimuth,15,5,48,Vector3.up*.23f);
+                Shot("group");
+                SetPreviewSun(sun,38,azimuth+180);
+                Shot("group-back");
+                SetPreviewSun(sun,38,azimuth);
+                Pose(0,76,5,48,Vector3.zero);
+                Shot("overhead");
+                Pose(azimuth,6,1.28f,52,Vector3.up*.13f);
+                Shot("eye");
+                Pose(azimuth,13,3,52,Vector3.up*.18f);
+                Shot("near");
+                for(int i=0;i<3;i++)
+                {
+                    Pose(azimuth,15,2.4f,55,Vector3.up*.22f);
+                    Phase(2+i*.6f);
+                    Shot("wind-"+i);
+                }
+                for(int i=0;i<36;i++)
+                {
+                    float t=i/35f;
+                    Phase(2+t*3);
+                    Pose(azimuth-22+44*t,17+8*t,5-2.6f*t,55,Vector3.up*.22f);
+                    Shot($"walk-{i:D2}",800,450);
+                }
+                FinishGroup();
+                UnityEngine.Object.DestroyImmediate(mat);
+                File.WriteAllLines(Path.Combine(output,"geometry.csv"),rows);
+            }
+        }
+
         // Command-line inspection only. No changes to the saved package or its ecology.
         public static void CapturePlant()
         {
@@ -135,6 +304,12 @@ namespace Vastcore.RegionMap.Editor
                 var support = Quaternion.FromToRotation(Vector3.up,hit.normal);
                 // Suppress surrounding vegetation for single specimen inspection only.
                 GameObject.Find("Grassland Cover")?.SetActive(false);
+                if(RegionMapMenu.Argument("-plantCompare","false")=="true")
+                {
+                    CompareMeadow(camera,sun,azimuth,output,hit);
+                    EditorApplication.Exit(0);
+                    return;
+                }
                 var plant = new GameObject("Orchard grass");
                 plant.transform.SetPositionAndRotation(root,support);
                 var filter = plant.AddComponent<MeshFilter>();

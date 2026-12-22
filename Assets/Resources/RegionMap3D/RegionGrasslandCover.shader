@@ -5,6 +5,7 @@ Shader "Vastcore/RegionGrasslandCover"
         [HideInInspector] _GrasslandContinuous ("Continuous cover", Float) = 0
         [HideInInspector] _GrasslandColonies ("Colony canopy", Float) = 0
         [HideInInspector] _GrasslandOrigin ("Geographic origin", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _ReviewPhase ("Fixed review time", Float) = -1
         [HideInInspector] _GrasslandTrail ("Trail origin and presence", Vector) = (0, 0, 0, 0)
         [HideInInspector] _GrasslandAlphaToMask ("Alpha to coverage", Float) = 0
         [HideInInspector] _MeadowLeafTint ("Meadow leaf tint", Vector) = (1, 1, 1, 1)
@@ -45,6 +46,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 float _GrasslandContinuous;
                 float _GrasslandColonies;
                 float4 _GrasslandOrigin;
+                float _ReviewPhase;
                 float4 _GrasslandTrail;
                 float4 _MeadowLeafTint;
                 float _SwardCurtains;
@@ -59,7 +61,7 @@ Shader "Vastcore/RegionGrasslandCover"
             {
                 if (rise <= 0.0 || _GrasslandWind.z <= 0.0) return 0.0;
                 float2 dir = _GrasslandWind.xy * rsqrt(max(1e-4, dot(_GrasslandWind.xy, _GrasslandWind.xy)));
-                float t = _Time.y * _GrasslandWind.w;
+                float t = (_ReviewPhase < 0 ? _Time.y : _ReviewPhase) * _GrasslandWind.w;
                 float along = dot(rootWS.xz, dir);
                 float across = dot(rootWS.xz, float2(-dir.y, dir.x));
                 float gust = 0.5 + 0.5 * sin(along * 0.085 - t * 1.35 + sin(across * 0.031) * 2.2);

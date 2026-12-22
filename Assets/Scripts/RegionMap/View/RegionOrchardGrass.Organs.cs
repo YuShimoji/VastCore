@@ -4,6 +4,18 @@ namespace Vastcore.RegionMap
 {
     public sealed partial class RegionOrchardGrass
     {
+        bool revised;
+
+        // Keep BuildStudy as a reproducible control. Both alternatives share the
+        // same root transform, vertex streams, physical units and wind material.
+        public static Mesh BuildMeadow(uint seed, bool compact)
+        {
+            var plant = new RegionOrchardGrass(seed, !compact) { revised = true };
+            if (compact) plant.GrowCrown();
+            else plant.GrowFromStudy();
+            return plant.Bake(seed);
+        }
+
         // Original section profiles in metres, observed against UC IPM Orchardgrass
         // (W-GM-DGLO-OK.002 collar, FL.001 inflorescence, FL.004 florets and 5 mm bar).
         // No photo pixels. Left and right margins are independent of the keel.
@@ -46,18 +58,20 @@ namespace Vastcore.RegionMap
             Vector3 axis = (tip-foot).normalized;
             Vector3 sideAxis = Vector3.Cross(axis,Axis(yaw+1.35f)).normalized;
             Vector3 back = Vector3.Cross(sideAxis,axis);
-            int count = random.Next(19,35);
+            int count = revised ? random.Next(10,30) : random.Next(19,35);
             float depth = .0041f+.00011f*(count-19);
             for (int i=0;i<count;i++)
             {
                 float t = (i+Range(0,.75f))/count;
                 float theta = 2.39996f*i+Range(-.36f,.36f);
+                if (revised) theta = theta*.79f + yaw;
                 float width = depth*Mathf.Sqrt(Mathf.Max(0,4*t*(1-t)))*Range(.73f,1.09f);
                 Vector3 outward = sideAxis*Mathf.Cos(theta)+back*(.69f*Mathf.Sin(theta)+.32f);
                 Vector3 outwards = outward.normalized;
                 Vector3 a = Vector3.Lerp(foot,tip,.60f+.40f*t);
                 float length = Range(.0054f,.0086f);
                 Vector3 b = tip + axis*((t-.48f)*.012f+.46f*length) + outward*width;
+                if (revised) b += axis*Range(-.0022f,.0022f) + sideAxis*.002f*(1-t);
                 Vector3 dir = (b-a).normalized;
                 Color hue = Color.Lerp(tint,new Color(.43f,.29f,.135f),Range(.02f,.44f));
                 Floret(a,b,outwards,hue);
@@ -87,6 +101,7 @@ namespace Vastcore.RegionMap
                 float angle = yaw+Range(-1.1f,1.1f)+(i%2)*2.46f;
                 Vector3 a = Vector3.Lerp(head,joint,(1-t)*length/(head.y-joint.y));
                 Vector3 b = a+Axis(angle)*(.002f+Range(.019f,.042f)*(1-t)*(1-t))+Up*Range(.014f,.026f);
+                if (revised) b = a+(b-a)*Range(.61f,1.17f)+Axis(yaw)*.005f;
                 Stem(a,b,.00042f,.00019f,culm);
                 Raceme(a,b,angle,Color.Lerp(culm,new Color(.45f,.36f,.13f),Range(.18f,.86f)));
             }
@@ -138,6 +153,8 @@ namespace Vastcore.RegionMap
                     float keel = (.88f-.73f*t)*(1-Mathf.Abs(s));
                     Vector3 q = p+width*(side*s+normal*keel);
                     Color c = Color.Lerp(tone,new Color(.42f,.28f,.09f),Mathf.InverseLerp(.9f,1,t));
+                    if (revised && q.y<.012f)
+                        q.y = Mathf.Max(.0006f,q.y) + .0004f*Mathf.Sin(11*t+yaw);
                     Point(q,c*(.89f+.14f*t),k/8f,.12f+.88f*t,cols,k>0);
                 }
             }
@@ -166,9 +183,11 @@ namespace Vastcore.RegionMap
                 Vector3 rim = vertices[start+k];
                 float tear = row==4 ? Range(.47f,1) : .43f;
                 float height = (.00042f+.0072f*(1-s*s)*tear)*t;
+                if (revised) height *= .36f + .13f*Mathf.Sin(2.8f*s+yaw);
                 Vector3 outer = rim + Up*height - outward*(.0014f*curl[k]*t*t)
                     - right*(t*t*breadth*.27f*s);
-                Point(outer,Color.Lerp(tone,new Color(.51f,.46f,.25f),t),-2,t,cols,row>0 && k>0);
+                Color membrane = revised ? new Color(.23f,.235f,.096f) : new Color(.51f,.46f,.25f);
+                Point(outer,Color.Lerp(tone,membrane,t),revised ? -3 : -2,t,cols,row>0 && k>0);
             }
         }
 
@@ -186,6 +205,113 @@ namespace Vastcore.RegionMap
                 indices[write++] = c;
             }
             indices.RemoveRange(write,indices.Count-write);
+        }
+
+        // A separate growth habit: many staggered basal fans, no image planes.
+        // A folded three-point section rotates about the blade tangent. Fallen
+        // leaves lose their fold and bend onto the local soil tangent.
+        void Ribbon(Vector3 root, float yaw, float length, float spread, bool dry, Color tint)
+        {
+            float width=Range(.0017f,.0046f), turn=Range(-.65f,.65f);
+            float fold=Range(.32f,.87f), twist=Range(-1.4f,1.4f);
+            float droop=dry ? Range(1.1f,1.8f) : Range(.65f,2.08f);
+            Vector3 p=root;
+            const int steps=12;
+            for(int j=0;j<=steps;j++)
+            {
+                float t=j/(float)steps;
+                float bend=Mathf.Min(2.92f,spread+droop*t*t+.18f*Mathf.Sin(t*4+yaw));
+                Vector3 forward=Axis(yaw+turn*t*t);
+                Vector3 tangent=Up*Mathf.Cos(bend)+forward*Mathf.Sin(bend);
+                if(j>0) p+=tangent*(length/steps);
+                if(p.y<.002f && j>1)
+                {
+                    p.y=.001f+.0008f*Mathf.Sin(10*t+yaw);
+                    tangent=forward;
+                }
+                Vector3 side=Vector3.Cross(Up,forward);
+                side=side*Mathf.Cos(t*twist)+Vector3.Cross(tangent,side)*Mathf.Sin(t*twist);
+                Vector3 normal=Vector3.Cross(side,tangent);
+                float w=width*(1-t*t*t)*(.72f+.33f*Mathf.Sin(t*Mathf.PI));
+                Color pigment=Color.Lerp(tint,new Color(.41f,.28f,.082f),Mathf.SmoothStep(0,1,Mathf.InverseLerp(.82f,1,t)));
+                for(int k=-1;k<=1;k++)
+                {
+                    Vector3 q=p+w*(side*k+normal*(k==0?fold*(1-t):0));
+                    if(j>1) q.y=Mathf.Max(.0003f,q.y);
+                    Point(q,pigment*(.70f+.4f*t+.06f*k),.5f*(k+1),t,3,j>0 && k>-1);
+                }
+            }
+        }
+
+        void Litter(int count)
+        {
+            for(int i=0;i<count;i++)
+            {
+                float a=Range(0,6.283f);
+                Ribbon(Axis(a)*Range(.008f,.073f)-Up*.004f,a,Range(.07f,.265f),
+                    Range(1.03f,1.56f),true,new Color(.30f,.19f,.065f)*Range(.56f,1.15f));
+            }
+        }
+
+        // Branched panicle with unequal bundles, tapered seed envelopes and
+        // small free tips. Avoid the full floret tessellation at field scale.
+        void SeedStem(Vector3 root, float yaw, float height, Color tint)
+        {
+            Vector3 joint=root+Up*(height*.54f)+Axis(yaw)*.023f;
+            Vector3 top=root+Up*height+Axis(yaw)*Range(.045f,.16f);
+            Stem(root,joint,.0021f,.0017f,tint);
+            Stem(joint,top,.0017f,.0010f,tint);
+            Ribbon(joint,yaw+.4f,.17f,.64f,false,tint);
+            int count=random.Next(6,11);
+            for(int i=0;i<count;i++)
+            {
+                float t=(i+Range(0,.5f))/count;
+                float a=yaw+2.4f*i+Range(-.6f,.6f);
+                Vector3 basePoint=Vector3.Lerp(top,joint,.43f*(1-t));
+                Vector3 end=basePoint+Up*Range(.012f,.031f)+Axis(a)*(.002f+.046f*(1-t)*(1-t));
+                Stem(basePoint,end,.00072f,.00046f,tint);
+                Color husk=Color.Lerp(tint,new Color(.47f,.33f,.12f),Range(.16f,.81f));
+                int seeds=random.Next(9,18);
+                for(int k=0;k<seeds;k++)
+                {
+                    float h=k/(float)seeds;
+                    Vector3 dir=Axis(k*2.4f+a);
+                    Vector3 start=end-Up*(.011f*(1-h))+dir*.001f;
+                    Vector3 tip=start+Up*Range(.006f,.012f)+dir*(.004f*(1-h)+.0007f);
+                    Vector3 shoulder=Vector3.Lerp(start,tip,.42f);
+                    Stem(start,shoulder,.00029f,.00118f,husk,.6f);
+                    Stem(shoulder,tip,.00118f,.00007f,husk*1.14f,.6f);
+                }
+            }
+        }
+
+        void GrowCrown()
+        {
+            float axis=Range(0,6.28f);
+            float height=Range(.74f,1.16f);
+            int heads=random.Next(2,6);
+            for(int j=0;j<9;j++)
+            {
+                float a=axis+j*2.4f;
+                Vector3 hub=Axis(a)*(.024f*Mathf.Sqrt(j));
+                Color tone=Color.Lerp(new Color(.044f,.081f,.021f),new Color(.155f,.195f,.055f),Range(0,1));
+                if(j<heads) SeedStem(hub,a,height*Range(.49f,.69f),tone);
+                for(int i=0;i<6;i++)
+                {
+                    float yaw=a+Range(-1.5f,1.5f);
+                    Vector3 basePoint=hub+Axis(yaw)*Range(.002f,.031f)-Up*.008f;
+                    Vector3 collar=basePoint+Up*Range(.035f,.102f)+Axis(yaw)*.019f;
+                    Stem(basePoint,collar,.0021f,.0013f,tone,.69f);
+                    for(int k=0;k<4;k++)
+                    {
+                        float bearing=yaw+k*2.94f+Range(-.53f,.53f);
+                        Ribbon(Vector3.Lerp(basePoint,collar,.19f+.26f*k),bearing,
+                            Range(.16f,.46f)*height,Range(.17f,1.15f)-k*.05f,false,tone*Range(.63f,1.16f));
+                    }
+                }
+            }
+            Litter(47);
+            RemoveCollapsedFaces();
         }
 
         void GrowFromStudy()
@@ -209,6 +335,7 @@ namespace Vastcore.RegionMap
                 if (i<spikes)
                     FloweringShoot(foot,Up*Range(.47f,.70f)+Axis(bearing)*Range(.075f,.164f),bearing);
             }
+            if (revised) Litter(32);
             RemoveCollapsedFaces();
         }
     }

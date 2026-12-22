@@ -10,7 +10,7 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 
 ## 現在地
 
-- [ダイブ後の景観10案](board/README.md#再現したいロケーション)（VCL-001〜010、2026-12-22）。現代の同一ワールドで広域6・希少4。調査と地上構想画の比較まで。本人採否・3D化は別工程。選んだ景観から実画面への描き足しで確認する。
+- [ダイブ後の景観10案](board/README.md#再現したいロケーション)（現代・広域6＋希少4）。VCL-005 [通常ダイブ2地点と想定図](<D:/AI-Runs/VastCore/VCL-005/index.html>)から [SP-011 草株と005-B区画の比較](<D:/AI-Runs/VastCore/meadow-comparison/index.html>)へ。新規株＋短草は端と均一さ、区画は農道との接続が課題。美術未採択・通常ダイブ未適用。本人判断は推奨で進めなくなった時に集約。
   - 操作停止：自動審査が削除を拒否。削除許可後に `D:\AI-Runs\VastCore\dive-landscapes\` の `gallery-check\`、`preview.png`、カード下書き10件（直下の作成済みtxt）のみ片付ける。
 
 - 対象: `codex/vc-development-readiness-20260711`（HEAD はこの文書を更新した commit。見た目の基準は `f27a0d6d` の読書室・作業室・屋外の細部）。

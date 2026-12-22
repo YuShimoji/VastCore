@@ -7,6 +7,29 @@ using UnityEngine.Rendering;
 
 namespace Vastcore.RegionMap
 {
+#if UNITY_EDITOR
+    // Isolate one near colony for the same-root comparison. The complete
+    // streamed meadow (including its other rings) is captured separately.
+    public static class RegionColonyControl
+    {
+        public static void HideCompanions()
+        {
+            foreach(var layer in UnityEngine.Object.FindObjectsByType<RegionEcologyLayers>(FindObjectsSortMode.None))
+                layer.enabled=false;
+        }
+
+        public static Material CreateMaterial() =>
+            RegionGrasslandCover.CreateMaterial(RegionGrasslandStyle.Colonies);
+
+        public static Mesh Build(uint seed)
+        {
+            var patch = new RegionGrasslandCover.MeadowCurtainMesh();
+            patch.AddControl(seed);
+            return patch.ToMesh("Near colony " + seed);
+        }
+    }
+#endif
+
     /// <summary>Grounded grass cover shared by the fixed look and the streamed ground camera.</summary>
     [ExecuteAlways]
     internal sealed class RegionGrasslandCover : MonoBehaviour
@@ -518,6 +541,19 @@ namespace Vastcore.RegionMap
             private static readonly float[] Rise = { 1f, .92f, .96f };
 
             private readonly TileBuilder _builder = new TileBuilder();
+#if UNITY_EDITOR
+            internal void AddControl(uint seed)
+            {
+                float size = RegionNoise.Hash01(0,0,seed);
+                var foot = Vector3.down*.065f;
+                _builder.AddDetailCurtains(foot,new Vector4(0,foot.y,0,DetailLayer),
+                    new Color32(153,(byte)(255*size),255,142),Vector3.up,Vector2.zero,
+                    BaseWindAngle,Mathf.Lerp(1.65f,2.18f,size),Mathf.Lerp(.56f,.92f,.33f+.45f*size),
+                    RegionNoise.Hash01(0,1,seed)>.58f ? 1 : 0);
+                PlantAccentBlades(Vector3.down*.045f,Vector3.up,Vector2.zero,.6f,1,size,
+                    BaseWindAngle,0,0,seed,.5f,1);
+            }
+#endif
 
             /// <summary>
             /// One middle-distance plant: two (near ring: three) near-parallel boards along <paramref name="yaw"/>, which is the shared wind
@@ -773,9 +809,7 @@ namespace Vastcore.RegionMap
                                 float w = Mathf.Lerp(1.65f, 2.18f, size) * trailWidthScale;
                                 float h = Mathf.Lerp(0.56f, 0.92f, 0.55f * growth + 0.45f * size) * trailScale;
                                 int primaryTile = (growth > 0.52f || variantPick > 0.58f) ? 1 : 0;
-                                AddWideCurtain(foot, root, light, groundNormal, slope, windAngle, windAngle - 0.80f, w, h, 0.24f, primaryTile);
-                                AddWideCurtain(foot, root, light, groundNormal, slope, windAngle, windAngle + 0.12f, w * 0.96f, h * 0.92f, 0.28f, 2);
-                                AddWideCurtain(foot, root, light, groundNormal, slope, windAngle, windAngle + 0.82f, w * 1.04f, h * 0.95f, 0.44f, 3);
+                                AddDetailCurtains(foot, root, light, groundNormal, slope, windAngle, w, h, primaryTile);
                             }
                             else if (cLayer == 0)
                             {
@@ -1122,6 +1156,14 @@ namespace Vastcore.RegionMap
                 float su = (col + Mathf.Lerp(0.015f, 0.985f, u)) * 0.5f;
                 float sv = (rowFromBottom + Mathf.Lerp(0.01f, 0.99f, v)) * 0.5f;
                 return new Vector3(su, sv, projection);
+            }
+
+            internal void AddDetailCurtains(Vector3 foot, Vector4 root, Color32 light, Vector3 groundNormal,
+                Vector2 slope, float windAngle, float w, float h, int primaryTile)
+            {
+                AddWideCurtain(foot, root, light, groundNormal, slope, windAngle, windAngle - 0.80f, w, h, 0.24f, primaryTile);
+                AddWideCurtain(foot, root, light, groundNormal, slope, windAngle, windAngle + 0.12f, w * 0.96f, h * 0.92f, 0.28f, 2);
+                AddWideCurtain(foot, root, light, groundNormal, slope, windAngle, windAngle + 0.82f, w * 1.04f, h * 0.95f, 0.44f, 3);
             }
 
             internal void AddWideCurtain(Vector3 foot, Vector4 root, Color32 light, Vector3 groundNormal, Vector2 slope,

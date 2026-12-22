@@ -72,7 +72,8 @@ Shader "Vastcore/RegionPlant"
                 if (s < -1.5 && _OrganStudy > .5)
                 {
                     float transmitted = saturate(dot(-v,sun.direction));
-                    lighting += float3(.36,.39,.31)*i.uv.y*(.44+transmitted*sun.shadowAttenuation);
+                    float membrane = s < -2.5 ? .24 : 1;
+                    lighting += membrane*float3(.36,.39,.31)*i.uv.y*(.44+transmitted*sun.shadowAttenuation);
                 }
                 float gloss = pow(saturate(dot(n,SafeNormalize(v+sun.direction))),32);
                 return half4(pigment*lighting + sun.color*sun.shadowAttenuation*gloss*.034,1);
