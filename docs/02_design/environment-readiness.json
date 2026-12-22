@@ -2255,7 +2255,7 @@
         "actor": "assistant",
         "lane": "Advance",
         "actionType": "base_parts",
-        "summary": "段9-2 の最初の基準部品は樹冠の詰んだ CC0 の木（候補 jacaranda_tree、Poly Haven、1k FBX 約165 MB の取得は本人の許可待ち）。区間D の接続は段9-5 の後（SP-021 4.2）",
+        "summary": "温帯の混交林から進める（2026-12-23 本人承認、SP-011 9節）。木は自作レシピとCC0。作業は VFR-001〜025、最初は 001・003・008・010",
         "packetPath": "D:/AI-Runs/VastCore/mission-packets/RES-003-section-d-woodland-dive.md"
       }
     },
@@ -3843,7 +3843,7 @@
       "currentState": "単独サンプル（woodland-ds015-cards）完了・Mission Packet 整備済み、本編未接続",
       "owner": "assistant",
       "packetPath": "D:/AI-Runs/VastCore/mission-packets/RES-003-section-d-woodland-dive.md",
-      "nextMove": "段9-5 以降（基準部品の後、SP-021 4.2）。区間C完了後、RES-003-section-d-woodland-dive.md で森林チャンク統合を着手する"
+      "nextMove": "2026-12-23 本人承認：SP-011 9節の設計で VFR-001〜025 を順に進める。準備は先行し、通常ダイブの既定は草原の本人採否の後に切り替える"
     },
     {
       "id": "RES-004",
