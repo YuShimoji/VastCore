@@ -7,7 +7,7 @@ namespace Vastcore.RegionMap
 {
     /// <summary>Near grass and optional crops. All roots are in world metres.
     /// Recentring only changes the render transforms, never the sowing pattern.</summary>
-    internal sealed class RegionHarvestView : MonoBehaviour
+    internal sealed partial class RegionHarvestView : MonoBehaviour
     {
         // Capture only the CPU preparation step on the worker, never a Unity component.
         internal Action<RegionData,RegionChunkData> PrepareFields { get; private set; }
@@ -38,6 +38,7 @@ namespace Vastcore.RegionMap
         const int Variants=4;
         const int Crown=0, Panicle=1, Turf=2, Thin=3, Wheat=4, Rows=5, Heads=6;
         Mesh[] meshes;
+        Bounds[] meshBounds;
         List<Matrix4x4>[] batches;
         Material material;
         RegionChunkStreamer stream;
@@ -63,26 +64,35 @@ namespace Vastcore.RegionMap
             material=new Material(Resources.Load<Material>("RegionMap3D/RegionHarvest")) { enableInstancing=true };
             material.SetFloat("_OrganStudy",1);
             meshes=new Mesh[(CropsEnabled ? Heads+1 : Wheat)*Variants];
+            meshBounds=new Bounds[meshes.Length];
             batches=new List<Matrix4x4>[meshes.Length];
             for(int i=0;i<meshes.Length;i++)
             {
-                uint seed=(uint)(8+i%Variants*13);
+                uint seed=MeadowSeed(i%Variants);
                 int id=i/Variants;
                 meshes[i]=id==Crown?RegionOrchardGrass.BuildMeadow(seed,true,true):
                     id<Wheat?RegionOrchardGrass.BuildUnderstory(seed,id==Thin,id==Panicle):
                     RegionOrchardGrass.BuildWheat(seed,id-Wheat,coverageStudy);
-                batches[i]=new List<Matrix4x4>(512);
+                meshBounds[i]=meshes[i].bounds;
+                int capacity=id==Crown ? 15*15*2 : id==Panicle ? 39*39*2 :
+                    id==Turf ? 17*17*18 : id==Thin ? NearLimit : 512;
+                batches[i]=new List<Matrix4x4>(capacity);
             }
+            if(BandsEnabled) meadow=new MeadowCache(this);
         }
 
         void OnDestroy()
         {
+            meadow?.Release();
+            RegionOrchardGrass.MeadowCounts=default;
             if(meshes!=null) foreach(var m in meshes) if(m) Destroy(m);
             if(material) Destroy(material);
         }
 
         internal void ResetLanding()
         {
+            RegionOrchardGrass.MeadowCounts=default;
+            meadow?.Reset();
             groundStart=null;
             FirstGrassSeconds=null;
             AwaitingCollection=false;
@@ -102,6 +112,7 @@ namespace Vastcore.RegionMap
         // True only for grass submitted to this camera in this call. A wheat-only batch does not count.
         bool SubmitVegetation(Camera camera)
         {
+            RegionOrchardGrass.MeadowCounts=default;
             if(!stream || stream.Coordinates==null || !onGround())
             {
                 ResetLanding();
@@ -120,10 +131,11 @@ namespace Vastcore.RegionMap
             south=stream.Coordinates.OriginSouthM;
             if(Math.Abs(cameraPosition.y-stream.SampleGroundHeight(east+cameraPosition.x,south-cameraPosition.z))>53) return false;
             foreach(var b in batches) b.Clear();
+            GeometryUtility.CalculateFrustumPlanes(camera,planes);
             Collect(camera.transform.forward);
             material.SetFloat("_Phase",holdWind?2:Time.time);
             int total=0;
-            bool submittedGrass=false;
+            int nearCount=0;
             long triangles=0;
             for(int i=0;i<meshes.Length;i++)
             {
@@ -134,15 +146,19 @@ namespace Vastcore.RegionMap
                 var rp=new RenderParams(material) {camera=camera,receiveShadows=true,
                     shadowCastingMode=i/Variants==Crown || i/Variants==Wheat ? ShadowCastingMode.On:ShadowCastingMode.Off,
                     lightProbeUsage=LightProbeUsage.Off};
-                for(int k=0;k<list.Count;k+=500)
-                    Graphics.RenderMeshInstanced(rp,meshes[i],0,list,Math.Min(500,list.Count-k),k);
-                if(i<Wheat*Variants) submittedGrass=true;
-                if(submittedGrass && !FirstGrassSeconds.HasValue)
-                {
-                    double elapsed=Time.realtimeSinceStartupAsDouble-groundStart.Value;
-                    if(elapsed>0) FirstGrassSeconds=elapsed;
-                    AwaitingCollection=false;
-                }
+                for(int k=0;k<list.Count;k+=BatchSize)
+                    Graphics.RenderMeshInstanced(rp,meshes[i],0,list,Math.Min(BatchSize,list.Count-k),k);
+                if(i<Wheat*Variants) nearCount+=list.Count;
+            }
+            if(meadow!=null) meadow.Submit(this,camera,ref total,ref triangles);
+            RegionOrchardGrass.MeadowCounts=(nearCount,meadow?.Middle.Count??0,meadow?.Far.Count??0);
+            var counts=RegionOrchardGrass.MeadowCounts;
+            bool submittedGrass=counts.near+counts.middle+counts.far>0;
+            if(submittedGrass && !FirstGrassSeconds.HasValue)
+            {
+                double elapsed=Time.realtimeSinceStartupAsDouble-groundStart.Value;
+                if(elapsed>0) FirstGrassSeconds=elapsed;
+                AwaitingCollection=false;
             }
             SubmittedTriangles=triangles;
             SubmittedInstances=total;
@@ -216,18 +232,16 @@ namespace Vastcore.RegionMap
                 int count=grain ? 36 : 18;
                 for(int j=0;j<count;j++)
                 {
-                    uint key=salt+(uint)j*2729;
-                    float bias=RegionNoise.Hash01(x,z,key+9);
-                    float u=RegionNoise.Hash01(x,z,key),v=RegionNoise.Hash01(x,z,key+1);
-                    float roll=RegionNoise.Hash01(x,z,key+4);
-                    float jitter=RegionNoise.Hash01(x,z,key+3);
+                    var root=new MeadowRoot(x,z,j,salt);
+                    uint key=root.Key;
+                    float bias=root.Bias,u=root.U,v=root.V,roll=root.Roll,jitter=root.Jitter;
                     float fx=(j%6+.16f+.68f*u)/6, fz=(j/6+.16f+.68f*v)/6;
                     if(!grain)
                     {
                         fx=u;
                         fz=v;
                     }
-                    float dist=Mathf.Sqrt((dx+fx-.5f)*(dx+fx-.5f)+(dz-fz+.5f)*(dz-fz+.5f)+dh*dh);
+                    float dist=RootDistance(dx,dz,fx,fz,dh);
                     int shape;
                     float scale;
                     float yaw=roll*360;
@@ -264,14 +278,12 @@ namespace Vastcore.RegionMap
                     else
                     {
                         if(fringe && bias>.07f+.48f*density) continue;
-                        if(bias>.58f+.42f*density || dist>18) continue;
-                        float spread=RegionOrchardGrass.PatchDensity(x+fx,z+fz,wet,slope,salt);
-                        if(spread<.05f && bias>.26f) continue;
-                        yaw=roll*150+spread*90+slope*70;
-                        if(!fringe && j<2 && cell.Crop==0 && jitter<.28f+.67f*spread)
+                        if(Level(dist,0)!=0 || !root.TrySpread(x,z,wet,slope,salt,density,out float spread)) continue;
+                        yaw=root.Yaw(spread,slope);
+                        if(!fringe && j<2 && cell.Crop==0 && root.PanicleAt(spread))
                         {
                             shape=dist<4.4f+1.7f*roll?Crown:Panicle;
-                            scale=.72f+.43f*spread+.11f*roll;
+                            scale=root.PanicleScale(spread);
                         }
                         else
                         {
@@ -279,7 +291,10 @@ namespace Vastcore.RegionMap
                             shape=dist<5+2*roll?Turf:Thin;
                             scale=1.03f+.48f*spread+.34f*jitter;
                         }
-                        scale*=Mathf.InverseLerp(18,11,dist)*(1-cell.Track);
+                        // Panicles continue past 18 m as the same plant, so only shrink
+                        // them there when nothing takes over (-meadowBands false).
+                        bool continues=BandsEnabled && !fringe && shape!=Turf && shape!=Thin;
+                        scale*=(continues ? 1 : Mathf.InverseLerp(18,11,dist))*(1-cell.Track);
                         if(fringe) scale*=Mathf.InverseLerp(14,8,dist)*(.46f+.33f*density);
                     }
                     if(scale<.03f) continue;
@@ -292,11 +307,14 @@ namespace Vastcore.RegionMap
                         var normals=chunk.MeshPart.Normals;
                         rot=Quaternion.FromToRotation(Vector3.up,new Vector3(normals[n],normals[n+1],-normals[n+2]))*rot;
                     }
-                    int variant=Math.Min(Variants-1,(int)(jitter*Variants));
+                    int variant=root.Variant;
                     // Keep a comparable projected width as the five tillers give way
                     // to three coarse stems. Preserve height and the grounded pivot.
                     float width=detail && shape==Heads ? Mathf.Lerp(.97f,1.055f,Mathf.InverseLerp(10,25,dist)) : 1;
-                    batches[shape*Variants+variant].Add(Matrix4x4.TRS(foot,rot,new Vector3(width,1,width)*scale));
+                    int group=shape*Variants+variant;
+                    var matrix=Matrix4x4.TRS(foot,rot,new Vector3(width,1,width)*scale);
+                    if(grain || Visible(planes,meshBounds[group],matrix))
+                        batches[group].Add(matrix);
                 }
             }
             if(holdWind && coverageStudy)

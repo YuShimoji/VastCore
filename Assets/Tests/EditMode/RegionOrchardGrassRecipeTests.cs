@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using Vastcore.RegionMap;
@@ -15,6 +16,166 @@ namespace Vastcore.Tests.EditMode
 
         [OneTimeSetUp]
         public void LoadCatalog() => catalog = RegionPropCatalog.LoadDefault();
+
+        static readonly System.Type View=typeof(RegionOrchardGrass).Assembly.GetType(
+            "Vastcore.RegionMap.RegionHarvestView",true);
+        const BindingFlags Static=BindingFlags.NonPublic|BindingFlags.Static;
+        static int Limit(string name) => (int)View.GetField(name,Static).GetRawConstantValue();
+
+        [Test]
+        public void MeadowBoundariesHaveOneOwnerBeforeThinning()
+        {
+            var level=(System.Func<float,float,int>)View.GetMethod("Level",Static)
+                .CreateDelegate(typeof(System.Func<float,float,int>));
+            foreach(float t in new[]{0f,.25f,.51f,.99999f})
+            {
+                for(int i=0;i<=1500;i++)
+                {
+                    float d=i*.1f;
+                    int actual=level(d,t);
+                    int owners=(actual==0 ? 1 : 0)+(actual==1 || actual==2 ? 1 : 0)+(actual==3 ? 1 : 0);
+                    Assert.AreEqual(d<150 ? 1 : 0,owners);
+                    Assert.AreEqual(d<=18,actual==0);
+                    Assert.AreEqual(d>=60 && d<150,actual==3);
+                }
+                float boundary=18+4*t;
+                Assert.AreEqual(t==0 ? 0 : 1,level(boundary-.00001f,t));
+                Assert.AreEqual(2,level(boundary+.00001f,t));
+                Assert.AreEqual(-1,level(150,t));
+                Assert.AreEqual(-1,level(151,t));
+            }
+        }
+
+        [Test]
+        public void MeadowRootsAndSeedsMatchTheOriginalGrid()
+        {
+            var type=View.GetNestedType("MeadowRoot",BindingFlags.NonPublic);
+            var seed=View.GetMethod("MeadowSeed",Static);
+            for(int x=508;x<=516;x++)
+            for(int j=0;j<2;j++)
+            {
+                const int z=1227;
+                const uint salt=8101;
+                uint key=salt+(uint)j*2729;
+                var args=new object[]{x,z,j,salt};
+                var a=System.Activator.CreateInstance(type,args);
+                var b=System.Activator.CreateInstance(type,args);
+                Assert.AreEqual(a,b);
+                Assert.AreEqual(key,type.GetField("Key").GetValue(b));
+                Assert.AreEqual(x+(double)RegionNoise.Hash01(x,z,key),x+(double)(float)type.GetField("U").GetValue(b));
+                Assert.AreEqual(z+(double)RegionNoise.Hash01(x,z,key+1),z+(double)(float)type.GetField("V").GetValue(b));
+                int variant=(int)(RegionNoise.Hash01(x,z,key+3)*4);
+                Assert.AreEqual((uint)(8+variant*13),seed.Invoke(null,new[]{type.GetProperty("Variant").GetValue(b)}));
+            }
+        }
+
+        [Test]
+        public void MovingThroughHandoffKeepsPivotAndVariantAndRepeatsPose()
+        {
+            var plant=View.GetNestedType("Plant",BindingFlags.NonPublic);
+            var pose=View.GetNestedType("MeadowCache",BindingFlags.NonPublic).GetMethod("TryPose",Static);
+            var input=System.Activator.CreateInstance(plant);
+            void Set(string name,object value) => plant.GetField(name).SetValue(input,value);
+            Set("East",512.25d);
+            Set("South",1024.75d);
+            Set("Height",9.993f);
+            Set("CellHeight",10f);
+            Set("Rotation",Quaternion.identity);
+            Set("Variant",2);
+            Set("Transition",.5f);
+            Set("End",147f);
+            Set("Scale",1f);
+            Set("Spread",.6f);
+            object At(float distance)
+            {
+                var args=new object[]{input,512d,1024d,new Vector3(.25f-distance,10,-.75f),null};
+                return (bool)pose.Invoke(null,args) ? args[4] : null;
+            }
+            Assert.IsNull(At(18));
+            foreach(float distance in new[]{18.001f,19.999f,20,20.001f,59.999f,60,146.99f})
+            {
+                var item=At(distance);
+                Assert.NotNull(item);
+                Assert.AreEqual(item,At(distance));
+                int group=(int)item.GetType().GetField("Group").GetValue(item);
+                Assert.AreEqual(distance<20 ? 2 : distance<60 ? 6 : 10,group);
+                var matrix=(Matrix4x4)item.GetType().GetField("Matrix").GetValue(item);
+                Assert.AreEqual(new Vector3(.25f,9.993f,-.75f),matrix.MultiplyPoint3x4(Vector3.zero));
+                // Same size as the near plant at the seam: no bare ring at 18 m.
+                if(distance<22) Assert.AreEqual(1,matrix.lossyScale.y,1e-4f);
+            }
+            Assert.IsNull(At(147));
+            Set("End",150f);
+            Assert.IsNull(At(150));
+            Assert.IsNull(At(151));
+        }
+
+        [TestCase("Middle",8,72)]
+        [TestCase("Middle",8,352)]
+        [TestCase("Far",4,36)]
+        public void MeadowBudgetsKeepNearestRegardlessOfVisitOrder(string band,int groups,int cost)
+        {
+            var heap=View.GetNestedType("Nearest",BindingFlags.NonPublic);
+            var item=View.GetNestedType("Instance",BindingFlags.NonPublic);
+            int cap=Limit(band+"Limit"),budget=Limit(band+"Triangles"),batch=Limit("BatchSize");
+            Assert.LessOrEqual((cap-1)/batch+groups,Limit(band+"Calls"));
+            var add=heap.GetMethod("Add");
+            var distance=item.GetField("Distance");
+            var candidate=System.Activator.CreateInstance(item);
+            item.GetField("Triangles").SetValue(candidate,cost);
+            foreach(bool reverse in new[]{false,true})
+            {
+                var queue=System.Activator.CreateInstance(heap,new object[]{cap});
+                for(int i=0;i<cap+51;i++)
+                {
+                    distance.SetValue(candidate,(float)(reverse ? cap+50-i : i));
+                    add.Invoke(queue,new[]{candidate});
+                }
+                Assert.AreEqual(cap,heap.GetField("Count").GetValue(queue));
+                int reduced=System.Math.Min(budget,cap*cost-3*cost);
+                heap.GetMethod("Trim").Invoke(queue,new object[]{reduced});
+                int count=(int)heap.GetField("Count").GetValue(queue);
+                Assert.AreEqual(reduced/cost,count);
+                Assert.AreEqual(count*cost,heap.GetField("Triangles").GetValue(queue));
+                var items=(System.Array)heap.GetField("Items").GetValue(queue);
+                var kept=new HashSet<float>();
+                for(int i=0;i<count;i++) kept.Add((float)distance.GetValue(items.GetValue(i)));
+                for(int i=0;i<count;i++) Assert.IsTrue(kept.Contains(i));
+            }
+        }
+
+        [Test]
+        public void PlayerPaniclesMatchRecipeAndClumpsHaveVolume()
+        {
+            var recipe=Read("grass_meadow");
+            for(int variant=0;variant<4;variant++)
+            {
+                uint seed=(uint)(8+13*variant);
+                var authored=RegionOrchardGrass.BuildUnderstory(seed,false,true,recipe,variant,true);
+                var player=RegionOrchardGrass.BuildMeadowPanicleLod(seed);
+                var clump=RegionOrchardGrass.BuildMeadowClump(seed);
+                try
+                {
+                    Assert.AreEqual(Digest(authored),Digest(player));
+                    Assert.LessOrEqual(player.triangles.Length/3,72);
+                    Assert.AreEqual(36,clump.triangles.Length/3);
+                    var points=clump.vertices;
+                    var size=Size(points);
+                    Assert.Greater(size.x,.3f);
+                    Assert.Greater(size.z,.3f);
+                    Assert.GreaterOrEqual(size.y*.5f,.3f);
+                    Assert.LessOrEqual(size.y*1.25f,.91f);
+                    var normal=Vector3.Cross(points[1]-points[0],points[2]-points[0]).normalized;
+                    Assert.IsTrue(System.Array.Exists(points,p=>Mathf.Abs(Vector3.Dot(normal,p-points[0]))>.1f));
+                }
+                finally
+                {
+                    Object.DestroyImmediate(authored);
+                    Object.DestroyImmediate(player);
+                    Object.DestroyImmediate(clump);
+                }
+            }
+        }
 
         static Mesh Build(uint seed, int form, RegionPropRecipe recipe, int variant = 0, bool far = false)
         {
