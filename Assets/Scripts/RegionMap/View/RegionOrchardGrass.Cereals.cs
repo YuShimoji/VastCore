@@ -131,31 +131,43 @@ namespace Vastcore.RegionMap
 
         void Understory(bool low,bool tall)
         {
-            int count=tall ? 76 : low ? 25 : 104;
+            int original=tall ? 76 : low ? 25 : 104;
+            int count=grass?.Count(original) ?? original;
+            int heads=grass?.Heads(tall ? 4 : 0,count) ?? (tall ? 4 : 0);
+            float dry=grass?.Dry ?? .18f;
+            float bend=grass?.Bend ?? 1;
             for(int j=0;j<count;j++)
             {
+                lod?.Shoot();
+                int start=vertices.Count;
                 float a=Range(0,6.28f);
-                var pos=Axis(a)*(Mathf.Sqrt(Range(0,1))*(tall?.11f:.166f))-Up*.013f;
+                var pos=Axis(a)*(Mathf.Sqrt(Range(0,1))*(tall?.11f:.166f)*(grass?.Spread ?? 1))-Up*.013f;
                 var dir=Axis(a+Range(-1.4f,1.4f));
                 var across=Vector3.Cross(Up,dir);
                 float height=Range(.09f,.208f)*(tall?1.83f:1);
-                var tip=pos+Up*height+dir*(height*Range(.29f,.94f));
-                var mid=Vector3.Lerp(pos,tip,.57f)+Up*height*.2f-dir*height*.115f;
+                bool faded=dry==.18f ? j%8==0 : (j*.618034f)%1<dry;
+                height*=grass?.Height ?? 1;
+                if(faded) height*=1-(dry-.18f)*.5f;
+                var tip=pos+Up*height+dir*(height*Range(.29f,.94f)*bend);
+                var mid=Vector3.Lerp(pos,tip,.57f)+Up*height*.2f-dir*height*.115f*bend;
                 Color hue=Color.Lerp(new Color(.04f,.075f,.015f),new Color(.205f,.24f,.06f),Range(0,1));
-                if(j%8==0) hue=new Color(.25f,.15f,.054f);
-                float width=low?.012f:.004f;
+                if(faded) hue=new Color(.25f,.15f,.054f);
+                float width=(low?.012f:.004f)*(grass?.Width ?? 1);
                 if(low) Flat(pos,tip,across,width,hue);
                 else
                 {
                     Flat(pos,mid,across,width,hue*.8f);
                     Flat(mid,tip,across,width*.62f,hue);
                 }
-                if(tall && j<4)
+                lod?.Blade(start,vertices.Count,2);
+                if(j<heads)
                 {
-                    var head=pos+Up*(height+.29f)+dir*.13f;
+                    int stalk=vertices.Count;
+                    var head=pos+Up*(height+.29f*(grass?.Height ?? 1))+dir*.13f;
                     Flat(pos,head,across,.003f,hue);
                     for(int b=0;b<5;b++)
                         Flat(head-Up*.05f,head+Up*.018f+Axis(b*2.4f)*.021f,across,.004f,hue*1.45f);
+                    lod?.Head(stalk);
                 }
             }
         }

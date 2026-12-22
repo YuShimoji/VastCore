@@ -89,8 +89,10 @@ namespace Vastcore.RegionMap
         {
             Color culm = new(.19f,.235f,.079f);
             Vector3 joint = Vector3.Lerp(foot,head,.43f)+Axis(yaw)*.013f;
+            int stalk = vertices.Count;
             Stem(foot,joint,.00185f,.00145f,culm);
             Stem(joint,head,.00145f,.0003f,culm);
+            lod?.Support(stalk,vertices.Count);
             Stem(joint-Up*.002f,joint+Up*.001f,.00164f,.00196f,culm*.84f);
             Stem(joint+Up*.001f,joint+Up*.003f,.00196f,.00142f,culm*1.24f);
             FoldedLeaf(foot,joint,yaw,.144f,1.2f,1.27f,culm);
@@ -111,7 +113,10 @@ namespace Vastcore.RegionMap
 
         void FoldedLeaf(Vector3 foot, Vector3 node, float yaw, float length, float angle, float drop, Color tone)
         {
-            float breadth = Range(.0016f,.00372f);
+            int bladeStart = vertices.Count;
+            float breadth = Range(.0016f,.00372f) * (grass?.Width ?? 1);
+            length *= grass?.Height ?? 1;
+            drop *= grass?.Bend ?? 1;
             Vector3 outward = Axis(yaw);
             Vector3 right = Vector3.Cross(Up,outward);
             const int cols = 9;
@@ -159,6 +164,7 @@ namespace Vastcore.RegionMap
                     Point(q,c*(.89f+.14f*t),k/8f,.12f+.88f*t,cols,k>0);
                 }
             }
+            lod?.Blade(bladeStart,vertices.Count,cols);
             // Piecewise linear target. Retain every fourth row, collar and tip exactly.
             // Equal topology permits interpolation without replacing roots or resampling wind.
             // Keep the collar transition intact. Interpolating across its wrapped seam inverts the margins.
@@ -213,9 +219,12 @@ namespace Vastcore.RegionMap
         // leaves lose their fold and bend onto the local soil tangent.
         void Ribbon(Vector3 root, float yaw, float length, float spread, bool dry, Color tint)
         {
-            float width=Range(.0017f,.0046f), turn=Range(-.65f,.65f);
+            int start=vertices.Count;
+            length*=grass?.Height ?? 1;
+            float width=Range(.0017f,.0046f)*(grass?.Width ?? 1), turn=Range(-.65f,.65f);
             float fold=Range(.32f,.87f), twist=Range(-1.4f,1.4f);
             float droop=dry ? Range(1.1f,1.8f) : Range(.65f,2.08f);
+            droop*=grass?.Bend ?? 1;
             Vector3 p=root;
             const int steps=12;
             for(int j=0;j<=steps;j++)
@@ -242,14 +251,17 @@ namespace Vastcore.RegionMap
                     Point(q,pigment*(.70f+.4f*t+.06f*k),.5f*(k+1),t,3,j>0 && k>-1);
                 }
             }
+            lod?.Blade(start,vertices.Count,3);
         }
 
         void Litter(int count)
         {
+            if (grass.HasValue) count=Mathf.RoundToInt(grass.Value.Count(count)*(grass.Value.Dry/.18f));
             for(int i=0;i<count;i++)
             {
+                lod?.Shoot();
                 float a=Range(0,6.283f);
-                Ribbon(Axis(a)*Range(.008f,.073f)-Up*.004f,a,Range(.07f,.265f),
+                Ribbon(Axis(a)*(Range(.008f,.073f)*(grass?.Spread ?? 1))-Up*.004f,a,Range(.07f,.265f),
                     Range(1.03f,1.56f),true,new Color(.30f,.19f,.065f)*Range(.56f,1.15f));
             }
         }
@@ -258,11 +270,14 @@ namespace Vastcore.RegionMap
         // small free tips. Avoid the full floret tessellation at field scale.
         void SeedStem(Vector3 root, float yaw, float height, Color tint)
         {
+            int stalk=vertices.Count;
+            height*=grass?.Height ?? 1;
             Vector3 joint=root+Up*(height*.54f)+Axis(yaw)*.023f;
             Vector3 top=root+Up*height+Axis(yaw)*Range(.045f,.16f);
             float radius=reinforced?1.48f:1f;
             Stem(root,joint,.0021f*radius,.0017f*radius,tint);
             Stem(joint,top,.0017f*radius,.0010f*radius,tint);
+            lod?.Support(stalk,vertices.Count);
             Ribbon(joint,yaw+.4f,.17f,.64f,false,tint);
             int count=random.Next(6,11);
             for(int i=0;i<count;i++)
@@ -271,7 +286,9 @@ namespace Vastcore.RegionMap
                 float a=yaw+2.4f*i+Range(-.6f,.6f);
                 Vector3 basePoint=Vector3.Lerp(top,joint,.43f*(1-t));
                 Vector3 end=basePoint+Up*Range(.012f,.031f)+Axis(a)*(.002f+.046f*(1-t)*(1-t));
+                int branch=vertices.Count;
                 Stem(basePoint,end,.00072f,.00046f,tint);
+                lod?.Support(branch,vertices.Count);
                 Color husk=Color.Lerp(tint,new Color(.47f,.33f,.12f),Range(.16f,.81f));
                 int seeds=random.Next(9,18);
                 for(int k=0;k<seeds;k++)
@@ -292,18 +309,28 @@ namespace Vastcore.RegionMap
             float axis=Range(0,6.28f);
             float height=Range(.74f,1.16f);
             int heads=random.Next(2,6);
-            for(int j=0;j<9;j++)
+            int count=grass?.Tillers ?? 54;
+            heads=grass?.Heads(heads,count) ?? heads;
+            int fans=(count+5)/6;
+            for(int j=0;j<fans;j++)
             {
                 float a=axis+j*2.4f;
-                Vector3 hub=Axis(a)*(.024f*Mathf.Sqrt(j));
+                Vector3 hub=Axis(a)*(.024f*Mathf.Sqrt(j)*(grass?.Spread ?? 1));
                 Color tone=Color.Lerp(new Color(.044f,.081f,.021f),new Color(.155f,.195f,.055f),Range(0,1));
-                if(j<heads) SeedStem(hub,a,height*Range(.49f,.69f),tone);
-                for(int i=0;i<6;i++)
+                for(int h=j;h<heads;h+=fans)
                 {
+                    lod?.Shoot();
+                    SeedStem(hub,a+2.4f*(h/fans),height*Range(.49f,.69f),tone);
+                }
+                for(int i=0;i<6 && j*6+i<count;i++)
+                {
+                    lod?.Shoot();
+                    int start=vertices.Count;
                     float yaw=a+Range(-1.5f,1.5f);
-                    Vector3 basePoint=hub+Axis(yaw)*Range(.002f,.031f)-Up*.008f;
-                    Vector3 collar=basePoint+Up*Range(.035f,.102f)+Axis(yaw)*.019f;
+                    Vector3 basePoint=hub+Axis(yaw)*(Range(.002f,.031f)*(grass?.Spread ?? 1))-Up*.008f;
+                    Vector3 collar=basePoint+Up*(Range(.035f,.102f)*(grass?.Height ?? 1))+Axis(yaw)*.019f;
                     Stem(basePoint,collar,.0021f,.0013f,tone,.69f);
+                    lod?.Support(start,vertices.Count,attached:true);
                     for(int k=0;k<4;k++)
                     {
                         float bearing=yaw+k*2.94f+Range(-.53f,.53f);
@@ -320,22 +347,25 @@ namespace Vastcore.RegionMap
         {
             float yaw = Range(0,6.28f);
             int spikes = random.Next(2,5);
-            for (int i=0;i<38;i++)
+            int count = grass?.Count(38) ?? 38;
+            spikes = grass?.Heads(spikes,count) ?? spikes;
+            for (int i=0;i<count;i++)
             {
                 float bearing = yaw+i%6*2.4f+Range(-.33f,.33f);
-                Vector3 foot = Axis(bearing)*Range(.009f,.044f)-Up*.018f;
-                Vector3 stem = Up*Range(.074f,.147f)+Axis(bearing)*Range(.006f,.038f);
+                lod?.Shoot();
+                Vector3 foot = Axis(bearing)*(Range(.009f,.044f)*(grass?.Spread ?? 1))-Up*.018f;
+                Vector3 stem = Up*(Range(.074f,.147f)*(grass?.Height ?? 1))+Axis(bearing)*Range(.006f,.038f);
                 Color green = Color.Lerp(new Color(.035f,.073f,.021f),new Color(.172f,.232f,.077f),Range(0,1));
                 for (int j=0;j<4;j++)
                 {
-                    bool dry = j<2 && Range(0,1)<.41f;
+                    bool dry = j<2 && Range(0,1)<.41f*((grass?.Dry ?? .18f)/.18f);
                     float a = bearing+(j%2)*Mathf.PI+Range(-.46f,.46f);
                     FoldedLeaf(foot,foot+stem*(.34f+.22f*j),a,Range(.15f,.425f),
                         dry?Range(.84f,1.54f):Range(.03f,.43f),dry?Range(1.46f,2.61f):Range(.44f,2.21f),
                         dry?new Color(.33f,.217f,.085f)*Range(.57f,1.28f):green*Range(.82f,1.19f));
                 }
                 if (i<spikes)
-                    FloweringShoot(foot,Up*Range(.47f,.70f)+Axis(bearing)*Range(.075f,.164f),bearing);
+                    FloweringShoot(foot,Up*(Range(.47f,.70f)*(grass?.Height ?? 1))+Axis(bearing)*Range(.075f,.164f),bearing);
             }
             if (revised) Litter(32);
             RemoveCollapsedFaces();

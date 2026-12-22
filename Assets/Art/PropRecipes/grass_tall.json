@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "grass_tall",
+  "family": "grass",
+  "catalogId": "nat_grass_tussock",
+  "seed": 1900,
+  "variants": 4,
+  "params": {
+    "heightM": [0.74,0.9],
+    "tillers": [55,65],
+    "bladeWidthM": 0.0068,
+    "bend": 0.84,
+    "panicleRatio": [0.16,0.22],
+    "dryRatio": 0.22,
+    "spreadM": 0.24
+  },
+  "lods": [
+    { "maxM": 18, "leafKeep": 1, "leafScale": 1 },
+    { "maxM": 60, "leafKeep": 0.18, "leafScale": 5.55 }
+  ],
+  "sources": [
+    "Assets/Scripts/RegionMap/View/RegionOrchardGrass.Organs.cs",
+    "Assets/Scripts/RegionMap/View/RegionOrchardGrass.Cereals.cs"
+  ]
+}
