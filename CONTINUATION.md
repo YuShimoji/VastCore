@@ -10,7 +10,7 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 
 ## 現在地
 
-- [ダイブ後の景観10案](board/README.md#再現したいロケーション)（現代・広域6＋希少4）。VCL-005 [想定図](<D:/AI-Runs/VastCore/VCL-005/index.html>)→[草原・麦・区画のダイブ比較](<D:/AI-Runs/VastCore/meadow-comparison/index.html>)。Dを本人確認済みの制作基準にし、`-regionHarvest true` で4地点検証。既定OFF・統合美術未採択。次は距離切替、斜面の露出、生成負荷。厳密計測はGPU枠待ち。本人判断は推奨で進めなくなった時に集約。
+- [ダイブ後の景観10案](board/README.md#再現したいロケーション)（現代・広域6＋希少4）。VCL-005 [想定図](<D:/AI-Runs/VastCore/VCL-005/index.html>)→[草原・麦・区画のダイブ比較](<D:/AI-Runs/VastCore/meadow-comparison/index.html>)。[地表・麦・区画の統合検証](<D:/AI-Runs/VastCore/meadow-comparison/routes/index.html>)（fcd9c443、VHF-001〜003）。38・49・39・22の往復・再降下・OFF、49の境界横断を確認。既定OFF・統合美術未採択。遠い草の反復と広い露岩が残る。厳密計測はHarvest-VCL005でGPU待ち（routes/harvestFinalを使用）。本人判断は必要時に集約。
   - 操作停止：自動審査が削除を拒否。削除許可後に `D:\AI-Runs\VastCore\dive-landscapes\` の `gallery-check\`、`preview.png`、カード下書き10件（直下の作成済みtxt）のみ片付ける。
 
 - 対象: `codex/vc-development-readiness-20260711`（HEAD はこの文書を更新した commit。見た目の基準は `f27a0d6d` の読書室・作業室・屋外の細部）。

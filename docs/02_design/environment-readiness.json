@@ -808,23 +808,24 @@
               },
               {
                 "date": "2026-12-22",
-                "version": "SP-011 / VCL-005 · 植生と区画の統合試作",
+                "version": "SP-011 / VCL-005 · 丘の畑と草原の往復検証 fcd9c443",
                 "kind": "自然草原・成熟麦・作業道を通常ダイブで比較",
-                "summary": "Dを制作基準に同数の短草を再配置し、麦を別造形。Aは窪地の作業道、Bは急斜面の左の麦畑が開く。遠景の反復、地表の露出と距離による密度差が残る。",
+                "summary": "Dを制作基準に、草と岩の縁、麦の遠近、傾斜に応じた区画と通路を調整。Aは麦畑と谷の農道、Bは急斜面の左の畑が開く。遠い草の反復と露岩の広さが残る。",
                 "links": [
-                  { "label": "通常ダイブと造形の比較", "run": "meadow-comparison/index.html" },
-                  { "label": "A 歩行", "run": "meadow-comparison/final38/walk.mp4" },
-                  { "label": "B 歩行", "run": "meadow-comparison/final49/walk.mp4" },
+                  { "label": "往復・区画・負荷の比較", "run": "meadow-comparison/routes/index.html" },
+                  { "label": "初回の通常ダイブと造形", "run": "meadow-comparison/index.html" },
+                  { "label": "A 歩行", "run": "meadow-comparison/routes/walk38/walk.mp4" },
+                  { "label": "B 歩行", "run": "meadow-comparison/routes/walk49/walk.mp4" },
                   { "label": "形状の集計", "run": "meadow-comparison/harvest02/geometry.csv" },
-                  { "label": "Core 生成コスト", "run": "meadow-comparison/near-cost.csv" },
+                  { "label": "Core 生成コスト", "run": "meadow-comparison/routes/lanes/benchmark.csv" },
                   { "label": "通常ダイブと想定図", "run": "VCL-005/index.html" }
                 ],
                 "status": "in-progress",
                 "implementation": "CapturePlant -plantCompare true -harvestCompare true。探索版 -regionHarvest true（既定OFF）。QualityProbe --parcels と同じ区画・畝位相を使用。",
-                "verification": "D/Eは同じ20根・各528,270三角形。通常ダイブで38・49・39・22を各約30m。各512点の共有辺・再読込一致、砂漠の畑0。A/Bの1チャンク追加中央値74/54ms（Coreのみ）。strictは他GPU負荷で待ち。",
+                "verification": "4地点で着地・10/20/30m往復・再降下・OFF。49で境界往復、砂漠の農地0。最適化のみの差分262,144点一致。Core追加9回中央値は38/49/39/22で36.39/40.00/48.62/0.02ms。",
                 "receipt": "Dの見え方を本人確認、統合結果は未受領",
                 "adoption": "統合美術未採択",
-                "next": "V019 独立評価、V025 距離切替・斜面の被覆と生成負荷。厳密計測はHarvest-VCL005で待機。"
+                "next": "V019 独立評価。遠い草の反復と広い露岩が残る。厳密計測はHarvest-VCL005でGPU待ち（routes/harvestFinalを使用）。"
               }
             ]
           }
