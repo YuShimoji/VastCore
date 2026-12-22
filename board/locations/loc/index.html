@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VastCore 再現したいロケーション一覧ボード（初回10件）</title>
+<style>
+  :root {
+    --bg: #f4f3ef;
+    --surface: #ffffff;
+    --surface-subtle: #ebe9e2;
+    --ink: #1e2022;
+    --ink-muted: #5a5f66;
+    --line: #d8d4ca;
+    --accent-nat: #2d6a4f;
+    --accent-nat-bg: #e6f2ec;
+    --accent-art: #1d4e89;
+    --accent-art-bg: #e7eef7;
+    --accent-oth: #7f4f24;
+    --accent-oth-bg: #f4ebe1;
+    --status-blocked: #1e6043;
+    --status-blocked-bg: #e3f4ec;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 20px 28px;
+  }
+  .header-inner {
+    max-width: 1480px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+  }
+  h1 {
+    margin: 0 0 6px 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+  .summary-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .summary-chip {
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-weight: 600;
+  }
+  .toolbar {
+    max-width: 1480px;
+    margin: 18px auto 0;
+    padding: 0 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filter-btn {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .filter-btn:hover { border-color: var(--ink-muted); }
+  .filter-btn.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  main {
+    max-width: 1480px;
+    margin: 18px auto 48px;
+    padding: 0 28px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .card.hidden { display: none; }
+  .thumb-wrap {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #dcd8ce;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .thumb-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.2s ease;
+  }
+  .thumb-wrap:hover img { transform: scale(1.02); }
+  .thumb-id {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(20, 22, 24, 0.8);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.03em;
+  }
+  .card-body {
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+  }
+  .badge-nat { background: var(--accent-nat-bg); color: var(--accent-nat); }
+  .badge-art { background: var(--accent-art-bg); color: var(--accent-art); }
+  .badge-oth { background: var(--accent-oth-bg); color: var(--accent-oth); }
+  .badge-status {
+    background: var(--status-blocked-bg);
+    color: var(--status-blocked);
+    border-color: #a9d9c2;
+  }
+  .badge-pkg {
+    background: var(--surface-subtle);
+    color: var(--ink-muted);
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 600;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  dl.meta {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 6px 10px;
+    font-size: 12.5px;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+  dl.meta dt {
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+  dl.meta dd {
+    margin: 0;
+    color: var(--ink);
+  }
+  .card-footer {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .card-footer a {
+    color: #1d4e89;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .card-footer a:hover { text-decoration: underline; }
+  .mono {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 17, 20, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 1000;
+  }
+  .modal.open { display: flex; }
+  .modal-inner {
+    max-width: 1280px;
+    width: 100%;
+    text-align: center;
+  }
+  .modal-inner img {
+    max-width: 100%;
+    max-height: 80vh;
+    border-radius: 8px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  }
+  .modal-caption {
+    margin-top: 12px;
+    color: #f0f0f0;
+    font-size: 14px;
+  }
+  .modal-close {
+    position: fixed;
+    top: 16px;
+    right: 22px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #fff;
+    font-size: 14px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    header, .toolbar, main { padding-left: 16px; padding-right: 16px; }
+    dl.meta { grid-template-columns: 82px 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>VastCore 再現したいロケーション一覧ボード（初回10件）</h1>
+      <p class="subtitle">目的: ダイブ後ワールドマップの完成度向上（独立環境パッケージ DS-015 として確立後に段階統合） / 更新日: 2026-12-22</p>
+    </div>
+    <div class="summary-strip">
+      <span class="summary-chip">全10件: ready（J端末着手待ち・想定図承認済み）</span>
+      <span class="summary-chip">自然物 4</span>
+      <span class="summary-chip">人工物 3</span>
+      <span class="summary-chip">その他 3</span>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="filters" role="tablist" aria-label="カテゴリ絞り込み">
+    <button class="filter-btn active" data-filter="all">すべて (10)</button>
+    <button class="filter-btn" data-filter="natural">自然物 (4)</button>
+    <button class="filter-btn" data-filter="artificial">人工物 (3)</button>
+    <button class="filter-btn" data-filter="other">その他 (3)</button>
+  </div>
+  <div class="hint">画像クリックで原寸拡大 / 対象端末: <code>J</code> / かんばん正本: <code>board/cards/LOC-001.md</code>〜<code>LOC-010.md</code></div>
+</div>
+
+<main>
+  <section class="grid" id="board-grid"></section>
+</main>
+
+<div class="modal" id="img-modal" aria-hidden="true">
+  <button class="modal-close" id="modal-close" type="button">閉じる (Esc)</button>
+  <div class="modal-inner">
+    <img id="modal-img" src="" alt="">
+    <div class="modal-caption" id="modal-caption"></div>
+  </div>
+</div>
+
+<script>
+const LOCATIONS = [
+  {
+    id: "LOC-001",
+    origId: "N-01",
+    title: "柱状節理の玄武岩峡谷",
+    category: "natural",
+    categoryLabel: "自然物",
+    pkg: "BasaltColumnCanyon",
+    status: "ready: J端末着手待ち（想定図承認済み）",
+    biomes: "Rock, River, Tundra",
+    scale: "二段（遠景150 m渓谷壁＋徒歩焦点40 m）",
+    structure: "六角柱が垂直に束ねられた黒灰色岩壁と、足元の階段状テラス・ターコイズ色の水面",
+    interpretation: "節理の六角グリッドを極端にシャープな階段・柱列へ強調し、自然地形ながら建築的なリズムを持つ岩盤回廊にする",
+    refs: [
+      { label: "Stuðlagil", url: "https://en.wikipedia.org/wiki/Stu%C3%B0lagil" },
+      { label: "Fingal's Cave", url: "https://en.wikipedia.org/wiki/Fingal%27s_Cave" }
+    ],
+    img: "LOC-001.jpg",
+    cardPath: "board/cards/LOC-001.md"
+  },
+  {
+    id: "LOC-002",
+    origId: "N-02",
+    title: "鏡面の塩原と六角塩殻",
+    category: "natural",
+    categoryLabel: "自然物",
+    pkg: "HexSaltMirrorFlat",
+    status: "ready: J端末着手待ち（想定図承認済み）",
+    biomes: "Desert, Lake",
+    scale: "二段（遠景300 m地平＋徒歩焦点50 m）",
+    structure: "地平線まで続く白塩の多角形リッジと、薄い水膜による空の完全鏡面反射",
+    interpretation: "乾燥した六角塩殻帯と薄水鏡面帯を同心円状に区切り、中央に低平な塩の島と風食岩礁を置くミニマル空間にする",
+    refs: [
+      { label: "Salar de Uyuni", url: "https://en.wikipedia.org/wiki/Salar_de_Uyuni" },
+      { label: "Bonneville Salt Flats", url: "https://en.wikipedia.org/wiki/Bonneville_Salt_Flats" }
+    ],
+    img: "LOC-002.jpg",
+    cardPath: "board/cards/LOC-002.md"
+  },
+  {
+    id: "LOC-003",
+    origId: "N-03",
+    title: "白亜の石灰華段丘",
+    category: "natural",
+    categoryLabel: "自然物",
+    pkg: "ChalkTravertineTerraces",
+    status: "ready: J端末着手待ち（想定図承認済み）",
+    biomes: "Rock, Savanna",
+    scale: "標準（主役50 m斜面＋連続周辺150 m）",
+    structure: "斜面を段々畑状に覆う白い炭酸カルシウムの棚と、縁から溢れる浅い乳青色の湯だまり",
+    interpretation: "段差の縁を薄い貝殻状のリムとして強調し、乾いた白石の段と水張り段のコントラストで斜面を登れる歩行路にする",
+    refs: [
+      { label: "Pamukkale", url: "https://en.wikipedia.org/wiki/Pamukkale" },
+      { label: "Travertine", url: "https://en.wikipedia.org/wiki/Travertine" }
+    ],
+    img: "LOC-003.jpg",
+    cardPath: "board/cards/LOC-003.md"
+  },
+  {
+    id: "LOC-004",
+    origId: "N-04",
+    title: "天窓の陥没泉（セノーテ）",
+    category: "natural",
+    categoryLabel: "自然物",
+    pkg: "SkylightCenote",
+    status: "ready: J端末着手待ち（想定図承認済み）",
+    biomes: "Rainforest, Forest",
+    scale: "標準（開口径35 m＋周辺林床150 m）",
+    structure: "地表の円形陥没穴から垂れ下がる気根・つる植物と、地下水面へ落ちる一筋の直射光",
+    interpretation: "上部の円形開口を幾何学的な真円に近づけ、岸の岩棚から水面へ降りる自然石段と光の柱を焦点にする",
+    refs: [
+      { label: "Cenote", url: "https://en.wikipedia.org/wiki/Cenote" },
+      { label: "Sinkhole", url: "https://en.wikipedia.org/wiki/Sinkhole" }
+    ],
+    img: "LOC-004.jpg",
+    cardPath: "board/cards/LOC-004.md"
+  },
+  {
+    id: "LOC-005",
+    origId: "A-01",
+    title: "渓谷を跨ぐ超高層斜張橋と橋脚足元",
+    category: "artificial",
+    categoryLabel: "人工物",
+    pkg: "CanyonCableStayedPier",
+    status: "ready: J端末着手待ち（想定図承認済み）",
+    biomes: "Grassland, Rock, River",
+    scale: "二段（橋長300 m遠景＋橋脚足元40 m）",
+    structure: "霧の谷底から真っ直ぐ伸びる極細のコンクリート橋脚と、上空で扇状に張る斜張ケーブル",
+    interpretation: "地上側では100 m超のY字橋脚の根元・点検階段・基礎広場を歩ける焦点にし、ドローンで橋桁と谷の全景を見せる",
+    refs: [
+      { label: "Millau Viaduct", url: "https://en.wikipedia.org/wiki/Millau_Viaduct" }
+    ],
+    img: "LOC-005.jpg",
+    cardPath: "board/cards/LOC-005.md"
+  },
+  {
+    id: "LOC-006",
+    origId: "A-04",
+    title: "凍土に突き出す楔形の貯蔵庫入口",
+    category: "artificial",
+    categoryLabel: "人工物",
+    pkg: "PermafrostWedgeVault",
+    status: "ready: J端末着手待ち（想定図承認済み）",
+    biomes: "Snow, Tundra",
+    scale: "標準（入口構造40 m＋雪斜面200 m）",
+    structure: "雪山の斜面から鋭角に突き出すコンクリート製の直方体ポータルと、入口上部の金属反射意匠",
+    interpretation: "周辺に余計な建物を置かず、雪原から伸びる長い進入路と垂直のコンクリート楔・搬入ゲートだけで孤立感を演出する",
+    refs: [
+      { label: "Svalbard Global Seed Vault", url: "https://en.wikipedia.org/wiki/Svalbard_Global_Seed_Vault" }
+    ],
+    img: "LOC-006.jpg",
+    cardPath: "board/cards/LOC-006.md"
+  },
+  {
+    id: "LOC-007",
+    origId: "A-05",
+    title: "幾何学階段井戸",
+    category: "artificial",
+    categoryLabel: "人工物",
+    pkg: "GeometricStepwell",
+    status: "ready: J端末着手待ち（想定図承認済み）",
+    biomes: "Desert, Savanna",
+    scale: "標準（主役40 m四方・深さ20 m＋周辺150 m）",
+    structure: "四方の壁面を埋め尽くす左右対称のジグザグ石階段と、底の静かな矩形水面",
+    interpretation: "歴史装飾を抑えた現代・無印石造りへ引き算し、直射日光が落とす鋭い三角影の反復と降りていける立体動線を主役にする",
+    refs: [
+      { label: "Chand Baori", url: "https://en.wikipedia.org/wiki/Chand_Baori" }
+    ],
+    img: "LOC-007.jpg",
+    cardPath: "board/cards/LOC-007.md"
+  },
+  {
+    id: "LOC-008",
+    origId: "X-01",
+    title: "貯水湖から突き出す水没塔と沈下遺構",
+    category: "other",
+    categoryLabel: "その他",
+    pkg: "SubmergedSpireReservoir",
+    status: "ready: J端末着手待ち（想定図承認済み）",
+    biomes: "Lake, Coast",
+    scale: "二段（湖面200 m遠景＋岸辺/浅瀬40 m）",
+    structure: "静かな湖面から孤立して突き出す尖塔・水没した石造基礎と、岸から伸びる途切れた旧道",
+    interpretation: "教会意匠に限定せず、無名の計測塔＋水没した幾何学護岸と桟橋跡に再解釈し、岸辺の歩行と浅瀬の透けを焦点にする",
+    refs: [
+      { label: "Reschensee", url: "https://en.wikipedia.org/wiki/Reschensee" },
+      { label: "Kalyazin", url: "https://en.wikipedia.org/wiki/Kalyazin" }
+    ],
+    img: "LOC-008.jpg",
+    cardPath: "board/cards/LOC-008.md"
+  },
+  {
+    id: "LOC-009",
+    origId: "X-03",
+    title: "山頂の円盤型ブルータリズム記念碑遺構",
+    category: "other",
+    categoryLabel: "その他",
+    pkg: "SummitDiscMonument",
+    status: "ready: J端末着手待ち（想定図承認済み）",
+    biomes: "Rock, Snow, Grassland",
+    scale: "二段（構造120 m遠景＋大階段/前庭40 m）",
+    structure: "吹きさらしの稜線に鎮座する巨大なUFO状コンクリート円盤と、脇に立つ極太の単柱タワー",
+    interpretation: "政治的紋章を排した純粋な幾何学円盤＋片持ち展望テラスと風化した大階段にし、稜線アプローチからの仰ぎ見を主役にする",
+    refs: [
+      { label: "Buzludzha Monument", url: "https://en.wikipedia.org/wiki/Buzludzha_Monument" }
+    ],
+    img: "LOC-009.jpg",
+    cardPath: "board/cards/LOC-009.md"
+  },
+  {
+    id: "LOC-010",
+    origId: "X-05",
+    title: "岩盤を切り裂く地中コンクリート遺構・光スリット",
+    category: "other",
+    categoryLabel: "その他",
+    pkg: "SubterraneanLightCourt",
+    status: "ready: J端末着手待ち（想定図承認済み）",
+    biomes: "Coast, Rock, Grassland",
+    scale: "標準（主役45 m地中庭＋周辺丘陵150 m）",
+    structure: "丘や岩盤に埋め込まれた打放しコンクリートの幾何学開口（三角・四角の中庭）と鋭い光スリット",
+    interpretation: "地上からは地形の切れ目と矩形の開口しか見えず、スロープを降りると空を切り取る無音のコンクリート中庭が開く探索拠点にする",
+    refs: [
+      { label: "Chichu Art Museum", url: "https://en.wikipedia.org/wiki/Chichu_Art_Museum" },
+      { label: "Church of the Light", url: "https://en.wikipedia.org/wiki/Church_of_the_Light" }
+    ],
+    img: "LOC-010.jpg",
+    cardPath: "board/cards/LOC-010.md"
+  }
+];
+
+const grid = document.getElementById("board-grid");
+const modal = document.getElementById("img-modal");
+const modalImg = document.getElementById("modal-img");
+const modalCaption = document.getElementById("modal-caption");
+
+function catBadgeClass(cat) {
+  if (cat === "natural") return "badge-nat";
+  if (cat === "artificial") return "badge-art";
+  return "badge-oth";
+}
+
+for (const item of LOCATIONS) {
+  const card = document.createElement("article");
+  card.className = "card";
+  card.dataset.category = item.category;
+
+  const refLinks = item.refs
+    .map(r => `<a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.label}</a>`)
+    .join(" / ");
+
+  card.innerHTML = `
+    <div class="thumb-wrap" data-img="${item.img}" data-caption="${item.id} (${item.origId}) ${item.title} — ${item.pkg}">
+      <img src="${item.img}" alt="${item.title} 完成想定図" loading="lazy">
+      <span class="thumb-id">${item.id} / ${item.origId}</span>
+    </div>
+    <div class="card-body">
+      <div class="badge-row">
+        <span class="badge ${catBadgeClass(item.category)}">${item.categoryLabel}</span>
+        <span class="badge badge-status">${item.status}</span>
+        <span class="badge badge-pkg">${item.pkg}</span>
+      </div>
+      <h2 class="card-title">${item.title}</h2>
+      <dl class="meta">
+        <dt>構図と構造</dt><dd>${item.structure}</dd>
+        <dt>独自解釈</dt><dd>${item.interpretation}</dd>
+        <dt>バイオーム</dt><dd><code>${item.biomes}</code></dd>
+        <dt>想定スケール</dt><dd>${item.scale}</dd>
+      </dl>
+      <div class="card-footer">
+        <div>参照: ${refLinks}</div>
+        <div class="mono">${item.cardPath}</div>
+      </div>
+    </div>
+  `;
+  grid.appendChild(card);
+}
+
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const f = btn.dataset.filter;
+    document.querySelectorAll(".card").forEach(card => {
+      card.classList.toggle("hidden", f !== "all" && card.dataset.category !== f);
+    });
+  });
+});
+
+document.querySelectorAll(".thumb-wrap").forEach(wrap => {
+  wrap.addEventListener("click", () => {
+    modalImg.src = wrap.dataset.img;
+    modalImg.alt = wrap.dataset.caption;
+    modalCaption.textContent = wrap.dataset.caption;
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+  });
+});
+
+function closeModal() {
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+  modalImg.src = "";
+}
+document.getElementById("modal-close").addEventListener("click", closeModal);
+modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+</script>
+</body>
+</html>
