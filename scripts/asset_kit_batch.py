@@ -3,6 +3,7 @@
 One table (ROCKS, DECALS) drives the whole batch, so a new kit is a new row and a rerun. No Unity is launched.
 
     python scripts/asset_kit_batch.py fetch              # Poly Haven glTF 2K + ambientCG 1K-PNG into the source cache
+    python scripts/asset_kit_batch.py fetch-plants       # approved 2K glTF plants and cache records only
     python scripts/asset_kit_batch.py rocks              # Blender: real-scale pivot, LOD0/LOD1, original Poly Haven normals
     python scripts/asset_kit_batch.py rock-kit           # fetch and rebuild rock FBX, textures, source records and .meta only
     python scripts/asset_kit_batch.py decals             # ambientCG decals + Blender-baked generated decals (RGBA PBR)
@@ -27,7 +28,9 @@ import sys
 import urllib.request
 import uuid
 import zipfile
+from datetime import date
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_BLENDER = Path(r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe")
@@ -37,6 +40,14 @@ USER_AGENT = "VastCore-asset-kit/1.0"
 MODELS = REPO / "Assets/Art/Models"
 TEXTURES = REPO / "Assets/Art/Textures"
 RETRIEVED = "2026-12-01"
+
+# VPR-008. Keep this opt-in and independent of the rock and decal batches.
+PLANTS = (
+    "grass_medium_01", "grass_medium_02", "grass_bermuda_01", "dandelion_01",
+    "celandine_01", "weed_plant_02", "nettle_plant", "shrub_01",
+    "shrub_02", "shrub_03", "shrub_04", "tree_small_02",
+)
+PLANT_USER_AGENT = "AssetDownloader/1.0"
 
 # Natural rock scan kit. Every row is a Poly Haven CC0 photogrammetry scan.
 # catalog: Assets/Art/Models/NAT/<catalog>/<catalog>__<variant>_lod0.fbx
@@ -173,11 +184,11 @@ DECAL_RES = 1024
 TILING_DECAL_PREFIXES = tuple(item["name"] + "_" for group in DECALS for item in group["items"] if item.get("tilesX"))
 
 
-def fetch_url(url: str, dest: Path) -> None:
+def fetch_url(url: str, dest: Path, *, user_agent: str = USER_AGENT) -> None:
     if dest.is_file() and dest.stat().st_size > 0:
         return
     dest.parent.mkdir(parents=True, exist_ok=True)
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    request = urllib.request.Request(url, headers={"User-Agent": user_agent})
     tmp = dest.with_suffix(dest.suffix + ".part")
     with urllib.request.urlopen(request, timeout=300) as response, open(tmp, "wb") as out:
         shutil.copyfileobj(response, out)
@@ -185,8 +196,8 @@ def fetch_url(url: str, dest: Path) -> None:
     print(f"  fetched {dest.name} ({dest.stat().st_size / 1e6:.1f} MB)")
 
 
-def fetch_json(url: str) -> dict:
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+def fetch_json(url: str, *, user_agent: str = USER_AGENT) -> dict:
+    request = urllib.request.Request(url, headers={"User-Agent": user_agent})
     with urllib.request.urlopen(request, timeout=120) as response:
         return json.loads(response.read().decode("utf-8"))
 
@@ -231,6 +242,54 @@ def fetch_rocks(cache: Path, selected: list[dict]) -> None:
         arm = files.get("arm", {}).get(ROCK_TEXTURE_RES, {}).get("jpg")
         if arm:
             fetch_url(arm["url"], rock_texture(folder / "textures", rock["id"], "arm"))
+
+
+def fetch_plants(cache: Path) -> None:
+    if cache.resolve().is_relative_to(REPO):
+        raise ValueError("Plant sources must stay outside the repository")
+    for asset_id in PLANTS:
+        folder = cache / "polyhaven" / asset_id
+        files = fetch_json(f"https://api.polyhaven.com/files/{asset_id}", user_agent=PLANT_USER_AGENT)
+        gltf = files["gltf"]["2k"]["gltf"]
+        rows = []
+
+        def download(rel: str, item: dict) -> Path:
+            path = folder / rel
+            url = urlsplit(item["url"])
+            if (url.scheme != "https" or not (url.hostname or "").endswith((".polyhaven.org", ".polyhaven.com"))
+                    or not path.resolve().is_relative_to(folder.resolve()) or ":" in rel):
+                raise ValueError(f"Unexpected Poly Haven file: {rel} {item['url']}")
+            fetch_url(item["url"], path, user_agent=PLANT_USER_AGENT)
+            size = path.stat().st_size
+            if not size or size != item["size"]:
+                raise ValueError(f"Unexpected file size: {path}")
+            if item.get("md5") and hashlib.md5(path.read_bytes()).hexdigest() != item["md5"]:
+                raise ValueError(f"Poly Haven checksum mismatch: {path}")
+            rows.append({"file": rel, "url": item["url"], "sha256": sha256(path), "bytes": size})
+            return path
+
+        model = download(f"{asset_id}_2k.gltf", gltf)
+        doc = json.loads(model.read_text(encoding="utf-8"))
+        if not doc.get("buffers") or any(not buf.get("uri") for buf in doc["buffers"]):
+            raise ValueError(f"{asset_id}: missing glTF buffer URI")
+        if not doc.get("images") or any(not img.get("uri") and "bufferView" not in img for img in doc["images"]):
+            raise ValueError(f"{asset_id}: missing glTF image")
+        refs = {unquote(entry["uri"]) for group in ("buffers", "images") for entry in doc[group]
+                if "uri" in entry and not entry["uri"].startswith("data:")}
+        for rel in sorted(refs):
+            if rel not in gltf["include"]:
+                raise ValueError(f"{asset_id}: missing Poly Haven reference: {rel}")
+            download(rel, gltf["include"][rel])
+
+        total = sum(row["bytes"] for row in rows)
+        record = {"source": f"https://polyhaven.com/a/{asset_id}", "license": "CC0-1.0",
+                  "retrieved": date.fromtimestamp(model.stat().st_mtime).isoformat(),
+                  "bytes": total, "files": rows}
+        ledger = folder / "model-source.json"
+        tmp = ledger.with_suffix(".json.part")
+        tmp.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        tmp.replace(ledger)
+        print(f"[polyhaven] {asset_id}: {len(rows)} files, {total} bytes, missing=0, {ledger}")
 
 
 def fetch_decals(cache: Path) -> None:
@@ -1395,13 +1454,18 @@ def conifers(cache: Path, blender: Path, tiles_only: bool = False) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("step", choices=("fetch", "rocks", "rock-kit", "decals", "meta", "records", "track-a2",
-                                         "granite", "conifers", "all"))
+                                         "granite", "conifers", "fetch-plants", "all"))
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     parser.add_argument("--blender", type=Path, default=DEFAULT_BLENDER)
     parser.add_argument("--alpine-sources", type=Path, default=ALPINE_SOURCES, help="Track A2 AlpineRiver source-assets folder")
     parser.add_argument("--tiles-only", action="store_true", help="conifers: render the card atlas only")
     parser.add_argument("--only", default="", help="Limit rock operations to these comma-separated Poly Haven ids")
     args = parser.parse_args()
+    if args.step == "fetch-plants":
+        if args.only:
+            parser.error("--only is for rock operations")
+        fetch_plants(args.cache)
+        return 0
     ids = {asset_id.strip() for asset_id in args.only.split(",")} if args.only else set()
     unknown = ids - {rock["id"] for rock in ROCKS}
     if unknown:
