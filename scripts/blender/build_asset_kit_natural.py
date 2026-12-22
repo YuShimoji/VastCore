@@ -33,6 +33,10 @@ def import_source(job):
     bpy.ops.object.select_all(action="DESELECT")
     for obj in meshes:
         world = obj.matrix_world.copy()
+        if job.get("meadow"):
+            # These glTF nodes are a line-up. Keep the authored root in XY,
+            # including for asymmetric crowns, and bake the node rotation.
+            world.translation = (0, 0, 0)
         obj.parent = None
         obj.matrix_world = world
         obj.select_set(True)
@@ -126,6 +130,51 @@ def apply_slots(obj, slots):
         face.material_index = index
 
 
+def ground_plant(obj):
+    mesh = obj.data
+    bottom = min(v.co.z for v in mesh.vertices)
+    mesh.transform(Matrix.Translation((0, 0, -bottom)))
+    mesh.update()
+    return max(v.co.z for v in mesh.vertices)
+
+
+def meadow_lod(source, stem, budget):
+    # Collapse can round past the target on disconnected leaf meshes.
+    # Retry from the original, never from a previously reduced copy.
+    target = budget
+    for _ in range(5):
+        obj = decimated_copy(source, stem, target)
+        count = triangles(obj)
+        if 0 < count <= budget:
+            height = ground_plant(obj)
+            if not .25 < height / source.dimensions.z < 4:
+                raise ValueError(f"Unexpected plant height: {stem} {height:.4f} m")
+            return obj
+        mesh = obj.data
+        bpy.data.objects.remove(obj, do_unlink=True)
+        bpy.data.meshes.remove(mesh)
+        target = max(1, target - max(4, count - budget + 2))
+    raise ValueError(f"Cannot reduce {stem} to {budget} triangles (got {count})")
+
+
+def check_meadow_fbx(path, obj, count):
+    # Inspect the raw geometry, not a reimport with the root transform applied.
+    from io_scene_fbx import parse_fbx
+
+    root, _ = parse_fbx.parse(str(path))
+    objects = next(e for e in root.elems if e.id == b"Objects")
+    geometry, = [e for e in objects.elems if e.id == b"Geometry"]
+    fields = {e.id: e for e in geometry.elems}
+    points = np.asarray(fields[b"Vertices"].props[0]).reshape(-1, 3)
+    indices = np.asarray(fields[b"PolygonVertexIndex"].props[0])
+    expected = np.array([(v.co.x, v.co.z, -v.co.y) for v in obj.data.vertices])
+    if (len(indices) - 2 * np.count_nonzero(indices < 0) != count or b"LayerElementUV" not in fields
+            or abs(points[:, 1].min()) > 1e-4
+            or not np.allclose(points.min(axis=0), expected.min(axis=0), atol=1e-4)
+            or not np.allclose(points.max(axis=0), expected.max(axis=0), atol=1e-4)):
+        raise ValueError(f"Invalid root-space geometry, UVs or triangle count: {path}")
+
+
 def build(job):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.unit_settings.system = "METRIC"
@@ -142,7 +191,12 @@ def build(job):
     if "heightM" in job:
         height = normalize_pivot(source, 0).z
         source.data.transform(Matrix.Scale(job["heightM"] / height, 4))
-    size = normalize_pivot(source, 0)
+    if job.get("meadow"):
+        ground_plant(source)
+        bpy.context.view_layer.update()
+        size = source.dimensions.copy()
+    else:
+        size = normalize_pivot(source, 0)
     if job["kind"] == "cliff" and not 6 <= size.z <= 14:
         raise ValueError(f"Wall height outside 6–14 m: {size.z:.2f} m")
     apply_slots(source, job["slots"])
@@ -152,13 +206,18 @@ def build(job):
     lods = []
     for i, budget in enumerate(job["budgets"]):
         stem = f"{job['catalog']}__{job['variant']}_lod{i}"
-        obj = decimated_copy(source, stem, budget)
+        obj = meadow_lod(source, stem, budget) if job.get("meadow") else decimated_copy(source, stem, budget)
         # Anchor the same pivot for both LODs. Decimation can remove a few extremal vertices.
         tri_count = triangles(obj)
         if tri_count == 0 or (lods and tri_count >= lods[0]["triangles"]):
             raise ValueError(f"Invalid LOD reduction for {stem}: {tri_count}")
         # The Unity importer recalculates MikkTSpace tangents. Blender's threaded FBX tangent export can vary.
-        export_fbx(obj, Path(job["modelDir"]) / f"{stem}.fbx", export_tangents=False)
+        # Shared exporter bakes Y-up + metres into root-space vertices
+        # (apply_unit_scale, FBX_SCALE_UNITS, bake_space_transform).
+        output = Path(job["modelDir"]) / f"{stem}.fbx"
+        export_fbx(obj, output, export_tangents=False)
+        if job.get("meadow"):
+            check_meadow_fbx(output, obj, tri_count)
         lods.append({"file": f"{stem}.fbx", "triangles": tri_count})
         log(stem, f"{tri_count:,} tris", f"source bounds {tuple(round(s, 3) for s in size)} m")
     return lods
