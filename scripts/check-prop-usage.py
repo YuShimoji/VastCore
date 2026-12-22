@@ -1,0 +1,117 @@
+"""Check DS-011 prop metadata and the per-file legacy reference ledger."""
+
+import argparse
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+def scan_files(root, scan):
+    extensions = set(scan["extensions"])
+    for name in scan["roots"]:
+        directory = root / name
+        if not directory.is_dir():
+            raise FileNotFoundError(directory)
+        for path in directory.rglob("*"):
+            if path.suffix.lower() not in extensions or not path.is_file():
+                continue
+            relative = path.relative_to(root).as_posix()
+            if any(relative.startswith(ex) if ex.endswith("/") else relative == ex
+                   for ex in scan["exclude"]):
+                continue
+            yield relative, path.read_bytes()
+
+
+def check(root, catalog):
+    errors = []
+    classes = catalog["deformStandard"]["maxAmount"]
+    for prop in catalog["props"]:
+        name = prop["id"]
+        state = prop.get("lifecycle")
+        if state not in ("accepted", "candidate", "legacy", "retired"):
+            errors.append(f"{name}: invalid lifecycle {state!r}")
+        if state == "accepted" and not prop.get("acceptance"):
+            errors.append(f"{name}: missing acceptance")
+        if state == "legacy" and not prop.get("replacedBy"):
+            errors.append(f"{name}: missing replacedBy")
+        if prop.get("deformClass") not in classes:
+            errors.append(f"{name}: invalid deformClass {prop.get('deformClass')!r}")
+
+    ledger = catalog["legacyLedger"]
+    assets = ledger["assets"]
+    patterns = {a["id"]: [s.encode("utf-8") for s in a["match"]] for a in assets}
+    counts = {a["id"]: {} for a in assets}
+    for path, content in scan_files(root, ledger["scan"]):
+        for name, words in patterns.items():
+            count = sum(content.count(word) for word in words)
+            if count:
+                counts[name][path] = count
+
+    for asset in assets:
+        name = asset["id"]
+        actual, uses = counts[name], asset["uses"]
+        for path in sorted(actual.keys() | uses.keys()):
+            found, allowed = actual.get(path, 0), uses.get(path, 0)
+            if found > allowed:
+                reason = "unregistered" if path not in uses else "increased"
+                action = "remove new references"
+            elif found < allowed:
+                reason = "stale"
+                action = f"set uses to {found}" if found else "remove uses entry"
+            else:
+                continue
+            errors.append(f"{name}: {path}: {reason} (uses={allowed}, actual={found}), {action}")
+    return errors
+
+
+def self_test():
+    uses = {"Assets/A.cs": 2}
+    catalog = {
+        "props": [], "deformStandard": {"maxAmount": {}},
+        "legacyLedger": {
+            "scan": {"roots": ["Assets"], "extensions": [".cs"], "exclude": []},
+            "assets": [{"id": "old", "match": ["Board", "guid"], "uses": uses}],
+        },
+    }
+    with TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "Assets").mkdir()
+        original = root / "Assets/A.cs"
+        original.write_bytes(b"Board guid")
+        if check(root, catalog):
+            raise AssertionError("matching ledger rejected")
+        for reason, content, extra in [
+            ("increased", b"Board guid Board", b""),
+            ("unregistered", b"Board guid", b"Board"),
+            ("stale", b"guid", b""),
+        ]:
+            original.write_bytes(content)
+            (root / "Assets/B.cs").write_bytes(extra)
+            errors = check(root, catalog)
+            if len(errors) != 1 or f": {reason} (" not in errors[0]:
+                raise AssertionError(f"expected {reason}, got {errors}")
+            print("PASS: rejected", errors[0])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--self-test", action="store_true")
+    if parser.parse_args().self_test:
+        self_test()
+        return 0
+    root = Path(__file__).resolve().parents[1]
+    path = root / "docs/02_design/environment-props-catalog.json"
+    catalog = json.loads(path.read_text(encoding="utf-8-sig"))
+    errors = check(root, catalog)
+    if errors:
+        for error in errors:
+            print("FAIL:", error)
+        return 1
+    assets = catalog["legacyLedger"]["assets"]
+    total = sum(sum(a["uses"].values()) for a in assets)
+    print(f"PASS: {len(catalog['props'])} props, {len(assets)} legacy assets, {total} references")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
