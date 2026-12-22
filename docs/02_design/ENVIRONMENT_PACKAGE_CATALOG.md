@@ -76,3 +76,20 @@ C# を足さずに書ける追加の項目は、部品の `scaleXYZ`（非一様
 地表の `groundLayers` は頂点の RGB で3種の材質の割合、Aで地表の暗さを指定する。`keepGroundSlots` で舗装面の材質を保ち、`foliageSlots` で草と葉に `Vastcore/RegionPlants` を使う。草の根元と礫は地形の三角形に合わせ、高さの違う草を岸・根返りの脇・法面に置く。歩行帯と流水・排水部は空ける。
 
 足元の修正版は [3区画の同一視点比較](<D:/AI-Runs/VastCore/environment-packages/ground-refinement/comparison-round-4.jpg>) で確認できる。各区画の地表・材質・Propsの入切と歩行記録は [川の礫州と岸](<D:/AI-Runs/VastCore/environment-packages/ground-refinement/round-4/RiverGravelBar/index.html>)、[林床の倒木と根返り](<D:/AI-Runs/VastCore/environment-packages/ground-refinement/round-4/WoodlandDeadwood/index.html>)、[道路沿いの排水と路肩](<D:/AI-Runs/VastCore/environment-packages/ground-refinement/round-4/RoadDrainage/index.html>)。
+
+## 再現したいロケーション（初回10件・2026-12-22）
+
+ダイブ後のワールドマップの完成度向上を目的に選定した初回10件（自然物4・人工物3・その他3）。独立環境パッケージ（DS-015）として完成させてからワールドマップへ段階統合する。完成想定図・独自解釈・進捗の一覧は [ロケーション一覧ボード](<D:/AI-Runs/VastCore/locations-board/index.html>) を正本とする。全件 `blocked`（完成想定図の本人承認・優先着手順の指定待ち）。
+
+| ID | 元ID | 仮称 | カテゴリ | PackageId候補 | 対応バイオーム | かんばん |
+|---|---|---|---|---|---|---|
+| `LOC-001` | `N-01` | 柱状節理の玄武岩峡谷 | 自然物 | `BasaltColumnCanyon` | `Rock`, `River`, `Tundra` | [LOC-001.md](../../board/cards/LOC-001.md) |
+| `LOC-002` | `N-02` | 鏡面の塩原と六角塩殻 | 自然物 | `HexSaltMirrorFlat` | `Desert`, `Lake` | [LOC-002.md](../../board/cards/LOC-002.md) |
+| `LOC-003` | `N-03` | 白亜の石灰華段丘 | 自然物 | `ChalkTravertineTerraces` | `Rock`, `Savanna` | [LOC-003.md](../../board/cards/LOC-003.md) |
+| `LOC-004` | `N-04` | 天窓の陥没泉（セノーテ） | 自然物 | `SkylightCenote` | `Rainforest`, `Forest` | [LOC-004.md](../../board/cards/LOC-004.md) |
+| `LOC-005` | `A-01` | 渓谷を跨ぐ超高層斜張橋と橋脚足元 | 人工物 | `CanyonCableStayedPier` | `Grassland`, `Rock`, `River` | [LOC-005.md](../../board/cards/LOC-005.md) |
+| `LOC-006` | `A-04` | 凍土に突き出す楔形の貯蔵庫入口 | 人工物 | `PermafrostWedgeVault` | `Snow`, `Tundra` | [LOC-006.md](../../board/cards/LOC-006.md) |
+| `LOC-007` | `A-05` | 幾何学階段井戸 | 人工物 | `GeometricStepwell` | `Desert`, `Savanna` | [LOC-007.md](../../board/cards/LOC-007.md) |
+| `LOC-008` | `X-01` | 貯水湖から突き出す水没塔と沈下遺構 | その他 | `SubmergedSpireReservoir` | `Lake`, `Coast` | [LOC-008.md](../../board/cards/LOC-008.md) |
+| `LOC-009` | `X-03` | 山頂の円盤型ブルータリズム記念碑遺構 | その他 | `SummitDiscMonument` | `Rock`, `Snow`, `Grassland` | [LOC-009.md](../../board/cards/LOC-009.md) |
+| `LOC-010` | `X-05` | 岩盤を切り裂く地中コンクリート遺構・光スリット | その他 | `SubterraneanLightCourt` | `Coast`, `Rock`, `Grassland` | [LOC-010.md](../../board/cards/LOC-010.md) |
