@@ -1,5 +1,7 @@
 # かんばん（board/）
 
+[再現したいロケーションの10景を比較](#再現したいロケーション)
+
 このフォルダのカードは、どの担当（Claude・Codex・Antigravity・Haiku など）でも、どの端末（U9・J・Thank・クラウド）でも、1枚ずつ取って進める作業の一覧です。
 カードは `board/cards/<ID>.md` の1ファイルで、gitが取り合いの鍵です。
 先にpushできた取り方だけが有効です。
@@ -68,3 +70,22 @@ Recordinatorがある端末では `recordinator board next --agent <担当> --de
   盤を作り直してその行が消えると、カードは測定を結果にして閉じる。
   盤の順（順の列）が取る順番で、`priority` に入る。
 - 3Dモデル・景観の採否は本人が決める。カードの完了条件は測れる基準（盤の行が消える等）にし、見た目の好みを完了条件にしない。
+
+## 再現したいロケーション
+
+現代の同じワールドに置く地上構想画。画像を押すと、出典・約30 m先の見え方・別の土地で変える条件を記したカードが開く。美術採用と3D実装は別工程。
+
+### 広く使える風景
+
+| | |
+| --- | --- |
+| [![石造りの村道](locations/01-lane.jpg)](cards/VCL-001.md)<br>[01　石造りの村道](cards/VCL-001.md) ・ 人工物 | [![舟屋の入江](locations/02-boathouses.jpg)](cards/VCL-002.md)<br>[02　舟屋の入江](cards/VCL-002.md) ・ 人工物 |
+| [![苔むす巨岩林](locations/03-moss.jpg)](cards/VCL-003.md)<br>[03　苔むす巨岩林](cards/VCL-003.md) ・ 自然物 | [![白い砂の海](locations/04-dunes.jpg)](cards/VCL-004.md)<br>[04　白い砂の海](cards/VCL-004.md) ・ 自然物 |
+| [![波打つ丘の畑](locations/05-fields.jpg)](cards/VCL-005.md)<br>[05　波打つ丘の畑](cards/VCL-005.md) ・ その他 | [![朝霧の峠](locations/06-pass.jpg)](cards/VCL-006.md)<br>[06　朝霧の峠](cards/VCL-006.md) ・ その他 |
+
+### 珍しい条件で現れる絶景
+
+| | |
+| --- | --- |
+| [![谷を渡る大水路](locations/07-aqueduct.jpg)](cards/VCL-007.md)<br>[07　谷を渡る大水路](cards/VCL-007.md) ・ 人工物 | [![海崖の廃鉱](locations/08-mine.jpg)](cards/VCL-008.md)<br>[08　海崖の廃鉱](cards/VCL-008.md) ・ 人工物 |
+| [![玄武岩の峡谷](locations/09-basalt.jpg)](cards/VCL-009.md)<br>[09　玄武岩の峡谷](cards/VCL-009.md) ・ 自然物 | [![湖に沈んだ村](locations/10-lake.jpg)](cards/VCL-010.md)<br>[10　湖に沈んだ村](cards/VCL-010.md) ・ その他 |

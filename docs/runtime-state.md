@@ -1,6 +1,6 @@
 # VastCore Runtime State
 
-Last Updated: 2026-12-20
+Last Updated: 2026-12-22
 
 ## Current Position
 
@@ -36,6 +36,8 @@ Last Updated: 2026-12-20
 - 残しているローカル限定の履歴（`master`、`feature/mcp-verification`、stash 2件）とworktree `.codex-tmp/cloud-codex-20261011/VastCore` は再開準備時のまま。砂岩の照明・雲・探索の独立比較は [mesa-lighting-comparison](https://github.com/YuShimoji/VastCore/tree/mesa-lighting-comparison) の `edb73dce` に保存。
 
 ## Current Trust Assessment
+
+- [現代の地上10景](../board/README.md#再現したいロケーション) は構想画の比較用。通常ダイブへの実装・本人採用は未了。
 
 - 12-17 Unity・seed 9：`FlowRouter` 並列化で生成5.64→4.03秒（各3回の中央値、標高・流量・流れ先一致）。拡大8場面は中間0.93秒・完成2.20秒、完成画像一致。連続操作も通過（SP-021 8節）。
 - 人の痕跡12（独立部品・未採択）[玄関への近道](<D:/AI-Runs/VastCore/human-shortcut/r2/index.html>)。Unity 9条件×4構図を2巡。独立評価で裸土だけでも読め、裸土＋縁の摩耗が最も自然。斜めの均幅感と草株の反復が残る。次は地表・植生の分布改善、厳密枠で別計測。道路・玄関との合流は05・07確定後。
