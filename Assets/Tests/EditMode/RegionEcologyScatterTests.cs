@@ -252,6 +252,44 @@ namespace Vastcore.Tests.EditMode
         }
 
         [Test]
+        public void MeadowFlowers_StandInGapsWhereNoGrassIsRooted()
+        {
+            var profile = RegionBiomeEcologyProfile.Parse(File.ReadAllText(
+                "Assets/Resources/RegionMap3D/Biomes/grassland.json"));
+            int flowers = profile.Layers.FindIndex(l => l.Role == "forb");
+            var layer = profile.Layers[flowers];
+            Assert.That(layer.GapM, Is.GreaterThan(layer.ClusterRadiusM));
+            var plants = Array.FindAll(Build(profile, 0, 0, 128, 128), i => i.Layer == flowers);
+            Assert.That(plants.Length, Is.GreaterThan(40));
+            foreach (var plant in plants)
+            {
+                // 打ち切りの無い素朴な数え方で、株が近くに無いことを確かめる
+                Ground.TrySample(plant.East, plant.South, out var g);
+                float wet = .14f + .46f * g.Moisture;
+                for (int z = (int)Math.Floor(plant.South) - 1; z <= (int)Math.Floor(plant.South) + 1; z++)
+                for (int x = (int)Math.Floor(plant.East) - 1; x <= (int)Math.Floor(plant.East) + 1; x++)
+                {
+                    float cell = RegionMeadow.Cover(x + .5f, z + .5f, wet, g.Slope, 8u);
+                    for (int j = 0; j < RegionMeadow.RootsPerCell; j++)
+                    {
+                        uint key = RegionMeadow.RootKey(8u, j);
+                        float e = x + RegionMeadow.RootU(x, z, key), s = z + RegionMeadow.RootV(x, z, key), bias = RegionMeadow.RootBias(x, z, key);
+                        if (!RegionMeadow.StandsInCell(bias, cell) ||
+                            !RegionMeadow.StandsAt(bias, RegionMeadow.Cover(e, s, wet, g.Slope, 8u))) continue;
+                        double d = Math.Sqrt((e - plant.East) * (e - plant.East) + (s - plant.South) * (s - plant.South));
+                        Assert.That(d, Is.GreaterThan(layer.GapM - layer.ClusterRadiusM - .01), "草の株の中に草花がある");
+                    }
+                }
+            }
+
+            // 4 つに切っても同じ配置（隙間へ動かしても升の外へ出ない）
+            var parts = new List<RegionEcologyInstance>();
+            for (int i = 0; i < 4; i++)
+                parts.AddRange(Build(profile, 64 * (i % 2), 64 * (i / 2), 64 * (i % 2) + 64, 64 * (i / 2) + 64));
+            CollectionAssert.AreEquivalent(Keys(plants), Keys(parts.FindAll(i => i.Layer == flowers)));
+        }
+
+        [Test]
         public void MidChunk_FromRegionChunkBuilder_ScattersOnlyMidLayersDeterministically()
         {
             RegionBiomeEcologyProfile p = RegionBiomeEcologyProfile.Parse(Profile);

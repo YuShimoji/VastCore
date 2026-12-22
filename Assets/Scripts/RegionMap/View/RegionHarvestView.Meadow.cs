@@ -15,7 +15,7 @@ namespace Vastcore.RegionMap
     {
         const int BatchSize=500;
         // Near's fixed scan is itself the cap. Only slots 0 and 1 can be crowns.
-        const int NearLimit=39*39*18, NearCalls=(NearLimit-1)/BatchSize+4*Variants;
+        const int NearLimit=39*39*RegionMeadow.RootsPerCell, NearCalls=(NearLimit-1)/BatchSize+4*Variants;
         // Crown: 268 ribbons at 48 triangles and at most 1814 four-sided stems.
         const int NearTriangles=15*15*2*(268*48+1814*8)+NearLimit*416;
         // One partial batch per mesh at most, the rest must be full.
@@ -81,10 +81,10 @@ namespace Vastcore.RegionMap
             public int Variant => Math.Min(Variants-1,(int)(Jitter*Variants));
             public MeadowRoot(int x,int z,int j,uint salt)
             {
-                Key=salt+(uint)j*2729;
-                U=RegionNoise.Hash01(x,z,Key);
-                V=RegionNoise.Hash01(x,z,Key+1);
-                Bias=RegionNoise.Hash01(x,z,Key+9);
+                Key=RegionMeadow.RootKey(salt,j);
+                U=RegionMeadow.RootU(x,z,Key);
+                V=RegionMeadow.RootV(x,z,Key);
+                Bias=RegionMeadow.RootBias(x,z,Key);
                 Roll=RegionNoise.Hash01(x,z,Key+4);
                 Jitter=RegionNoise.Hash01(x,z,Key+3);
             }
@@ -92,9 +92,9 @@ namespace Vastcore.RegionMap
             public bool TrySpread(int x,int z,float wet,float slope,uint salt,float density,out float spread)
             {
                 spread=0;
-                if(Bias>.58f+.42f*density) return false;
+                if(!RegionMeadow.StandsInCell(Bias,density)) return false;
                 spread=RegionOrchardGrass.PatchDensity(x+U,z+V,wet,slope,salt);
-                return !(spread<.05f && Bias>.26f);
+                return RegionMeadow.StandsAt(Bias,spread);
             }
 
             public float Yaw(float spread,float slope) => Roll*150+spread*90+slope*70;

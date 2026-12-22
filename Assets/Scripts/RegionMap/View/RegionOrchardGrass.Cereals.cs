@@ -6,12 +6,8 @@ namespace Vastcore.RegionMap
     // tillers, not an alpha-blended wheat photograph.
     public sealed partial class RegionOrchardGrass
     {
-        public static float PatchDensity(float east,float south,float wet,float slope,uint seed)
-        {
-            float islands=RegionNoise.Fbm(east*.43f,south*.43f,3,seed+501);
-            float gaps=RegionNoise.Fbm(east*1.63f,south*1.63f,2,seed+92);
-            return Mathf.Clamp01(.48f+1.22f*islands+.66f*gaps+.5f*(wet-.44f)-.4f*slope);
-        }
+        public static float PatchDensity(float east,float south,float wet,float slope,uint seed) =>
+            RegionMeadow.Cover(east,south,wet,slope,seed);
 
         public static Mesh BuildWheat(uint seed,int lod) => BuildWheat(seed,lod,false);
 

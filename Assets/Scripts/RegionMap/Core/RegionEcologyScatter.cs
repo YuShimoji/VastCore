@@ -143,8 +143,75 @@ namespace Vastcore.RegionMap
         }
     }
 
+    /// <summary>
+    /// 近景の草の株が立つ位置。草を植える側（RegionHarvestView）と、株の隙間に草花を置く散布が同じ計算を使う。
+    /// 位置は座標と地域の種だけで決まる。
+    /// </summary>
+    public static class RegionMeadow
+    {
+        /// <summary>1 m 四方あたりの株の候補。</summary>
+        public const int RootsPerCell = 18;
+
+        /// <summary>草むらの濃さ（0..1、2 m 前後の濃淡）。</summary>
+        public static float Cover(float east, float south, float wet, float slope, uint seed)
+        {
+            float islands = RegionNoise.Fbm(east * .43f, south * .43f, 3, seed + 501);
+            float gaps = RegionNoise.Fbm(east * 1.63f, south * 1.63f, 2, seed + 92);
+            return RegionNoise.Clamp01(.48f + 1.22f * islands + .66f * gaps + .5f * (wet - .44f) - .4f * slope);
+        }
+
+        public static uint RootKey(uint seed, int j) => seed + (uint)j * 2729;
+        public static float RootU(int x, int z, uint key) => RegionNoise.Hash01(x, z, key);
+        public static float RootV(int x, int z, uint key) => RegionNoise.Hash01(x, z, key + 1);
+        public static float RootBias(int x, int z, uint key) => RegionNoise.Hash01(x, z, key + 9);
+
+        /// <summary>升の中央の濃さで残る株か。</summary>
+        public static bool StandsInCell(float bias, float cellCover) => bias <= .58f + .42f * cellCover;
+
+        /// <summary>株の位置の濃さで残る株か。bias が <see cref="AlwaysStands"/> 以下なら濃さに依らず立つ。</summary>
+        public static bool StandsAt(float bias, float cover) => !(cover < .05f && bias > AlwaysStands);
+
+        private const float AlwaysStands = .26f;
+
+        /// <summary>
+        /// 一番近い株までの距離（m、上限 1）。atMost 以下と分かった時点で打ち切り、atMost 以下の値を返す。
+        /// </summary>
+        public static double GapAt(double east, double south, float wet, float slope, uint seed, double atMost = 0.0)
+        {
+            double best = 1.0;
+            int x0 = (int)Math.Floor(east), z0 = (int)Math.Floor(south);
+            for (int c = 0; c < 9; c++)
+            {
+                // 自分の升から見る（打ち切りが早い）
+                int x = x0 + (c + 1) % 3 - 1, z = z0 + (c / 3 + 1) % 3 - 1;
+                float cell = -1f;
+                for (int j = 0; j < RootsPerCell; j++)
+                {
+                    uint key = RootKey(seed, j);
+                    double e = x + (double)RootU(x, z, key), de = e - east;
+                    if (Math.Abs(de) >= best) continue;
+                    double s = z + (double)RootV(x, z, key), ds = s - south;
+                    double d = Math.Sqrt(de * de + ds * ds);
+                    if (d >= best) continue;
+                    float bias = RootBias(x, z, key);
+                    if (bias > AlwaysStands)
+                    {
+                        if (cell < 0f) cell = Cover(x + .5f, z + .5f, wet, slope, seed);
+                        if (!StandsInCell(bias, cell) || !StandsAt(bias, Cover((float)e, (float)s, wet, slope, seed))) continue;
+                    }
+                    best = d;
+                    if (best <= atMost) return best;
+                }
+            }
+            return best;
+        }
+    }
+
     public static class RegionEcologyScatter
     {
+        /// <summary>GapM の層が、升の中で隙間を探す位置の数。</summary>
+        private const int GapTries = 40;
+
         /// <summary>
         /// ストリーミングのチャンク1つ分。位置の判定は地域の細部関数（隣のチャンクと同じ値）、高さはチャンクのメッシュ、
         /// 舗装・水の除外はチャンクの格子で行う（街の舗装は地図の色から作るため、地域の関数には無い）。
@@ -307,7 +374,7 @@ namespace Vastcore.RegionMap
                 double poolMinE = tMinE - selfMax, poolMinS = tMinS - selfMax, poolMaxE = tMaxE + selfMax, poolMaxS = tMaxS + selfMax;
                 var pool = new List<Candidate>();
 
-                foreach (Parent parent in Parents(ground, profile, layer, layerSeed,
+                foreach (Parent parent in Parents(ground, profile, layer, layerSeed, worldSeed,
                              poolMinE - layer.ClusterRadiusM, poolMinS - layer.ClusterRadiusM,
                              poolMaxE + layer.ClusterRadiusM, poolMaxS + layer.ClusterRadiusM))
                 {
@@ -409,7 +476,7 @@ namespace Vastcore.RegionMap
         /// 上限は排除の前に掛ける（格子の中の結果が、上の層の計算範囲に依らないため）。
         /// </summary>
         private static IEnumerable<Parent> Parents(IRegionGroundSampler ground, RegionBiomeEcologyProfile profile,
-            RegionEcologyLayer layer, uint seed, double minE, double minS, double maxE, double maxS)
+            RegionEcologyLayer layer, uint seed, uint worldSeed, double minE, double minS, double maxE, double maxS)
         {
             if (layer.CapPerTile <= 0) yield break;
             double tile = layer.CapTileM;
@@ -430,15 +497,34 @@ namespace Vastcore.RegionMap
                 {
                     double east = (ix + RegionNoise.Hash01(ix, iz, seed)) * spacing;
                     double south = (iz + RegionNoise.Hash01(ix, iz, seed + 1u)) * spacing;
+                    float u = RegionNoise.Hash01(ix, iz, seed + 2u);
+                    if (layer.GapM > 0f)
+                    {
+                        if (u >= layer.Density * PatchFactor(layer, east, south, seed)) continue;
+                        // 同じ升の中の隙間へ動かす。重い順に後回しにする：濃さ（隙間は薄い所に多い）→ 株までの距離 → 地形の高さ。
+                        // ここでは平らな草原の値で比べ、選んだ1点だけ下で確かめ直す
+                        bool found = false;
+                        for (int k = 0; k < GapTries && !found; k++)
+                        {
+                            uint trySeed = unchecked(seed + 1009u * (uint)k);
+                            east = (ix + RegionNoise.Hash01(ix, iz, trySeed)) * spacing;
+                            south = (iz + RegionNoise.Hash01(ix, iz, trySeed + 1u)) * spacing;
+                            found = RegionMeadow.Cover((float)east, (float)south, .45f, 0f, worldSeed) < .1f &&
+                                RegionMeadow.GapAt(east, south, .45f, 0f, worldSeed, layer.GapM) > layer.GapM;
+                        }
+                        if (!found) continue;
+                    }
                     if (Math.Floor(east / tile) != tx || Math.Floor(south / tile) != tz) continue;
 
-                    float u = RegionNoise.Hash01(ix, iz, seed + 2u);
                     float upper = layer.Density * PatchFactor(layer, east, south, seed);
                     // 固い物は硬い円で減る分、候補を多めに出す（u の判定に倍率を掛ける）
                     float boost = RegionEcologyScatter.IsSolid(layer) ? CandidateBoost : 1f;
                     if (u >= upper * boost) continue;
                     float suit = Suitability(ground, profile, layer, east, south, ix, iz, seed);
                     if (u >= upper * suit * boost) continue;
+                    // 立つ所の湿りと傾きで確かめ直す（Moisture は 0.14〜0.60 を 0..1 に広げた値なので戻す）
+                    if (layer.GapM > 0f && (!ground.TrySample(east, south, out RegionGroundSample at) ||
+                        RegionMeadow.GapAt(east, south, .14f + .46f * at.Moisture, at.Slope, worldSeed, layer.GapM) <= layer.GapM)) continue;
                     // 目標の密度には群れの平均の数を掛ける（群れの子も硬い円で間引くので、親子で目標に届くよう半径を決める）
                     float meanCluster = 0.5f * (Math.Max(1, layer.ClusterMin) + Math.Max(1, layer.ClusterMax));
                     accepted.Add(new Parent { East = east, South = south, Ix = ix, Iz = iz, Target = upper * suit * meanCluster,

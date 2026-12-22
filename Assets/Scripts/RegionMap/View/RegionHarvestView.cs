@@ -244,7 +244,7 @@ namespace Vastcore.RegionMap
                         GrassAt(x+.5,z-1.5) || GrassAt(x+.5,z+2.5))) continue;
                     density*=Mathf.InverseLerp(.6f,.39f,slope);
                 }
-                int count=grain ? 36 : 18;
+                int count=grain ? 36 : RegionMeadow.RootsPerCell;
                 for(int j=0;j<count;j++)
                 {
                     var root=new MeadowRoot(x,z,j,salt);
