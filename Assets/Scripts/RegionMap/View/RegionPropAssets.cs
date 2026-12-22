@@ -156,7 +156,10 @@ namespace Vastcore.RegionMap
             { "pipe_valve_handle", "MAC" },
             { "antenna_relay", "MAC" },
             { "ore_cart_rail", "MAC" },
-            { "solar_array", "MAC" }
+            { "solar_array", "MAC" },
+            { "dandelion_01", "NAT" },
+            { "celandine_01", "NAT" },
+            { "shrub_02", "NAT" }
         };
         // 砂は既にある ambientCG Ground054 の色だけを使う（MapGenerator の法線は取り込みの設定が legacy のままなので使わない）
         public const string SandColor = "Assets/Resources/MapGenerator/Textures/Ground054_1K-JPG/Ground054_1K-JPG_Color.jpg";
@@ -559,6 +562,16 @@ namespace Vastcore.RegionMap
         private static RegionPropSurface BakedSurface(string asset, string domain)
         {
             string map = $"Assets/Art/Textures/{domain}/{asset}/{asset}";
+            if (domain == "NAT") // 葉を切り抜く植物。asset_kit_batch.py の meadow-plants の出力名
+                return new RegionPropSurface
+                {
+                    Key = BakedPrefix + asset,
+                    ColorPath = map + "_Color.png",
+                    NormalPath = map + "_NormalGL.jpg",
+                    RoughnessPath = map + "_arm.png",
+                    PackedSurface = true,
+                    AlphaCutoff = 0.5f
+                };
             string resolution = asset == "shipping_container" ? "2k" : "1k";
             return new RegionPropSurface
             {

@@ -203,6 +203,55 @@ namespace Vastcore.Tests.EditMode
         }
 
         [Test]
+        public void MeadowPlants_ResolveAndLeaveExistingPositionsAlone()
+        {
+            var profile = RegionBiomeEcologyProfile.Parse(File.ReadAllText(
+                "Assets/Resources/RegionMap3D/Biomes/grassland.json"));
+            var catalog = RegionPropCatalog.LoadDefault();
+            int flowers = profile.Layers.FindIndex(l => l.Role == "forb");
+            int shrubs = profile.Layers.FindIndex(l => l.Role == "shrub");
+            Assert.That(flowers, Is.GreaterThanOrEqualTo(0));
+            Assert.That(shrubs, Is.GreaterThanOrEqualTo(0));
+            var layer = profile.Layers[flowers];
+            Assert.IsTrue(layer.Near && !layer.Mid);
+            Assert.That(layer.DrawM, Is.LessThanOrEqualTo(45));
+            Assert.That(layer.ClusterMin, Is.GreaterThan(1));
+            Assert.That(layer.CapPerTile, Is.Positive);
+            var pools = RegionEcologyPools.Resolve(profile, catalog);
+            foreach (var entry in new[] { ("nat_meadow_forb", flowers, 6), ("nat_meadow_leafy_shrub", shrubs, 4) })
+            {
+                var prop = catalog.GetProp(entry.Item1);
+                Assert.AreEqual("candidate", prop.Lifecycle);
+                var variants = new HashSet<string>();
+                foreach (var asset in pools.ByLayer[entry.Item2])
+                    if (asset.PropId == prop.Id) variants.Add(asset.Variant);
+                Assert.AreEqual(entry.Item3, variants.Count);
+                CollectionAssert.AreEquivalent(prop.MeshVariants, variants);
+                foreach (string variant in variants)
+                {
+                    Assert.IsTrue(prop.VariantDimensionsM.ContainsKey(variant));
+                    var d = prop.DimensionsFor(variant);
+                    Assert.IsTrue(d.X > 0 && d.Y > 0 && d.Z > 0);
+                }
+            }
+
+            var near = Build(profile, 0, 0, 256, 256);
+            CollectionAssert.AreEqual(Keys(near), Keys(Build(profile, 0, 0, 256, 256)));
+            var counts = new Dictionary<(int, int), int>();
+            foreach (var plant in near)
+            {
+                if (plant.Layer != flowers) continue;
+                var tile = ((int)Math.Floor(plant.East / layer.CapTileM), (int)Math.Floor(plant.South / layer.CapTileM));
+                counts.TryGetValue(tile, out int count);
+                counts[tile] = count + 1;
+                Assert.LessOrEqual(counts[tile], layer.CapPerTile * layer.ClusterMax);
+            }
+            Assert.IsNotEmpty(counts);
+            profile.Layers.RemoveAt(flowers);
+            CollectionAssert.AreEqual(Keys(Build(profile, 0, 0, 256, 256)), Keys(Array.FindAll(near, i => i.Layer != flowers)));
+        }
+
+        [Test]
         public void MidChunk_FromRegionChunkBuilder_ScattersOnlyMidLayersDeterministically()
         {
             RegionBiomeEcologyProfile p = RegionBiomeEcologyProfile.Parse(Profile);

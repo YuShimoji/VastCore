@@ -1,0 +1,180 @@
+{
+  "sets": [
+    {
+      "source": "https://polyhaven.com/a/shrub_02",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-22",
+      "sourceSha256": {
+        "shrub_02_2k.gltf": "9ce5762223498bfbaf33d03ef6cf4fdaeeb449cf4745d551e012e7d622a5367e",
+        "shrub_02.bin": "5c1b79da1cfdbac90599542ccd1f75ba433a3a4d356b1ea03655adb39b0e2c96",
+        "textures/shrub_02_arm_2k.jpg": "52c769baab5a4d33e8967cea904bf57e34f45767ac8de302103d13f726dd0415",
+        "textures/shrub_02_diff_2k.jpg": "ac1f0a16eef67a6e4884f3a5e913d7562f310c7a7a73d1f6039fbcd120445ca5",
+        "textures/shrub_02_nor_gl_2k.jpg": "015833e2454cb3140730e1b89c12981de26023144df678eb2c88763d572e6250"
+      },
+      "alphaSha256": "e4b3970611262ab4869794bba127067774d0cdc4b7b6beb3293153f9eeeff72c",
+      "files": [
+        "nat_meadow_leafy_shrub__shrub_02_a_lod0.fbx",
+        "nat_meadow_leafy_shrub__shrub_02_a_lod1.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py meadow-plants",
+      "variant": "shrub_02_a",
+      "sourceObject": "shrub_02_a",
+      "lods": [
+        {
+          "file": "nat_meadow_leafy_shrub__shrub_02_a_lod0.fbx",
+          "triangles": 6000,
+          "fbxSha256": "d32c8d7195566fe8ac8ae05860ffff0907da464628795879edae2ae439405a20"
+        },
+        {
+          "file": "nat_meadow_leafy_shrub__shrub_02_a_lod1.fbx",
+          "triangles": 2000,
+          "fbxSha256": "4b2ea844f7f92d7e18b3ba43ab511a2d9301f2bdd82716c76f8efbffe0e4290f"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_shrub_02",
+          "color": "Assets/Art/Textures/NAT/shrub_02/shrub_02_Color.png",
+          "normal": "Assets/Art/Textures/NAT/shrub_02/shrub_02_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/shrub_02/shrub_02_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ]
+    },
+    {
+      "source": "https://polyhaven.com/a/shrub_02",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-22",
+      "sourceSha256": {
+        "shrub_02_2k.gltf": "9ce5762223498bfbaf33d03ef6cf4fdaeeb449cf4745d551e012e7d622a5367e",
+        "shrub_02.bin": "5c1b79da1cfdbac90599542ccd1f75ba433a3a4d356b1ea03655adb39b0e2c96",
+        "textures/shrub_02_arm_2k.jpg": "52c769baab5a4d33e8967cea904bf57e34f45767ac8de302103d13f726dd0415",
+        "textures/shrub_02_diff_2k.jpg": "ac1f0a16eef67a6e4884f3a5e913d7562f310c7a7a73d1f6039fbcd120445ca5",
+        "textures/shrub_02_nor_gl_2k.jpg": "015833e2454cb3140730e1b89c12981de26023144df678eb2c88763d572e6250"
+      },
+      "alphaSha256": "e4b3970611262ab4869794bba127067774d0cdc4b7b6beb3293153f9eeeff72c",
+      "files": [
+        "nat_meadow_leafy_shrub__shrub_02_b_lod0.fbx",
+        "nat_meadow_leafy_shrub__shrub_02_b_lod1.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py meadow-plants",
+      "variant": "shrub_02_b",
+      "sourceObject": "shrub_02_b",
+      "lods": [
+        {
+          "file": "nat_meadow_leafy_shrub__shrub_02_b_lod0.fbx",
+          "triangles": 5242,
+          "fbxSha256": "ade5a755ef25d8db2fa28511572474570f12f8d91d2520cede1ecbb6d08ff181"
+        },
+        {
+          "file": "nat_meadow_leafy_shrub__shrub_02_b_lod1.fbx",
+          "triangles": 1999,
+          "fbxSha256": "2146bb2e54bc3393ec3d423b74ef8433ac647f80c4303d6e17695c82ac6fa7ef"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_shrub_02",
+          "color": "Assets/Art/Textures/NAT/shrub_02/shrub_02_Color.png",
+          "normal": "Assets/Art/Textures/NAT/shrub_02/shrub_02_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/shrub_02/shrub_02_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ]
+    },
+    {
+      "source": "https://polyhaven.com/a/shrub_02",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-22",
+      "sourceSha256": {
+        "shrub_02_2k.gltf": "9ce5762223498bfbaf33d03ef6cf4fdaeeb449cf4745d551e012e7d622a5367e",
+        "shrub_02.bin": "5c1b79da1cfdbac90599542ccd1f75ba433a3a4d356b1ea03655adb39b0e2c96",
+        "textures/shrub_02_arm_2k.jpg": "52c769baab5a4d33e8967cea904bf57e34f45767ac8de302103d13f726dd0415",
+        "textures/shrub_02_diff_2k.jpg": "ac1f0a16eef67a6e4884f3a5e913d7562f310c7a7a73d1f6039fbcd120445ca5",
+        "textures/shrub_02_nor_gl_2k.jpg": "015833e2454cb3140730e1b89c12981de26023144df678eb2c88763d572e6250"
+      },
+      "alphaSha256": "e4b3970611262ab4869794bba127067774d0cdc4b7b6beb3293153f9eeeff72c",
+      "files": [
+        "nat_meadow_leafy_shrub__shrub_02_c_lod0.fbx",
+        "nat_meadow_leafy_shrub__shrub_02_c_lod1.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py meadow-plants",
+      "variant": "shrub_02_c",
+      "sourceObject": "shrub_02_c",
+      "lods": [
+        {
+          "file": "nat_meadow_leafy_shrub__shrub_02_c_lod0.fbx",
+          "triangles": 5999,
+          "fbxSha256": "7503255386f7c1b42a89da65fd688085438e3c1f438f46ed46464e7502711829"
+        },
+        {
+          "file": "nat_meadow_leafy_shrub__shrub_02_c_lod1.fbx",
+          "triangles": 2000,
+          "fbxSha256": "401fe934c4663a99be96b9b8ea241e8c16a45d8786e4a8f30dc034a545e4bd92"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_shrub_02",
+          "color": "Assets/Art/Textures/NAT/shrub_02/shrub_02_Color.png",
+          "normal": "Assets/Art/Textures/NAT/shrub_02/shrub_02_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/shrub_02/shrub_02_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ]
+    },
+    {
+      "source": "https://polyhaven.com/a/shrub_02",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-22",
+      "sourceSha256": {
+        "shrub_02_2k.gltf": "9ce5762223498bfbaf33d03ef6cf4fdaeeb449cf4745d551e012e7d622a5367e",
+        "shrub_02.bin": "5c1b79da1cfdbac90599542ccd1f75ba433a3a4d356b1ea03655adb39b0e2c96",
+        "textures/shrub_02_arm_2k.jpg": "52c769baab5a4d33e8967cea904bf57e34f45767ac8de302103d13f726dd0415",
+        "textures/shrub_02_diff_2k.jpg": "ac1f0a16eef67a6e4884f3a5e913d7562f310c7a7a73d1f6039fbcd120445ca5",
+        "textures/shrub_02_nor_gl_2k.jpg": "015833e2454cb3140730e1b89c12981de26023144df678eb2c88763d572e6250"
+      },
+      "alphaSha256": "e4b3970611262ab4869794bba127067774d0cdc4b7b6beb3293153f9eeeff72c",
+      "files": [
+        "nat_meadow_leafy_shrub__shrub_02_d_lod0.fbx",
+        "nat_meadow_leafy_shrub__shrub_02_d_lod1.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py meadow-plants",
+      "variant": "shrub_02_d",
+      "sourceObject": "shrub_02_d",
+      "lods": [
+        {
+          "file": "nat_meadow_leafy_shrub__shrub_02_d_lod0.fbx",
+          "triangles": 5188,
+          "fbxSha256": "5f89507ca0532afb97a60e5d309dde1d3c9f06b595f07d37dec5d3bc7dc3dd53"
+        },
+        {
+          "file": "nat_meadow_leafy_shrub__shrub_02_d_lod1.fbx",
+          "triangles": 1999,
+          "fbxSha256": "eb8f559c9b0c5276886e5006e1d88286fdb8bcef4be2057c53d04f565b8238ea"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_shrub_02",
+          "color": "Assets/Art/Textures/NAT/shrub_02/shrub_02_Color.png",
+          "normal": "Assets/Art/Textures/NAT/shrub_02/shrub_02_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/shrub_02/shrub_02_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "sets": [
+    {
+      "source": "https://polyhaven.com/a/dandelion_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-22",
+      "sourceSha256": {
+        "dandelion_01_2k.gltf": "06f560226c9a54fa29c60cb7cb3f6b508c07f5787ceaf0ab9146da291d00ed57",
+        "dandelion_01.bin": "ccff5a564f56a69374c09c25ae86c3684c46329309b4eef4569255b1ad54bdd0",
+        "textures/dandelion_01_arm_2k.jpg": "3bee6803f9b0775901524da1a7feb711c0857c0305eef4cd2d721ae3d3e50a60",
+        "textures/dandelion_01_diff_2k.jpg": "565a926562a7a2e7b4af99b85da2a7aabff70d7e2238511245a601901fab182f",
+        "textures/dandelion_01_nor_gl_2k.jpg": "d709fa1f58abc1d3e6c3b5b023122a06bf10f7b3e32f6ea547dd7e2e1c155f96"
+      },
+      "alphaSha256": "e38b2012cf9ab473ccbafb23fbc7a2667ecb0aa1cbc7b5de4b85f721a3ec0c2e",
+      "origin": "downloaded",
+      "files": [
+        "dandelion_01_NormalGL.jpg"
+      ],
+      "tileMetres": 0,
+      "sha256": {
+        "dandelion_01_NormalGL.jpg": "d709fa1f58abc1d3e6c3b5b023122a06bf10f7b3e32f6ea547dd7e2e1c155f96"
+      }
+    },
+    {
+      "source": "https://polyhaven.com/a/dandelion_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-22",
+      "sourceSha256": {
+        "dandelion_01_2k.gltf": "06f560226c9a54fa29c60cb7cb3f6b508c07f5787ceaf0ab9146da291d00ed57",
+        "dandelion_01.bin": "ccff5a564f56a69374c09c25ae86c3684c46329309b4eef4569255b1ad54bdd0",
+        "textures/dandelion_01_arm_2k.jpg": "3bee6803f9b0775901524da1a7feb711c0857c0305eef4cd2d721ae3d3e50a60",
+        "textures/dandelion_01_diff_2k.jpg": "565a926562a7a2e7b4af99b85da2a7aabff70d7e2238511245a601901fab182f",
+        "textures/dandelion_01_nor_gl_2k.jpg": "d709fa1f58abc1d3e6c3b5b023122a06bf10f7b3e32f6ea547dd7e2e1c155f96"
+      },
+      "alphaSha256": "e38b2012cf9ab473ccbafb23fbc7a2667ecb0aa1cbc7b5de4b85f721a3ec0c2e",
+      "origin": "generated",
+      "files": [
+        "dandelion_01_AmbientOcclusion.png",
+        "dandelion_01_Color.png",
+        "dandelion_01_Roughness.png",
+        "dandelion_01_arm.png"
+      ],
+      "tileMetres": 0,
+      "sha256": {
+        "dandelion_01_AmbientOcclusion.png": "e6465183c4af37069a5ae9d61d6c11ede5f018ca3b866f8c705b36928124a677",
+        "dandelion_01_Color.png": "d9ce1f060683fec29490ab8867aa82d5da0cb8bf225d9a0b4956edc03d8c2d7f",
+        "dandelion_01_Roughness.png": "c74c338f2114ef3f93c006f347ceca63b7106952d41f14b08cdc558e361826f4",
+        "dandelion_01_arm.png": "3fa621bd86b2d653e23979de7f7e6a4326f175756d18ac2e9c0b5b965195e0a4"
+      },
+      "generator": "scripts/asset_kit_batch.py meadow-plants"
+    }
+  ]
+}

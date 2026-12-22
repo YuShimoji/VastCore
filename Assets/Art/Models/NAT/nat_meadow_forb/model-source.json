@@ -1,0 +1,268 @@
+{
+  "sets": [
+    {
+      "source": "https://polyhaven.com/a/dandelion_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-22",
+      "sourceSha256": {
+        "dandelion_01_2k.gltf": "06f560226c9a54fa29c60cb7cb3f6b508c07f5787ceaf0ab9146da291d00ed57",
+        "dandelion_01.bin": "ccff5a564f56a69374c09c25ae86c3684c46329309b4eef4569255b1ad54bdd0",
+        "textures/dandelion_01_arm_2k.jpg": "3bee6803f9b0775901524da1a7feb711c0857c0305eef4cd2d721ae3d3e50a60",
+        "textures/dandelion_01_diff_2k.jpg": "565a926562a7a2e7b4af99b85da2a7aabff70d7e2238511245a601901fab182f",
+        "textures/dandelion_01_nor_gl_2k.jpg": "d709fa1f58abc1d3e6c3b5b023122a06bf10f7b3e32f6ea547dd7e2e1c155f96"
+      },
+      "alphaSha256": "e38b2012cf9ab473ccbafb23fbc7a2667ecb0aa1cbc7b5de4b85f721a3ec0c2e",
+      "files": [
+        "nat_meadow_forb__dandelion_01_c_lod0.fbx",
+        "nat_meadow_forb__dandelion_01_c_lod1.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py meadow-plants",
+      "variant": "dandelion_01_c",
+      "sourceObject": "dandelion_01_c_LOD0",
+      "lods": [
+        {
+          "file": "nat_meadow_forb__dandelion_01_c_lod0.fbx",
+          "triangles": 699,
+          "fbxSha256": "9fc2fd4799f1c6029f9ca3d867a7ff7b7e272bad5395169c726d1d11548c64df"
+        },
+        {
+          "file": "nat_meadow_forb__dandelion_01_c_lod1.fbx",
+          "triangles": 250,
+          "fbxSha256": "808505c1688cdb0f1159cdcbf4289be34a4a67fddec05a2605e789f451a97f1c"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_dandelion_01",
+          "color": "Assets/Art/Textures/NAT/dandelion_01/dandelion_01_Color.png",
+          "normal": "Assets/Art/Textures/NAT/dandelion_01/dandelion_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/dandelion_01/dandelion_01_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ]
+    },
+    {
+      "source": "https://polyhaven.com/a/dandelion_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-22",
+      "sourceSha256": {
+        "dandelion_01_2k.gltf": "06f560226c9a54fa29c60cb7cb3f6b508c07f5787ceaf0ab9146da291d00ed57",
+        "dandelion_01.bin": "ccff5a564f56a69374c09c25ae86c3684c46329309b4eef4569255b1ad54bdd0",
+        "textures/dandelion_01_arm_2k.jpg": "3bee6803f9b0775901524da1a7feb711c0857c0305eef4cd2d721ae3d3e50a60",
+        "textures/dandelion_01_diff_2k.jpg": "565a926562a7a2e7b4af99b85da2a7aabff70d7e2238511245a601901fab182f",
+        "textures/dandelion_01_nor_gl_2k.jpg": "d709fa1f58abc1d3e6c3b5b023122a06bf10f7b3e32f6ea547dd7e2e1c155f96"
+      },
+      "alphaSha256": "e38b2012cf9ab473ccbafb23fbc7a2667ecb0aa1cbc7b5de4b85f721a3ec0c2e",
+      "files": [
+        "nat_meadow_forb__dandelion_01_d_lod0.fbx",
+        "nat_meadow_forb__dandelion_01_d_lod1.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py meadow-plants",
+      "variant": "dandelion_01_d",
+      "sourceObject": "dandelion_01_d_LOD0",
+      "lods": [
+        {
+          "file": "nat_meadow_forb__dandelion_01_d_lod0.fbx",
+          "triangles": 700,
+          "fbxSha256": "e5f52407e2125b5921b9458a98343fb80a3d463b702e06c110636b2ff31e8821"
+        },
+        {
+          "file": "nat_meadow_forb__dandelion_01_d_lod1.fbx",
+          "triangles": 250,
+          "fbxSha256": "3f4f04d6089c13a7da020bc9f1d4336c1867b53f4789d228399fc4886a66885d"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_dandelion_01",
+          "color": "Assets/Art/Textures/NAT/dandelion_01/dandelion_01_Color.png",
+          "normal": "Assets/Art/Textures/NAT/dandelion_01/dandelion_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/dandelion_01/dandelion_01_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ]
+    },
+    {
+      "source": "https://polyhaven.com/a/dandelion_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-22",
+      "sourceSha256": {
+        "dandelion_01_2k.gltf": "06f560226c9a54fa29c60cb7cb3f6b508c07f5787ceaf0ab9146da291d00ed57",
+        "dandelion_01.bin": "ccff5a564f56a69374c09c25ae86c3684c46329309b4eef4569255b1ad54bdd0",
+        "textures/dandelion_01_arm_2k.jpg": "3bee6803f9b0775901524da1a7feb711c0857c0305eef4cd2d721ae3d3e50a60",
+        "textures/dandelion_01_diff_2k.jpg": "565a926562a7a2e7b4af99b85da2a7aabff70d7e2238511245a601901fab182f",
+        "textures/dandelion_01_nor_gl_2k.jpg": "d709fa1f58abc1d3e6c3b5b023122a06bf10f7b3e32f6ea547dd7e2e1c155f96"
+      },
+      "alphaSha256": "e38b2012cf9ab473ccbafb23fbc7a2667ecb0aa1cbc7b5de4b85f721a3ec0c2e",
+      "files": [
+        "nat_meadow_forb__dandelion_01_e_lod0.fbx",
+        "nat_meadow_forb__dandelion_01_e_lod1.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py meadow-plants",
+      "variant": "dandelion_01_e",
+      "sourceObject": "dandelion_01_e_LOD0",
+      "lods": [
+        {
+          "file": "nat_meadow_forb__dandelion_01_e_lod0.fbx",
+          "triangles": 700,
+          "fbxSha256": "eb4f6cf581bbcbd8cf0fe4ce10cbcac00a8d7e98f39a73c06a6763f93db485c6"
+        },
+        {
+          "file": "nat_meadow_forb__dandelion_01_e_lod1.fbx",
+          "triangles": 250,
+          "fbxSha256": "c68eb386d30b94575d1fd13a329076f483646bbb268b723f1104a0382c6890ce"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_dandelion_01",
+          "color": "Assets/Art/Textures/NAT/dandelion_01/dandelion_01_Color.png",
+          "normal": "Assets/Art/Textures/NAT/dandelion_01/dandelion_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/dandelion_01/dandelion_01_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ]
+    },
+    {
+      "source": "https://polyhaven.com/a/celandine_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-22",
+      "sourceSha256": {
+        "celandine_01_2k.gltf": "c4506e16ee6cb87556f5834cb222e0e4f495b582b6010710e1083e6e6dd58101",
+        "celandine_01.bin": "7d2c6d2cc44da3a0c08e0fea725af42becdcbb06635d968f42892a1a3dfae7d6",
+        "textures/celandine_01_arm_2k.jpg": "7c3b0d3ef3a1352a95453c900903f31a0d7649cbad126438d46841f8ca1fca9b",
+        "textures/celandine_01_diff_2k.jpg": "2f602608fcc2d00da1ba65043c6c125f93db226b952db22add1e9396fde3c60e",
+        "textures/celandine_01_nor_gl_2k.jpg": "4d28da6f9939d55ddc1ed03bf8e3188014ff09a2f6feda9c1452e1cf370afe24"
+      },
+      "alphaSha256": "432b365cb400044ccfd51965084f68b67b05e64f5a4ee3722d16111c946865b5",
+      "files": [
+        "nat_meadow_forb__celandine_01_a_lod0.fbx",
+        "nat_meadow_forb__celandine_01_a_lod1.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py meadow-plants",
+      "variant": "celandine_01_a",
+      "sourceObject": "celandine_01_a_LOD0",
+      "lods": [
+        {
+          "file": "nat_meadow_forb__celandine_01_a_lod0.fbx",
+          "triangles": 622,
+          "fbxSha256": "3d99d57452d636c6b175a1a88f3bdb153ec8306813c33fe964a917bf12afe0da"
+        },
+        {
+          "file": "nat_meadow_forb__celandine_01_a_lod1.fbx",
+          "triangles": 250,
+          "fbxSha256": "f4063d179b44005f462298b03fe24387a8aabdb37d6f18cd2eb3ab668026163c"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_celandine_01",
+          "color": "Assets/Art/Textures/NAT/celandine_01/celandine_01_Color.png",
+          "normal": "Assets/Art/Textures/NAT/celandine_01/celandine_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/celandine_01/celandine_01_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ]
+    },
+    {
+      "source": "https://polyhaven.com/a/celandine_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-22",
+      "sourceSha256": {
+        "celandine_01_2k.gltf": "c4506e16ee6cb87556f5834cb222e0e4f495b582b6010710e1083e6e6dd58101",
+        "celandine_01.bin": "7d2c6d2cc44da3a0c08e0fea725af42becdcbb06635d968f42892a1a3dfae7d6",
+        "textures/celandine_01_arm_2k.jpg": "7c3b0d3ef3a1352a95453c900903f31a0d7649cbad126438d46841f8ca1fca9b",
+        "textures/celandine_01_diff_2k.jpg": "2f602608fcc2d00da1ba65043c6c125f93db226b952db22add1e9396fde3c60e",
+        "textures/celandine_01_nor_gl_2k.jpg": "4d28da6f9939d55ddc1ed03bf8e3188014ff09a2f6feda9c1452e1cf370afe24"
+      },
+      "alphaSha256": "432b365cb400044ccfd51965084f68b67b05e64f5a4ee3722d16111c946865b5",
+      "files": [
+        "nat_meadow_forb__celandine_01_b_lod0.fbx",
+        "nat_meadow_forb__celandine_01_b_lod1.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py meadow-plants",
+      "variant": "celandine_01_b",
+      "sourceObject": "celandine_01_b_LOD0",
+      "lods": [
+        {
+          "file": "nat_meadow_forb__celandine_01_b_lod0.fbx",
+          "triangles": 599,
+          "fbxSha256": "8334b61443041e6c27f99e4df316a784ce82e5759971b3e6da3d62e65498553a"
+        },
+        {
+          "file": "nat_meadow_forb__celandine_01_b_lod1.fbx",
+          "triangles": 250,
+          "fbxSha256": "53a1b098d2f52e8cbae19508cbdd6a3ec5e68d47e5050465026de590c79d3234"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_celandine_01",
+          "color": "Assets/Art/Textures/NAT/celandine_01/celandine_01_Color.png",
+          "normal": "Assets/Art/Textures/NAT/celandine_01/celandine_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/celandine_01/celandine_01_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ]
+    },
+    {
+      "source": "https://polyhaven.com/a/celandine_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-22",
+      "sourceSha256": {
+        "celandine_01_2k.gltf": "c4506e16ee6cb87556f5834cb222e0e4f495b582b6010710e1083e6e6dd58101",
+        "celandine_01.bin": "7d2c6d2cc44da3a0c08e0fea725af42becdcbb06635d968f42892a1a3dfae7d6",
+        "textures/celandine_01_arm_2k.jpg": "7c3b0d3ef3a1352a95453c900903f31a0d7649cbad126438d46841f8ca1fca9b",
+        "textures/celandine_01_diff_2k.jpg": "2f602608fcc2d00da1ba65043c6c125f93db226b952db22add1e9396fde3c60e",
+        "textures/celandine_01_nor_gl_2k.jpg": "4d28da6f9939d55ddc1ed03bf8e3188014ff09a2f6feda9c1452e1cf370afe24"
+      },
+      "alphaSha256": "432b365cb400044ccfd51965084f68b67b05e64f5a4ee3722d16111c946865b5",
+      "files": [
+        "nat_meadow_forb__celandine_01_e_lod0.fbx",
+        "nat_meadow_forb__celandine_01_e_lod1.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py meadow-plants",
+      "variant": "celandine_01_e",
+      "sourceObject": "celandine_01_e_LOD0",
+      "lods": [
+        {
+          "file": "nat_meadow_forb__celandine_01_e_lod0.fbx",
+          "triangles": 442,
+          "fbxSha256": "139e19106ba7e64f5be9cdad6eb5d7f1a9638e388984e044d7740ea91e25b940"
+        },
+        {
+          "file": "nat_meadow_forb__celandine_01_e_lod1.fbx",
+          "triangles": 250,
+          "fbxSha256": "89165bb3f4a06b07e0d6d395829b206de49de49446cd988a5c9fe9911078a096"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_celandine_01",
+          "color": "Assets/Art/Textures/NAT/celandine_01/celandine_01_Color.png",
+          "normal": "Assets/Art/Textures/NAT/celandine_01/celandine_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/celandine_01/celandine_01_arm.png",
+          "packed": true,
+          "cutoff": 0.5
+        }
+      ]
+    }
+  ]
+}

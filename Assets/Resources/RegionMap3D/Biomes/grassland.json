@@ -64,8 +64,9 @@
       "lod1M": 35,
       "role": "shrub",
       "mix": [
-        { "catalogId": "nat_meadow_thicket", "weight": 0.35 },
-        { "catalogId": "nat_meadow_cushion", "weight": 0.65 }
+        { "catalogId": "nat_meadow_thicket", "weight": 0.30 },
+        { "catalogId": "nat_meadow_cushion", "weight": 0.55 },
+        { "catalogId": "nat_meadow_leafy_shrub", "weight": 0.15 }
       ],
       "rings": ["near"],
       "spacingM": 9,
@@ -127,6 +128,30 @@
       "scale": [0.8, 1.2],
       "response": {
         "slope": [0.02, 0.08, 0.60, 0.80]
+      }
+    },
+    {
+      "id": "forb",
+      "drawM": 42,
+      "lod1M": 18,
+      "role": "forb",
+      "mix": [{ "catalogId": "nat_meadow_forb", "weight": 1.0 }],
+      "rings": ["near"],
+      "spacingM": 4,
+      "density": 0.28,
+      "patchScaleM": 32,
+      "patchContrast": 0.8,
+      "cluster": [3, 5],
+      "clusterRadiusM": 0.85,
+      "keepOutM": 0,
+      "ecotoneM": 8,
+      "capTileM": 32,
+      "capPerTile": 10,
+      "scale": [0.9, 1.1],
+      "maxTiltDeg": 6,
+      "response": {
+        "grass": [0.30, 0.60, 1.0, 1.01],
+        "slope": [-1, 0, 0.35, 0.55]
       }
     }
   ]

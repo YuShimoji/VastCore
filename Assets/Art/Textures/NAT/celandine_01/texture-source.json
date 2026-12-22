@@ -1,0 +1,55 @@
+{
+  "sets": [
+    {
+      "source": "https://polyhaven.com/a/celandine_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-22",
+      "sourceSha256": {
+        "celandine_01_2k.gltf": "c4506e16ee6cb87556f5834cb222e0e4f495b582b6010710e1083e6e6dd58101",
+        "celandine_01.bin": "7d2c6d2cc44da3a0c08e0fea725af42becdcbb06635d968f42892a1a3dfae7d6",
+        "textures/celandine_01_arm_2k.jpg": "7c3b0d3ef3a1352a95453c900903f31a0d7649cbad126438d46841f8ca1fca9b",
+        "textures/celandine_01_diff_2k.jpg": "2f602608fcc2d00da1ba65043c6c125f93db226b952db22add1e9396fde3c60e",
+        "textures/celandine_01_nor_gl_2k.jpg": "4d28da6f9939d55ddc1ed03bf8e3188014ff09a2f6feda9c1452e1cf370afe24"
+      },
+      "alphaSha256": "432b365cb400044ccfd51965084f68b67b05e64f5a4ee3722d16111c946865b5",
+      "origin": "downloaded",
+      "files": [
+        "celandine_01_NormalGL.jpg"
+      ],
+      "tileMetres": 0,
+      "sha256": {
+        "celandine_01_NormalGL.jpg": "4d28da6f9939d55ddc1ed03bf8e3188014ff09a2f6feda9c1452e1cf370afe24"
+      }
+    },
+    {
+      "source": "https://polyhaven.com/a/celandine_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-22",
+      "sourceSha256": {
+        "celandine_01_2k.gltf": "c4506e16ee6cb87556f5834cb222e0e4f495b582b6010710e1083e6e6dd58101",
+        "celandine_01.bin": "7d2c6d2cc44da3a0c08e0fea725af42becdcbb06635d968f42892a1a3dfae7d6",
+        "textures/celandine_01_arm_2k.jpg": "7c3b0d3ef3a1352a95453c900903f31a0d7649cbad126438d46841f8ca1fca9b",
+        "textures/celandine_01_diff_2k.jpg": "2f602608fcc2d00da1ba65043c6c125f93db226b952db22add1e9396fde3c60e",
+        "textures/celandine_01_nor_gl_2k.jpg": "4d28da6f9939d55ddc1ed03bf8e3188014ff09a2f6feda9c1452e1cf370afe24"
+      },
+      "alphaSha256": "432b365cb400044ccfd51965084f68b67b05e64f5a4ee3722d16111c946865b5",
+      "origin": "generated",
+      "files": [
+        "celandine_01_AmbientOcclusion.png",
+        "celandine_01_Color.png",
+        "celandine_01_Roughness.png",
+        "celandine_01_arm.png"
+      ],
+      "tileMetres": 0,
+      "sha256": {
+        "celandine_01_AmbientOcclusion.png": "d7cc3e41095215e23de89230d1575dd4cc776bef2b8100f0fd065b5e10cc2358",
+        "celandine_01_Color.png": "32f2a5c14a5799a7a925c01ba07c0c51a93a9e237dd74214639cd5056ddbc972",
+        "celandine_01_Roughness.png": "b6741260ee416b03a04a60d0fe5de47e6f06ebea28497804fa7f97ab9e7e1f41",
+        "celandine_01_arm.png": "1bb613ab91f6e360d1f9eecb23c7afa91cf172eb3af3ace08182938d7e3c0ebd"
+      },
+      "generator": "scripts/asset_kit_batch.py meadow-plants"
+    }
+  ]
+}

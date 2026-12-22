@@ -893,6 +893,13 @@ def natural_source(cache: Path, alpine: Path, asset: dict) -> tuple[Path, Path]:
     return path, folder
 
 
+def meadow_opacity(mask):
+    # Pillow clamps I;16 to 255 on direct conversion. Preserve the entire ramp.
+    if mask.mode.startswith("I;16"):
+        return mask.convert("I").point(lambda value: (value + 128) / 257).convert("L")
+    return mask.convert("L")
+
+
 def natural_surfaces(cache: Path, source: Path, out: Path, asset_id: str, origins: dict[str, str]) -> tuple[dict, list[dict]]:
     """Keep the photographed UVs and publish explicit RegionProp material slots for layout.json."""
     from PIL import Image
@@ -906,7 +913,7 @@ def natural_surfaces(cache: Path, source: Path, out: Path, asset_id: str, origin
             if name == "color" and mask is not None:
                 with Image.open(image) as rgb, Image.open(mask) as opacity:
                     rgba = rgb.convert("RGB")
-                    rgba.putalpha(opacity.convert("L"))
+                    rgba.putalpha(meadow_opacity(opacity))
                     rgba.save(out / maps[name])
                 origins[maps[name]] = "generated"
             elif image.is_relative_to(REPO):
@@ -1082,7 +1089,7 @@ def meadow_plants(cache: Path, blender: Path) -> None:
         if refs != {path.relative_to(ledger.parent).as_posix() for path in (binary, color, normal, arm)}:
             raise ValueError(f"Unexpected glTF dependencies: {gltf}")
         with Image.open(alpha) as mask, Image.open(color) as rgb:
-            if mask.format != "PNG" or mask.size != rgb.size or len(set(mask.convert("L").getextrema())) == 1:
+            if mask.format != "PNG" or mask.size != rgb.size or len(set(meadow_opacity(mask).getextrema())) == 1:
                 raise ValueError(f"Need a nonconstant opacity PNG matching {color}: {alpha}")
         records[key] = dict(source=record["source"], license=record["license"], author="Poly Haven",
                             retrieved=record["retrieved"], sourceSha256=hashes, alphaSha256=sha256(alpha))
