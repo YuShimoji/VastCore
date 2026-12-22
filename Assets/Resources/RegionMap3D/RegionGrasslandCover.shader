@@ -187,12 +187,14 @@ Shader "Vastcore/RegionGrasslandCover"
                 }
 
                 float scale = fade > 0.01 ? lerp(0.86, 1.0, fade) : 0.0;
-                if (_LayeredMeadow>.5 && layer<2.5)
+                if (_LayeredMeadow>.5)
                 {
-                    // Bury the straight base and grow the whole clump from the
-                    // soil instead of raising a nearly full-size card at the threshold.
-                    scale=pow(saturate(fade),.76)*lerp(.62,.88,smoothstep(16,48,eyeDistance));
-                    offset.y-=.12;
+                    // Keep a cover layer in the gap between the short grass and
+                    // the canopy. Break up the skyline with the existing colony field.
+                    float vigor=saturate(.64*stand.x+.36*input.plant.g);
+                    if(layer<2.5)
+                        scale=pow(saturate(fade),.61)*lerp(.62,.9,smoothstep(11,44,eyeDistance));
+                    offset.y=offset.y*lerp(.56,1.06,vigor)-.09;
                 }
                 Varyings o;
                 o.positionWS = TransformObjectToWorld(root + offset * scale);

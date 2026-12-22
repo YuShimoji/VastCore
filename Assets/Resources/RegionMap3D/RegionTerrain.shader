@@ -77,6 +77,8 @@ Shader "Vastcore/RegionTerrain"
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
             TEXTURE2D(_FieldWeights);
+            float _FieldReferenceCanopy; // Only set for the isolated smoke comparison.
+            float _FieldCoverageStudy;
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
@@ -259,17 +261,43 @@ Shader "Vastcore/RegionTerrain"
                     float4 f=SAMPLE_TEXTURE2D(_FieldWeights,sampler_BaseMap,fieldUV);
                     float dist=distance(input.positionWS,_WorldSpaceCameraPos);
                     float2 m=_FieldWindow.xy+st*_FieldWindow.z;
-                    float grain=.5+.28*sin(dot(m,float2(2.71,3.09))+sin(m.x*1.7))*sin(m.y*4.17)
-                        +.19*sin(m.x*13.17+sin(m.y*7.8))*cos(m.y*17.52);
-                    float3 soil=float3(.175,.094,.042)*(.78+.31*grain);
-                    float3 wheat=lerp(soil,float3(.53,.324,.082),smoothstep(6,32,dist));
-                    float3 tint=albedo*(1-saturate(f.r+f.g+f.b))+f.r*wheat+
+                    float fine=1-smoothstep(9,31,dist);
+                    float grain=.5+.28*sin(dot(m,float2(2.71,3.09))+sin(m.x*1.7))*sin(m.y*4.17)*fine;
+                    float soilPatch=.5+.24*sin(m.x*.42+sin(m.y*.29))*cos(m.y*.65);
+                    #if defined(REGION_BIOME_SURFACE)
+                    soilPatch=BiomeNoise(m*.255);
+                    grain+=fine*.53*(BiomeNoise(m*6.3)-.5);
+                    #endif
+                    float wear=.68*soilPatch+.32*grain;
+                    float cultivated=saturate(f.r+f.g+f.b);
+                    // A thin mineral and litter layer on exposed meadow slopes.
+                    float rise=length(normal.xz)/max(.1,normal.y);
+                    float exposure=smoothstep(.34,.49,rise+.13*(wear-.5))*(1-smoothstep(.57,.78,rise));
+                    float scatter=exposure*smoothstep(.3,.9,groundMap.a)*(1-smoothstep(14,42,dist));
+                    albedo=lerp(albedo,float3(.152,.118,.067)*(.43+1.12*wear),.68*scatter);
+                    float3 soil=lerp(float3(.094,.047,.021),float3(.215,.127,.059),wear);
+                    // The ground starts to carry the heads before the stems thin out.
+                    float fill=lerp(smoothstep(8,29,dist),smoothstep(6,32,dist),_FieldReferenceCanopy);
+                    float3 wheat=lerp(soil,lerp(float3(.57,.357,.095),float3(.53,.324,.082),_FieldReferenceCanopy),fill);
+                    float3 tint=albedo*(1-cultivated)+f.r*wheat+
                         f.g*float3(.145,.186,.042)+f.b*soil;
-                    tint*=lerp(1,.77+.46*grain,saturate(f.r+f.g+f.b));
-                    float road=smoothstep(.10,.68,f.a);
-                    float rut=1-.34*exp(-pow(abs(f.a-.64)*7,2));
-                    tint=lerp(tint,float3(.306,.195,.093)*(.7+.53*grain)*rut,road);
+                    tint*=lerp(1,.83+.34*wear,cultivated);
+                    // Two worn wheel lines follow the actual access mask. Vary the
+                    // shoulder and centre strip without moving the parcel boundary.
+                    float track=f.a+(wear-.5)*.32;
+                    float road=smoothstep(.055,.61,track);
+                    float rut=1-smoothstep(.045,.25+fwidth(track),abs(track-.64));
+                    float bank=4*cultivated*(1-cultivated)*(1-road);
+                    float3 verge=lerp(float3(.105,.095,.029),float3(.19,.22,.053),soilPatch);
+                    tint=lerp(tint,verge,bank*(.19+.42*wear));
+                    float3 dirt=float3(.29,.185,.09)*(.5+.79*wear)*(1-.37*rut);
+                    dirt=lerp(dirt,verge,smoothstep(.78,1,track)*(.18+.52*soilPatch));
+                    tint=lerp(tint,dirt,road);
+                    roughness=lerp(roughness,.89-.23*rut,road);
+                    surfaceOcclusion*=1-.16*road*rut;
                     albedo=lerp(tint,albedo,smoothstep(345,505,dist));
+                    if(_FieldCoverageStudy>.5 && f.r>.5 && f.a<.28 && dist<42)
+                        albedo=float3(0,0,1);
                 }
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 Light light = GetMainLight(shadowCoord);
