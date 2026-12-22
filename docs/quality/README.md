@@ -61,7 +61,7 @@ python scripts/quality/run.py --no-assets    # FBX の LFS 実体が無い端末
 python scripts/quality/judge.py check --criteria docs/quality/criteria.json --complaints docs/quality/complaints.json
 ```
 
-要るもの: .NET SDK 9（8 でも可。`run.py` が自動で読み替える）、Python 3.9 以上。出力は既定で `D:/AI-Runs/VastCore/quality/<日時>-seed<seed>/`（D: が無い端末は `artifacts/quality/`）。
+要るもの: .NET SDK 9 以上（8 でも可。`run.py` が自動で読み替える。J 端末は SDK 10 が `%USERPROFILE%\.dotnet` にあり PATH に無いので、先に `$env:PATH = "$HOME\.dotnet;$env:PATH"; $env:DOTNET_ROOT = "$HOME\.dotnet"`）、Python 3.9 以上。出力は既定で `D:/AI-Runs/VastCore/quality/<日時>-seed<seed>/`（D: が無い端末は `artifacts/quality/`）。
 
 ## 担当の分け方
 

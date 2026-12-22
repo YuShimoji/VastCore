@@ -89,6 +89,54 @@
    "criteria": [
     "asset.density_consistency"
    ]
+  },
+  {
+   "id": "C-20261223-1",
+   "date": "2026-12-23",
+   "words": "今は山肌がのっぺりとしていたり、滑らかな丸みが連続していたり",
+   "source": "USER_REQUEST_LEDGER.md（2026-12-23 地表の依頼）",
+   "status": "open",
+   "criteria": [
+    "terrain.relief.crest_sharpness",
+    "terrain.relief.crest_strength",
+    "terrain.relief.fine_detail",
+    "terrain.relief.drainage"
+   ]
+  },
+  {
+   "id": "C-20261223-2",
+   "date": "2026-12-23",
+   "words": "斜面で地形が切断されていたりします",
+   "source": "USER_REQUEST_LEDGER.md（2026-12-23 地表の依頼）",
+   "status": "open",
+   "criteria": [
+    "terrain.seam.near_height",
+    "terrain.seam.mid_height",
+    "terrain.seam.lod_step",
+    "terrain.relief.grid_crease"
+   ]
+  },
+  {
+   "id": "C-20261223-3",
+   "date": "2026-12-23",
+   "words": "テクスチャがバイオームの境界ごとに変わっているのでくっきりと切れ目が見えていました",
+   "source": "USER_REQUEST_LEDGER.md（2026-12-23 地表の依頼）",
+   "status": "open",
+   "criteria": [
+    "terrain.surface.layer_jump",
+    "terrain.seam.near_albedo",
+    "terrain.seam.lod_color"
+   ]
+  },
+  {
+   "id": "C-20261223-4",
+   "date": "2026-12-23",
+   "words": "岸壁や土砂などのProp配置を見越して地形全体が作れていない",
+   "source": "USER_REQUEST_LEDGER.md（2026-12-23 地表の依頼）",
+   "status": "open",
+   "criteria": [
+    "terrain.cover.bare_slope"
+   ]
   }
  ]
 }

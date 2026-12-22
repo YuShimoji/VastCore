@@ -34,7 +34,9 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 
 ## 次の一手
 
+- **最優先：地表の作り直し（2026-12-23 本人依頼）**。[DS-017 7節](docs/02_design/TERRAIN_SURFACE_COVER_DESIGN.md)の設計を、[VGS-001〜021](board/cards/VGS-001.md) の順（依存で決まる）に `recordinator board next` で取って進める。先頭は VGS-001・002 と VCQ-007。名所 LOC-003〜010 は最初の場所の本人合格（VGS-014）まで待つ。全体の区切り A〜E は [SP-021](docs/02_design/REGION_MAP_EXPLORATION_SPEC.md) 4.4節。
 - 探索 v1（[計画](docs/haiku/EXPLORATION_PLAN.md)）：順2〜4 済み。2026-12-20 の所見を完了条件 K1〜K8 にし、通し試験（`./scripts/exploration-player.ps1 -Mode smoke`）が着地ごとに合否を出す。K6 水中の遺構・K7 バギーは合格、K1〜K5・K8 は不合格（値と次の手は計画の表）。Haiku は HK-VC-106〜108。本人は `-Mode play` の一巡と、起伏の試し（`-Relief`）の採否。
+- 森と木（2026-12-23 本人承認）: [VFR-001〜025](board/cards/VFR-001.md) を `board next` で回す。設計は [SP-011 9節](docs/02_design/ECOSYSTEM_GENERATION_SPEC.md)。先に取れるのは 001・003・008・010。通常ダイブの既定は、草原（VPR-012）と森の本人採否の後（VFR-022）まで変えない。
 - 開発担当（Claude または Codex）: [台帳の RES-009](docs/02_design/environment-readiness.json) を確認し、遠景の木を写実部品で SP-021 4.2節の 9-3 へ進める。終了条件は着地の負荷の範囲で遠景樹が出ること。
 - RES-009 のローカル実機検収順は、段9-3のGPU単独計測 → 車室直上の独立再現 → 段9-5の通常ダイブ比較。段9-5に `codex/runtime-asset-placement` の `d9f763b1`（計測CLI基準 `0101234a`、元 `111ff985`）を登録済み、枠は未割当。段9-3の判定後に採用LODを両版で揃え、割当後に分離コピーで専用Playerを作る。seed 9の住宅地 `59.30,68.41` と中心街通路 `58.0485,70.9350` で実体化待ち、着地後2秒の最大33 ms以下・草表示2秒以内、隣接チャンク移動・再入場の欠落と重複を比較する。[CPU比較](<D:/AI-Runs/VastCore/stage9-runtime-placement/comparison.csv>)。
 - 都市構造物・屋外設備は都市路面・建築物と別ライン。[既存の接続管担当](codex://threads/01a235ae-c620-7772-affa-394d02405ea9) の別棟 BrickBungalow は Unity 技術検収通過、本人の美術採択・本編反映は保留。通常探索の現行住宅 FBX は LOD0 に 90 mm 角縦樋、既存集水器は丸管用の内径 91.4 mm で、角型にはそのまま流用できない。展開時は角型集水器の壁側離隔と住宅 LOD1 での見え方を検証用区画 1 件で確認する。[個別監修](https://chatgpt.com/c/6b0e46e4-56d0-83ec-bf71-b2eee32e0214)
