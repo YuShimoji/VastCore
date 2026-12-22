@@ -11,6 +11,7 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 ## 現在地
 
 - [ダイブ後の景観10案](board/README.md#再現したいロケーション)（VCL-001〜010、2026-12-22）。現代の同一ワールドで広域6・希少4。調査と地上構想画の比較まで。本人採否・3D化は別工程。選んだ景観から実画面への描き足しで確認する。
+  - 操作停止：自動審査が削除を拒否。削除許可後に `D:\AI-Runs\VastCore\dive-landscapes\` の `gallery-check\`、`preview.png`、カード下書き10件（直下の作成済みtxt）のみ片付ける。
 
 - 対象: `codex/vc-development-readiness-20260711`（HEAD はこの文書を更新した commit。見た目の基準は `f27a0d6d` の読書室・作業室・屋外の細部）。
 - 通常入口: `./scripts/region-map.ps1 -Mode play -ModernDevelopment -Seed 9`。Unity 6000.3.6f1（Hub 必須）。
