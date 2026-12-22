@@ -4437,6 +4437,15 @@
         "package"
       ],
       "source": "D:/AI-Runs/VastCore/environment-packages/BasaltColumnCanyon/index.html"
+    },
+    {
+      "id": "TD-036",
+      "method": "LOC-002。静水の平面反射と結晶粒の3層混合を使用。2巡目は水膜の範囲、島の根元、塩殻の粒径と斜光を同時変更。",
+      "result": "同じ歩行目線で初巡→2巡の細部差0.439→0.300、色調差0.206→0.090。33.03 m完走。既存品比較で粒径の変化と遠景が不足。",
+      "decision": "静水面はriverWater.stillWaterで泡と流れを抑える。塩原は独立試作に留め、Track Aへ粒径と欠けの異なる塩殻材、遠近の境目の筋と稜線の改善を返す。",
+      "revisit": "同心円の浅瀬と低い島に近づけ、ground・walk30m・俯瞰を再比較してからダイブ採否を判断。",
+      "tags": ["water", "salt", "lighting", "pbr", "package"],
+      "source": "D:/AI-Runs/VastCore/environment-packages/HexSaltMirrorFlat/index.html"
     }
   ]
 }

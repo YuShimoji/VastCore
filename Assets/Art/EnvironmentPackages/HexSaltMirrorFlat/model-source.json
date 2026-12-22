@@ -1,0 +1,14 @@
+{
+  "models": [
+    {
+      "files": [
+        "Film.fbx",
+        "SaltPan.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original; Blender 5.2 -b -t 4 --python scripts/build-hex-salt-mirror-flat.py"
+    }
+  ]
+}

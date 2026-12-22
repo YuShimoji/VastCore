@@ -7,6 +7,7 @@ from pathlib import Path
 ENVIRONMENT_PACKAGES = {
     "AlpineRiverReach": ("高山渓流の河岸", "coast_water", "NAT"),
     "BasaltColumnCanyon": ("柱状節理の玄武岩峡谷", "cave_mountain", "NAT"),
+    "HexSaltMirrorFlat": ("鏡面の塩原と六角塩殻", "coast_water", "NAT"),
     "RiverGravelBar": ("川の礫州と岸", "coast_water", "NAT"),
     "WoodlandDeadwood": ("林床の倒木と根返り", "woodland", "NAT"),
     "RoadDrainage": ("道路沿いの排水と路肩", "urban_road", "STR"),

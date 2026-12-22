@@ -6,6 +6,7 @@ Shader "Vastcore/RegionAlpineWater"
         [HideInInspector] _BankReflectionTex ("Reflected banks", 2D) = "black" {}
         [HideInInspector] _BankReflectionStrength ("Reflection strength", Float) = 0
         [HideInInspector] _VignetteWater ("Shallow riverbed and textured riffles", Float) = 0
+        [HideInInspector] _StillWater ("Still water film", Float) = 0
         [NoScaleOffset] _RiffleFoam ("Broken foam mask", 2D) = "black" {}
         [HideInInspector] [NoScaleOffset] _RiverBanks ("Surveyed bank positions", 2D) = "black" {}
         [HideInInspector] _RiverBankGrid ("Bank survey grid", Vector) = (0,0,0,0)
@@ -46,6 +47,7 @@ Shader "Vastcore/RegionAlpineWater"
                 float _FixedTime;
                 float _BankReflectionStrength;
                 float _VignetteWater;
+                float _StillWater;
                 float4x4 _BankReflectionVP;
                 float4 _BankReflectionPlane;
                 float4 _RiverBankGrid;
@@ -150,6 +152,7 @@ Shader "Vastcore/RegionAlpineWater"
                 waves += half2(0.014, 0.021) * sin(c) * (1.0 - smoothstep(0.6, 2.7, fwidth(c)));
                 waves *= lerp(0.74, 2.25, rapid);
                 waves += _VignetteWater * float2(sin(17.1 * flow.y + 4.0 * flow.x), sin(15.6 * flow.y - 2.1 * flow.x)) * 0.017;
+                waves *= lerp(1.0, 0.025, _StillWater);
                 half3 n = normalize(input.normal + half3(waves.x, 0.0h, waves.y));
 
                 float2 offset = mul((float3x3)UNITY_MATRIX_V, n - input.normal).xy * min(0.065, gap * 0.022);
@@ -174,7 +177,7 @@ Shader "Vastcore/RegionAlpineWater"
                 half3 sky = RegionEvaluateSky(reflected, sun.direction, sun.color);
                 half bankOcclusion = lerp(0.29h, 0.84h, smoothstep(0.02h, 0.39h, reflected.y));
                 half fresnel = 0.021h + 0.64h * pow(1.0h - saturate(dot(n, view)), 4.7h);
-                half3 reflection = sky * bankOcclusion;
+                half3 reflection = sky * lerp(bankOcclusion, 1.0h, _StillWater);
                 if (_BankReflectionStrength > 0.0)
                 {
                     float height = dot(_BankReflectionPlane, float4(input.world, 1.0));
@@ -190,10 +193,20 @@ Shader "Vastcore/RegionAlpineWater"
                         * lerp(0.61h, 1.0h, smoothstep(0.13, 0.71, gap))
                         * (1.0h - smoothstep(0.06, 0.40, abs(height))) * (1.0h - 0.72h * rapid);
                     half3 bank = SAMPLE_TEXTURE2D(_BankReflectionTex, sampler_BankReflectionTex, saturate(uv)).rgb;
+                    if (_StillWater > 0.5)
+                        mirrorWeight = _BankReflectionStrength * smoothstep(0.0, 0.025, edge);
                     reflection = lerp(reflection, bank, mirrorWeight);
                     fresnel = lerp(fresnel, 0.022h + 0.80h * pow(1.0h - saturate(dot(n, view)), 3.7h), mirrorWeight);
                 }
                 fresnel *= lerp(1.0h, lerp(0.48h, 0.89h, smoothstep(0.08h, 1.45h, gap)), _VignetteWater);
+                if (_StillWater > 0.5)
+                {
+                    half grazing = 1.0h - saturate(dot(n, view));
+                    half film = smoothstep(0.0h, 0.12h, gap);
+                    half spec = 0.02h + 0.96h * pow(grazing, 4.0h);
+                    half3 calm = lerp(bed * 0.72h, reflection, spec * film);
+                    return RegionOutput(RegionApplyAir(calm, input.world), 1.0h);
+                }
                 half reflectedLuma = dot(reflection, half3(0.22h, 0.68h, 0.10h));
                 // At the shoreline, protect the rock and bed reads from saturated reflected grass.
                 half greenExcess = reflection.g - max(reflection.r, reflection.b);

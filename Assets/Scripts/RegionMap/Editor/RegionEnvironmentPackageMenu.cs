@@ -174,6 +174,7 @@ namespace Vastcore.RegionMap.Editor
             public bool enabled = false;
             public string foam = "";
             public bool clearShallows = true;
+            public bool stillWater = false;
             /// <summary>
             /// 0-1: mirror the banks into the surface (RegionWaterBankReflection, a planar reflection at the fitted water plane, in
             /// the preview, the captures and the play walk). 0 keeps the sky-only reflection.
@@ -181,7 +182,7 @@ namespace Vastcore.RegionMap.Editor
             public float reflectionStrength = 0f;
 
             /// <summary>Material key without the per-renderer reflection, so turning it on keeps the package's material file.</summary>
-            public string MaterialKey() => "riverWater|" + JsonUtility.ToJson(new RiverWaterMaterial
+            public string MaterialKey() => (stillWater ? "stillWater|" : "riverWater|") + JsonUtility.ToJson(new RiverWaterMaterial
                 { enabled = enabled, foam = foam, clearShallows = clearShallows });
         }
 
@@ -703,6 +704,7 @@ namespace Vastcore.RegionMap.Editor
             Material material = SavedOrNew(path, shader, "River Water", out bool created);
             material.SetTexture("_RiffleFoam", foam);
             material.SetFloat("_VignetteWater", slot.clearShallows ? 1f : 0f);
+            material.SetFloat("_StillWater", slot.stillWater ? 1f : 0f);
             material.SetFloat("_BankReflectionStrength", 0f);
             material.SetFloat("_FixedTime", -1f);
             Save(material, path, created);

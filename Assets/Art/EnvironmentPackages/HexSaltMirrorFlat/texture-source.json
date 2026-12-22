@@ -1,0 +1,59 @@
+{
+  "sets": [
+    {
+      "files": [
+        "Halite_Color.png"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "source": "VastCore original; Blender 5.2 -b -t 4 --python scripts/build-hex-salt-mirror-flat.py",
+      "tileMetres": 1.6,
+      "notes": "Periodic halite grain, seed 72; Color"
+    },
+    {
+      "files": [
+        "Halite_NormalGL.png"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "source": "VastCore original; Blender 5.2 -b -t 4 --python scripts/build-hex-salt-mirror-flat.py",
+      "tileMetres": 1.6,
+      "notes": "Periodic halite grain, seed 72; NormalGL"
+    },
+    {
+      "files": [
+        "Halite_Displacement.png"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "source": "VastCore original; Blender 5.2 -b -t 4 --python scripts/build-hex-salt-mirror-flat.py",
+      "tileMetres": 1.6,
+      "notes": "Periodic halite grain, seed 72; Displacement"
+    },
+    {
+      "files": [
+        "Halite_AmbientOcclusion.png"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "source": "VastCore original; Blender 5.2 -b -t 4 --python scripts/build-hex-salt-mirror-flat.py",
+      "tileMetres": 1.6,
+      "notes": "Periodic halite grain, seed 72; AmbientOcclusion"
+    },
+    {
+      "files": [
+        "Halite_Roughness.png"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "source": "VastCore original; Blender 5.2 -b -t 4 --python scripts/build-hex-salt-mirror-flat.py",
+      "tileMetres": 1.6,
+      "notes": "Periodic halite grain, seed 72; Roughness"
+    }
+  ]
+}

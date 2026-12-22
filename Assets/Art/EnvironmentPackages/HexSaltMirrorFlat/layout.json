@@ -1,0 +1,396 @@
+{
+  "label": "鏡面の塩原と六角塩殻",
+  "reference": "board/locations/loc/LOC-002.jpg",
+  "views": [
+    {
+      "id": "ground",
+      "eye": [
+        0,
+        1.7,
+        0
+      ],
+      "look": [
+        0,
+        -1.6,
+        44
+      ],
+      "fov": 50
+    },
+    {
+      "id": "walk30m",
+      "eye": [
+        -4,
+        1.6,
+        30
+      ],
+      "look": [
+        6,
+        1,
+        21
+      ],
+      "fov": 54
+    },
+    {
+      "id": "overview",
+      "eye": [
+        -19,
+        28,
+        -16
+      ],
+      "look": [
+        6,
+        0,
+        21
+      ],
+      "fov": 53
+    }
+  ],
+  "walk": [
+    {
+      "values": [
+        -4,
+        0,
+        0
+      ]
+    },
+    {
+      "values": [
+        -4,
+        0,
+        3
+      ]
+    },
+    {
+      "values": [
+        -4,
+        0,
+        6
+      ]
+    },
+    {
+      "values": [
+        -4,
+        0,
+        9
+      ]
+    },
+    {
+      "values": [
+        -4,
+        0,
+        12
+      ]
+    },
+    {
+      "values": [
+        -4,
+        0,
+        15
+      ]
+    },
+    {
+      "values": [
+        -4,
+        0,
+        18
+      ]
+    },
+    {
+      "values": [
+        -4,
+        0,
+        21
+      ]
+    },
+    {
+      "values": [
+        -4,
+        0,
+        24
+      ]
+    },
+    {
+      "values": [
+        -4,
+        0,
+        27
+      ]
+    },
+    {
+      "values": [
+        -4,
+        0,
+        30
+      ]
+    },
+    {
+      "values": [
+        -4,
+        0,
+        33
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "Salt pan and central shoal",
+      "role": "terrain",
+      "asset": "SaltPan.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore original; Blender 5.2 -b -t 4 --python scripts/build-hex-salt-mirror-flat.py",
+      "groundLayers": [
+        {
+          "slot": "Crust",
+          "tint": "#C8BFB8",
+          "color": "Halite_Color.png",
+          "normal": "Halite_NormalGL.png",
+          "roughness": "Halite_Roughness.png",
+          "tile": 2.1,
+          "smoothness": 0.24,
+          "normalStrength": 1.48,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Bloom",
+          "tint": "#FAF5F0",
+          "color": "Halite_Color.png",
+          "normal": "Halite_NormalGL.png",
+          "roughness": "Halite_Roughness.png",
+          "tile": 1.28,
+          "smoothness": 0.24,
+          "normalStrength": 1.55,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "Brine",
+          "tint": "#8C8583",
+          "color": "Halite_Color.png",
+          "normal": "Halite_NormalGL.png",
+          "roughness": "Halite_Roughness.png",
+          "tile": 2.3,
+          "smoothness": 0.24,
+          "normalStrength": 0.45,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "keepGroundSlots": []
+    },
+    {
+      "name": "Shallow mirror",
+      "role": "water",
+      "asset": "Film.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore original; Blender 5.2 -b -t 4 --python scripts/build-hex-salt-mirror-flat.py",
+      "riverWater": {
+        "enabled": true,
+        "clearShallows": false,
+        "stillWater": true,
+        "reflectionStrength": 1
+      }
+    },
+    {
+      "name": "Windward reef 1",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod1.fbx",
+      "x": 3,
+      "y": 0.2737,
+      "z": 19,
+      "yaw": 23,
+      "scale": 0.72,
+      "materials": [
+        {
+          "slot": "DS011_Baked_coast_rocks_05",
+          "tint": "#FFFFFF",
+          "color": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.25,
+          "normalStrength": 0.7,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven coast_rocks_05 CC0",
+      "lod0ScreenHeight": 0.045
+    },
+    {
+      "name": "Windward reef 2",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod1.fbx",
+      "x": 8,
+      "y": 0.0505,
+      "z": 18,
+      "yaw": 155,
+      "scale": 0.56,
+      "materials": [
+        {
+          "slot": "DS011_Baked_coast_rocks_05",
+          "tint": "#FFFFFF",
+          "color": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.25,
+          "normalStrength": 0.7,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven coast_rocks_05 CC0",
+      "lod0ScreenHeight": 0.045
+    },
+    {
+      "name": "Windward reef 3",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod1.fbx",
+      "x": 9.6,
+      "y": 0.4741,
+      "z": 19,
+      "yaw": 82,
+      "scale": 0.44,
+      "materials": [
+        {
+          "slot": "DS011_Baked_coast_rocks_05",
+          "tint": "#FFFFFF",
+          "color": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.25,
+          "normalStrength": 0.7,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven coast_rocks_05 CC0",
+      "lod0ScreenHeight": 0.045
+    },
+    {
+      "name": "Windward reef 4",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod1.fbx",
+      "x": 1.4,
+      "y": -0.1308,
+      "z": 20,
+      "yaw": 290,
+      "scale": 0.39,
+      "materials": [
+        {
+          "slot": "DS011_Baked_coast_rocks_05",
+          "tint": "#FFFFFF",
+          "color": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.25,
+          "normalStrength": 0.7,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven coast_rocks_05 CC0",
+      "lod0ScreenHeight": 0.045
+    },
+    {
+      "name": "Windward reef 5",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod1.fbx",
+      "x": 10.8,
+      "y": -0.2404,
+      "z": 20,
+      "yaw": 11,
+      "scale": 0.27,
+      "materials": [
+        {
+          "slot": "DS011_Baked_coast_rocks_05",
+          "tint": "#FFFFFF",
+          "color": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.25,
+          "normalStrength": 0.7,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven coast_rocks_05 CC0",
+      "lod0ScreenHeight": 0.045
+    },
+    {
+      "name": "Windward reef 6",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod1.fbx",
+      "x": 5.6,
+      "y": 1.442,
+      "z": 21,
+      "yaw": 78,
+      "scale": 0.61,
+      "materials": [
+        {
+          "slot": "DS011_Baked_coast_rocks_05",
+          "tint": "#FFFFFF",
+          "color": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.25,
+          "normalStrength": 0.7,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven coast_rocks_05 CC0",
+      "lod0ScreenHeight": 0.045
+    }
+  ],
+  "farClip": 650,
+  "atmosphere": {
+    "sunIntensity": 2.75,
+    "sunAzimuth": -123,
+    "ambientIntensity": 0.93,
+    "skyIntensity": 1.1,
+    "horizonSharpness": 6,
+    "cloudBase": 2100,
+    "cloudTop": 3000,
+    "cloudCover": 0.32,
+    "cloudBrightness": 1.4,
+    "cloudRelief": 1.5,
+    "cloudSeed": 41,
+    "cloudShadow": 0.03,
+    "fogDensity": 0.0017,
+    "fogFalloffMeters": 340,
+    "zenith": [
+      0.09,
+      0.46,
+      0.78
+    ],
+    "fog": [
+      0.78,
+      0.84,
+      0.93
+    ]
+  }
+}
