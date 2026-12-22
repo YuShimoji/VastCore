@@ -62,7 +62,7 @@ namespace Vastcore.RegionMap.Editor
         private static float _landingHold;
         private static bool _landingRecording;
         private static int _landingFrame;
-        private static float _landingStart, _landedAt, _grassDoneAt;
+        private static float _landingStart, _landedAt, _streamSettledAt;
         private static int _ecologyMax;
 
         static RegionExplorerSmoke()
@@ -845,7 +845,7 @@ namespace Vastcore.RegionMap.Editor
                     LandingLog.AppendLine("frame,seconds,frame_ms,player_loop_ms,gc_ms,mode,above_m,stream_ms,grass_ms,grass_missing,chunks_pending");
                     LandingFrames.Clear();
                     _landingStart = Time.realtimeSinceStartup;
-                    _landedAt = _grassDoneAt = -1f;
+                    _landedAt = _streamSettledAt = -1f;
                     _landingFrame = Time.frameCount;
                     _ecologyMax = 0;
                     _landingRecording = true;
@@ -854,9 +854,15 @@ namespace Vastcore.RegionMap.Editor
                     break;
                 case 1:
                     if (_landingRecording) return;
-                    WriteLandingResult(output);
-                    Transform cover = world.Streamer.transform.Find("Grassland Cover");
-                    if (cover == null || cover.childCount == 0)
+                    bool legacy = world.Streamer.UsesLegacyBoards;
+                    double? grassSeconds = legacy
+                        ? _streamSettledAt - _landedAt
+                        : world.Streamer.FirstGrassSeconds;
+                    WriteLandingResult(output, legacy, grassSeconds);
+                    bool grassShown = legacy
+                        ? world.Streamer.transform.Find("Grassland Cover")?.childCount > 0
+                        : _landedAt >= 0f && grassSeconds > 0;
+                    if (!grassShown)
                     {
                         Finish(output, "FAIL: 着地後に草のメッシュが出なかった", 1);
                         return;
@@ -933,8 +939,10 @@ namespace Vastcore.RegionMap.Editor
                 _landedAt = at;
                 _landingHold = world.DiveController != null ? world.DiveController.LastLandingHoldSeconds : 0f;
             }
-            if (_landedAt >= 0f && _grassDoneAt < 0f && missing == 0 && chunks == 0 && at - _landedAt > 0.1f) _grassDoneAt = at;
-            bool settled = _grassDoneAt >= 0f && at - _grassDoneAt >= LandingRecordAfterGrass && at - _landedAt >= 4f;
+            // チャンクの準備完了だけでは立体草を描いた証拠にならない。
+            if (_landedAt >= 0f && _streamSettledAt < 0f && missing == 0 && chunks == 0 && at - _landedAt > 0.1f &&
+                (streamer.UsesLegacyBoards || streamer.FirstGrassSeconds > 0)) _streamSettledAt = at;
+            bool settled = _streamSettledAt >= 0f && at - _streamSettledAt >= LandingRecordAfterGrass && at - _landedAt >= 4f;
             if (settled || at >= LandingRecordLimit)
             {
                 _landingRecording = false;
@@ -943,7 +951,7 @@ namespace Vastcore.RegionMap.Editor
             }
         }
 
-        private static void WriteLandingResult(string output)
+        private static void WriteLandingResult(string output, bool legacy, double? grassSeconds)
         {
             File.WriteAllText(Path.Combine(output, "landing-frames.csv"), LandingLog.ToString());
             string Range(float from, float to, bool loop = false)
@@ -960,15 +968,15 @@ namespace Vastcore.RegionMap.Editor
             }
             float landed = _landedAt >= 0f ? _landedAt : LandingRecordLimit;
             string summary = string.Format(System.Globalization.CultureInfo.InvariantCulture,
-                "着地の計測: 着地 {0:0.00} 秒。降下中 {1}。着地後2秒 {2}。着地後2〜6秒 {3}。PlayerLoop は降下中 {5}、着地後2秒 {6}。草が出そろうまで着地から {4}",
+                "着地の計測: 着地 {0:0.00} 秒。降下中 {1}。着地後2秒 {2}。着地後2〜6秒 {3}。PlayerLoop は降下中 {5}、着地後2秒 {6}。{7}まで着地から {4}",
                 landed, Range(0f, landed), Range(landed, landed + 2f), Range(landed + 2f, landed + 6f),
-                _grassDoneAt >= 0f ? (_grassDoneAt - landed).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " 秒" : "記録時間内に出そろわず",
-                Range(0f, landed, true), Range(landed, landed + 2f, true));
+                grassSeconds > 0 ? grassSeconds.Value.ToString(legacy ? "0.00" : "G9", System.Globalization.CultureInfo.InvariantCulture) + " 秒" : "記録時間内に未計測",
+                Range(0f, landed, true), Range(landed, landed + 2f, true), legacy ? "草が出そろう" : "立体草の初回描画要求");
             // 合格の線（本人選択 2026-11-29、DS-015 §3.4）: 着地後2秒の最長フレームが 33 ms 以下、草は着地から2秒以内
             float longest = 0f;
             foreach (var f in LandingFrames)
                 if (f.At >= landed && f.At < landed + 2f) longest = Mathf.Max(longest, f.Ms);
-            bool grassInTime = _landedAt >= 0f && _grassDoneAt >= 0f && _grassDoneAt - landed <= 2f;
+            bool grassInTime = _landedAt >= 0f && grassSeconds > 0 && grassSeconds <= 2.0;
             bool pass = _landedAt >= 0f && longest <= LandingFrameLimitMs && grassInTime;
             summary += string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "。合格の線（着地後2秒の最長 {0:0} ms 以下・草2秒以内）: {1}（最長 {2:0.0} ms・草 {3}）",

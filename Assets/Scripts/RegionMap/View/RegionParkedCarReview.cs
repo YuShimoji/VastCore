@@ -29,6 +29,7 @@ namespace Vastcore.RegionMap
         private RenderTexture _target, _fence;
         private CustomSampler _renderSampler;
         private Recorder _renderRecorder;
+        private RegionHarvestView _manualGrass;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void StartRequestedRun()
@@ -107,21 +108,24 @@ namespace Vastcore.RegionMap
             {
                 if (Time.realtimeSinceStartup >= deadline) throw new TimeoutException("Dive and landing");
                 if (world.Mode == RegionWorldMode.Diving && source.isActiveAndEnabled)
-                    RenderAndWait(source);
+                    RenderAndWait(source, out _);
                 yield return null;
             }
 
             RegionChunkStreamer streamer = world.Streamer;
             source.enabled = false;
+            bool legacy = streamer.UsesLegacyBoards;
+            _manualGrass = legacy ? null : streamer.Harvest;
             double landed = Time.realtimeSinceStartupAsDouble;
             double grass = -1;
             var landing = new List<(double at, double frame, double render, double gpu)>(1500);
             while (Time.realtimeSinceStartupAsDouble - landed < 6)
             {
                 double at = Time.realtimeSinceStartupAsDouble - landed;
-                if (grass < 0 && streamer.GrassMissingTiles == 0 && streamer.transform.Find("Grassland Cover")?.childCount > 0)
-                    grass = at;
-                double render = RenderAndWait(source);
+                bool boardsReady = legacy && grass < 0 && streamer.BoardsReady;
+                double render = RenderAndWait(source, out bool submittedGrass);
+                if (grass < 0)
+                    grass = GrassTime(legacy, boardsReady, at, submittedGrass, Time.realtimeSinceStartupAsDouble - landed);
                 yield return null;
                 landing.Add((at, Time.unscaledDeltaTime * 1000d, render, _renderRecorder.gpuElapsedNanoseconds * 1e-6));
             }
@@ -156,12 +160,14 @@ namespace Vastcore.RegionMap
             Physics.SyncTransforms();
             var colliders = selected ? selected.GetComponents<BoxCollider>() : Array.Empty<BoxCollider>();
             int hits = colliders.Count(c => c.Raycast(new Ray(center + Vector3.up * 3f, Vector3.down), out _, 4f));
+            // Preserve the existing output precision unless it would turn a real sample into zero.
+            string grassText = grass.ToString(grass > 0 && grass < 0.0005 ? "0.000######" : "F3", Invariant);
             File.WriteAllLines(Path.Combine(_output, "conditions.txt"), new[]
             {
                 $"seed 9, modern, map {point}, {Width}x{Height} offscreen render, PC, vSync {QualitySettings.vSyncCount}",
                 $"Unity {Application.unityVersion}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceType}, {SystemInfo.processorType}",
                 $"{GraphicsSettings.currentRenderPipeline.name}, lodBias {QualitySettings.lodBias}, RenderRequest + GPU readback fence",
-                FormattableString.Invariant($"parked cars {cars.Length}, collider downward ray hits {hits}/{colliders.Length}, grass {grass:F3} s")
+                FormattableString.Invariant($"parked cars {cars.Length}, collider downward ray hits {hits}/{colliders.Length}, grass {grassText} s")
             });
             Capture(source, "landing");
 
@@ -179,7 +185,7 @@ namespace Vastcore.RegionMap
             {
                 double at = Time.realtimeSinceStartupAsDouble - start;
                 Place(camera, center, target.yaw + (float)(at * 60), 14f, 2f);
-                double render = RenderAndWait(camera);
+                double render = RenderAndWait(camera, out _);
                 yield return null;
                 orbit.Add((at, Time.unscaledDeltaTime * 1000d, render, _renderRecorder.gpuElapsedNanoseconds * 1e-6));
             }
@@ -194,11 +200,25 @@ namespace Vastcore.RegionMap
             }
         }
 
-        private double RenderAndWait(Camera camera)
+        // Boards are checked before rendering. Instanced grass belongs to the frame that just cleared the GPU fence.
+        private static double GrassTime(bool legacy, bool boardsReady, double at, bool submittedGrass, double completed)
+        {
+            if (legacy) return boardsReady && at > 0 ? at : -1;
+            return submittedGrass && completed > 0 ? completed : -1;
+        }
+
+        private bool SubmitCamera(Camera camera)
+        {
+            bool submittedGrass = _manualGrass && _manualGrass.SubmitForReview(camera);
+            RenderPipeline.SubmitRenderRequest(camera, new RenderPipeline.StandardRequest { destination = _target });
+            return submittedGrass;
+        }
+
+        private double RenderAndWait(Camera camera, out bool submittedGrass)
         {
             long start = Stopwatch.GetTimestamp();
             _renderSampler.Begin();
-            RenderPipeline.SubmitRenderRequest(camera, new RenderPipeline.StandardRequest { destination = _target });
+            submittedGrass = SubmitCamera(camera);
             _renderSampler.End();
             Graphics.Blit(_target, _fence);
             var readback = AsyncGPUReadback.Request(_fence);
@@ -209,7 +229,7 @@ namespace Vastcore.RegionMap
 
         private void Capture(Camera camera, string file)
         {
-            RenderPipeline.SubmitRenderRequest(camera, new RenderPipeline.StandardRequest { destination = _target });
+            SubmitCamera(camera);
             var image = new Texture2D(Width, Height, TextureFormat.RGB24, false);
             RenderTexture previous = RenderTexture.active;
             RenderTexture.active = _target;

@@ -68,6 +68,7 @@ namespace Vastcore.RegionMap
             public RegionExplorationMeasure.Scale Scale;
             public RegionExplorationMeasure.Objects Objects;
             public float DiveMaxMs;
+            public double? GrassSeconds;
             public string DiveSpikes;
             /// <summary>着地点の計画（近景・中景・遠景の輪）に無いのに読み込まれているチャンクと、ドローンの状態。</summary>
             public string Stale;
@@ -207,11 +208,31 @@ namespace Vastcore.RegionMap
         /// <summary>着地のあと2秒の重さまで記録し、チャンク・切れ目・起伏・規模・物の種類を数え、地上を撮る。</summary>
         private IEnumerable<object> AfterLanding(RegionWorldSession world, string label, Vector2 map, RegionSite site)
         {
-            for (double end = Time.realtimeSinceStartupAsDouble + 2.0; Time.realtimeSinceStartupAsDouble < end;) yield return null;
-            _diveTrack = false;
-            foreach (object step in CheckChunks(world, "着地後")) yield return step;
-            if (world.Mode != RegionWorldMode.OpenWorld3D) yield break;
             RegionChunkStreamer streamer = world.Streamer;
+            double start = Time.realtimeSinceStartupAsDouble;
+            double? boardsSeconds = null;
+            void ObserveBoards()
+            {
+                if (!boardsSeconds.HasValue && streamer.BoardsReady)
+                {
+                    double seconds = Time.realtimeSinceStartupAsDouble - start;
+                    if (seconds > 0) boardsSeconds = seconds;
+                }
+            }
+            while (Time.realtimeSinceStartupAsDouble < start + 2.0)
+            {
+                yield return null;
+                ObserveBoards();
+            }
+            _diveTrack = false;
+            foreach (object step in CheckChunks(world, "着地後"))
+            {
+                yield return step;
+                ObserveBoards();
+            }
+            if (world.Mode != RegionWorldMode.OpenWorld3D) yield break;
+            double? grassSeconds = streamer.UsesLegacyBoards ? boardsSeconds : streamer.Harvest?.FirstGrassSeconds;
+            Debug.Log(FormattableString.Invariant($"[Landing] {label} grass {GrassTime(grassSeconds)} s"));
             Vector3 p = world.Locomotion.ActiveAgent.Root.position;
             streamer.Coordinates.LocalToWorld(p.x, p.y, p.z, out double east, out _, out double south);
             var landing = new Landing
@@ -224,6 +245,7 @@ namespace Vastcore.RegionMap
                 Scale = RegionExplorationMeasure.MeasureScale(streamer, world.WorldCamera, east, south),
                 Objects = RegionExplorationMeasure.CountObjects(streamer, p, 300f),
                 DiveMaxMs = _diveMax,
+                GrassSeconds = grassSeconds,
                 DiveSpikes = string.Join("・", _diveSpikes),
             };
             RegionExplorationMeasure.CountFormulaJumps(streamer, east, south, 1500f, landing.Seams);
@@ -441,7 +463,7 @@ namespace Vastcore.RegionMap
                         {
                             crossed=true;
                             Debug.Log($"[Harvest] {walkFrom:F2} -> {position:F2}, {distance:F2} m, heading {heading:F2}");
-                            var trial=world.Streamer.GetComponent<RegionHarvestView>();
+                            var trial=world.Streamer.Harvest;
                             if(trial) Debug.Log($"[Harvest] prior frame {trial.SubmittedInstances} instances, {trial.SubmittedTriangles} triangles");
                             ScreenCapture.CaptureScreenshot(Path.Combine(_output,"r"+_round+"-30m.png"));
                         }
@@ -818,6 +840,9 @@ namespace Vastcore.RegionMap
             return string.Join("・", kinds.OrderByDescending(k => k.Value).Select(k => k.Key + " " + k.Value));
         }
 
+        private static string GrassTime(double? seconds) =>
+            seconds > 0 ? seconds.Value.ToString("G9", Invariant) : "unmeasured";
+
         // Optional evidence path. Keep the normal smoke run and performance runs
         // free of screenshots, turnarounds and camera changes introduced here.
         IEnumerable<object> FieldRoute(RegionWorldSession world,RegionSite site,string route)
@@ -833,7 +858,7 @@ namespace Vastcore.RegionMap
                 var t=camera.transform;
                 Vector2 p=Position(),c=Absolute(world,t.position);
                 var id=world.Streamer.Planner.ChunkAt(RegionChunkRing.Near,p.x,p.y);
-                var plants=world.Streamer.GetComponent<RegionHarvestView>();
+                var plants=world.Streamer.Harvest;
                 log.Add(FormattableString.Invariant($"{label},{p.x:F3},{p.y:F3},{Vector2.Distance(start,p):F3},{c.x:F3},{c.y:F3},{t.position.y:F3},{t.eulerAngles.y:F2},{t.eulerAngles.x:F2},{camera.fieldOfView:F2},{id.X},{id.Z},{plants?.SubmittedInstances??0},{plants?.SubmittedTriangles??0}"));
                 File.WriteAllLines(csv,log);
                 ScreenCapture.CaptureScreenshot(Path.Combine(_output,label+".png"));
@@ -1109,7 +1134,10 @@ namespace Vastcore.RegionMap
                 md.AppendLine("| （生態の層）" + Cell(role) + " | " + _landings.Count(l => l.Objects.EcologyRoles.ContainsKey(role)) + " | " +
                     _landings.Sum(l => l.Objects.EcologyRoles.TryGetValue(role, out int n) ? n : 0) + " |");
             md.AppendLine(string.Format(Invariant, "| （参考）生態の層の描画・画面全体 | {0} | {1} |", _landings.Count(l => l.Objects.Ecology > 0), _landings.Sum(l => l.Objects.Ecology)));
-            md.AppendLine(string.Format(Invariant, "| （草のタイル） | {0} | {1} |", _landings.Count(l => l.Objects.GrassTiles > 0), _landings.Sum(l => l.Objects.GrassTiles)));
+            md.AppendLine(string.Format(Invariant, "| （旧板草のタイル） | {0} | {1} |", _landings.Count(l => l.Objects.GrassTiles > 0), _landings.Sum(l => l.Objects.GrassTiles)));
+            md.AppendLine();
+            md.AppendLine("着地から草の初回描画要求まで（秒、旧板草有効時はタイル準備完了まで） " +
+                string.Join("・", _landings.Select(l => l.Label + " " + GrassTime(l.GrassSeconds))));
             md.AppendLine();
             md.AppendLine("## 手順");
             md.AppendLine();

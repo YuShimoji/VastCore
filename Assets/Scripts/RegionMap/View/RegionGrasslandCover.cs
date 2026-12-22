@@ -454,7 +454,7 @@ namespace Vastcore.RegionMap
             if (!_material)
             {
                 _material = CreateMaterial(style);
-                if (_streamer && RegionHarvestView.Enabled) _material.SetFloat("_LayeredMeadow",1);
+                if (_streamer && _streamer.Harvest && _material) _material.SetFloat("_LayeredMeadow",1);
             }
             if (!_material) return tile;
             var mesh = new Mesh { name = colonySurface ? "Grassland canopy" : "Grassland blades", hideFlags = HideFlags.DontSave };

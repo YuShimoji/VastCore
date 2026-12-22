@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using System.Reflection;
 using UnityEngine;
 using Vastcore.RegionMap;
 
@@ -13,6 +14,124 @@ namespace Vastcore.Tests.EditMode
         private static RegionSpec SmallSpec(int seed)
         {
             return new RegionSpec { Seed = seed, Resolution = 128, ErosionIterations = 8, SiteCount = 10 };
+        }
+
+        // Exercise the actual dive binding without starting cameras, rendering, or changing process arguments.
+        private delegate bool PlantingCell(RegionData data, int index, out RegionFieldGrid.Cell cell, out bool fringe);
+
+        private static PlantingCell BindDiveGrass(GameObject root, string[] args, int boards, bool crops)
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var streamer = root.AddComponent<RegionChunkStreamer>();
+            var type = typeof(RegionChunkStreamer);
+            type.GetMethod("BindVegetation", flags).Invoke(streamer,
+                new object[] { null, new System.Func<bool>(() => true), args });
+            var boardType = type.Assembly.GetType("Vastcore.RegionMap.RegionGrasslandCover", true);
+            Assert.AreEqual(boards, root.GetComponentsInChildren(boardType, true).Length);
+            var grassType = type.Assembly.GetType("Vastcore.RegionMap.RegionHarvestView", true);
+            var views = root.GetComponents(grassType);
+            Assert.AreEqual(1, views.Length);
+            Assert.AreEqual(crops, grassType.GetProperty("CropsEnabled", flags).GetValue(views[0]));
+            var prepare = (System.Action<RegionData, RegionChunkData>)grassType.GetProperty("PrepareFields", flags).GetValue(views[0]);
+            if (crops)
+                Assert.AreEqual(new System.Action<RegionData, RegionChunkData>(RegionChunkBuilder.PrepareFields), prepare);
+            else
+                Assert.IsNull(prepare);
+            Assert.IsNull(grassType.GetProperty("FirstGrassSeconds", flags).GetValue(views[0]));
+            return (PlantingCell)grassType.GetMethod("TryGetPlantingCell", flags)
+                .CreateDelegate(typeof(PlantingCell), views[0]);
+        }
+
+        [TestCase("", 0, false)]
+        [TestCase("-legacyGrassBoards true", 1, false)]
+        [TestCase("-regionHarvest true", 0, true)]
+        [TestCase("-regionHarvest true -legacyGrassBoards true", 1, true)]
+        [TestCase("-legacyGrassBoards false -regionHarvest false", 0, false)]
+        [TestCase("-regionHarvest false -legacyGrassBoards", 0, false)]
+        public void DiveGrass_IndependentSwitchesAndGrassWithoutFields(string command, int boards, bool crops)
+        {
+            var root = new GameObject("Dive grass test");
+            try
+            {
+                var planting = BindDiveGrass(root, command.Split(' ', System.StringSplitOptions.RemoveEmptyEntries), boards, crops);
+                var data = new RegionData(SmallSpec(38));
+                data.Height[0] = 10f;
+                data.Biome[0] = RegionBiome.Grassland;
+                Assert.IsNull(data.Fields);
+                Assert.IsTrue(planting(data, 0, out var cell, out bool fringe));
+                Assert.IsFalse(fringe);
+                Assert.AreEqual(0, cell.Crop);
+                Assert.AreEqual(0f, cell.Track);
+                data.LakeDepth[0] = 1f;
+                Assert.IsFalse(planting(data, 0, out _, out _));
+                data.LakeDepth[0] = 0f;
+                data.StructureCoverage = new float[data.Height.Length];
+                data.StructureCoverage[0] = 1f;
+                Assert.IsFalse(planting(data, 0, out _, out _));
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [TestCase(false, false, 0.0, true, 0.012, 0.012)]
+        [TestCase(false, true, 0.1, false, 0.115, -1.0)]
+        [TestCase(false, false, 0.0, true, 0.0, -1.0)]
+        [TestCase(true, true, 0.1, false, 0.115, 0.1)]
+        [TestCase(true, false, 0.1, true, 0.115, -1.0)]
+        [TestCase(true, true, 0.0, false, 0.015, -1.0)]
+        public void DiveGrass_ManualReviewTimesOnlyTheSelectedLayer(bool legacy, bool ready, double at,
+            bool submitted, double completed, double expected)
+        {
+            var review = typeof(RegionChunkStreamer).Assembly.GetType("Vastcore.RegionMap.RegionParkedCarReview", true);
+            var timing = review.GetMethod("GrassTime", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.AreEqual(expected, timing.Invoke(null, new object[] { legacy, ready, at, submitted, completed }));
+        }
+
+        [Test]
+        public void DiveGrass_OnlyHarvestUsesOriginalWheatAndTracks()
+        {
+            var normal = new GameObject("Grass only");
+            var harvest = new GameObject("Grass and crops");
+            try
+            {
+                var grassOnly = BindDiveGrass(normal, System.Array.Empty<string>(), 0, false);
+                var withCrops = BindDiveGrass(harvest, new[] { "-regionHarvest", "true" }, 0, true);
+                var spec = SmallSpec(38);
+                spec.ModernDevelopment = true;
+                var region = new RegionData(spec);
+                System.Array.Fill(region.Height, 100f);
+                const int size = 257;
+                var data = new RegionData(new RegionSpec { Resolution = size });
+                System.Array.Fill(data.Height, 100f);
+                System.Array.Fill(data.Biome, RegionBiome.Grassland);
+                var chunk = new RegionChunkData
+                {
+                    Id = new RegionChunkId(RegionChunkRing.Near, 2, 2),
+                    MinEastM = 1024, MinSouthM = 1024, CellMeters = 2, SizeMeters = 512,
+                    Resolution = size, TerrainData = data
+                };
+                RegionChunkBuilder.PrepareFields(region, chunk);
+                Assert.IsNotNull(data.Fields);
+                int wheat = 0, tracks = 0;
+                for (int i = 0; i < data.Fields.Cells.Length; i++)
+                {
+                    var original = data.Fields.Cells[i];
+                    if (original.Crop == 1) wheat++;
+                    if (original.Track > .28f) tracks++;
+                    bool allowed = withCrops(data, i, out var actual, out bool fringe);
+                    bool expected = original.Crop == 1 || (original.Crop != 3 && original.Track <= .28f);
+                    if (fringe || allowed != expected || !actual.Equals(original))
+                        Assert.Fail($"Harvest changed planting or track at cell {i}");
+                    if (!grassOnly(data, i, out var grass, out _) || grass.Crop != 0 || grass.Track != 0)
+                        Assert.Fail($"Grass-only dive used a field at cell {i}");
+                }
+                Assert.Greater(wheat, 0);
+                Assert.Greater(tracks, 0);
+            }
+            finally
+            {
+                Object.DestroyImmediate(normal);
+                Object.DestroyImmediate(harvest);
+            }
         }
 
         private static RegionLookScene WoodlandTestScene(int lakeStart)

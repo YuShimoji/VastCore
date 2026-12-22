@@ -58,12 +58,18 @@ namespace Vastcore.RegionMap
         public int PendingBuildCount { get { return _inFlight.Count + _buildOrder.Count + _scheduledCoverage.Count + _propUploads.Count; } }
         /// <summary>直近の TickStreaming がメインスレッドで使った時間（ms）。</summary>
         public float LastStreamMs { get; private set; }
-        /// <summary>草の覆いのうち、カメラの範囲内でまだ出ていないタイル数。</summary>
-        public int GrassMissingTiles { get { return _grassland != null ? _grassland.MissingTiles : 0; } }
+        /// <summary>板草の未生成タイル数。通常は草の初回描画かチャンク準備完了まで地上で1。</summary>
+        public int GrassMissingTiles => _grassland ? _grassland.MissingTiles :
+            (_harvest && _harvest.AwaitingCollection ? 1 : 0);
         /// <summary>直前のフレームで生態の層が描いた個体の数（層が無い・切った時は 0）。着地の計測で読む。</summary>
         public int EcologyDrawnInstances { get { return EcologyEnabled ? CountEcologyDrawnInstances() : 0; } }
-        /// <summary>直近のフレームで草のタイル生成にメインスレッドで使った時間（ms）。</summary>
-        public float GrassBuildMs { get { return _grassland != null ? _grassland.LastBuildMs : 0f; } }
+        /// <summary>直近の草の生成・描画要求に使ったメインスレッド時間（ms）。</summary>
+        public float GrassBuildMs => _grassland ? _grassland.LastBuildMs : (_harvest ? _harvest.LastBuildMs : 0f);
+        internal RegionHarvestView Harvest => _harvest;
+        public bool UsesLegacyBoards => _grassland != null;
+        /// <summary>今回の着地から立体草の初回描画要求までの秒数。未描画なら null。</summary>
+        public double? FirstGrassSeconds => _harvest ? _harvest.FirstGrassSeconds : null;
+        internal bool BoardsReady => _grassland && _grassland.MissingTiles == 0 && _grassland.transform.childCount > 0;
 
         private readonly Dictionary<RegionChunkId, RegionChunkView> _loaded = new Dictionary<RegionChunkId, RegionChunkView>();
         private readonly HashSet<RegionChunkId> _inFlight = new HashSet<RegionChunkId>();
@@ -99,6 +105,7 @@ namespace Vastcore.RegionMap
         private bool _hasFocus;
         private bool _materialsBound;
         private RegionGrasslandCover _grassland;
+        private RegionHarvestView _harvest;
         private RegionFracturedRocks _fracturedRocks;
         private readonly Dictionary<string, RegionEcologyLayers> _ecologyLayersById = new Dictionary<string, RegionEcologyLayers>();
         private Dictionary<string, RegionEcologyWorld> _ecologyWorlds;
@@ -151,10 +158,22 @@ namespace Vastcore.RegionMap
         internal void BindGroundCamera(Camera camera, Func<bool> onGround)
         {
             GroundCamera = camera;
-            _grassland = RegionGrasslandCover.AddTo(transform, camera, this);
-            if (RegionHarvestView.Enabled) RegionHarvestView.Attach(this,camera,onGround);
+            BindVegetation(camera, onGround, Environment.GetCommandLineArgs());
             _fracturedRocks = RegionFracturedRocks.Bind(transform, camera, onGround);
             BindEcologyLayers();
+        }
+
+        private void BindVegetation(Camera camera, Func<bool> onGround, string[] args)
+        {
+            bool Requested(string flag)
+            {
+                int i = Array.IndexOf(args, flag);
+                return i >= 0 && i + 1 < args.Length && args[i + 1] == "true";
+            }
+
+            if (Requested("-legacyGrassBoards"))
+                _grassland = RegionGrasslandCover.AddTo(transform, camera, this);
+            _harvest = RegionHarvestView.Attach(this, camera, onGround, Requested("-regionHarvest"));
         }
 
         internal RegionChunkData NearChunkAt(double eastM, double southM)
@@ -427,6 +446,7 @@ namespace Vastcore.RegionMap
                 RegionPropCatalog catalog = _propCatalog;
                 Dictionary<string, RegionEcologyWorld> ecologyWorlds = EcologyEnabled ? _ecologyWorlds : null;
                 CancellationToken token = _cts.Token;
+                var prepareFields = _harvest ? _harvest.PrepareFields : null;
                 var queue = _readyQueue;
                 Task.Factory.StartNew(() =>
                 {
@@ -434,8 +454,8 @@ namespace Vastcore.RegionMap
                     try
                     {
                         RegionChunkData built = RegionChunkBuilder.Build(region, planner, next, renderAlbedo: true);
-                        if (RegionHarvestView.Enabled && !token.IsCancellationRequested)
-                            RegionChunkBuilder.PrepareFields(region,built);
+                        if (token.IsCancellationRequested) return;
+                        prepareFields?.Invoke(region, built);
                         if (token.IsCancellationRequested) return;
                         RegionChunkView.PreparedChunk prepared = RegionChunkView.Prepare(built,
                             RegionWaterView.Enabled ? planner.FinerChunkMeters(next.Ring) : -1f);
@@ -602,6 +622,7 @@ namespace Vastcore.RegionMap
         public void ClearAll()
         {
             if (_grassland != null) _grassland.Clear();
+            if (_harvest) _harvest.ResetLanding();
             if (_fracturedRocks) _fracturedRocks.Clear();
             foreach (RegionEcologyLayers ecoLayers in _ecologyLayersById.Values)
                 if (ecoLayers) ecoLayers.Clear();

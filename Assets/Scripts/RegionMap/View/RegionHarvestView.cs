@@ -5,11 +5,17 @@ using UnityEngine.Rendering;
 
 namespace Vastcore.RegionMap
 {
-    /// <summary>Near layer of the opt-in exploration trial. All roots are in world metres.
+    /// <summary>Near grass and optional crops. All roots are in world metres.
     /// Recentring only changes the render transforms, never the sowing pattern.</summary>
     internal sealed class RegionHarvestView : MonoBehaviour
     {
-        public static readonly bool Enabled=Argument();
+        // Capture only the CPU preparation step on the worker, never a Unity component.
+        internal Action<RegionData,RegionChunkData> PrepareFields { get; private set; }
+        internal bool CropsEnabled => PrepareFields!=null;
+        internal bool AwaitingCollection { get; private set; }
+        internal float LastBuildMs { get; private set; }
+        internal double? FirstGrassSeconds { get; private set; }
+        double? groundStart;
         [Flags]
         internal enum Treatment { Original=0, Detail=1, Density=2, Height=4, Canopy=8, All=15 }
         internal static Treatment Review { get; private set; } = Treatment.All;
@@ -29,31 +35,25 @@ namespace Vastcore.RegionMap
             holdWind=freeze;
             Shader.SetGlobalFloat("_FieldReferenceCanopy",(mask&Treatment.Canopy)==0?1:0);
         }
-        static bool Argument()
-        {
-            string[] args=Environment.GetCommandLineArgs();
-            int i=Array.IndexOf(args,"-regionHarvest");
-            return i>=0 && i+1<args.Length && args[i+1]=="true";
-        }
-
         const int Variants=4;
         const int Crown=0, Panicle=1, Turf=2, Thin=3, Wheat=4, Rows=5, Heads=6;
-        readonly Mesh[] meshes=new Mesh[7*Variants];
-        readonly List<Matrix4x4>[] batches=new List<Matrix4x4>[7*Variants];
+        Mesh[] meshes;
+        List<Matrix4x4>[] batches;
         Material material;
         RegionChunkStreamer stream;
         Camera eye;
         Func<bool> onGround;
         Vector3 cameraPosition;
         double east,south;
-        bool first=true;
 
-        internal static void Attach(RegionChunkStreamer stream,Camera camera,Func<bool> active)
+        internal static RegionHarvestView Attach(RegionChunkStreamer stream,Camera camera,Func<bool> active,bool crops)
         {
             var view=stream.gameObject.AddComponent<RegionHarvestView>();
             view.stream=stream;
             view.eye=camera;
             view.onGround=active;
+            if(crops) view.PrepareFields=RegionChunkBuilder.PrepareFields;
+            return view;
         }
 
         void Start()
@@ -62,6 +62,8 @@ namespace Vastcore.RegionMap
             // The referenced material keeps the instanced variants in the built Player.
             material=new Material(Resources.Load<Material>("RegionMap3D/RegionHarvest")) { enableInstancing=true };
             material.SetFloat("_OrganStudy",1);
+            meshes=new Mesh[(CropsEnabled ? Heads+1 : Wheat)*Variants];
+            batches=new List<Matrix4x4>[meshes.Length];
             for(int i=0;i<meshes.Length;i++)
             {
                 uint seed=(uint)(8+i%Variants*13);
@@ -75,21 +77,53 @@ namespace Vastcore.RegionMap
 
         void OnDestroy()
         {
-            foreach(var m in meshes) if(m) Destroy(m);
+            if(meshes!=null) foreach(var m in meshes) if(m) Destroy(m);
             if(material) Destroy(material);
         }
 
-        void LateUpdate()
+        internal void ResetLanding()
         {
-            if(!eye || !eye.enabled || !stream || stream.Coordinates==null || !onGround() || !SystemInfo.supportsInstancing) return;
-            cameraPosition=eye.transform.position;
+            groundStart=null;
+            FirstGrassSeconds=null;
+            AwaitingCollection=false;
+            LastBuildMs=0;
+            SubmittedInstances=0;
+            SubmittedTriangles=0;
+        }
+
+        void LateUpdate() => SubmitVegetation(eye && eye.enabled ? eye : null);
+
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+        // The review submits a render request itself, even with automatic camera rendering off.
+        internal bool SubmitForReview(Camera camera) =>
+            isActiveAndEnabled && camera && meshes!=null && SubmitVegetation(camera);
+#endif
+
+        // True only for grass submitted to this camera in this call. A wheat-only batch does not count.
+        bool SubmitVegetation(Camera camera)
+        {
+            if(!stream || stream.Coordinates==null || !onGround())
+            {
+                ResetLanding();
+                return false;
+            }
+            double start=Time.realtimeSinceStartupAsDouble;
+            groundStart??=start;
+            LastBuildMs=0;
+            SubmittedInstances=0;
+            SubmittedTriangles=0;
+            AwaitingCollection=false;
+            if(!camera || !SystemInfo.supportsInstancing) return false;
+            AwaitingCollection=!FirstGrassSeconds.HasValue && stream.PendingBuildCount>0;
+            cameraPosition=camera.transform.position;
             east=stream.Coordinates.OriginEastM;
             south=stream.Coordinates.OriginSouthM;
-            if(Math.Abs(cameraPosition.y-stream.SampleGroundHeight(east+cameraPosition.x,south-cameraPosition.z))>53) return;
+            if(Math.Abs(cameraPosition.y-stream.SampleGroundHeight(east+cameraPosition.x,south-cameraPosition.z))>53) return false;
             foreach(var b in batches) b.Clear();
-            Collect();
+            Collect(camera.transform.forward);
             material.SetFloat("_Phase",holdWind?2:Time.time);
             int total=0;
+            bool submittedGrass=false;
             long triangles=0;
             for(int i=0;i<meshes.Length;i++)
             {
@@ -97,19 +131,23 @@ namespace Vastcore.RegionMap
                 if(list.Count==0) continue;
                 total+=list.Count;
                 triangles+=meshes[i].GetIndexCount(0)/3*list.Count;
-                var rp=new RenderParams(material) {camera=eye,receiveShadows=true,
+                var rp=new RenderParams(material) {camera=camera,receiveShadows=true,
                     shadowCastingMode=i/Variants==Crown || i/Variants==Wheat ? ShadowCastingMode.On:ShadowCastingMode.Off,
                     lightProbeUsage=LightProbeUsage.Off};
                 for(int k=0;k<list.Count;k+=500)
                     Graphics.RenderMeshInstanced(rp,meshes[i],0,list,Math.Min(500,list.Count-k),k);
+                if(i<Wheat*Variants) submittedGrass=true;
+                if(submittedGrass && !FirstGrassSeconds.HasValue)
+                {
+                    double elapsed=Time.realtimeSinceStartupAsDouble-groundStart.Value;
+                    if(elapsed>0) FirstGrassSeconds=elapsed;
+                    AwaitingCollection=false;
+                }
             }
             SubmittedTriangles=triangles;
             SubmittedInstances=total;
-            if(first && total>0)
-            {
-                Debug.Log($"[Harvest] first ground {total} instances, {triangles} triangles");
-                first=false;
-            }
+            LastBuildMs=(float)((Time.realtimeSinceStartupAsDouble-start)*1000);
+            return submittedGrass;
         }
 
         public long SubmittedTriangles { get; private set; }
@@ -123,11 +161,23 @@ namespace Vastcore.RegionMap
             if(chunk==null) return false;
             int u=(int)((x+1-chunk.MinEastM)/2), v=(int)((z+1-chunk.MinSouthM)/2);
             int i=u+v*chunk.Resolution;
-            return RegionFieldGrid.Valid(chunk.TerrainData,i) &&
-                (chunk.TerrainData.Fields?.Cells[i].Crop??0)==0;
+            return RegionFieldGrid.Valid(chunk.TerrainData,i) && FieldAt(chunk.TerrainData,i).Crop==0;
         }
 
-        void Collect()
+        RegionFieldGrid.Cell FieldAt(RegionData data,int index) =>
+            CropsEnabled && data.Fields!=null ? data.Fields.Cells[index] : default;
+
+        internal bool TryGetPlantingCell(RegionData data,int index,out RegionFieldGrid.Cell cell,out bool fringe)
+        {
+            cell=FieldAt(data,index);
+            fringe=!RegionFieldGrid.Valid(data,index);
+            if(fringe && (data.Biome[index]!=RegionBiome.Rock || data.Height[index]<=1 ||
+                data.LakeDepth[index]>0 || (data.WaterCoverage?[index]??0)>=.01f ||
+                (data.StructureCoverage?[index]??0)>=.01f)) return false;
+            return !(cell.Track>.28f && cell.Crop!=1) && cell.Crop!=3;
+        }
+
+        void Collect(Vector3 view)
         {
             int near=0,middleBand=0,outer=0,tip=0;
             bool detail=(Review&Treatment.Detail)!=0;
@@ -135,24 +185,19 @@ namespace Vastcore.RegionMap
             bool keepHeight=(Review&Treatment.Height)!=0;
             uint salt=(uint)stream.Region.Spec.Seed;
             int x0=(int)Math.Floor(east+cameraPosition.x),z0=(int)Math.Floor(south-cameraPosition.z);
-            var view=eye.transform.forward;
-            for(int z=z0-43;z<=z0+43;z++)
-            for(int x=x0-43;x<=x0+43;x++)
+            int radius=CropsEnabled?43:19;
+            for(int z=z0-radius;z<=z0+radius;z++)
+            for(int x=x0-radius;x<=x0+radius;x++)
             {
                 float dx=(float)(x+.5-east)-cameraPosition.x, dz=(float)(south-z-.5)-cameraPosition.z;
                 float r=Mathf.Sqrt(dx*dx+dz*dz);
-                if(r>42.72f || view.x*dx+view.z*dz<.36f*r-2f-12f*Mathf.Abs(view.y)) continue;
+                if(r>(CropsEnabled?42.72f:19f) || view.x*dx+view.z*dz<.36f*r-2f-12f*Mathf.Abs(view.y)) continue;
                 var chunk=stream.NearChunkAt(x+.5,z+.5);
                 if(chunk==null) continue;
                 var data=chunk.TerrainData;
                 int gx=(int)((x+1-chunk.MinEastM)/2), gz=(int)((z+1-chunk.MinSouthM)/2);
                 int index=gx+gz*chunk.Resolution;
-                bool fringe=!RegionFieldGrid.Valid(data,index);
-                if(fringe && (r>14 || data.Biome[index]!=RegionBiome.Rock || data.Height[index]<=1 ||
-                    data.LakeDepth[index]>0 || (data.WaterCoverage?[index]??0)>=.01f ||
-                    (data.StructureCoverage?[index]??0)>=.01f)) continue;
-                var cell=data.Fields?.Cells[index]??default;
-                if((cell.Track>.28f && cell.Crop!=1) || cell.Crop==3) continue;
+                if(!TryGetPlantingCell(data,index,out var cell,out bool fringe) || (fringe && r>14)) continue;
                 bool grain=cell.Crop==1;
                 if(!grain && r>19) continue;
                 float h=data.Height[index];
