@@ -432,7 +432,7 @@ namespace Vastcore.RegionMap
         /// </summary>
         private static RegionData BuildDetailData(RegionData region, double minEastM, double minSouthM,
             float sizeMeters, int n, float cell, out Func<int, int, float> sampleOutside, out RegionChunkWater waterOut,
-            out Func<double, double, float, float> sampleDetailHeight)
+            out Func<double, double, float, float> sampleDetailHeight, int haloOnly=0)
         {
             var data = NewWindow(region, minEastM, minSouthM, n, cell);
             data.WaterCoverage = new float[n * n];
@@ -441,7 +441,7 @@ namespace Vastcore.RegionMap
                 ? RegionDetailBuilder.BuildWaterWindow(region, minEastM, minSouthM, sizeMeters, rivers: true)
                 : null;
             if (window != null && window.Empty) window = null;
-            RegionChunkWater surface = window != null ? new RegionChunkWater(n) : null;
+            RegionChunkWater surface = window != null && haloOnly==0 ? new RegionChunkWater(n) : null;
 
             int coarse = region.Resolution;
             float coarseCell = region.CellMeters;
@@ -483,6 +483,10 @@ namespace Vastcore.RegionMap
                 double worldY = minSouthM + y * (double)cell;
                 for (int x = 0; x < n; x++)
                 {
+                    // The inner chunk already exists. Preserve its outermost ring
+                    // for the central differences just outside it.
+                    if (haloOnly>0 && x==haloOnly+1 && y>haloOnly && y<n-1-haloOnly)
+                        x=n-1-haloOnly;
                     int idx = x + y * n;
                     double worldX = minEastM + x * (double)cell;
                     WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
@@ -517,11 +521,14 @@ namespace Vastcore.RegionMap
                         {
                             water[idx] = cover;
                         }
-                        surface.Level[idx] = level;
-                        surface.Kind[idx] = kind;
-                        surface.FlowEast[idx] = flowEast;
-                        surface.FlowSouth[idx] = flowSouth;
-                        surface.Rapid[idx] = rapid;
+                        if(surface!=null)
+                        {
+                            surface.Level[idx] = level;
+                            surface.Kind[idx] = kind;
+                            surface.FlowEast[idx] = flowEast;
+                            surface.FlowSouth[idx] = flowSouth;
+                            surface.Rapid[idx] = rapid;
+                        }
                     }
                     else if (nearLake > 0.05f && baseH > 0f)
                     {
@@ -546,6 +553,8 @@ namespace Vastcore.RegionMap
                 for (int x = 0; x < n; x++)
                 {
                     int i = x + y * n;
+                    if(haloOnly>0 && x>=haloOnly && x<n-haloOnly && y>=haloOnly && y<n-haloOnly)
+                        continue;
                     if (height[i] <= 0f) { biome[i] = RegionBiome.Ocean; continue; }
                     landCount++;
                     if (lake[i] > 0f) { biome[i] = RegionBiome.Lake; continue; }
@@ -576,7 +585,7 @@ namespace Vastcore.RegionMap
             const int pad=RegionFieldGrid.Pad, step=RegionFieldGrid.Step;
             int n=chunk.Resolution, full=n+2*pad;
             int left=(int)chunk.MinEastM, top=(int)chunk.MinSouthM;
-            var extended=BuildDetailData(region,left-pad*step,top-pad*step,(full-1)*step,full,step,out _,out _,out _);
+            var extended=BuildDetailData(region,left-pad*step,top-pad*step,(full-1)*step,full,step,out _,out _,out _,pad);
             bool Sample(int e,int s,out float height)
             {
                 int x=(e-left)/step, y=(s-top)/step;

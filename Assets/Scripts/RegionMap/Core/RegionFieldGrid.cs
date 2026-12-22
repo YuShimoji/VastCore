@@ -89,15 +89,17 @@ namespace Vastcore.RegionMap
             for(int z=Radius;z<n-Radius;z++)
             for(int x=Radius;x<n-Radius;x++)
             {
-                int good=0;
+                if(!gentle[x,z]) continue;
                 bool clear=true;
+                for(int b=-1;b<=1 && clear;b++)
+                for(int a=-1;a<=1;a++)
+                    if(!valid[x+a,z+b]) {clear=false;break;}
+                if(!clear) continue;
+                int good=0;
                 for(int b=-3;b<=3;b++)
                 for(int a=-3;a<=3;a++)
-                {
                     if(gentle[x+a,z+b]) good++;
-                    if(Math.Abs(a)<=1 && Math.Abs(b)<=1 && !valid[x+a,z+b]) clear=false;
-                }
-                if(!clear || !gentle[x,z] || good<35) continue;
+                if(good<35) continue;
                 eligibleCell[x,z]=true;
                 var candidate=Parcel(west+(x-Pad)*Step,north+(z-Pad)*Step);
                 if(candidate.margin>=2) idsAt[x,z]=(candidate.row,candidate.col);

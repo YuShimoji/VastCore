@@ -73,6 +73,14 @@ namespace Vastcore.RegionMap.Quality
             var ids=new HashSet<(int,int)>();
             string file=Path.Combine(folder,"seed"+region.Spec.Seed+"-"+p.Label);
             using var csv=new StreamWriter(file+".csv");
+            // Version comparisons must use the actual placement inputs, not the
+            // rounded presentation columns or two instances of today's algorithm.
+            using var exact=new BinaryWriter(File.Create(file+".cells"));
+            exact.Write(region.Spec.Seed);
+            exact.Write(west);
+            exact.Write(north);
+            exact.Write(Step);
+            exact.Write(Size);
             csv.WriteLine("east,south,eligible,crop,row,column,angleRadians,phaseCycles,edgeM,access,slopeDeg");
             for(int j=0;j<Size;j++)
             for(int i=0;i<Size;i++)
@@ -87,6 +95,14 @@ namespace Vastcore.RegionMap.Quality
                 if(crop>0) { fields++; ids.Add((plot.row,plot.col)); }
                 var owner=Get(planner.ChunkAt(RegionChunkRing.Near,e,s));
                 var live=At(owner,e,s);
+                exact.Write(live.Eligible);
+                exact.Write(live.Crop);
+                exact.Write(live.Row);
+                exact.Write(live.Column);
+                exact.Write(live.Angle);
+                exact.Write(live.Phase);
+                exact.Write(live.Margin);
+                exact.Write(live.Track);
                 if(!live.Equals(cell)) different++;
                 if(live.Track>.28f) access++;
                 double slope=Math.Atan(owner.SlopeAt(e,s))*180/Math.PI;
