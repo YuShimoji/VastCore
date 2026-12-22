@@ -315,6 +315,8 @@ Props Proof は同じ配置に `DS011_Props_Proof`（仮形状）と `DS011_Prop
 - 頂点の**位置と seed だけ**から移動量を決め、頂点番号を使わない。LODで頂点数が違っても輪郭が揃う。
 - 上限を超えた量は丸めずに拒否する。全て0なら入力と完全に一致する。法線は変形の局所の傾きから計算し直す。
 - 焼く時だけ掛ける。実行時の処理は増やさない。
+- 式とハッシュの正本は [RegionPropDeform.cs](../../Assets/Scripts/RegionMap/Core/RegionPropDeform.cs)・[RegionPropRecipe.cs](../../Assets/Scripts/RegionMap/Core/RegionPropRecipe.cs)（FNV-1a 32ビット、傾く向きは +X）。他言語へ写す時は `RegionPropRecipeTests` の固定値（seed 1200・変種 2）と一致させる。凹凸は3軸独立・3段の値ノイズ。
+- 全LODに同じ根元と変形前の寸法を渡す。LODごとの外形から測ると変形量がずれる。
 
 ### 10.4 `worldMatrix`（要る物の表）
 

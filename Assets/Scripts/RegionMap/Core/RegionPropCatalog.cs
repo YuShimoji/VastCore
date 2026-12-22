@@ -228,6 +228,8 @@ namespace Vastcore.RegionMap
         public string[] BiomeTags = Array.Empty<string>();
         /// <summary>生態プロファイルの層の役割（tussock / shrub / outcrop / tree など）。空なら散布のプールに入らない。</summary>
         public string EcologyRole = "";
+        public string Lifecycle = "candidate";
+        public string DeformClass = "none";
         public readonly Dictionary<string, float> StructureTags = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
         public RegionPropDimensions DimensionsM = new RegionPropDimensions();
         /// <summary>破損・倒壊・群落・別規模モジュールなど、原型代表と異なる寸法を持つ変種の寸法（m）。</summary>
@@ -278,6 +280,17 @@ namespace Vastcore.RegionMap
         public readonly Dictionary<string, string> VariationAxes = new Dictionary<string, string>(StringComparer.Ordinal);
         public readonly List<RegionPropDomain> Domains = new List<RegionPropDomain>();
         public readonly List<RegionPropDefinition> Props = new List<RegionPropDefinition>();
+        private readonly Dictionary<string, Dictionary<string, object>> _deformLimits =
+            new Dictionary<string, Dictionary<string, object>>(StringComparer.Ordinal);
+
+        public double DeformLimit(string deformClass, string operation)
+        {
+            if (_deformLimits.TryGetValue(deformClass, out var limits) &&
+                limits.TryGetValue(operation, out var value) && value is double limit && limit >= 0 && limit <= 1)
+                return limit;
+            if (deformClass == "none") return 0;
+            throw new FormatException("Missing or invalid deformStandard.maxAmount: " + deformClass + "." + operation);
+        }
 
         private readonly Dictionary<string, RegionPropDefinition> _byId = new Dictionary<string, RegionPropDefinition>(StringComparer.Ordinal);
 
@@ -358,6 +371,11 @@ namespace Vastcore.RegionMap
                 LastUpdated = GetString(root, "lastUpdated"),
                 Project = GetString(root, "project")
             };
+
+            if (TryGetDict(root, "deformStandard", out var standard) && TryGetDict(standard, "maxAmount", out var classes))
+                foreach (var entry in classes)
+                    if (entry.Value is Dictionary<string, object> limits)
+                        catalog._deformLimits.Add(entry.Key, limits);
 
             if (TryGetDict(root, "technicalStandards", out Dictionary<string, object> ts))
                 catalog.TechnicalStandards = ParseTechnicalStandards(ts);
@@ -458,6 +476,8 @@ namespace Vastcore.RegionMap
                 PivotRule = ParsePivotRule(GetString(p, "pivotRule", "stackable_upright")),
                 LodTier = GetString(p, "lodTier", "tierM"),
                 EcologyRole = GetString(p, "ecologyRole", ""),
+                Lifecycle = GetString(p, "lifecycle", "candidate"),
+                DeformClass = GetString(p, "deformClass", "none"),
                 MeshVariants = GetStringArray(p, "meshVariants"),
                 MaterialVariants = GetStringArray(p, "materialVariants")
             };
