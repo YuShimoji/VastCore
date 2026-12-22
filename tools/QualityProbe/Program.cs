@@ -27,6 +27,7 @@ namespace Vastcore.RegionMap.Quality
             string commit = "";
             HashSet<string> only = null;
             bool mid = false;
+            bool parcels = false;
             string at = null;
             for (int a = 0; a < args.Length; a++)
             {
@@ -54,6 +55,7 @@ namespace Vastcore.RegionMap.Quality
                         }
                     // 中間層の試作（DS-017 6 節）
                     case "--mid": mid = true; break;
+                    case "--parcels": parcels = true; break;
                     // 決まった地点だけを測る（地図座標）：--at "16.57,28.10;84.62,27.91"。同じ場所の前後を数十秒で比べる
                     case "--at": at = value; a++; break;
                     case "--mountain": spec.MountainAmount = float.Parse(value, CultureInfo.InvariantCulture); a++; break;
@@ -74,6 +76,8 @@ namespace Vastcore.RegionMap.Quality
                 }
             }
 
+            if (parcels && (string.IsNullOrWhiteSpace(at) || only != null || mid))
+                throw new ArgumentException("--parcels requires --at and cannot be combined with --only or --mid");
             Directory.CreateDirectory(outDir);
             var clock = Stopwatch.StartNew();
             Console.WriteLine($"generate seed {spec.Seed} res {spec.Resolution} modern {spec.ModernDevelopment}");
@@ -88,6 +92,11 @@ namespace Vastcore.RegionMap.Quality
             string tag = "seed" + spec.Seed;
 
             var points = at != null ? SamplePoints.At(region, at) : SamplePoints.Pick(region, grid, sites);
+            if (parcels)
+            {
+                foreach (SamplePoint p in points) FieldParcelProbe.Write(region, p, outDir);
+                return 0;
+            }
             var cover = new SurfaceCoverProbe(region, tag, sink, only);
             if (only != null)
             {
