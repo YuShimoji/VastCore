@@ -93,6 +93,7 @@ namespace Vastcore.RegionMap
         {
             RegionOrchardGrass.MeadowCounts=default;
             meadow?.Reset();
+            chosenFor=null;
             groundStart=null;
             FirstGrassSeconds=null;
             AwaitingCollection=false;
@@ -130,9 +131,23 @@ namespace Vastcore.RegionMap
             east=stream.Coordinates.OriginEastM;
             south=stream.Coordinates.OriginSouthM;
             if(Math.Abs(cameraPosition.y-stream.SampleGroundHeight(east+cameraPosition.x,south-cameraPosition.z))>53) return false;
-            foreach(var b in batches) b.Clear();
-            GeometryUtility.CalculateFrustumPlanes(camera,planes);
-            Collect(camera.transform.forward);
+            bool reuse=CanReuse(camera);
+            if(meadow!=null && !(reuse && meadow.Complete))
+            {
+                // While tiles are still being planted, show them in steps, not every frame.
+                meadow.Prepare(this);
+                if(meadow.Complete || Time.frameCount-chosenFrame>=RefillFrames) reuse=false;
+            }
+            if(!reuse)
+            {
+                chosenFrame=Time.frameCount;
+                foreach(var b in batches) b.Clear();
+                GeometryUtility.CalculateFrustumPlanes(camera,planes);
+                // Room for the camera to move before the next selection.
+                for(int i=0;i<planes.Length;i++) planes[i].distance+=ReuseMargin;
+                Collect(camera.transform.forward);
+                meadow?.Select(this);
+            }
             material.SetFloat("_Phase",holdWind?2:Time.time);
             int total=0;
             int nearCount=0;
@@ -150,8 +165,8 @@ namespace Vastcore.RegionMap
                     Graphics.RenderMeshInstanced(rp,meshes[i],0,list,Math.Min(BatchSize,list.Count-k),k);
                 if(i<Wheat*Variants) nearCount+=list.Count;
             }
-            if(meadow!=null) meadow.Submit(this,camera,ref total,ref triangles);
-            RegionOrchardGrass.MeadowCounts=(nearCount,meadow?.Middle.Count??0,meadow?.Far.Count??0);
+            meadow?.Submit(this,camera,ref total,ref triangles);
+            RegionOrchardGrass.MeadowCounts=(nearCount,meadow==null?0:meadow.Middle.Count+meadow.Turf.Count,meadow?.Far.Count??0);
             var counts=RegionOrchardGrass.MeadowCounts;
             bool submittedGrass=counts.near+counts.middle+counts.far>0;
             if(submittedGrass && !FirstGrassSeconds.HasValue)

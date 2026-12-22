@@ -20,10 +20,50 @@ namespace Vastcore.RegionMap
         const int NearTriangles=15*15*2*(268*48+1814*8)+NearLimit*416;
         // One partial batch per mesh at most, the rest must be full.
         const int MiddleLimit=8192, MiddleTriangles=640000, MiddleCalls=(MiddleLimit-1)/BatchSize+2*Variants;
+        const int TurfLimit=6144, TurfTriangles=TurfLimit*36, TurfCalls=(TurfLimit-1)/BatchSize+Variants;
         const int FarLimit=6144, FarTriangles=FarLimit*36, FarCalls=(FarLimit-1)/BatchSize+Variants;
         readonly Plane[] planes=new Plane[6];
         MeadowCache meadow;
         static readonly bool BandsEnabled=ReadBands();
+
+        // Which plants to draw depends on the camera only; wind is in the shader. Keep
+        // the selection until the camera has moved enough to see it, for every band at
+        // once, so that a plant at a seam never has two owners or none.
+        const float ReuseMoveM=.3f, ReuseTurnDeg=1, ReuseMargin=.8f;
+        const int RefillFrames=8;
+        int chosenFrame;
+        Camera chosenFor;
+        Vector3 chosenPosition;
+        Quaternion chosenRotation;
+        double chosenEast,chosenSouth;
+        float chosenFov,chosenAspect;
+        readonly RegionChunkData[] chosenChunks=new RegionChunkData[4];
+
+        bool CanReuse(Camera camera)
+        {
+            var rotation=camera.transform.rotation;
+            bool same=!CropsEnabled && chosenFor==camera &&
+                chosenEast==east && chosenSouth==south &&
+                chosenFov==camera.fieldOfView && chosenAspect==camera.aspect &&
+                (chosenPosition-cameraPosition).sqrMagnitude<ReuseMoveM*ReuseMoveM &&
+                Quaternion.Angle(chosenRotation,rotation)<ReuseTurnDeg;
+            // Chunks are 512 m, so the corners reach every one that a band can touch.
+            for(int i=0;i<4;i++)
+            {
+                var chunk=stream.NearChunkAt(east+cameraPosition.x+(i%2==0?-160:160),south-cameraPosition.z+(i<2?-160:160));
+                same&=chosenChunks[i]==chunk;
+                chosenChunks[i]=chunk;
+            }
+            if(same) return true;
+            chosenFor=camera;
+            chosenPosition=cameraPosition;
+            chosenRotation=rotation;
+            chosenEast=east;
+            chosenSouth=south;
+            chosenFov=camera.fieldOfView;
+            chosenAspect=camera.aspect;
+            return false;
+        }
 
         static bool ReadBands()
         {
@@ -145,12 +185,16 @@ namespace Vastcore.RegionMap
             public float Height,CellHeight,Scale,Spread,Transition,Lottery,End;
             public Quaternion Rotation;
             public int Variant;
+            public bool Turf;
         }
 
         sealed class MeadowCache
         {
             // Near chunks are 512 m and aligned to the same origin as these tiles.
             const int Side=8, Radius=19, Span=2*Radius+1, PerFrame=32;
+            const double FillSeconds=.002;
+            // Per square metre: two panicles, then two low tufts that stand in for the understory.
+            const int Slots=4, Kinds=4;
             struct Tile
             {
                 public int X,Z,Count;
@@ -158,13 +202,13 @@ namespace Vastcore.RegionMap
                 public float Low,High;
             }
             readonly Tile[] tiles=new Tile[Span*Span];
-            readonly Plant[] plants=new Plant[Span*Span*Side*Side*2];
+            readonly Plant[] plants=new Plant[Span*Span*Side*Side*Slots];
             readonly Vector2Int[] offsets=new Vector2Int[Span*Span];
-            readonly Mesh[] models=new Mesh[3*Variants];
-            readonly Bounds[] bounds=new Bounds[3*Variants];
-            readonly int[] costs=new int[3*Variants];
-            readonly List<Matrix4x4>[] groups=new List<Matrix4x4>[3*Variants];
-            public readonly Nearest Middle=new Nearest(MiddleLimit),Far=new Nearest(FarLimit);
+            readonly Mesh[] models=new Mesh[Kinds*Variants];
+            readonly int[] costs=new int[Kinds*Variants];
+            readonly List<Matrix4x4>[] groups=new List<Matrix4x4>[Kinds*Variants];
+            public readonly Nearest Middle=new Nearest(MiddleLimit),Far=new Nearest(FarLimit),Turf=new Nearest(TurfLimit);
+            public bool Complete { get; private set; }
             bool populated;
             int frame=-1,built;
 
@@ -179,10 +223,10 @@ namespace Vastcore.RegionMap
                     uint seed=MeadowSeed(i%Variants);
                     models[i]=i<Variants ? view.meshes[Panicle*Variants+i] :
                         i<2*Variants ? RegionOrchardGrass.BuildMeadowPanicleLod(seed) :
-                        RegionOrchardGrass.BuildMeadowClump(seed);
-                    bounds[i]=models[i].bounds;
+                        i<3*Variants ? RegionOrchardGrass.BuildMeadowClump(seed) :
+                        RegionOrchardGrass.BuildMeadowTurf(seed);
                     costs[i]=(int)models[i].GetIndexCount(0)/3;
-                    groups[i]=new List<Matrix4x4>(i<2*Variants ? MiddleLimit : FarLimit);
+                    groups[i]=new List<Matrix4x4>(i<2*Variants ? MiddleLimit : i<3*Variants ? FarLimit : TurfLimit);
                 }
             }
 
@@ -212,10 +256,12 @@ namespace Vastcore.RegionMap
                     if(slope>.86f) continue;
                     float wet=Mathf.Clamp01(data.Moisture[index]);
                     float density=RegionOrchardGrass.PatchDensity(x+.5f,z+.5f,wet,slope,salt);
-                    for(int j=0;j<2;j++)
+                    for(int j=0;j<Slots;j++)
                     {
+                        bool turf=j>=2;
                         var root=new MeadowRoot(x,z,j,salt);
-                        if(!root.TrySpread(x,z,wet,slope,salt,density,out float spread) || !root.PanicleAt(spread)) continue;
+                        if(!root.TrySpread(x,z,wet,slope,salt,density,out float spread) ||
+                            (!turf && !root.PanicleAt(spread))) continue;
                         double e=x+(double)root.U,s=z+(double)root.V;
                         if(chunk.StreetNetwork!=null && chunk.StreetNetwork.SurfaceAt((float)e,(float)s,
                             chunk.StreetLevel.At(e,s),chunk.StreetEntrances,out _)) continue;
@@ -225,7 +271,7 @@ namespace Vastcore.RegionMap
                         var normal=new Vector3(normals[n],normals[n+1],-normals[n+2]);
                         var rot=Quaternion.FromToRotation(Vector3.up,normal)*Quaternion.Euler(0,root.Yaw(spread,slope),0);
                         plants[start+tile.Count++]=new Plant {
-                            East=e,South=s,Height=h,CellHeight=data.Height[index],Variant=root.Variant,
+                            East=e,South=s,Height=h,CellHeight=data.Height[index],Variant=root.Variant,Turf=turf,
                             Scale=root.PanicleScale(spread)*(1-cell.Track),Spread=spread,Rotation=rot,
                             Transition=RegionNoise.Hash01(x,z,root.Key+11),
                             Lottery=RegionNoise.Hash01(x,z,root.Key+12),
@@ -237,8 +283,11 @@ namespace Vastcore.RegionMap
                 }
             }
 
-            void Gather(RegionHarvestView view)
+            // Nearest tiles first, within a time limit for each frame.
+            public void Prepare(RegionHarvestView view)
             {
+                Complete=true;
+                double until=Time.realtimeSinceStartupAsDouble+FillSeconds;
                 if(frame!=Time.frameCount) { frame=Time.frameCount; built=0; }
                 populated=true;
                 int cx=(int)Math.Floor((view.east+view.cameraPosition.x)/Side);
@@ -248,31 +297,39 @@ namespace Vastcore.RegionMap
                     int tx=cx+offset.x,tz=cz+offset.y;
                     int slot=((tz%Span+Span)%Span)*Span+(tx%Span+Span)%Span;
                     ref var tile=ref tiles[slot];
-                    int start=slot*Side*Side*2;
+                    int start=slot*Side*Side*Slots;
                     int x=tx*Side,z=tz*Side;
                     var chunk=view.stream.NearChunkAt(x+.5,z+.5);
                     if(chunk==null) { tile=default; continue; }
                     if(tile.Chunk!=chunk || tile.X!=tx || tile.Z!=tz)
                     {
-                        if(built>=PerFrame) { tile=default; continue; }
+                        if(built>=PerFrame || Time.realtimeSinceStartupAsDouble>until) { tile=default; Complete=false; continue; }
                         Fill(view,chunk,tx,tz,start,ref tile);
                         built++;
                     }
+                }
+            }
+
+            void Gather(RegionHarvestView view)
+            {
+                for(int slot=0;slot<tiles.Length;slot++)
+                {
+                    ref var tile=ref tiles[slot];
                     if(tile.Count==0) continue;
+                    int start=slot*Side*Side*Slots,x=tile.X*Side,z=tile.Z*Side;
                     var centre=new Vector3((float)(x+Side/2-view.east),(tile.Low+tile.High)*.5f,
                         (float)(view.south-z-Side/2));
                     var box=new Bounds(centre,new Vector3(Side+6,tile.High-tile.Low+6,Side+6));
                     if(!GeometryUtility.TestPlanesAABB(view.planes,box)) continue;
-                    for(int i=start;i<start+tile.Count;i++) Select(view,in plants[i]);
+                    for(int i=start;i<start+tile.Count;i++) Consider(view,in plants[i]);
                 }
             }
 
-            void Select(RegionHarvestView view,in Plant p)
+            void Consider(RegionHarvestView view,in Plant p)
             {
                 if(!TryPose(in p,view.east,view.south,view.cameraPosition,out var item)) return;
-                if(!Visible(view.planes,bounds[item.Group],item.Matrix)) return;
                 item.Triangles=costs[item.Group];
-                (item.Group>=2*Variants ? Far : Middle).Add(item);
+                (p.Turf ? Turf : item.Group>=2*Variants ? Far : Middle).Add(item);
             }
 
             static bool TryPose(in Plant p,double originEast,double originSouth,Vector3 camera,out Instance item)
@@ -285,17 +342,18 @@ namespace Vastcore.RegionMap
                 float dx=(float)(x+.5-originEast)-camera.x;
                 float dz=(float)(originSouth-z-.5)-camera.z;
                 float dist=RootDistance(dx,dz,(float)(p.East-x),(float)(p.South-z),p.CellHeight-camera.y);
+                if(p.Turf) return TryTurf(in p,dist,foot,out item);
                 int level=Level(dist,p.Transition);
                 if(level<=0 || dist>=p.End) return false;
                 bool far=level==3;
-                float keep=far ? Mathf.Lerp(.24f,.12f,Mathf.InverseLerp(60,138,dist)) :
-                    Mathf.Lerp(1,.45f,Mathf.InverseLerp(26,60,dist));
+                float keep=far ? Mathf.Lerp(.45f,.25f,Mathf.InverseLerp(60,138,dist)) :
+                    Mathf.Lerp(1,.6f,Mathf.InverseLerp(26,60,dist));
                 if(p.Lottery>=keep) return false;
                 Vector3 size;
                 if(far)
                 {
                     float width=.9f+.56f*p.Spread;
-                    size=new Vector3(width,.5f+.75f*p.Spread,width);
+                    size=new Vector3(width,.4f+.42f*p.Spread,width);
                 }
                 else
                 {
@@ -310,16 +368,37 @@ namespace Vastcore.RegionMap
                 return true;
             }
 
-            public void Submit(RegionHarvestView view,Camera camera,ref int total,ref long triangles)
+            // Takes over from the near understory, which shrinks to nothing from 11 to 18 m.
+            static bool TryTurf(in Plant p,float dist,Vector3 foot,out Instance item)
+            {
+                item=default;
+                float keep=Mathf.Lerp(1,.45f,Mathf.InverseLerp(26,72,dist));
+                if(dist<=13 || dist>=76 || p.Lottery>=keep) return false;
+                float width=(1+.4f*p.Spread)*Mathf.Sqrt(1/keep);
+                float grow=Mathf.InverseLerp(13,19,dist)*Mathf.InverseLerp(76,66,dist);
+                item.Distance=dist;
+                item.Group=3*Variants+p.Variant;
+                item.Matrix=Matrix4x4.TRS(foot,p.Rotation,new Vector3(width,.6f+.6f*p.Spread,width)*Mathf.Max(grow,.05f));
+                return true;
+            }
+
+            public void Select(RegionHarvestView view)
             {
                 Middle.Clear();
                 Far.Clear();
+                Turf.Clear();
                 Gather(view);
                 Middle.Trim(MiddleTriangles);
                 Far.Trim(FarTriangles);
+                Turf.Trim(TurfTriangles);
                 foreach(var group in groups) group.Clear();
                 Batch(Middle);
                 Batch(Far);
+                Batch(Turf);
+            }
+
+            public void Submit(RegionHarvestView view,Camera camera,ref int total,ref long triangles)
+            {
                 var rp=new RenderParams(view.material) { camera=camera,receiveShadows=true,
                     shadowCastingMode=ShadowCastingMode.Off,lightProbeUsage=LightProbeUsage.Off };
                 for(int i=0;i<groups.Length;i++)
@@ -328,8 +407,8 @@ namespace Vastcore.RegionMap
                     for(int k=0;k<list.Count;k+=BatchSize)
                         Graphics.RenderMeshInstanced(rp,models[i],0,list,Math.Min(BatchSize,list.Count-k),k);
                 }
-                total+=Middle.Count+Far.Count;
-                triangles+=Middle.Triangles+Far.Triangles;
+                total+=Middle.Count+Far.Count+Turf.Count;
+                triangles+=Middle.Triangles+Far.Triangles+Turf.Triangles;
             }
 
             void Batch(Nearest band)

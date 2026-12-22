@@ -49,7 +49,14 @@ namespace Vastcore.RegionMap
             return plant.FinishGrass(seed);
         }
 
-        public static Mesh BuildMeadowClump(uint seed)
+        public static Mesh BuildMeadowClump(uint seed) =>
+            Clump(seed,.07f,.7f,.31f,.66f,new Color(.04f,.07f,.015f),new Color(.16f,.19f,.055f));
+
+        // Low tuft between the panicles of the middle band.
+        public static Mesh BuildMeadowTurf(uint seed) =>
+            Clump(seed,.032f,.42f,.2f,.42f,new Color(.05f,.085f,.018f),new Color(.2f,.23f,.06f));
+
+        static Mesh Clump(uint seed,float half,float tallest,float low,float high,Color dark,Color light)
         {
             var plant = new RegionOrchardGrass(seed, false);
             float phase = plant.Range(0, 6.28f);
@@ -57,19 +64,19 @@ namespace Vastcore.RegionMap
             {
                 float angle = phase + i * 2.4f;
                 var foot = Axis(angle) * (i == 0 ? 0 : plant.Range(.19f, .39f));
-                var hue = Color.Lerp(new Color(.045f,.066f,.014f), new Color(.2f,.19f,.055f), plant.Range(0,1));
+                var hue = Color.Lerp(dark, light, plant.Range(0,1));
                 for (int j = 0; j < 3; j++)
                 {
                     var dir = Axis(angle + j * 2.094f + plant.Range(-.36f,.36f));
                     var across = Vector3.Cross(Up, dir);
-                    float height = i == 0 && j == 0 ? .7f : plant.Range(.31f,.66f);
+                    float height = i == 0 && j == 0 ? tallest : plant.Range(low,high);
                     var tip = foot + Up * height + dir * plant.Range(.24f,.55f);
                     var knee = foot + Up * (.62f * height) + dir * .12f;
                     // Bent taper, two broad basal triangles and a pointed tip.
-                    plant.Point(foot-across*.115f, hue*.8f, 0, 0, 2, false);
-                    plant.Point(foot+across*.115f, hue*.8f, 1, 0, 2, false);
-                    plant.Point(knee-across*.092f, hue, 0, .62f, 2, false);
-                    plant.Point(knee+across*.092f, hue, 1, .62f, 2, true);
+                    plant.Point(foot-across*half, hue*.8f, 0, 0, 2, false);
+                    plant.Point(foot+across*half, hue*.8f, 1, 0, 2, false);
+                    plant.Point(knee-across*(.8f*half), hue, 0, .62f, 2, false);
+                    plant.Point(knee+across*(.8f*half), hue, 1, .62f, 2, true);
                     int next = plant.vertices.Count;
                     plant.Point(tip, hue, .5f, 1, 2, false);
                     plant.indices.Add(next-2);

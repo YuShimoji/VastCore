@@ -221,7 +221,11 @@ def export(path, mesh, mats, check):
     bpy.ops.object.select_all(action="DESELECT")
     ob.select_set(True)
     bpy.context.view_layer.objects.active = ob
+    # Metres and Y-up go into the vertices, not the root node: the instanced
+    # scatter draws meshes in root space and would otherwise get a 6 cm tree on its side.
     status = bpy.ops.export_scene.fbx(filepath=str(path), use_selection=True, bake_anim=False,
+                                      apply_unit_scale=True, apply_scale_options="FBX_SCALE_UNITS",
+                                      bake_space_transform=True, axis_forward="-Z", axis_up="Y",
                                       mesh_smooth_type="OFF", path_mode="RELATIVE", use_triangles=True)
     bpy.data.objects.remove(ob, do_unlink=True)
     bpy.data.meshes.remove(data)

@@ -8,6 +8,44 @@ namespace Vastcore.Tests.EditMode
     /// <summary>DS-011 の実アセットの差し替え口（RegionPropAssets）の選び方。</summary>
     public class RegionPropAssetsTests
     {
+        /// <summary>散布は根のノードの変換を捨てて頂点だけを描く。その経路で実寸になり、立っていること。</summary>
+        [Test]
+        public void ScatteredModels_AreLifeSizeInRootSpace()
+        {
+            var registry = Resources.Load<RegionPropAssetRegistry>("RegionMap3D/RegionPropAssetRegistry");
+            var wrong = new List<string>();
+            int measured = 0;
+            foreach (RegionPropDefinition prop in RegionPropCatalog.LoadDefault().Props)
+            {
+                if (string.IsNullOrEmpty(prop.EcologyRole)) continue;
+                var models = ((IRegionPropAssetSource)registry).Models(RegionPropAssets.DomainOf(prop.Id), prop.Id);
+                if (models == null) continue;
+                foreach (RegionPropModel model in models)
+                foreach (GameObject lod in new[] { model.Lod0, model.Lod1, model.Lod2 })
+                {
+                    if (lod == null) continue;
+                    float low = float.MaxValue, high = float.MinValue;
+                    foreach (MeshFilter filter in lod.GetComponentsInChildren<MeshFilter>(true))
+                    {
+                        Matrix4x4 local = lod.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                        Bounds b = filter.sharedMesh.bounds;
+                        for (int i = 0; i < 8; i++)
+                        {
+                            float y = local.MultiplyPoint3x4(b.center + Vector3.Scale(b.extents,
+                                new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))).y;
+                            low = Mathf.Min(low, y);
+                            high = Mathf.Max(high, y);
+                        }
+                    }
+                    measured++;
+                    float ratio = (high - low) / prop.DimensionsFor(model.Variant).Y;
+                    if (!(ratio > .25f && ratio < 4f)) wrong.Add(lod.name + " " + (high - low).ToString("0.000") + " m");
+                }
+            }
+            Assert.Greater(measured, 90);
+            Assert.IsEmpty(wrong, string.Join("\n", wrong));
+        }
+
         [Test]
         public void GroupModelFiles_PairsLodsAndKeepsSingleFiles()
         {

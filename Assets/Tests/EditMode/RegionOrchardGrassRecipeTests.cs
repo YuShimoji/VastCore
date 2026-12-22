@@ -113,6 +113,7 @@ namespace Vastcore.Tests.EditMode
         [TestCase("Middle",8,72)]
         [TestCase("Middle",8,352)]
         [TestCase("Far",4,36)]
+        [TestCase("Turf",4,36)]
         public void MeadowBudgetsKeepNearestRegardlessOfVisitOrder(string band,int groups,int cost)
         {
             var heap=View.GetNestedType("Nearest",BindingFlags.NonPublic);
@@ -163,8 +164,8 @@ namespace Vastcore.Tests.EditMode
                     var size=Size(points);
                     Assert.Greater(size.x,.3f);
                     Assert.Greater(size.z,.3f);
-                    Assert.GreaterOrEqual(size.y*.5f,.3f);
-                    Assert.LessOrEqual(size.y*1.25f,.91f);
+                    Assert.GreaterOrEqual(size.y*.4f,.25f);
+                    Assert.LessOrEqual(size.y*.82f,.91f);
                     var normal=Vector3.Cross(points[1]-points[0],points[2]-points[0]).normalized;
                     Assert.IsTrue(System.Array.Exists(points,p=>Mathf.Abs(Vector3.Dot(normal,p-points[0]))>.1f));
                 }
