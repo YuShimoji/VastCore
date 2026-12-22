@@ -808,20 +808,23 @@
               },
               {
                 "date": "2026-12-22",
-                "version": "SP-011 · G0 / VCL-005",
-                "kind": "草株・短草の比較と農地候補の地形診断",
-                "summary": "新規株は板の縁を解消。短草で隙間は減るが均一で端が四角く、細い茎も途切れる。通常ダイブへの適用なし。",
+                "version": "SP-011 / VCL-005 · 植生と区画の統合試作",
+                "kind": "自然草原・成熟麦・作業道を通常ダイブで比較",
+                "summary": "Dを制作基準に同数の短草を再配置し、麦を別造形。Aは窪地の作業道、Bは急斜面の左の麦畑が開く。遠景の反復、地表の露出と距離による密度差が残る。",
                 "links": [
-                  { "label": "Unity 4案と区画診断", "run": "meadow-comparison/index.html" },
-                  { "label": "20地点の形状", "run": "meadow-comparison/compare02/geometry.csv" },
+                  { "label": "通常ダイブと造形の比較", "run": "meadow-comparison/index.html" },
+                  { "label": "A 歩行", "run": "meadow-comparison/final38/walk.mp4" },
+                  { "label": "B 歩行", "run": "meadow-comparison/final49/walk.mp4" },
+                  { "label": "形状の集計", "run": "meadow-comparison/harvest02/geometry.csv" },
+                  { "label": "Core 生成コスト", "run": "meadow-comparison/near-cost.csv" },
                   { "label": "通常ダイブと想定図", "run": "VCL-005/index.html" }
                 ],
                 "status": "in-progress",
-                "implementation": "CapturePlant -plantCompare true で現行方式・改修・新規・短草併用。別途 QualityProbe --parcels で005-Bの適地と畝方向を試算。",
-                "verification": "20根の分割・再生成一致。新規36.8万、短草併用52.8万三角形。移動は検証カメラ。strict未計測。区画はseed38・49各57,600点で範囲移動後も一致、砂漠seed22は0点。",
-                "receipt": "未受領",
-                "adoption": "未採択",
-                "next": "V019 独立評価、V025 風と距離別被覆。短草の密度差と外縁を見直す。G1保留。005-Bは農道と畑の接続を検証。"
+                "implementation": "CapturePlant -plantCompare true -harvestCompare true。探索版 -regionHarvest true（既定OFF）。QualityProbe --parcels と同じ区画・畝位相を使用。",
+                "verification": "D/Eは同じ20根・各528,270三角形。通常ダイブで38・49・39・22を各約30m。各512点の共有辺・再読込一致、砂漠の畑0。A/Bの1チャンク追加中央値74/54ms（Coreのみ）。strictは他GPU負荷で待ち。",
+                "receipt": "Dの見え方を本人確認、統合結果は未受領",
+                "adoption": "統合美術未採択",
+                "next": "V019 独立評価、V025 距離切替・斜面の被覆と生成負荷。厳密計測はHarvest-VCL005で待機。"
               }
             ]
           }

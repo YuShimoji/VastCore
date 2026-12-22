@@ -451,7 +451,11 @@ namespace Vastcore.RegionMap
             RegionGrasslandStyle style = g.Style;
             bool colonySurface = g.ColonySurface, colonyMiddle = g.ColonyMiddle;
             bool tussocks = UsesTussocks(style);
-            if (!_material) _material = CreateMaterial(style);
+            if (!_material)
+            {
+                _material = CreateMaterial(style);
+                if (_streamer && RegionHarvestView.Enabled) _material.SetFloat("_LayeredMeadow",1);
+            }
             if (!_material) return tile;
             var mesh = new Mesh { name = colonySurface ? "Grassland canopy" : "Grassland blades", hideFlags = HideFlags.DontSave };
             if (g._vertices.Count > 65535) mesh.indexFormat = IndexFormat.UInt32;
@@ -768,7 +772,7 @@ namespace Vastcore.RegionMap
                             float gx = (px - originX) / gridCell, gz = (pz - originZ) / gridCell;
                             if (gx < 0f || gz < 0f || gx >= res - 1 || gz >= res - 1) continue;
                             int v = Mathf.RoundToInt(gx) + Mathf.RoundToInt(gz) * res;
-                            if (data.Biome[v] != RegionBiome.Grassland || data.Height[v] <= 0f || data.LakeDepth[v] > 0f ||
+                            if (Occupied(data,v) || data.Biome[v] != RegionBiome.Grassland || data.Height[v] <= 0f || data.LakeDepth[v] > 0f ||
                                 (data.WaterCoverage?[v] ?? 0f) > 0.24f || (data.StructureCoverage?[v] ?? 0f) > 0.12f)
                                 continue;
                             float normalY = lookPart.Normals[3 * v + 1];
@@ -844,7 +848,7 @@ namespace Vastcore.RegionMap
                             float gx = (px - originX) / gridCell, gz = (pz - originZ) / gridCell;
                             if (gx < 0f || gz < 0f || gx >= res - 1 || gz >= res - 1) continue;
                             int v = Mathf.RoundToInt(gx) + Mathf.RoundToInt(gz) * res;
-                            if (data.Biome[v] != RegionBiome.Grassland || data.Height[v] <= 0f || data.LakeDepth[v] > 0f ||
+                            if (Occupied(data,v) || data.Biome[v] != RegionBiome.Grassland || data.Height[v] <= 0f || data.LakeDepth[v] > 0f ||
                                 (data.WaterCoverage?[v] ?? 0f) > 0.24f || (data.StructureCoverage?[v] ?? 0f) > 0.12f)
                                 continue;
                             float normalY = lookPart.Normals[3 * v + 1];
@@ -893,7 +897,7 @@ namespace Vastcore.RegionMap
                         float gx = (px - firstX) / cell, gz = (pz - firstZ) / cell;
                         if (gx < 0f || gz < 0f || gx >= n - 1 || gz >= n - 1) continue;
                         int v = Mathf.RoundToInt(gx) + Mathf.RoundToInt(gz) * n;
-                        if (data.Biome[v] != RegionBiome.Grassland || data.Height[v] <= 0f || data.LakeDepth[v] > 0f ||
+                        if (Occupied(data,v) || data.Biome[v] != RegionBiome.Grassland || data.Height[v] <= 0f || data.LakeDepth[v] > 0f ||
                             (data.WaterCoverage?[v] ?? 0f) > 0.24f || (data.StructureCoverage?[v] ?? 0f) > 0.12f)
                             continue;
                         float normalY = part.Normals[3 * v + 1];
@@ -999,7 +1003,7 @@ namespace Vastcore.RegionMap
                         {
                             int v = Mathf.RoundToInt(gx) + Mathf.RoundToInt(gz) * n;
                             normal = new Vector3(part.Normals[3 * v], part.Normals[3 * v + 1], -part.Normals[3 * v + 2]);
-                            float land = data.Biome[v] == RegionBiome.Grassland && data.Height[v] > 0f && data.LakeDepth[v] <= 0f &&
+                            float land = !Occupied(data,v) && data.Biome[v] == RegionBiome.Grassland && data.Height[v] > 0f && data.LakeDepth[v] <= 0f &&
                                 (data.WaterCoverage?[v] ?? 0f) <= 0.24f && (data.StructureCoverage?[v] ?? 0f) <= 0.12f
                                 ? RegionNoise.Smooth(0.78f, 0.97f, normal.y) : 0f;
                             float moisture = Mathf.Clamp01((data.Moisture[v] - 0.14f) / 0.46f);
@@ -1157,6 +1161,9 @@ namespace Vastcore.RegionMap
                 float sv = (rowFromBottom + Mathf.Lerp(0.01f, 0.99f, v)) * 0.5f;
                 return new Vector3(su, sv, projection);
             }
+
+            static bool Occupied(RegionData data,int v) => data.Fields!=null &&
+                (data.Fields.Cells[v].Crop!=0 || data.Fields.Cells[v].Track>.16f);
 
             internal void AddDetailCurtains(Vector3 foot, Vector4 root, Color32 light, Vector3 groundNormal,
                 Vector2 slope, float windAngle, float w, float h, int primaryTile)

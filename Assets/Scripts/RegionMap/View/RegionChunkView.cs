@@ -125,6 +125,7 @@ namespace Vastcore.RegionMap
         /// <summary>描いている地形のメッシュ（探索の通し試験で輪の境の段差を数える）。</summary>
         internal Mesh SurfaceMesh { get { return _mesh; } }
         private readonly Texture2D _albedo;
+        private readonly Texture2D _fields;
         private readonly Material _material;
         private readonly Vertex[] _sourceVertices;
         private JobHandle? _colliderBake;
@@ -154,6 +155,24 @@ namespace Vastcore.RegionMap
             Renderer = renderer;
             _mesh = mesh;
             _albedo = albedo;
+            if (Data.TerrainData.Fields is RegionFieldGrid fields)
+            {
+                int n=Data.Resolution;
+                var weights=new Color32[n*n];
+                for(int i=0;i<weights.Length;i++)
+                {
+                    var c=fields.Cells[i];
+                    byte Mask(int k) => (byte)(c.Crop==k ? 255 : 0);
+                    weights[i]=new Color32(Mask(1),Mask(2),Mask(3),(byte)(255*c.Track));
+                }
+                _fields=new Texture2D(n,n,TextureFormat.RGBA32,false,true)
+                    { name="Cultivation",wrapMode=TextureWrapMode.Clamp };
+                _fields.SetPixels32(weights);
+                _fields.Apply(false,true);
+                material.SetTexture("_FieldWeights",_fields);
+                material.SetVector("_FieldWindow",new Vector4((float)Data.MinEastM,(float)Data.MinSouthM,
+                    Data.SizeMeters,n));
+            }
             _material = material;
             FracturedRocks = prepared.FracturedRocks;
             Ecology = prepared.Ecology;
@@ -772,6 +791,7 @@ namespace Vastcore.RegionMap
         {
             if (_mesh != null) Release(_mesh);
             if (_albedo != null) Release(_albedo);
+            if (_fields != null) Release(_fields);
             if (_material != null) Release(_material);
             foreach (Mesh town in _townMeshes) Release(town);
             _townMeshes.Clear();

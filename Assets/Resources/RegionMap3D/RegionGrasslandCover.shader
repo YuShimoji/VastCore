@@ -6,6 +6,7 @@ Shader "Vastcore/RegionGrasslandCover"
         [HideInInspector] _GrasslandColonies ("Colony canopy", Float) = 0
         [HideInInspector] _GrasslandOrigin ("Geographic origin", Vector) = (0, 0, 0, 0)
         [HideInInspector] _ReviewPhase ("Fixed review time", Float) = -1
+        [HideInInspector] _LayeredMeadow ("Layered meadow", Float) = 0
         [HideInInspector] _GrasslandTrail ("Trail origin and presence", Vector) = (0, 0, 0, 0)
         [HideInInspector] _GrasslandAlphaToMask ("Alpha to coverage", Float) = 0
         [HideInInspector] _MeadowLeafTint ("Meadow leaf tint", Vector) = (1, 1, 1, 1)
@@ -47,6 +48,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 float _GrasslandColonies;
                 float4 _GrasslandOrigin;
                 float _ReviewPhase;
+                float _LayeredMeadow;
                 float4 _GrasslandTrail;
                 float4 _MeadowLeafTint;
                 float _SwardCurtains;
@@ -157,6 +159,7 @@ Shader "Vastcore/RegionGrasslandCover"
                 else if (layer > 0.5)
                 {
                     fade = 1.0 - smoothstep(25.0 * reach, 35.0 * reach, eyeDistance);
+                    if (_LayeredMeadow>.5) fade *= smoothstep(9,24,eyeDistance);
                 }
                 else
                 {
@@ -184,6 +187,13 @@ Shader "Vastcore/RegionGrasslandCover"
                 }
 
                 float scale = fade > 0.01 ? lerp(0.86, 1.0, fade) : 0.0;
+                if (_LayeredMeadow>.5 && layer<2.5)
+                {
+                    // Bury the straight base and grow the whole clump from the
+                    // soil instead of raising a nearly full-size card at the threshold.
+                    scale=pow(saturate(fade),.76)*lerp(.62,.88,smoothstep(16,48,eyeDistance));
+                    offset.y-=.12;
+                }
                 Varyings o;
                 o.positionWS = TransformObjectToWorld(root + offset * scale);
                 o.positionCS = TransformWorldToHClip(o.positionWS);

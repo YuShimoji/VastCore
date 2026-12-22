@@ -408,17 +408,33 @@ namespace Vastcore.RegionMap
                 _groundBreaks = 0;
                 _chunkCrossings = 0;
                 _hasChunk = false;
+                bool trace=Array.IndexOf(Environment.GetCommandLineArgs(),"-harvestTrace")>=0;
+                if(trace) ScreenCapture.CaptureScreenshot(Path.Combine(_output,"r"+_round+"-arrival.png"));
                 foreach (object step in AfterLanding(world, "r" + _round, target, site)) yield return step;
 
                 // 徒歩
                 Vector3 heading = PickHeading(world.Streamer, world.Locomotion.ActiveAgent.Root.position);
                 BeginPhase("徒歩");
                 Vector2 walkFrom = Absolute(world, world.Locomotion.ActiveAgent.Root.position);
+                bool crossed=false;
                 double walkEnd = Time.realtimeSinceStartupAsDouble + 12.0;
                 _sprint = true;
                 while (Time.realtimeSinceStartupAsDouble < walkEnd && world.Mode == RegionWorldMode.OpenWorld3D)
                 {
                     _stick = StickToward(world.WorldCamera.transform, heading);
+                    if(trace && !crossed)
+                    {
+                        var position=Absolute(world,world.Locomotion.ActiveAgent.Root.position);
+                        float distance=Vector2.Distance(position,walkFrom);
+                        if(distance>=30f)
+                        {
+                            crossed=true;
+                            Debug.Log($"[Harvest] {walkFrom:F2} -> {position:F2}, {distance:F2} m, heading {heading:F2}");
+                            var trial=world.Streamer.GetComponent<RegionHarvestView>();
+                            if(trial) Debug.Log($"[Harvest] prior frame {trial.SubmittedInstances} instances, {trial.SubmittedTriangles} triangles");
+                            ScreenCapture.CaptureScreenshot(Path.Combine(_output,"r"+_round+"-30m.png"));
+                        }
+                    }
                     yield return null;
                 }
                 Release();

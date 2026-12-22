@@ -152,6 +152,7 @@ namespace Vastcore.RegionMap
         {
             GroundCamera = camera;
             _grassland = RegionGrasslandCover.AddTo(transform, camera, this);
+            if (RegionHarvestView.Enabled) RegionHarvestView.Attach(this,camera,onGround);
             _fracturedRocks = RegionFracturedRocks.Bind(transform, camera, onGround);
             BindEcologyLayers();
         }
@@ -433,6 +434,8 @@ namespace Vastcore.RegionMap
                     try
                     {
                         RegionChunkData built = RegionChunkBuilder.Build(region, planner, next, renderAlbedo: true);
+                        if (RegionHarvestView.Enabled && !token.IsCancellationRequested)
+                            RegionChunkBuilder.PrepareFields(region,built);
                         if (token.IsCancellationRequested) return;
                         RegionChunkView.PreparedChunk prepared = RegionChunkView.Prepare(built,
                             RegionWaterView.Enabled ? planner.FinerChunkMeters(next.Ring) : -1f);

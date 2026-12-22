@@ -10,6 +10,8 @@ Shader "Vastcore/RegionTerrain"
     Properties
     {
         _BaseMap ("Ground Map (top-down)", 2D) = "white" {}
+        [HideInInspector] _FieldWeights ("Crops and access", 2D) = "black" {}
+        [HideInInspector] _FieldWindow ("World metres and samples", Vector) = (0,0,0,0)
         _RockColor ("Rock Color", Color) = (0.59, 0.553, 0.502, 1)
         _RockStart ("Rock Starts (normal Y)", Range(0, 1)) = 0.766
         _RockFull ("Rock Only (normal Y)", Range(0, 1)) = 0.53
@@ -74,9 +76,11 @@ Shader "Vastcore/RegionTerrain"
 
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
+            TEXTURE2D(_FieldWeights);
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
+                float4 _FieldWindow;
                 half4 _RockColor;
                 half _RockStart;
                 half _RockFull;
@@ -248,6 +252,25 @@ Shader "Vastcore/RegionTerrain"
                 }
                 #endif
 
+                if (_FieldWindow.w>1)
+                {
+                    float2 st=float2(input.uv.x,1-input.uv.y);
+                    float2 fieldUV=(st*(_FieldWindow.w-1)+.5)/_FieldWindow.w;
+                    float4 f=SAMPLE_TEXTURE2D(_FieldWeights,sampler_BaseMap,fieldUV);
+                    float dist=distance(input.positionWS,_WorldSpaceCameraPos);
+                    float2 m=_FieldWindow.xy+st*_FieldWindow.z;
+                    float grain=.5+.28*sin(dot(m,float2(2.71,3.09))+sin(m.x*1.7))*sin(m.y*4.17)
+                        +.19*sin(m.x*13.17+sin(m.y*7.8))*cos(m.y*17.52);
+                    float3 soil=float3(.175,.094,.042)*(.78+.31*grain);
+                    float3 wheat=lerp(soil,float3(.53,.324,.082),smoothstep(6,32,dist));
+                    float3 tint=albedo*(1-saturate(f.r+f.g+f.b))+f.r*wheat+
+                        f.g*float3(.145,.186,.042)+f.b*soil;
+                    tint*=lerp(1,.77+.46*grain,saturate(f.r+f.g+f.b));
+                    float road=smoothstep(.10,.68,f.a);
+                    float rut=1-.34*exp(-pow(abs(f.a-.64)*7,2));
+                    tint=lerp(tint,float3(.306,.195,.093)*(.7+.53*grain)*rut,road);
+                    albedo=lerp(tint,albedo,smoothstep(345,505,dist));
+                }
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 Light light = GetMainLight(shadowCoord);
                 AmbientOcclusionFactor occlusion = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS));

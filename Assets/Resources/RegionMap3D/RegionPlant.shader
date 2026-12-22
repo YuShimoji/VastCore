@@ -16,10 +16,11 @@ Shader "Vastcore/RegionPlant"
         CBUFFER_START(UnityPerMaterial)
         float _Phase, _OrganStudy, _Morph;
         CBUFFER_END
-        struct Input { float3 p:POSITION; float3 n:NORMAL; float4 c:COLOR; float2 uv:TEXCOORD0; float3 coarse:TEXCOORD1; };
+        struct Input { float3 p:POSITION; float3 n:NORMAL; float4 c:COLOR; float2 uv:TEXCOORD0; float3 coarse:TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
         struct Vary { float4 pos:SV_POSITION; float3 world:TEXCOORD0; float3 n:TEXCOORD1; float3 c:TEXCOORD2; float2 uv:TEXCOORD3; };
         Vary Vert(Input i)
         {
+            UNITY_SETUP_INSTANCE_ID(i);
             Vary o;
             float3 w = TransformObjectToWorld(lerp(i.p,i.coarse,_Morph));
             float h = max(0,i.p.y);
@@ -38,6 +39,7 @@ Shader "Vastcore/RegionPlant"
             Tags { "LightMode"="UniversalForward" }
             HLSLPROGRAM
             #pragma vertex Vert
+            #pragma multi_compile_instancing
             #pragma fragment Frag
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
@@ -86,6 +88,7 @@ Shader "Vastcore/RegionPlant"
             ColorMask 0
             HLSLPROGRAM
             #pragma vertex Vert
+            #pragma multi_compile_instancing
             #pragma fragment Shadow
             half4 Shadow(Vary i):SV_Target { return 0; }
             ENDHLSL

@@ -5,12 +5,13 @@ namespace Vastcore.RegionMap
     public sealed partial class RegionOrchardGrass
     {
         bool revised;
+        bool reinforced;
 
         // Keep BuildStudy as a reproducible control. Both alternatives share the
         // same root transform, vertex streams, physical units and wind material.
-        public static Mesh BuildMeadow(uint seed, bool compact)
+        public static Mesh BuildMeadow(uint seed, bool compact, bool sturdy=false)
         {
-            var plant = new RegionOrchardGrass(seed, !compact) { revised = true };
+            var plant = new RegionOrchardGrass(seed, !compact) { revised = true, reinforced=sturdy };
             if (compact) plant.GrowCrown();
             else plant.GrowFromStudy();
             return plant.Bake(seed);
@@ -259,8 +260,9 @@ namespace Vastcore.RegionMap
         {
             Vector3 joint=root+Up*(height*.54f)+Axis(yaw)*.023f;
             Vector3 top=root+Up*height+Axis(yaw)*Range(.045f,.16f);
-            Stem(root,joint,.0021f,.0017f,tint);
-            Stem(joint,top,.0017f,.0010f,tint);
+            float radius=reinforced?1.48f:1f;
+            Stem(root,joint,.0021f*radius,.0017f*radius,tint);
+            Stem(joint,top,.0017f*radius,.0010f*radius,tint);
             Ribbon(joint,yaw+.4f,.17f,.64f,false,tint);
             int count=random.Next(6,11);
             for(int i=0;i<count;i++)

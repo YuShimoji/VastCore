@@ -106,7 +106,7 @@ namespace Vastcore.RegionMap.Editor
 
         // Bake an inspection patch from the shared blade distribution. Each
         // blade is seated on the scene collider rather than a flat ground plane.
-        static Mesh ReviewTurf(Vector3 center)
+        static Mesh ReviewTurf(Vector3 center,bool layered)
         {
             var patch=RegionMeadowPatch.Build(32000,4,8);
             var vertices=new Vector3[patch.Roots.Length/3];
@@ -115,6 +115,26 @@ namespace Vastcore.RegionMap.Editor
             for(int i=0;i<vertices.Length;i+=RegionMeadowPatch.VerticesPerBlade)
             {
                 float x=patch.Roots[3*i], z=patch.Roots[3*i+2];
+                if(layered)
+                {
+                    // Keep D's blade count. Redistribute some roots into small
+                    // clumps. Feather only the outer skirt of this finite sample.
+                    int j=i/RegionMeadowPatch.VerticesPerBlade;
+                    float d=RegionOrchardGrass.PatchDensity(x,-z,.52f,.12f,8);
+                    if(RegionNoise.Hash01(j,0,12)>d+.13f)
+                    {
+                        float a=6.28f*RegionNoise.Hash01(j,1,19);
+                        x+=.31f*Mathf.Cos(a);
+                        z+=.31f*Mathf.Sin(a);
+                        float xx=Mathf.Round(x*3)/3, zz=Mathf.Round(z*3)/3;
+                        x=Mathf.Lerp(x,xx,.48f);
+                        z=Mathf.Lerp(z,zz,.48f);
+                    }
+                    float spread=Mathf.Max(Mathf.Abs(x),Mathf.Abs(z));
+                    float fringe=Mathf.InverseLerp(1.38f,2.15f,spread);
+                    float f=1+fringe*RegionNoise.Hash01(j,2,419)*.39f;
+                    x*=f; z*=f;
+                }
                 if(!Physics.Raycast(center+new Vector3(x,3,z),Vector3.down,out var hit,6))
                     throw new InvalidOperationException("Missing turf ground");
                 float patchiness=RegionMeadowField.ClumpHeight(x,z);
@@ -124,6 +144,14 @@ namespace Vastcore.RegionMap.Editor
                     Color.Lerp(new Color(.074f,.097f,.024f),new Color(.235f,.257f,.082f),tint);
                 float height=patch.Traits[4*i]*Mathf.Lerp(.092f,.235f,patchiness);
                 float width=.0032f*patch.Traits[4*i+1];
+                if(layered)
+                {
+                    float d=RegionOrchardGrass.PatchDensity(x,-z,.52f,1-hit.normal.y,8);
+                    height*=.42f+1.1f*d;
+                    width*=.75f+.56f*d;
+                    angle+=2.2f*d;
+                    pigment*=.85f+.36f*d;
+                }
                 var face=new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle));
                 var across=Vector3.Cross(Vector3.up,face);
                 var up=Quaternion.FromToRotation(Vector3.up,hit.normal);
@@ -174,7 +202,8 @@ namespace Vastcore.RegionMap.Editor
                 camera.transform.rotation=Quaternion.Euler(pitch,yaw,0);
                 camera.transform.position=root+focus-camera.transform.forward*distance;
             }
-            foreach(string arm in new[]{"A","B","C","D"})
+            bool harvest=RegionMapMenu.Argument("-harvestCompare","false")=="true";
+            foreach(string arm in harvest ? new[]{"E","W"} : new[]{"A","B","C","D"})
             {
                 bool cards=arm=="A";
                 var mat=cards ? RegionColonyControl.CreateMaterial() : new Material(Shader.Find("Vastcore/RegionPlant"));
@@ -191,7 +220,8 @@ namespace Vastcore.RegionMap.Editor
                     obj.transform.SetParent(group.transform,false);
                     obj.transform.SetPositionAndRotation(pos,rotation);
                     obj.transform.localScale=Vector3.one*scale;
-                    var mesh=cards ? RegionColonyControl.Build(seed) : RegionOrchardGrass.BuildMeadow(seed,arm!="B");
+                    var mesh=cards ? RegionColonyControl.Build(seed) : arm=="W" ?
+                        RegionOrchardGrass.BuildWheat(seed,0) : RegionOrchardGrass.BuildMeadow(seed,arm!="B",arm=="E");
                     meshes.Add(mesh);
                     obj.AddComponent<MeshFilter>().sharedMesh=mesh;
                     obj.AddComponent<MeshRenderer>().sharedMaterial=mat;
@@ -211,26 +241,45 @@ namespace Vastcore.RegionMap.Editor
                 }
                 Phase(2);
                 Place(root,Quaternion.FromToRotation(Vector3.up,center.normal),1,8);
-                Pose(azimuth,10,1.56f,34,Vector3.up*.32f);
+                if(arm=="W") Pose(azimuth,7,1.96f,34,Vector3.up*.46f);
+                else Pose(azimuth,10,1.56f,34,Vector3.up*.32f);
                 Shot("single");
                 SetPreviewSun(sun,38,azimuth+180);
                 Shot("back");
                 SetPreviewSun(sun,38,azimuth);
                 Pose(azimuth,12,.36f,34,Vector3.up*.082f);
                 Shot("base");
-                Pose(azimuth,3,.63f,34,Vector3.up*.55f);
+                Pose(azimuth,3,.63f,34,Vector3.up*(arm=="W"?.76f:.55f));
                 Shot("head");
                 Pose(0,90,1.76f,34,Vector3.zero);
                 Shot("top");
                 FinishGroup();
                 group=new GameObject("Population "+arm);
-                foreach(var t in transforms) Place(t.foot,t.rotation,t.scale,t.seed);
-                if(arm=="D")
+                if(arm=="W")
+                {
+                    for(int j=-8;j<=8;j++)
+                    for(int i=-11;i<=11;i++)
+                    {
+                        uint seed=RegionNoise.Hash(i,j,8);
+                        var p=root+new Vector3(j*.235f+.037f*RegionNoise.Hash01(i,j,4),3,
+                            i*.167f+.09f*RegionNoise.Hash01(i,j,2));
+                        if(!Physics.Raycast(p,Vector3.down,out var hit,6)) throw new InvalidOperationException("Wheat ground");
+                        Place(hit.point,Quaternion.Euler(0,RegionNoise.Hash01(i,j,5)*90,0),
+                            .89f+.21f*RegionNoise.Hash01(i,j,3),seed);
+                    }
+                }
+                else foreach(var t in transforms)
+                {
+                    var d=t.foot-root;
+                    float scale=arm=="E"? .71f+.6f*RegionOrchardGrass.PatchDensity(d.x,-d.z,.52f,.12f,8):1;
+                    Place(t.foot,t.rotation,t.scale*scale,t.seed);
+                }
+                if(arm=="D" || arm=="E")
                 {
                     var turf=new GameObject("Short turf");
                     turf.transform.SetParent(group.transform,false);
                     turf.transform.position=root;
-                    var mesh=ReviewTurf(root);
+                    var mesh=ReviewTurf(root,arm=="E");
                     meshes.Add(mesh);
                     turf.AddComponent<MeshFilter>().sharedMesh=mesh;
                     turf.AddComponent<MeshRenderer>().sharedMaterial=mat;

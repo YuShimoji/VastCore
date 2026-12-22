@@ -150,6 +150,13 @@ namespace Vastcore.RegionMap
                 if (!coords.ContainsWorld(inst.East, inst.South)) continue;
                 int asset = (int)(inst.VariantHash % (uint)_pools.ByLayer[inst.Layer].Length);
                 float east = (float)(inst.East - data.MinEastM), south = (float)(inst.South - data.MinSouthM);
+                if (data.TerrainData.Fields is RegionFieldGrid fields)
+                {
+                    int x=Mathf.Clamp(Mathf.RoundToInt(east/data.CellMeters),0,data.Resolution-1);
+                    int z=Mathf.Clamp(Mathf.RoundToInt(south/data.CellMeters),0,data.Resolution-1);
+                    var parcel=fields.Cells[x+z*data.Resolution];
+                    if(parcel.Crop!=0 || parcel.Track>.16f) continue;
+                }
                 int cx = Mathf.FloorToInt(east / CellM), cz = Mathf.FloorToInt(south / CellM);
                 long key = ((long)inst.Layer << 40) ^ ((long)cx << 20) ^ (uint)cz;
                 if (!lookup.TryGetValue(key, out Cell cell))
