@@ -74,6 +74,39 @@ def check(root, catalog):
     return errors
 
 
+def check_matrix(catalog):
+    """Rows of the needed-props table; returns errors and the biomes covered in every layer."""
+    matrix, errors, seen, covered = catalog["worldMatrix"], [], set(), set()
+    props = {p["id"] for p in catalog["props"]}
+    for row in matrix["rows"]:
+        name, size = row["id"], row.get("sizeM")
+        if name in seen:
+            errors.append(f"{name}: duplicate id")
+        seen.add(name)
+        for key, allowed in (("landUse", "landUses"), ("layer", "layers"),
+                             ("supply", "supply"), ("route", "routes")):
+            if row.get(key) not in matrix[allowed]:
+                errors.append(f"{name}: invalid {key} {row.get(key)!r}")
+        if not row.get("biomes") or set(row["biomes"]) - set(matrix["biomes"]):
+            errors.append(f"{name}: invalid biomes {row.get('biomes')!r}")
+        if not row.get("sources") or not all(s.startswith("https://") for s in row["sources"]):
+            errors.append(f"{name}: missing source URL")
+        if not (isinstance(size, list) and len(size) == 2
+                and all(isinstance(v, (int, float)) for v in size) and 0 < size[0] <= size[1]):
+            errors.append(f"{name}: invalid sizeM {size!r}")
+        if row.get("deformClass") not in catalog["deformStandard"]["maxAmount"]:
+            errors.append(f"{name}: invalid deformClass {row.get('deformClass')!r}")
+        if (row.get("supply") == "have") != (row.get("catalogId") in props):
+            errors.append(f"{name}: supply and catalogId disagree")
+        covered |= {(b, row.get("layer")) for b in row.get("biomes") or []}
+    for item in matrix["notNeeded"]:
+        if not item.get("reason"):
+            errors.append(f"notNeeded {item.get('biome')}/{item.get('layer')}: missing reason")
+        covered.add((item.get("biome"), item.get("layer")))
+    done = [b for b in matrix["biomes"] if all((b, layer) in covered for layer in matrix["layers"])]
+    return errors, done
+
+
 def self_test():
     uses = {"Assets/A.cs": 2}
     catalog = {
@@ -116,6 +149,22 @@ def self_test():
             raise AssertionError("registry reference missed")
         print("PASS: registry catalog copy skipped, registry references kept")
 
+    row = {"id": "a", "biomes": ["B"], "landUse": "u", "layer": "l", "supply": "have", "route": "r",
+           "sources": ["https://x"], "sizeM": [1, 2], "deformClass": "c", "catalogId": "p"}
+    matrix = {"biomes": ["B"], "landUses": ["u"], "layers": ["l"], "supply": ["have"],
+              "routes": ["r"], "rows": [row], "notNeeded": []}
+    catalog = {"props": [{"id": "p"}], "deformStandard": {"maxAmount": {"c": {}}}, "worldMatrix": matrix}
+    if check_matrix(catalog) != ([], ["B"]):
+        raise AssertionError("valid matrix rejected")
+    for bad in ({"sources": []}, {"sizeM": None}, {"sizeM": [2, 1]}, {"catalogId": None}, {"layer": "x"}):
+        matrix["rows"] = [{**row, **bad}]
+        if len(check_matrix(catalog)[0]) != 1:
+            raise AssertionError(f"matrix accepted {bad}")
+    matrix["rows"] = [row, dict(row)]
+    if len(check_matrix(catalog)[0]) != 1:
+        raise AssertionError("matrix accepted a duplicate id")
+    print("PASS: rejected 6 bad matrix rows")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -126,7 +175,8 @@ def main():
     root = Path(__file__).resolve().parents[1]
     path = root / "docs/02_design/environment-props-catalog.json"
     catalog = json.loads(path.read_text(encoding="utf-8-sig"))
-    errors = check(root, catalog)
+    matrix_errors, done = check_matrix(catalog)
+    errors = check(root, catalog) + matrix_errors
     if errors:
         for error in errors:
             print("FAIL:", error)
@@ -134,6 +184,8 @@ def main():
     assets = catalog["legacyLedger"]["assets"]
     total = sum(sum(a["uses"].values()) for a in assets)
     print(f"PASS: {len(catalog['props'])} props, {len(assets)} legacy assets, {total} references")
+    print(f"worldMatrix: {len(catalog['worldMatrix']['rows'])} rows, "
+          f"{len(done)}/{len(catalog['worldMatrix']['biomes'])} biomes complete {done}")
     return 0
 
 
