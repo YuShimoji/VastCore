@@ -13,10 +13,12 @@ namespace Vastcore.RegionMap
             return Mathf.Clamp01(.48f+1.22f*islands+.66f*gaps+.5f*(wet-.44f)-.4f*slope);
         }
 
-        public static Mesh BuildWheat(uint seed,int lod)
+        public static Mesh BuildWheat(uint seed,int lod) => BuildWheat(seed,lod,false);
+
+        internal static Mesh BuildWheat(uint seed,int lod,bool coverageStudy)
         {
             var wheat=new RegionOrchardGrass(seed,false);
-            wheat.Cereal(seed,lod);
+            wheat.Cereal(seed,lod,coverageStudy);
             var mesh=wheat.Bake(seed);
             mesh.name="Ripe wheat "+seed+" L"+lod;
             mesh.bounds=new Bounds(Up*.5f,new Vector3(1.2f,1.35f,1.2f));
@@ -24,12 +26,18 @@ namespace Vastcore.RegionMap
         }
 
         // Same hash sequence at each resolution for height, lean and grain maturity.
-        void Cereal(uint seed,int lod)
+        void Cereal(uint seed,int lod,bool coverageStudy)
         {
             float maturity=Range(.48f,1);
             float height=Range(.67f,.84f);
             Color straw=Color.Lerp(new Color(.23f,.226f,.055f),new Color(.53f,.322f,.077f),maturity);
             Color grain=Color.Lerp(new Color(.42f,.31f,.064f),new Color(.79f,.48f,.121f),maturity);
+            // Diagnostic pigment only. Identical geometry, winding, light and depth tests.
+            if(coverageStudy)
+            {
+                straw=Color.cyan;
+                grain=Color.magenta;
+            }
             for(int j=0;j<5;j++)
             {
                 float yaw=j*2.4f+RegionNoise.Hash01(j,1,seed)*.82f;

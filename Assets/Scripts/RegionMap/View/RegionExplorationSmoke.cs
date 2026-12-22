@@ -108,6 +108,8 @@ namespace Vastcore.RegionMap
         private System.Collections.IEnumerator Start()
         {
             Directory.CreateDirectory(_output);
+            if(Argument("-harvestRoute","")=="ground")
+                RegionHarvestView.SetReview(RegionHarvestView.Treatment.Original);
             Application.logMessageReceived += OnLog;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             _pad = InputSystem.AddDevice<Gamepad>("ExplorationSmokePad");
@@ -134,10 +136,13 @@ namespace Vastcore.RegionMap
                 }
             }
             EndPhase();
-            if (status == 0 && (_checks.Any(c => c.Blocking) || Criteria().Any(c => c.Pass == false))) status = 1;
+            bool fieldRun=Argument("-harvestRoute","")!="";
+            if (status == 0 && (_checks.Any(c => c.Blocking) || (!fieldRun && Criteria().Any(c => c.Pass == false)))) status = 1;
             Application.logMessageReceived -= OnLog;
             RegionGraphicsStateWarmup.SaveTrace();
-            WriteResults(status);
+            if(fieldRun)
+                File.WriteAllText(Path.Combine(_output,"route-status.txt"),status.ToString(Invariant));
+            else WriteResults(status);
             if (_pad != null) InputSystem.RemoveDevice(_pad);
             Application.Quit(status);
         }
@@ -411,6 +416,12 @@ namespace Vastcore.RegionMap
                 bool trace=Array.IndexOf(Environment.GetCommandLineArgs(),"-harvestTrace")>=0;
                 if(trace) ScreenCapture.CaptureScreenshot(Path.Combine(_output,"r"+_round+"-arrival.png"));
                 foreach (object step in AfterLanding(world, "r" + _round, target, site)) yield return step;
+                string route=Argument("-harvestRoute","");
+                if(route!="")
+                {
+                    foreach(object step in FieldRoute(world,site,route)) yield return step;
+                    yield break;
+                }
 
                 // 徒歩
                 Vector3 heading = PickHeading(world.Streamer, world.Locomotion.ActiveAgent.Root.position);
@@ -805,6 +816,158 @@ namespace Vastcore.RegionMap
                     kinds[g] = n + 1;
                 }
             return string.Join("・", kinds.OrderByDescending(k => k.Value).Select(k => k.Key + " " + k.Value));
+        }
+
+        // Optional evidence path. Keep the normal smoke run and performance runs
+        // free of screenshots, turnarounds and camera changes introduced here.
+        IEnumerable<object> FieldRoute(RegionWorldSession world,RegionSite site,string route)
+        {
+            var camera=world.WorldCamera;
+            var follow=camera.GetComponent<RegionOpenWorldCamera>();
+            Vector2 Position()=>Absolute(world,world.Locomotion.ActiveAgent.Root.position);
+            Vector2 start=Position();
+            var log=new List<string>{"shot,east,south,offsetM,cameraEast,cameraSouth,cameraHeight,yaw,pitch,fov,chunkX,chunkZ,instances,triangles"};
+            string csv=Path.Combine(_output,"route.csv");
+            void Shot(string label)
+            {
+                var t=camera.transform;
+                Vector2 p=Position(),c=Absolute(world,t.position);
+                var id=world.Streamer.Planner.ChunkAt(RegionChunkRing.Near,p.x,p.y);
+                var plants=world.Streamer.GetComponent<RegionHarvestView>();
+                log.Add(FormattableString.Invariant($"{label},{p.x:F3},{p.y:F3},{Vector2.Distance(start,p):F3},{c.x:F3},{c.y:F3},{t.position.y:F3},{t.eulerAngles.y:F2},{t.eulerAngles.x:F2},{camera.fieldOfView:F2},{id.X},{id.Z},{plants?.SubmittedInstances??0},{plants?.SubmittedTriangles??0}"));
+                File.WriteAllLines(csv,log);
+                ScreenCapture.CaptureScreenshot(Path.Combine(_output,label+".png"));
+            }
+            IEnumerable<object> Travel(string name,Vector2 axis,float[] marks,bool back)
+            {
+                double deadline=Time.realtimeSinceStartupAsDouble+38;
+                _sprint=true;
+                for(int m=0;m<marks.Length;m++)
+                {
+                    float at=marks[m];
+                    while(true)
+                    {
+                        if(world.Mode!=RegionWorldMode.OpenWorld3D || Time.realtimeSinceStartupAsDouble>deadline)
+                            throw new InvalidOperationException("Incomplete route "+name+" "+at);
+                        Vector2 delta=Position()-start;
+                        float progress=Vector2.Dot(delta,axis);
+                        if(back ? progress<=at+.12f : progress>=at-.035f) break;
+                        Vector2 direction=(axis*(back?-1:1)+(axis*progress-delta)*.75f).normalized;
+                        _stick=StickToward(camera.transform,new Vector3(direction.x,0,-direction.y));
+                        yield return null;
+                    }
+                    Shot(name+at.ToString("0",Invariant));
+                    yield return null;
+                }
+                Release();
+                for(int i=0;i<5;i++) yield return null;
+            }
+            Vector2 north=Vector2.down;
+            float[] outward={10,20,30},inward={20,10,0};
+            IEnumerable<object> Compare(string prefix)
+            {
+                // Stationary comparisons exclude recovery of the running FOV and wind.
+                double settle=Time.realtimeSinceStartupAsDouble+2.15;
+                while(Time.realtimeSinceStartupAsDouble<settle) yield return null;
+                foreach(var mask in new[]{RegionHarvestView.Treatment.Original,RegionHarvestView.Treatment.Detail,
+                    RegionHarvestView.Treatment.Density,RegionHarvestView.Treatment.Height,
+                    RegionHarvestView.Treatment.Canopy,RegionHarvestView.Treatment.All})
+                {
+                    RegionHarvestView.SetReview(mask,true);
+                    for(int i=0;i<3;i++) yield return null;
+                    Shot(prefix+mask);
+                    yield return null;
+                }
+                RegionHarvestView.SetReview(RegionHarvestView.Treatment.All);
+            }
+            Shot("out0");
+            yield return null;
+            bool study=route=="angles" || route=="masks";
+            if(study)
+            {
+                // The two ordinary stops may contain no roots at the nearest
+                // and most distant thresholds. Probe them on a separate pass.
+                foreach(var step in Travel("ridge",north,new[]{12f},false)) yield return step;
+                foreach(var step in Compare("far")) yield return step;
+                foreach(var step in Travel("out",north,new[]{20f,30f},false)) yield return step;
+                foreach(var step in Compare("front")) yield return step;
+                float distance=follow.Distance, pitch=follow.PitchDegrees;
+                follow.Distance=2.5f;
+                follow.PitchDegrees=10;
+                foreach(var step in Compare("near")) yield return step;
+                follow.Distance=distance;
+                follow.PitchDegrees=pitch;
+            }
+            else foreach(var step in Travel("out",north,outward,false)) yield return step;
+            foreach(var step in Travel("back",north,inward,true)) yield return step;
+            if(route=="full" || study || route=="ground")
+            {
+                if(world.Streamer.Region.Spec.Seed==38)
+                {
+                    // Keep the camera looking across the same rows while returning.
+                    follow.YawDegrees=-17;
+                    var axis=new Vector2(-.29237f,-.95630f);
+                    for(int i=0;i<6;i++) yield return null;
+                    foreach(var step in Travel("angle",axis,new float[]{10,20,30,40,46},false)) yield return step;
+                    if(study) foreach(var step in Compare("slant")) yield return step;
+                    foreach(var step in Travel("return",axis,new float[]{40,30,20,10,0},true)) yield return step;
+                    follow.YawDegrees=0;
+                }
+                if(route=="full" && world.Streamer.Region.Spec.Seed==49)
+                {
+                    // Only this recording route uses waypoints. The direct bearing
+                    // passes through a rock wall. Walk around it via the valley.
+                    IEnumerable<object> WalkTo(Vector2 target,string label=null)
+                    {
+                        var heading=(target-Position()).normalized;
+                        double until=Time.realtimeSinceStartupAsDouble+32;
+                        while(Vector2.Dot(target-Position(),heading)>.1f)
+                        {
+                            if(world.Mode!=RegionWorldMode.OpenWorld3D || Time.realtimeSinceStartupAsDouble>until)
+                                throw new InvalidOperationException($"Blocked at {Position()} towards {target}");
+                            var direction=(target-Position()).normalized;
+                            _stick=StickToward(camera.transform,new Vector3(direction.x,0,-direction.y));
+                            yield return null;
+                        }
+                        if(label!=null) Shot(label);
+                        yield return null;
+                    }
+                    _sprint=true;
+                    foreach(var point in new[]{new Vector2(0,-26),new Vector2(-10,-42),new Vector2(-16,-68),
+                        new Vector2(-44,-72),new Vector2(-58,-64),new Vector2(-64,-46)})
+                        foreach(var step in WalkTo(start+point)) yield return step;
+                    follow.YawDegrees=-90;
+                    var edge=new Vector2(Mathf.Floor(start.x/512)*512,start.y-46);
+                    var before=world.Streamer.Planner.ChunkAt(RegionChunkRing.Near,start.x,start.y);
+                    foreach(int m in new[]{-6,-2,2,6})
+                        foreach(var step in WalkTo(edge-Vector2.right*m,"edge"+m)) yield return step;
+                    var after=world.Streamer.Planner.ChunkAt(RegionChunkRing.Near,Position().x,Position().y);
+                    if(before.Equals(after)) throw new InvalidOperationException("No chunk crossing");
+                    foreach(int m in new[]{2,-2,-6})
+                        foreach(var step in WalkTo(edge-Vector2.right*m,"edgeReturn"+m)) yield return step;
+                    if(!before.Equals(world.Streamer.Planner.ChunkAt(RegionChunkRing.Near,Position().x,Position().y)))
+                        throw new InvalidOperationException("No return crossing");
+                    Release();
+                    follow.YawDegrees=0;
+                }
+                if(route=="full")
+                {
+                    if(site==null) throw new InvalidOperationException("No discovered site to revisit");
+                    bool[] ok={false};
+                    world.AscendToOverview2D();
+                    foreach(var s in Wait(()=>world.Mode==RegionWorldMode.Overview2D,45f,ok)) yield return s;
+                    if(!ok[0]) throw new InvalidOperationException("No map on return");
+                    _map.OpenDiscovered(site);
+                    yield return null;
+                    if(!_map.DiveToFocusedOrCursor()) throw new InvalidOperationException("Dive rejected");
+                    foreach(var s in Wait(()=>world.Mode==RegionWorldMode.OpenWorld3D,90f,ok)) yield return s;
+                    if(!ok[0]) throw new InvalidOperationException("Repeat landing timeout");
+                    Shot("repeat");
+                    if(Vector2.Distance(start,Position())>.5f) throw new InvalidOperationException("Repeat landing drift");
+                }
+            }
+            for(int i=0;i<8;i++) yield return null;
+            Debug.Log("[FieldRoute] Complete "+log.Count);
         }
 
         private static Vector2 StickToward(Transform camera, Vector3 heading)

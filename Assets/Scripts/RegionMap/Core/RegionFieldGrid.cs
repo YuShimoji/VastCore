@@ -10,14 +10,15 @@ namespace Vastcore.RegionMap
         {
             public bool Eligible;
             public byte Crop;
+            public bool Compact;
             public int Row, Column;
             public float Angle, Phase, Margin, Track;
             public float Across(float east,float south) =>
                 Phase*.94f+east*(float)Math.Sin(Angle)-south*(float)Math.Cos(Angle);
-            public static float Lane(float across)
+            public static float Lane(float across,bool compact)
             {
-                // A wheel access strip every 32 sowing bands, parallel to the contour.
-                const float pitch=32*.94f;
+                // On subdivided shoulders keep shorter runs between access strips.
+                float pitch=(compact?24:32)*.94f;
                 return Math.Abs(across-pitch*(float)Math.Round(across/pitch));
             }
         }
@@ -28,6 +29,7 @@ namespace Vastcore.RegionMap
         readonly uint seed;
         public const int Step=2, Radius=5, MinCells=25, Pad=Radius+MinCells;
         readonly Dictionary<(int,int), (double x,double z,double angle)> centers = new Dictionary<(int,int),(double,double,double)>();
+        readonly Dictionary<(int,int), double> divisions = new Dictionary<(int,int),double>();
 
         public RegionFieldGrid(RegionData region,int west,int north,int size,GroundAt ground)
         {
@@ -36,23 +38,44 @@ namespace Vastcore.RegionMap
             Cells=new Cell[size*size];
             Build(west,north,size,ground);
             centers.Clear();
+            divisions.Clear();
         }
 
-        public (int row,int col,int crop,double direction,double phase,double margin) Parcel(double e,double s)
+        public (int row,int col,int crop,double direction,double phase,double margin,bool compact) Parcel(double e,double s)
         {
             float x = (float)e, z = (float)s;
             float shift = RegionNoise.Fbm(x/220f,z/220f,2,seed+19)*14;
             float rowCoord = (z+shift)/RegionRoadPlan.FieldDepth+x*RegionRoadPlan.FieldSkew;
             int row = (int)Math.Floor(rowCoord);
             float u = RegionRoadMargin.FieldColumn(x+shift,z,row,seed,out float width);
-            int col = (int)Math.Floor(u);
-            // Evaluate the long axis along the contour at a shared anchor.
+            int parent = (int)Math.Floor(u);
+            // Solve the skewed row and column together. The row intercept must
+            // exclude the skew correction already accounted for in the divisor.
+            double depth=RegionRoadPlan.FieldDepth;
+            double skew=RegionRoadPlan.FieldSkew*depth;
+            double intercept=(row+.5)*depth;
+            double Center(double index) =>
+                width*(index-.5*RegionNoise.Hash01(row,9,seed)+.0011*intercept)/(1+width*.0011*skew);
+
+            // Leave a broad valley floor intact. Subdivide across a shoulder,
+            // giving more of the width to the flatter end of the same strip.
+            if(!divisions.TryGetValue((row,parent),out double split))
+            {
+                double cx=Center(parent+.5),cz=intercept-cx*skew;
+                double span=width*.37;
+                double mid=terrain.HeightAt(cx,cz);
+                double left=Math.Abs(terrain.HeightAt(cx-span,cz+span*skew)-mid);
+                double right=Math.Abs(terrain.HeightAt(cx+span,cz-span*skew)-mid);
+                split=left+right>span*.22 ? .5+.16*(right-left)/(left+right) : 1;
+                divisions.Add((row,parent),split);
+            }
+            bool second=u-parent>=split;
+            int col=parent*2+(second?1:0);
+            double start=second?split:0, end=second?1:split;
             if(!centers.TryGetValue((row,col),out var anchor))
             {
-                double cx = width*(col+.5-.5*RegionNoise.Hash01(row,9,seed));
-                double cz = (row+.5-cx*RegionRoadPlan.FieldSkew)*RegionRoadPlan.FieldDepth;
-                cx = (cx+width*cz*.0011)/(1+width*.0011*RegionRoadPlan.FieldDepth*RegionRoadPlan.FieldSkew);
-                cz = (row+.5-cx*RegionRoadPlan.FieldSkew)*RegionRoadPlan.FieldDepth;
+                double cx=Center(parent+(start+end)*.5);
+                double cz=intercept-cx*skew;
                 double dhx = terrain.HeightAt(cx+12,cz)-terrain.HeightAt(cx-12,cz);
                 double dhz = terrain.HeightAt(cx,cz+12)-terrain.HeightAt(cx,cz-12);
                 double angle = Math.Abs(dhx)+Math.Abs(dhz)<.35 ? 0 : Math.Atan2(-dhx,dhz);
@@ -60,10 +83,10 @@ namespace Vastcore.RegionMap
                 centers.Add((row,col),anchor);
             }
             double phase = ((e-anchor.x)*Math.Sin(anchor.angle)-(s-anchor.z)*Math.Cos(anchor.angle))/.94;
-            double edge = Math.Min(Math.Abs(u-Math.Round(u))*width,
+            double edge = Math.Min(Math.Min(u-parent-start,end-(u-parent))*width,
                 Math.Abs(rowCoord-Math.Round(rowCoord))*RegionRoadPlan.FieldDepth);
-            float kind = RegionNoise.Hash01(col,row,seed+41);
-            return (row,col,kind<.43f?1:kind<.85f?2:3,anchor.angle,phase,edge);
+            float kind = RegionNoise.Hash01(parent,row,seed+41);
+            return (row,col,kind<.43f?1:kind<.85f?2:3,anchor.angle,phase,edge,split<1);
         }
 
 
@@ -148,10 +171,10 @@ namespace Vastcore.RegionMap
                 }
                 if(idsAt[a,b].HasValue && p.crop==1)
                 {
-                    float distance=Cell.Lane((float)p.phase*.94f);
+                    float distance=Cell.Lane((float)p.phase*.94f,p.compact);
                     track=Math.Max(track,Math.Clamp((2.65f-distance)/1.75f,0,1));
                 }
-                Cells[x+size*z]=new Cell { Eligible=true, Row=p.row, Column=p.col,
+                Cells[x+size*z]=new Cell { Eligible=true, Row=p.row, Column=p.col, Compact=p.compact,
                     Crop=idsAt[a,b].HasValue ? (byte)p.crop : (byte)0,
                     Angle=(float)p.direction, Phase=(float)p.phase, Margin=(float)p.margin, Track=track };
             }

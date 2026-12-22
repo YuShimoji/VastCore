@@ -10,6 +10,25 @@ namespace Vastcore.RegionMap
     internal sealed class RegionHarvestView : MonoBehaviour
     {
         public static readonly bool Enabled=Argument();
+        [Flags]
+        internal enum Treatment { Original=0, Detail=1, Density=2, Height=4, Canopy=8, All=15 }
+        internal static Treatment Review { get; private set; } = Treatment.All;
+        static bool holdWind;
+        static readonly bool coverageStudy=IsCoverageStudy();
+        static bool IsCoverageStudy()
+        {
+            // Mesh baking can precede the smoke component's Start on a cold dive.
+            var args=Environment.GetCommandLineArgs();
+            int i=Array.IndexOf(args,"-harvestRoute");
+            return Array.IndexOf(args,"-explorationSmoke")>=0 && i>=0 && i+1<args.Length &&
+                args[i+1]=="masks";
+        }
+        internal static void SetReview(Treatment mask,bool freeze=false)
+        {
+            Review=mask;
+            holdWind=freeze;
+            Shader.SetGlobalFloat("_FieldReferenceCanopy",(mask&Treatment.Canopy)==0?1:0);
+        }
         static bool Argument()
         {
             string[] args=Environment.GetCommandLineArgs();
@@ -39,6 +58,7 @@ namespace Vastcore.RegionMap
 
         void Start()
         {
+            if(coverageStudy) Shader.SetGlobalFloat("_FieldCoverageStudy",1);
             // The referenced material keeps the instanced variants in the built Player.
             material=new Material(Resources.Load<Material>("RegionMap3D/RegionHarvest")) { enableInstancing=true };
             material.SetFloat("_OrganStudy",1);
@@ -48,7 +68,7 @@ namespace Vastcore.RegionMap
                 int id=i/Variants;
                 meshes[i]=id==Crown?RegionOrchardGrass.BuildMeadow(seed,true,true):
                     id<Wheat?RegionOrchardGrass.BuildUnderstory(seed,id==Thin,id==Panicle):
-                    RegionOrchardGrass.BuildWheat(seed,id-Wheat);
+                    RegionOrchardGrass.BuildWheat(seed,id-Wheat,coverageStudy);
                 batches[i]=new List<Matrix4x4>(512);
             }
         }
@@ -68,7 +88,7 @@ namespace Vastcore.RegionMap
             if(Math.Abs(cameraPosition.y-stream.SampleGroundHeight(east+cameraPosition.x,south-cameraPosition.z))>53) return;
             foreach(var b in batches) b.Clear();
             Collect();
-            material.SetFloat("_Phase",Time.time);
+            material.SetFloat("_Phase",holdWind?2:Time.time);
             int total=0;
             long triangles=0;
             for(int i=0;i<meshes.Length;i++)
@@ -95,8 +115,24 @@ namespace Vastcore.RegionMap
         public long SubmittedTriangles { get; private set; }
         public int SubmittedInstances { get; private set; }
 
+        // Probe across tile boundaries too. Keep dry rock in the middle of
+        // outcrops bare and never relax the field eligibility test.
+        bool GrassAt(double x,double z)
+        {
+            var chunk=stream.NearChunkAt(x,z);
+            if(chunk==null) return false;
+            int u=(int)((x+1-chunk.MinEastM)/2), v=(int)((z+1-chunk.MinSouthM)/2);
+            int i=u+v*chunk.Resolution;
+            return RegionFieldGrid.Valid(chunk.TerrainData,i) &&
+                (chunk.TerrainData.Fields?.Cells[i].Crop??0)==0;
+        }
+
         void Collect()
         {
+            int near=0,middleBand=0,outer=0,tip=0;
+            bool detail=(Review&Treatment.Detail)!=0;
+            bool densityBlend=(Review&Treatment.Density)!=0;
+            bool keepHeight=(Review&Treatment.Height)!=0;
             uint salt=(uint)stream.Region.Spec.Seed;
             int x0=(int)Math.Floor(east+cameraPosition.x),z0=(int)Math.Floor(south-cameraPosition.z);
             var view=eye.transform.forward;
@@ -105,13 +141,16 @@ namespace Vastcore.RegionMap
             {
                 float dx=(float)(x+.5-east)-cameraPosition.x, dz=(float)(south-z-.5)-cameraPosition.z;
                 float r=Mathf.Sqrt(dx*dx+dz*dz);
-                if(r>42 || view.x*dx+view.z*dz<.36f*r-2f-12f*Mathf.Abs(view.y)) continue;
+                if(r>42.72f || view.x*dx+view.z*dz<.36f*r-2f-12f*Mathf.Abs(view.y)) continue;
                 var chunk=stream.NearChunkAt(x+.5,z+.5);
                 if(chunk==null) continue;
                 var data=chunk.TerrainData;
                 int gx=(int)((x+1-chunk.MinEastM)/2), gz=(int)((z+1-chunk.MinSouthM)/2);
                 int index=gx+gz*chunk.Resolution;
-                if(!RegionFieldGrid.Valid(data,index)) continue;
+                bool fringe=!RegionFieldGrid.Valid(data,index);
+                if(fringe && (r>14 || data.Biome[index]!=RegionBiome.Rock || data.Height[index]<=1 ||
+                    data.LakeDepth[index]>0 || (data.WaterCoverage?[index]??0)>=.01f ||
+                    (data.StructureCoverage?[index]??0)>=.01f)) continue;
                 var cell=data.Fields?.Cells[index]??default;
                 if((cell.Track>.28f && cell.Crop!=1) || cell.Crop==3) continue;
                 bool grain=cell.Crop==1;
@@ -123,6 +162,12 @@ namespace Vastcore.RegionMap
                 if(slope>.86f) continue;
                 float wet=Mathf.Clamp01(data.Moisture[index]);
                 float density=RegionOrchardGrass.PatchDensity(x+.5f,z+.5f,wet,slope,salt);
+                if(fringe)
+                {
+                    if(slope>.6f || !(GrassAt(x-1.5,z+.5) || GrassAt(x+2.5,z+.5) ||
+                        GrassAt(x+.5,z-1.5) || GrassAt(x+.5,z+2.5))) continue;
+                    density*=Mathf.InverseLerp(.6f,.39f,slope);
+                }
                 int count=grain ? 36 : 18;
                 for(int j=0;j<count;j++)
                 {
@@ -144,22 +189,41 @@ namespace Vastcore.RegionMap
                     if(grain)
                     {
                         float offset=cell.Across((float)(x-chunk.MinEastM)-gx*2+fx,(float)(z-chunk.MinSouthM)-gz*2+fz);
-                        float bank=RegionFieldGrid.Cell.Lane(offset);
+                        float bank=RegionFieldGrid.Cell.Lane(offset,cell.Compact);
                         if(bank<1.48f+.14f*roll || (cell.Margin<3 && cell.Track>.28f)) continue;
                         float lane=Mathf.Abs(offset/.31f-Mathf.Round(offset/.31f));
-                        if(lane>.32f || bias>Mathf.InverseLerp(42,15,dist)*.78f+.22f) continue;
-                        shape=dist<2.35f+.9f*roll?Wheat:dist<9+4*roll?Rows:Heads;
-                        scale=(.76f+.24f*jitter+.14f*density)*Mathf.InverseLerp(42,34,dist)*
+                        if(lane>.32f || dist>=42 || (r>42 && !densityBlend)) continue;
+                        // A stable lottery per root, independent of lean and maturity.
+                        // Stop the thinning curve short of its asymptote. The last
+                        // heads still need to cover the soil during the height fade.
+                        float keep=densityBlend ? 1-.78f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(14,46,dist))
+                            : Mathf.InverseLerp(42,15,dist)*.78f+.22f;
+                        if(bias>keep) continue;
+                        if(holdWind)
+                        {
+                            if(dist<3.25f) near++;
+                            else if(dist<13) middleBand++;
+                            else if(dist<34) outer++;
+                            else tip++;
+                        }
+                        float pick=detail?RegionNoise.Hash01(x,z,key+7):roll;
+                        float close=detail?2.07f+1.34f*pick:2.35f+.9f*pick;
+                        float middle=detail?6.75f+8.05f*pick:9+4*pick;
+                        shape=dist<close?Wheat:dist<middle?Rows:Heads;
+                        float fade=keepHeight ? Mathf.SmoothStep(0,1,Mathf.InverseLerp(42,36+3*roll,dist))
+                            : Mathf.InverseLerp(42,34,dist);
+                        scale=(.76f+.24f*jitter+.14f*density)*fade*
                             Mathf.Lerp(.42f,1,Mathf.InverseLerp(1.5f,2.15f,bank));
                         yaw=cell.Angle*Mathf.Rad2Deg+roll*67;
                     }
                     else
                     {
+                        if(fringe && bias>.07f+.48f*density) continue;
                         if(bias>.58f+.42f*density || dist>18) continue;
                         float spread=RegionOrchardGrass.PatchDensity(x+fx,z+fz,wet,slope,salt);
                         if(spread<.05f && bias>.26f) continue;
                         yaw=roll*150+spread*90+slope*70;
-                        if(j<2 && cell.Crop==0 && jitter<.28f+.67f*spread)
+                        if(!fringe && j<2 && cell.Crop==0 && jitter<.28f+.67f*spread)
                         {
                             shape=dist<4.4f+1.7f*roll?Crown:Panicle;
                             scale=.72f+.43f*spread+.11f*roll;
@@ -171,6 +235,7 @@ namespace Vastcore.RegionMap
                             scale=1.03f+.48f*spread+.34f*jitter;
                         }
                         scale*=Mathf.InverseLerp(18,11,dist)*(1-cell.Track);
+                        if(fringe) scale*=Mathf.InverseLerp(14,8,dist)*(.46f+.33f*density);
                     }
                     if(scale<.03f) continue;
                     double e=x+(double)fx,s=z+(double)fz;
@@ -183,9 +248,14 @@ namespace Vastcore.RegionMap
                         rot=Quaternion.FromToRotation(Vector3.up,new Vector3(normals[n],normals[n+1],-normals[n+2]))*rot;
                     }
                     int variant=Math.Min(Variants-1,(int)(jitter*Variants));
-                    batches[shape*Variants+variant].Add(Matrix4x4.TRS(foot,rot,Vector3.one*scale));
+                    // Keep a comparable projected width as the five tillers give way
+                    // to three coarse stems. Preserve height and the grounded pivot.
+                    float width=detail && shape==Heads ? Mathf.Lerp(.97f,1.055f,Mathf.InverseLerp(10,25,dist)) : 1;
+                    batches[shape*Variants+variant].Add(Matrix4x4.TRS(foot,rot,new Vector3(width,1,width)*scale));
                 }
             }
+            if(holdWind && coverageStudy)
+                Debug.Log($"[FieldRange] {Review} <3.25={near} <13={middleBand} <34={outer} <42={tip}");
         }
     }
 }

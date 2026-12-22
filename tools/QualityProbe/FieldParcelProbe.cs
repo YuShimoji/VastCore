@@ -71,6 +71,8 @@ namespace Vastcore.RegionMap.Quality
             byte[] image=new byte[pixels*pixels*4];
             int eligible=0, fields=0, seam=0, mismatches=0, sharedWheat=0, access=0, different=0;
             var ids=new HashSet<(int,int)>();
+            int protectedOverlap=0;
+            double farthest=0;
             string file=Path.Combine(folder,"seed"+region.Spec.Seed+"-"+p.Label);
             using var csv=new StreamWriter(file+".csv");
             // Version comparisons must use the actual placement inputs, not the
@@ -125,10 +127,18 @@ namespace Vastcore.RegionMap.Quality
                 if(chunk.MinEastM==e) Check(-1,0);
                 if(chunk.MinSouthM==s) Check(0,-1);
 
-                int rgb=crop==1?0xdfb756:crop==2?0x609963:crop==3?0xac7555:
+                int rgb=live.Track>.28f?0xe0ceaf:crop==1?0xdfb756:crop==2?0x609963:crop==3?0xac7555:
                     suitable?0x222f29:valid?0x627069:0x383f44;
                 Ground(e-Step,s,out float left); Ground(e+Step,s,out float right);
                 Ground(e,s-Step,out float up); Ground(e,s+Step,out float down);
+                if(crop>0 || live.Track>0)
+                {
+                    Ground(e-4,s,out float w); Ground(e+4,s,out float r);
+                    Ground(e,s-4,out float n); Ground(e,s+4,out float b);
+                    float dx=(r-w)/8,dz=(b-n)/8;
+                    if(!valid || dx*dx+dz*dz>.14054f*.14054f) protectedOverlap++;
+                    farthest=Math.Max(farthest,Math.Abs(plot.phase*.94));
+                }
                 float light=Math.Clamp(1+(left-right)*.19f+(up-down)*.13f,.6f,1.32f);
                 for(int v=0;v<scale;v++)
                 for(int u=0;u<scale;u++)
@@ -152,6 +162,8 @@ namespace Vastcore.RegionMap.Quality
                 if(!(original.TerrainData.Fields?.Cells[i]??default(RegionFieldGrid.Cell)).Equals(
                     reloaded.TerrainData.Fields?.Cells[i]??default(RegionFieldGrid.Cell))) reloadDiff++;
             Console.WriteLine($"shared wheat {sharedWheat}, track {access}, probe vs chunk {different}, reload mismatch {reloadDiff}");
+            Console.WriteLine($"protected overlap {protectedOverlap}, max cross-row offset {farthest:F2} m");
+            if(protectedOverlap!=0 || farthest>150) throw new InvalidDataException("Unsuitable land or remote field anchor");
             if(seam==0 || mismatches!=0 || reloadDiff!=0 || different!=0) throw new InvalidDataException("Parcel coordinate continuity");
         }
     }
