@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1",
-  "updated": "2026-12-06",
+  "updated": "2026-12-22",
   "ownerSpec": "docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md",
   "stageSpec": "docs/02_design/REGION_MAP_EXPLORATION_SPEC.md",
   "workHub": {
@@ -4400,6 +4400,23 @@
         "lighting"
       ],
       "source": "D:/AI-Runs/VastCore/environment-packages/architectural-phase-I/phase-I-B/component-trials/index.html"
+    },
+    {
+      "id": "TD-035",
+      "method": "BasaltColumnCanyon (LOC-001) Track A/C 2巡検証: Round 1 (峡谷幅18 m・太陽方位76°真横・六角柱天面winding反転) vs Round 2 構造刷新 (開口幅29.5 m・太陽方位146°斜光・外向き天面winding修正・突出スキャン崖撤去)。",
+      "result": "detailGap 0.588 (far) -> 0.394 (partial, -33.0%), gap 0.224 (far) -> 0.134 (partial, -40.2%), 近景被覆 1.000・中景被覆 0.804、Play Mode 自動歩行 44.02 m (maxEyeError 0.0003 m) 完走。",
+      "decision": "峡谷型パッケージでは開口幅と渓谷軸に沿う斜光（sunAzimuth ~146°）を初期設計に入れ、Mesh.export 座標反転（-x,-z,y + face[::-1]）を使う水平天面は必ず CW (c, ni, i) で検算する。",
+      "revisit": "影側左テラスの輝度差解消や T4-POM / T11-BOUNCE を共有 RegionProp へ追加する際に再計測する。",
+      "tags": [
+        "rock",
+        "cliff",
+        "water",
+        "lighting",
+        "mesh",
+        "pbr",
+        "package"
+      ],
+      "source": "D:/AI-Runs/VastCore/environment-packages/BasaltColumnCanyon/index.html"
     }
   ]
 }

@@ -83,7 +83,7 @@ C# を足さずに書ける追加の項目は、部品の `scaleXYZ`（非一様
 
 | ID | 元ID | 仮称 | カテゴリ | PackageId候補 | 対応バイオーム | かんばん |
 |---|---|---|---|---|---|---|
-| `LOC-001` | `N-01` | 柱状節理の玄武岩峡谷 | 自然物 | `BasaltColumnCanyon` | `Rock`, `River`, `Tundra` | [LOC-001.md](../../board/cards/LOC-001.md) |
+| `LOC-001` | `N-01` | 柱状節理の玄武岩峡谷 | 自然物 | `BasaltColumnCanyon`（独立パッケージ完成・機械ゲート通過・美術採否待ち） | `Rock`, `River`, `Tundra`（河川侵食渓谷・片岸連続足場） | [LOC-001.md](../../board/cards/LOC-001.md) |
 | `LOC-002` | `N-02` | 鏡面の塩原と六角塩殻 | 自然物 | `HexSaltMirrorFlat` | `Desert`, `Lake` | [LOC-002.md](../../board/cards/LOC-002.md) |
 | `LOC-003` | `N-03` | 白亜の石灰華段丘 | 自然物 | `ChalkTravertineTerraces` | `Rock`, `Savanna` | [LOC-003.md](../../board/cards/LOC-003.md) |
 | `LOC-004` | `N-04` | 天窓の陥没泉（セノーテ） | 自然物 | `SkylightCenote` | `Rainforest`, `Forest` | [LOC-004.md](../../board/cards/LOC-004.md) |

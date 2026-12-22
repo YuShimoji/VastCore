@@ -1,0 +1,31 @@
+{
+  "models": [
+    {
+      "files": [
+        "CanyonTerrain.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "files": [
+        "CanyonRiverSurface.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original water surface with (side, rapid) UVs; Vastcore/RegionAlpineWater + CC0 CoastalFoam_Mask"
+    },
+    {
+      "files": [
+        "FarCanyonRidges.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original mesh; Blender 5.2 authoring in scripts/build-basalt-column-canyon.py (continuous distant 3D ridges, no photo backdrop)"
+    }
+  ]
+}

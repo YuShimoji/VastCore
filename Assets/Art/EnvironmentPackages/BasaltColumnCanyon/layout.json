@@ -1,0 +1,4443 @@
+{
+  "label": "柱状節理の玄武岩峡谷（BasaltColumnCanyon / LOC-001）",
+  "reference": "board/locations/loc/LOC-001.jpg",
+  "views": [
+    {
+      "id": "ground",
+      "eye": [
+        -5.8,
+        3.7475,
+        -3.5
+      ],
+      "look": [
+        2.2,
+        4.4,
+        56.0
+      ],
+      "fov": 54
+    },
+    {
+      "id": "walk30m",
+      "eye": [
+        -4.5,
+        3.6445,
+        28.0
+      ],
+      "look": [
+        1.4,
+        5.2,
+        92.0
+      ],
+      "fov": 52
+    },
+    {
+      "id": "overview",
+      "eye": [
+        -28.0,
+        38.0,
+        -36.0
+      ],
+      "look": [
+        2.0,
+        6.0,
+        52.0
+      ],
+      "fov": 52
+    }
+  ],
+  "walk": [
+    {
+      "values": [
+        -4.8,
+        0,
+        -4.0
+      ]
+    },
+    {
+      "values": [
+        -4.73,
+        0,
+        0.0
+      ]
+    },
+    {
+      "values": [
+        -4.621,
+        0,
+        4.0
+      ]
+    },
+    {
+      "values": [
+        -4.585,
+        0,
+        8.0
+      ]
+    },
+    {
+      "values": [
+        -4.5,
+        0,
+        12.0
+      ]
+    },
+    {
+      "values": [
+        -4.415,
+        0,
+        16.0
+      ]
+    },
+    {
+      "values": [
+        -4.415,
+        0,
+        20.0
+      ]
+    },
+    {
+      "values": [
+        -4.5,
+        0,
+        24.0
+      ]
+    },
+    {
+      "values": [
+        -4.585,
+        0,
+        28.0
+      ]
+    },
+    {
+      "values": [
+        -4.637,
+        0,
+        32.0
+      ]
+    },
+    {
+      "values": [
+        -4.85,
+        0,
+        36.0
+      ]
+    },
+    {
+      "values": [
+        -5.063,
+        0,
+        40.0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "Continuous basalt canyon terrain, terraces and riverbed",
+      "role": "terrain",
+      "asset": "CanyonTerrain.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [
+        {
+          "slot": "BasaltGround",
+          "tint": "#868C92",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_rough_2k.jpg",
+          "tile": 0.35,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py",
+      "groundLayers": [
+        {
+          "slot": "BasaltBedrock",
+          "tint": "#868C92",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_rough_2k.jpg",
+          "tile": 0.35,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "RimTundra",
+          "tint": "#88836E",
+          "color": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Roughness.jpg",
+          "tile": 0.36,
+          "smoothness": 0.14,
+          "normalStrength": 0.78,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "RiverBed",
+          "tint": "#8AD2CA",
+          "color": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_Roughness.png",
+          "tile": 0.44,
+          "smoothness": 0.36,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "keepGroundSlots": []
+    },
+    {
+      "name": "Turquoise basalt canyon river with shallow refraction, bank reflections and riffles",
+      "role": "water",
+      "asset": "CanyonRiverSurface.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore original water surface with (side, rapid) UVs; Vastcore/RegionAlpineWater + CC0 CoastalFoam_Mask",
+      "riverWater": {
+        "enabled": true,
+        "foam": "Assets/Art/Textures/NAT/coastal_water/CoastalFoam_Mask.png",
+        "clearShallows": true,
+        "reflectionStrength": 0.74
+      }
+    },
+    {
+      "name": "Distant rolling basalt highland ridges",
+      "role": "context",
+      "asset": "FarCanyonRidges.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1,
+      "materials": [],
+      "source": "VastCore original mesh; Blender 5.2 authoring in scripts/build-basalt-column-canyon.py (continuous distant 3D ridges, no photo backdrop)",
+      "groundLayers": [
+        {
+          "slot": "BasaltRidgeRock",
+          "tint": "#8C939C",
+          "color": "Assets/Art/Textures/NAT/mountainside/mountainside_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/mountainside/mountainside_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/mountainside/mountainside_rough_2k.jpg",
+          "tile": 0.018,
+          "smoothness": 0.14,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "HighlandTurf",
+          "tint": "#85806E",
+          "color": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Roughness.jpg",
+          "tile": 0.024,
+          "smoothness": 0.12,
+          "normalStrength": 0.6,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "RidgeSoil",
+          "tint": "#918D7E",
+          "color": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_loam_soil/Ground009_1K-JPG_Roughness.jpg",
+          "tile": 0.03,
+          "smoothness": 0.12,
+          "normalStrength": 0.55,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "keepGroundSlots": []
+    },
+    {
+      "name": "Left waterline terrace 1",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -5.0466,
+      "y": -0.22,
+      "z": -4.5,
+      "yaw": 4.15,
+      "scale": 1.0664,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#989FA6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#68747E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.66,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left upper terrace 1",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -9.5887,
+      "y": 1.55,
+      "z": -2.9,
+      "yaw": -0.75,
+      "scale": 1.1373,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5E6870",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.55,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left waterline terrace 2",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -4.7338,
+      "y": -0.22,
+      "z": 1.0,
+      "yaw": 6.5,
+      "scale": 1.0124,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#989FA6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#68747E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.66,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left upper terrace 2",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -9.5219,
+      "y": 1.55,
+      "z": 2.6,
+      "yaw": 5.31,
+      "scale": 1.0944,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5E6870",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.55,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left waterline terrace 3",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -4.7609,
+      "y": -0.22,
+      "z": 6.5,
+      "yaw": 1.51,
+      "scale": 1.0632,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#989FA6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#68747E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.66,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left upper terrace 3",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -9.3769,
+      "y": 1.55,
+      "z": 8.1,
+      "yaw": 6.58,
+      "scale": 1.1129,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5E6870",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.55,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left waterline terrace 4",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -4.303,
+      "y": -0.22,
+      "z": 12.2,
+      "yaw": 4.68,
+      "scale": 0.9863,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#989FA6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#68747E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.66,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left upper terrace 4",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -9.2968,
+      "y": 1.55,
+      "z": 13.8,
+      "yaw": 9.42,
+      "scale": 1.1404,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5E6870",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.55,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left waterline terrace 5",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -4.1489,
+      "y": -0.22,
+      "z": 18.0,
+      "yaw": -6.73,
+      "scale": 1.0491,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#989FA6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#68747E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.66,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left upper terrace 5",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -9.2467,
+      "y": 1.55,
+      "z": 19.6,
+      "yaw": -11.18,
+      "scale": 1.1321,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5E6870",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.55,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left waterline terrace 6",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -4.2629,
+      "y": -0.22,
+      "z": 23.8,
+      "yaw": -0.95,
+      "scale": 0.9705,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#989FA6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#68747E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.66,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left upper terrace 6",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -9.1718,
+      "y": 1.55,
+      "z": 25.4,
+      "yaw": -2.24,
+      "scale": 1.0599,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5E6870",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.55,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left waterline terrace 7",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -4.4858,
+      "y": -0.22,
+      "z": 29.8,
+      "yaw": -4.67,
+      "scale": 1.0823,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#989FA6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#68747E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.66,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left upper terrace 7",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -9.1461,
+      "y": 1.55,
+      "z": 31.4,
+      "yaw": -10.61,
+      "scale": 1.0953,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5E6870",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.55,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left waterline terrace 8",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -4.4198,
+      "y": -0.2121,
+      "z": 36.0,
+      "yaw": 6.23,
+      "scale": 1.0901,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#989FA6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#68747E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.66,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left upper terrace 8",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -9.0289,
+      "y": 1.5579,
+      "z": 37.6,
+      "yaw": 6.7,
+      "scale": 1.1485,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5E6870",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.55,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left waterline terrace 9",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -4.5106,
+      "y": -0.105,
+      "z": 42.5,
+      "yaw": -3.95,
+      "scale": 1.0118,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#989FA6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#68747E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.66,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left upper terrace 9",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -9.3848,
+      "y": 1.665,
+      "z": 44.1,
+      "yaw": 1.41,
+      "scale": 1.035,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5E6870",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.55,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left waterline terrace 10",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -4.4577,
+      "y": 0.065,
+      "z": 49.5,
+      "yaw": 0.44,
+      "scale": 0.9658,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#989FA6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#68747E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.66,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left waterline terrace 11",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": -5.0159,
+      "y": 0.178,
+      "z": 57.0,
+      "yaw": -5.75,
+      "scale": 1.0103,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#989FA6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#68747E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.66,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left basalt wall 1",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": -13.5584,
+      "y": 1.2,
+      "z": -8,
+      "yaw": 93.42,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#969CA4",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C666E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.06,
+        0.964,
+        1.06
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left basalt wall 2",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": -13.1964,
+      "y": 1.2,
+      "z": 1,
+      "yaw": 86.21,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#969CA4",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C666E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        0.995,
+        0.97,
+        0.995
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left basalt wall 3",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod1.fbx",
+      "x": -12.8217,
+      "y": 1.2,
+      "z": 10,
+      "yaw": 87.65,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#969CA4",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C666E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.058,
+        1.045,
+        1.058
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left basalt wall 4",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": -11.9782,
+      "y": 1.2,
+      "z": 19,
+      "yaw": 94.0,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#969CA4",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C666E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        0.992,
+        1.109,
+        0.992
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left basalt wall 5",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": -10.9139,
+      "y": 1.2,
+      "z": 28,
+      "yaw": 87.01,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#969CA4",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C666E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        0.994,
+        1.0,
+        0.994
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left basalt wall 6",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod1.fbx",
+      "x": -9.6455,
+      "y": 1.2172,
+      "z": 37,
+      "yaw": 86.08,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#969CA4",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C666E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.087,
+        1.06,
+        1.087
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left basalt wall 7",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": -8.492,
+      "y": 0.0,
+      "z": 46,
+      "yaw": 89.75,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#969CA4",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C666E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.043,
+        1.07,
+        1.043
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left basalt wall 8",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": -7.7942,
+      "y": 0.1921,
+      "z": 56,
+      "yaw": 94.01,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#969CA4",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C666E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.01,
+        1.101,
+        1.01
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left basalt wall 9",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod1.fbx",
+      "x": -7.3451,
+      "y": 0.2,
+      "z": 66,
+      "yaw": 90.02,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#969CA4",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C666E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.027,
+        1.019,
+        1.027
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left basalt wall 10",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": -7.9095,
+      "y": 0.2097,
+      "z": 77,
+      "yaw": 93.17,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#969CA4",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C666E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.065,
+        1.057,
+        1.065
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left basalt wall 11",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": -9.1564,
+      "y": 0.3814,
+      "z": 89,
+      "yaw": 86.84,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#969CA4",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C666E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        0.995,
+        1.124,
+        0.995
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left basalt wall 12",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod1.fbx",
+      "x": -9.8056,
+      "y": 0.6037,
+      "z": 102,
+      "yaw": 87.54,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#969CA4",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C666E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.074,
+        1.098,
+        1.074
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Left basalt wall 13",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": -11.9272,
+      "y": 0.72,
+      "z": 116,
+      "yaw": 85.63,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#969CA4",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C666E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.084,
+        1.119,
+        1.084
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right basalt wall 1",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": 16.1168,
+      "y": -0.35,
+      "z": -8,
+      "yaw": -86.71,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#C4BEB2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#70787E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.52,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        0.991,
+        1.078,
+        0.991
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right basalt wall 2",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": 15.3887,
+      "y": -0.35,
+      "z": 1,
+      "yaw": -86.49,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#C4BEB2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#70787E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.52,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.01,
+        1.199,
+        1.01
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right basalt wall 3",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": 14.643,
+      "y": -0.35,
+      "z": 10,
+      "yaw": -89.74,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#C4BEB2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#70787E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.52,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.036,
+        1.092,
+        1.036
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right basalt wall 4",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod1.fbx",
+      "x": 13.9985,
+      "y": -0.35,
+      "z": 19,
+      "yaw": -93.96,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#C4BEB2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#70787E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.52,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        0.995,
+        1.152,
+        0.995
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right basalt wall 5",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": 13.0442,
+      "y": -0.35,
+      "z": 28,
+      "yaw": -89.99,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#C4BEB2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#70787E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.52,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.074,
+        1.202,
+        1.074
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right basalt wall 6",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": 11.8934,
+      "y": -0.3328,
+      "z": 37,
+      "yaw": -93.93,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#C4BEB2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#70787E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.52,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.076,
+        1.166,
+        1.076
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right basalt wall 7",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": 11.2481,
+      "y": -0.15,
+      "z": 46,
+      "yaw": -88.67,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#C4BEB2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#70787E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.52,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.066,
+        1.099,
+        1.066
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right basalt wall 8",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod1.fbx",
+      "x": 9.725,
+      "y": 0.0421,
+      "z": 56,
+      "yaw": -93.93,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#C4BEB2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#70787E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.52,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        0.997,
+        1.131,
+        0.997
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right basalt wall 9",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": 8.7391,
+      "y": 0.05,
+      "z": 66,
+      "yaw": -90.47,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#C4BEB2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#70787E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.52,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.054,
+        1.105,
+        1.054
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right basalt wall 10",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": 7.5185,
+      "y": 0.0597,
+      "z": 77,
+      "yaw": -90.14,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#C4BEB2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#70787E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.52,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.091,
+        1.161,
+        1.091
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right basalt wall 11",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": 5.5764,
+      "y": 0.2314,
+      "z": 89,
+      "yaw": -85.82,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#C4BEB2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#70787E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.52,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.087,
+        1.101,
+        1.087
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right basalt wall 12",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod1.fbx",
+      "x": 4.732,
+      "y": 0.4537,
+      "z": 102,
+      "yaw": -90.57,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#C4BEB2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#70787E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.52,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.089,
+        1.135,
+        1.089
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right basalt wall 13",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": 2.284,
+      "y": 0.57,
+      "z": 116,
+      "yaw": -86.2,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#C4BEB2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#70787E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.52,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.043,
+        1.08,
+        1.043
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right basalt wall 14",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "x": 0.7,
+      "y": 0.71,
+      "z": 130,
+      "yaw": -93.62,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#C4BEB2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.2,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#70787E",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.52,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "scaleXYZ": [
+        1.006,
+        1.17,
+        1.006
+      ],
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right waterline terrace 1",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": 13.7816,
+      "y": -0.25,
+      "z": -4,
+      "yaw": 187.39,
+      "scale": 0.9761,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#B6B1A6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#646F76",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.58,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right waterline terrace 2",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": 13.4111,
+      "y": -0.25,
+      "z": 3,
+      "yaw": 181.6,
+      "scale": 0.9899,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#B6B1A6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#646F76",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.58,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right waterline terrace 3",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": 12.8004,
+      "y": -0.25,
+      "z": 10,
+      "yaw": 186.32,
+      "scale": 0.9989,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#B6B1A6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#646F76",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.58,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right waterline terrace 4",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": 12.3107,
+      "y": -0.25,
+      "z": 17,
+      "yaw": 179.72,
+      "scale": 0.8901,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#B6B1A6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#646F76",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.58,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right waterline terrace 5",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": 11.8693,
+      "y": -0.25,
+      "z": 25,
+      "yaw": 174.52,
+      "scale": 0.9576,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#B6B1A6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#646F76",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.58,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right waterline terrace 6",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": 10.8286,
+      "y": -0.25,
+      "z": 34,
+      "yaw": 176.47,
+      "scale": 1.0221,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#B6B1A6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#646F76",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.58,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right waterline terrace 7",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": 10.3471,
+      "y": -0.0995,
+      "z": 44,
+      "yaw": 178.24,
+      "scale": 1.0121,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#B6B1A6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#646F76",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.58,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right waterline terrace 8",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": 8.892,
+      "y": 0.1421,
+      "z": 56,
+      "yaw": 172.04,
+      "scale": 0.8813,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#B6B1A6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#646F76",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.58,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Right waterline terrace 9",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "x": 7.9238,
+      "y": 0.15,
+      "z": 70,
+      "yaw": 185.9,
+      "scale": 0.958,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#B6B1A6",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.24,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#646F76",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.58,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Waterline fractured toe 1",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod1.fbx",
+      "x": -1.4,
+      "y": -0.3,
+      "z": 2.2,
+      "yaw": 22,
+      "scale": 0.9,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C6770",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.64,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Waterline fractured toe 2",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod1.fbx",
+      "x": -1.7,
+      "y": -0.3,
+      "z": 10.6,
+      "yaw": -18,
+      "scale": 0.88,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C6770",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.64,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Waterline fractured toe 3",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod1.fbx",
+      "x": -1.3,
+      "y": -0.3,
+      "z": 20.8,
+      "yaw": 40,
+      "scale": 0.94,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C6770",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.64,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Waterline fractured toe 4",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod1.fbx",
+      "x": -1.8,
+      "y": -0.3,
+      "z": 32.5,
+      "yaw": 110,
+      "scale": 0.9,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C6770",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.64,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Waterline fractured toe 5",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod1.fbx",
+      "x": -2.3,
+      "y": -0.1125,
+      "z": 45.5,
+      "yaw": 65,
+      "scale": 0.94,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C6770",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.64,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Waterline fractured toe 6",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod1.fbx",
+      "x": 11.6,
+      "y": -0.3,
+      "z": 4.8,
+      "yaw": 165,
+      "scale": 0.92,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C6770",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.64,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Waterline fractured toe 7",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod1.fbx",
+      "x": 10.6,
+      "y": -0.3,
+      "z": 16.0,
+      "yaw": 205,
+      "scale": 0.9,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C6770",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.64,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Waterline fractured toe 8",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod1.fbx",
+      "x": 9.5,
+      "y": -0.3,
+      "z": 29.0,
+      "yaw": 150,
+      "scale": 0.88,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C6770",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.64,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Waterline fractured toe 9",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod1.fbx",
+      "x": 7.8,
+      "y": -0.1734,
+      "z": 43.0,
+      "yaw": 190,
+      "scale": 0.92,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C6770",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.64,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Waterline fractured toe 10",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod1.fbx",
+      "x": 5.8,
+      "y": 0.1,
+      "z": 60.0,
+      "yaw": 175,
+      "scale": 0.88,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#8E959C",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.26,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        },
+        {
+          "slot": "BasaltColumnWet",
+          "tint": "#5C6770",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.64,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Fallen hex blocks 1",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod1.fbx",
+      "x": -5.6,
+      "y": 1.2199,
+      "z": 0.2,
+      "yaw": 18,
+      "scale": 0.94,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#949BA2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Fallen hex blocks 2",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod1.fbx",
+      "x": -8.4,
+      "y": 1.9876,
+      "z": 3.2,
+      "yaw": 72,
+      "scale": 1.08,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#949BA2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Fallen hex blocks 3",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod1.fbx",
+      "x": -3.4,
+      "y": 1.0704,
+      "z": 4.2,
+      "yaw": 134,
+      "scale": 0.88,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#949BA2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Fallen hex blocks 4",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod1.fbx",
+      "x": -7.4,
+      "y": 1.5455,
+      "z": 8.6,
+      "yaw": 215,
+      "scale": 1.04,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#949BA2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Fallen hex blocks 5",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod1.fbx",
+      "x": -3.0,
+      "y": 1.1077,
+      "z": 10.4,
+      "yaw": 285,
+      "scale": 0.86,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#949BA2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Fallen hex blocks 6",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod1.fbx",
+      "x": -8.6,
+      "y": 1.8006,
+      "z": 15.2,
+      "yaw": 44,
+      "scale": 1.05,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#949BA2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Fallen hex blocks 7",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod1.fbx",
+      "x": -3.8,
+      "y": 1.1974,
+      "z": 17.8,
+      "yaw": 160,
+      "scale": 0.9,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#949BA2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Fallen hex blocks 8",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod1.fbx",
+      "x": -7.8,
+      "y": 1.7966,
+      "z": 24.5,
+      "yaw": 95,
+      "scale": 1.02,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#949BA2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Fallen hex blocks 9",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod1.fbx",
+      "x": -4.2,
+      "y": 1.3261,
+      "z": 30.2,
+      "yaw": 240,
+      "scale": 0.9,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#949BA2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Fallen hex blocks 10",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod1.fbx",
+      "x": 10.8,
+      "y": 0.0305,
+      "z": 8.2,
+      "yaw": 310,
+      "scale": 0.95,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#949BA2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Fallen hex blocks 11",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod1.fbx",
+      "x": 9.8,
+      "y": -0.0336,
+      "z": 21.5,
+      "yaw": 125,
+      "scale": 0.96,
+      "materials": [
+        {
+          "slot": "BasaltColumnDry",
+          "tint": "#949BA2",
+          "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.28,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)",
+      "lod0ScreenHeight": 0.04,
+      "detailNormalStrength": 0.56,
+      "detailNormalMetres": 0.38,
+      "detailNormalFade": 28.0
+    },
+    {
+      "name": "Scan basalt transition 1",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod1.fbx",
+      "x": -6.8,
+      "y": 1.0602,
+      "z": 1.8,
+      "yaw": 35,
+      "scale": 0.84,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01",
+          "tint": "#8E949A",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.3,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 22.0
+    },
+    {
+      "name": "Scan basalt transition 2",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__low_waterline_slab_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__low_waterline_slab_lod1.fbx",
+      "x": -1.9,
+      "y": 0.3282,
+      "z": 6.0,
+      "yaw": 140,
+      "scale": 0.88,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01",
+          "tint": "#8E949A",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.3,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 22.0
+    },
+    {
+      "name": "Scan basalt transition 3",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod1.fbx",
+      "x": -9.0,
+      "y": 1.5589,
+      "z": 12.2,
+      "yaw": 210,
+      "scale": 0.96,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01",
+          "tint": "#8E949A",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.3,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 22.0
+    },
+    {
+      "name": "Scan basalt transition 4",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__craggy_weathered_boulder_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__craggy_weathered_boulder_lod1.fbx",
+      "x": -2.6,
+      "y": 0.7576,
+      "z": 14.5,
+      "yaw": 82,
+      "scale": 0.8,
+      "materials": [
+        {
+          "slot": "DS011_Baked_boulder_01",
+          "tint": "#8E949A",
+          "color": "Assets/Art/Textures/NAT/boulder_01/boulder_01_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/boulder_01/boulder_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/boulder_01/boulder_01_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.3,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 22.0
+    },
+    {
+      "name": "Scan basalt transition 5",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__low_waterline_slab_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__low_waterline_slab_lod1.fbx",
+      "x": 10.2,
+      "y": -0.3585,
+      "z": 12.6,
+      "yaw": 260,
+      "scale": 0.92,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01",
+          "tint": "#8E949A",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.3,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 22.0
+    },
+    {
+      "name": "Scan basalt transition 6",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__craggy_weathered_boulder_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__craggy_weathered_boulder_lod1.fbx",
+      "x": -8.6,
+      "y": 1.6047,
+      "z": 22.4,
+      "yaw": 15,
+      "scale": 0.94,
+      "materials": [
+        {
+          "slot": "DS011_Baked_boulder_01",
+          "tint": "#8E949A",
+          "color": "Assets/Art/Textures/NAT/boulder_01/boulder_01_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/boulder_01/boulder_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/boulder_01/boulder_01_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.3,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 22.0
+    },
+    {
+      "name": "Scan basalt transition 7",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod1.fbx",
+      "x": 9.0,
+      "y": -0.1898,
+      "z": 33.5,
+      "yaw": 118,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "DS011_Baked_rock_moss_set_01",
+          "tint": "#8E949A",
+          "color": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.3,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.4,
+      "detailNormalFade": 22.0
+    },
+    {
+      "name": "Waterline cobble patch 1",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": -2.1,
+      "y": -0.04,
+      "z": 1.5,
+      "yaw": 15,
+      "scale": 0.95,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#7C8A8E",
+          "color": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Waterline cobble patch 2",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": -1.7,
+      "y": -0.04,
+      "z": 8.6,
+      "yaw": 70,
+      "scale": 0.92,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#7C8A8E",
+          "color": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Waterline cobble patch 3",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": -1.9,
+      "y": -0.04,
+      "z": 17.0,
+      "yaw": 130,
+      "scale": 0.96,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#7C8A8E",
+          "color": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Waterline cobble patch 4",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": -2.4,
+      "y": -0.04,
+      "z": 26.5,
+      "yaw": 45,
+      "scale": 0.95,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#7C8A8E",
+          "color": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Waterline cobble patch 5",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": 10.5,
+      "y": -0.04,
+      "z": 9.2,
+      "yaw": 195,
+      "scale": 0.9,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#7C8A8E",
+          "color": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/ganges_river_pebbles/ganges_river_pebbles_arm.png",
+          "tile": 1.0,
+          "smoothness": 0.48,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "packed": true
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Crevice moss tuft 1",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod1.fbx",
+      "x": -6.6,
+      "y": 1.2052,
+      "z": 1.4,
+      "yaw": 109.18,
+      "scale": 0.44,
+      "materials": [
+        {
+          "slot": "MeadowBlade",
+          "tint": "#6E7E46",
+          "color": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Color.png",
+          "normal": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "DS-011/Track A shared grass tussock reused as sparse basalt crevice moss-grass",
+      "foliageSlots": [
+        "MeadowBlade"
+      ],
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Crevice moss tuft 2",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -7.8,
+      "y": 1.5177,
+      "z": 4.8,
+      "yaw": 216.79,
+      "scale": 0.5,
+      "materials": [
+        {
+          "slot": "MeadowBlade",
+          "tint": "#6E7E46",
+          "color": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Color.png",
+          "normal": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "DS-011/Track A shared grass tussock reused as sparse basalt crevice moss-grass",
+      "foliageSlots": [
+        "MeadowBlade"
+      ],
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Crevice moss tuft 3",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod1.fbx",
+      "x": -4.2,
+      "y": 0.9461,
+      "z": 7.2,
+      "yaw": 133.66,
+      "scale": 0.38,
+      "materials": [
+        {
+          "slot": "MeadowBlade",
+          "tint": "#6E7E46",
+          "color": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Color.png",
+          "normal": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "DS-011/Track A shared grass tussock reused as sparse basalt crevice moss-grass",
+      "foliageSlots": [
+        "MeadowBlade"
+      ],
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Crevice moss tuft 4",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -7.2,
+      "y": 1.2618,
+      "z": 11.2,
+      "yaw": 202.11,
+      "scale": 0.48,
+      "materials": [
+        {
+          "slot": "MeadowBlade",
+          "tint": "#6E7E46",
+          "color": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Color.png",
+          "normal": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "DS-011/Track A shared grass tussock reused as sparse basalt crevice moss-grass",
+      "foliageSlots": [
+        "MeadowBlade"
+      ],
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Crevice moss tuft 5",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod1.fbx",
+      "x": -4.8,
+      "y": 1.03,
+      "z": 14.4,
+      "yaw": 319.79,
+      "scale": 0.4,
+      "materials": [
+        {
+          "slot": "MeadowBlade",
+          "tint": "#6E7E46",
+          "color": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Color.png",
+          "normal": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "DS-011/Track A shared grass tussock reused as sparse basalt crevice moss-grass",
+      "foliageSlots": [
+        "MeadowBlade"
+      ],
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Crevice moss tuft 6",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -8.0,
+      "y": 1.4841,
+      "z": 19.0,
+      "yaw": 181.57,
+      "scale": 0.52,
+      "materials": [
+        {
+          "slot": "MeadowBlade",
+          "tint": "#6E7E46",
+          "color": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Color.png",
+          "normal": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "DS-011/Track A shared grass tussock reused as sparse basalt crevice moss-grass",
+      "foliageSlots": [
+        "MeadowBlade"
+      ],
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Crevice moss tuft 7",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod1.fbx",
+      "x": -4.6,
+      "y": 1.1034,
+      "z": 22.8,
+      "yaw": 255.85,
+      "scale": 0.42,
+      "materials": [
+        {
+          "slot": "MeadowBlade",
+          "tint": "#6E7E46",
+          "color": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Color.png",
+          "normal": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "DS-011/Track A shared grass tussock reused as sparse basalt crevice moss-grass",
+      "foliageSlots": [
+        "MeadowBlade"
+      ],
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Crevice moss tuft 8",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": -7.4,
+      "y": 1.5695,
+      "z": 28.2,
+      "yaw": 160.84,
+      "scale": 0.48,
+      "materials": [
+        {
+          "slot": "MeadowBlade",
+          "tint": "#6E7E46",
+          "color": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Color.png",
+          "normal": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "DS-011/Track A shared grass tussock reused as sparse basalt crevice moss-grass",
+      "foliageSlots": [
+        "MeadowBlade"
+      ],
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Crevice moss tuft 9",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__trailside_short_tuft_lod1.fbx",
+      "x": 10.4,
+      "y": -0.0157,
+      "z": 17.5,
+      "yaw": 143.74,
+      "scale": 0.44,
+      "materials": [
+        {
+          "slot": "MeadowBlade",
+          "tint": "#6E7E46",
+          "color": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Color.png",
+          "normal": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "DS-011/Track A shared grass tussock reused as sparse basalt crevice moss-grass",
+      "foliageSlots": [
+        "MeadowBlade"
+      ],
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Crevice moss tuft 10",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": 9.4,
+      "y": -0.1774,
+      "z": 28.0,
+      "yaw": 213.95,
+      "scale": 0.42,
+      "materials": [
+        {
+          "slot": "MeadowBlade",
+          "tint": "#6E7E46",
+          "color": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Color.png",
+          "normal": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_NormalGL.png",
+          "roughness": "Assets/Art/Textures/NAT/meadow_foliage_blade/MeadowFoliageBlade_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.18,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "cutoff": 0.42
+        }
+      ],
+      "source": "DS-011/Track A shared grass tussock reused as sparse basalt crevice moss-grass",
+      "foliageSlots": [
+        "MeadowBlade"
+      ],
+      "lod0ScreenHeight": 0.04
+    }
+  ],
+  "farClip": 2200,
+  "atmosphere": {
+    "sunIntensity": 4.15,
+    "sunAzimuth": 146,
+    "ambientIntensity": 1.95,
+    "skyIntensity": 1.42,
+    "horizonSharpness": 2.6,
+    "cloudBase": 1400,
+    "cloudTop": 3600,
+    "cloudBrightness": 1.36,
+    "cloudRelief": 1.35,
+    "cloudCover": 0.38,
+    "cloudShadow": 0.04,
+    "cloudSeed": 41,
+    "fogDensity": 0.00046,
+    "fogFalloffMeters": 340,
+    "zenith": [
+      0.46,
+      0.7,
+      0.96
+    ],
+    "fog": [
+      0.81,
+      0.88,
+      0.95
+    ]
+  },
+  "decals": [
+    {
+      "name": "Foreground terrace water stain 1",
+      "baseMap": "Assets/Art/Textures/DEC/wall_rain_streaks/wall_rain_streaks_Color.png",
+      "normalMap": "Assets/Art/Textures/DEC/wall_rain_streaks/wall_rain_streaks_NormalGL.png",
+      "position": [
+        -4.6,
+        1.527394213429183,
+        3.0
+      ],
+      "size": [
+        2.8,
+        2.4,
+        1.6
+      ],
+      "yaw": 25.0,
+      "pitch": 90.0,
+      "opacity": 0.45,
+      "source": "Track A DBuffer decal (wall_rain_streaks) reused for damp basalt terrace staining"
+    },
+    {
+      "name": "Foreground terrace crack wear 2",
+      "baseMap": "Assets/Art/Textures/DEC/asphalt_crack_patch/asphalt_damage_crack_Color.png",
+      "normalMap": "Assets/Art/Textures/DEC/asphalt_crack_patch/asphalt_damage_crack_NormalGL.png",
+      "position": [
+        -5.8,
+        1.7983555340937563,
+        8.8
+      ],
+      "size": [
+        2.0,
+        2.0,
+        1.4
+      ],
+      "yaw": 62.0,
+      "pitch": 90.0,
+      "opacity": 0.5,
+      "source": "Track A DBuffer decal (asphalt_damage_crack) reused for fractured basalt joint wear"
+    },
+    {
+      "name": "Right cliff rain streak 3",
+      "baseMap": "Assets/Art/Textures/DEC/wall_rain_streaks/wall_rain_streaks_Color.png",
+      "normalMap": "Assets/Art/Textures/DEC/wall_rain_streaks/wall_rain_streaks_NormalGL.png",
+      "position": [
+        14.2,
+        7.2,
+        18.0
+      ],
+      "size": [
+        4.8,
+        9.5,
+        2.4
+      ],
+      "yaw": -90.0,
+      "pitch": 0.0,
+      "opacity": 0.38,
+      "source": "Track A DBuffer decal (wall_rain_streaks) reused for vertical cliff weathering"
+    }
+  ],
+  "grassScatter": [
+    {
+      "name": "Right rim sparse tundra verge",
+      "area": [
+        14,
+        -4,
+        24,
+        -4,
+        19,
+        90,
+        9,
+        90
+      ],
+      "avoid": [],
+      "slots": [
+        "RimTundra"
+      ],
+      "spacing": 1.25,
+      "nearSpacing": 0.65,
+      "nearReach": 30,
+      "height": [
+        0.12,
+        0.28
+      ],
+      "coverage": [
+        0.35,
+        0.65
+      ],
+      "minNormalY": 0.62,
+      "routeClearance": 1.0,
+      "routeFeather": 0.9,
+      "patchContrast": 0.52,
+      "accent": 0.14,
+      "tint": "#7B7E52",
+      "seed": 101,
+      "source": "RegionGrasslandCover via RegionPackageGrassScatter on upper right canyon rim"
+    }
+  ]
+}

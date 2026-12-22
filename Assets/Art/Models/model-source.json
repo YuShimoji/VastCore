@@ -2241,6 +2241,258 @@
       "license": "CC0-1.0",
       "converter": "scripts/blender/build_conifer_cards.py via scripts/asset_kit_batch.py conifers (Blender 5.2)",
       "reference": "fourteen firs in a 40 x 12 m band (ridge line, valley side 80-250 m); 14 firs a/b/c at source size (isotropic scale 1.0), coarse cards"
+    },
+    {
+      "fbx": "NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+      "fbxSha256": "99008dfc26b5f8c0982d1d81729440ce3bd69540217eb3a639ff89ce119f555a",
+      "triangles": 24512,
+      "source": "VastCore procedural basalt column kit + Poly Haven CC0 PBR (coastal_cliff_02, rock_face_01)",
+      "license": "CC0-1.0",
+      "converter": "scripts/build-basalt-column-canyon.py --kit-only (Blender 5.2)",
+      "reference": "tall vertical basalt column wall cluster, 11 x 4.5 x 19 m (canyon walls, cliff faces)",
+      "layoutPart": {
+        "name": "tall_wall_cluster",
+        "role": "landmark",
+        "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+        "materials": [
+          {
+            "slot": "BasaltColumnDry",
+            "tint": "#8E9296",
+            "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+            "tile": 1.0,
+            "smoothness": 0.18,
+            "normalStrength": 0.95,
+            "metallic": 0.0,
+            "opacity": 1.0,
+            "packed": true
+          },
+          {
+            "slot": "BasaltColumnWet",
+            "tint": "#495057",
+            "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+            "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+            "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+            "tile": 1.0,
+            "smoothness": 0.46,
+            "normalStrength": 0.92,
+            "metallic": 0.0,
+            "opacity": 1.0,
+            "packed": true
+          }
+        ],
+        "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)"
+      }
+    },
+    {
+      "fbx": "NAT/nat_basalt_column/nat_basalt_column__tall_wall_cluster_lod1.fbx",
+      "fbxSha256": "1edd37bef390048ac739ec230696e67eb5e62026f07199552b9603e756bffdb1",
+      "triangles": 2764,
+      "source": "VastCore procedural basalt column kit + Poly Haven CC0 PBR (coastal_cliff_02, rock_face_01)",
+      "license": "CC0-1.0",
+      "converter": "scripts/build-basalt-column-canyon.py --kit-only (Blender 5.2)",
+      "reference": "tall vertical basalt column wall cluster, 11 x 4.5 x 19 m (canyon walls, cliff faces)"
+    },
+    {
+      "fbx": "NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+      "fbxSha256": "73bbb785d9b54fc031071f2c9eef7e14ae8e7d310bdde9d9e0e9d7a9da3e69ad",
+      "triangles": 6678,
+      "source": "VastCore procedural basalt column kit + Poly Haven CC0 PBR (coastal_cliff_02, rock_face_01)",
+      "license": "CC0-1.0",
+      "converter": "scripts/build-basalt-column-canyon.py --kit-only (Blender 5.2)",
+      "reference": "walkable stepped hexagonal basalt terrace, 7.5 x 6.0 x 3.6 m (foreground steps, river banks)",
+      "layoutPart": {
+        "name": "stepped_terrace",
+        "role": "cluster",
+        "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+        "materials": [
+          {
+            "slot": "BasaltColumnDry",
+            "tint": "#8E9296",
+            "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+            "tile": 1.0,
+            "smoothness": 0.18,
+            "normalStrength": 0.95,
+            "metallic": 0.0,
+            "opacity": 1.0,
+            "packed": true
+          },
+          {
+            "slot": "BasaltColumnWet",
+            "tint": "#495057",
+            "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+            "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+            "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+            "tile": 1.0,
+            "smoothness": 0.46,
+            "normalStrength": 0.92,
+            "metallic": 0.0,
+            "opacity": 1.0,
+            "packed": true
+          }
+        ],
+        "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)"
+      }
+    },
+    {
+      "fbx": "NAT/nat_basalt_column/nat_basalt_column__stepped_terrace_lod1.fbx",
+      "fbxSha256": "f5ebc453086b22d1a16a4aaf17f30fb5084d4e796aba0783f9f9eda9af2e7add",
+      "triangles": 986,
+      "source": "VastCore procedural basalt column kit + Poly Haven CC0 PBR (coastal_cliff_02, rock_face_01)",
+      "license": "CC0-1.0",
+      "converter": "scripts/build-basalt-column-canyon.py --kit-only (Blender 5.2)",
+      "reference": "walkable stepped hexagonal basalt terrace, 7.5 x 6.0 x 3.6 m (foreground steps, river banks)"
+    },
+    {
+      "fbx": "NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod0.fbx",
+      "fbxSha256": "fc365f281a486e67c85097e3a5e3e10e3b469608772c902a55d01eabfd8ec281",
+      "triangles": 2446,
+      "source": "VastCore procedural basalt column kit + Poly Haven CC0 PBR (coastal_cliff_02, rock_face_01)",
+      "license": "CC0-1.0",
+      "converter": "scripts/build-basalt-column-canyon.py --kit-only (Blender 5.2)",
+      "reference": "waterline fractured and leaning basalt toe cluster, 4.8 x 3.8 x 2.6 m (river margin, wet toe)",
+      "layoutPart": {
+        "name": "fractured_toe_cluster",
+        "role": "cover",
+        "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod1.fbx",
+        "materials": [
+          {
+            "slot": "BasaltColumnDry",
+            "tint": "#8E9296",
+            "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+            "tile": 1.0,
+            "smoothness": 0.18,
+            "normalStrength": 0.95,
+            "metallic": 0.0,
+            "opacity": 1.0,
+            "packed": true
+          },
+          {
+            "slot": "BasaltColumnWet",
+            "tint": "#495057",
+            "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+            "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+            "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+            "tile": 1.0,
+            "smoothness": 0.46,
+            "normalStrength": 0.92,
+            "metallic": 0.0,
+            "opacity": 1.0,
+            "packed": true
+          }
+        ],
+        "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)"
+      }
+    },
+    {
+      "fbx": "NAT/nat_basalt_column/nat_basalt_column__fractured_toe_cluster_lod1.fbx",
+      "fbxSha256": "d291d3239361588e65bfdb519e29b17ebef9f8a0f0bed083ef60a4f146dabccc",
+      "triangles": 411,
+      "source": "VastCore procedural basalt column kit + Poly Haven CC0 PBR (coastal_cliff_02, rock_face_01)",
+      "license": "CC0-1.0",
+      "converter": "scripts/build-basalt-column-canyon.py --kit-only (Blender 5.2)",
+      "reference": "waterline fractured and leaning basalt toe cluster, 4.8 x 3.8 x 2.6 m (river margin, wet toe)"
+    },
+    {
+      "fbx": "NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod0.fbx",
+      "fbxSha256": "d90be83c58d1f74b3b66fcef09153871e2693897fe389def5001d20175231410",
+      "triangles": 16940,
+      "source": "VastCore procedural basalt column kit + Poly Haven CC0 PBR (coastal_cliff_02, rock_face_01)",
+      "license": "CC0-1.0",
+      "converter": "scripts/build-basalt-column-canyon.py --kit-only (Blender 5.2)",
+      "reference": "gently leaning basalt column buttress, 9.5 x 5.0 x 15 m (canyon bends, upper cliff shoulders)",
+      "layoutPart": {
+        "name": "overhang_buttress",
+        "role": "landmark",
+        "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod1.fbx",
+        "materials": [
+          {
+            "slot": "BasaltColumnDry",
+            "tint": "#8E9296",
+            "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+            "tile": 1.0,
+            "smoothness": 0.18,
+            "normalStrength": 0.95,
+            "metallic": 0.0,
+            "opacity": 1.0,
+            "packed": true
+          },
+          {
+            "slot": "BasaltColumnWet",
+            "tint": "#495057",
+            "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+            "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+            "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_arm.png",
+            "tile": 1.0,
+            "smoothness": 0.46,
+            "normalStrength": 0.92,
+            "metallic": 0.0,
+            "opacity": 1.0,
+            "packed": true
+          }
+        ],
+        "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)"
+      }
+    },
+    {
+      "fbx": "NAT/nat_basalt_column/nat_basalt_column__overhang_buttress_lod1.fbx",
+      "fbxSha256": "09121e695f162a99b4d350f36619e5cad106a67fbbc9be6a24395f77c6e021a8",
+      "triangles": 1928,
+      "source": "VastCore procedural basalt column kit + Poly Haven CC0 PBR (coastal_cliff_02, rock_face_01)",
+      "license": "CC0-1.0",
+      "converter": "scripts/build-basalt-column-canyon.py --kit-only (Blender 5.2)",
+      "reference": "gently leaning basalt column buttress, 9.5 x 5.0 x 15 m (canyon bends, upper cliff shoulders)"
+    },
+    {
+      "fbx": "NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod0.fbx",
+      "fbxSha256": "b22db6d51d830d219a7070013f3f4aa476b27814a562782b6d201886cfd7158e",
+      "triangles": 840,
+      "source": "VastCore procedural basalt column kit + Poly Haven CC0 PBR (coastal_cliff_02, rock_face_01)",
+      "license": "CC0-1.0",
+      "converter": "scripts/build-basalt-column-canyon.py --kit-only (Blender 5.2)",
+      "reference": "scattered broken hexagonal basalt segments, 3.4 x 2.8 x 1.0 m (terrace debris, talus transition)",
+      "layoutPart": {
+        "name": "fallen_hex_blocks",
+        "role": "cover",
+        "asset": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod0.fbx",
+        "lod1": "Assets/Art/Models/NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod1.fbx",
+        "materials": [
+          {
+            "slot": "BasaltColumnDry",
+            "tint": "#8E9296",
+            "color": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_diff_2k.jpg",
+            "normal": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_nor_gl_2k.jpg",
+            "roughness": "Assets/Art/Textures/NAT/coastal_cliff_02/coastal_cliff_02_arm_2k.jpg",
+            "tile": 1.0,
+            "smoothness": 0.18,
+            "normalStrength": 0.95,
+            "metallic": 0.0,
+            "opacity": 1.0,
+            "packed": true
+          }
+        ],
+        "source": "VastCore Track A basalt column kit (scripts/build-basalt-column-canyon.py) + Poly Haven CC0 PBR (coastal_cliff_02 / rock_face_01)"
+      }
+    },
+    {
+      "fbx": "NAT/nat_basalt_column/nat_basalt_column__fallen_hex_blocks_lod1.fbx",
+      "fbxSha256": "64e8a81e115124d84f68538de907ae433427f6575516cf1f74ed52c099df10b7",
+      "triangles": 168,
+      "source": "VastCore procedural basalt column kit + Poly Haven CC0 PBR (coastal_cliff_02, rock_face_01)",
+      "license": "CC0-1.0",
+      "converter": "scripts/build-basalt-column-canyon.py --kit-only (Blender 5.2)",
+      "reference": "scattered broken hexagonal basalt segments, 3.4 x 2.8 x 1.0 m (terrace debris, talus transition)"
     }
   ]
 }
