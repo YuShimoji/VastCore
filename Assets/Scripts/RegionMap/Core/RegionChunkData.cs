@@ -566,6 +566,29 @@ namespace Vastcore.RegionMap
             return data;
         }
 
+        // Worker-only. Regenerate a narrow halo so clipping at a streaming boundary
+        // cannot turn a small island into a different parcel on a second load.
+        public static void PrepareFields(RegionData region, RegionChunkData chunk)
+        {
+            var local=chunk.TerrainData;
+            if(chunk.Id.Ring!=RegionChunkRing.Near || chunk.CellMeters!=RegionFieldGrid.Step ||
+                !region.Spec.ModernDevelopment || Array.IndexOf(local.Biome,RegionBiome.Grassland)<0) return;
+            const int pad=RegionFieldGrid.Pad, step=RegionFieldGrid.Step;
+            int n=chunk.Resolution, full=n+2*pad;
+            int left=(int)chunk.MinEastM, top=(int)chunk.MinSouthM;
+            var extended=BuildDetailData(region,left-pad*step,top-pad*step,(full-1)*step,full,step,out _,out _,out _);
+            bool Sample(int e,int s,out float height)
+            {
+                int x=(e-left)/step, y=(s-top)/step;
+                bool inside=x>=0 && y>=0 && x<n && y<n;
+                int i=inside?x+y*n:x+pad+(y+pad)*full;
+                var data=inside?local:extended;
+                height=data.Height[i];
+                return RegionFieldGrid.Valid(data,i);
+            }
+            local.Fields=new RegionFieldGrid(region,left,top,n,Sample);
+        }
+
         private static RegionChunkWater Finish(RegionChunkWater surface)
         {
             if (surface == null) return null;

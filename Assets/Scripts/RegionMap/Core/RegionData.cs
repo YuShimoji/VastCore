@@ -52,6 +52,7 @@ namespace Vastcore.RegionMap
         internal bool RetainedLakes;
 
         public readonly RegionBiome[] Biome;
+        public RegionFieldGrid Fields; // Optional near-ring cultivation trial, never on the world map.
 
         /// <summary>
         /// セルが属するエリアの番号（RegionArea.Id）。陸はどれかのエリアに入る。岸に近い海は最寄りの陸のエリアの番号を持ち
