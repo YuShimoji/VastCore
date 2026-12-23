@@ -1,0 +1,211 @@
+{
+  "sets": [
+    {
+      "source": "https://polyhaven.com/a/dry_branches_medium_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "dry_branches_medium_01_2k.gltf": "95d29c7dc5cf55b6b06ac0999ffc6773d4929ac3a77d0e9c8e2e2dcfa68894df",
+        "dry_branches_medium_01.bin": "969da1e8cbb2d8201e7fa0fc0dac5b19ef354b32c3d8c62dd9faa7cb3833d8ca",
+        "textures/dry_branches_medium_01_arm_2k.jpg": "53cf4afec248f49ccea0a49975ec9ba0a91bae2124adc802fd80568e17019751",
+        "textures/dry_branches_medium_01_diff_2k.jpg": "dcabdd1c0c4d801f5c0ce6376f42daba2a632a5433ea679d38bf4e44e5b4ead2",
+        "textures/dry_branches_medium_01_nor_gl_2k.jpg": "62c2352a8b194889cb6a9430e74fff044a6fa0b34c579d8d5be1b3fd539b7f14"
+      },
+      "files": [
+        "nat_forest_dry_branches__dry_branches_medium_01_a_lod0.fbx",
+        "nat_forest_dry_branches__dry_branches_medium_01_a_lod1.fbx",
+        "nat_forest_dry_branches__dry_branches_medium_01_a_lod2.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "variant": "dry_branches_medium_01_a",
+      "sourceObject": "dry_branches_medium_01_a",
+      "dimensionsM": {
+        "x": 0.3236,
+        "y": 0.3411,
+        "z": 1.2982
+      },
+      "lods": [
+        {
+          "file": "nat_forest_dry_branches__dry_branches_medium_01_a_lod0.fbx",
+          "triangles": 1599,
+          "dimensions": {
+            "x": 0.3236,
+            "y": 0.3411,
+            "z": 1.2982
+          },
+          "sourceTriangles": 5933,
+          "fbxSha256": "34202f47883bb2d633d9d487f73826ba70d35709f8fbf2fa98544e8f9b56696a"
+        },
+        {
+          "file": "nat_forest_dry_branches__dry_branches_medium_01_a_lod1.fbx",
+          "triangles": 599,
+          "dimensions": {
+            "x": 0.3239,
+            "y": 0.3412,
+            "z": 1.2981
+          },
+          "fbxSha256": "6a546ffa4b4a9e49cc067a93a97ac87dc2521e4b1b6ee52d7ea9486dd64c9115"
+        },
+        {
+          "file": "nat_forest_dry_branches__dry_branches_medium_01_a_lod2.fbx",
+          "triangles": 199,
+          "dimensions": {
+            "x": 0.3154,
+            "y": 0.314,
+            "z": 1.2872
+          },
+          "fbxSha256": "72330ce539465957fc5e4a27405504858e1f806441931c4a284b3d462714ee1a"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_dry_branches_medium_01",
+          "color": "Assets/Art/Textures/NAT/dry_branches_medium_01/dry_branches_medium_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/dry_branches_medium_01/dry_branches_medium_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/dry_branches_medium_01/dry_branches_medium_01_arm.png",
+          "packed": true
+        }
+      ]
+    },
+    {
+      "source": "https://polyhaven.com/a/dry_branches_medium_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "dry_branches_medium_01_2k.gltf": "95d29c7dc5cf55b6b06ac0999ffc6773d4929ac3a77d0e9c8e2e2dcfa68894df",
+        "dry_branches_medium_01.bin": "969da1e8cbb2d8201e7fa0fc0dac5b19ef354b32c3d8c62dd9faa7cb3833d8ca",
+        "textures/dry_branches_medium_01_arm_2k.jpg": "53cf4afec248f49ccea0a49975ec9ba0a91bae2124adc802fd80568e17019751",
+        "textures/dry_branches_medium_01_diff_2k.jpg": "dcabdd1c0c4d801f5c0ce6376f42daba2a632a5433ea679d38bf4e44e5b4ead2",
+        "textures/dry_branches_medium_01_nor_gl_2k.jpg": "62c2352a8b194889cb6a9430e74fff044a6fa0b34c579d8d5be1b3fd539b7f14"
+      },
+      "files": [
+        "nat_forest_dry_branches__dry_branches_medium_01_b_lod0.fbx",
+        "nat_forest_dry_branches__dry_branches_medium_01_b_lod1.fbx",
+        "nat_forest_dry_branches__dry_branches_medium_01_b_lod2.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "variant": "dry_branches_medium_01_b",
+      "sourceObject": "dry_branches_medium_01_b",
+      "dimensionsM": {
+        "x": 0.1494,
+        "y": 0.1415,
+        "z": 1.0387
+      },
+      "lods": [
+        {
+          "file": "nat_forest_dry_branches__dry_branches_medium_01_b_lod0.fbx",
+          "triangles": 1600,
+          "dimensions": {
+            "x": 0.1494,
+            "y": 0.1415,
+            "z": 1.0387
+          },
+          "sourceTriangles": 5254,
+          "fbxSha256": "83ff0decf1912f415de758dce28cd5b73897437929b822a4042a202f080cb8a9"
+        },
+        {
+          "file": "nat_forest_dry_branches__dry_branches_medium_01_b_lod1.fbx",
+          "triangles": 600,
+          "dimensions": {
+            "x": 0.1505,
+            "y": 0.1393,
+            "z": 1.0377
+          },
+          "fbxSha256": "f30fc5f04af5feae34ecb4637d58c2ea88588f8b6615cc73574d1307794f0f22"
+        },
+        {
+          "file": "nat_forest_dry_branches__dry_branches_medium_01_b_lod2.fbx",
+          "triangles": 200,
+          "dimensions": {
+            "x": 0.141,
+            "y": 0.1364,
+            "z": 1.0224
+          },
+          "fbxSha256": "9aa746754412f2cc7c3c0b56f798b8bd2bd67e5466f05ffa0bc963c3b88073dd"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_dry_branches_medium_01",
+          "color": "Assets/Art/Textures/NAT/dry_branches_medium_01/dry_branches_medium_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/dry_branches_medium_01/dry_branches_medium_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/dry_branches_medium_01/dry_branches_medium_01_arm.png",
+          "packed": true
+        }
+      ]
+    },
+    {
+      "source": "https://polyhaven.com/a/dry_branches_medium_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "dry_branches_medium_01_2k.gltf": "95d29c7dc5cf55b6b06ac0999ffc6773d4929ac3a77d0e9c8e2e2dcfa68894df",
+        "dry_branches_medium_01.bin": "969da1e8cbb2d8201e7fa0fc0dac5b19ef354b32c3d8c62dd9faa7cb3833d8ca",
+        "textures/dry_branches_medium_01_arm_2k.jpg": "53cf4afec248f49ccea0a49975ec9ba0a91bae2124adc802fd80568e17019751",
+        "textures/dry_branches_medium_01_diff_2k.jpg": "dcabdd1c0c4d801f5c0ce6376f42daba2a632a5433ea679d38bf4e44e5b4ead2",
+        "textures/dry_branches_medium_01_nor_gl_2k.jpg": "62c2352a8b194889cb6a9430e74fff044a6fa0b34c579d8d5be1b3fd539b7f14"
+      },
+      "files": [
+        "nat_forest_dry_branches__dry_branches_medium_01_c_lod0.fbx",
+        "nat_forest_dry_branches__dry_branches_medium_01_c_lod1.fbx",
+        "nat_forest_dry_branches__dry_branches_medium_01_c_lod2.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "variant": "dry_branches_medium_01_c",
+      "sourceObject": "dry_branches_medium_01_c",
+      "dimensionsM": {
+        "x": 0.1294,
+        "y": 0.1423,
+        "z": 0.7763
+      },
+      "lods": [
+        {
+          "file": "nat_forest_dry_branches__dry_branches_medium_01_c_lod0.fbx",
+          "triangles": 1600,
+          "dimensions": {
+            "x": 0.1294,
+            "y": 0.1423,
+            "z": 0.7763
+          },
+          "sourceTriangles": 5616,
+          "fbxSha256": "e7bb1f7097e14496b38f3f7c2306862803d8f2f26c90d8ab4c3d272b99468e86"
+        },
+        {
+          "file": "nat_forest_dry_branches__dry_branches_medium_01_c_lod1.fbx",
+          "triangles": 600,
+          "dimensions": {
+            "x": 0.1251,
+            "y": 0.144,
+            "z": 0.7761
+          },
+          "fbxSha256": "d02c5fdee0bacf71883a177aada4c0937c05551f9560ff9840e84c187c2c740a"
+        },
+        {
+          "file": "nat_forest_dry_branches__dry_branches_medium_01_c_lod2.fbx",
+          "triangles": 200,
+          "dimensions": {
+            "x": 0.1247,
+            "y": 0.1408,
+            "z": 0.7756
+          },
+          "fbxSha256": "2ca6b1d6b978e6c1fa4bea7a2f8c276e408584c0f743565beca0dde5ecfab883"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_dry_branches_medium_01",
+          "color": "Assets/Art/Textures/NAT/dry_branches_medium_01/dry_branches_medium_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/dry_branches_medium_01/dry_branches_medium_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/dry_branches_medium_01/dry_branches_medium_01_arm.png",
+          "packed": true
+        }
+      ]
+    }
+  ]
+}

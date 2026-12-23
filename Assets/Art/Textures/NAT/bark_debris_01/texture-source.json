@@ -1,0 +1,53 @@
+{
+  "sets": [
+    {
+      "source": "https://polyhaven.com/a/bark_debris_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "bark_debris_01_2k.gltf": "c2c414e9e7753f27cefae9b7c4836ff5ffd1d878cd0230fc6555175d11945ac5",
+        "bark_debris_01.bin": "c22b98d6c42741cf9002b237c386d62e10fb90ce11210d974ae179bba9490a17",
+        "textures/bark_debris_01_arm_2k.jpg": "8e95b2e46ddd4cb86db2a780fe52d469f257d1300e65a9679feb3513c8fe29c8",
+        "textures/bark_debris_01_diff_2k.jpg": "3b76826f9e544bdbeab91512d8342973e344e42e15cc5a8d4e33accaf02ef3f6",
+        "textures/bark_debris_01_nor_gl_2k.jpg": "548cdd16ab944d31c35e3c1e83c4a5f4ae5acf44cb3a4064267dee0766e5f53f"
+      },
+      "origin": "downloaded",
+      "files": [
+        "bark_debris_01_Color.jpg",
+        "bark_debris_01_NormalGL.jpg"
+      ],
+      "tileMetres": 0,
+      "sha256": {
+        "bark_debris_01_Color.jpg": "3b76826f9e544bdbeab91512d8342973e344e42e15cc5a8d4e33accaf02ef3f6",
+        "bark_debris_01_NormalGL.jpg": "548cdd16ab944d31c35e3c1e83c4a5f4ae5acf44cb3a4064267dee0766e5f53f"
+      }
+    },
+    {
+      "source": "https://polyhaven.com/a/bark_debris_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "bark_debris_01_2k.gltf": "c2c414e9e7753f27cefae9b7c4836ff5ffd1d878cd0230fc6555175d11945ac5",
+        "bark_debris_01.bin": "c22b98d6c42741cf9002b237c386d62e10fb90ce11210d974ae179bba9490a17",
+        "textures/bark_debris_01_arm_2k.jpg": "8e95b2e46ddd4cb86db2a780fe52d469f257d1300e65a9679feb3513c8fe29c8",
+        "textures/bark_debris_01_diff_2k.jpg": "3b76826f9e544bdbeab91512d8342973e344e42e15cc5a8d4e33accaf02ef3f6",
+        "textures/bark_debris_01_nor_gl_2k.jpg": "548cdd16ab944d31c35e3c1e83c4a5f4ae5acf44cb3a4064267dee0766e5f53f"
+      },
+      "origin": "generated",
+      "files": [
+        "bark_debris_01_AmbientOcclusion.png",
+        "bark_debris_01_Roughness.png",
+        "bark_debris_01_arm.png"
+      ],
+      "tileMetres": 0,
+      "sha256": {
+        "bark_debris_01_AmbientOcclusion.png": "d12aca04530a10036c4afa25f3c2b911d628795058b0b4c9e08e50d99c12b597",
+        "bark_debris_01_Roughness.png": "b6b428d743f7716b498a5a0fcaa243500294024ae663d1185b4e6fc75c0585ff",
+        "bark_debris_01_arm.png": "8e2925385c767dc18a1b7ceeebff113dfc4bb90998c1a0efce7aab3d04e0dc38"
+      },
+      "generator": "scripts/asset_kit_batch.py forest-floor"
+    }
+  ]
+}

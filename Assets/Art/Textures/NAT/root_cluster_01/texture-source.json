@@ -1,0 +1,53 @@
+{
+  "sets": [
+    {
+      "source": "https://polyhaven.com/a/root_cluster_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "root_cluster_01_2k.gltf": "717260412178f3f6acf35807aee807d9eafc24334dbf50a0bedbaee3edf6c473",
+        "root_cluster_01.bin": "8f91654c0b72edf978082e8edf97bf3f0cde72027a8a4d8d5e6c1b84231b5f93",
+        "textures/root_cluster_01_arm_2k.jpg": "c3b50240f0bb5c566cfd2979d0ba2500f7b9eb409eb6a4b2fb6d199b4b60cc3e",
+        "textures/root_cluster_01_diff_2k.jpg": "c507a97e770a69023cc8f73faada0ca40c69c4be23b96e91f2aca198de79186f",
+        "textures/root_cluster_01_nor_gl_2k.jpg": "d9727aae2d3a3b5a6823a255635a16a1c332758ddf51da851f237662799bb972"
+      },
+      "origin": "downloaded",
+      "files": [
+        "root_cluster_01_Color.jpg",
+        "root_cluster_01_NormalGL.jpg"
+      ],
+      "tileMetres": 0,
+      "sha256": {
+        "root_cluster_01_Color.jpg": "c507a97e770a69023cc8f73faada0ca40c69c4be23b96e91f2aca198de79186f",
+        "root_cluster_01_NormalGL.jpg": "d9727aae2d3a3b5a6823a255635a16a1c332758ddf51da851f237662799bb972"
+      }
+    },
+    {
+      "source": "https://polyhaven.com/a/root_cluster_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "root_cluster_01_2k.gltf": "717260412178f3f6acf35807aee807d9eafc24334dbf50a0bedbaee3edf6c473",
+        "root_cluster_01.bin": "8f91654c0b72edf978082e8edf97bf3f0cde72027a8a4d8d5e6c1b84231b5f93",
+        "textures/root_cluster_01_arm_2k.jpg": "c3b50240f0bb5c566cfd2979d0ba2500f7b9eb409eb6a4b2fb6d199b4b60cc3e",
+        "textures/root_cluster_01_diff_2k.jpg": "c507a97e770a69023cc8f73faada0ca40c69c4be23b96e91f2aca198de79186f",
+        "textures/root_cluster_01_nor_gl_2k.jpg": "d9727aae2d3a3b5a6823a255635a16a1c332758ddf51da851f237662799bb972"
+      },
+      "origin": "generated",
+      "files": [
+        "root_cluster_01_AmbientOcclusion.png",
+        "root_cluster_01_Roughness.png",
+        "root_cluster_01_arm.png"
+      ],
+      "tileMetres": 0,
+      "sha256": {
+        "root_cluster_01_AmbientOcclusion.png": "a340630a93846bf66f99b2290d840d4e0064fd7c698999cca7f113b0e7553f23",
+        "root_cluster_01_Roughness.png": "08aed082c6762b7c4e91a999117ce0f769d4106cb65f9d530994a62dd0ab2e26",
+        "root_cluster_01_arm.png": "8b90cd3be54a434f69cd65f25864cd4e575488398394fbde3d2e13a8eebf55e1"
+      },
+      "generator": "scripts/asset_kit_batch.py forest-floor"
+    }
+  ]
+}

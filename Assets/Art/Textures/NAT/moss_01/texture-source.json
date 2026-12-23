@@ -1,0 +1,57 @@
+{
+  "sets": [
+    {
+      "source": "https://polyhaven.com/a/moss_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "moss_01_2k.gltf": "16c490f2d8c932d85455a6943b0a45283fb867669d6139054b2b7951d66fe13a",
+        "moss_01.bin": "440e3cadbd93ad383cdbb9b4c17c3236774924c33ff62ac409ab00b8ed622861",
+        "textures/moss_01_arm_2k.jpg": "91d01f1f37d3bc1ce9b699878dc42bd5ca7cf5508b8513607f900e643237b561",
+        "textures/moss_01_diff_2k.jpg": "75acf965b37418e1f35401a307d759bb2f7171f231e88e0c327f94d142d2499a",
+        "textures/moss_01_nor_gl_2k.jpg": "1d8489019937af3dd4c72b6a187c84baa166d18b6712fcbb037034e04c6182e7",
+        "moss_01_alpha_2k.png": "43b8d86ec306f39bc9c896906d16aadfb20d00c1c773c9bcdc3122b6eff8a6d0"
+      },
+      "alphaSha256": "43b8d86ec306f39bc9c896906d16aadfb20d00c1c773c9bcdc3122b6eff8a6d0",
+      "origin": "downloaded",
+      "files": [
+        "moss_01_NormalGL.jpg"
+      ],
+      "tileMetres": 0,
+      "sha256": {
+        "moss_01_NormalGL.jpg": "1d8489019937af3dd4c72b6a187c84baa166d18b6712fcbb037034e04c6182e7"
+      }
+    },
+    {
+      "source": "https://polyhaven.com/a/moss_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "moss_01_2k.gltf": "16c490f2d8c932d85455a6943b0a45283fb867669d6139054b2b7951d66fe13a",
+        "moss_01.bin": "440e3cadbd93ad383cdbb9b4c17c3236774924c33ff62ac409ab00b8ed622861",
+        "textures/moss_01_arm_2k.jpg": "91d01f1f37d3bc1ce9b699878dc42bd5ca7cf5508b8513607f900e643237b561",
+        "textures/moss_01_diff_2k.jpg": "75acf965b37418e1f35401a307d759bb2f7171f231e88e0c327f94d142d2499a",
+        "textures/moss_01_nor_gl_2k.jpg": "1d8489019937af3dd4c72b6a187c84baa166d18b6712fcbb037034e04c6182e7",
+        "moss_01_alpha_2k.png": "43b8d86ec306f39bc9c896906d16aadfb20d00c1c773c9bcdc3122b6eff8a6d0"
+      },
+      "alphaSha256": "43b8d86ec306f39bc9c896906d16aadfb20d00c1c773c9bcdc3122b6eff8a6d0",
+      "origin": "generated",
+      "files": [
+        "moss_01_AmbientOcclusion.png",
+        "moss_01_Color.png",
+        "moss_01_Roughness.png",
+        "moss_01_arm.png"
+      ],
+      "tileMetres": 0,
+      "sha256": {
+        "moss_01_AmbientOcclusion.png": "f39ec117627d5df6431b6724fa95931035c8e405343966476713de0962f79a78",
+        "moss_01_Color.png": "0f3fc0bdaeb7d0197a7079cc990deb1503d8c7f03fd6c877b464e796f98ea824",
+        "moss_01_Roughness.png": "beea82f173d62bbe70c9f0f7bc4d6af17e90a5138774032718cf08342f47ab07",
+        "moss_01_arm.png": "cca1b069b50fa30dcda29adf90b70f1400a0c39c235bf36b28ce42ba5a6eccc2"
+      },
+      "generator": "scripts/asset_kit_batch.py forest-floor"
+    }
+  ]
+}

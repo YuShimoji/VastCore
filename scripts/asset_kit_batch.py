@@ -5,6 +5,7 @@ One table (ROCKS, DECALS) drives the whole batch, so a new kit is a new row and 
     python scripts/asset_kit_batch.py fetch              # Poly Haven glTF 2K + ambientCG 1K-PNG into the source cache
     python scripts/asset_kit_batch.py fetch-plants       # approved 2K glTF plants and cache records only
     python scripts/asset_kit_batch.py meadow-plants      # offline VPR-011: ten selected plants only
+    python scripts/asset_kit_batch.py forest-floor       # offline VFR-010: seven forest floor CC0 assets only
     python scripts/asset_kit_batch.py rocks              # Blender: real-scale pivot, LOD0/LOD1, original Poly Haven normals
     python scripts/asset_kit_batch.py rock-kit           # fetch and rebuild rock FBX, textures, source records and .meta only
     python scripts/asset_kit_batch.py decals             # ambientCG decals + Blender-baked generated decals (RGBA PBR)
@@ -112,6 +113,19 @@ MEADOW_PLANTS = (
     ("dandelion_01", "cde", "nat_meadow_forb", (700, 250), "_LOD0"),
     ("celandine_01", "abe", "nat_meadow_forb", (700, 250), "_LOD0"),
     ("shrub_02", "abcd", "nat_meadow_leafy_shrub", (6000, 2000), ""),
+)
+
+# VFR-010: approved Poly Haven CC0 2K glTF forest floor kit (2026-12-23).
+# Offline only; never included in fetch, track-a2 or all.
+# Tuple: (asset_id, letters, catalog, lod_budgets, suffix, cutout, mode)
+FOREST_FLOOR = (
+    ("fern_02", "abcd", "nat_forest_fern", (960, 320, 96), "", True, "variants"),
+    ("moss_01", "abc", "nat_forest_moss", (900, 320, 100), "", True, "moss_cluster"),
+    ("tree_stump_01", "", "nat_forest_stump", (3600, 1400, 450), "", False, "single"),
+    ("dead_tree_trunk", "", "nat_forest_dead_trunk", (4000, 1600, 500), "", False, "single"),
+    ("dry_branches_medium_01", "abc", "nat_forest_dry_branches", (1600, 600, 200), "", False, "variants"),
+    ("bark_debris_01", "abcd", "nat_forest_bark_debris", (900, 320, 140), "", False, "variants"),
+    ("root_cluster_01", "", "nat_forest_root_cluster", (6500, 2500, 750), "", False, "single"),
 )
 
 # Track A-4 light grey granite: the rock_moss_set_01 scan shapes (angular joints, planar breaks) keep their geometry,
@@ -959,7 +973,7 @@ def natural_surfaces(cache: Path, source: Path, out: Path, asset_id: str, origin
                            ao=source / f"{asset_id}_ao_2k.jpg", rough=source / f"{asset_id}_rough_2k.jpg")
         return {"": material["slot"]}, [material]
     color, normal, arm = (source / "textures" / f"{asset_id}_{kind}_2k.jpg" for kind in ("diff", "nor_gl", "arm"))
-    if any(asset_id == row[0] for row in MEADOW_PLANTS):
+    if any(asset_id == row[0] for row in MEADOW_PLANTS) or any(asset_id == row[0] and row[5] for row in FOREST_FLOOR):
         material = surface(asset_id, color, normal, arm, cutout=True, mask=source / f"{asset_id}_alpha_2k.png")
         return {asset_id: material["slot"]}, [material]
     material = surface(asset_id, color, normal, arm)
@@ -1567,16 +1581,140 @@ def conifers(cache: Path, blender: Path, tiles_only: bool = False) -> None:
     print(f"[records] model-source.json: {len(data['files'])} rows")
 
 
+def forest_floor(cache: Path, blender: Path) -> None:
+    """Offline VFR-010 build for the seven approved forest floor CC0 assets."""
+    cache = cache.resolve()
+    if cache.is_relative_to(REPO):
+        raise ValueError("Forest floor sources must stay outside the repository")
+    inputs = {}
+    cutout_by_id = {}
+    for key, _, _, _, _, cutout, _ in FOREST_FLOOR:
+        cutout_by_id[key] = cutout
+        folder = cache / "polyhaven" / key
+        paths = [folder / "model-source.json", folder / f"{key}_2k.gltf", folder / f"{key}.bin",
+                 *(folder / "textures" / f"{key}_{kind}_2k.jpg" for kind in ("diff", "nor_gl", "arm"))]
+        if cutout:
+            paths.append(folder / f"{key}_alpha_2k.png")
+        inputs[key] = paths
+    missing = [str(p) for paths in inputs.values() for p in paths if not p.is_file() or not p.stat().st_size]
+    if missing:
+        raise SystemExit("Missing forest-floor inputs (offline):\n" + "\n".join(missing))
+
+    from PIL import Image
+
+    records = {}
+    for key, paths in inputs.items():
+        ledger, gltf, binary, color, normal, arm = paths[:6]
+        record = json.loads(ledger.read_text(encoding="utf-8"))
+        if record["source"] != f"https://polyhaven.com/a/{key}" or record["license"] != "CC0-1.0":
+            raise ValueError(f"Unexpected provenance: {ledger}")
+        hashes = {row["file"]: row["sha256"] for row in record["files"]}
+        for path in (gltf, binary, color, normal, arm):
+            if sha256(path) != hashes.get(path.relative_to(ledger.parent).as_posix()):
+                raise ValueError(f"Source SHA-256 mismatch: {path}")
+        doc = json.loads(gltf.read_text(encoding="utf-8"))
+        refs = {item["uri"] for group in ("buffers", "images") for item in doc[group]}
+        if refs != {path.relative_to(ledger.parent).as_posix() for path in (binary, color, normal, arm)}:
+            raise ValueError(f"Unexpected glTF dependencies: {gltf}")
+        entry = dict(source=record["source"], license=record["license"], author="Poly Haven",
+                     retrieved=record["retrieved"], sourceSha256=hashes)
+        if cutout_by_id[key]:
+            alpha = paths[6]
+            with Image.open(alpha) as mask, Image.open(color) as rgb:
+                if mask.format != "PNG" or mask.size != rgb.size or len(set(meadow_opacity(mask).getextrema())) == 1:
+                    raise ValueError(f"Need a nonconstant opacity PNG matching {color}: {alpha}")
+            entry["alphaSha256"] = sha256(alpha)
+        records[key] = entry
+
+    work = cache / "_work" / "forest-floor"
+    jobs, surfaces, origins = [], {}, {}
+    for key, letters, family, budgets, suffix, cutout, mode in FOREST_FLOOR:
+        gltf = inputs[key][1]
+        origins[key] = {}
+        slots, surfaces[key] = natural_surfaces(cache, gltf.parent, work / "textures" / key, key, origins[key])
+        model_dir = work / "models" / family
+        if mode == "moss_cluster":
+            for letter in letters:
+                variant = f"{key}_{letter}"
+                jobs.append(dict(id=key, kind="plant", catalog=family, variant=variant,
+                                 input=str(gltf), modelDir=str(model_dir), slots=slots,
+                                 budgets=budgets, meadow=True, forestFloor=True, mossCluster=True))
+        elif mode == "variants":
+            for letter in letters:
+                variant = f"{key}_{letter}"
+                jobs.append(dict(id=key, kind="plant" if cutout else "scan", catalog=family, variant=variant,
+                                 object=variant + suffix, input=str(gltf), modelDir=str(model_dir), slots=slots,
+                                 budgets=budgets, meadow=True, forestFloor=True))
+        else:
+            jobs.append(dict(id=key, kind="scan", catalog=family, variant=key,
+                             object=key + suffix, input=str(gltf), modelDir=str(model_dir), slots=slots,
+                             budgets=budgets, meadow=True, forestFloor=True))
+
+    manifest = work / "track-a2-jobs.json"
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text(json.dumps(jobs, indent=2), encoding="utf-8")
+    run_blender(blender, REPO / "scripts/blender/build_asset_kit_natural.py", [str(manifest)])
+    report = json.loads((work / "track-a2-build.json").read_text(encoding="utf-8"))
+
+    generator = "scripts/asset_kit_batch.py forest-floor"
+    for key, files in origins.items():
+        target = TEXTURES / "NAT" / key
+        target.mkdir(parents=True, exist_ok=True)
+        for name in files:
+            shutil.copyfile(work / "textures" / key / name, target / name)
+        sets = []
+        for origin in sorted(set(files.values())):
+            names = sorted(name for name in files if files[name] == origin)
+            sets.append(dict(records[key], origin=origin, files=names, tileMetres=0,
+                             sha256={name: sha256(target / name) for name in names},
+                             **({"generator": generator} if origin == "generated" else {})))
+        write_texture_source(target, sets)
+        write_meta_tree(target)
+        if cutout_by_id[key]:
+            color_meta = target / f"{key}_Color.png.meta"
+            text = color_meta.read_text(encoding="utf-8")
+            color_meta.write_text(text.replace("mipMapsPreserveCoverage: 0", "mipMapsPreserveCoverage: 1"),
+                                  encoding="utf-8", newline="\n")
+
+    families, bindings = {}, {}
+    for job in jobs:
+        key, family = job["id"], job["catalog"]
+        target = MODELS / "NAT" / family
+        target.mkdir(parents=True, exist_ok=True)
+        if key not in bindings:
+            bindings[key] = {spec["slot"]: write_natural_material(target, spec) for spec in surfaces[key]}
+        lods = report[family + "__" + job["variant"]]
+        for lod in lods:
+            fbx = target / lod["file"]
+            shutil.copyfile(Path(job["modelDir"]) / fbx.name, fbx)
+            write_natural_fbx_meta(fbx, bindings[key])
+            lod["fbxSha256"] = sha256(fbx)
+        families.setdefault(target, []).append(dict(
+            records[key], files=[lod["file"] for lod in lods],
+            origin="generated", generator=generator, variant=job["variant"],
+            sourceObject=job.get("object", "moss_01_*_LOD0 (cluster)"),
+            dimensionsM=lods[0].get("dimensions"),
+            lods=lods, materials=surfaces[key]))
+    for target, sets in families.items():
+        (target / "model-source.json").write_text(json.dumps({"sets": sets}, indent=2) + "\n", encoding="utf-8")
+        write_meta_tree(target)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("step", choices=("fetch", "rocks", "rock-kit", "decals", "meta", "records", "track-a2",
-                                         "granite", "conifers", "fetch-plants", "meadow-plants", "all"))
+                                         "granite", "conifers", "fetch-plants", "meadow-plants", "forest-floor", "all"))
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     parser.add_argument("--blender", type=Path, default=DEFAULT_BLENDER)
     parser.add_argument("--alpine-sources", type=Path, default=ALPINE_SOURCES, help="Track A2 AlpineRiver source-assets folder")
     parser.add_argument("--tiles-only", action="store_true", help="conifers: render the card atlas only")
     parser.add_argument("--only", default="", help="Limit rock operations to these comma-separated Poly Haven ids")
     args = parser.parse_args()
+    if args.step == "forest-floor":
+        if args.only or args.tiles_only:
+            parser.error("forest-floor uses the fixed VFR-010 selection")
+        forest_floor(args.cache, args.blender)
+        return 0
     if args.step == "meadow-plants":
         if args.only or args.tiles_only:
             parser.error("meadow-plants uses the fixed VPR-011 selection")

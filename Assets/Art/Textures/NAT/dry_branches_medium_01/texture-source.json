@@ -1,0 +1,53 @@
+{
+  "sets": [
+    {
+      "source": "https://polyhaven.com/a/dry_branches_medium_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "dry_branches_medium_01_2k.gltf": "95d29c7dc5cf55b6b06ac0999ffc6773d4929ac3a77d0e9c8e2e2dcfa68894df",
+        "dry_branches_medium_01.bin": "969da1e8cbb2d8201e7fa0fc0dac5b19ef354b32c3d8c62dd9faa7cb3833d8ca",
+        "textures/dry_branches_medium_01_arm_2k.jpg": "53cf4afec248f49ccea0a49975ec9ba0a91bae2124adc802fd80568e17019751",
+        "textures/dry_branches_medium_01_diff_2k.jpg": "dcabdd1c0c4d801f5c0ce6376f42daba2a632a5433ea679d38bf4e44e5b4ead2",
+        "textures/dry_branches_medium_01_nor_gl_2k.jpg": "62c2352a8b194889cb6a9430e74fff044a6fa0b34c579d8d5be1b3fd539b7f14"
+      },
+      "origin": "downloaded",
+      "files": [
+        "dry_branches_medium_01_Color.jpg",
+        "dry_branches_medium_01_NormalGL.jpg"
+      ],
+      "tileMetres": 0,
+      "sha256": {
+        "dry_branches_medium_01_Color.jpg": "dcabdd1c0c4d801f5c0ce6376f42daba2a632a5433ea679d38bf4e44e5b4ead2",
+        "dry_branches_medium_01_NormalGL.jpg": "62c2352a8b194889cb6a9430e74fff044a6fa0b34c579d8d5be1b3fd539b7f14"
+      }
+    },
+    {
+      "source": "https://polyhaven.com/a/dry_branches_medium_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "dry_branches_medium_01_2k.gltf": "95d29c7dc5cf55b6b06ac0999ffc6773d4929ac3a77d0e9c8e2e2dcfa68894df",
+        "dry_branches_medium_01.bin": "969da1e8cbb2d8201e7fa0fc0dac5b19ef354b32c3d8c62dd9faa7cb3833d8ca",
+        "textures/dry_branches_medium_01_arm_2k.jpg": "53cf4afec248f49ccea0a49975ec9ba0a91bae2124adc802fd80568e17019751",
+        "textures/dry_branches_medium_01_diff_2k.jpg": "dcabdd1c0c4d801f5c0ce6376f42daba2a632a5433ea679d38bf4e44e5b4ead2",
+        "textures/dry_branches_medium_01_nor_gl_2k.jpg": "62c2352a8b194889cb6a9430e74fff044a6fa0b34c579d8d5be1b3fd539b7f14"
+      },
+      "origin": "generated",
+      "files": [
+        "dry_branches_medium_01_AmbientOcclusion.png",
+        "dry_branches_medium_01_Roughness.png",
+        "dry_branches_medium_01_arm.png"
+      ],
+      "tileMetres": 0,
+      "sha256": {
+        "dry_branches_medium_01_AmbientOcclusion.png": "91b3c197cae0cefb15f0100b8010e0287934f9098991c9b01e7648cdfad3a950",
+        "dry_branches_medium_01_Roughness.png": "623039915f5e5072b730768c948a68a07b4622f057c04da192ac99383af259e9",
+        "dry_branches_medium_01_arm.png": "1a4603815da471d2befa92c81ca4734d95443f2464dd8b31fbe97e8704884f20"
+      },
+      "generator": "scripts/asset_kit_batch.py forest-floor"
+    }
+  ]
+}

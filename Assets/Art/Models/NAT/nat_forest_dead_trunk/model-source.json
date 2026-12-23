@@ -1,0 +1,73 @@
+{
+  "sets": [
+    {
+      "source": "https://polyhaven.com/a/dead_tree_trunk",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "dead_tree_trunk_2k.gltf": "63133e2cd4c8c9d08114ef158284403ba4fad802b7f1162f73a8323b509a1b53",
+        "dead_tree_trunk.bin": "c1ac6b3195246e8647a28eee2fbfdd4712a045c7cf2dcb4f5abcc2d40a446ca6",
+        "textures/dead_tree_trunk_arm_2k.jpg": "f244cfbfab760d877980065593710f74947bb70eac9d47d9a189537d23ba1f6b",
+        "textures/dead_tree_trunk_diff_2k.jpg": "57b3f04a2b9b1017abfefbbca1b5d4f5421960fefd964a0b9dd4036be4d58d0c",
+        "textures/dead_tree_trunk_nor_gl_2k.jpg": "9447959386aa3ee0e3552bd095c3dbbcb13c58cc6a87cb4b51cc4517b695040c"
+      },
+      "files": [
+        "nat_forest_dead_trunk__dead_tree_trunk_lod0.fbx",
+        "nat_forest_dead_trunk__dead_tree_trunk_lod1.fbx",
+        "nat_forest_dead_trunk__dead_tree_trunk_lod2.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "variant": "dead_tree_trunk",
+      "sourceObject": "dead_tree_trunk",
+      "dimensionsM": {
+        "x": 3.047,
+        "y": 0.2899,
+        "z": 0.2764
+      },
+      "lods": [
+        {
+          "file": "nat_forest_dead_trunk__dead_tree_trunk_lod0.fbx",
+          "triangles": 4000,
+          "dimensions": {
+            "x": 3.047,
+            "y": 0.2899,
+            "z": 0.2764
+          },
+          "sourceTriangles": 101802,
+          "fbxSha256": "af82f9fa7622fc8547a8bec69daeaa3256288508b3966a2d54460bc5f37c14b1"
+        },
+        {
+          "file": "nat_forest_dead_trunk__dead_tree_trunk_lod1.fbx",
+          "triangles": 1600,
+          "dimensions": {
+            "x": 3.0444,
+            "y": 0.2907,
+            "z": 0.2754
+          },
+          "fbxSha256": "7393f8b1a2386fe6b070d152bf51152f56fe23112bd0514826aa69e19332f53d"
+        },
+        {
+          "file": "nat_forest_dead_trunk__dead_tree_trunk_lod2.fbx",
+          "triangles": 500,
+          "dimensions": {
+            "x": 3.038,
+            "y": 0.2859,
+            "z": 0.272
+          },
+          "fbxSha256": "2e279ce1e5ab16c1d3314ff636389b96f6406aa5955edb30a5d929b362f87ae9"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_dead_tree_trunk",
+          "color": "Assets/Art/Textures/NAT/dead_tree_trunk/dead_tree_trunk_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/dead_tree_trunk/dead_tree_trunk_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/dead_tree_trunk/dead_tree_trunk_arm.png",
+          "packed": true
+        }
+      ]
+    }
+  ]
+}

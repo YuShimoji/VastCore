@@ -1,0 +1,73 @@
+{
+  "sets": [
+    {
+      "source": "https://polyhaven.com/a/root_cluster_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "root_cluster_01_2k.gltf": "717260412178f3f6acf35807aee807d9eafc24334dbf50a0bedbaee3edf6c473",
+        "root_cluster_01.bin": "8f91654c0b72edf978082e8edf97bf3f0cde72027a8a4d8d5e6c1b84231b5f93",
+        "textures/root_cluster_01_arm_2k.jpg": "c3b50240f0bb5c566cfd2979d0ba2500f7b9eb409eb6a4b2fb6d199b4b60cc3e",
+        "textures/root_cluster_01_diff_2k.jpg": "c507a97e770a69023cc8f73faada0ca40c69c4be23b96e91f2aca198de79186f",
+        "textures/root_cluster_01_nor_gl_2k.jpg": "d9727aae2d3a3b5a6823a255635a16a1c332758ddf51da851f237662799bb972"
+      },
+      "files": [
+        "nat_forest_root_cluster__root_cluster_01_lod0.fbx",
+        "nat_forest_root_cluster__root_cluster_01_lod1.fbx",
+        "nat_forest_root_cluster__root_cluster_01_lod2.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "variant": "root_cluster_01",
+      "sourceObject": "root_cluster_01",
+      "dimensionsM": {
+        "x": 4.1228,
+        "y": 1.5076,
+        "z": 2.6848
+      },
+      "lods": [
+        {
+          "file": "nat_forest_root_cluster__root_cluster_01_lod0.fbx",
+          "triangles": 6500,
+          "dimensions": {
+            "x": 4.1228,
+            "y": 1.5076,
+            "z": 2.6848
+          },
+          "sourceTriangles": 225261,
+          "fbxSha256": "4aa70ecbfa3e780d79c5545a7ef0de46217eddce601b12b3bbc994fe97a00cdd"
+        },
+        {
+          "file": "nat_forest_root_cluster__root_cluster_01_lod1.fbx",
+          "triangles": 2499,
+          "dimensions": {
+            "x": 4.1241,
+            "y": 1.5042,
+            "z": 2.6735
+          },
+          "fbxSha256": "9f72ebf7b72a3838b79297e71761842e95faccf3d2c56a123de49078e2586812"
+        },
+        {
+          "file": "nat_forest_root_cluster__root_cluster_01_lod2.fbx",
+          "triangles": 750,
+          "dimensions": {
+            "x": 4.1352,
+            "y": 1.5128,
+            "z": 2.6811
+          },
+          "fbxSha256": "6aa2f2ec956972d2eae88ffcb875d262ca4070157d3fef42524ae6b3b517f4ff"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_root_cluster_01",
+          "color": "Assets/Art/Textures/NAT/root_cluster_01/root_cluster_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/root_cluster_01/root_cluster_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/root_cluster_01/root_cluster_01_arm.png",
+          "packed": true
+        }
+      ]
+    }
+  ]
+}

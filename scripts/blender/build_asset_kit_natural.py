@@ -2,6 +2,7 @@
 
 import json
 import math
+import random
 import sys
 from datetime import datetime
 from functools import partial
@@ -12,7 +13,7 @@ import bmesh
 import bpy
 import numpy as np
 from io_scene_fbx import export_fbx_bin, fbx_utils
-from mathutils import Matrix
+from mathutils import Euler, Matrix, Vector
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -175,7 +176,116 @@ def check_meadow_fbx(path, obj, count):
         raise ValueError(f"Invalid root-space geometry, UVs or triangle count: {path}")
 
 
+def build_moss_cluster(job):
+    """Assemble a real-scale moss cushion patch from the source glTF sprigs with 3 LODs."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.scene.unit_settings.system = "METRIC"
+    bpy.ops.import_scene.gltf(filepath=job["input"])
+    sprigs = sorted([obj for obj in bpy.context.scene.objects if obj.type == "MESH"], key=lambda o: o.name)
+    if not sprigs:
+        raise ValueError(f"Missing moss sprigs: {job['input']}")
+    templates = []
+    for obj in sprigs:
+        obj.parent = None
+        obj.matrix_world = Matrix.Identity(4)
+        mesh = obj.data
+        pts = [v.co for v in mesh.vertices]
+        cx = 0.5 * (min(p.x for p in pts) + max(p.x for p in pts))
+        cy = 0.5 * (min(p.y for p in pts) + max(p.y for p in pts))
+        z0 = min(p.z for p in pts)
+        mesh.transform(Matrix.Translation((-cx, -cy, -z0)))
+        mesh.update()
+        mesh.calc_loop_triangles()
+        templates.append((obj.name, mesh, len(mesh.loop_triangles)))
+
+    variant = job["variant"]
+    presets = {
+        "moss_01_a": {"seed": 101, "rx": 0.052, "ry": 0.048, "dome": 0.015, "counts": (58, 26, 12)},
+        "moss_01_b": {"seed": 202, "rx": 0.068, "ry": 0.062, "dome": 0.018, "counts": (72, 30, 14)},
+        "moss_01_c": {"seed": 303, "rx": 0.066, "ry": 0.042, "dome": 0.016, "counts": (54, 24, 11)},
+    }
+    cfg = presets[variant]
+    rng = random.Random(cfg["seed"])
+    golden = math.pi * (3.0 - math.sqrt(5.0))
+    light_pool = [i for i, (_, _, tc) in enumerate(templates) if tc <= 16]
+    all_pool = list(range(len(templates)))
+    all_placements = []
+    total_max = cfg["counts"][0]
+    for idx in range(total_max):
+        t = (idx + 0.5) / total_max
+        r = math.sqrt(t)
+        theta = idx * golden + rng.uniform(-0.30, 0.30)
+        r_jit = min(1.0, max(0.0, r * rng.uniform(0.84, 1.03)))
+        x = math.cos(theta) * cfg["rx"] * r_jit
+        y = math.sin(theta) * cfg["ry"] * r_jit
+        z = cfg["dome"] * max(0.0, 1.0 - r_jit * r_jit)
+        yaw = rng.uniform(0.0, math.tau)
+        tilt = r_jit * math.radians(rng.uniform(10.0, 32.0))
+        tilt_axis = theta + math.pi * 0.5
+        rot = Matrix.Rotation(yaw, 4, "Z")
+        lean = Matrix.Rotation(tilt, 4, Vector((math.cos(tilt_axis), math.sin(tilt_axis), 0.0)))
+        scale = rng.uniform(1.15, 1.55)
+        # Favor lower-triangle sprigs to pack higher density within the same triangle budget.
+        tmpl_idx = rng.choice(light_pool if idx % 3 != 0 else all_pool)
+        all_placements.append((tmpl_idx, x, y, z, lean @ rot, scale))
+
+    # Deterministic spread subset for LOD1 and LOD2 across the whole cushion radius.
+    def select_subset(n):
+        if n >= len(all_placements):
+            return all_placements
+        # Prefer the fuller sprigs when fewer sprigs represent the patch.
+        step = len(all_placements) / n
+        return [all_placements[min(len(all_placements) - 1, int(i * step + step * 0.5))] for i in range(n)]
+
+    lods = []
+    for lod_idx, count in enumerate(cfg["counts"]):
+        chosen = select_subset(count)
+        stem = f"{job['catalog']}__{variant}_lod{lod_idx}"
+        bm = bmesh.new()
+        parts = []
+        for tmpl_idx, x, y, z, rot, scale in chosen:
+            _, src_mesh, _ = templates[tmpl_idx]
+            temp = bpy.data.objects.new("_part", src_mesh.copy())
+            bpy.context.collection.objects.link(temp)
+            lod_scale = scale * (1.0 if lod_idx == 0 else 1.2 if lod_idx == 1 else 1.4)
+            mat = Matrix.Translation((x, y, z)) @ rot @ Matrix.Scale(lod_scale, 4)
+            temp.data.transform(mat)
+            temp.data.update()
+            parts.append(temp)
+        bm.free()
+        bpy.ops.object.select_all(action="DESELECT")
+        for p in parts:
+            p.select_set(True)
+        bpy.context.view_layer.objects.active = parts[0]
+        bpy.ops.object.join()
+        obj = bpy.context.view_layer.objects.active
+        obj.name = stem
+        ground_plant(obj)
+        apply_slots(obj, job["slots"])
+        for poly in obj.data.polygons:
+            poly.use_smooth = True
+        obj.data.update()
+        tri_count = triangles(obj)
+        output = Path(job["modelDir"]) / f"{stem}.fbx"
+        export_fbx(obj, output, export_tangents=False)
+        check_meadow_fbx(output, obj, tri_count)
+        pts = [v.co for v in obj.data.vertices]
+        dims = (
+            round(max(p.x for p in pts) - min(p.x for p in pts), 4),
+            round(max(p.z for p in pts) - min(p.z for p in pts), 4),
+            round(max(p.y for p in pts) - min(p.y for p in pts), 4),
+        )
+        lods.append({"file": f"{stem}.fbx", "triangles": tri_count, "dimensions": {"x": dims[0], "y": dims[1], "z": dims[2]}})
+        log(stem, f"{tri_count:,} tris", f"dims {dims} m", f"{len(chosen)} sprigs")
+        mesh_data = obj.data
+        bpy.data.objects.remove(obj, do_unlink=True)
+        bpy.data.meshes.remove(mesh_data)
+    return lods
+
+
 def build(job):
+    if job.get("mossCluster"):
+        return build_moss_cluster(job)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.unit_settings.system = "METRIC"
     source = pebble_relief(job) if job["kind"] == "pebbles" else import_source(job)
@@ -186,7 +296,7 @@ def build(job):
         bpy.context.view_layer.objects.active = source
         bpy.ops.object.mode_set(mode="EDIT")
         bpy.ops.mesh.select_all(action="SELECT")
-        bpy.ops.mesh.remove_doubles(threshold=0.00001)
+        bpy.ops.mesh.remove_doubles(threshold=0.00005 if job.get("forestFloor") else 0.00001)
         bpy.ops.object.mode_set(mode="OBJECT")
     if "heightM" in job:
         height = normalize_pivot(source, 0).z
@@ -218,7 +328,17 @@ def build(job):
         export_fbx(obj, output, export_tangents=False)
         if job.get("meadow"):
             check_meadow_fbx(output, obj, tri_count)
-        lods.append({"file": f"{stem}.fbx", "triangles": tri_count})
+        entry = {"file": f"{stem}.fbx", "triangles": tri_count}
+        if job.get("forestFloor"):
+            pts = [v.co for v in obj.data.vertices]
+            entry["dimensions"] = {
+                "x": round(max(p.x for p in pts) - min(p.x for p in pts), 4),
+                "y": round(max(p.z for p in pts) - min(p.z for p in pts), 4),
+                "z": round(max(p.y for p in pts) - min(p.y for p in pts), 4),
+            }
+            if i == 0:
+                entry["sourceTriangles"] = triangles(source)
+        lods.append(entry)
         log(stem, f"{tri_count:,} tris", f"source bounds {tuple(round(s, 3) for s in size)} m")
     return lods
 

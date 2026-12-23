@@ -161,7 +161,18 @@ namespace Vastcore.RegionMap
             { "solar_array", "MAC" },
             { "dandelion_01", "NAT" },
             { "celandine_01", "NAT" },
-            { "shrub_02", "NAT" }
+            { "shrub_02", "NAT" },
+            { "fern_02", "NAT" },
+            { "moss_01", "NAT" },
+            { "tree_stump_01", "NAT" },
+            { "dead_tree_trunk", "NAT" },
+            { "dry_branches_medium_01", "NAT" },
+            { "bark_debris_01", "NAT" },
+            { "root_cluster_01", "NAT" }
+        };
+        private static readonly HashSet<string> BakedCutoutNat = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "dandelion_01", "celandine_01", "shrub_02", "fern_02", "moss_01"
         };
         private const string NatureTextures = "Assets/Art/Textures/NAT/";
         private const string AlpineFirTextures = "Assets/Resources/RegionMap3D/AlpineFir/";
@@ -616,16 +627,19 @@ namespace Vastcore.RegionMap
         private static RegionPropSurface BakedSurface(string asset, string domain)
         {
             string map = $"Assets/Art/Textures/{domain}/{asset}/{asset}";
-            if (domain == "NAT") // 葉を切り抜く植物。asset_kit_batch.py の meadow-plants の出力名
+            if (domain == "NAT") // asset_kit_batch.py の meadow-plants / forest-floor の出力名
+            {
+                bool cutout = BakedCutoutNat.Contains(asset);
                 return new RegionPropSurface
                 {
                     Key = BakedPrefix + asset,
-                    ColorPath = map + "_Color.png",
+                    ColorPath = map + (cutout ? "_Color.png" : "_Color.jpg"),
                     NormalPath = map + "_NormalGL.jpg",
                     RoughnessPath = map + "_arm.png",
                     PackedSurface = true,
-                    AlphaCutoff = 0.5f
+                    AlphaCutoff = cutout ? 0.5f : 0f
                 };
+            }
             string resolution = asset == "shipping_container" ? "2k" : "1k";
             return new RegionPropSurface
             {

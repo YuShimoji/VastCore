@@ -1,0 +1,280 @@
+{
+  "sets": [
+    {
+      "source": "https://polyhaven.com/a/bark_debris_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "bark_debris_01_2k.gltf": "c2c414e9e7753f27cefae9b7c4836ff5ffd1d878cd0230fc6555175d11945ac5",
+        "bark_debris_01.bin": "c22b98d6c42741cf9002b237c386d62e10fb90ce11210d974ae179bba9490a17",
+        "textures/bark_debris_01_arm_2k.jpg": "8e95b2e46ddd4cb86db2a780fe52d469f257d1300e65a9679feb3513c8fe29c8",
+        "textures/bark_debris_01_diff_2k.jpg": "3b76826f9e544bdbeab91512d8342973e344e42e15cc5a8d4e33accaf02ef3f6",
+        "textures/bark_debris_01_nor_gl_2k.jpg": "548cdd16ab944d31c35e3c1e83c4a5f4ae5acf44cb3a4064267dee0766e5f53f"
+      },
+      "files": [
+        "nat_forest_bark_debris__bark_debris_01_a_lod0.fbx",
+        "nat_forest_bark_debris__bark_debris_01_a_lod1.fbx",
+        "nat_forest_bark_debris__bark_debris_01_a_lod2.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "variant": "bark_debris_01_a",
+      "sourceObject": "bark_debris_01_a",
+      "dimensionsM": {
+        "x": 0.1831,
+        "y": 0.0627,
+        "z": 0.3917
+      },
+      "lods": [
+        {
+          "file": "nat_forest_bark_debris__bark_debris_01_a_lod0.fbx",
+          "triangles": 900,
+          "dimensions": {
+            "x": 0.1831,
+            "y": 0.0627,
+            "z": 0.3917
+          },
+          "sourceTriangles": 38488,
+          "fbxSha256": "3730f3ea1e34e866d835d56ff3e0280101ee7dea65d2bd9494ddec11aff54ebf"
+        },
+        {
+          "file": "nat_forest_bark_debris__bark_debris_01_a_lod1.fbx",
+          "triangles": 320,
+          "dimensions": {
+            "x": 0.1787,
+            "y": 0.0586,
+            "z": 0.3828
+          },
+          "fbxSha256": "2285051aaab7c11bc2f947b56e69db7d2e6f56bb3a7c16fb9b6801284d26f225"
+        },
+        {
+          "file": "nat_forest_bark_debris__bark_debris_01_a_lod2.fbx",
+          "triangles": 140,
+          "dimensions": {
+            "x": 0.1667,
+            "y": 0.055,
+            "z": 0.3581
+          },
+          "fbxSha256": "e2752be0446556831d5613d223069c0c1ca10288bcf3ad5637d45ee61cb1a4cf"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_bark_debris_01",
+          "color": "Assets/Art/Textures/NAT/bark_debris_01/bark_debris_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/bark_debris_01/bark_debris_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/bark_debris_01/bark_debris_01_arm.png",
+          "packed": true
+        }
+      ]
+    },
+    {
+      "source": "https://polyhaven.com/a/bark_debris_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "bark_debris_01_2k.gltf": "c2c414e9e7753f27cefae9b7c4836ff5ffd1d878cd0230fc6555175d11945ac5",
+        "bark_debris_01.bin": "c22b98d6c42741cf9002b237c386d62e10fb90ce11210d974ae179bba9490a17",
+        "textures/bark_debris_01_arm_2k.jpg": "8e95b2e46ddd4cb86db2a780fe52d469f257d1300e65a9679feb3513c8fe29c8",
+        "textures/bark_debris_01_diff_2k.jpg": "3b76826f9e544bdbeab91512d8342973e344e42e15cc5a8d4e33accaf02ef3f6",
+        "textures/bark_debris_01_nor_gl_2k.jpg": "548cdd16ab944d31c35e3c1e83c4a5f4ae5acf44cb3a4064267dee0766e5f53f"
+      },
+      "files": [
+        "nat_forest_bark_debris__bark_debris_01_b_lod0.fbx",
+        "nat_forest_bark_debris__bark_debris_01_b_lod1.fbx",
+        "nat_forest_bark_debris__bark_debris_01_b_lod2.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "variant": "bark_debris_01_b",
+      "sourceObject": "bark_debris_01_b",
+      "dimensionsM": {
+        "x": 0.1971,
+        "y": 0.0864,
+        "z": 0.4599
+      },
+      "lods": [
+        {
+          "file": "nat_forest_bark_debris__bark_debris_01_b_lod0.fbx",
+          "triangles": 898,
+          "dimensions": {
+            "x": 0.1971,
+            "y": 0.0864,
+            "z": 0.4599
+          },
+          "sourceTriangles": 48622,
+          "fbxSha256": "b1b5d7295149f6fbbaefbd381af88a218a34af296075aa721da6514675bee84d"
+        },
+        {
+          "file": "nat_forest_bark_debris__bark_debris_01_b_lod1.fbx",
+          "triangles": 320,
+          "dimensions": {
+            "x": 0.1923,
+            "y": 0.0819,
+            "z": 0.4592
+          },
+          "fbxSha256": "5c94333ea990d37ffb6807f56d352033ea105d74cc30fa9d814031d830c95c98"
+        },
+        {
+          "file": "nat_forest_bark_debris__bark_debris_01_b_lod2.fbx",
+          "triangles": 140,
+          "dimensions": {
+            "x": 0.1506,
+            "y": 0.0704,
+            "z": 0.4422
+          },
+          "fbxSha256": "0b248ca29bb13aa690885a0bd005abfab6093d83ae65491c4dd3fb8ab34daafe"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_bark_debris_01",
+          "color": "Assets/Art/Textures/NAT/bark_debris_01/bark_debris_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/bark_debris_01/bark_debris_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/bark_debris_01/bark_debris_01_arm.png",
+          "packed": true
+        }
+      ]
+    },
+    {
+      "source": "https://polyhaven.com/a/bark_debris_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "bark_debris_01_2k.gltf": "c2c414e9e7753f27cefae9b7c4836ff5ffd1d878cd0230fc6555175d11945ac5",
+        "bark_debris_01.bin": "c22b98d6c42741cf9002b237c386d62e10fb90ce11210d974ae179bba9490a17",
+        "textures/bark_debris_01_arm_2k.jpg": "8e95b2e46ddd4cb86db2a780fe52d469f257d1300e65a9679feb3513c8fe29c8",
+        "textures/bark_debris_01_diff_2k.jpg": "3b76826f9e544bdbeab91512d8342973e344e42e15cc5a8d4e33accaf02ef3f6",
+        "textures/bark_debris_01_nor_gl_2k.jpg": "548cdd16ab944d31c35e3c1e83c4a5f4ae5acf44cb3a4064267dee0766e5f53f"
+      },
+      "files": [
+        "nat_forest_bark_debris__bark_debris_01_c_lod0.fbx",
+        "nat_forest_bark_debris__bark_debris_01_c_lod1.fbx",
+        "nat_forest_bark_debris__bark_debris_01_c_lod2.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "variant": "bark_debris_01_c",
+      "sourceObject": "bark_debris_01_c",
+      "dimensionsM": {
+        "x": 0.1423,
+        "y": 0.092,
+        "z": 0.5605
+      },
+      "lods": [
+        {
+          "file": "nat_forest_bark_debris__bark_debris_01_c_lod0.fbx",
+          "triangles": 900,
+          "dimensions": {
+            "x": 0.1423,
+            "y": 0.092,
+            "z": 0.5605
+          },
+          "sourceTriangles": 65062,
+          "fbxSha256": "2806bd3c3b438febd4941c9ce77993047ed91fc9cb6d1ee9308551a9e59a9379"
+        },
+        {
+          "file": "nat_forest_bark_debris__bark_debris_01_c_lod1.fbx",
+          "triangles": 320,
+          "dimensions": {
+            "x": 0.1419,
+            "y": 0.0861,
+            "z": 0.5348
+          },
+          "fbxSha256": "5dd682a5cf1117d67d5c47f038dab34dc1235d0f22177b57b640e6d247d6c866"
+        },
+        {
+          "file": "nat_forest_bark_debris__bark_debris_01_c_lod2.fbx",
+          "triangles": 140,
+          "dimensions": {
+            "x": 0.1206,
+            "y": 0.0775,
+            "z": 0.4981
+          },
+          "fbxSha256": "47ba70c816da6281e4dedaee894e23323259392b49ed4936728927e3cc4cc096"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_bark_debris_01",
+          "color": "Assets/Art/Textures/NAT/bark_debris_01/bark_debris_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/bark_debris_01/bark_debris_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/bark_debris_01/bark_debris_01_arm.png",
+          "packed": true
+        }
+      ]
+    },
+    {
+      "source": "https://polyhaven.com/a/bark_debris_01",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "bark_debris_01_2k.gltf": "c2c414e9e7753f27cefae9b7c4836ff5ffd1d878cd0230fc6555175d11945ac5",
+        "bark_debris_01.bin": "c22b98d6c42741cf9002b237c386d62e10fb90ce11210d974ae179bba9490a17",
+        "textures/bark_debris_01_arm_2k.jpg": "8e95b2e46ddd4cb86db2a780fe52d469f257d1300e65a9679feb3513c8fe29c8",
+        "textures/bark_debris_01_diff_2k.jpg": "3b76826f9e544bdbeab91512d8342973e344e42e15cc5a8d4e33accaf02ef3f6",
+        "textures/bark_debris_01_nor_gl_2k.jpg": "548cdd16ab944d31c35e3c1e83c4a5f4ae5acf44cb3a4064267dee0766e5f53f"
+      },
+      "files": [
+        "nat_forest_bark_debris__bark_debris_01_d_lod0.fbx",
+        "nat_forest_bark_debris__bark_debris_01_d_lod1.fbx",
+        "nat_forest_bark_debris__bark_debris_01_d_lod2.fbx"
+      ],
+      "origin": "generated",
+      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "variant": "bark_debris_01_d",
+      "sourceObject": "bark_debris_01_d",
+      "dimensionsM": {
+        "x": 0.134,
+        "y": 0.1053,
+        "z": 0.6004
+      },
+      "lods": [
+        {
+          "file": "nat_forest_bark_debris__bark_debris_01_d_lod0.fbx",
+          "triangles": 900,
+          "dimensions": {
+            "x": 0.134,
+            "y": 0.1053,
+            "z": 0.6004
+          },
+          "sourceTriangles": 41234,
+          "fbxSha256": "42d438b4012864b6b9833a61070ad6db2fe059b74b12fa33b9e052c708d00771"
+        },
+        {
+          "file": "nat_forest_bark_debris__bark_debris_01_d_lod1.fbx",
+          "triangles": 320,
+          "dimensions": {
+            "x": 0.1274,
+            "y": 0.104,
+            "z": 0.5781
+          },
+          "fbxSha256": "834e9c4be75239c11642ae6267eca6068d05bdcd7d612422a61c13f0d043f8b1"
+        },
+        {
+          "file": "nat_forest_bark_debris__bark_debris_01_d_lod2.fbx",
+          "triangles": 140,
+          "dimensions": {
+            "x": 0.1161,
+            "y": 0.0941,
+            "z": 0.5752
+          },
+          "fbxSha256": "a272cb0414f0d00151f540dd69d5804d3e00e37c797aea6228bf1be1fc3b9842"
+        }
+      ],
+      "materials": [
+        {
+          "slot": "DS011_Baked_bark_debris_01",
+          "color": "Assets/Art/Textures/NAT/bark_debris_01/bark_debris_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/bark_debris_01/bark_debris_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/bark_debris_01/bark_debris_01_arm.png",
+          "packed": true
+        }
+      ]
+    }
+  ]
+}

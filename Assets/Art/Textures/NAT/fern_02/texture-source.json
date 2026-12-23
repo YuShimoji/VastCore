@@ -1,0 +1,57 @@
+{
+  "sets": [
+    {
+      "source": "https://polyhaven.com/a/fern_02",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "fern_02_2k.gltf": "50540d37531f93fd693d5340d5b3095c9d6d2834fa05c74bea797d54f290cb6a",
+        "fern_02.bin": "fe1abb762bcbbc7ad9e86925c8080437a62add257d9280e9142fdc85c226e64c",
+        "textures/fern_02_arm_2k.jpg": "1eaf9bd29e2d83a77ca5d89bdddebcd9216b8b4ba244644580fe5b89bbe713f1",
+        "textures/fern_02_diff_2k.jpg": "9ee18172170728050871772e2cd6d8d37b52f9138e61b49b04486623f9caf84b",
+        "textures/fern_02_nor_gl_2k.jpg": "dfe1ac4a428d21f7c134411500177d66b8dd800c8fec6f0040c50f44414a777b",
+        "fern_02_alpha_2k.png": "f51eb9b8f9f4b25a882f8fe12d1ef53ba69448bac7e71396ec1f05b684e9ea75"
+      },
+      "alphaSha256": "f51eb9b8f9f4b25a882f8fe12d1ef53ba69448bac7e71396ec1f05b684e9ea75",
+      "origin": "downloaded",
+      "files": [
+        "fern_02_NormalGL.jpg"
+      ],
+      "tileMetres": 0,
+      "sha256": {
+        "fern_02_NormalGL.jpg": "dfe1ac4a428d21f7c134411500177d66b8dd800c8fec6f0040c50f44414a777b"
+      }
+    },
+    {
+      "source": "https://polyhaven.com/a/fern_02",
+      "license": "CC0-1.0",
+      "author": "Poly Haven",
+      "retrieved": "2026-12-23",
+      "sourceSha256": {
+        "fern_02_2k.gltf": "50540d37531f93fd693d5340d5b3095c9d6d2834fa05c74bea797d54f290cb6a",
+        "fern_02.bin": "fe1abb762bcbbc7ad9e86925c8080437a62add257d9280e9142fdc85c226e64c",
+        "textures/fern_02_arm_2k.jpg": "1eaf9bd29e2d83a77ca5d89bdddebcd9216b8b4ba244644580fe5b89bbe713f1",
+        "textures/fern_02_diff_2k.jpg": "9ee18172170728050871772e2cd6d8d37b52f9138e61b49b04486623f9caf84b",
+        "textures/fern_02_nor_gl_2k.jpg": "dfe1ac4a428d21f7c134411500177d66b8dd800c8fec6f0040c50f44414a777b",
+        "fern_02_alpha_2k.png": "f51eb9b8f9f4b25a882f8fe12d1ef53ba69448bac7e71396ec1f05b684e9ea75"
+      },
+      "alphaSha256": "f51eb9b8f9f4b25a882f8fe12d1ef53ba69448bac7e71396ec1f05b684e9ea75",
+      "origin": "generated",
+      "files": [
+        "fern_02_AmbientOcclusion.png",
+        "fern_02_Color.png",
+        "fern_02_Roughness.png",
+        "fern_02_arm.png"
+      ],
+      "tileMetres": 0,
+      "sha256": {
+        "fern_02_AmbientOcclusion.png": "9fdf16adfa7234fe943dee41b40c129fe9f1ad508d7a8a3e358cfe59b9440f7e",
+        "fern_02_Color.png": "a20bc554b4c2221ed1ce4656f034ffc10f82ef4256e9f8377313457bb3da1a81",
+        "fern_02_Roughness.png": "9763a6eedbe502cd2efda476022bf0914769aa02b6d96fc72708907e64947985",
+        "fern_02_arm.png": "8ca412a48ce0b03a38d4a003ae575a63d9b97983b385da3196457d11e5f597ae"
+      },
+      "generator": "scripts/asset_kit_batch.py forest-floor"
+    }
+  ]
+}
