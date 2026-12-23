@@ -104,44 +104,12 @@ namespace Vastcore.RegionMap
             float m = moisture;
             float px = Math.Max(0.5f, pixel);
 
-            // 北向きの斜面（下り方向が北＝勾配の南成分が正）は湿って林が濃い。南向きは乾く
-            float facing = slope > 1e-4f ? gy / slope : 0f;
-            float aspect = facing * RegionNoise.Smooth(0.04f, 0.3f, slope);
-
-            // ---- 林 ----
-            float dry = 1f - RegionNoise.Smooth(0.2f, 0.5f, m);
-            float treeLine = RegionNoise.Smooth(-1.5f, 5f, t);
-            float forestClimate = RegionNoise.Smooth(0.34f, 0.64f, m + 0.12f * valley + 0.07f * aspect) * treeLine;
-            // 林分の境は 2.4 km から 75 m までのフラクタル。座標をゆがめて、同じ大きさの丸い斑が並ばないようにする
-            double warpX = worldX + 420.0 * Noise(worldX, worldY, 1600f, 2, seed + 14u, px);
-            double warpY = worldY + 420.0 * Noise(worldX + 5100.0, worldY - 3700.0, 1600f, 2, seed + 15u, px);
-            float stands = Noise(warpX, warpY, 2400f, 6, seed + 11u, px);
-            float edge = 0.06f + 0.22f * RegionNoise.Smooth(25f, 250f, px);
-            float forest = RegionNoise.Smooth(0.5f - edge, 0.5f + edge, forestClimate + stands * 0.38f);
-            float subStand = 0f;
-            // 伐採地・林の中の草地（まばらで不整形）と、280 m 規模の中林班・林間ギャップ
-            // （以下、色に効かない所ではノイズを引かない。時間の予算のため）
-            if (forest > 0f)
-            {
-                float clearing = Noise(warpY, warpX, 1100f, 6, seed + 13u, px);
-                forest *= 1f - 0.92f * RegionNoise.Smooth(0.42f, 0.5f + edge, clearing);
-                subStand = Noise(worldX, worldY, 280f, 2, seed + 18u, px);
-                forest *= RegionNoise.Smooth(-0.58f, 0.22f, subStand + 0.18f * aspect);
-                // 露出した南向き急斜面は疎になる
-                forest *= 1f - 0.38f * RegionNoise.Smooth(0.22f, 0.55f, slope) * RegionNoise.Smooth(0.05f, -0.35f, aspect);
-            }
-            // 谷底の平らな所は草地（川沿いの林帯は下の湿地・河原と一緒に残る）
-            float floor = RegionNoise.Smooth(0.45f, 0.95f, valley) * (1f - RegionNoise.Smooth(0.04f, 0.14f, slope));
-            forest *= 1f - 0.75f * floor * RegionNoise.Smooth(-0.3f, 0.2f, stands);
-            // 乾燥地の川・谷沿いに点在する河畔木
-            if (dry > 0.1f && valley > 0.35f && t > 2f)
-            {
-                float ripNoise = Noise(worldX, worldY, 90f, 2, seed + 34u, px);
-                float ripTrees = dry * RegionNoise.Smooth(0.35f, 0.85f, valley) * (1f - RegionNoise.Smooth(0.06f, 0.22f, slope))
-                    * RegionNoise.Smooth(-0.15f, 0.45f, ripNoise) * 0.65f;
-                if (ripTrees > 0f) forest = Math.Min(1f, forest + ripTrees);
-            }
-            forest *= 1f - RegionNoise.Smooth(1.0f, 1.6f, slope);
+            // ---- 林（RegionForestStand へ切り出し） ----
+            RegionForestStand.CanopyBase standBase = RegionForestStand.EvaluateCanopy(t, m, height, slope, gx, gy, valley,
+                worldX, worldY, px, seed);
+            float aspect = standBase.Aspect;
+            float dry = standBase.Dry;
+            float forest = standBase.Canopy;
 
             // ---- 露岩・崖錐 ----
             float cold = 1f - RegionNoise.Smooth(-2f, 4f, t);
@@ -159,17 +127,12 @@ namespace Vastcore.RegionMap
             Rgb ground = Meadow;
             if (forest < 0.999f) ground = Ground(t, m, slope, valley, aspect, cold, dry, rock, forest, worldX, worldY, px, seed);
 
-            // ---- 林の色 ----
-            bool coniferLeaning = t < 8f;
-            float coniferMix = coniferLeaning ? 1f : 0f;
-            float standTone = 1f;
+            // ---- 林の色（樹齢・優占種は 2D 地図には使わない） ----
+            RegionForestStand.EvaluateStand(in standBase, t, forest, worldX, worldY, px, seed,
+                out float coniferMix, out float standTone, out bool coniferLeaning);
             Rgb canopy = Understory;
             if (forest > 0.02f)
             {
-                float standType = Noise(warpX, warpY, 1300f, 2, seed + 16u, px);
-                coniferMix = RegionNoise.Smooth(12f, 3f, t + standType * 5f + subStand * 3.5f);
-                standTone = 1f + 0.16f * Noise(warpY, warpX, 550f, 2, seed + 17u, px)
-                    + (px < 85f ? 0.09f * RegionNoise.Gradient((float)(worldX / 170.0), (float)(worldY / 170.0), seed + 19u) : 0f);
                 canopy = CanopyColor(coniferMix, standTone, worldX, worldY, px, seed);
             }
 
@@ -208,7 +171,7 @@ namespace Vastcore.RegionMap
                 Canopy = forest,
                 ConiferMix = coniferMix,
                 StandTone = standTone,
-                ConiferLeaning = coniferMix > 0.5f,
+                ConiferLeaning = coniferLeaning,
             };
         }
 
@@ -478,31 +441,9 @@ namespace Vastcore.RegionMap
             b = avgB + (b - avgB) * contrast;
         }
 
-        /// <summary>
-        /// 波長 wavelength（m）から始めて半分ずつ細かくする fBm（おおよそ -1〜1）。
-        /// 画素の 2 倍より細かい波長は弱め、4 倍以上は全部入れる（粗い窓でちらつかない）。
-        /// </summary>
         private static float Noise(double worldX, double worldY, float wavelength, int octaves, uint seed, float pixel)
         {
-            float sum = 0f;
-            float total = 0f;
-            float amplitude = 1f;
-            float lambda = wavelength;
-            for (int o = 0; o < octaves; o++)
-            {
-                float keep = RegionNoise.Smooth(pixel * 2f, pixel * 4f, lambda);
-                if (keep > 0f)
-                {
-                    // 周期を超える大きな座標で精度が落ちないよう、波長で割ってから float にする
-                    float nx = (float)(worldX / lambda);
-                    float ny = (float)(worldY / lambda);
-                    sum += RegionNoise.Gradient(nx + o * 17.31f, ny + o * 9.17f, seed + (uint)o * 101u) * amplitude * keep;
-                }
-                total += amplitude;
-                amplitude *= 0.5f;
-                lambda *= 0.5f;
-            }
-            return total > 0f ? sum / total * 1.6f : 0f;
+            return RegionForestStand.Noise(worldX, worldY, wavelength, octaves, seed, pixel);
         }
 
         private static float Unit(uint key, int salt)
