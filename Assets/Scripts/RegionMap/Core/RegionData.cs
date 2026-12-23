@@ -57,6 +57,21 @@ namespace Vastcore.RegionMap
         public readonly RegionBiome[] Biome;
         public RegionFieldGrid Fields; // Optional near-ring cultivation trial, never on the world map.
 
+        /// <summary>侵食のしやすさ（BuildBase で計算）。硬い所が小さく、軟らかい所が大きい。地質3種の重みに使う。</summary>
+        public float[] Erodibility;
+
+        /// <summary>地表の状態（RegionSurfaceState.Enabled の時だけ作る）。露出（0〜1）。</summary>
+        public float[] Exposure;
+
+        /// <summary>地表の状態（RegionSurfaceState.Enabled の時だけ作る）。土の厚さ（0〜2 m）。</summary>
+        public float[] Soil;
+
+        /// <summary>地表の状態（RegionSurfaceState.Enabled の時だけ作る）。崩れた土砂の厚さ（0〜6 m）。</summary>
+        public float[] Debris;
+
+        /// <summary>地表の状態（RegionSurfaceState.Enabled の時だけ作る）。湿り（0〜1）。</summary>
+        public float[] Wetness;
+
         /// <summary>
         /// セルが属するエリアの番号（RegionArea.Id）。陸はどれかのエリアに入る。岸に近い海は最寄りの陸のエリアの番号を持ち
         /// （そのエリアの「沖」）、それより遠い海は 0（外洋）。

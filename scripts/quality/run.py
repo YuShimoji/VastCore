@@ -52,6 +52,7 @@ def main(argv=None) -> int:
     ap.add_argument("--no-board", action="store_true", help="docs/quality/BOARD.md を書き換えない")
     ap.add_argument("--only", help="地形の被覆（DS-017）の組だけ測る（surface,sharp,cover,scatter のカンマ区切り）。盤・素材・被覆の集計は回さない")
     ap.add_argument("--mid", action="store_true", help="中間層の試作（DS-017 6 節）を入れて測る。盤は書き換えない")
+    ap.add_argument("--surface-state", action="store_true", help="地表の状態（DS-017 7.2、VGS-006）を有効にして測る。盤は書き換えない")
     a = ap.parse_args(argv)
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -82,6 +83,9 @@ def measure(a, dll, commit, seed, destination):
         probe += ["--modern", "--water", "--streets", "--relief", "1"]
     if a.mid:
         probe += ["--mid"]
+        a.no_board = True
+    if a.surface_state:
+        probe += ["--surface-state"]
         a.no_board = True
     for kv in a.set:
         probe += ["--set", kv]

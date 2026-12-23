@@ -104,6 +104,7 @@ namespace Vastcore.RegionMap.Quality
                 MeasureFar(near, subject, where);
             }
             if (On("cover")) MeasureRock(near, subject, where);
+            if (RegionSurfaceState.Enabled && (On("surface") || On("cover"))) MeasureSurfaceStateEdges(near, subject, where);
             if (On("sharp") && relief >= 200.0) MeasureSharpness(h, bn, cell, subject, where);
             if (On("cover") || On("scatter"))
             {
@@ -189,6 +190,36 @@ namespace Vastcore.RegionMap.Quality
                 }
             }
             if (valid > 0) _sink.Add("surface.meadow_edge", subject, worst, "weight", where + at);
+        }
+
+        private void MeasureSurfaceStateEdges(RegionChunkData[,] near, string subject, string where)
+        {
+            int last = near[0, 0].Resolution - 1;
+            double maxGap = 0.0;
+            int maxBiomeMismatch = 0;
+            foreach (bool east in new[] { true, false })
+            for (int k = 0; k < 2; k++)
+            {
+                var a = east ? near[0, k] : near[k, 0];
+                var b = east ? near[1, k] : near[k, 1];
+                var da = a.TerrainData;
+                var db = b.TerrainData;
+                if (da.Exposure == null || db.Exposure == null) continue;
+                for (int t = 0; t <= last; t++)
+                {
+                    int ax = east ? last : t, az = east ? t : last;
+                    int bx = east ? 0 : t, bz = east ? t : 0;
+                    int ai = ax + az * a.Resolution;
+                    int bi = bx + bz * b.Resolution;
+                    double gap = Math.Max(
+                        Math.Max(Math.Abs(da.Exposure[ai] - db.Exposure[bi]), Math.Abs(da.Soil[ai] - db.Soil[bi])),
+                        Math.Max(Math.Abs(da.Debris[ai] - db.Debris[bi]), Math.Abs(da.Wetness[ai] - db.Wetness[bi])));
+                    if (gap > maxGap) maxGap = gap;
+                    if (da.Biome[ai] != db.Biome[bi]) maxBiomeMismatch++;
+                }
+            }
+            _sink.Add("surface_state.edge_gap", subject, maxGap, "value", where);
+            _sink.Add("surface_state.edge_biome_mismatch", subject, maxBiomeMismatch, "vertices", where);
         }
 
         private static bool Excluded(RegionData d, int i) => RegionBiomeSurface.IsWaterVertex(d, i) ||
@@ -286,7 +317,9 @@ namespace Vastcore.RegionMap.Quality
                     float mesh = c.MeshPart.Rock[i];
                     // RegionChunkView の Color32 と RegionTerrain.shader の通常地形の合成。
                     float slopeRock = Math.Clamp((0.766f - ny) / (0.766f - 0.53f), 0f, 1f);
-                    float shader = Math.Max(slopeRock, 1f - (byte)((1f - mesh) * 255f) / 255f);
+                    float shader = RegionSurfaceState.Enabled && d.Exposure != null && d.MesaContactHeight == null
+                        ? 1f - RegionSurfaceState.EncodeRockByte(mesh) / 255f
+                        : Math.Max(slopeRock, 1f - (byte)((1f - mesh) * 255f) / 255f);
                     bool visible = shader >= 0.5f;
                     if (d.SatelliteRock[i] is float satellite)
                     {

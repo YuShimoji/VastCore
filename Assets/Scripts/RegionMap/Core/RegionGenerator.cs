@@ -33,6 +33,7 @@ namespace Vastcore.RegionMap
 
             if (phase != null) phase("海と陸の下地");
             BuildBase(data, seed, uplift, erodibility, land);
+            data.Erodibility = erodibility;
             terrain?.Invoke("base", n, data.Height);
             if (phase != null) phase("隆起と侵食");
             Evolve(data, seed, uplift, erodibility, land, router, scratch, terrain, baselineTerrain);
@@ -441,6 +442,15 @@ namespace Vastcore.RegionMap
             float riverThreshold = RiverThreshold(data);
             float max = 0f;
             int landCount = 0;
+            bool useState = RegionSurfaceState.Enabled;
+            uint stateSeed = unchecked((uint)data.Spec.Seed * 1597334677u + 3812015801u);
+            if (useState)
+            {
+                data.Exposure = new float[count];
+                data.Soil = new float[count];
+                data.Debris = new float[count];
+                data.Wetness = new float[count];
+            }
 
             for (int y = 0; y < n; y++)
             {
@@ -461,6 +471,30 @@ namespace Vastcore.RegionMap
                     RegionBiome biome;
                     if (data.LakeDepth[i] > 0f) biome = RegionBiome.Lake;
                     else if (data.Flow[i] > riverThreshold * 2.5f) biome = RegionBiome.River;
+                    else if (useState)
+                    {
+                        int xl = x > 0 ? x - 1 : x;
+                        int xr = x < n - 1 ? x + 1 : x;
+                        int yu = y > 0 ? y - 1 : y;
+                        int yd = y < n - 1 ? y + 1 : y;
+                        float hl = Math.Max(0f, h[xl + y * n]);
+                        float hr = Math.Max(0f, h[xr + y * n]);
+                        float hu = Math.Max(0f, h[x + yu * n]);
+                        float hd = Math.Max(0f, h[x + yd * n]);
+                        float concavity = (hl + hr + hu + hd - 4f * h[i]) / (cell * cell);
+                        float erod = data.Erodibility != null ? data.Erodibility[i] : data.Spec.ErosionStrength;
+                        double wx = (x + 0.5) * cell;
+                        double wy = (y + 0.5) * cell;
+                        RegionSurfaceState st = RegionSurfaceState.EvaluateFromDerivatives(
+                            h[i], slope, concavity, slope, t, m, data.Flow[i], riverThreshold,
+                            erod, data.Spec.ErosionStrength, wx, wy, stateSeed);
+                        float qExp = RegionSurfaceState.QuantizeRock(st.Exposure);
+                        data.Exposure[i] = qExp;
+                        data.Soil[i] = st.Soil;
+                        data.Debris[i] = st.Debris;
+                        data.Wetness[i] = st.Wetness;
+                        biome = LandBiomeWithExposure(t, m, h[i], qExp);
+                    }
                     else biome = LandBiome(t, m, slope, h[i]);
                     data.Biome[i] = biome;
                 }
@@ -475,6 +509,18 @@ namespace Vastcore.RegionMap
         {
             if (t < -3f) return RegionBiome.Snow;
             if (slope > 0.42f) return RegionBiome.Rock;
+            if (height < 10f) return RegionBiome.Coast;
+            if (t < 3f) return RegionBiome.Tundra;
+            if (t < 9f) return m > 0.38f ? RegionBiome.Taiga : RegionBiome.Tundra;
+            if (t < 20f) return m < 0.2f ? RegionBiome.Desert : (m < 0.45f ? RegionBiome.Grassland : RegionBiome.Forest);
+            return m < 0.22f ? RegionBiome.Desert : (m < 0.45f ? RegionBiome.Savanna : (m < 0.72f ? RegionBiome.Forest : RegionBiome.Rainforest));
+        }
+
+        /// <summary>RegionSurfaceState.Enabled の時だけ使う陸の生物群判定。岩判定を Exposure の1つに揃える。</summary>
+        internal static RegionBiome LandBiomeWithExposure(float t, float m, float height, float exposure)
+        {
+            if (RegionSurfaceState.IsRock(exposure)) return RegionBiome.Rock;
+            if (t < -3f) return RegionBiome.Snow;
             if (height < 10f) return RegionBiome.Coast;
             if (t < 3f) return RegionBiome.Tundra;
             if (t < 9f) return m > 0.38f ? RegionBiome.Taiga : RegionBiome.Tundra;

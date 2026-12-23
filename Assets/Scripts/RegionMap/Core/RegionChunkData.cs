@@ -465,6 +465,12 @@ namespace Vastcore.RegionMap
             RegionBiome[] biome = data.Biome;
 
             // Light and terrain color use the same central difference on both sides of a shared edge.
+            float BedrockHeightAt(double worldX, double worldY)
+            {
+                WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
+                float baseH = SampleCoarseHeight(coarseHeight, coarse, qx, qy);
+                return DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed, coarseCell);
+            }
             float HeightAt(double worldX, double worldY, float sampleCell)
             {
                 WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
@@ -477,6 +483,8 @@ namespace Vastcore.RegionMap
             }
             sampleDetailHeight = HeightAt;
             sampleOutside = (x, y) => HeightAt(minEastM + x * (double)cell, minSouthM + y * (double)cell, cell);
+            bool useState = RegionSurfaceState.Enabled && data.MesaContactHeight == null;
+            float[] bedrockHeights = useState && window != null ? new float[n * n] : height;
 
             Parallel.For(0, n, y =>
             {
@@ -508,6 +516,7 @@ namespace Vastcore.RegionMap
                     area[idx] = coarseArea[src];
 
                     float h = DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed, coarseCell);
+                    if (bedrockHeights != height) bedrockHeights[idx] = h;
                     if (window != null)
                     {
                         RegionWaterKind kind = RegionDetailBuilder.SampleWater(window, qx, qy, cell, ref h,
@@ -548,26 +557,127 @@ namespace Vastcore.RegionMap
             });
 
             int landCount = 0;
-            for (int y = 0; y < n; y++)
+            float[] exposure = null, soil = null, debris = null, wetness = null;
+            if (useState)
             {
-                for (int x = 0; x < n; x++)
+                exposure = data.Exposure = new float[n * n];
+                soil = data.Soil = new float[n * n];
+                debris = data.Debris = new float[n * n];
+                wetness = data.Wetness = new float[n * n];
+            }
+            float step = RegionSurfaceState.StencilStepMeters;
+            float stepRatio = step / cell;
+            int stepCells = (int)Math.Round(stepRatio);
+            bool exactGridStep = Math.Abs(stepRatio - stepCells) < 1e-4f && stepCells >= 1;
+            float erosionStrength = region.Spec.ErosionStrength;
+            long stateHeightCalls = 0;
+            long stateLandVerts = 0;
+            Func<double, double, float> bedrockAt = BedrockHeightAt;
+
+            if (useState)
+            {
+                Parallel.For(0, n, y =>
                 {
-                    int i = x + y * n;
-                    if(haloOnly>0 && x>=haloOnly && x<n-haloOnly && y>=haloOnly && y<n-haloOnly)
-                        continue;
-                    if (height[i] <= 0f) { biome[i] = RegionBiome.Ocean; continue; }
-                    landCount++;
-                    if (lake[i] > 0f) { biome[i] = RegionBiome.Lake; continue; }
-                    if (water[i] > 0.5f) { biome[i] = RegionBiome.River; continue; }
-                    // 縁では隣のチャンクと同じ外側の標本で中心差分を取る（片側だけだと縁の画素の斜面が半分になり、
-                    // 縁の線だけ生物群が変わって地面の質感に筋が出ていた。品質の盤の terrain.seam.near_albedo・VCQ-013）
-                    float a0 = Math.Max(0f, x > 0 ? height[i - 1] : sampleOutside(x - 1, y));
-                    float b0 = Math.Max(0f, x < n - 1 ? height[i + 1] : sampleOutside(x + 1, y));
-                    float c0 = Math.Max(0f, y > 0 ? height[i - n] : sampleOutside(x, y - 1));
-                    float d0 = Math.Max(0f, y < n - 1 ? height[i + n] : sampleOutside(x, y + 1));
-                    float sgx = (b0 - a0) / (2f * cell), sgy = (d0 - c0) / (2f * cell);
-                    float slope = (float)Math.Sqrt(sgx * sgx + sgy * sgy);
-                    biome[i] = RegionGenerator.LandBiome(temp[i], moist[i], slope, height[i]);
+                    int rowLand = 0;
+                    long rowCalls = 0;
+                    double worldY = minSouthM + y * (double)cell;
+                    for (int x = 0; x < n; x++)
+                    {
+                        int i = x + y * n;
+                        if (haloOnly > 0 && x >= haloOnly && x < n - haloOnly && y >= haloOnly && y < n - haloOnly)
+                            continue;
+                        if (height[i] <= 0f) { biome[i] = RegionBiome.Ocean; continue; }
+                        rowLand++;
+                        if (lake[i] > 0f) { biome[i] = RegionBiome.Lake; continue; }
+                        if (water[i] > 0.5f) { biome[i] = RegionBiome.River; continue; }
+
+                        double worldX = minEastM + x * (double)cell;
+                        float h0 = bedrockHeights[i];
+                        float hL, hR, hU, hD;
+                        if (exactGridStep)
+                        {
+                            hL = Math.Max(0f, x - stepCells >= 0 ? bedrockHeights[i - stepCells] : bedrockAt(minEastM + (x - stepCells) * (double)cell, worldY));
+                            hR = Math.Max(0f, x + stepCells < n ? bedrockHeights[i + stepCells] : bedrockAt(minEastM + (x + stepCells) * (double)cell, worldY));
+                            hU = Math.Max(0f, y - stepCells >= 0 ? bedrockHeights[i - stepCells * n] : bedrockAt(worldX, minSouthM + (y - stepCells) * (double)cell));
+                            hD = Math.Max(0f, y + stepCells < n ? bedrockHeights[i + stepCells * n] : bedrockAt(worldX, minSouthM + (y + stepCells) * (double)cell));
+                            if (x - stepCells < 0) rowCalls++;
+                            if (x + stepCells >= n) rowCalls++;
+                            if (y - stepCells < 0) rowCalls++;
+                            if (y + stepCells >= n) rowCalls++;
+                        }
+                        else
+                        {
+                            hL = Math.Max(0f, bedrockAt(worldX - step, worldY));
+                            hR = Math.Max(0f, bedrockAt(worldX + step, worldY));
+                            hU = Math.Max(0f, bedrockAt(worldX, worldY - step));
+                            hD = Math.Max(0f, bedrockAt(worldX, worldY + step));
+                            rowCalls += 4;
+                        }
+                        float gx = (hR - hL) / (2f * step);
+                        float gy = (hD - hU) / (2f * step);
+                        float slope = (float)Math.Sqrt(gx * gx + gy * gy);
+                        float concavity = (hL + hR + hU + hD - 4f * h0) / (step * step);
+
+                        float upslopeSlope = slope;
+                        if (slope > 0.25f)
+                        {
+                            float ux = gx / slope;
+                            float uy = gy / slope;
+                            float hUp = Math.Max(0f, bedrockAt(worldX + ux * RegionSurfaceState.UpslopeStepMeters,
+                                worldY + uy * RegionSurfaceState.UpslopeStepMeters));
+                            rowCalls++;
+                            float diff = (hUp - h0) / RegionSurfaceState.UpslopeStepMeters;
+                            if (diff > 0f) upslopeSlope = diff;
+                        }
+
+                        WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
+                        float erod = RegionSurfaceState.SampleErodibility(region, qx, qy);
+                        RegionSurfaceState st = RegionSurfaceState.EvaluateFromDerivatives(
+                            h0, slope, concavity, upslopeSlope,
+                            temp[i], moist[i], flow[i], riverThreshold,
+                            erod, erosionStrength, worldX, worldY, seed);
+                        float qExp = RegionSurfaceState.QuantizeRock(st.Exposure);
+                        exposure[i] = qExp;
+                        soil[i] = st.Soil;
+                        debris[i] = st.Debris;
+                        wetness[i] = st.Wetness;
+                        biome[i] = RegionGenerator.LandBiomeWithExposure(temp[i], moist[i], h0, qExp);
+                    }
+                    if (rowLand != 0)
+                    {
+                        System.Threading.Interlocked.Add(ref landCount, rowLand);
+                        System.Threading.Interlocked.Add(ref stateLandVerts, rowLand);
+                    }
+                    if (rowCalls != 0) System.Threading.Interlocked.Add(ref stateHeightCalls, rowCalls);
+                });
+                if (stateLandVerts > 0)
+                    System.Threading.Interlocked.Add(ref RegionSurfaceState.TotalDetailHeightCalls, stateHeightCalls);
+                if (stateLandVerts > 0)
+                    System.Threading.Interlocked.Add(ref RegionSurfaceState.TotalEvaluatedVertices, stateLandVerts);
+            }
+            else
+            {
+                for (int y = 0; y < n; y++)
+                {
+                    for (int x = 0; x < n; x++)
+                    {
+                        int i = x + y * n;
+                        if(haloOnly>0 && x>=haloOnly && x<n-haloOnly && y>=haloOnly && y<n-haloOnly)
+                            continue;
+                        if (height[i] <= 0f) { biome[i] = RegionBiome.Ocean; continue; }
+                        landCount++;
+                        if (lake[i] > 0f) { biome[i] = RegionBiome.Lake; continue; }
+                        if (water[i] > 0.5f) { biome[i] = RegionBiome.River; continue; }
+                        // 縁では隣のチャンクと同じ外側の標本で中心差分を取る（片側だけだと縁の画素の斜面が半分になり、
+                        // 縁の線だけ生物群が変わって地面の質感に筋が出ていた。品質の盤の terrain.seam.near_albedo・VCQ-013）
+                        float a0 = Math.Max(0f, x > 0 ? height[i - 1] : sampleOutside(x - 1, y));
+                        float b0 = Math.Max(0f, x < n - 1 ? height[i + 1] : sampleOutside(x + 1, y));
+                        float c0 = Math.Max(0f, y > 0 ? height[i - n] : sampleOutside(x, y - 1));
+                        float d0 = Math.Max(0f, y < n - 1 ? height[i + n] : sampleOutside(x, y + 1));
+                        float sgx = (b0 - a0) / (2f * cell), sgy = (d0 - c0) / (2f * cell);
+                        float slope = (float)Math.Sqrt(sgx * sgx + sgy * sgy);
+                        biome[i] = RegionGenerator.LandBiome(temp[i], moist[i], slope, height[i]);
+                    }
                 }
             }
             data.LandFraction = landCount / (float)(n * n);
@@ -872,14 +982,24 @@ namespace Vastcore.RegionMap
             };
             sampleOutside = (x, y) => heightAt(minEastM + x * (double)cell, minSouthM + y * (double)cell);
 
+            bool useStateFar = RegionSurfaceState.Enabled;
+            if (useStateFar)
+            {
+                data.Exposure = new float[n * n];
+                data.Soil = new float[n * n];
+                data.Debris = new float[n * n];
+                data.Wetness = new float[n * n];
+            }
             Parallel.For(0, n, y =>
             {
                 float gy = (float)((minSouthM + y * (double)cell) / coarseCell - 0.5);
+                double worldY = minSouthM + y * (double)cell;
                 for (int x = 0; x < n; x++)
                 {
                     int idx = x + y * n;
                     float gx = (float)((minEastM + x * (double)cell) / coarseCell - 0.5);
-                    float h = heightAt(minEastM + x * (double)cell, minSouthM + y * (double)cell);
+                    double worldX = minEastM + x * (double)cell;
+                    float h = heightAt(worldX, worldY);
                     data.Height[idx] = h;
                     data.Temperature[idx] = SampleCoarseBilinear(region.Temperature, coarse, gx, gy);
                     data.Moisture[idx] = SampleCoarseBilinear(region.Moisture, coarse, gx, gy);
@@ -887,9 +1007,22 @@ namespace Vastcore.RegionMap
                     int sx = ClampInt((int)Math.Floor(gx + 0.5f), 0, coarse - 1);
                     int sy = ClampInt((int)Math.Floor(gy + 0.5f), 0, coarse - 1);
                     int src = sx + sy * coarse;
-                    data.Biome[idx] = region.Biome[src];
                     data.Area[idx] = region.Area[src];
                     data.Flow[idx] = region.Flow[src];
+                    if (useStateFar && h > 0f && data.LakeDepth[idx] <= 0f)
+                    {
+                        RegionSurfaceState st = RegionSurfaceState.EvaluateAt(region, worldX, worldY, heightAt, out _);
+                        float qExp = RegionSurfaceState.QuantizeRock(st.Exposure);
+                        data.Exposure[idx] = qExp;
+                        data.Soil[idx] = st.Soil;
+                        data.Debris[idx] = st.Debris;
+                        data.Wetness[idx] = st.Wetness;
+                        data.Biome[idx] = RegionGenerator.LandBiomeWithExposure(data.Temperature[idx], data.Moisture[idx], h, qExp);
+                    }
+                    else
+                    {
+                        data.Biome[idx] = region.Biome[src];
+                    }
                 }
             });
 
@@ -971,8 +1104,15 @@ namespace Vastcore.RegionMap
                     // CPU レイマーチング影を省略し、GPU 光源/影に委ねる（急斜面ほど岩肌・やや暗め）
                     sun[v] = 1f;
                     sky[v] = 0.72f + 0.28f * ny;
-                    float slopeMag = (float)Math.Sqrt(slopeX * slopeX + slopeZ * slopeZ);
-                    rock[v] = RegionNoise.Smooth(0.45f, 1.05f, slopeMag);
+                    if (RegionSurfaceState.Enabled && data.Exposure != null && data.MesaContactHeight == null)
+                    {
+                        rock[v] = data.Exposure[v];
+                    }
+                    else
+                    {
+                        float slopeMag = (float)Math.Sqrt(slopeX * slopeX + slopeZ * slopeZ);
+                        rock[v] = RegionNoise.Smooth(0.45f, 1.05f, slopeMag);
+                    }
                     tint[v] = 0.5f;
                 }
             });

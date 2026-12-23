@@ -442,26 +442,36 @@ namespace Vastcore.RegionMap
             b *= tone;
 
             // 急な斜面は岩肌。森の斜面は木に覆われるので出にくい
-            float steep = RegionNoise.Smooth(0.3f, 0.62f, slope);
-            // 約 27°〜40° を超えると土が残らず、森でも岩が出る（品質の盤 terrain.texture.vegetation_slope・VCQ-018。
-            // 斜面と関係なく緑の斑点が塗られていた）
-            float cliff = RegionNoise.Smooth(0.5f, 0.85f, slope);
-            float exposedRock = (1f - 0.55f * forest) * 0.75f;
-            float rock = Math.Max(steep * exposedRock, cliff * 0.92f);
+            float rock;
             float light = 0f;
-            float snowLoss = steep;
-            if (coverSlope.HasValue)
+            float snowLoss;
+            if (RegionSurfaceState.Enabled && data.Exposure != null && data.MesaContactHeight == null)
             {
-                float broadSteep = RegionNoise.Smooth(0.3f, 0.62f, coverSlope.Value);
-                float broadCliff = RegionNoise.Smooth(0.5f, 0.85f, coverSlope.Value);
-                // Keep the short-span response so exposed steep faces do not regain vegetation color.
-                rock = RegionNoise.Lerp(rock, Math.Max(broadSteep * exposedRock, broadCliff * 0.92f), 0.4f);
-                // Let the wider hillside set brightness and snow retention.
-                // A gradual response avoids tracing individual ridges in the albedo.
-                float ground = 0.3f * r + 0.59f * g + 0.11f * b;
-                float exposure = coverSlope.Value / (coverSlope.Value + 0.7f);
-                light = (117f - ground) * (exposure - rock) * 0.9f - (grain - 0.5f) * 8f * rock;
-                snowLoss = exposure;
+                rock = data.Exposure[i];
+                snowLoss = rock;
+            }
+            else
+            {
+                float steep = RegionNoise.Smooth(0.3f, 0.62f, slope);
+                // 約 27°〜40° を超えると土が残らず、森でも岩が出る（品質の盤 terrain.texture.vegetation_slope・VCQ-018。
+                // 斜面と関係なく緑の斑点が塗られていた）
+                float cliff = RegionNoise.Smooth(0.5f, 0.85f, slope);
+                float exposedRock = (1f - 0.55f * forest) * 0.75f;
+                rock = Math.Max(steep * exposedRock, cliff * 0.92f);
+                snowLoss = steep;
+                if (coverSlope.HasValue)
+                {
+                    float broadSteep = RegionNoise.Smooth(0.3f, 0.62f, coverSlope.Value);
+                    float broadCliff = RegionNoise.Smooth(0.5f, 0.85f, coverSlope.Value);
+                    // Keep the short-span response so exposed steep faces do not regain vegetation color.
+                    rock = RegionNoise.Lerp(rock, Math.Max(broadSteep * exposedRock, broadCliff * 0.92f), 0.4f);
+                    // Let the wider hillside set brightness and snow retention.
+                    // A gradual response avoids tracing individual ridges in the albedo.
+                    float ground = 0.3f * r + 0.59f * g + 0.11f * b;
+                    float exposure = coverSlope.Value / (coverSlope.Value + 0.7f);
+                    light = (117f - ground) * (exposure - rock) * 0.9f - (grain - 0.5f) * 8f * rock;
+                    snowLoss = exposure;
+                }
             }
 #if QUALITY_PROBE
             data.SatelliteRock[i] = rock;

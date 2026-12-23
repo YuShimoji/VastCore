@@ -41,13 +41,19 @@ namespace Vastcore.RegionMap.Quality
                     case "--streets": RegionChunkBuilder.StreetMeshes = true; break;
                     // 探索版の起伏（Player の -terrainRelief と同じ。町・空港・幹線の周りは足さない）
                     case "--relief": RegionChunkBuilder.ExtraRelief = float.Parse(value, CultureInfo.InvariantCulture); a++; break;
+                    // 地表の状態（DS-017 7.2、VGS-006）を有効にする
+                    case "--surface-state": RegionSurfaceState.Enabled = true; break;
                     case "--set":
                         {
                             // 地形の式の調整用：--set GullyM=14 で RegionChunkBuilder の static な float を上書きする
                             string[] kv = value.Split('=');
-                            // 中間層の値は --set Mid.Incision=0.4
-                            Type owner = kv[0].StartsWith("Mid.", StringComparison.Ordinal) ? typeof(RegionMidTerrain) : typeof(RegionChunkBuilder);
-                            string name = owner == typeof(RegionMidTerrain) ? kv[0].Substring(4) : kv[0];
+                            // 中間層の値は --set Mid.Incision=0.4、地表の状態の値は --set Surface.SoilMaxHumid=1.5
+                            Type owner = kv[0].StartsWith("Mid.", StringComparison.Ordinal) ? typeof(RegionMidTerrain)
+                                : kv[0].StartsWith("Surface.", StringComparison.Ordinal) ? typeof(RegionSurfaceState)
+                                : typeof(RegionChunkBuilder);
+                            string name = owner == typeof(RegionMidTerrain) ? kv[0].Substring(4)
+                                : owner == typeof(RegionSurfaceState) ? kv[0].Substring(8)
+                                : kv[0];
                             var field = owner.GetField(name, System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
                             if (field == null || field.IsLiteral || field.FieldType != typeof(float)) throw new ArgumentException("--set: " + owner.Name + " に float の " + kv[0] + " が無い");
                             field.SetValue(null, float.Parse(kv[1], CultureInfo.InvariantCulture));
@@ -78,6 +84,7 @@ namespace Vastcore.RegionMap.Quality
 
             if (parcels && (string.IsNullOrWhiteSpace(at) || only != null || mid))
                 throw new ArgumentException("--parcels requires --at and cannot be combined with --only or --mid");
+            RegionSurfaceState.ResetCallCounters();
             Directory.CreateDirectory(outDir);
             var clock = Stopwatch.StartNew();
             Console.WriteLine($"generate seed {spec.Seed} res {spec.Resolution} modern {spec.ModernDevelopment}");
@@ -130,6 +137,28 @@ namespace Vastcore.RegionMap.Quality
                     sink.Add("mid.tile_disagreement_p95_m", tag + "/" + p.Label, p95, "m");
                 }
             if (mid) Console.WriteLine($"  mid terrain: {RegionChunkBuilder.MidTerrain.TileCount} tiles, {RegionChunkBuilder.MidTerrain.BuildMilliseconds} ms (sum)");
+            if (RegionSurfaceState.Enabled)
+            {
+                double perVert = RegionSurfaceState.TotalEvaluatedVertices > 0
+                    ? RegionSurfaceState.TotalDetailHeightCalls / (double)RegionSurfaceState.TotalEvaluatedVertices
+                    : 0.0;
+                sink.Add("surface_state.detail_height_calls_per_vertex", tag, perVert, "calls/vertex");
+                if (points.Count > 0)
+                {
+                    uint stateSeed = unchecked((uint)region.Spec.Seed * 1597334677u + 3812015801u);
+                    float coarseCell = region.CellMeters;
+                    int coarse = region.Resolution;
+                    float HeightSample(double wx, double wy)
+                    {
+                        RegionChunkBuilder.WarpDetailPoint(wx, wy, coarseCell, stateSeed, out float qx, out float qy);
+                        float baseH = RegionChunkBuilder.SampleCoarseHeight(region.Height, coarse, qx, qy);
+                        return RegionChunkBuilder.DetailHeight(baseH, region.Height, coarse, qx, qy, wx, wy, stateSeed, coarseCell);
+                    }
+                    RegionSurfaceState.EvaluateAt(region, points[0].EastM, points[0].SouthM, HeightSample, out int standaloneCalls);
+                    sink.Add("surface_state.standalone_height_calls", tag, standaloneCalls, "calls/point");
+                    Console.WriteLine($"  surface state: {RegionSurfaceState.TotalDetailHeightCalls} DetailHeight calls / {RegionSurfaceState.TotalEvaluatedVertices} verts ({perVert:F3}/vert), standalone {standaloneCalls} calls/point");
+                }
+            }
             var run = new Dictionary<string, string>
             {
                 ["seed"] = spec.Seed.ToString(CultureInfo.InvariantCulture),
@@ -137,6 +166,7 @@ namespace Vastcore.RegionMap.Quality
                 ["modern"] = spec.ModernDevelopment ? "true" : "false",
                 ["water"] = RegionChunkBuilder.WaterChannels ? "true" : "false",
                 ["streets"] = RegionChunkBuilder.StreetMeshes ? "true" : "false",
+                ["surface_state"] = RegionSurfaceState.Enabled ? "true" : "false",
                 ["mid"] = mid ? "true" : "false",
                 ["grid"] = grid.ToString(CultureInfo.InvariantCulture),
                 ["only"] = only == null ? "" : string.Join(",", only),

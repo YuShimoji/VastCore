@@ -18,6 +18,7 @@ Shader "Vastcore/RegionTerrain"
         _BandAmount ("Strata Band Amount", Range(0, 0.3)) = 0.1
         [HideInInspector] _LooseRock ("Detached rock", Float) = 0
         [HideInInspector] _SunFromVertex ("Keep the baked sun (overhangs)", Float) = 0
+        [HideInInspector] _SurfaceStateExposure ("Use vertex exposure for rock", Float) = 0
         [HideInInspector][NoScaleOffset] _SedimentMap ("Sediment maps (deposit, wash, scree, coarse)", 2D) = "black" {}
         [HideInInspector] _SedimentRect ("Sediment map placement", Vector) = (0, 0, 0, 0)
         [HideInInspector] _GrasslandSurface ("Grassland coordinates", Vector) = (0, 0, 0, 0)
@@ -89,6 +90,7 @@ Shader "Vastcore/RegionTerrain"
                 half _BandAmount;
                 half _LooseRock;
                 half _SunFromVertex;
+                half _SurfaceStateExposure;
                 float4 _SedimentRect;   // 土砂の地図の置き場所（RegionSedimentLayers）。z が 0 なら地図なし
                 float4 _GrasslandSurface;
                 float4 _GrasslandTrail;
@@ -156,9 +158,10 @@ Shader "Vastcore/RegionTerrain"
 
                 // 急な面と、頂点が岩と指定した所を、岩の色にする。岩には、高さに沿った地層の縞を薄く入れる
                 half slopeRock = saturate((_RockStart - normal.y) / max(0.001, _RockStart - _RockFull));
-                half rock = max(slopeRock, 1.0 - input.color.b);
+                half vertexRock = 1.0 - input.color.b;
+                half rock = _SurfaceStateExposure > 0.5h ? vertexRock : max(slopeRock, vertexRock);
                 // 地層の縞は急な岩の面だけに入れ、高さを横に揺らす（緩い斜面に等間隔の横縞が出て、等高線のように見えていた）
-                half bandAmount = _BandAmount * slopeRock;
+                half bandAmount = _BandAmount * (_SurfaceStateExposure > 0.5h ? vertexRock : slopeRock);
                 float strataY = input.positionWS.y + 3.0 * sin(input.positionWS.x * 0.021 + 1.7 * sin(input.positionWS.z * 0.017));
                 half band = (1.0 - bandAmount) + bandAmount * sin(strataY * 0.55 + 1.3 * sin(strataY * 0.13));
                 band *= 0.66 + 0.34 * input.color.a;
