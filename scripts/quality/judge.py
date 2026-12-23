@@ -340,6 +340,11 @@ def write_board(board: Path, results, gaps, runs):
         mark = "（本人の指摘）" if r["origin"] else ""
         lines.append(f"| {i} | {r['verdict']} | `{r['id']}` {r['title']}{mark} | {bad}/{r['subjects_total']} | {worst_s} | "
                      f"{r['fix'].get('owner', 'upper')} | {r['fix'].get('where', '-')} |")
+    for run in runs:
+        coverage = run.get("run", {}).get("density_coverage")
+        if coverage:
+            detail = " / ".join(f"{k} {v}" for k, v in sorted(coverage.items()))
+            lines += ["", f"面密度の比較範囲（FBX、未判定・適用外を合格に含めない）: {detail}"]
     if gaps:
         lines += ["", "## 検査の穴", ""]
         for g in gaps:
