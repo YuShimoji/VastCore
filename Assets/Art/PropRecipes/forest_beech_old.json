@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "forest_beech_old",
+  "family": "tree",
+  "catalogId": "nat_forest_beech_old",
+  "seed": 4103,
+  "variants": 1,
+  "params": {
+    "heightM": [
+      26.2,
+      29.5
+    ],
+    "trunkRadiusM": [
+      0.56,
+      0.64
+    ],
+    "crownBaseM": [
+      10.8,
+      12.2
+    ],
+    "crownShape": "oval",
+    "crownWidthM": [
+      13.2,
+      15.1
+    ],
+    "branchAngleDeg": 44,
+    "branchDensity": 0.92,
+    "upTropism": 0.24,
+    "leafSizeM": 0.92,
+    "leafAmount": 2800,
+    "deadRatio": 0.07
+  },
+  "deform": {
+    "lean": 0.02,
+    "wind": 0.015,
+    "twist": 0.04,
+    "groundFit": 0.5
+  },
+  "lods": [
+    {
+      "maxM": 60,
+      "leafKeep": 1
+    },
+    {
+      "maxM": 250,
+      "leafKeep": 0.4
+    },
+    {
+      "maxM": 600,
+      "leafKeep": 0.12
+    }
+  ],
+  "sources": [
+    "https://plants.ces.ncsu.edu/plants/fagus-sylvatica/",
+    "https://pfaf.org/user/Plant.aspx?LatinName=Fagus+sylvatica",
+    "https://ambientcg.com/a/LeafSet010",
+    "https://polyhaven.com/a/jacaranda_tree"
+  ]
+}

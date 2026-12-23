@@ -54,10 +54,10 @@ namespace Vastcore.Tests.EditMode
             Assert.AreEqual(32, catalog.TechnicalStandards.AlbedoMinimumSrgb);
             Assert.AreEqual(7, catalog.Domains.Count);
             Assert.AreEqual(7, catalog.VariationAxes.Count);
-            Assert.AreEqual(59, catalog.Props.Count);
+            Assert.AreEqual(65, catalog.Props.Count);
 
-            Assert.AreEqual(18, catalog.Filter(RegionPropPriority.P0).Count);
-            Assert.AreEqual(30, catalog.Filter(RegionPropPriority.P1).Count);
+            Assert.AreEqual(21, catalog.Filter(RegionPropPriority.P0).Count);
+            Assert.AreEqual(33, catalog.Filter(RegionPropPriority.P1).Count);
             Assert.AreEqual(11, catalog.Filter(RegionPropPriority.P2).Count);
 
             RegionPropDefinition crate = catalog.GetProp("cnt_wood_crate");

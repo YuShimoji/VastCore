@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "forest_oak_mature",
+  "family": "tree",
+  "catalogId": "nat_forest_oak_mature",
+  "seed": 4202,
+  "variants": 1,
+  "params": {
+    "heightM": [
+      15.0,
+      17.5
+    ],
+    "trunkRadiusM": [
+      0.42,
+      0.5
+    ],
+    "crownBaseM": [
+      6.4,
+      7.5
+    ],
+    "crownShape": "round",
+    "crownWidthM": [
+      8.0,
+      9.5
+    ],
+    "branchAngleDeg": 52,
+    "branchDensity": 0.85,
+    "upTropism": 0.2,
+    "leafSizeM": 0.72,
+    "leafAmount": 2400,
+    "deadRatio": 0.05
+  },
+  "deform": {
+    "lean": 0.025,
+    "wind": 0.015,
+    "twist": 0.04,
+    "groundFit": 0.5
+  },
+  "lods": [
+    {
+      "maxM": 60,
+      "leafKeep": 1
+    },
+    {
+      "maxM": 250,
+      "leafKeep": 0.4
+    },
+    {
+      "maxM": 600,
+      "leafKeep": 0.12
+    }
+  ],
+  "sources": [
+    "https://plants.ces.ncsu.edu/plants/quercus-robur/",
+    "https://ambientcg.com/a/LeafSet010",
+    "https://polyhaven.com/a/jacaranda_tree"
+  ]
+}

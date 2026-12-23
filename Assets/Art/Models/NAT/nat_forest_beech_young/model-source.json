@@ -1,0 +1,33 @@
+{
+  "sets": [
+    {
+      "files": [
+        "nat_forest_beech_young__0_lod0.fbx",
+        "nat_forest_beech_young__0_lod1.fbx",
+        "nat_forest_beech_young__0_lod2.fbx"
+      ],
+      "source": "https://plants.ces.ncsu.edu/plants/fagus-sylvatica/",
+      "origin": "generated",
+      "license": "CC0-1.0",
+      "author": "ambientCG (LeafSet010), Rico Cilliers (jacaranda bark), VastCore (geometry)",
+      "retrieved": "2026-11-30",
+      "generator": "scripts/blender/build_recipe_tree.py",
+      "recipe": "forest_beech_young",
+      "recipeFile": "forest_beech_young.json",
+      "recipeSha256": "00fce8416d8d8fc35ca0c84fbfa2e79abff3e392f0ccd1ffd660c8d8017c95ba",
+      "seed": 4101,
+      "variant": 0,
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/fagus-sylvatica/",
+        "https://pfaf.org/user/Plant.aspx?LatinName=Fagus+sylvatica",
+        "https://ambientcg.com/a/LeafSet010",
+        "https://polyhaven.com/a/jacaranda_tree"
+      ],
+      "textures": {
+        "broadleaf_bark": "Assets/Art/StreetTrees/Jacaranda/jacaranda_tree_trunk_diff_1k.jpg",
+        "plane_tree_leaves": "Assets/Art/StreetTrees/Plane/plane_tree_leaves_rgba_1k.png"
+      },
+      "notes": "LeafSet010 atlas from build_plane_tree.py (2026-11-30). Poly Haven jacaranda_tree bark (2026-11-29)."
+    }
+  ]
+}
