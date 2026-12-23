@@ -2,7 +2,7 @@
 """品質の自動検査のモデルの測定（docs/quality/README.md、quality-kit/1）。
 
 Unity も Blender も使わず、Assets/ の FBX（バイナリ）を読んで、モデルの大きさ・面の数・UV の有無・
-近くのテクスチャの解像度を測り、同じ種類（フォルダ）の中で外れているものと、目録（DS-011）の寸法と食い違うものを出す。
+近くのテクスチャの解像度を測り、同じ種類（面は用途、テクセルはフォルダ）の中で外れているものと、目録（DS-011）の寸法と食い違うものを出す。
 「モデルの差し替えが要る」を本人が見つける前に、粗い・大きさが合わない・模様が貼れないモデルを一覧にする。
 
 使い方:
@@ -346,12 +346,113 @@ def texture_px_near(fbx: Path, referenced: list[str]) -> int:
     return best
 
 
+# パッケージは場所の単位。面数・測定結果に依存せず、表示用途で横断比較する。
+PACKAGE_ROLES = {
+    "thin-panel": "OfficeGlazing RainPilotCottageDoor EntryFloor RoadMarkings worn_road_marking Film OfficeFloor",
+    "leaf-card": "FloatingLeaves VergeHerbs woodland_undergrowth",
+    "shell": "OfficeShell QuarterEnvelope QuarterStructure ContextShopBlock",
+    "hero-building": "Library RainPilotCottage Cottage QuarterDwelling",
+    "industrial-building": "SiteOffice Warehouse Workshop",
+    "interior": "OfficeInteriorDetails OfficeTrimAndPantry ReadingBay",
+    "interior-fixture": "OfficeFileDrawer OfficeLinearLuminaire OfficeLockerLeaf OfficeStationeryCase",
+    "context-building": "BrickBungalow WeatherboardCottage StuccoCottage Carport",
+    "deck": "DeckFrame StonePlinth WalkDeck",
+    "tree": "BankTree SpreadingTree woodland_tree",
+    "understory": "GardenShrub forest_fern CourtyardFlowers",
+    "ground-cover": "GroundFoliage graded_verge_grass raised_litter woodland_floor",
+    "hero-deadwood": "StrandedWillowRoot uprooted_nurse_log",
+    "deadwood": "decayed_stump wood_fragments",
+    "drainage": "concrete_culvert_end corrugated_pipe_end rain_tank rainwater_connector",
+    "gravel": "outlet_riprap_fan settled_shoulder_gravel",
+    "grate": "AccessCover PitGrate TrenchGrate DrainGrate",
+    "quay-fitting": "MooringBollard TireFender",
+    "road-barrier": "GuidePost PipeBollard WheelStop TimberBollard StoneEdging",
+    "fence": "BoundaryFence SlidingGate ServiceFence PicketFence",
+    "utility": "RoofVentilator Switchboard WallPipeRun ACCondenser ExhaustDuct ServiceBox",
+    "street-furniture": "StreetBench StreetTrashBin Mailbox ParkBench WheelieBin",
+    "street-light": "StreetLamp YardLightPole",
+    "sign": "ProjectingSign",
+}
+PACKAGE_ROLE = {name.lower(): role for role, names in PACKAGE_ROLES.items() for name in names.split()}
+
+
+def is_lod0(row):
+    return not re.search(r"_lod[1-9]|_far|far_", Path(row["path"]).stem.lower())
+
+
+def density_group(row):
+    category = row["category"]
+    name = re.sub(r"_lod0$", "", Path(row["path"]).stem.lower())
+    if category.startswith("EnvironmentPackages/"):
+        if name.startswith("shopbuilding_"):
+            role = "context-building"
+        elif re.fullmatch(r"(plantedbeds|reedstand(east|west)?)[0-9]+", name):
+            role = re.sub(r"(east|west)?[0-9]+$", "", name)
+        else:
+            role = PACKAGE_ROLE.get(name)
+        if role == "deadwood":
+            return "nature/deadwood"
+        return "package/" + role if role else None
+    if category == "Models/NAT":
+        family = name.split("__")[0]
+        if family == "nat_dry_root_log":
+            return "nature/deadwood"
+        if family.startswith(("nat_scan_", "nat_granite_", "nat_grassland_outcrop", "fractured_boulder",
+                              "eroded_caprock", "stratified_ledge", "weathered_slab")):
+            return "nature/rock"
+        if family in ("nat_meadow_broadleaf", "nat_meadow_wind_broadleaf", "nat_alpine_conifer", "nat_riparian_fir"):
+            return "nature/tree"
+        if family in ("nat_meadow_leafy_shrub", "nat_meadow_shrub", "nat_meadow_thicket", "nat_meadow_cushion", "nat_coastal_shrub"):
+            return "nature/shrub"
+        if family in ("nat_pebble_cluster", "nat_river_pebble_patch"):
+            return "nature/pebbles"
+        return "nature/" + family
+    if category == "Art/StreetProps" and name.startswith("car_"):
+        return "street/vehicle"
+    return category
+
+
+def measure_density(rows, limit):
+    groups = {}
+    for r in rows:
+        r.update(density_vs_category=None, density_side="", density_group="", density_group_size=0,
+                 density_status="", density_view="near/LOD0")
+        if not is_lod0(r) or Path(r["path"]).stem.lower().startswith(("farridges", "farcanyon", "distant")):
+            r.update(density_status="excluded:far-or-lower-lod", density_view="far/lower-LOD")
+        elif r["extent_m"] > limit:
+            r["density_status"] = f"excluded:extent>{limit}m"
+        else:
+            group = density_group(r)
+            if group is None:
+                r["density_status"] = "unassessed:unknown-role"
+                continue
+            r["density_group"] = group
+            groups.setdefault(group, []).append(r)
+    for items in groups.values():
+        for r in items:
+            r["density_group_size"] = len(items)
+            r["density_status"] = "measured" if len(items) >= 6 else "unassessed:group<6"
+        pts = [(math.log10(max(r["area_m2"], 1e-4)), math.log10(max(r["tris"], 1))) for r in items]
+        if len(pts) >= 6:
+            mx = sum(p[0] for p in pts) / len(pts)
+            my = sum(p[1] for p in pts) / len(pts)
+            sxx = sum((p[0] - mx) ** 2 for p in pts)
+            slope = sum((p[0] - mx) * (p[1] - my) for p in pts) / sxx if sxx > 1e-9 else 0.0
+            slope = min(1.5, max(0.0, slope))
+            icpt = median(p[1] - slope * p[0] for p in pts)
+            for r, (x, y) in zip(items, pts):
+                resid = y - (icpt + slope * x)
+                r["density_vs_category"] = abs(resid)
+                r["density_side"] = "coarse" if resid < 0 else "dense"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", type=Path, default=Path("Assets"))
     ap.add_argument("--catalog", type=Path, default=Path("docs/02_design/environment-props-catalog.json"))
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--registry", type=Path, default=Path("Assets/Resources/RegionMap3D/RegionPropAssetRegistry.asset"))
+    ap.add_argument("--criteria", type=Path, default=Path(__file__).resolve().parents[2] / "docs/quality/criteria.json")
     ap.add_argument("--commit", default="")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
@@ -445,32 +546,17 @@ def main(argv=None) -> int:
         r0, r1 = guid_to_row.get(v["lod0"]), guid_to_row.get(v["lod1"])
         registry_rows.append((v, r0, r1))
 
-    # 同じ種類の中での外れ。面の数は大きさにつれて増えるので、種類ごとに log(三角形の数) を log(外接箱の表面) で
-    # 直線に当てはめ、そこからの離れ（log10）を見る。比べるのは近景の LOD0 だけ（_lod1・遠景の群れは除く）。
-    def is_lod0(r):
-        name = Path(r["path"]).stem.lower()
-        return not re.search(r"_lod[1-9]|_far|far_", name)
+    criteria = json.loads(a.criteria.read_text(encoding="utf-8"))
+    limit = next(c for c in criteria["criteria"] if c["id"] == "asset.density_consistency")["applies_to"]["extent_m_max"]
+    measure_density(rows, limit)
 
+    # テクセル比較は従来のフォルダ単位・寸法制限なし。
     by_cat = {}
     for r in rows:
-        r["density_vs_category"] = None
-        r["density_side"] = ""
         r["texel_vs_category"] = None
         if is_lod0(r):
             by_cat.setdefault(r["category"], []).append(r)
-    for cat, items in by_cat.items():
-        pts = [(math.log10(max(r["area_m2"], 1e-4)), math.log10(max(r["tris"], 1))) for r in items]
-        if len(pts) >= 6:
-            mx = sum(p[0] for p in pts) / len(pts)
-            my = sum(p[1] for p in pts) / len(pts)
-            sxx = sum((p[0] - mx) ** 2 for p in pts)
-            slope = sum((p[0] - mx) * (p[1] - my) for p in pts) / sxx if sxx > 1e-9 else 0.0
-            slope = min(1.5, max(0.0, slope))
-            icpt = median(p[1] - slope * p[0] for p in pts)
-            for r, (x, y) in zip(items, pts):
-                resid = y - (icpt + slope * x)
-                r["density_vs_category"] = abs(resid)
-                r["density_side"] = "coarse" if resid < 0 else "dense"
+    for items in by_cat.values():
         texs = [r["texel_density"] for r in items if r["texel_density"] > 0]
         mt = median(texs) if len(texs) >= 3 else None
         for r in items:
@@ -491,7 +577,7 @@ def main(argv=None) -> int:
         add("asset.tri_density", r["path"], r["tri_density"], "tris/m2", where)
         add("asset.has_uv", r["path"], 1.0 if r["has_uv"] else 0.0, "bool", where)
         add("asset.density_spread_log10", r["path"], r["density_vs_category"], "log10",
-            where + (f";side={r['density_side']}" if r["density_side"] else ""))
+            where + f";group={r['density_group']};n={r['density_group_size']};side={r['density_side']}")
         add("asset.texel_spread_log10", r["path"], r["texel_vs_category"], "log10", where)
         if r["untextured_share"] is not None:
             add("asset.untextured_material_share", r["path"], r["untextured_share"], "share",
@@ -527,13 +613,17 @@ def main(argv=None) -> int:
         w.writeheader()
         for r in rows:
             w.writerow(r)
+    coverage = {}
+    for r in rows:
+        status = r["density_status"]
+        coverage[status] = coverage.get(status, 0) + 1
     doc = {
         "kit": "quality-kit/1",
         "probe": "vastcore.assets",
-        "probe_version": "1",
+        "probe_version": "2",
         "measured_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "run": {"root": str(a.root), "fbx": str(len(rows)), "lfs_pointers": str(pointers),
-                "unreadable": str(unreadable), "commit": a.commit},
+                "unreadable": str(unreadable), "commit": a.commit, "density_coverage": coverage},
         "measurements": ms,
     }
     (a.out / "measurements.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
