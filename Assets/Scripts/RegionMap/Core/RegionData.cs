@@ -27,6 +27,9 @@ namespace Vastcore.RegionMap
     /// </summary>
     public sealed class RegionData
     {
+#if QUALITY_PROBE
+        internal float?[] SatelliteRock;
+#endif
         public const float MapUnits = 100f;
 
         public readonly int Resolution;

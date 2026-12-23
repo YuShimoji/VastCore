@@ -602,6 +602,86 @@
     }
   },
   {
+    "id": "terrain.surface.meadow_edge",
+    "kind": "texture",
+    "title": "同じ辺で草原の絵が切れない",
+    "metric": "surface.meadow_edge",
+    "probe": "vastcore.terrain",
+    "direction": "max",
+    "warn": 0.25,
+    "fail": 0.5,
+    "provenance": "agent_proposal",
+    "basis": "通常地点と草原・森の追加標本。共有頂点で草原の重みの差の最大。layer_jump と同じ線。",
+    "origin": [{"date": "2026-12-23", "words": "テクスチャがバイオームの境界ごとに変わっているのでくっきりと切れ目が見えていました", "source": "USER_REQUEST_LEDGER.md（2026-12-23 地表の依頼）"}],
+    "priority": 1,
+    "allowed_fail_share": 0,
+    "fix": {
+      "owner": "upper",
+      "where": "RegionBiomeSurface.cs・RegionChunkView.cs",
+      "approach": "VGS-003 で対応（DS-017 7節）"
+    }
+  },
+  {
+    "id": "ecology.scatter.boundary_jump",
+    "kind": "ecology",
+    "title": "散布プロファイルの切替で層の密度が急変しない",
+    "metric": "scatter.boundary_jump",
+    "probe": "vastcore.terrain",
+    "direction": "max",
+    "warn": 0.25,
+    "fail": 0.5,
+    "provenance": "agent_proposal",
+    "basis": "異なるプロファイルの辺の両側32 m。多い側10個以上の層で個数差÷多い側の最大。半数を超えて消える段を検出する仮の線。",
+    "origin": [{"date": "2026-12-23", "words": "テクスチャがバイオームの境界ごとに変わっているのでくっきりと切れ目が見えていました", "source": "USER_REQUEST_LEDGER.md（2026-12-23 地表の依頼）"}],
+    "priority": 1,
+    "allowed_fail_share": 0,
+    "fix": {
+      "owner": "upper",
+      "where": "RegionChunkStreamer.cs・RegionEcologyScatter.cs",
+      "approach": "VGS-004 で対応（DS-017 7節）"
+    }
+  },
+  {
+    "id": "terrain.cover.rock_disagreement",
+    "kind": "texture",
+    "title": "岩と判定する場所が4か所で一致する",
+    "metric": "cover.rock_disagreement",
+    "probe": "vastcore.terrain",
+    "direction": "max",
+    "warn": 0,
+    "fail": 0,
+    "provenance": "agent_proposal",
+    "basis": "陸で生物群・衛星色・メッシュ・シェーダーの岩判定が割れた割合。DS-017 7節と VGS-006 の一致条件。",
+    "origin": [{"date": "2026-12-23", "words": "岸壁や土砂などのProp配置を見越して地形全体が作れていない", "source": "USER_REQUEST_LEDGER.md（2026-12-23 地表の依頼）"}],
+    "priority": 1,
+    "allowed_fail_share": 0,
+    "fix": {
+      "owner": "upper",
+      "where": "RegionGenerator.cs・RegionMapRenderer.cs・RegionChunkData.cs・RegionTerrain.shader",
+      "approach": "VGS-006 で対応（DS-017 7節）"
+    }
+  },
+  {
+    "id": "terrain.surface.far_color",
+    "kind": "seam",
+    "title": "近景と遠景の地面の色が一致する",
+    "metric": "surface.far_color_delta",
+    "probe": "vastcore.terrain",
+    "direction": "max",
+    "warn": 8,
+    "fail": 15,
+    "provenance": "agent_proposal",
+    "basis": "遠景頂点と近景の最寄り頂点の RGB 絶対差平均。近中景の lod_color と同じ線。生物群の不一致率は副指標。",
+    "origin": [{"date": "2026-12-23", "words": "テクスチャがバイオームの境界ごとに変わっているのでくっきりと切れ目が見えていました", "source": "USER_REQUEST_LEDGER.md（2026-12-23 地表の依頼）"}],
+    "priority": 1,
+    "allowed_fail_share": 0,
+    "fix": {
+      "owner": "upper",
+      "where": "RegionChunkData.cs・BuildFarData",
+      "approach": "VGS-010 で対応（DS-017 7節）"
+    }
+  },
+  {
     "id": "terrain.surface.layer_jump",
     "kind": "texture",
     "title": "生物群の境で地面のテクスチャが急に切り替わらない",
@@ -611,7 +691,7 @@
     "warn": 0.25,
     "fail": 0.5,
     "provenance": "agent_proposal",
-    "basis": "近景 2×2 の隣り合う頂点（2 m）で、地表の素材の重み（RegionBiomeSurface.SurfaceWeightsAt）の差の最大。0.5 を超えると画素で混ぜても線に見える。0.25 なら 8 m 以上かけて変わる。2026-12-20 はチャンクごとに素材 1 つで、生物群の境に掛かる地点は 1.0。推移の幅（surface.transition_width_m、16 m 以上）はカード VCQ-022 の終わりの条件で見る。設計 DS-017 課題1",
+    "basis": "通常地点と広域の草原・森の境の最大16地点で、近景 2×2 の隣り合う頂点（2 m）の草原の絵を含む素材の重み（RegionBiomeSurface.SurfaceWeightsAt）の差の最大。0.5 を超えると画素で混ぜても線に見える。0.25 なら 8 m 以上かけて変わる。2026-12-20 はチャンクごとに素材 1 つで、生物群の境に掛かる地点は 1.0。推移の幅（surface.transition_width_m、16 m 以上）はカード VCQ-022 の終わりの条件で見る。設計 DS-017 課題1",
     "origin": [
       {
         "date": "2026-12-20",

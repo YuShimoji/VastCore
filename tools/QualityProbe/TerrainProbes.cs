@@ -560,7 +560,7 @@ namespace Vastcore.RegionMap.Quality
             return (Math.Abs(pa[4 * ia] - pb[4 * ib]) + Math.Abs(pa[4 * ia + 1] - pb[4 * ib + 1]) + Math.Abs(pa[4 * ia + 2] - pb[4 * ib + 2])) / 3.0;
         }
 
-        private static bool TryAlbedo(RegionChunkData c, double e, double s, out (int r, int g, int b) color)
+        internal static bool TryAlbedo(RegionChunkData c, double e, double s, out (int r, int g, int b) color)
         {
             color = default;
             if (c.AlbedoPixels == null || c.AlbedoSize <= 1) return false;

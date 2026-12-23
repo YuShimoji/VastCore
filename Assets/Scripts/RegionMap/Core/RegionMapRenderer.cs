@@ -117,6 +117,9 @@ namespace Vastcore.RegionMap
             float castStrength = Math.Min(1f, options.CastShadow * 2.2f);
 
             // 土地被覆（案A）。色と林の密度を先に全画素で決める（樹冠は隣の画素の林の密度を読む）
+#if QUALITY_PROBE
+            data.SatelliteRock = new float?[data.Height.Length];
+#endif
             bool landCover = satellite && options.LandCover && !preview;
             float[] coverR = null, coverG = null, coverB = null, canopy = null;
             float[] coniferMix = null, standTone = null;
@@ -460,6 +463,9 @@ namespace Vastcore.RegionMap
                 light = (117f - ground) * (exposure - rock) * 0.9f - (grain - 0.5f) * 8f * rock;
                 snowLoss = exposure;
             }
+#if QUALITY_PROBE
+            data.SatelliteRock[i] = rock;
+#endif
             r += (124f - r) * rock + light;
             g += (116f - g) * rock + light;
             b += (106f - b) * rock + light;

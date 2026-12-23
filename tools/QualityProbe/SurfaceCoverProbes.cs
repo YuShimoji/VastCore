@@ -32,11 +32,33 @@ namespace Vastcore.RegionMap.Quality
             _sink = sink;
             _only = only;
             string dir = FindBiomeProfiles();
+            if (On("surface")) VerifyMeadowMask(Path.Combine(dir, "..", "RegionBiomeSurface.hlsl"));
             foreach (string id in RegionBiomeEcologyProfile.DefaultProfileIds)
             {
                 string file = dir == null ? null : Path.Combine(dir, id + ".json");
                 if (file == null || !File.Exists(file)) continue;
                 _worlds[id] = new RegionEcologyWorld(RegionBiomeEcologyProfile.Parse(File.ReadAllText(file)), region);
+            }
+        }
+
+        // GPU を使わず、実際の HLSL の両端と分岐を読み、smoothstep の基準値と照合する。
+        private static void VerifyMeadowMask(string file)
+        {
+            string shader = File.ReadAllText(file);
+            var match = System.Text.RegularExpressions.Regex.Match(shader,
+                @"half meadowMask\s*=\s*meadow\s*\?\s*smoothstep\(([\d.]+)h,\s*([\d.]+)h,\s*\(half\)biomeChannels\.x\)\s*:\s*0\.0h;");
+            if (!match.Success || !shader.Contains("bool meadow = _GrasslandSurface.z > 0.5;"))
+                throw new InvalidDataException("Check meadowMask against RegionBiomeSurface.hlsl");
+            double low = double.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+            double high = double.Parse(match.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture);
+            foreach (bool enabled in new[] { false, true })
+            for (int i = 0; i <= 1000; i++)
+            {
+                float grass = i / 1000f;
+                double t = Math.Clamp((grass - low) / (high - low), 0, 1);
+                double expected = enabled ? t * t * (3 - 2 * t) : 0;
+                if (Math.Abs(RegionBiomeSurface.MeadowMask(enabled, grass) - expected) > 1e-6)
+                    throw new InvalidDataException($"meadowMask mismatch: enabled={enabled}, grass={grass}");
             }
         }
 
@@ -75,22 +97,227 @@ namespace Vastcore.RegionMap.Quality
             }
             double relief = BlockRelief(h);
 
-            if (On("surface")) MeasureSurface(near, n, bn, cell, subject, where);
+            if (On("surface"))
+            {
+                MeasureSurface(near, n, bn, cell, subject, where);
+                MeasureSharedEdge(near, subject, where);
+                MeasureFar(near, subject, where);
+            }
+            if (On("cover")) MeasureRock(near, subject, where);
             if (On("sharp") && relief >= 200.0) MeasureSharpness(h, bn, cell, subject, where);
             if (On("cover") || On("scatter"))
             {
                 var items = new List<(RegionEcologyInstance inst, RegionEcologyLayer layer, RegionEcologyWorld world)>();
+                var profiles = new Dictionary<RegionChunkData, string>();
                 foreach (var c in near)
                 {
                     RegionBiome target = c.BiomeSurface != null ? c.BiomeSurface.Biome : c.PrimaryBiome;
                     string id = RegionBiomeEcologyProfile.ProfileIdFor(target) ?? RegionBiomeEcologyProfile.ProfileIdFor(c.PrimaryBiome);
-                    if (id == null || !_worlds.TryGetValue(id, out var w)) continue;
+                    profiles[c] = id;
+                    if (id == null) continue;
+                    if (!_worlds.TryGetValue(id, out var w)) throw new InvalidDataException("Missing ecology profile: " + id);
                     foreach (var inst in RegionEcologyScatter.ForChunk(c, w))
                         items.Add((inst, w.Profile.Layers[inst.Layer], w));
                 }
                 double x0 = near[0, 0].MinEastM, z0 = near[0, 0].MinSouthM;
+                MeasureEdges(near, profiles, items, subject, where);
                 if (On("cover") && relief >= 200.0) MeasureCover(h, bn, cell, x0, z0, items, subject, where);
                 if (On("scatter")) MeasureScatter(items, x0, z0, (bn - 1) * cell, subject, where);
+            }
+        }
+
+        // 通常格子が草原の境を含まない場合にも、広域の草原・森の境を等間隔に抽出。
+        // 追加地点は地表だけで使い、通常地点とは origin で区別する。
+        public void MeasureMeadowEdges()
+        {
+            if (!On("surface")) return;
+            var candidates = new SortedSet<(int x, int z)>();
+            int n = _region.Resolution;
+            float size = _planner.GetSpec(RegionChunkRing.Near).ChunkMeters;
+            for (int z = 1; z < n - 1; z++)
+            for (int x = 1; x < n - 1; x++)
+            {
+                int i = x + z * n;
+                if (_region.Biome[i] != RegionBiome.Grassland) continue;
+                if (_region.Biome[i - 1] != RegionBiome.Forest && _region.Biome[i + 1] != RegionBiome.Forest &&
+                    _region.Biome[i - n] != RegionBiome.Forest && _region.Biome[i + n] != RegionBiome.Forest) continue;
+                int cx = (int)Math.Round((x + 0.5) * _region.CellMeters / size);
+                int cz = (int)Math.Round((z + 0.5) * _region.CellMeters / size);
+                if (cx > 0 && cz > 0 && (Math.Max(cx, cz) + 1) * size <= _region.Spec.SizeKm * 1000)
+                    candidates.Add((cx, cz));
+            }
+            var all = new List<(int x, int z)>(candidates);
+            int samples = Math.Min(16, all.Count);
+            System.Threading.Tasks.Parallel.For(0, samples, k =>
+            {
+                var (cx, cz) = all[k * all.Count / samples];
+                var near = new RegionChunkData[2, 2];
+                for (int z = 0; z < 2; z++)
+                for (int x = 0; x < 2; x++)
+                    near[x, z] = RegionChunkBuilder.Build(_region, _planner, new RegionChunkId(RegionChunkRing.Near, cx + x - 1, cz + z - 1));
+                string subject = _tag + "/meadow-" + cx + "-" + cz;
+                int resolution = near[0, 0].Resolution;
+                MeasureSharedEdge(near, subject, "origin=grass_forest");
+                MeasureSurface(near, resolution, 2 * resolution - 1, near[0, 0].CellMeters, subject, "origin=grass_forest");
+            });
+        }
+
+        private void MeasureSharedEdge(RegionChunkData[,] near, string subject, string where)
+        {
+            int last = near[0, 0].Resolution - 1;
+            float[] left = new float[RegionBiomeSurface.SurfaceMaterialCount], right = new float[left.Length];
+            double worst = 0;
+            string at = "";
+            int valid = 0;
+            foreach (bool east in new[] { true, false })
+            for (int k = 0; k < 2; k++)
+            {
+                var a = east ? near[0, k] : near[k, 0];
+                var b = east ? near[1, k] : near[k, 1];
+                for (int t = 0; t <= last; t++)
+                {
+                    int ax = east ? last : t, az = east ? t : last;
+                    int bx = east ? 0 : t, bz = east ? t : 0;
+                    if (Excluded(a.TerrainData, ax + az * a.Resolution) || Excluded(b.TerrainData, bx + bz * b.Resolution)) continue;
+                    valid++;
+                    RegionBiomeSurface.SurfaceWeightsAt(a, ax, az, left);
+                    RegionBiomeSurface.SurfaceWeightsAt(b, bx, bz, right);
+                    double diff = Math.Abs(left[3] - right[3]);
+                    if (diff <= worst) continue;
+                    worst = diff;
+                    at = $";east_m={a.MinEastM + ax * a.CellMeters};south_m={a.MinSouthM + az * a.CellMeters};weights={left[3]}/{right[3]}";
+                }
+            }
+            if (valid > 0) _sink.Add("surface.meadow_edge", subject, worst, "weight", where + at);
+        }
+
+        private static bool Excluded(RegionData d, int i) => RegionBiomeSurface.IsWaterVertex(d, i) ||
+            (d.StructureCoverage != null && d.StructureCoverage[i] > 0.05f);
+
+        private void MeasureEdges(RegionChunkData[,] near, Dictionary<RegionChunkData, string> profiles,
+            List<(RegionEcologyInstance inst, RegionEcologyLayer layer, RegionEcologyWorld world)> items,
+            string subject, string where)
+        {
+            int switches = 0;
+            double worst = 0;
+            foreach (bool east in new[] { true, false })
+            for (int k = 0; k < 2; k++)
+            {
+                var a = east ? near[0, k] : near[k, 0];
+                var b = east ? near[1, k] : near[k, 1];
+                bool switched = profiles[a] != profiles[b];
+                if (switched) switches++;
+                string edge = subject + (east ? "/east" : "/south") + k;
+                string detail = where + ";profiles=" + (profiles[a] ?? "none") + "/" + (profiles[b] ?? "none");
+                _sink.Add("scatter.profile_switch", edge, switched ? 1 : 0, "flag", detail);
+                var counts = new Dictionary<string, int[]>();
+                foreach (var c in new[] { a, b })
+                    if (profiles[c] != null)
+                        foreach (var layer in _worlds[profiles[c]].Profile.Layers)
+                            if (layer.Near) counts[layer.Id] = new int[2];
+                foreach (var item in items)
+                {
+                    double x = item.inst.East - b.MinEastM, z = item.inst.South - b.MinSouthM;
+                    double along = east ? z : x, across = east ? x : z;
+                    if (along < 0 || along >= a.SizeMeters || across < -32 || across >= 32) continue;
+                    counts[item.layer.Id][across < 0 ? 0 : 1]++;
+                }
+                foreach (var pair in counts)
+                {
+                    int left = pair.Value[0], right = pair.Value[1];
+                    double delta = Math.Abs(left - right) * 10000.0 / (32 * a.SizeMeters);
+                    _sink.Add("scatter.density_step", edge + "/" + pair.Key, delta, "instances/ha",
+                        detail + ";counts=" + left + "/" + right);
+                    // 少数の偶然の欠落は副指標だけに残す。
+                    if (switched && Math.Max(left, right) >= 10)
+                        worst = Math.Max(worst, Math.Abs(left - right) / (double)Math.Max(left, right));
+                }
+            }
+            _sink.Add("scatter.profile_switch_share", subject, switches / 4.0, "share", where);
+            _sink.Add("scatter.boundary_jump", subject, worst, "share", where);
+        }
+
+        private void MeasureFar(RegionChunkData[,] near, string subject, string where)
+        {
+            var chunks = new Dictionary<RegionChunkId, RegionChunkData>();
+            int count = 0, different = 0;
+            double delta = 0;
+            foreach (var c in near)
+            {
+                var id = _planner.ChunkAt(RegionChunkRing.Far, c.MinEastM, c.MinSouthM);
+                if (!chunks.TryGetValue(id, out var far))
+                    chunks[id] = far = RegionChunkBuilder.Build(_region, _planner, id);
+                // 近景1枚は遠景11升。右端・下端は隣のチャンクに含める。
+                int cells = (int)Math.Round(c.SizeMeters / far.CellMeters);
+                int x0 = (int)Math.Round((c.MinEastM - far.MinEastM) / far.CellMeters);
+                int z0 = (int)Math.Round((c.MinSouthM - far.MinSouthM) / far.CellMeters);
+                for (int z = 0; z < cells; z++)
+                for (int x = 0; x < cells; x++)
+                {
+                    double u = x * (double)c.SizeMeters / cells, v = z * (double)c.SizeMeters / cells;
+                    int i = (int)Math.Round(u / c.CellMeters) + (int)Math.Round(v / c.CellMeters) * c.Resolution;
+                    int j = x0 + x + (z0 + z) * far.Resolution;
+                    double e = c.MinEastM + u, s = c.MinSouthM + v;
+                    if (!ChunkProbe.TryAlbedo(c, e, s, out var a) || !ChunkProbe.TryAlbedo(far, e, s, out var b)) continue;
+                    if (c.TerrainData.Biome[i] != far.TerrainData.Biome[j]) different++;
+                    delta += (Math.Abs(a.r - b.r) + Math.Abs(a.g - b.g) + Math.Abs(a.b - b.b)) / 3.0;
+                    count++;
+                }
+            }
+            if (count == 0) throw new InvalidDataException("No paired far samples");
+            _sink.Add("surface.far_biome_mismatch", subject, (double)different / count, "share", where);
+            _sink.Add("surface.far_color_delta", subject, delta / count, "rgb", where);
+        }
+
+        private void MeasureRock(RegionChunkData[,] near, string subject, string where)
+        {
+            int total = 0, disagree = 0;
+            var land = new int[4, 3];
+            var exposed = new int[4, 3];
+            foreach (var c in near)
+            {
+                var d = c.TerrainData;
+                for (int z = 0; z < c.Resolution - 1; z++)
+                for (int x = 0; x < c.Resolution - 1; x++)
+                {
+                    int i = x + z * c.Resolution;
+                    if (RegionBiomeSurface.IsWaterVertex(d, i)) continue;
+                    float ny = c.MeshPart.Normals[3 * i + 1];
+                    float mesh = c.MeshPart.Rock[i];
+                    // RegionChunkView の Color32 と RegionTerrain.shader の通常地形の合成。
+                    float slopeRock = Math.Clamp((0.766f - ny) / (0.766f - 0.53f), 0f, 1f);
+                    float shader = Math.Max(slopeRock, 1f - (byte)((1f - mesh) * 255f) / 255f);
+                    bool visible = shader >= 0.5f;
+                    if (d.SatelliteRock[i] is float satellite)
+                    {
+                        total++;
+                        if ((d.Biome[i] == RegionBiome.Rock) != visible || (satellite >= 0.5f) != visible ||
+                            (mesh >= 0.5f) != visible) disagree++;
+                    }
+                    // 岩に上書きされる前の気候を、傾きだけを0にして復元。
+                    var climate = RegionGenerator.LandBiome(d.Temperature[i], d.Moisture[i], 0, d.Height[i]);
+                    int row = climate switch
+                    {
+                        RegionBiome.Coast => 3,
+                        RegionBiome.Desert or RegionBiome.Savanna => 2,
+                        RegionBiome.Snow or RegionBiome.Taiga or RegionBiome.Tundra => 1,
+                        _ => 0
+                    };
+                    int col = ny > Math.Cos(25 * Math.PI / 180) ? 0 : ny < Math.Cos(40 * Math.PI / 180) ? 2 : 1;
+                    land[row, col]++;
+                    if (visible) exposed[row, col]++;
+                }
+            }
+            if (total > 0) _sink.Add("cover.rock_disagreement", subject, (double)disagree / total, "share", where + ";n=" + total);
+            string[] climates = { "humid", "cold", "dry", "coast" }, slopes = { "lt25", "25to40", "gt40" };
+            for (int r = 0; r < 4; r++)
+            for (int s = 0; s < 3; s++)
+            {
+                string bin = subject + "/" + climates[r] + "/" + slopes[s];
+                _sink.Add("cover.land_count", bin, land[r, s], "vertices", where);
+                if (land[r, s] > 0)
+                    _sink.Add("cover.exposure", bin, (double)exposed[r, s] / land[r, s], "share",
+                        where + ";exposed=" + exposed[r, s] + ";n=" + land[r, s]);
             }
         }
 
@@ -124,8 +351,7 @@ namespace Vastcore.RegionMap.Quality
                 // 水と道・町（構造物の地面）とその際 1 頂点は外す（水際・道の縁の切り替わりは生物群の境ではない）
                 RegionData td = c.TerrainData;
                 int ti = lx + lz * n;
-                water[x + z * bn] = RegionBiomeSurface.IsWaterVertex(td, ti) ||
-                                    (td.StructureCoverage != null && td.StructureCoverage[ti] > 0.05f);
+                water[x + z * bn] = Excluded(td, ti);
             }
             var nearWater = new bool[bn * bn];
             for (int z = 0; z < bn; z++)

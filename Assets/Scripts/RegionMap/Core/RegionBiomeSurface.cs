@@ -356,11 +356,15 @@ namespace Vastcore.RegionMap
             return grassland * 100 >= data.Biome.Length ? RegionBiome.Grassland : primary;
         }
 
+        // RegionBiomeSurface.hlsl の meadowMask。BindGround は草原プロファイルだけで有効。
+        internal static float MeadowMask(bool enabled, float grass) =>
+            enabled ? RegionNoise.Smooth(0.40f, 0.65f, grass) : 0f;
+
         /// <summary>地表の素材の種類の数（重みの配列の長さ）。</summary>
         public const int SurfaceMaterialCount = 16;
 
         /// <summary>
-        /// チャンクの頂点 (vx, vz) で、生物群によって変わる地表の素材の重み（合計 1）。0 芝・1 土・2 焼いた色だけ（写真の質感なし）。
+        /// チャンクの頂点 (vx, vz) で、生物群によって変わる地表の素材の重み（合計 1）。0 芝・1 土・2 焼いた色だけ・3 草原の絵。
         /// シェーダー（RegionBiomeSurface.hlsl）と同じく、写真の質感の重みは頂点の weight、芝と土は草地の量で分ける。
         /// 傾きで出る崖（岩）は生物群に依らないので含めない。品質の盤の surface.layer_jump・transition_width はこの値で
         /// 測る（DS-017 課題1）。
@@ -373,8 +377,10 @@ namespace Vastcore.RegionMap
             if (ChunkBindsSurface(chunk) && chunk.TerrainData != null)
                 ComputeTerrainChannels(chunk.TerrainData, i, chunk.TerrainData.MesaContactHeight != null,
                     out grass, out _, out _, out textured);
-            weights[0] = textured * grass;
-            weights[1] = textured * (1f - grass);
+            float meadow = MeadowMask((chunk.BiomeSurface?.Biome ?? chunk.PrimaryBiome) == RegionBiome.Grassland, grass);
+            weights[3] = textured * meadow;
+            weights[0] = textured * (1f - meadow) * grass;
+            weights[1] = textured * (1f - meadow) * (1f - grass);
             weights[2] = 1f - textured;
         }
 

@@ -124,6 +124,9 @@
    "status": "open",
    "criteria": [
     "terrain.surface.layer_jump",
+    "terrain.surface.meadow_edge",
+    "ecology.scatter.boundary_jump",
+    "terrain.surface.far_color",
     "terrain.seam.near_albedo",
     "terrain.seam.lod_color"
    ]
@@ -135,7 +138,8 @@
    "source": "USER_REQUEST_LEDGER.md（2026-12-23 地表の依頼）",
    "status": "open",
    "criteria": [
-    "terrain.cover.bare_slope"
+    "terrain.cover.bare_slope",
+    "terrain.cover.rock_disagreement"
    ]
   }
  ]

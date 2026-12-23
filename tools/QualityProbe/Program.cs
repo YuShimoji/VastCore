@@ -120,6 +120,7 @@ namespace Vastcore.RegionMap.Quality
             chunkProbe.WriteEvidence();
 
             write:
+            if (at == null) cover.MeasureMeadowEdges();
 
             if (mid)
                 foreach (var p in points)

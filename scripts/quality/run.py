@@ -41,7 +41,9 @@ def dotnet_tfm_args():
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--seed", type=int, default=9)
+    seeds = ap.add_mutually_exclusive_group()
+    seeds.add_argument("--seed", type=int, default=9)
+    seeds.add_argument("--seeds", type=int, nargs="+", help="例: --seeds 9 38 39 49（seed 別に保存、盤は更新しない）")
     ap.add_argument("--grid", type=int, default=6, help="地域を grid×grid に分けて各升から1地点")
     ap.add_argument("--plain", action="store_true", help="現代の街・水路・道路・探索版の起伏を入れない（既定は探索版と同じく入れる）")
     ap.add_argument("--no-assets", action="store_true")
@@ -54,8 +56,6 @@ def main(argv=None) -> int:
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     base = Path("D:/AI-Runs/VastCore/quality") if Path("D:/").exists() else REPO / "artifacts" / "quality"
-    out = (a.out or base / f"{stamp}-seed{a.seed}").resolve()
-    out.mkdir(parents=True, exist_ok=True)
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
 
     tfm = dotnet_tfm_args()
@@ -67,7 +67,17 @@ def main(argv=None) -> int:
     if not dlls:
         print("QualityProbe.dll が見つからない", file=sys.stderr)
         return 2
-    probe = ["dotnet", dlls[-1], "--seed", a.seed, "--grid", a.grid, "--out", out / "terrain", "--commit", commit]
+    if a.seeds:
+        root = a.out or base / stamp
+        codes = [measure(a, dlls[-1], commit, seed, root / f"seed{seed}") for seed in dict.fromkeys(a.seeds)]
+        return max(codes)
+    return measure(a, dlls[-1], commit, a.seed, a.out or base / f"{stamp}-seed{a.seed}")
+
+
+def measure(a, dll, commit, seed, destination):
+    out = destination.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    probe = ["dotnet", dll, "--seed", seed, "--grid", a.grid, "--out", out / "terrain", "--commit", commit]
     if not a.plain:
         probe += ["--modern", "--water", "--streets", "--relief", "1"]
     if a.mid:
@@ -93,7 +103,8 @@ def main(argv=None) -> int:
         measurements.append(out / "assets/measurements.json")
 
     previous = None
-    for p in sorted(out.parent.glob("*/judgment/judgment.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+    previous_runs = [] if a.seeds else out.parent.glob("*/judgment/judgment.json")
+    for p in sorted(previous_runs, key=lambda p: p.stat().st_mtime, reverse=True):
         if out not in p.parents:
             previous = p
             break
@@ -103,7 +114,7 @@ def main(argv=None) -> int:
         cmd += ["--measurements", m]
     if previous:
         cmd += ["--previous", previous]
-    if not a.no_board:
+    if not a.no_board and not a.seeds:
         cmd += ["--board", "docs/quality/BOARD.md"]
     code = run(cmd).returncode
     print(f"結果: {out / 'judgment/report.md'}（直しの票は {out / 'judgment/fix-cards'}）")
