@@ -115,9 +115,11 @@ namespace Vastcore.RegionMap
                 BroadleafBarkNormal,
                 PlaneLeavesColor
             };
-            foreach (KeyValuePair<string, string> item in BakedDomains)
+            var baked = new List<RegionPropSurface>();
+            foreach (KeyValuePair<string, string> item in BakedDomains) baked.Add(BakedSurface(item.Key, item.Value));
+            foreach (string asset in BakedNature.Keys) baked.Add(NatureSurface(asset));
+            foreach (RegionPropSurface surface in baked)
             {
-                RegionPropSurface surface = BakedSurface(item.Key, item.Value);
                 paths.Add(surface.ColorPath);
                 paths.Add(surface.NormalPath);
                 paths.Add(surface.RoughnessPath);
@@ -160,6 +162,37 @@ namespace Vastcore.RegionMap
             { "dandelion_01", "NAT" },
             { "celandine_01", "NAT" },
             { "shrub_02", "NAT" }
+        };
+        private const string NatureTextures = "Assets/Art/Textures/NAT/";
+        private const string AlpineFirTextures = "Assets/Resources/RegionMap3D/AlpineFir/";
+        /// <summary>
+        /// 画像の名前や置き場所がそろっていない自然物。値は色・法線・粗さの画像と、葉を切り抜くか。
+        /// ここに無い `DS011_Baked_*` は名前の部分一致へ落ち、別の岩や板材の絵になる。
+        /// </summary>
+        private static readonly Dictionary<string, (string color, string normal, string arm, bool cutout)> BakedNature =
+            new Dictionary<string, (string color, string normal, string arm, bool cutout)>(StringComparer.Ordinal)
+        {
+            { "fir_tree_01_bark", (NatureTextures + "fir_tree_01/fir_tree_01_bark_diff_2k.jpg",
+                NatureTextures + "fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg", NatureTextures + "fir_tree_01/fir_tree_01_bark_arm_2k.jpg", false) },
+            { "fir_tree_01_cards", (NatureTextures + "fir_tree_01/fir_tree_01_cards_Color.png",
+                NatureTextures + "fir_tree_01/fir_tree_01_cards_NormalGL.png", NatureTextures + "fir_tree_01/fir_tree_01_cards_arm.png", true) },
+            { "fir_sapling_medium_branches", (AlpineFirTextures + "FirBranches_Color.jpg", AlpineFirTextures + "FirBranches_NormalGL.jpg",
+                NatureTextures + "fir_sapling_medium/fir_sapling_medium_branches_arm.png", false) },
+            { "fir_sapling_medium_twigs", (AlpineFirTextures + "FirTwigs_Color.png", AlpineFirTextures + "FirTwigs_NormalGL.jpg",
+                NatureTextures + "fir_sapling_medium/fir_sapling_medium_twigs_arm.png", true) },
+            { "searsia_lucida", (NatureTextures + "searsia_lucida/searsia_lucida_Color.jpg",
+                NatureTextures + "searsia_lucida/searsia_lucida_NormalGL.jpg", NatureTextures + "searsia_lucida/searsia_lucida_arm.png", false) },
+            { "searsia_lucida_cutout", (NatureTextures + "searsia_lucida/searsia_lucida_cutout_Color.png",
+                NatureTextures + "searsia_lucida/searsia_lucida_NormalGL.jpg", NatureTextures + "searsia_lucida/searsia_lucida_arm.png", true) },
+            { "dry_river_pebbles", (NatureTextures + "dry_river_pebbles/dry_river_pebbles_Color.jpg",
+                NatureTextures + "dry_river_pebbles/dry_river_pebbles_NormalGL.jpg", NatureTextures + "dry_river_pebbles/dry_river_pebbles_arm.png", false) },
+            { "ganges_river_pebbles", (NatureTextures + "ganges_river_pebbles/ganges_river_pebbles_Color.jpg",
+                NatureTextures + "ganges_river_pebbles/ganges_river_pebbles_NormalGL.jpg", NatureTextures + "ganges_river_pebbles/ganges_river_pebbles_arm.png", false) },
+            { "rock_moss_set_01", (NatureTextures + "rock_moss_set_01/rock_moss_set_01_diff_2k.jpg",
+                NatureTextures + "rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg", NatureTextures + "rock_moss_set_01/rock_moss_set_01_arm_2k.jpg", false) },
+            // 花崗岩は苔岩と同じ形・UV で、色だけを塗り替えたもの
+            { "rock_moss_set_01_granite", (NatureTextures + "rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
+                NatureTextures + "rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg", NatureTextures + "rock_moss_set_01/rock_moss_set_01_arm_2k.jpg", false) }
         };
         // 砂は既にある ambientCG Ground054 の色だけを使う（MapGenerator の法線は取り込みの設定が legacy のままなので使わない）
         public const string SandColor = "Assets/Resources/MapGenerator/Textures/Ground054_1K-JPG/Ground054_1K-JPG_Color.jpg";
@@ -398,6 +431,7 @@ namespace Vastcore.RegionMap
                 string asset = n.Substring(BakedPrefix.Length);
                 if (BakedDomains.TryGetValue(asset, out string domain))
                     return BakedSurface(asset, domain);
+                if (BakedNature.ContainsKey(asset)) return NatureSurface(asset);
             }
             if (n == "plane_tree_leaves")
             {
@@ -557,6 +591,20 @@ namespace Vastcore.RegionMap
             else if (n.Contains("dark")) s.Value = 0.74f;
             else if (n.Contains("monolith")) { s.Value = 0.9f; s.Warmth = -0.5f; }
             return s;
+        }
+
+        private static RegionPropSurface NatureSurface(string asset)
+        {
+            (string color, string normal, string arm, bool cutout) maps = BakedNature[asset];
+            return new RegionPropSurface
+            {
+                Key = BakedPrefix + asset,
+                ColorPath = maps.color,
+                NormalPath = maps.normal,
+                RoughnessPath = maps.arm,
+                PackedSurface = true,
+                AlphaCutoff = maps.cutout ? 0.5f : 0f
+            };
         }
 
         private static RegionPropSurface BakedSurface(string asset, string domain)

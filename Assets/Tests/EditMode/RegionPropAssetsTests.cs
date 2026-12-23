@@ -65,26 +65,26 @@ namespace Vastcore.Tests.EditMode
                     foreach (MeshRenderer renderer in lod.GetComponentsInChildren<MeshRenderer>(true))
                     foreach (Material material in renderer.sharedMaterials)
                     {
-                        if (material == null || !material.name.StartsWith("DS011_Baked_") || !material.HasProperty("_BaseMap")) continue;
-                        string own = UnityEditor.AssetDatabase.GetAssetPath(material.GetTexture("_BaseMap"));
-                        if (string.IsNullOrEmpty(own)) continue;
+                        if (material == null || !material.name.StartsWith("DS011_Baked_")) continue;
                         checkedMaterials++;
                         RegionPropSurface surface = RegionPropAssets.SurfaceFor(material.name);
+                        // モデルが絵を持たない素材は、表に載っているか（粗さをまとめた画像が付くか）で確かめる
+                        if (!surface.PackedSurface) { wrong.Add(prop.Id + " " + material.name + ": " + surface.ColorPath); continue; }
+                        string own = material.HasProperty("_BaseMap") ? UnityEditor.AssetDatabase.GetAssetPath(material.GetTexture("_BaseMap")) : "";
+                        if (string.IsNullOrEmpty(own)) continue;
+                        foreach (string map in new[] { surface.ColorPath, surface.NormalPath, surface.RoughnessPath })
+                            if (((IRegionPropAssetSource)registry).Texture(map) == null) wrong.Add(prop.Id + " " + material.name + ": not in registry " + map);
                         if (surface.ColorPath != own) wrong.Add(prop.Id + " " + material.name + ": " + surface.ColorPath);
                         else if (material.IsKeywordEnabled("_ALPHATEST_ON") && surface.AlphaCutoff <= 0f)
                             wrong.Add(prop.Id + " " + material.name + ": no cutout");
                     }
                 }
             }
-            // 既知の不具合（VPR-011、2026-12-23）：散布で岩や板材の絵になる10素材。直したら行を消す。足さない
+            // 既知の不具合（VFR-002、2026-12-23）：モデルが絵を持たず、前の検査が見落としていた岩3種。直したら行を消す
             var known = new[]
             {
-                "nat_alpine_conifer DS011_Baked_fir_tree_01_bark", "nat_alpine_conifer DS011_Baked_fir_tree_01_cards",
-                "nat_coastal_shrub DS011_Baked_searsia_lucida", "nat_coastal_shrub DS011_Baked_searsia_lucida_cutout",
-                "nat_granite_slab DS011_Baked_rock_moss_set_01_granite",
-                "nat_riparian_fir DS011_Baked_fir_sapling_medium_branches", "nat_riparian_fir DS011_Baked_fir_sapling_medium_twigs",
-                "nat_river_pebble_patch DS011_Baked_dry_river_pebbles", "nat_river_pebble_patch DS011_Baked_ganges_river_pebbles",
-                "nat_scan_boulder DS011_Baked_rock_moss_set_01"
+                "nat_scan_boulder DS011_Baked_boulder_01", "nat_scan_boulder DS011_Baked_namaqualand_boulder_04",
+                "nat_scan_boulder DS011_Baked_rock_moss_set_02"
             };
             foreach (string item in known)
                 Assert.AreEqual(1, wrong.RemoveWhere(w => w.StartsWith(item + ":")), item + " は直っている。一覧から消す");
