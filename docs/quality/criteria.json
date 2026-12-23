@@ -299,7 +299,7 @@
    "warn": 0.8,
    "fail": 0.5,
    "provenance": "agent_proposal",
-   "basis": "Kapos et al. (2000, UNEP-WCMC) の山地の定義（標高と半径7 kmの標高差300 mなど）を、岩・雪・ツンドラのバイオームの何割が満たすか。",
+   "basis": "Kapos et al. (2000, UNEP-WCMC) の山地の定義（標高と半径7 kmの標高差300 mなど）を、岩・雪のバイオームの何割が満たすか（緯度由来の低平な北岸平野を含むツンドラは除外し、参考値 scale.tundra_biome.kapos_share で観測する）。",
    "origin": [
     {
      "date": "2026-12-20",

@@ -117,7 +117,7 @@ namespace Vastcore.RegionMap.Quality
             float[] ler = LocalRange(h, n, w);
             var lerLand = new List<float>();
             var slope = new float[n * n];
-            int kaposLand = 0, mtnBiome = 0, mtnBiomeKapos = 0;
+            int kaposLand = 0, mtnBiome = 0, mtnBiomeKapos = 0, tundraBiome = 0, tundraBiomeKapos = 0;
             var biomeCells = new Dictionary<RegionBiome, int>();
             for (int y = 0; y < n; y++)
             for (int x = 0; x < n; x++)
@@ -138,6 +138,11 @@ namespace Vastcore.RegionMap.Quality
                     mtnBiome++;
                     if (kapos) mtnBiomeKapos++;
                 }
+                else if (b == RegionBiome.Tundra)
+                {
+                    tundraBiome++;
+                    if (kapos) tundraBiomeKapos++;
+                }
             }
             lerLand.Sort();
             sink.Add("scale.region.relief7km_p50_m", tag, Percentile(lerLand, 0.50), "m");
@@ -147,7 +152,10 @@ namespace Vastcore.RegionMap.Quality
                 where: "Kapos et al. 2000 の山地の定義を満たす陸の割合");
             if (mtnBiome > 0)
                 sink.Add("scale.mountain_biome.kapos_share", tag, mtnBiomeKapos / (double)mtnBiome, "share",
-                    where: "岩・雪・ツンドラのバイオームのうち、現実の山地の起伏を持つ割合（" + mtnBiome + " 升）");
+                    where: "岩・雪のバイオームのうち、現実の山地の起伏を持つ割合（" + mtnBiome + " 升）。緯度由来の低平ツンドラは除く");
+            if (tundraBiome > 0)
+                sink.Add("scale.tundra_biome.kapos_share", tag, tundraBiomeKapos / (double)tundraBiome, "share",
+                    where: "参考値: ツンドラのうち現実の山地の起伏を持つ割合（" + tundraBiome + " 升）");
 
             // 適用範囲：陸の面積のうち、各バイオームが占める割合と、3D の生態の層（RegionBiomeEcology）が付く割合
             int withEcology = 0;
@@ -162,9 +170,11 @@ namespace Vastcore.RegionMap.Quality
             WriteReliefMap(Path.Combine(outDir, "region-relief7km.png"), region, ler, land);
         }
 
+        // ツンドラは TemperatureNorth=-3℃ のため低平な北岸平野（標高中央値 187〜247 m）を広く含むので山地判定から除く。
+        // 本人回答 VCQ-007（01MAHA296JS2DHHP7357R4029N）で既定 UpliftMeters=150 m 維持・低平ツンドラ除外の方針。
         internal static bool IsMountainBiome(RegionBiome b)
         {
-            return b == RegionBiome.Rock || b == RegionBiome.Snow || b == RegionBiome.Tundra;
+            return b == RegionBiome.Rock || b == RegionBiome.Snow;
         }
 
         /// <summary>Kapos et al. (2000) の山地の区分（標高・傾斜・半径7 km の標高差）。</summary>
