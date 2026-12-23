@@ -357,5 +357,56 @@ namespace Vastcore.Tests.EditMode
                 Assert.IsNotNull(synthetic);
             }
         }
+
+        [Test]
+        public void ForestDefaultProfile_ExcludesForestV2CandidateTreesAndKeepsPreVFR008Pool()
+        {
+            string forestPath = Path.Combine(Directory.GetCurrentDirectory(), "Assets", "Resources", "RegionMap3D", "Biomes", "forest.json");
+            Assume.That(File.Exists(forestPath), "プロジェクトの直下で実行する");
+            RegionBiomeEcologyProfile profile = RegionBiomeEcologyProfile.Parse(File.ReadAllText(forestPath));
+            Assert.IsTrue(profile.Covers(RegionBiome.Forest));
+            Assert.IsTrue(profile.Covers(RegionBiome.Rainforest));
+            Assert.AreEqual("forest", RegionBiomeEcologyProfile.ProfileIdFor(RegionBiome.Forest));
+            Assert.AreEqual("forest", RegionBiomeEcologyProfile.ProfileIdFor(RegionBiome.Rainforest));
+
+            RegionPropCatalog catalog = RegionPropCatalog.LoadDefault();
+            string[] vfr008Ids =
+            {
+                "nat_forest_beech_young", "nat_forest_beech_mature", "nat_forest_beech_old",
+                "nat_forest_oak_young", "nat_forest_oak_mature", "nat_forest_oak_old",
+            };
+            foreach (string id in vfr008Ids)
+            {
+                RegionPropDefinition prop = catalog.GetProp(id);
+                Assert.AreEqual("candidate", prop.Lifecycle, id);
+                Assert.AreEqual("tree", prop.EcologyRole, id);
+                CollectionAssert.Contains(prop.BiomeTags, "forest", id);
+                string modelDir = Path.Combine(Directory.GetCurrentDirectory(), "Assets", "Art", "Models", "NAT", id);
+                foreach (string variant in prop.MeshVariants)
+                    for (int lod = 0; lod < 3; lod++)
+                        Assert.IsTrue(File.Exists(Path.Combine(modelDir, variant + "_lod" + lod + ".fbx")),
+                            id + "/" + variant + "_lod" + lod + ".fbx");
+            }
+
+            int treeLayer = profile.Layers.FindIndex(l => l.Role == "tree");
+            Assert.That(treeLayer, Is.GreaterThanOrEqualTo(0));
+            RegionEcologyPools pools = RegionEcologyPools.Resolve(profile, catalog);
+            string[] expectedPool =
+            {
+                "nat_alpine_conifer/nat_alpine_conifer__far_fir_ridge_14",
+                "nat_alpine_conifer/nat_alpine_conifer__far_fir_stand_9",
+                "nat_alpine_conifer/nat_alpine_conifer__fir_b",
+                "nat_alpine_conifer/nat_alpine_conifer__fir_c",
+                "nat_alpine_conifer/nat_alpine_conifer__mature_fir_a",
+                "nat_riparian_fir/nat_riparian_fir__alpine_fir",
+            };
+            var actualPool = Array.ConvertAll(pools.ByLayer[treeLayer], a => a.ToString());
+            CollectionAssert.AreEqual(expectedPool, actualPool);
+            for (uint h = 0; h < 64u; h++)
+            {
+                Assert.IsTrue(pools.TryPick(treeLayer, h, out RegionEcologyAsset picked));
+                CollectionAssert.DoesNotContain(vfr008Ids, picked.PropId);
+            }
+        }
     }
 }
