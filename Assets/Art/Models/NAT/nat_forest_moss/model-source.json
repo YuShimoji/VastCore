@@ -20,7 +20,7 @@
         "nat_forest_moss__moss_01_a_lod2.fbx"
       ],
       "origin": "generated",
-      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "generator": "scripts/asset_kit_batch.py",
       "variant": "moss_01_a",
       "sourceObject": "moss_01_*_LOD0 (cluster)",
       "dimensionsM": {
@@ -69,7 +69,8 @@
           "packed": true,
           "cutoff": 0.5
         }
-      ]
+      ],
+      "notes": "forest-floor (VFR-010)"
     },
     {
       "source": "https://polyhaven.com/a/moss_01",
@@ -91,7 +92,7 @@
         "nat_forest_moss__moss_01_b_lod2.fbx"
       ],
       "origin": "generated",
-      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "generator": "scripts/asset_kit_batch.py",
       "variant": "moss_01_b",
       "sourceObject": "moss_01_*_LOD0 (cluster)",
       "dimensionsM": {
@@ -140,7 +141,8 @@
           "packed": true,
           "cutoff": 0.5
         }
-      ]
+      ],
+      "notes": "forest-floor (VFR-010)"
     },
     {
       "source": "https://polyhaven.com/a/moss_01",
@@ -162,7 +164,7 @@
         "nat_forest_moss__moss_01_c_lod2.fbx"
       ],
       "origin": "generated",
-      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "generator": "scripts/asset_kit_batch.py",
       "variant": "moss_01_c",
       "sourceObject": "moss_01_*_LOD0 (cluster)",
       "dimensionsM": {
@@ -211,7 +213,8 @@
           "packed": true,
           "cutoff": 0.5
         }
-      ]
+      ],
+      "notes": "forest-floor (VFR-010)"
     }
   ]
 }

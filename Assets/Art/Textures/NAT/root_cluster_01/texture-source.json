@@ -47,7 +47,8 @@
         "root_cluster_01_Roughness.png": "08aed082c6762b7c4e91a999117ce0f769d4106cb65f9d530994a62dd0ab2e26",
         "root_cluster_01_arm.png": "8b90cd3be54a434f69cd65f25864cd4e575488398394fbde3d2e13a8eebf55e1"
       },
-      "generator": "scripts/asset_kit_batch.py forest-floor"
+      "generator": "scripts/asset_kit_batch.py",
+      "notes": "forest-floor (VFR-010)"
     }
   ]
 }

@@ -20,7 +20,7 @@
         "nat_forest_fern__fern_02_a_lod2.fbx"
       ],
       "origin": "generated",
-      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "generator": "scripts/asset_kit_batch.py",
       "variant": "fern_02_a",
       "sourceObject": "fern_02_a",
       "dimensionsM": {
@@ -70,7 +70,8 @@
           "packed": true,
           "cutoff": 0.5
         }
-      ]
+      ],
+      "notes": "forest-floor (VFR-010)"
     },
     {
       "source": "https://polyhaven.com/a/fern_02",
@@ -92,7 +93,7 @@
         "nat_forest_fern__fern_02_b_lod2.fbx"
       ],
       "origin": "generated",
-      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "generator": "scripts/asset_kit_batch.py",
       "variant": "fern_02_b",
       "sourceObject": "fern_02_b",
       "dimensionsM": {
@@ -142,7 +143,8 @@
           "packed": true,
           "cutoff": 0.5
         }
-      ]
+      ],
+      "notes": "forest-floor (VFR-010)"
     },
     {
       "source": "https://polyhaven.com/a/fern_02",
@@ -164,7 +166,7 @@
         "nat_forest_fern__fern_02_c_lod2.fbx"
       ],
       "origin": "generated",
-      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "generator": "scripts/asset_kit_batch.py",
       "variant": "fern_02_c",
       "sourceObject": "fern_02_c",
       "dimensionsM": {
@@ -214,7 +216,8 @@
           "packed": true,
           "cutoff": 0.5
         }
-      ]
+      ],
+      "notes": "forest-floor (VFR-010)"
     },
     {
       "source": "https://polyhaven.com/a/fern_02",
@@ -236,7 +239,7 @@
         "nat_forest_fern__fern_02_d_lod2.fbx"
       ],
       "origin": "generated",
-      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "generator": "scripts/asset_kit_batch.py",
       "variant": "fern_02_d",
       "sourceObject": "fern_02_d",
       "dimensionsM": {
@@ -286,7 +289,8 @@
           "packed": true,
           "cutoff": 0.5
         }
-      ]
+      ],
+      "notes": "forest-floor (VFR-010)"
     }
   ]
 }

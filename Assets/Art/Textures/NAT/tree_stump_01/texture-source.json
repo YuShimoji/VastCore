@@ -47,7 +47,8 @@
         "tree_stump_01_Roughness.png": "0dc56ecb21593a8a97b925d09389a88f22de79225bc61fcd811bc737bf866134",
         "tree_stump_01_arm.png": "baadfd01971b698210ed19631003b57c9fd9fac6d806bc6119b88b31fa0fe13f"
       },
-      "generator": "scripts/asset_kit_batch.py forest-floor"
+      "generator": "scripts/asset_kit_batch.py",
+      "notes": "forest-floor (VFR-010)"
     }
   ]
 }

@@ -18,7 +18,7 @@
         "nat_forest_dead_trunk__dead_tree_trunk_lod2.fbx"
       ],
       "origin": "generated",
-      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "generator": "scripts/asset_kit_batch.py",
       "variant": "dead_tree_trunk",
       "sourceObject": "dead_tree_trunk",
       "dimensionsM": {
@@ -67,7 +67,8 @@
           "roughness": "Assets/Art/Textures/NAT/dead_tree_trunk/dead_tree_trunk_arm.png",
           "packed": true
         }
-      ]
+      ],
+      "notes": "forest-floor (VFR-010)"
     }
   ]
 }

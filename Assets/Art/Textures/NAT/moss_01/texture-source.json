@@ -51,7 +51,8 @@
         "moss_01_Roughness.png": "beea82f173d62bbe70c9f0f7bc4d6af17e90a5138774032718cf08342f47ab07",
         "moss_01_arm.png": "cca1b069b50fa30dcda29adf90b70f1400a0c39c235bf36b28ce42ba5a6eccc2"
       },
-      "generator": "scripts/asset_kit_batch.py forest-floor"
+      "generator": "scripts/asset_kit_batch.py",
+      "notes": "forest-floor (VFR-010)"
     }
   ]
 }

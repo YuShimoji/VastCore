@@ -47,7 +47,8 @@
         "dry_branches_medium_01_Roughness.png": "623039915f5e5072b730768c948a68a07b4622f057c04da192ac99383af259e9",
         "dry_branches_medium_01_arm.png": "1a4603815da471d2befa92c81ca4734d95443f2464dd8b31fbe97e8704884f20"
       },
-      "generator": "scripts/asset_kit_batch.py forest-floor"
+      "generator": "scripts/asset_kit_batch.py",
+      "notes": "forest-floor (VFR-010)"
     }
   ]
 }

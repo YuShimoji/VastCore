@@ -51,7 +51,8 @@
         "fern_02_Roughness.png": "9763a6eedbe502cd2efda476022bf0914769aa02b6d96fc72708907e64947985",
         "fern_02_arm.png": "8ca412a48ce0b03a38d4a003ae575a63d9b97983b385da3196457d11e5f597ae"
       },
-      "generator": "scripts/asset_kit_batch.py forest-floor"
+      "generator": "scripts/asset_kit_batch.py",
+      "notes": "forest-floor (VFR-010)"
     }
   ]
 }

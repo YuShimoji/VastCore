@@ -47,7 +47,8 @@
         "dead_tree_trunk_Roughness.png": "f397517c7835c477b5667268db1b49af72b31015601d6465f4d56c4c8998c04f",
         "dead_tree_trunk_arm.png": "d354a1b785897967a826f8e1504b906698d918c0cb62d655c9d9179ad2e1d2bd"
       },
-      "generator": "scripts/asset_kit_batch.py forest-floor"
+      "generator": "scripts/asset_kit_batch.py",
+      "notes": "forest-floor (VFR-010)"
     }
   ]
 }

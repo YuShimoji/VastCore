@@ -1656,7 +1656,8 @@ def forest_floor(cache: Path, blender: Path) -> None:
     run_blender(blender, REPO / "scripts/blender/build_asset_kit_natural.py", [str(manifest)])
     report = json.loads((work / "track-a2-build.json").read_text(encoding="utf-8"))
 
-    generator = "scripts/asset_kit_batch.py forest-floor"
+    generator = "scripts/asset_kit_batch.py"
+    generator_note = "forest-floor (VFR-010)"
     for key, files in origins.items():
         target = TEXTURES / "NAT" / key
         target.mkdir(parents=True, exist_ok=True)
@@ -1667,7 +1668,7 @@ def forest_floor(cache: Path, blender: Path) -> None:
             names = sorted(name for name in files if files[name] == origin)
             sets.append(dict(records[key], origin=origin, files=names, tileMetres=0,
                              sha256={name: sha256(target / name) for name in names},
-                             **({"generator": generator} if origin == "generated" else {})))
+                             **({"generator": generator, "notes": generator_note} if origin == "generated" else {})))
         write_texture_source(target, sets)
         write_meta_tree(target)
         if cutout_by_id[key]:
@@ -1691,7 +1692,7 @@ def forest_floor(cache: Path, blender: Path) -> None:
             lod["fbxSha256"] = sha256(fbx)
         families.setdefault(target, []).append(dict(
             records[key], files=[lod["file"] for lod in lods],
-            origin="generated", generator=generator, variant=job["variant"],
+            origin="generated", generator=generator, notes=generator_note, variant=job["variant"],
             sourceObject=job.get("object", "moss_01_*_LOD0 (cluster)"),
             dimensionsM=lods[0].get("dimensions"),
             lods=lods, materials=surfaces[key]))

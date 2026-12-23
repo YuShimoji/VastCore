@@ -18,7 +18,7 @@
         "nat_forest_root_cluster__root_cluster_01_lod2.fbx"
       ],
       "origin": "generated",
-      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "generator": "scripts/asset_kit_batch.py",
       "variant": "root_cluster_01",
       "sourceObject": "root_cluster_01",
       "dimensionsM": {
@@ -67,7 +67,8 @@
           "roughness": "Assets/Art/Textures/NAT/root_cluster_01/root_cluster_01_arm.png",
           "packed": true
         }
-      ]
+      ],
+      "notes": "forest-floor (VFR-010)"
     }
   ]
 }

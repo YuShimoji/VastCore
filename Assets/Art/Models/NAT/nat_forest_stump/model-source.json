@@ -18,7 +18,7 @@
         "nat_forest_stump__tree_stump_01_lod2.fbx"
       ],
       "origin": "generated",
-      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "generator": "scripts/asset_kit_batch.py",
       "variant": "tree_stump_01",
       "sourceObject": "tree_stump_01",
       "dimensionsM": {
@@ -67,7 +67,8 @@
           "roughness": "Assets/Art/Textures/NAT/tree_stump_01/tree_stump_01_arm.png",
           "packed": true
         }
-      ]
+      ],
+      "notes": "forest-floor (VFR-010)"
     }
   ]
 }

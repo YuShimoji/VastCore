@@ -18,7 +18,7 @@
         "nat_forest_bark_debris__bark_debris_01_a_lod2.fbx"
       ],
       "origin": "generated",
-      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "generator": "scripts/asset_kit_batch.py",
       "variant": "bark_debris_01_a",
       "sourceObject": "bark_debris_01_a",
       "dimensionsM": {
@@ -67,7 +67,8 @@
           "roughness": "Assets/Art/Textures/NAT/bark_debris_01/bark_debris_01_arm.png",
           "packed": true
         }
-      ]
+      ],
+      "notes": "forest-floor (VFR-010)"
     },
     {
       "source": "https://polyhaven.com/a/bark_debris_01",
@@ -87,7 +88,7 @@
         "nat_forest_bark_debris__bark_debris_01_b_lod2.fbx"
       ],
       "origin": "generated",
-      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "generator": "scripts/asset_kit_batch.py",
       "variant": "bark_debris_01_b",
       "sourceObject": "bark_debris_01_b",
       "dimensionsM": {
@@ -136,7 +137,8 @@
           "roughness": "Assets/Art/Textures/NAT/bark_debris_01/bark_debris_01_arm.png",
           "packed": true
         }
-      ]
+      ],
+      "notes": "forest-floor (VFR-010)"
     },
     {
       "source": "https://polyhaven.com/a/bark_debris_01",
@@ -156,7 +158,7 @@
         "nat_forest_bark_debris__bark_debris_01_c_lod2.fbx"
       ],
       "origin": "generated",
-      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "generator": "scripts/asset_kit_batch.py",
       "variant": "bark_debris_01_c",
       "sourceObject": "bark_debris_01_c",
       "dimensionsM": {
@@ -205,7 +207,8 @@
           "roughness": "Assets/Art/Textures/NAT/bark_debris_01/bark_debris_01_arm.png",
           "packed": true
         }
-      ]
+      ],
+      "notes": "forest-floor (VFR-010)"
     },
     {
       "source": "https://polyhaven.com/a/bark_debris_01",
@@ -225,7 +228,7 @@
         "nat_forest_bark_debris__bark_debris_01_d_lod2.fbx"
       ],
       "origin": "generated",
-      "generator": "scripts/asset_kit_batch.py forest-floor",
+      "generator": "scripts/asset_kit_batch.py",
       "variant": "bark_debris_01_d",
       "sourceObject": "bark_debris_01_d",
       "dimensionsM": {
@@ -274,7 +277,8 @@
           "roughness": "Assets/Art/Textures/NAT/bark_debris_01/bark_debris_01_arm.png",
           "packed": true
         }
-      ]
+      ],
+      "notes": "forest-floor (VFR-010)"
     }
   ]
 }

@@ -47,7 +47,8 @@
         "bark_debris_01_Roughness.png": "b6b428d743f7716b498a5a0fcaa243500294024ae663d1185b4e6fc75c0585ff",
         "bark_debris_01_arm.png": "8e2925385c767dc18a1b7ceeebff113dfc4bb90998c1a0efce7aab3d04e0dc38"
       },
-      "generator": "scripts/asset_kit_batch.py forest-floor"
+      "generator": "scripts/asset_kit_batch.py",
+      "notes": "forest-floor (VFR-010)"
     }
   ]
 }
