@@ -71,7 +71,7 @@ Last Updated: 2026-12-23
 - 水（2026-12-09 本人選択 W1）：厳格評価で、地域探索の3Dに海・湖・川の水面が無いこと（色分けのみ）を最重大とした。W1 は湖・川の水面をチャンクごとに作り、海をカメラ追従の同心リングで水平線まで覆う。合格線と評価は [DS-013 末尾](02_design/COASTAL_WATER_SPEC.md#2026-12-09-厳格評価とw1本流へ水を通す)。Hydrology Mission 03・04 と海岸 M05 は本人の美術採否待ちのまま。
 - 都市の路面（2026-12-09 本人承認 R1）：街路を立体の道路にする R1 を実装した（`-regionStreets true`、既定は切）。評価・実装・残りは [DS-011 6.2節](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md#62-都市の路面の厳格評価と-r12026-12-09)。残りは、空いた機械での着地の負荷の再計測（その後に既定を入れる）。既存の着地計測（`D:/AI-Runs/VastCore/street-r1/measure.ps1`、runner の `Measure-Street`）も Player を隠したウィンドウで起動しており、描画されていない疑いがある（12-14 に段9-3で判明。過去の `after-*`・`before-*` の多くが `grass -1`）。起動方法は 2026-12-16 に両方とも表示ウィンドウへ直した（直した後の計測はまだ0回。草が `-1` の回は証拠にしない）。
 - 崖：r3・方式 A 試作は不合格。12-14 本人決定：合格線（11点、SP-021 5.5節）、素材は取得より生成（新規取得は事前相談）、DS-015 2.3・6節を書き換え（生成物は同じ視点の比較で本人合格まで比較試作）。方式 C 想定図 3巡目（AI-Runs cliff-overhaul/method-c）は本人が合格線で判定中。残り：Unity への移し方、方式 A のコードの扱い。[SP-021 5.5節](02_design/REGION_TERRAIN_LOOK_SPEC.md#55-2026-12-09-崖の厳格評価と案1)。
-- 2D鳥瞰図の案Aは完了。都市の見分け・幹線の行き止まりは案B（未承認）、EditModeは未実行（[原文](archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-12-21-文書の容量のために正本から移した行原文のまま)）。
+- 2D鳥瞰図の案Aは完了。都市の見分け・幹線の行き止まりは案B（未承認）。EditMode試験は2026-12-24 端末 J（Unity 6000.3.6f1）で通過：61/61（RegionMapTests 54・RegionDetailLayerTests 6・RegionForestMetricsTests 1、失敗0・スキップ0。VC-003、[原文](archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-12-21-文書の容量のために正本から移した行原文のまま)）。
 
 ## External Pulse And Remote Resume
 
