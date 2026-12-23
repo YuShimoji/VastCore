@@ -26,17 +26,21 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 |---|---|---|---|---|---|
 | V1 | 地域の規模と解像度（SP-021 9節） | 256km・1024² のまま／広げる／細かくする | 生成範囲と負荷、街・道路の配置 | なし（回答まで今の規模で現代試作を進める） | `01M8ZG0T44CW665SKVNS19N318` |
 | V2 | 平野の筋を減らすしきい値 `RegionSpec.IncisionThreshold` | 0／0.05／0.08／0.12 | 0.05 で seed 9 の都市が移り、0.08 以上では都市を置けない | 既定値の変更（決まるまで 0） | `01M8ZG2TGRQWTVM966SVCRBR5N` |
-| V3 | 段9 近景の駐車車両の個別美術 | 受け入れる／直す点を書く／未確認 | 他の街区へ展開するか | 車の美術の確定 | `01M8ZG0W9K19EX6NWGC6ZEG6WV` |
+| V3 | 段9 近景の駐車車両の個別美術 | 受け入れる／直す点を書く／未確認 | 直す点があれば直す | なし（自動判定で進む、DS-018） | `01M8ZG0W9K19EX6NWGC6ZEG6WV` |
 | V4 | 写真の縮尺の細部と Voyage 手動操作・物理パッドの本人確認 | 項目ごとに受け入れる／直す点を書く／未確認 | 受入済みとして記録するか | 両機能の受入記録 | `01M8ZG2VYJJZ3B3FY9MTJEF7N1` |
-| V5 | Hydrology（住宅の流下・河川の増減水）の美術 | 採用／直す点を書く／保留 | Mission 03・04 の美術が確定する | Hydrology の美術確定 | `01M8ZG2Y7P9HH64FAMVEJ63473` |
+| V5 | Hydrology（住宅の流下・河川の増減水）の美術 | 採用／直す点を書く／保留 | 直す点があれば直す | なし（自動判定で進む、DS-018） | `01M8ZG2Y7P9HH64FAMVEJ63473` |
+| V6 | 山の規模（VCQ-007） | 今のまま／UpliftMeters 220／300（[比較](<D:/AI-Runs/VastCore/quality/vcq-007/index.html>)） | 山の高さと地平線の見え方。変えたら地表の測定を回し直す | なし（今の値で進む） | `01MAHA296JS2DHHP7357R4029N` |
+
+prop の見た目は種類ごとに問わず、[DS-018](docs/02_design/PROP_AUTO_GATE_SPEC.md) の自動判定で進める（2026-12-24 本人依頼）。この表は方向の判断だけを並べ、答えが無い間の進み方を書く。
 
 止めているもの（動き・音・サーチのゲーム性・命名・段6）は本人の再開指示を待つ停止で、判断の問いではないため表に入れない。
 
 ## 次の一手
 
-- **最優先：地表の作り直し（2026-12-23 本人依頼）**。[DS-017 7節](docs/02_design/TERRAIN_SURFACE_COVER_DESIGN.md)の設計を、[VGS-001〜021](board/cards/VGS-001.md) の順（依存で決まる）に `recordinator board next` で取って進める。先頭は VGS-001・002 と VCQ-007。名所 LOC-003〜010 は最初の場所の本人合格（VGS-014）まで待つ。全体の区切り A〜E は [SP-021](docs/02_design/REGION_MAP_EXPLORATION_SPEC.md) 4.4節。
+- **最優先：地表の作り直し（2026-12-23 本人依頼）**。[DS-017 7節](docs/02_design/TERRAIN_SURFACE_COVER_DESIGN.md)の設計を、[VGS-001〜021](board/cards/VGS-001.md) の順（依存で決まる）に `recordinator board next` で取って進める。先頭は VGS-001・002 と VCQ-007。名所 LOC-003〜010 は最初の場所の自動判定（VGS-014）の後。全体の区切り A〜E は [SP-021](docs/02_design/REGION_MAP_EXPLORATION_SPEC.md) 4.4節。
+- prop の自動判定（DS-018）: [VPR-014〜017](board/cards/VPR-014.md)。014 が草原・地表の区切りの前提なので先に取る。
 - 探索 v1（[計画](docs/haiku/EXPLORATION_PLAN.md)）：順2〜4 済み。2026-12-20 の所見を完了条件 K1〜K8 にし、通し試験（`./scripts/exploration-player.ps1 -Mode smoke`）が着地ごとに合否を出す。K6 水中の遺構・K7 バギーは合格、K1〜K5・K8 は不合格（値と次の手は計画の表）。Haiku は HK-VC-106〜108。本人は `-Mode play` の一巡と、起伏の試し（`-Relief`）の採否。
-- 森と木（2026-12-23 本人承認）: [VFR-001〜025](board/cards/VFR-001.md) を `board next` で回す。設計は [SP-011 9節](docs/02_design/ECOSYSTEM_GENERATION_SPEC.md)。先に取れるのは 001・003・008・010。通常ダイブの既定は、草原（VPR-012）と森の本人採否の後（VFR-022）まで変えない。
+- 森と木（2026-12-23 本人承認）: [VFR-001〜025](board/cards/VFR-001.md) を `board next` で回す。設計は [SP-011 9節](docs/02_design/ECOSYSTEM_GENERATION_SPEC.md)。先に取れるのは 001・003・008・010。通常ダイブの既定は、草原（VPR-012）と森の自動判定（VFR-022）が通ったら切り替える。
 - 開発担当（Claude または Codex）: [台帳の RES-009](docs/02_design/environment-readiness.json) を確認し、遠景の木を写実部品で SP-021 4.2節の 9-3 へ進める。終了条件は着地の負荷の範囲で遠景樹が出ること。
 - RES-009 のローカル実機検収順は、段9-3のGPU単独計測 → 車室直上の独立再現 → 段9-5の通常ダイブ比較。段9-5に `codex/runtime-asset-placement` の `d9f763b1`（計測CLI基準 `0101234a`、元 `111ff985`）を登録済み、枠は未割当。段9-3の判定後に採用LODを両版で揃え、割当後に分離コピーで専用Playerを作る。seed 9の住宅地 `59.30,68.41` と中心街通路 `58.0485,70.9350` で実体化待ち、着地後2秒の最大33 ms以下・草表示2秒以内、隣接チャンク移動・再入場の欠落と重複を比較する。[CPU比較](<D:/AI-Runs/VastCore/stage9-runtime-placement/comparison.csv>)。
 - 都市構造物・屋外設備は都市路面・建築物と別ライン。[既存の接続管担当](codex://threads/01a235ae-c620-7772-affa-394d02405ea9) の別棟 BrickBungalow は Unity 技術検収通過、本人の美術採択・本編反映は保留。通常探索の現行住宅 FBX は LOD0 に 90 mm 角縦樋、既存集水器は丸管用の内径 91.4 mm で、角型にはそのまま流用できない。展開時は角型集水器の壁側離隔と住宅 LOD1 での見え方を検証用区画 1 件で確認する。[個別監修](https://chatgpt.com/c/6b0e46e4-56d0-83ec-bf71-b2eee32e0214)

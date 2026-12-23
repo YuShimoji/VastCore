@@ -276,7 +276,7 @@ Props Proof は同じ配置に `DS011_Props_Proof`（仮形状）と `DS011_Prop
 | `lifecycle` | 意味 | 新規使用 |
 |---|---|---|
 | `accepted` | 本人の採択記録がある。`acceptance` に対象の変種と出典を書く | 可 |
-| `candidate` | 採択記録が無い既存品・新作 | 可（比較・試作） |
+| `candidate` | 本人の採択記録が無い既存品・新作 | 可。通常ダイブの既定は、自動判定（[DS-018](PROP_AUTO_GATE_SPEC.md)）が不合格0・未判定0の物 |
 | `legacy` | 置き換え対象。`replacedBy` と残りの使用数を `legacyLedger` に書く | 不可 |
 | `retired` | 使用0件。資産を消してよい | 不可 |
 
@@ -328,4 +328,4 @@ Props Proof は同じ配置に `DS011_Props_Proof`（仮形状）と `DS011_Prop
 - 経路は `reuse`→`cc0`→`recipe` の順。`cc0` は Poly Haven と ambientCG。承認済みの取得12点は [VPR-008](../../board/cards/VPR-008.md)。それ以外と岩・崖は取得前に本人へ聞く。有料・クラウド生成は使わない。
 - 散布は `Biomes/*.json` の層のまま。層に `mix`（`[{ "catalogId": "...", "weight": 1.0 }]`）だけ足す。無ければ今の選び方。
 - 草原の距離分担：0〜18 m 立体の草と草花、18〜60 m 同じ根元の簡略株、60〜150 m 群落の低い塊と低木、150 m〜 地表と木の遠景（株は置かない）。
-- 作業は [VPR-001〜012](../../board/cards/VPR-001.md)。次のバイオームは草原の本人採否の後に決める。
+- 作業は [VPR-001〜012](../../board/cards/VPR-001.md)。次のバイオームは草原の自動判定（VPR-012）の後に、不足の大きい順で決める。

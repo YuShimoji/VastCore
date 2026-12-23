@@ -69,7 +69,7 @@ Recordinatorがある端末では `recordinator board next --agent <担当> --de
 - 品質の盤（`docs/quality/BOARD.md`）の不合格・警告の行は、1基準1枚の `VCQ-` カードになる（`recordinator board from-quality --quality-board docs/quality/BOARD.md --prefix VCQ`）。
   盤を作り直してその行が消えると、カードは測定を結果にして閉じる。
   盤の順（順の列）が取る順番で、`priority` に入る。
-- 3Dモデル・景観の採否は本人が決める。カードの完了条件は測れる基準（盤の行が消える等）にし、見た目の好みを完了条件にしない。
+- prop は種類ごとに本人へ採否を聞かず、自動判定で進める。本人には区切りごとに1回まとめて見せ、返事を待たない（[DS-018](../docs/02_design/PROP_AUTO_GATE_SPEC.md)、2026-12-24 本人依頼）。`done_when` に本人の採否・回答を書かない。
 
 ## 再現したいロケーション
 

@@ -412,5 +412,14 @@
     "cat": "system",
     "file": "docs/02_design/TERRAIN_SURFACE_COVER_DESIGN.md",
     "summary": "生物群の境のスプラット混合（配列テクスチャ・頂点の重み）、尖った稜と岩の段丘、傾き・曲率マスクの岩屑被覆、ポアソン円盤＋密度＋規則の散布。各課題の品質の盤の基準と、小さな測定と通し試験の分け方。カード VCQ-020〜025"
+  },
+  {
+    "id": "DS-018",
+    "title": "prop の自動判定と、まとめて見せる区切り",
+    "status": "draft",
+    "pct": 0,
+    "cat": "system",
+    "file": "docs/02_design/PROP_AUTO_GATE_SPEC.md",
+    "summary": "prop の種類ごとの本人確認をやめ、quality-kit の自動判定で既定に入れる。本人には3つの区切りで1回ずつまとめて見せ、返事を待たない。本人に残すのは方向の判断だけ。カード VPR-014〜017"
   }
 ]
