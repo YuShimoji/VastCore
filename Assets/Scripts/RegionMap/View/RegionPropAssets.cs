@@ -190,6 +190,12 @@ namespace Vastcore.RegionMap
                 NatureTextures + "ganges_river_pebbles/ganges_river_pebbles_NormalGL.jpg", NatureTextures + "ganges_river_pebbles/ganges_river_pebbles_arm.png", false) },
             { "rock_moss_set_01", (NatureTextures + "rock_moss_set_01/rock_moss_set_01_diff_2k.jpg",
                 NatureTextures + "rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg", NatureTextures + "rock_moss_set_01/rock_moss_set_01_arm_2k.jpg", false) },
+            { "rock_moss_set_02", (NatureTextures + "rock_moss_set_02/rock_moss_set_02_diff_2k.jpg",
+                NatureTextures + "rock_moss_set_02/rock_moss_set_02_nor_gl_2k.jpg", NatureTextures + "rock_moss_set_02/rock_moss_set_02_arm_2k.jpg", false) },
+            { "boulder_01", (NatureTextures + "boulder_01/boulder_01_diff_2k.jpg",
+                NatureTextures + "boulder_01/boulder_01_nor_gl_2k.jpg", NatureTextures + "boulder_01/boulder_01_arm_2k.jpg", false) },
+            { "namaqualand_boulder_04", (NatureTextures + "namaqualand_boulder_04/namaqualand_boulder_04_diff_2k.jpg",
+                NatureTextures + "namaqualand_boulder_04/namaqualand_boulder_04_nor_gl_2k.jpg", NatureTextures + "namaqualand_boulder_04/namaqualand_boulder_04_arm_2k.jpg", false) },
             // 花崗岩は苔岩と同じ形・UV で、色だけを塗り替えたもの
             { "rock_moss_set_01_granite", (NatureTextures + "rock_moss_set_01_granite/rock_moss_set_01_granite_diff_2k.jpg",
                 NatureTextures + "rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg", NatureTextures + "rock_moss_set_01/rock_moss_set_01_arm_2k.jpg", false) }

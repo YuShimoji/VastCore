@@ -80,14 +80,6 @@ namespace Vastcore.Tests.EditMode
                     }
                 }
             }
-            // 既知の不具合（VFR-002、2026-12-23）：モデルが絵を持たず、前の検査が見落としていた岩3種。直したら行を消す
-            var known = new[]
-            {
-                "nat_scan_boulder DS011_Baked_boulder_01", "nat_scan_boulder DS011_Baked_namaqualand_boulder_04",
-                "nat_scan_boulder DS011_Baked_rock_moss_set_02"
-            };
-            foreach (string item in known)
-                Assert.AreEqual(1, wrong.RemoveWhere(w => w.StartsWith(item + ":")), item + " は直っている。一覧から消す");
             Assert.Greater(checkedMaterials, 0);
             Assert.IsEmpty(wrong, string.Join("\n", wrong));
         }
