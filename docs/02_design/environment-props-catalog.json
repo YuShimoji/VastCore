@@ -17134,6 +17134,87 @@
       "spawningRules": {
         "maxSlopeDeg": 35
       }
+    },
+    {
+      "id": "nat_basalt_column",
+      "lifecycle": "candidate",
+      "deformClass": "rock",
+      "nameJa": "柱状節理の玄武岩キット（BasaltColumnCanyon）",
+      "domain": "NAT",
+      "priority": "P1",
+      "tier": "L",
+      "eraTags": [
+        "natural"
+      ],
+      "biomeTags": [
+        "rock",
+        "river",
+        "tundra"
+      ],
+      "ecologyRole": "",
+      "structureTags": {},
+      "dimensionsM": {
+        "x": 12.03,
+        "y": 20.54,
+        "z": 4.01
+      },
+      "variantDimensionsM": {
+        "nat_basalt_column__tall_wall_cluster": {
+          "x": 12.03,
+          "y": 20.54,
+          "z": 4.01
+        },
+        "nat_basalt_column__stepped_terrace": {
+          "x": 7.98,
+          "y": 4.01,
+          "z": 5.24
+        },
+        "nat_basalt_column__fractured_toe_cluster": {
+          "x": 5.02,
+          "y": 3.12,
+          "z": 3.53
+        },
+        "nat_basalt_column__overhang_buttress": {
+          "x": 10.17,
+          "y": 17.97,
+          "z": 4.01
+        },
+        "nat_basalt_column__fallen_hex_blocks": {
+          "x": 3.02,
+          "y": 1.19,
+          "z": 2.41
+        }
+      },
+      "pivotRule": "natural_embed",
+      "lodTier": "tierL",
+      "meshVariants": [
+        "nat_basalt_column__tall_wall_cluster",
+        "nat_basalt_column__stepped_terrace",
+        "nat_basalt_column__fractured_toe_cluster",
+        "nat_basalt_column__overhang_buttress",
+        "nat_basalt_column__fallen_hex_blocks"
+      ],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": {
+          "yawDeg": [
+            0,
+            360
+          ],
+          "maxTiltDeg": 4,
+          "scaleRange": [
+            0.85,
+            1.2
+          ],
+          "nonUniformMax": 0
+        },
+        "V6_ClusterSpread": {
+          "pattern": "Single"
+        }
+      },
+      "spawningRules": {
+        "maxSlopeDeg": 60
+      }
     }
   ]
 }
