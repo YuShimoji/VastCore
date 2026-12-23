@@ -192,7 +192,7 @@ dotnet artifacts/quality-probe/bin/Release/net9.0/QualityProbe.dll --seed 9 --mo
 | 見え方 | 原因 | 場所 |
 |---|---|---|
 | 境でくっきり切れる | 草原の地面の絵を、草原の頂点が1%以上あるチャンクにだけ入れる。混ぜる量は草地度合いだけで決まるので、森（0.85以上）の頂点にも掛かる。1節の合格後も、隣のチャンクで512 mの直線に切れうる（コードからの特定。画面での再現は VGS-001） | `RegionChunkView`（`BindGround`）、`RegionBiomeSurface.ChunkSurfaceBiome`、`RegionBiomeSurface.hlsl` の `meadowMask` |
-| 測定は合格なのに切れる | `SurfaceWeightsAt` が芝・土・焼いた色しか数えない | `RegionBiomeSurface.cs` |
+| 測定は合格なのに切れる | VGS-002 前は `SurfaceWeightsAt` が芝・土・焼いた色しか数えなかった | `RegionBiomeSurface.cs` |
 | 草・小物も辺で変わる | 生態プロファイルをチャンクごとに1つ選ぶ | `RegionChunkStreamer.cs`、`RegionPropView.cs` |
 | 灰色の岩がぼけて塗られる | 岩の判定が4か所で別の傾き（0.42／0.3〜0.85／0.45〜1.05／約0.84〜1.6）。形に岩棚も崩れも無い | `LandBiome`、`SatelliteLand`、`BuildMeshPart`、`RegionTerrain.shader` |
 | 丸い丘が続く | 高さが補間＋ノイズの和。筋の3段が同じ元の傾きを使うので枝分かれしない | `RegionChunkBuilder.DetailHeight` |
@@ -267,7 +267,12 @@ dotnet artifacts/quality-probe/bin/Release/net9.0/QualityProbe.dll --seed 9 --mo
 
 | 課題 | 基準 id（指標） | 測り方 | 合格線（warn／fail） | 今の値 |
 |---|---|---|---|---|
-| 1 主 | `terrain.surface.layer_jump`（`surface.layer_jump`） | 隣り合う頂点の素材の重み（`RegionBiomeSurface.SurfaceWeightsAt`）の差の最大。チャンクの辺をまたぐ組も含む | ≤0.25／≤0.5 | 生物群の境に掛かる地点で 1.0 |
+| 1 主 | `terrain.surface.layer_jump`（`surface.layer_jump`） | 隣り合う頂点の芝・土・焼いた色・草原の絵の重みの差の最大（辺を含む） | ≤0.25／≤0.5 | 1.0、9/59 不合格 |
+| 7 境 | `terrain.surface.meadow_edge` | 共有頂点の草原の絵の重みの最大差。草原チャンクだけ写真の重み×smoothstep(0.40,0.65,草地度) | ≤0.25／≤0.5 | 1.0、9/59（東102400 m・南165888 mで0と1） |
+| 7 散布 | `ecology.scatter.boundary_jump` | プロファイルが変わる辺の両側32 m。層ごとの個数差÷多い側の最大（多い側10個以上）。全層の差は個/haでも出す | ≤0.25／≤0.5（仮） | 1.0、12/43。切替25/172辺 |
+| 7 遠景 | `terrain.surface.far_color` | 遠景頂点と同じ座標で近景の最寄り頂点を読み、RGB絶対差を平均。生物群の不一致率も記録 | ≤8／≤15 | 最大30.08、20/43。生物群は最大58.26% |
+| 7 岩 | `terrain.cover.rock_disagreement` | 陸で生物群が岩か、衛星色・メッシュ・通常シェーダーの岩の重みが0.5以上かを比較。4判定が割れる割合 | 0／0 | 最大51.74%、43/43 |
+| 7 露出 | `cover.exposure` | 状態導入前は通常シェーダーの岩の重みで代用。傾き0で気候を復元し、陸の頂点数で集計。母数0は対象外 | 7.3の仮目標 | 下記 |
 | 1 副 | `surface.transition_width_m` | 主の素材が変わる所で、重みが 0.1→0.9 に変わる距離の 10 パーセンタイル | ≥16 m | 1.6 m |
 | 2 主 | `terrain.relief.crest_sharpness`（`relief.curvature_tail`） | 起伏 200 m 以上の地点で、8 m 格子（2 m の 4×4 平均）の曲率の絶対値の 99 パーセンタイル ÷ 中央値。ノイズを重ねただけ（正規分布）は約 3.8、尖った稜・段は裾が重い | ≥6／≥5 | 4.7〜5.4 |
 | 2 守り | `terrain.relief.drainage`・`terrain.relief.steep_faces` | 既存の基準（水の抜けない窪み・54° 超） | 合格のまま | 合格 |
@@ -276,6 +281,8 @@ dotnet artifacts/quality-probe/bin/Release/net9.0/QualityProbe.dll --seed 9 --mo
 | 4 主 | `ecology.scatter.overlap`（`scatter.overlap_share`） | 固い物（木・低木・露岩・枯れ木・流木）のうち、足元（排除半径の半分×大きさ）が他の固い物と重なる割合 | ≤0.01／≤0.03 | 0.18〜0.45 |
 | 4 副 | `scatter.clark_evans` | 木・低木の層ごとの最近接距離の平均 ÷ ランダムの期待値（1 でランダム、格子 2.15、山積みは 1 未満）の最小 | ≥0.8 | 0.15〜0.53 |
 | 4 副 | `scatter.rule_breach_share` | 層の規則（傾き・高さ・湿り・草地の応答が 0）を立つ位置で破る個体の割合 | ≤0.005 | 0〜0.13 |
+
+1主と7は2026-12-23の seed 9（63826b81、数字は不合格地点数/測定地点数）。1主と7境は通常43地点に広域の草原と森が接する候補16地点を加えた。再測定は `python scripts/quality/run.py --only surface,cover --no-board --seeds 9 38 39 49`。露出率は4 seed 合算で、25°未満は全気候0%、25〜40°は湿潤16.09%・寒冷17.63%・乾燥14.62%・海岸11.83%、40°超は全気候100%。
 
 ## テストの効率
 
