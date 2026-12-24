@@ -393,6 +393,31 @@ namespace Vastcore.Tests.EditMode
             }
         }
 
+        [TestCase("forest_beech_sapling", "tree")]
+        [TestCase("forest_hazel", "shrub")]
+        public void ForestUnderstory_RegistersThreeCandidateVariantsOutsideDefaultPool(string id, string role)
+        {
+            var catalog = RegionPropCatalog.LoadDefault();
+            var recipe = RegionPropRecipe.Parse(File.ReadAllText(
+                Path.Combine("Assets", "Art", "PropRecipes", id + ".json")), catalog);
+            var prop = catalog.GetProp("nat_" + id);
+            Assert.AreEqual(prop.Id, recipe.CatalogId);
+            Assert.AreEqual("candidate", prop.Lifecycle);
+            Assert.AreEqual(role, prop.EcologyRole);
+            CollectionAssert.Contains(prop.BiomeTags, "forest");
+            Assert.AreEqual(3, recipe.Variants);
+            Assert.AreEqual(3, recipe.Lods.Count);
+            CollectionAssert.AreEqual(new[] { prop.Id + "__interior", prop.Id + "__gap", prop.Id + "__edge" },
+                prop.MeshVariants);
+            var profile = RegionBiomeEcologyProfile.Parse(File.ReadAllText(
+                Path.Combine("Assets", "Resources", "RegionMap3D", "Biomes", "forest.json")));
+            var pool = RegionEcologyPools.Resolve(profile, catalog).ByLayer[profile.Layers.FindIndex(l => l.Role == role)];
+            Assert.IsFalse(Array.Exists(pool, asset => asset.PropId == prop.Id));
+            if (role == "shrub")
+                CollectionAssert.AreEqual(new[] { "nat_meadow_shrub__leafy_hedge_shrub", "nat_meadow_shrub__windswept_low_bush" },
+                    Array.ConvertAll(pool, asset => asset.Variant));
+        }
+
         [Test]
         public void ForestDefaultProfile_ExcludesForestV2CandidateTreesAndKeepsPreVFR008Pool()
         {

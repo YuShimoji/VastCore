@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "forest_beech_sapling",
+  "family": "tree",
+  "catalogId": "nat_forest_beech_sapling",
+  "seed": 49396,
+  "variants": 3,
+  "params": {
+    "heightM": [
+      11.2,
+      13.4
+    ],
+    "trunkRadiusM": [
+      0.14,
+      0.19
+    ],
+    "crownBaseM": [
+      0.08,
+      4.5
+    ],
+    "crownShape": "oval",
+    "crownWidthM": [
+      5.4,
+      6.6
+    ],
+    "branchAngleDeg": 38,
+    "branchDensity": 0.67,
+    "upTropism": 0.3,
+    "leafSizeM": 0.48,
+    "leafAmount": 2000,
+    "deadRatio": 0.02
+  },
+  "deform": {
+    "lean": 0.015,
+    "wind": 0.01,
+    "twist": 0.03,
+    "groundFit": 0.5
+  },
+  "lods": [
+    {
+      "maxM": 60,
+      "leafKeep": 1
+    },
+    {
+      "maxM": 250,
+      "leafKeep": 0.4
+    },
+    {
+      "maxM": 600,
+      "leafKeep": 0.12
+    }
+  ],
+  "sources": [
+    "https://plants.ces.ncsu.edu/plants/fagus-sylvatica/",
+    "https://pfaf.org/user/Plant.aspx?LatinName=Fagus+sylvatica",
+    "https://ambientcg.com/a/LeafSet010",
+    "https://polyhaven.com/a/jacaranda_tree"
+  ]
+}

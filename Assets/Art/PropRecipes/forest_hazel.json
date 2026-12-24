@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "forest_hazel",
+  "family": "shrub",
+  "catalogId": "nat_forest_hazel",
+  "seed": 5174,
+  "variants": 3,
+  "params": {
+    "heightM": [
+      3.0,
+      6.1
+    ],
+    "spreadM": [
+      2.44,
+      4.57
+    ],
+    "stems": [
+      6,
+      12
+    ],
+    "branchDensity": [
+      0.45,
+      0.7
+    ],
+    "leafSizeM": [
+      0.14,
+      0.22
+    ],
+    "leafAmount": [
+      700,
+      1100
+    ],
+    "trim": [
+      0.0,
+      0.1
+    ],
+    "deadRatio": [
+      0.03,
+      0.1
+    ]
+  },
+  "deform": {
+    "wind": 0.06,
+    "groundFit": 0.5
+  },
+  "lods": [
+    {
+      "maxM": 18,
+      "leafKeep": 1
+    },
+    {
+      "maxM": 60,
+      "leafKeep": 0.4
+    },
+    {
+      "maxM": 150,
+      "leafKeep": 0.12
+    }
+  ],
+  "sources": [
+    "https://plants.ces.ncsu.edu/plants/corylus-avellana/",
+    "https://pfaf.org/user/Plant.aspx?LatinName=Corylus+avellana",
+    "https://ambientcg.com/a/LeafSet010",
+    "https://polyhaven.com/a/jacaranda_tree"
+  ]
+}

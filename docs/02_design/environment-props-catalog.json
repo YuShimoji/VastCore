@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1.0",
   "specId": "DS-011",
-  "lastUpdated": "2026-12-24",
+  "lastUpdated": "2026-12-25",
   "project": "VastCore",
   "technicalStandards": {
     "unitScale": "1_unit_eq_1_meter",
@@ -2858,8 +2858,8 @@
           ]
         },
         "deformClass": "shrub",
-        "supply": "missing",
-        "catalogId": null,
+        "supply": "have",
+        "catalogId": "nat_forest_hazel",
         "route": "recipe",
         "priority": "P0"
       },
@@ -17217,6 +17217,140 @@
       },
       "spawningRules": {
         "maxSlopeDeg": 60
+      }
+    },
+    {
+      "id": "nat_forest_beech_sapling",
+      "lifecycle": "candidate",
+      "deformClass": "tree",
+      "nameJa": "温帯林の林内・林縁の若木（ブナ型）",
+      "domain": "NAT",
+      "priority": "P0",
+      "tier": "L",
+      "eraTags": [
+        "natural"
+      ],
+      "biomeTags": [
+        "forest"
+      ],
+      "ecologyRole": "tree",
+      "structureTags": {},
+      "dimensionsM": {
+        "x": 6.332,
+        "y": 12.011,
+        "z": 6.352
+      },
+      "pivotRule": "natural_embed",
+      "lodTier": "tierL",
+      "meshVariants": [
+        "nat_forest_beech_sapling__interior",
+        "nat_forest_beech_sapling__gap",
+        "nat_forest_beech_sapling__edge"
+      ],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": {
+          "yawDeg": [
+            0,
+            360
+          ],
+          "maxTiltDeg": 4,
+          "scaleRange": [
+            0.9,
+            1.1
+          ],
+          "nonUniformMax": 0
+        },
+        "V6_ClusterSpread": {
+          "pattern": "Single"
+        }
+      },
+      "spawningRules": {
+        "maxSlopeDeg": 30
+      },
+      "variantDimensionsM": {
+        "nat_forest_beech_sapling__interior": {
+          "x": 5.121,
+          "y": 11.95,
+          "z": 5.604
+        },
+        "nat_forest_beech_sapling__gap": {
+          "x": 6.332,
+          "y": 12.011,
+          "z": 6.352
+        },
+        "nat_forest_beech_sapling__edge": {
+          "x": 5.432,
+          "y": 11.923,
+          "z": 6.074
+        }
+      }
+    },
+    {
+      "id": "nat_forest_hazel",
+      "lifecycle": "candidate",
+      "deformClass": "shrub",
+      "nameJa": "温帯林の多幹低木（ハシバミ型）",
+      "domain": "NAT",
+      "priority": "P0",
+      "tier": "L",
+      "eraTags": [
+        "natural"
+      ],
+      "biomeTags": [
+        "forest"
+      ],
+      "ecologyRole": "shrub",
+      "structureTags": {},
+      "dimensionsM": {
+        "x": 4.167,
+        "y": 5.176,
+        "z": 4.121
+      },
+      "pivotRule": "natural_embed",
+      "lodTier": "tierL",
+      "meshVariants": [
+        "nat_forest_hazel__interior",
+        "nat_forest_hazel__gap",
+        "nat_forest_hazel__edge"
+      ],
+      "materialVariants": [],
+      "variationRules": {
+        "V1_Transform": {
+          "yawDeg": [
+            0,
+            360
+          ],
+          "maxTiltDeg": 4,
+          "scaleRange": [
+            0.9,
+            1.1
+          ],
+          "nonUniformMax": 0
+        },
+        "V6_ClusterSpread": {
+          "pattern": "Single"
+        }
+      },
+      "spawningRules": {
+        "maxSlopeDeg": 30
+      },
+      "variantDimensionsM": {
+        "nat_forest_hazel__interior": {
+          "x": 4.027,
+          "y": 5.176,
+          "z": 4.001
+        },
+        "nat_forest_hazel__gap": {
+          "x": 3.23,
+          "y": 4.144,
+          "z": 3.407
+        },
+        "nat_forest_hazel__edge": {
+          "x": 4.167,
+          "y": 3.247,
+          "z": 4.121
+        }
       }
     }
   ]

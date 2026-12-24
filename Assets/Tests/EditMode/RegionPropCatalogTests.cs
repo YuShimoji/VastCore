@@ -46,7 +46,7 @@ namespace Vastcore.Tests.EditMode
         }
 
         [Test]
-        public void Catalog_LoadsDs011Json_WithAllDomainsAnd59Props()
+        public void Catalog_LoadsDs011Json_WithAllDomainsAndPriorities()
         {
             RegionPropCatalog catalog = RegionPropCatalog.LoadDefault();
             Assert.AreEqual("DS-011", catalog.SpecId);
@@ -54,9 +54,9 @@ namespace Vastcore.Tests.EditMode
             Assert.AreEqual(32, catalog.TechnicalStandards.AlbedoMinimumSrgb);
             Assert.AreEqual(7, catalog.Domains.Count);
             Assert.AreEqual(7, catalog.VariationAxes.Count);
-            Assert.AreEqual(73, catalog.Props.Count);
+            Assert.AreEqual(75, catalog.Props.Count);
 
-            Assert.AreEqual(23, catalog.Filter(RegionPropPriority.P0).Count);
+            Assert.AreEqual(25, catalog.Filter(RegionPropPriority.P0).Count);
             Assert.AreEqual(39, catalog.Filter(RegionPropPriority.P1).Count);
             Assert.AreEqual(11, catalog.Filter(RegionPropPriority.P2).Count);
 
