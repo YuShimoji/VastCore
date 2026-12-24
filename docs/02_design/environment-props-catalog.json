@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1.0",
   "specId": "DS-011",
-  "lastUpdated": "2026-12-22",
+  "lastUpdated": "2026-12-24",
   "project": "VastCore",
   "technicalStandards": {
     "unitScale": "1_unit_eq_1_meter",
@@ -11773,7 +11773,9 @@
         "desert",
         "canyon",
         "savanna",
-        "forest"
+        "forest",
+        "taiga",
+        "coast"
       ],
       "ecologyRole": "deadwood",
       "structureTags": {
@@ -15267,7 +15269,8 @@
         "grassland",
         "meadow",
         "forest",
-        "taiga"
+        "taiga",
+        "alpine"
       ],
       "ecologyRole": "shrub",
       "structureTags": {},

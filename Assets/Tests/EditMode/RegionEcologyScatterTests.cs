@@ -311,6 +311,42 @@ namespace Vastcore.Tests.EditMode
                 Assert.IsTrue(RegionBiomeEcologyProfile.InRing(p.Layers[inst.Layer], RegionChunkRing.Mid));
         }
 
+        private sealed class FlatWoodland : IRegionGroundSampler
+        {
+            public RegionBiome Biome;
+            public float HeightAt(double eastM, double southM) => 120f;
+            public bool TrySample(double eastM, double southM, out RegionGroundSample sample)
+            {
+                sample = new RegionGroundSample { Biome = Biome, Height = 120f, Moisture = .5f };
+                return true;
+            }
+        }
+
+        [Test]
+        public void FlatWoodlands_HaveFourDistinctRolesWithinDrawDistance()
+        {
+            var catalog = RegionPropCatalog.LoadDefault();
+            foreach (var biome in new[] { RegionBiome.Taiga, RegionBiome.Forest })
+            {
+                string id = RegionBiomeEcologyProfile.ProfileIdFor(biome);
+                var profile = RegionBiomeEcologyProfile.Parse(File.ReadAllText(
+                    $"Assets/Resources/RegionMap3D/Biomes/{id}.json"));
+                var pools = RegionEcologyPools.Resolve(profile, catalog);
+                var roles = new HashSet<string>();
+                foreach (var item in RegionEcologyScatter.Build(new FlatWoodland { Biome = biome },
+                    profile, RegionChunkRing.Near, 0, 0, 600, 600, 9u))
+                {
+                    var layer = profile.Layers[item.Layer];
+                    double dx = item.East - 300, dz = item.South - 300;
+                    double reach = Math.Min(300, layer.DrawM);
+                    if (dx * dx + dz * dz > reach * reach || !pools.TryPick(item.Layer, item.VariantHash, out var asset)) continue;
+                    if (layer.Role == "deadwood") Assert.AreEqual("nat_dry_root_log", asset.PropId);
+                    roles.Add(layer.Role);
+                }
+                CollectionAssert.IsSubsetOf(new[] { "tree", "shrub", "deadwood", "pebbles" }, roles, id);
+            }
+        }
+
         [Test]
         public void AllBiomeProfiles_InResources_ParseAndResolveCatalogPools()
         {
@@ -337,7 +373,6 @@ namespace Vastcore.Tests.EditMode
                 Assert.That(p.Id, Is.EqualTo(id));
                 Assert.IsTrue(p.Covers(expectedBiomes[id]), id + " が " + expectedBiomes[id] + " を含まない");
                 Assert.That(RegionBiomeEcologyProfile.ProfileIdFor(expectedBiomes[id]), Is.EqualTo(id));
-                Assert.That(p.Layers.Count, Is.GreaterThanOrEqualTo(3));
 
                 var roles = new HashSet<string>();
                 foreach (RegionEcologyLayer l in p.Layers) Assert.IsTrue(roles.Add(l.Role), id + " の役割重複: " + l.Role);
@@ -345,9 +380,9 @@ namespace Vastcore.Tests.EditMode
                 RegionEcologyPools pools = RegionEcologyPools.Resolve(p, catalog);
                 int resolvedLayers = 0;
                 for (int i = 0; i < pools.Fill.Length; i++)
-                    if (pools.Fill[i] != RegionEcologyFill.Empty) resolvedLayers++;
+                    if (p.Layers[i].Near && pools.Fill[i] != RegionEcologyFill.Empty) resolvedLayers++;
                 // 層を宣言しても部品のタグが無いと空の層になる（2026-12-20 探索 v1 の K4：taiga は木だけ、forest は低木だけだった）
-                Assert.That(resolvedLayers, Is.GreaterThanOrEqualTo(3), id + " のカタログ解決層が 3 未満");
+                Assert.That(resolvedLayers, Is.GreaterThanOrEqualTo(4), id + " の近景で使える役割が 4 未満");
 
                 // 決定性チェック: 同じプロファイル・地面で 2 回同じ配置になる
                 var synthetic = new SyntheticGround();

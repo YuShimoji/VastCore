@@ -74,6 +74,26 @@
       "response": {
         "slope": [0.0, 0.05, 0.55, 0.80]
       }
+    },
+    {
+      "id": "deadwood",
+      "role": "deadwood",
+      "rings": ["near"],
+      "drawM": 160,
+      "lod1M": 40,
+      "spacingM": 18,
+      "density": 0.12,
+      "patchScaleM": 120,
+      "patchContrast": 0.8,
+      "cluster": [1, 2],
+      "clusterRadiusM": 3,
+      "keepOutM": 1.5,
+      "ecotoneM": 12,
+      "capTileM": 32,
+      "capPerTile": 2,
+      "scale": [0.8, 1.2],
+      "maxTiltDeg": 6,
+      "response": { "slope": [-1, 0, 0.3, 0.5] }
     }
   ]
 }
