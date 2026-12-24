@@ -429,7 +429,7 @@ namespace Vastcore.RegionMap
         /// 頂点 (i, j) を正確に (minEastM + i * cell, minSouthM + j * cell) で評価するため、
         /// 隣接チャンクの共有辺は完全に同じ標高値になる。
         /// </summary>
-        private static RegionData BuildDetailData(RegionData region, double minEastM, double minSouthM,
+        internal static RegionData BuildDetailData(RegionData region, double minEastM, double minSouthM,
             float sizeMeters, int n, float cell, out Func<int, int, float> sampleOutside, out RegionChunkWater waterOut,
             out Func<double, double, float, float> sampleDetailHeight, int haloOnly=0)
         {
@@ -481,16 +481,22 @@ namespace Vastcore.RegionMap
             sampleOutside = (x, y) => HeightAt(minEastM + x * (double)cell, minSouthM + y * (double)cell, cell);
             bool useState = RegionSurfaceState.Enabled && data.MesaContactHeight == null;
             float[] bedrockHeights = useState && window != null ? new float[n * n] : height;
+            float step = RegionSurfaceState.StencilStepMeters;
+            float stepRatio = step / cell;
+            int stepCells = (int)Math.Round(stepRatio);
+            bool exactGridStep = Math.Abs(stepRatio - stepCells) < 1e-4f && stepCells >= 1;
+            // The first halo vertex needs one inner row for the normal, or the
+            // entire bedrock stencil when it reads exact grid samples (8 m).
+            int skipStart = haloOnly + (useState && exactGridStep ? stepCells : 1);
+            int skipEnd = n - skipStart;
 
             Parallel.For(0, n, y =>
             {
                 double worldY = minSouthM + y * (double)cell;
                 for (int x = 0; x < n; x++)
                 {
-                    // The inner chunk already exists. Preserve its outermost ring
-                    // for the central differences just outside it.
-                    if (haloOnly>0 && x==haloOnly+1 && y>haloOnly && y<n-1-haloOnly)
-                        x=n-1-haloOnly;
+                    if (haloOnly > 0 && x == skipStart && y >= skipStart && y < skipEnd)
+                        x = skipEnd;
                     int idx = x + y * n;
                     double worldX = minEastM + x * (double)cell;
                     WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
@@ -555,10 +561,6 @@ namespace Vastcore.RegionMap
                 debris = data.Debris = new float[n * n];
                 wetness = data.Wetness = new float[n * n];
             }
-            float step = RegionSurfaceState.StencilStepMeters;
-            float stepRatio = step / cell;
-            int stepCells = (int)Math.Round(stepRatio);
-            bool exactGridStep = Math.Abs(stepRatio - stepCells) < 1e-4f && stepCells >= 1;
             float erosionStrength = region.Spec.ErosionStrength;
             long stateHeightCalls = 0;
             long stateLandVerts = 0;

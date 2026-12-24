@@ -21,6 +21,38 @@ namespace Vastcore.RegionMap.Quality
             region = data;
         }
 
+        // --field-halo --seed 39 --modern --water --streets --relief 1 [--surface-state]
+        // Compare the actual PrepareFields padding with the same vertices in full neighbours.
+        internal static void CheckHalo(RegionData region)
+        {
+            const int left = 105984, top = 150016, n = Size + 1, full = n + 2 * Pad;
+            RegionData Window(int east, int south, int count, int pad) =>
+                RegionChunkBuilder.BuildDetailData(region, east, south, (count - 1) * Step,
+                    count, Step, out _, out _, out _, pad);
+            var halo = Window(left - Pad * Step, top - Pad * Step, full, Pad);
+            int exposure = 0, valid = 0, state = 0;
+            foreach (var (dx, dy) in new[] { (0, -1), (0, 1), (-1, 0), (1, 0) })
+            {
+                var neighbour = Window(left + dx * Size * Step, top + dy * Size * Step, n, 0);
+                for (int depth = 1; depth <= Pad; depth++)
+                for (int along = 0; along < n; along++)
+                {
+                    int x = dx == 0 ? along : dx < 0 ? -depth : Size + depth;
+                    int y = dy == 0 ? along : dy < 0 ? -depth : Size + depth;
+                    int a = x + Pad + (y + Pad) * full;
+                    int b = x - dx * Size + (y - dy * Size) * n;
+                    if (RegionFieldGrid.Valid(halo, a) != RegionFieldGrid.Valid(neighbour, b)) valid++;
+                    if (!RegionSurfaceState.Enabled) continue;
+                    if (halo.Exposure[a] != neighbour.Exposure[b]) exposure++;
+                    if (halo.Soil[a] != neighbour.Soil[b] || halo.Debris[a] != neighbour.Debris[b] ||
+                        halo.Wetness[a] != neighbour.Wetness[b]) state++;
+                }
+                Console.WriteLine($"offset {dx},{dy}: cumulative Exposure={exposure}, other state={state}, Valid={valid}");
+            }
+            Console.WriteLine($"Compared {4 * Pad * n} field halo vertices");
+            if (exposure + valid + state != 0) throw new InvalidDataException("Field halo differs from neighbour");
+        }
+
         RegionChunkData Get(RegionChunkId id)
         {
             if (!chunks.TryGetValue(id, out var c))
