@@ -327,6 +327,7 @@
    "metric": "scale.horizon_angle_p50_deg",
    "probe": "vastcore.terrain",
    "applies_to": {
+    "viewpoint": "ground",
     "biome": [
      "rock",
      "tundra",
@@ -338,7 +339,7 @@
    "fail": 2.0,
    "allowed_fail_share": 0.25,
    "provenance": "agent_proposal",
-   "basis": "地上（目の高さ1.7 m）から72方位を20 kmまで見た地平線の見上げ角の中央値。参照の実測が無いので、本人が「規模感が足りない」と見た2026-12-20の状態の中央値（約2度）を fail の線にした（指摘の状態を下限にする決め方）。",
+   "basis": "山頂の遺構（Monolith）と、Kapos の山地条件を満たさない低平ツンドラを除く。地上（目の高さ1.7 m）から72方位を20 kmまで見た地平線の見上げ角の中央値。参照の実測が無いので、本人が「規模感が足りない」と見た2026-12-20の状態の中央値（約2度）を fail の線にした（指摘の状態を下限にする決め方）。",
    "origin": [
     {
      "date": "2026-12-20",

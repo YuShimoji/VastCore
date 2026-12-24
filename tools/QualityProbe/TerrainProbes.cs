@@ -13,6 +13,8 @@ namespace Vastcore.RegionMap.Quality
         public double EastM;
         public double SouthM;
         public string Origin; // grid | site
+        public bool SummitSite;
+        public int Cell;
         public RegionBiome Biome;
     }
 
@@ -45,7 +47,9 @@ namespace Vastcore.RegionMap.Quality
                 foreach (var site in region.Sites)
                 {
                     if (!IsLand(region, site.MapX, site.MapY)) continue;
-                    list.Add(Make(region, site.MapX, site.MapY, mPerUnit, "site"));
+                    var point = Make(region, site.MapX, site.MapY, mPerUnit, "site");
+                    point.SummitSite = site.Kind == RegionSiteKind.Monolith;
+                    list.Add(point);
                 }
             }
             return list;
@@ -66,13 +70,15 @@ namespace Vastcore.RegionMap.Quality
 
         private static SamplePoint Make(RegionData region, double mx, double my, double mPerUnit, string origin)
         {
+            int cell = region.CellFromMap((float)mx, (float)my);
             return new SamplePoint
             {
                 Label = string.Format(CultureInfo.InvariantCulture, "X{0:F2}Y{1:F2}", mx, my),
                 EastM = mx * mPerUnit,
                 SouthM = my * mPerUnit,
                 Origin = origin,
-                Biome = region.BiomeAtMap((float)mx, (float)my),
+                Cell = cell,
+                Biome = region.Biome[cell],
             };
         }
 
@@ -92,7 +98,7 @@ namespace Vastcore.RegionMap.Quality
     /// </summary>
     internal static class RegionScaleProbe
     {
-        public static void Measure(RegionData region, string tag, MeasurementSink sink, string outDir)
+        public static bool[] Measure(RegionData region, string tag, MeasurementSink sink, string outDir)
         {
             int n = region.Resolution;
             float cell = region.CellMeters;
@@ -107,7 +113,8 @@ namespace Vastcore.RegionMap.Quality
             }
             heights.Sort();
             sink.Add("scale.region.land_share", tag, heights.Count / (double)h.Length, "share");
-            if (heights.Count == 0) return;
+            var mountain = new bool[h.Length];
+            if (heights.Count == 0) return mountain;
             sink.Add("scale.region.land_height_p50_m", tag, Percentile(heights, 0.50), "m");
             sink.Add("scale.region.land_height_p99_m", tag, Percentile(heights, 0.99), "m");
             sink.Add("scale.region.max_height_m", tag, heights[heights.Count - 1], "m");
@@ -130,6 +137,7 @@ namespace Vastcore.RegionMap.Quality
                 float deg = (float)(Math.Atan(Math.Sqrt(gx * gx + gy * gy)) * 180.0 / Math.PI);
                 slope[i] = deg;
                 bool kapos = IsKaposMountain(h[i], deg, ler[i]);
+                mountain[i] = kapos;
                 if (kapos) kaposLand++;
                 RegionBiome b = region.Biome[i];
                 biomeCells[b] = biomeCells.TryGetValue(b, out int c) ? c + 1 : 1;
@@ -168,6 +176,7 @@ namespace Vastcore.RegionMap.Quality
                 where: "陸の面積のうち、バイオームに3Dの生態の層（植生・岩の散布）の定義がある割合");
 
             WriteReliefMap(Path.Combine(outDir, "region-relief7km.png"), region, ler, land);
+            return mountain;
         }
 
         // ツンドラは TemperatureNorth=-3℃ のため低平な北岸平野（標高中央値 187〜247 m）を広く含むので山地判定から除く。
@@ -278,7 +287,7 @@ namespace Vastcore.RegionMap.Quality
             _csv.AppendLine("label,origin,biome,near_height_gap_m,near_normal_gap_deg,near_albedo_jump,near_mid_step_p95_m,near_mid_step_max_m,near_mid_color_delta,mid_height_gap_m,mid_albedo_jump,block_relief_m,fine_rms_m,fine_detail_index,visible_relief_m,near_albedo_step,grid_crease_ratio,near_albedo_line,mid_albedo_line,inner_line_ratio,inner_lines");
         }
 
-        public void Measure(SamplePoint p)
+        public void Measure(SamplePoint p, bool kaposMountain)
         {
             string subject = _tag + "/" + p.Label;
             string where = "biome=" + p.Biome.ToString().ToLowerInvariant() + ";origin=" + p.Origin;
@@ -408,7 +417,10 @@ namespace Vastcore.RegionMap.Quality
             if (coarseRms >= 3.0) _sink.Add("relief.fine_detail_index", subject, detailIndex, "ratio", where, "samples/" + p.Label + "-shade.png");
             _sink.Add("scale.visible_relief_m", subject, visible, "m", where);
             Horizon(p.EastM, p.SouthM, out double horizonP50, out double horizonMax);
-            _sink.Add("scale.horizon_angle_p50_deg", subject, horizonP50, "deg", where);
+            // 判定対象は角度を見る前に地形と地点種別で決める。除外地点も測定値は残す。
+            string viewpoint = p.SummitSite ? "summit" :
+                p.Biome == RegionBiome.Tundra && !kaposMountain ? "low_tundra" : "ground";
+            _sink.Add("scale.horizon_angle_p50_deg", subject, horizonP50, "deg", where + ";viewpoint=" + viewpoint);
             _sink.Add("scale.horizon_angle_max_deg", subject, horizonMax, "deg", where);
             if (coarseRms >= 3.0) _sink.Add("relief.grid_crease_ratio", subject, crease, "ratio", where, "samples/" + p.Label + "-shade.png");
             if (blockRelief >= 200.0)

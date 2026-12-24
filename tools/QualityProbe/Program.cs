@@ -120,7 +120,7 @@ namespace Vastcore.RegionMap.Quality
             }
 
             // 1. 地域全体（規模と適用範囲）
-            RegionScaleProbe.Measure(region, tag, sink, outDir);
+            bool[] mountain = RegionScaleProbe.Measure(region, tag, sink, outDir);
             Console.WriteLine($"  region measured {clock.Elapsed.TotalSeconds:F1}s");
 
             // 2. 地点（継ぎ目と起伏）。格子の各升から陸の点を1つ、加えて地点（遺構など）すべて
@@ -128,7 +128,7 @@ namespace Vastcore.RegionMap.Quality
             var chunkProbe = new ChunkProbe(region, tag, sink, outDir) { Cover = cover };
             foreach (var p in points)
             {
-                chunkProbe.Measure(p);
+                chunkProbe.Measure(p, mountain[p.Cell]);
                 Console.WriteLine($"  {p.Label} {clock.Elapsed.TotalSeconds:F1}s");
             }
             chunkProbe.WriteEvidence();
