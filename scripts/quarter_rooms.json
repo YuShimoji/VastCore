@@ -1,0 +1,77 @@
+{
+  "base": "ConnectedResidentialQuarter/layout.json",
+  "source": "ConnectedResidentialQuarter/build-quarter.py (ground, structure, garden, furnishings); part names resolve to layout.json asset and source",
+  "comparisons": {
+    "wider-aisle": {"dining.aisle": 3.0},
+    "closer-hedge": {"cycle.spacing": 0.7}
+  },
+  "seeding": "null means deterministic geometry without random choices. Garden seeds drive shrub rotation and size.",
+  "decision": "Preview candidates only. No change to the product scene or asset acceptance.",
+  "finishes": {
+    "ash": {"slot":"Timber","tint":"#D6B487","smoothness":0.28},
+    "walnut": {"slot":"Timber","tint":"#774832","smoothness":0.36},
+    "moss": {"slot":"Textile warm grey","tint":"#65745A","smoothness":0.08},
+    "indigo": {"slot":"Textile warm grey","tint":"#445673","smoothness":0.09}
+  },
+  "dining": {
+    "use": "West communal dining, paired seats in two banks flanking the serving aisle",
+    "source": "Cafe table 1, Cafe chair 1 -1, Cafe chair 1 +1, Cafe rear sideboard, Cafe pendant 2 and 3",
+    "seed": null,
+    "origin": [-20.5,-6],
+    "parameters": {
+      "width": {"type":"float","unit":"m between sideboard axes","default":7,"range":[6.5,7.5]},
+      "columns": {"type":"int","unit":"sets per bank","default":3,"range":[2,3]},
+      "pitch": {"type":"float","unit":"m","default":2.5,"range":[2.2,2.8]},
+      "aisle": {"type":"float","unit":"m between table edges","default":2.5,"range":[2,3]},
+      "diameter": {"type":"float","unit":"m","default":0.78,"range":[0.71,0.85]},
+      "finish": {"type":"enum","unit":"material","default":"ash","range":["ash","walnut"]}
+    }
+  },
+  "reading": {
+    "use": "East reading lounge, sofa and return chairs around a low table, separate lamp and shelves",
+    "source": "Common room lounge, Common room reading chair, Common room long table, Common room reading lamp, Common room window shelf",
+    "seed": null,
+    "origin": [19.5,0.3],
+    "parameters": {
+      "depth": {"type":"float","unit":"m from table to shelving","default":2.5,"range":[2.1,2.9]},
+      "span": {"type":"float","unit":"m between sofa and chair axes","default":3.2,"range":[2.8,3.6]},
+      "seats": {"type":"int","unit":"chairs","default":2,"range":[1,2]},
+      "fabric": {"type":"enum","unit":"material","default":"moss","range":["moss","indigo"]}
+    }
+  },
+  "terrace": {
+    "use": "Short west flower bed with a tea table on each side of a turn into the cafe",
+    "source": "Bed 1 planting 1, Courtyard canopy 1, Cafe table 1, Cafe chair 1 -1, Cafe chair 1 +1, Cafe-side flower bed clusters",
+    "seed": 372,
+    "bed": 1,
+    "treeYaw": 180,
+    "tables": [[-5.8,-2.7],[-4,-0.55]],
+    "parameters": {
+      "spacing": {"type":"float","unit":"m","default":0.85,"range":[0.65,1.0]},
+      "crownWidth": {"type":"float","unit":"horizontal tree scale","default":0.80,"range":[0.75,0.95]},
+      "branchHeight": {"type":"float","unit":"vertical tree scale including trunk","default":0.82,"range":[0.75,0.95]}
+    }
+  },
+  "cycle": {
+    "use": "Long east shade bed, parallel bicycle parking and a rest bench beyond the north turn",
+    "source": "Bed 4 planting 1, Courtyard canopy 4, Cafe cycle stand, Cafe parked bicycle, Garden bench 4",
+    "seed": 374,
+    "bed": 4,
+    "treeYaw": 0,
+    "rackOrigin": [3.2,16.5],
+    "parameters": {
+      "spacing": {"type":"float","unit":"m","default":1.15,"range":[0.7,1.4]},
+      "crownWidth": {"type":"float","unit":"horizontal tree scale","default":1.0,"range":[0.92,1.1]},
+      "branchHeight": {"type":"float","unit":"vertical tree scale including trunk","default":1.05,"range":[0.92,1.1]},
+      "racks": {"type":"int","unit":"stands","default":2,"range":[1,2]}
+    }
+  },
+  "views": [
+    {"id":"meal","eye":[-12,1.64,-6],"look":[-19,1,-6],"fov":65},
+    {"id":"books","eye":[15.8,1.64,3.5],"look":[19.5,1,0.3],"fov":65},
+    {"id":"outdoor-seating","eye":[-2,1.64,-4.6],"look":[-5,0.8,-1.7],"fov":72},
+    {"id":"tea","eye":[-2,1.64,-4.6],"look":[-5,0.8,-8.8],"fov":72},
+    {"id":"bikes","eye":[1.4,1.64,18],"look":[4.7,1,13],"fov":72}
+  ],
+  "routeXZ": [[0,-24],[0,-6],[-2,-6],[-2,-3],[-3.5,-3],[-3.5,-6],[-8,-6],[-13,-6],[-18,-6],[-8,-6],[0,-6],[0,6],[1.4,6],[1.4,17],[1.4,6],[8,6],[10.4,6],[10.4,2.8],[16,2.8],[16,0.3],[16,2.8],[10.4,2.8],[10.4,6],[0,6],[0,-24]]
+}
