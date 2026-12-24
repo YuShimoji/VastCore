@@ -61,15 +61,29 @@ $smokeArgs = $playerArgs + @(
 if ($TraceGraphicsStates) { $smokeArgs += @('-traceGraphicsStates', "`"$(Join-Path $Out 'explore-Direct3D12.graphicsstate')`"") }
 Write-Host "Player: $Exe"
 Write-Host "出力:   $Out"
-# 隠れたウィンドウは描画されず、草や着地の負荷が出ない（2026-12-14）。通常のウィンドウで開く
-$p = Start-Process -FilePath $Exe -ArgumentList $smokeArgs -PassThru
-if (-not $p.WaitForExit($TimeoutMinutes * 60 * 1000)) {
-  Stop-Process -Id $p.Id -Force
+# 古い Player は音が出る。Unity の起動時処理に消音が登録されたビルドだけを起動する。
+$Exe = (Resolve-Path -LiteralPath $Exe).Path
+$manifest = Join-Path (Split-Path $Exe) "$([IO.Path]::GetFileNameWithoutExtension($Exe))_Data\RuntimeInitializeOnLoads.json"
+$mute = if (Test-Path -LiteralPath $manifest) {
+  (Get-Content -LiteralPath $manifest -Raw -Encoding utf8 | ConvertFrom-Json).root | Where-Object {
+    $_.assemblyName -eq 'Vastcore.RegionMap' -and $_.className -eq 'RegionExplorationSmoke' -and
+      $_.methodName -eq 'MuteExplorationSmokeBeforeSceneLoad' -and $_.loadTypes -eq 1 # BeforeSceneLoad
+  }
+}
+if (!$mute) {
+  throw '消音対応を確認できない Player。先に -Mode build で組み直してください。'
+}
+# 非表示・最小化では描画負荷が出ない。入力用に切り替えない別デスクトップ上に通常の窓を作る。
+if (!('ExplorationDesktop' -as [type])) {
+  Add-Type -Path "$PSScriptRoot\ExplorationDesktop.cs", "$PSScriptRoot\ExplorationAudioMeter.cs"
+}
+$code = [ExplorationDesktop]::Run($Exe, ($smokeArgs -join ' '), $TimeoutMinutes * 60000)
+if ($null -eq $code) {
   Write-Host "時間切れ（$TimeoutMinutes 分）。Player を止めた。ログ: $log"
   exit 2
 }
 $results = Join-Path $Out 'results.md'
 if (Test-Path -LiteralPath $results) { Get-Content -LiteralPath $results -Encoding utf8 | Write-Host }
 else { Write-Host "results.md が無い。ログ: $log"; exit 2 }
-Write-Host "exit code: $($p.ExitCode)"
-exit $p.ExitCode
+Write-Host "exit code: $code"
+exit $code

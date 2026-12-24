@@ -83,6 +83,14 @@ namespace Vastcore.RegionMap
         private readonly List<string> _diveSpikes = new List<string>();
         private bool _listening;
 
+        // The launcher checks this method name to reject older, audible Players.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void MuteExplorationSmokeBeforeSceneLoad()
+        {
+            if (!string.IsNullOrEmpty(Argument("-explorationSmoke", "")))
+                AudioListener.volume = 0f;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void StartRequestedRun()
         {
