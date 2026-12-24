@@ -77,6 +77,21 @@ python scripts/quality/judge.py check --criteria docs/quality/criteria.json --co
 
 要るもの: .NET SDK 9 以上（8 でも可。`run.py` が自動で読み替える。J 端末は SDK 10 が `%USERPROFILE%\.dotnet` にあり PATH に無いので、先に `$env:PATH = "$HOME\.dotnet;$env:PATH"; $env:DOTNET_ROOT = "$HOME\.dotnet"`）、Python 3.9 以上。出力は既定で `D:/AI-Runs/VastCore/quality/<日時>-seed<seed>/`（D: が無い端末は `artifacts/quality/`）。
 
+### 元カードの候補から再開する
+
+同じ出力先と元カードの候補コミットを指定する。例はリポジトリ直下から実行。出力は Git 管理外に置き、カードには元 ID・実行 ID・保存先を残す。
+
+```text
+python scripts/quarter_rooms.py --comparisons --output artifacts/quality/VC-018/VC-012 --card VC-012 --candidate 52555fa9 --device J --resume
+python scripts/check-prop-usage.py --out artifacts/quality/VC-018/VC-011 --card VC-011 --candidate aadcc1f0 --device J --resume
+python scripts/quality/run.py --inspect --out artifacts/quality/VC-018
+```
+
+- 品質測定も `--out` と同じ4引数で再開できる。比較版・seed・測定工程ごとに入力と証拠のハッシュを確認し、判定は毎回実行する。候補版は来歴、依存ファイルのハッシュは実際に使った入力。独立試験は `--independent` と別出力先を使う。同じ seed の反復は省略しない。
+- 探索版の担当は `exploration-player.ps1 -Mode smoke` に `-EvidenceCard VC-013 -Candidate 7490f791 -Device J -Out <空の出力先>` を追加できる。中断時は記録を確認して別の空の出力先で全周を取り直す。従来の専有・消音条件は同じ。
+- 過去の資料は `run.py --reference <撮影フォルダー・測定フォルダー・失敗ログ・元カードのいずれか> --out <記録専用の別フォルダー> --card <ID> --candidate <版> --device J` で参照する。開始記録のない画像は参考のみ。描画なし・失敗・欠落は不採用。
+- VPR-017 と REC-099/101 は `--inspect` の JSON Lines（各工程の `evidence.json` と所在・検査理由）を共用できる。終了値は全件技術通過で0、参考・中断・失敗・欠落を含めば1、記録なしは2。現入力との照合は元のコマンドで行う。`stage` の技術通過はその工程に限る。`visual_improvement`・`owner_accepted`・`product_applied` は別々で、未確認は null。
+
 ## 担当の分け方
 
 | 担当 | すること |

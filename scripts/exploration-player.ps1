@@ -21,7 +21,11 @@ param(
   # Assets/StreamingAssets/RegionMap/ に置いて組み直すと、起動時に温める（K8）。-NoWarmup で温めを切る
   [switch]$TraceGraphicsStates,
   [switch]$NoWarmup,
-  [int]$TimeoutMinutes = 20
+  [int]$TimeoutMinutes = 20,
+  # smoke のみ。毎回空の出力先で全周を実行し、開始と終了の記録を残す。
+  [string]$EvidenceCard = '',
+  [string]$Candidate = '',
+  [string]$Device = $env:COMPUTERNAME
 )
 
 $ErrorActionPreference = 'Stop'
@@ -77,7 +81,18 @@ if (!$mute) {
 if (!('ExplorationDesktop' -as [type])) {
   Add-Type -Path "$PSScriptRoot\ExplorationDesktop.cs", "$PSScriptRoot\ExplorationAudioMeter.cs"
 }
+if ($EvidenceCard) {
+  $receipt = @("$PSScriptRoot/quality/evidence.py", '--card', $EvidenceCard, '--candidate', $Candidate,
+    '--device', $Device, '--out', $Out)
+  & python @receipt --player $Exe --launch ($smokeArgs -join ' ')
+  if ($LASTEXITCODE -ne 0) { throw '試験の開始を記録できません。候補版と空の出力先を確認してください。' }
+}
 $code = [ExplorationDesktop]::Run($Exe, ($smokeArgs -join ' '), $TimeoutMinutes * 60000)
+if ($EvidenceCard) {
+  $exitStatus = if ($null -eq $code) { 2 } else { $code }
+  & python @receipt --exit-code $exitStatus
+  if ($LASTEXITCODE -ne 0 -and $code -eq 0) { exit 2 }
+}
 if ($null -eq $code) {
   Write-Host "時間切れ（$TimeoutMinutes 分）。Player を止めた。ログ: $log"
   exit 2

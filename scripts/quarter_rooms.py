@@ -13,6 +13,7 @@ import argparse
 import ast
 import json
 import random
+import re
 from copy import deepcopy
 from pathlib import Path
 
@@ -157,15 +158,19 @@ def generate(table, overrides=None):
 
 
 def main():
+    from quality import evidence
+
     parser = argparse.ArgumentParser(description=__doc__)
+    evidence.options(parser)
     parser.add_argument("--table", type=Path, default=TABLE)
     parser.add_argument("--output", required=True, type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--comparisons", action="store_true")
     mode.add_argument("--set", action="append", default=[], metavar="zone.field=value")
     args = parser.parse_args()
+    evidence.configure(parser, args)
     output = args.output.resolve()
-    if output.is_relative_to(ROOT):
+    if output.is_relative_to(ROOT) and not (args.card and output.is_relative_to(ROOT / "artifacts/quality")):
         parser.error("Stage outside the checkout to protect the original package")
     overrides = {}
     for entry in args.set:
@@ -176,13 +181,39 @@ def main():
             overrides[key] = value
     table = read(args.table)
     cases = {"baseline": {}, **table["comparisons"]} if args.comparisons else {"": overrides}
+    if args.card:
+        base = PACKAGES / table["base"]
+        source = read(base)
+        assets = set()
+        for part in source["parts"]:
+            for key in ("asset", "lod1", "lod2"):
+                if part.get(key):
+                    path = (ROOT if part[key].startswith("Assets/") else base.parent) / part[key]
+                    assets.add(path)
+                    if path.suffix == ".prefab":
+                        mesh = Path(str(path).replace("Prefabs", "Meshes")).with_suffix(".asset")
+                        if mesh.exists():
+                            assets.add(mesh)
+        for path in re.findall(r'"(Assets/[^"]+)"', json.dumps([source, table["finishes"]])):
+            assets.add(ROOT / path)
+        common = dict(code=evidence.files([Path(__file__), base.parent / "build-quarter.py"]),
+                      assets=evidence.files(assets), base=evidence.digest(base),
+                      recipe=evidence.fingerprint({k: v for k, v in table.items() if k != "comparisons"}),
+                      seed={k: table[k]["seed"] for k in ("cycle", "terrace")})
     for name, changes in cases.items():
         target = (output / name).resolve()
         if not target.is_relative_to(output):
             parser.error("Comparison folder must be under the output directory")
+        if args.card:
+            stage = evidence.Stage(args, target, "layout", dict(common, variant=name, settings=changes),
+                                   [target / "layout.json"], "walk and capture matching views")
+            if not stage.begin():
+                continue
         layout = generate(table, changes)
         target.mkdir(parents=True, exist_ok=True)
         (target / "layout.json").write_text(json.dumps(layout, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        if args.card:
+            stage.finish(True, views=layout["views"], light=layout["atmosphere"], route=layout["walk"])
 
 
 if __name__ == "__main__":

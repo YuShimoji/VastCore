@@ -13,11 +13,14 @@
 from __future__ import annotations
 
 import argparse
+from copy import copy
 import re
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+
+import evidence
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -53,7 +56,22 @@ def main(argv=None) -> int:
     ap.add_argument("--only", help="地形の被覆（DS-017）の組だけ測る（surface,sharp,cover,scatter のカンマ区切り）。盤・素材・被覆の集計は回さない")
     ap.add_argument("--mid", action="store_true", help="中間層の試作（DS-017 6 節）を入れて測る。盤は書き換えない")
     ap.add_argument("--surface-state", action="store_true", help="地表の状態（DS-017 7.2、VGS-006）を有効にして測る。盤は書き換えない")
+    evidence.options(ap)
+    action = ap.add_mutually_exclusive_group()
+    action.add_argument("--inspect", action="store_true", help="Check evidence under --out without running probes")
+    action.add_argument("--reference", type=Path, help="Index an existing capture, quality directory or failure log")
     a = ap.parse_args(argv)
+    evidence.configure(ap, a)
+    if a.inspect or a.reference:
+        if not a.out:
+            ap.error("Specify --out")
+        if a.inspect:
+            return evidence.inspect(a.out)
+        if not a.card:
+            ap.error("Specify --card and --candidate")
+        return evidence.reference(a, a.reference.resolve(), a.out)
+    if a.resume and not a.out:
+        ap.error("--resume requires a stable --out")
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     base = Path("D:/AI-Runs/VastCore/quality") if Path("D:/").exists() else REPO / "artifacts" / "quality"
@@ -62,6 +80,9 @@ def main(argv=None) -> int:
     tfm = dotnet_tfm_args()
     if tfm is None:
         return 2
+    if a.card:
+        # A board-only commit must not change the binary's informational version.
+        tfm.append("-p:IncludeSourceRevisionInInformationalVersion=false")
     if run(["dotnet", "build", "tools/QualityProbe", "-c", "Release", "-v", "q", "-nologo", *tfm]).returncode != 0:
         return 2
     dlls = sorted((REPO / "artifacts/quality-probe/bin/Release").glob("net*/QualityProbe.dll"), key=lambda p: p.stat().st_mtime)
@@ -70,9 +91,54 @@ def main(argv=None) -> int:
         return 2
     if a.seeds:
         root = a.out or base / stamp
-        codes = [measure(a, dlls[-1], commit, seed, root / f"seed{seed}") for seed in dict.fromkeys(a.seeds)]
+        codes = []
+        counts = {}
+        for seed in a.seeds:
+            counts[seed] = counts.get(seed, 0) + 1
+            repeat = counts[seed]
+            run_args = copy(a)
+            if a.seeds.count(seed) > 1:
+                run_args.independent = True
+            suffix = "" if repeat == 1 else f"-repeat{repeat}"
+            codes.append(measure(run_args, dlls[-1], commit, seed, root / f"seed{seed}{suffix}"))
         return max(codes)
     return measure(a, dlls[-1], commit, a.seed, a.out or base / f"{stamp}-seed{a.seed}")
+
+
+def probe_inputs(name, cmd, out):
+    # Commit labels and output locations are provenance, not probe inputs.
+    if name == "terrain":
+        return dict(code=evidence.digest(cmd[1]), settings=cmd[2:cmd.index("--out")] + cmd[cmd.index("--commit") + 2:],
+                    seed=cmd[3], runtime=subprocess.check_output(["dotnet", "--list-runtimes"], text=True))
+    if name == "coverage":
+        return dict(code=evidence.digest(REPO / cmd[1]), terrain=evidence.digest(out / "terrain/measurements.json"),
+                    recipe=evidence.files([REPO / "docs/quality/coverage-map.json",
+                                           REPO / "docs/02_design/environment-readiness.json"]))
+    from probe_assets import IMAGE_EXT
+    extensions = IMAGE_EXT | {".mat", ".fbx", ".meta"}
+    return dict(code=evidence.digest(REPO / cmd[1]),
+                recipe=evidence.files([REPO / "docs/02_design/environment-props-catalog.json",
+                                       REPO / "docs/quality/criteria.json",
+                                       REPO / "Assets/Resources/RegionMap3D/RegionPropAssetRegistry.asset"]),
+                assets=evidence.files(p for p in (REPO / "Assets").rglob("*")
+                                      if p.suffix.lower() in extensions and p.is_file()))
+
+
+def run_probe(a, out, name, cmd):
+    if not a.card:
+        return run(cmd).returncode == 0
+    folder = out / name
+    outputs = [folder / "measurements.json"]
+    if name == "assets":
+        outputs.append(folder / "assets.csv")
+    stage = evidence.Stage(a, folder, name, probe_inputs(name, cmd, out), outputs, "continue quality run")
+    if name == "coverage":
+        terrain = out / "terrain/measurements.json"
+        stage.data["upstream"] = {str(terrain): stage.data["inputs"]["terrain"]}
+    if not stage.begin():
+        return True
+    code = run(cmd).returncode
+    return stage.finish(code == 0, f"exit {code}" if code else "")
 
 
 def measure(a, dll, commit, seed, destination):
@@ -93,16 +159,17 @@ def measure(a, dll, commit, seed, destination):
         probe += ["--only", a.only]
         a.no_board = True
         a.no_assets = True
-    if run(probe).returncode != 0:
+    if not run_probe(a, out, "terrain", probe):
         return 2
     measurements = [out / "terrain/measurements.json"]
-    if not a.only and run([sys.executable, "scripts/quality/probe_coverage.py", "--terrain", out / "terrain/measurements.json",
-            "--out", out / "coverage"]).returncode != 0:
+    if not a.only and not run_probe(a, out, "coverage", [sys.executable, "scripts/quality/probe_coverage.py",
+            "--terrain", out / "terrain/measurements.json", "--out", out / "coverage"]):
         return 2
     if not a.only:
         measurements.append(out / "coverage/measurements.json")
     if not a.no_assets:
-        if run([sys.executable, "scripts/quality/probe_assets.py", "--out", out / "assets", "--commit", commit]).returncode != 0:
+        if not run_probe(a, out, "assets", [sys.executable, "scripts/quality/probe_assets.py",
+                "--out", out / "assets", "--commit", commit]):
             return 2
         measurements.append(out / "assets/measurements.json")
 
@@ -120,7 +187,20 @@ def measure(a, dll, commit, seed, destination):
         cmd += ["--previous", previous]
     if not a.no_board and not a.seeds:
         cmd += ["--board", "docs/quality/BOARD.md"]
+    if a.card:
+        # Always re-judge. The previous run, board and criteria may have changed.
+        inputs = dict(seed=seed, measurements=evidence.files(measurements),
+                      code=evidence.digest(REPO / cmd[1]), recipe=evidence.files([REPO / cmd[3], REPO / cmd[5]]),
+                      previous=evidence.digest(previous) if previous else None)
+        stage = evidence.Stage(a, out / "judgment", "judgment", inputs,
+                               [out / "judgment/judgment.json", out / "judgment/report.md"], "review results")
+        stage.data["upstream"] = {str(p): evidence.digest(p) for p in measurements}
+        stage.resume = False
+        stage.begin()
     code = run(cmd).returncode
+    if a.card:
+        if not stage.finish(code == 0, f"judge exit {code}" if code else "") and not code:
+            return 2
     print(f"結果: {out / 'judgment/report.md'}（直しの票は {out / 'judgment/fix-cards'}）")
     return code
 

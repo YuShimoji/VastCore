@@ -1,6 +1,7 @@
 """Check DS-011 prop metadata and the per-file legacy reference ledger."""
 
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -167,16 +168,40 @@ def self_test():
 
 
 def main():
+    from quality import evidence
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true")
-    if parser.parse_args().self_test:
+    parser.add_argument("--out", type=Path)
+    evidence.options(parser)
+    args = parser.parse_args()
+    evidence.configure(parser, args)
+    if args.self_test:
         self_test()
         return 0
     root = Path(__file__).resolve().parents[1]
     path = root / "docs/02_design/environment-props-catalog.json"
     catalog = json.loads(path.read_text(encoding="utf-8-sig"))
+    if args.card:
+        if not args.out:
+            parser.error("--card requires --out")
+        scan = catalog["legacyLedger"]["scan"]
+        inputs = dict(code=evidence.digest(Path(__file__)), recipe=evidence.digest(path),
+                      assets=evidence.fingerprint({name: hashlib.sha256(data).hexdigest()
+                                                   for name, data in scan_files(root, scan)}))
+        report = args.out / "prop-usage.json"
+        stage = evidence.Stage(args, args.out, "prop-usage", inputs, [report],
+                               "check VC-013 strict rendered smoke for all 11 landings, K4 minimum and K5 delta"
+                               if args.card == "VC-011" and args.candidate.startswith("aadcc1f0")
+                               else "review prop usage")
+        if not stage.begin():
+            return 0
     matrix_errors, done = check_matrix(catalog)
     errors = check(root, catalog) + matrix_errors
+    if args.card:
+        report.write_text(json.dumps(dict(props=len(catalog["props"]), complete=done, errors=errors),
+                                     ensure_ascii=False, indent=2), encoding="utf-8")
+        stage.finish(not errors, "; ".join(errors))
     if errors:
         for error in errors:
             print("FAIL:", error)
