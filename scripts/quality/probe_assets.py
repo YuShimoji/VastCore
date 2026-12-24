@@ -228,7 +228,9 @@ def measure_fbx(path: Path):
             if c and c.props and isinstance(c.props[0], bytes) and c.props[0]:
                 tex_files.append(c.props[0].decode("utf-8", "replace"))
                 break
-    return {"dims": dims, "tris": tris, "has_uv": has_uv, "textures": tex_files, "unit_cm": unit_cm}
+    slots = [n.props[1].split(b"\x00")[0].decode("utf-8", "replace")
+             for n in objects.all("Material") if len(n.props) > 1 and isinstance(n.props[1], bytes)]
+    return {"material_slots": slots, "dims": dims, "tris": tris, "has_uv": has_uv, "textures": tex_files, "unit_cm": unit_cm}
 
 
 def image_size(path: Path):
@@ -446,6 +448,28 @@ def measure_density(rows, limit):
                 r["density_side"] = "coarse" if resid < 0 else "dense"
 
 
+def read_registry(path: Path):
+    # 目録の部品 → 実際の FBX（RegionPropAssetRegistry の Lod0/Lod1/Lod2）
+    registry = []
+    if path.exists() and not is_lfs_pointer(path):
+        cat_id = None
+        variant = None
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            m = re.match(r"\s*CatalogId: (\S+)", line)
+            if m:
+                cat_id = m.group(1)
+                continue
+            m = re.match(r"\s*- Variant: (.+)", line)
+            if m:
+                variant = {"catalog": cat_id, "variant": m.group(1).strip(), "lod0": None, "lod1": None, "lod2": None}
+                registry.append(variant)
+                continue
+            m = re.match(r"\s*(Lod[012]): \{fileID: -?\d+(?:, guid: ([0-9a-f]{32}))?", line)
+            if m and variant is not None:
+                variant[m.group(1).lower()] = m.group(2)
+    return registry
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", type=Path, default=Path("Assets"))
@@ -469,24 +493,7 @@ def main(argv=None) -> int:
             for vname, vd in (p.get("variantDimensionsM") or {}).items():
                 if vd:
                     catalog_variants[(cid, vname.lower())] = max(float(vd.get(k, 0)) for k in ("x", "y", "z"))
-    # 目録の部品 → 実際の FBX（RegionPropAssetRegistry の Lod0・Lod1）
-    registry = []
-    if a.registry.exists() and not is_lfs_pointer(a.registry):
-        cat_id = None
-        variant = None
-        for line in a.registry.read_text(encoding="utf-8", errors="replace").splitlines():
-            m = re.match(r"\s*CatalogId: (\S+)", line)
-            if m:
-                cat_id = m.group(1)
-                continue
-            m = re.match(r"\s*- Variant: (.+)", line)
-            if m:
-                variant = {"catalog": cat_id, "variant": m.group(1).strip(), "lod0": None, "lod1": None}
-                registry.append(variant)
-                continue
-            m = re.match(r"\s*(Lod[01]): \{fileID: -?\d+(?:, guid: ([0-9a-f]{32}))?", line)
-            if m and variant is not None:
-                variant[m.group(1).lower()] = m.group(2)
+    registry = read_registry(a.registry)
 
     guid_index = build_guid_index(a.root)
     rows, pointers, unreadable = [], 0, 0
@@ -531,6 +538,7 @@ def main(argv=None) -> int:
             "texel_density": tex / extent if tex and extent > 0 else 0.0,
             "catalog_extent_m": catalog.get(fbx.stem.lower()),
             "materials": len(mats),
+            "material_slots": json.dumps(m["material_slots"], ensure_ascii=False),
             "untextured_share": untextured,
         })
 
@@ -620,7 +628,7 @@ def main(argv=None) -> int:
     doc = {
         "kit": "quality-kit/1",
         "probe": "vastcore.assets",
-        "probe_version": "2",
+        "probe_version": "3",
         "measured_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "run": {"root": str(a.root), "fbx": str(len(rows)), "lfs_pointers": str(pointers),
                 "unreadable": str(unreadable), "commit": a.commit, "density_coverage": coverage},

@@ -15,6 +15,12 @@
    "haiku": true,
    "what": "scripts/quality/probe_coverage.py。バイオームの面積と環境パッケージの組み込み"
   },
+  "vastcore.prop_gate": {
+   "command": "python scripts/quality/prop_gate.py",
+   "unity": false,
+   "haiku": true,
+   "what": "DS-018 変種ごとの材質・出所・カタログ整合"
+  },
   "vastcore.assets": {
    "command": "python scripts/quality/run.py",
    "unity": false,
@@ -420,6 +426,57 @@
     "owner": "upper",
     "where": "Assets/Scripts/RegionMap/Core/RegionBiomeEcology.cs と Assets/Resources/RegionMap3D/Biomes/",
     "approach": "定義の無いバイオーム（砂漠・サバンナなど）の生態の層を足す"
+   }
+  },
+  {
+   "id": "prop.material",
+   "kind": "consistency",
+   "title": "焼き込み材質が自分の絵を使う",
+   "metric": "prop.material_errors",
+   "probe": "vastcore.prop_gate",
+   "direction": "max",
+   "fail": 0,
+   "provenance": "agent_proposal",
+   "basis": "DS-018 §2。BakedDomains・BakedNature と登録画像、基本色、切り抜きの不一致数。",
+   "priority": 2,
+   "fix": {
+    "owner": "upper",
+    "where": "RegionPropAssets.cs / RegionPropAssetRegistry.asset",
+    "approach": "prop-gate の該当行の詳細を確認して直す"
+   }
+  },
+  {
+   "id": "prop.source",
+   "kind": "consistency",
+   "title": "出所・ライセンス・SHA-256 が記録されている",
+   "metric": "prop.source_errors",
+   "probe": "vastcore.prop_gate",
+   "direction": "max",
+   "fail": 0,
+   "provenance": "agent_proposal",
+   "basis": "DS-018 §2。モデルと参照画像のうち、記録が不足するファイル数。",
+   "priority": 2,
+   "fix": {
+    "owner": "upper",
+    "where": "model-source.json / texture-source.json",
+    "approach": "prop-gate の該当行の詳細を確認して直す"
+   }
+  },
+  {
+   "id": "prop.usage",
+   "kind": "consistency",
+   "title": "カタログ・旧式参照・worldMatrix が整合する",
+   "metric": "prop.usage_errors",
+   "probe": "vastcore.prop_gate",
+   "direction": "max",
+   "fail": 0,
+   "provenance": "agent_proposal",
+   "basis": "DS-018 §2。check-prop-usage.py のエラー数。",
+   "priority": 2,
+   "fix": {
+    "owner": "upper",
+    "where": "docs/02_design/environment-props-catalog.json",
+    "approach": "prop-gate の該当行の詳細を確認して直す"
    }
   },
   {

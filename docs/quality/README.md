@@ -31,6 +31,12 @@
 | モデルの測定 | `scripts/quality/probe_assets.py` | FBX（バイナリ）を直接読み、大きさ・面の細かさ・UV・マテリアル。目録（DS-011）と LOD との食い違い |
 | 1コマンド | `scripts/quality/run.py` | 測定3つ → 判定 → 盤の更新（約50秒） |
 
+## prop の変種別判定（DS-018）
+
+リポジトリ直下で `python scripts/quality/prop_gate.py` を実行する。出力は `D:/AI-Runs/VastCore/prop-gate/<日時>/prop-gate.json` と同名の CSV。`--ids nat_meadow_forb,nat_meadow_leafy_shrub` または `--ids 品目ID/変種名` で表示を絞れる。入力を変えていない場合だけ `--assets <測定先>/assets` で材質名入りの測定を再利用できる。未コミットの変更は検出しない。
+
+JSON の `rows` は目録の `meshVariants` ごとに1行。登録名は `registeredVariant` に残し、登録表だけの変種も `catalogVariant=false` で併記する。`checks` の比較なし（6件未満）と検査なしは総合判定 `verdict` で警告扱い。登録やモデルが欠けた行は未判定。出所はファイルに対応する記録の有無と形式を調べる。ハッシュの再計算や採用状態の変更は行わない。
+
 ## 面密度の比較範囲
 
 `assets.csv` の各行から、同じ `density_group` の行を集めると比較相手（`density_group_size` は自身込み）が分かる。全群とも近景で LOD0 が表示される距離を対象とし、LOD 表記なしは単体の原寸モデルとして扱う。パッケージの LOD ペアは画面高比が各配置の lod0ScreenHeight 以上（未指定時 0.10）。切替距離は配置側に従う（目録の草原広葉樹は 0〜60 m、海岸低木は 0〜18 m）。50 m はモデルの最大寸法で、カメラ距離とは別。遠景・下位 LOD と寸法超過を回帰前に除き、6 件未満・用途不明は未判定。理由は `density_status`、盤にはその集計を残す。
