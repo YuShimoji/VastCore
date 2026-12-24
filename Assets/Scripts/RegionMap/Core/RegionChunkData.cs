@@ -261,11 +261,14 @@ namespace Vastcore.RegionMap
             int n = Math.Max(17, spec.Resolution);
             float cell = sizeMeters / (n - 1);
 
+            RegionChunkRingSpec near = planner.GetSpec(RegionChunkRing.Near);
+            int nearResolution = Math.Max(17, near.Resolution);
+            float nearCell = near.ChunkMeters / (nearResolution - 1);
             Func<int, int, float> sampleOutside;
             RegionChunkWater water;
-            Func<double, double, float, float> sampleDetailHeight = null;
+            Func<double, double, float, float> sampleDetailHeight;
             RegionData terrainData = id.Ring == RegionChunkRing.Far
-                ? BuildFarData(region, minEastM, minSouthM, sizeMeters, n, out sampleOutside, out water)
+                ? BuildFarData(region, minEastM, minSouthM, sizeMeters, n, nearCell, out sampleOutside, out water, out sampleDetailHeight)
                 : BuildDetailData(region, minEastM, minSouthM, sizeMeters, n, cell, out sampleOutside, out water, out sampleDetailHeight);
 
             RegionStreetNetwork streets = null;
@@ -314,11 +317,8 @@ namespace Vastcore.RegionMap
                 (float, float, float)? groundPattern = null;
                 Func<int, int, float> sampleGroundSlope = null;
                 Func<int, int, float> sampleCoverSlope = null;
-                if (id.Ring != RegionChunkRing.Far)
+                // All rings use the same physical scale for grain and rock coverage.
                 {
-                    RegionChunkRingSpec near = planner.GetSpec(RegionChunkRing.Near);
-                    int nearResolution = Math.Max(17, near.Resolution);
-                    float nearCell = near.ChunkMeters / (nearResolution - 1);
                     float SlopeAt(int x, int y, float step)
                     {
                         double east = minEastM + x * (double)cell;
@@ -346,14 +346,13 @@ namespace Vastcore.RegionMap
                         return (float)Math.Sqrt(gx * gx + gy * gy);
                     }
 
-                    if (id.Ring == RegionChunkRing.Mid)
+                    if (id.Ring != RegionChunkRing.Near)
                     {
                         groundPattern = (near.ChunkMeters, nearCell, RegionGenerator.RiverThreshold(nearResolution));
                         sampleGroundSlope = (x, y) => SlopeAt(x, y, nearCell);
                     }
 
                     // Rock outcrops have a wider footprint than individual steep faces.
-                    // Use the same physical span in both rings, including across chunk edges.
                     sampleCoverSlope = (x, y) => SlopeAt(x, y, nearCell * 4f);
                 }
                 albedo = RegionMapRenderer.Render(terrainData, plain, id.X * (n - 1), id.Z * (n - 1), sampleOutside,
@@ -448,10 +447,7 @@ namespace Vastcore.RegionMap
             uint seed = unchecked((uint)region.Spec.Seed * 1597334677u + 3812015801u);
 
             float[] coarseHeight = region.Height;
-            float[] coarseTemp = region.Temperature;
-            float[] coarseMoist = region.Moisture;
             float[] coarseLake = region.LakeDepth;
-            float[] coarseFlow = region.Flow;
             byte[] coarseArea = region.Area;
             float riverThreshold = RegionGenerator.RiverThreshold(region);
 
@@ -502,13 +498,7 @@ namespace Vastcore.RegionMap
                     float baseH = SampleCoarseHeight(coarseHeight, coarse, qx, qy);
 
                     float nearLake = SampleCoarseBilinear(coarseLake, coarse, qx, qy);
-                    // 流量（谷の草の色）は升ごとに尖った値なので、双一次だと升の形の四角い緑の塊になる
-                    // （品質の盤の terrain.texture.patch_lines・VCQ-001）。読む位置を細かく歪め、双三次で読む
-                    EdgeWarp(worldX, worldY, seed, out float ex, out float ey);
-                    // 気温・湿り気も同じ（森・雪・バイオームの境が格子の直線にならない）
-                    float nearT = SampleCoarseHeight(coarseTemp, coarse, qx + ex, qy + ey);
-                    float nearM = SampleCoarseHeight(coarseMoist, coarse, qx + ex, qy + ey);
-                    float nearFlow = Math.Max(0f, SampleCoarseHeight(coarseFlow, coarse, qx + ex, qy + ey));
+                    SampleGroundClimate(region, worldX, worldY, seed, qx, qy, out float nearT, out float nearM, out float nearFlow);
 
                     int sx = ClampInt((int)Math.Floor(qx + 0.5f), 0, coarse - 1);
                     int sy = ClampInt((int)Math.Floor(qy + 0.5f), 0, coarse - 1);
@@ -963,9 +953,21 @@ namespace Vastcore.RegionMap
             return midShare > 0f ? height + (midHeight - height) * midShare : height;
         }
 
-        /// <summary>Ring 2（遠景スカート）用：広域 RegionData を高速バイリニアサンプリングする。</summary>
+        // 全距離で同じ位置を歪めて双三次で読む。流量の尖った値が格子状の緑の塊にならないようにする（VCQ-001）。
+        private static void SampleGroundClimate(RegionData region, double worldX, double worldY, uint seed,
+            float qx, float qy, out float temperature, out float moisture, out float flow)
+        {
+            EdgeWarp(worldX, worldY, seed, out float ex, out float ey);
+            int n = region.Resolution;
+            temperature = SampleCoarseHeight(region.Temperature, n, qx + ex, qy + ey);
+            moisture = SampleCoarseHeight(region.Moisture, n, qx + ex, qy + ey);
+            flow = Math.Max(0f, SampleCoarseHeight(region.Flow, n, qx + ex, qy + ey));
+        }
+
+        /// <summary>遠景の地形と、近景と同じ縮尺の地表色を作る。</summary>
         private static RegionData BuildFarData(RegionData region, double minEastM, double minSouthM,
-            float sizeMeters, int n, out Func<int, int, float> sampleOutside, out RegionChunkWater waterOut)
+            float sizeMeters, int n, float nearCell, out Func<int, int, float> sampleOutside, out RegionChunkWater waterOut,
+            out Func<double, double, float, float> sampleDetailHeight)
         {
             float cell = sizeMeters / (n - 1);
             var data = NewWindow(region, minEastM, minSouthM, n, cell);
@@ -981,6 +983,13 @@ namespace Vastcore.RegionMap
                 return DetailHeight(SampleCoarseHeight(region.Height, coarse, qx, qy), region.Height, coarse, qx, qy, worldX, worldY, seed, coarseCell);
             };
             sampleOutside = (x, y) => heightAt(minEastM + x * (double)cell, minSouthM + y * (double)cell);
+            sampleDetailHeight = (east, south, _) => heightAt(east, south);
+            // 川筋は近景の幅で地表色だけに反映し、遠景の地形と湖の水面は変えない。
+            RegionDetailBuilder.WaterWindow window = WaterChannels
+                ? RegionDetailBuilder.BuildWaterWindow(region, minEastM, minSouthM, sizeMeters, rivers: true)
+                : null;
+            float riverThreshold = RegionGenerator.RiverThreshold(region);
+            data.WaterCoverage = new float[n * n];
 
             bool useStateFar = RegionSurfaceState.Enabled;
             if (useStateFar)
@@ -999,16 +1008,30 @@ namespace Vastcore.RegionMap
                     int idx = x + y * n;
                     float gx = (float)((minEastM + x * (double)cell) / coarseCell - 0.5);
                     double worldX = minEastM + x * (double)cell;
-                    float h = heightAt(worldX, worldY);
+                    WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
+                    float baseH = SampleCoarseHeight(region.Height, coarse, qx, qy);
+                    float h = DetailHeight(baseH, region.Height, coarse, qx, qy, worldX, worldY, seed, coarseCell);
                     data.Height[idx] = h;
-                    data.Temperature[idx] = SampleCoarseBilinear(region.Temperature, coarse, gx, gy);
-                    data.Moisture[idx] = SampleCoarseBilinear(region.Moisture, coarse, gx, gy);
-                    data.LakeDepth[idx] = SampleCoarseBilinear(region.LakeDepth, coarse, gx, gy);
+                    SampleGroundClimate(region, worldX, worldY, seed, qx, qy,
+                        out data.Temperature[idx], out data.Moisture[idx], out data.Flow[idx]);
+                    if (window != null && !window.Empty)
+                    {
+                        float bed = h;
+                        var kind = RegionDetailBuilder.SampleWater(window, qx, qy, nearCell, ref bed,
+                            out float level, out _, out _, out _, out data.WaterCoverage[idx]);
+                        if (kind == RegionWaterKind.Lake) data.LakeDepth[idx] = Math.Max(0.05f, level - bed);
+                    }
+                    else if (baseH > 0f)
+                    {
+                        float lake = SampleCoarseBilinear(region.LakeDepth, coarse, qx, qy);
+                        if (lake > 0.05f) data.LakeDepth[idx] = lake;
+                        else if (data.Flow[idx] > riverThreshold)
+                            data.WaterCoverage[idx] = Math.Min(1f, data.Flow[idx] / (riverThreshold * 3f));
+                    }
                     int sx = ClampInt((int)Math.Floor(gx + 0.5f), 0, coarse - 1);
                     int sy = ClampInt((int)Math.Floor(gy + 0.5f), 0, coarse - 1);
                     int src = sx + sy * coarse;
                     data.Area[idx] = region.Area[src];
-                    data.Flow[idx] = region.Flow[src];
                     if (useStateFar && h > 0f && data.LakeDepth[idx] <= 0f)
                     {
                         RegionSurfaceState st = RegionSurfaceState.EvaluateAt(region, worldX, worldY, heightAt, out _);
@@ -1028,9 +1051,6 @@ namespace Vastcore.RegionMap
 
             // 遠景は湖だけ水面を持つ（地形は広域の補間のままで、湖底と水位の交わりが岸になる）
             waterOut = null;
-            RegionDetailBuilder.WaterWindow window = WaterChannels
-                ? RegionDetailBuilder.BuildWaterWindow(region, minEastM, minSouthM, sizeMeters, rivers: false)
-                : null;
             if (window != null && window.HasLakes)
             {
                 var surface = new RegionChunkWater(n);
