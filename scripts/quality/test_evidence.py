@@ -6,8 +6,10 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import evidence as ev
+import run
 
 
 class EvidenceTests(unittest.TestCase):
@@ -21,6 +23,17 @@ class EvidenceTests(unittest.TestCase):
 
     def stage(self, **inputs):
         return ev.Stage(self.args, self.root, "layout", inputs, [self.file], "capture")
+
+    def test_probe_ignores_build_revision_but_tracks_terrain_settings(self):
+        dll = self.root / "QualityProbe.dll"
+        cmd = ["dotnet", dll, "--seed", 9, "--grid", 1, "--out", self.root, "--commit", "abc1234"]
+        with patch.object(subprocess, "check_output", return_value="fixture"):
+            dll.write_bytes(b"first build")
+            first = run.probe_inputs("terrain", cmd, self.root)
+            cmd[-1] = "def5678"
+            dll.write_bytes(b"second build")
+            self.assertEqual(first, run.probe_inputs("terrain", cmd, self.root))
+            self.assertNotEqual(first, run.probe_inputs("terrain", cmd + ["--surface-state"], self.root))
 
     def test_partial_failed_changed_and_missing_are_not_reused(self):
         stage = self.stage()

@@ -80,13 +80,11 @@ def main(argv=None) -> int:
     tfm = dotnet_tfm_args()
     if tfm is None:
         return 2
-    if a.card:
-        # A board-only commit must not change the binary's informational version.
-        tfm.append("-p:IncludeSourceRevisionInInformationalVersion=false")
     if run(["dotnet", "build", "tools/QualityProbe", "-c", "Release", "-v", "q", "-nologo", *tfm]).returncode != 0:
         return 2
-    dlls = sorted((REPO / "artifacts/quality-probe/bin/Release").glob("net*/QualityProbe.dll"), key=lambda p: p.stat().st_mtime)
-    if not dlls:
+    target = tfm[0].split("=")[1] if tfm else "net9.0"
+    dll = REPO / "artifacts/quality-probe/bin/Release" / target / "QualityProbe.dll"
+    if not dll.is_file():
         print("QualityProbe.dll が見つからない", file=sys.stderr)
         return 2
     if a.seeds:
@@ -100,16 +98,24 @@ def main(argv=None) -> int:
             if a.seeds.count(seed) > 1:
                 run_args.independent = True
             suffix = "" if repeat == 1 else f"-repeat{repeat}"
-            codes.append(measure(run_args, dlls[-1], commit, seed, root / f"seed{seed}{suffix}"))
+            codes.append(measure(run_args, dll, commit, seed, root / f"seed{seed}{suffix}"))
         return max(codes)
-    return measure(a, dlls[-1], commit, a.seed, a.out or base / f"{stamp}-seed{a.seed}")
+    return measure(a, dll, commit, a.seed, a.out or base / f"{stamp}-seed{a.seed}")
 
 
 def probe_inputs(name, cmd, out):
     # Commit labels and output locations are provenance, not probe inputs.
     if name == "terrain":
-        return dict(code=evidence.digest(cmd[1]), settings=cmd[2:cmd.index("--out")] + cmd[cmd.index("--commit") + 2:],
-                    seed=cmd[3], runtime=subprocess.check_output(["dotnet", "--list-runtimes"], text=True))
+        # Source Link changes the binary even on a card-only commit. Match the
+        # compilation inputs of QualityProbe.csproj and record the DLL separately.
+        project = REPO / "tools/QualityProbe"
+        sources = [*project.glob("*.cs"), project / "QualityProbe.csproj", project / "Directory.Build.props",
+                   REPO / "tools/RegionMapPreview/PngWriter.cs",
+                   *(REPO / "Assets/Scripts/RegionMap/Core").rglob("*.cs")]
+        return dict(code=evidence.files(sources), target=cmd[1].parent.name,
+                    settings=cmd[2:cmd.index("--out")] + cmd[cmd.index("--commit") + 2:],
+                    seed=cmd[3], sdk=subprocess.check_output(["dotnet", "--version"], cwd=REPO, text=True).strip(),
+                    runtime=subprocess.check_output(["dotnet", "--list-runtimes"], text=True))
     if name == "coverage":
         return dict(code=evidence.digest(REPO / cmd[1]), terrain=evidence.digest(out / "terrain/measurements.json"),
                     recipe=evidence.files([REPO / "docs/quality/coverage-map.json",
@@ -138,7 +144,8 @@ def run_probe(a, out, name, cmd):
     if not stage.begin():
         return True
     code = run(cmd).returncode
-    return stage.finish(code == 0, f"exit {code}" if code else "")
+    return stage.finish(code == 0, f"exit {code}" if code else "",
+                        binary_sha256=evidence.digest(cmd[1]) if name == "terrain" else None)
 
 
 def measure(a, dll, commit, seed, destination):
