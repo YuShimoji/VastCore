@@ -194,10 +194,45 @@ namespace Vastcore.Tests.EditMode
         {
             public bool TrySample(double x, double y, out RegionGroundSample sample)
             {
-                sample = new RegionGroundSample { Biome = RegionBiome.Grassland, Grass = 1 };
+                sample = new RegionGroundSample { Biome = RegionBiome.Grassland, Grass = 1, Moisture = .6f };
                 return true;
             }
             public float HeightAt(double x, double y) => 0;
+        }
+
+        [Test]
+        public void SavedTreeDensityControlsScatterWithAllEightRegisteredVariants()
+        {
+            var studio = new RegionPropStudioSession();
+            int tree = studio.LayerIndex;
+            Assert.AreEqual("tree", studio.Layer.Id);
+            Assert.AreEqual(8, studio.Recipe.Variants);
+            var biome = Document("grassland", studio.Scatter.Text, s => RegionBiomeEcologyProfile.Parse(s));
+            RegionBiomeEcologyProfile SaveDensity(double density)
+            {
+                studio.SetDensity(density);
+                biome.Set(density, "layers", tree, "density");
+                RegionPropStudioDocument.Save(biome);
+                string saved = File.ReadAllText(biome.Path);
+                Assert.AreEqual(studio.Scatter.Text, saved);
+                return RegionBiomeEcologyProfile.Parse(saved);
+            }
+            RegionEcologyInstance[] Trees(RegionBiomeEcologyProfile profile) =>
+                RegionEcologyScatter.Build(new Flat(), profile, RegionChunkRing.Near, 0, 0, 256, 256, 49u)
+                    .Where(i => i.Layer == tree).ToArray();
+
+            Assert.IsEmpty(Trees(SaveDensity(0)));
+            var enabled = SaveDensity(1);
+            var trees = Trees(enabled);
+            Assert.IsNotEmpty(trees);
+            IRegionPropAssetSource source = UnityEngine.Resources.Load<RegionPropAssetRegistry>(
+                RegionPropAssetRegistry.ResourcePath);
+            var pools = RegionEcologyPools.Resolve(enabled, catalog, (id, variant) =>
+                source.Models(RegionPropAssets.DomainOf(id), id).Any(m =>
+                    m.Variant == variant && m.Lod0 && m.Lod1 && m.Lod2));
+            var variants = pools.ByLayer[tree].Where(a => a.PropId == A).Select(a => a.Variant).Distinct();
+            CollectionAssert.AreEquivalent(studio.Selected.Prop.MeshVariants, variants);
+            Assert.IsTrue(trees.Any(t => pools.TryPick(tree, t.VariantHash, out var asset) && asset.PropId == A));
         }
 
         [Test]
