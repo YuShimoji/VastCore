@@ -241,6 +241,8 @@ def build_rows(catalog, registry, assets, measures, index, surfaces, textures, u
             values.append({"subject": subject, "metric": f"prop.{label}_errors", "value": len(errors)})
         results = judge.judge(criteria, [{"measurements": values}])
         checks = {r["id"]: LABEL[r["verdict"]] for r in results}
+        if "lod0" in lods and assets[lods["lod0"]].get("color_status") == "unassessed:group<6":
+            checks["asset.color_consistency"] = "比較なし"
         if density == "unassessed:group<6":
             checks["asset.density_consistency"] = "比較なし"
         if density == "unassessed:unknown-role":

@@ -5,6 +5,8 @@ Unity も Blender も使わず、Assets/ の FBX（バイナリ）を読んで�
 近くのテクスチャの解像度を測り、同じ種類（面は用途、テクセルはフォルダ）の中で外れているものと、目録（DS-011）の寸法と食い違うものを出す。
 「モデルの差し替えが要る」を本人が見つける前に、粗い・大きさが合わない・模様が貼れないモデルを一覧にする。
 
+基本色の測定には Pillow が必要。未導入なら他の測定だけを実行する。
+
 使い方:
   python scripts/quality/probe_assets.py --out <run>/assets [--root Assets] [--catalog docs/02_design/environment-props-catalog.json]
 
@@ -22,9 +24,11 @@ import struct
 import sys
 import zlib
 from datetime import datetime, timezone
+from importlib.util import find_spec
 from pathlib import Path
 from statistics import median
 
+PIL_AVAILABLE = find_spec("PIL") is not None
 FBX_MAGIC = b"Kaydara FBX Binary  \x00"
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".tga", ".tif", ".tiff", ".psd", ".exr"}
 
@@ -230,7 +234,7 @@ def measure_fbx(path: Path):
                 break
     slots = [n.props[1].split(b"\x00")[0].decode("utf-8", "replace")
              for n in objects.all("Material") if len(n.props) > 1 and isinstance(n.props[1], bytes)]
-    return {"material_slots": slots, "dims": dims, "tris": tris, "has_uv": has_uv, "textures": tex_files, "unit_cm": unit_cm}
+    return {"lo": [v * meters for v in lo], "material_slots": slots, "dims": dims, "tris": tris, "has_uv": has_uv, "textures": tex_files, "unit_cm": unit_cm}
 
 
 def image_size(path: Path):
@@ -470,6 +474,52 @@ def read_registry(path: Path):
     return registry
 
 
+def pivot_score(rule, bottom, height):
+    """許容範囲からの距離を、高さの5%と5cmの大きい方で割る。"""
+    limits = {
+        "stackable_upright": (0, 0),
+        "modular_snap": (0, 0),
+        "rubble_scatter": (-0.20, -0.08),
+        "natural_embed": (-0.35 * height, -0.15 * height),
+    }
+    if rule not in limits:
+        return None
+    low, high = limits[rule]
+    return max(low - bottom, bottom - high, 0) / max(0.05, height * 0.05)
+
+
+def image_sv(path):
+    """基本色の非透明画素の平均彩度・明度（HSV、0～255）。画像の読取には Pillow が必要。"""
+    from PIL import Image, ImageStat
+    try:
+        with Image.open(path) as image:
+            rgba = image.convert("RGBA")
+            mask = rgba.getchannel("A")
+            if mask.getbbox() is None:
+                return None
+            stats = ImageStat.Stat(rgba.convert("RGB").convert("HSV"), mask)
+            return tuple(stats.mean[1:])
+    except OSError:
+        return None
+
+
+def color_scores(samples):
+    """同一 deformClass 内で S と V のうち大きい偏差を返す。"""
+    if len(samples) < 6:
+        return {}
+    scores = dict.fromkeys(samples, 0.0)
+    for axis in (0, 1):
+        values = [pair[axis] for pair in samples.values()]
+        center = median(values)
+        mad = median(abs(value - center) for value in values)
+        for key, pair in samples.items():
+            delta = abs(pair[axis] - center)
+            # MAD=0 なら中央値以外は全て5倍超。JSON に無限大を出さない。
+            score = delta / mad if mad else (6.0 if delta else 0.0)
+            scores[key] = max(scores[key], score)
+    return scores
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", type=Path, default=Path("Assets"))
@@ -481,12 +531,14 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
 
+    props = {}
     catalog = {}
     catalog_variants = {}
     if a.catalog.exists():
         doc = json.loads(a.catalog.read_text(encoding="utf-8"))
         for p in doc.get("props", []):
             cid = p["id"].lower()
+            props[cid] = p
             d = p.get("dimensionsM") or {}
             if d:
                 catalog[cid] = max(float(d.get(k, 0)) for k in ("x", "y", "z"))
@@ -496,6 +548,7 @@ def main(argv=None) -> int:
     registry = read_registry(a.registry)
 
     guid_index = build_guid_index(a.root)
+    base_maps = {}
     rows, pointers, unreadable = [], 0, 0
     for fbx in sorted(a.root.rglob("*")):
         if fbx.suffix.lower() != ".fbx" or not fbx.is_file():
@@ -516,6 +569,7 @@ def main(argv=None) -> int:
         # 表面積の目安（外接箱の表面）。面の細かさ = 三角形 / m²
         area = 2 * (dims[0] * dims[1] + dims[1] * dims[2] + dims[0] * dims[2])
         mats = unity_materials(fbx, guid_index)
+        base_maps[rel.as_posix()] = {t for _, _, t in mats if t and t.is_file() and not is_lfs_pointer(t)}
         tex = 0
         for _, _, t in mats:
             if t is not None and t.exists() and not is_lfs_pointer(t):
@@ -530,6 +584,8 @@ def main(argv=None) -> int:
             "category": category_of(rel),
             "extent_m": extent,
             "height_m": dims[1],
+            "bottom_m": m["lo"][1],
+            "color_status": "unassessed",
             "tris": m["tris"],
             "tri_density": m["tris"] / max(area, 1e-4),
             "area_m2": area,
@@ -596,6 +652,10 @@ def main(argv=None) -> int:
             add("asset.catalog_extent_ratio_log10", r["path"],
                 abs(math.log10(max(r["extent_m"], 1e-4) / r["catalog_extent_m"])), "log10",
                 where + f";catalog_extent_m={r['catalog_extent_m']:.2f}")
+    groups = {}
+    colors = {}
+    if not PIL_AVAILABLE:
+        print("Pillow が無いため基本色は未測定", file=sys.stderr)
     for v, r0, r1 in registry_rows:
         subject = f"{v['catalog']}/{v['variant']}"
         cid = (v["catalog"] or "").lower()
@@ -605,12 +665,34 @@ def main(argv=None) -> int:
             or catalog_variants.get((cid, f"{cid}__{var}"))
             or catalog.get(cid)
         )
+        if r0 and cid in props:
+            rule = props[cid].get("pivotRule")
+            group = props[cid].get("deformClass")
+            bottom, height = r0["bottom_m"], r0["height_m"]
+            add("asset.pivot_error_ratio", subject, pivot_score(rule, bottom, height), "ratio",
+                f"pivotRule={rule};bottom_m={bottom:.4f};height_m={height:.4f}")
+            if group and PIL_AVAILABLE:
+                pairs = []
+                for path in sorted(base_maps[r0["path"]]):
+                    if path not in colors:
+                        colors[path] = image_sv(path)
+                    if colors[path] is not None:
+                        pairs.append(colors[path])
+                if pairs:
+                    pair = tuple(sum(axis) / len(axis) for axis in zip(*pairs))
+                    groups.setdefault(group, {})[subject] = (r0, pair)
         if r0 and cat_extent:
             add("asset.catalog_extent_ratio_log10", subject, abs(math.log10(max(r0["extent_m"], 1e-4) / cat_extent)), "log10",
                 f"path={r0['path']};extent_m={r0['extent_m']:.2f};catalog_extent_m={cat_extent:.2f}")
         if r0 and r1:
             add("asset.lod_extent_ratio_log10", subject, abs(math.log10(max(r1["extent_m"], 1e-4) / max(r0["extent_m"], 1e-4))), "log10",
                 f"lod0={r0['path']};lod1={r1['path']}")
+    for group, entries in groups.items():
+        scores = color_scores({key: pair for key, (_, pair) in entries.items()})
+        for key, (row, (sat, val)) in entries.items():
+            row["color_status"] = "measured" if scores else "unassessed:group<6"
+            add("asset.color_mad", key, scores.get(key), "MAD",
+                f"deformClass={group};n={len(entries)};S={sat:.3f};V={val:.3f}")
     add("asset.registry_variants", "RegionPropAssetRegistry", float(len(registry_rows)), "variants",
         f"Lod0 の FBX が見つかった {sum(1 for _, r0, _ in registry_rows if r0)} 件")
     add("asset.lfs_pointer_count", "Assets", float(pointers), "files", "LFS の実体が無く測れなかった FBX")
@@ -628,7 +710,7 @@ def main(argv=None) -> int:
     doc = {
         "kit": "quality-kit/1",
         "probe": "vastcore.assets",
-        "probe_version": "3",
+        "probe_version": "4",
         "measured_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "run": {"root": str(a.root), "fbx": str(len(rows)), "lfs_pointers": str(pointers),
                 "unreadable": str(unreadable), "commit": a.commit, "density_coverage": coverage},

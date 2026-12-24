@@ -1,6 +1,49 @@
 import unittest
 
-from probe_assets import measure_density
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from importlib.util import find_spec
+
+import judge
+from probe_assets import color_scores, image_sv, measure_density, pivot_score
+
+
+class PlacementColorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        doc = judge.load_json(Path(__file__).resolve().parents[2] / "docs/quality/criteria.json")
+        cls.rules = {c["id"]: c for c in doc["criteria"]}
+
+    def test_contact_and_shift(self):
+        rule = self.rules["asset.pivot"]
+        for kind, bottom in [("stackable_upright", 0), ("natural_embed", -.25),
+                             ("rubble_scatter", -.1), ("modular_snap", 0)]:
+            self.assertEqual(judge.verdict_of(rule, pivot_score(kind, bottom, 1)), "pass")
+        for offset in (-.2, .2):
+            self.assertEqual(judge.verdict_of(rule, pivot_score("stackable_upright", offset, 1)), "fail")
+        for height, offset in [(1, .05), (5, .2)]:
+            self.assertEqual(judge.verdict_of(rule, pivot_score("stackable_upright", offset, height)), "pass")
+
+    def test_color_outliers_and_small_group(self):
+        rule = self.rules["asset.color_consistency"]
+        peers = {i: (100, 100 + i) for i in range(-2, 3)}
+        self.assertEqual(color_scores(peers), {})
+        for pair, expected in [((100, 100), "pass"), ((100, 106), "warn"),
+                               ((100, 220), "fail"), ((200, 100), "fail")]:
+            scores = color_scores({**peers, "sample": pair})
+            self.assertEqual(judge.verdict_of(rule, scores["sample"]), expected)
+
+    @unittest.skipUnless(find_spec("PIL"), "Pillow required for image decoding")
+    def test_transparent_pixels(self):
+        from PIL import Image
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "color.png"
+            image = Image.new("RGBA", (2, 1), (255, 0, 0, 0))
+            image.save(path)
+            self.assertIsNone(image_sv(path))
+            image.putpixel((0, 0), (90, 90, 90, 255))
+            image.save(path)
+            self.assertEqual(image_sv(path), (0, 90))
 
 
 def model(name, extent=2, tris=100, category="Models/CNT"):

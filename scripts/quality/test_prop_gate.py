@@ -55,9 +55,9 @@ class GateTests(unittest.TestCase):
     def set_base(self, guid):
         put(self.mat, f"  m_Name: {self.slot}\n  - _ALPHATEST_ON\n  - _BaseMap:\n    m_Texture: {{fileID: 1, guid: {guid*32}}}")
 
-    def rows(self, extent=1, usage=None):
+    def rows(self, extent=1, usage=None, bottom=0):
         # FBXのバイナリ解読だけを代替する。寸法比・比較群・登録と材質の参照は本番と共通。
-        sample = dict(dims=[extent, 1, 1], tris=42, textures=[], material_slots=[self.slot], has_uv=True)
+        sample = dict(lo=[0, bottom, 0], dims=[extent, 1, 1], tris=42, textures=[], material_slots=[self.slot], has_uv=True)
         with (patch.object(probe_assets, "measure_fbx", return_value=sample) if extent else nullcontext()):
             probe_assets.main(["--catalog", "catalog.json", "--registry", str(self.registry), "--out", "probe"])
         with open("probe/assets.csv", encoding="utf8", newline="") as f:
@@ -83,6 +83,16 @@ class GateTests(unittest.TestCase):
         for key in ("prop.source", "prop.material", "asset.catalog_size", "asset.uv"):
             self.assertEqual(row["checks"][key], "合格")
         self.assertEqual(absent["verdict"], "未判定")
+
+    def test_pivot_and_small_color_group(self):
+        self.catalog["props"][0].update(pivotRule="stackable_upright", deformClass="shrub")
+        put("catalog.json", json.dumps(self.catalog))
+        with patch.object(probe_assets, "image_sv", return_value=(100, 100)):
+            row = self.rows()[0]
+            self.assertEqual(row["checks"]["asset.pivot"], "合格")
+            if probe_assets.PIL_AVAILABLE:
+                self.assertEqual(row["checks"]["asset.color_consistency"], "比較なし")
+            self.assert_failure("asset.pivot", bottom=.2)
 
     def test_wrong_base_map(self):
         rock = self.surfaces["rock_moss_set_01"][0][0]

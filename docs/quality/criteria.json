@@ -531,6 +531,32 @@
    }
   },
   {
+   "id": "asset.pivot",
+   "kind": "consistency",
+   "title": "根元が置き方ごとの接地範囲に収まる",
+   "metric": "asset.pivot_error_ratio",
+   "probe": "vastcore.assets",
+   "direction": "max",
+   "warn": 1,
+   "fail": 1,
+   "provenance": "agent_proposal",
+   "basis": "DS-018。最下点の許容範囲からの距離が高さの5%と5cmを共に超えると不合格。自然物は高さの15～35%、瓦礫は8～20cmの埋め込みを許す。",
+   "fix": {"owner": "upper", "where": "該当 Lod0 の原点", "approach": "pivotRule と最下点を照合する"}
+  },
+  {
+   "id": "asset.color_consistency",
+   "kind": "consistency",
+   "title": "基本色の明度・彩度が同じ変形分類から外れない",
+   "metric": "asset.color_mad",
+   "probe": "vastcore.assets",
+   "direction": "max",
+   "warn": 3,
+   "fail": 5,
+   "provenance": "agent_proposal",
+   "basis": "DS-018。透明画素を除いた画像平均を素材ごとに平均し、同じ deformClass の6件以上で比較。HSV の S・V の偏差の大きい方。MAD がゼロで差がある場合は6として記録。",
+   "fix": {"owner": "upper", "where": "該当 Lod0 の基本色画像", "approach": "同分類の基本色と比較する"}
+  },
+  {
    "id": "asset.density_consistency",
    "kind": "consistency",
    "title": "同じ種類のモデルで細かさがそろう",
