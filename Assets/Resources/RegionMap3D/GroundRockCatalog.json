@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "axes": "Y up, +Z outward, X along the contour. Origin at terrain contact. Embed is already in the mesh.",
+  "sourceReview": {
+    "nat_stratified_slab": "Bedding and stepped edges for outcrops. Longest ledge 3.2 m, too short for a wall.",
+    "nat_grassland_outcrop": "Rounded and split outcrops. Avoid moss caps on fresh debris.",
+    "nat_granite_slab": "Block and slab profiles for massive rock. No continuous wall ends.",
+    "nat_scan_boulder": "Angular and weathered volumes for talus. No socket margins.",
+    "nat_river_pebble_patch": "Exclude from talus. Relief only 0.11–0.13 m over approximately 2 m."
+  },
+  "wall": {"widthM":12, "heightM":8, "topEmbedM":0.6, "backEmbedM":1.25, "joinPitchM":12, "socketLithologies":["Massive","Layered"]},
+  "parts": [
+    {"id":"massive_buttress","lithology":"Massive","role":"wall","lifecycle":"candidate","embedM":0.6,"orientation":"contour","source":"nat_scan_cliff_face/mountainside_buttress","window":[0.14,0.18,0.86,0.75]},
+    {"id":"massive_joint","lithology":"Massive","role":"wall","lifecycle":"candidate","embedM":0.6,"orientation":"contour","source":"nat_scan_cliff_face/jointed_rock_wall","window":[0.22,0.15,0.51,0.81]},
+    {"id":"massive_cap","lithology":"Massive","role":"outcrop","lifecycle":"candidate","embedRatio":0.4,"orientation":"bedding","source":"nat_grassland_outcrop/moss_capped_boulder"},
+    {"id":"massive_block","lithology":"Massive","role":"outcrop","lifecycle":"candidate","embedRatio":0.35,"orientation":"bedding","source":"nat_granite_slab/granite_flat_block"},
+    {"id":"massive_tor","lithology":"Massive","role":"outcrop","lifecycle":"candidate","embedRatio":0.45,"orientation":"bedding","source":"nat_scan_boulder/lichen_granite_boulder"},
+    {"id":"massive_small","lithology":"Massive","role":"debris","lifecycle":"candidate","embedRatio":0.22,"orientation":"downslope","spanM":0.24,"source":"nat_scan_boulder/lichen_granite_boulder"},
+    {"id":"massive_medium","lithology":"Massive","role":"debris","lifecycle":"candidate","embedRatio":0.25,"orientation":"downslope","spanM":0.55,"source":"nat_scan_boulder/angular_rock_slab"},
+    {"id":"massive_large","lithology":"Massive","role":"debris","lifecycle":"candidate","embedRatio":0.28,"orientation":"downslope","spanM":1.1,"source":"nat_granite_slab/granite_flat_block"},
+
+    {"id":"layered_beds","lithology":"Layered","role":"wall","lifecycle":"candidate","embedM":0.6,"orientation":"contour","source":"nat_scan_cliff_face/upright_sedimentary_wall","window":[0.09,0.13,0.91,0.83]},
+    {"id":"layered_shelf","lithology":"Layered","role":"wall","lifecycle":"candidate","embedM":0.6,"orientation":"contour","source":"nat_scan_cliff_face/continuous_coastal_wall","window":[0.08,0.17,0.52,0.82]},
+    {"id":"layered_step","lithology":"Layered","role":"outcrop","lifecycle":"candidate","embedRatio":0.35,"orientation":"bedding","source":"nat_stratified_slab/stratified_ledge__horizontal_step"},
+    {"id":"layered_edge","lithology":"Layered","role":"outcrop","lifecycle":"candidate","embedRatio":0.4,"orientation":"bedding","source":"nat_stratified_slab/stratified_ledge__fractured_edge"},
+    {"id":"layered_plate","lithology":"Layered","role":"outcrop","lifecycle":"candidate","embedRatio":0.3,"orientation":"bedding","source":"nat_stratified_slab/weathered_slab__stepped_plate"},
+    {"id":"layered_small","lithology":"Layered","role":"debris","lifecycle":"candidate","embedRatio":0.2,"orientation":"downslope","spanM":0.24,"source":"nat_stratified_slab/weathered_slab__stepped_plate"},
+    {"id":"layered_medium","lithology":"Layered","role":"debris","lifecycle":"candidate","embedRatio":0.23,"orientation":"downslope","spanM":0.55,"source":"nat_stratified_slab/stratified_ledge__fractured_edge"},
+    {"id":"layered_large","lithology":"Layered","role":"debris","lifecycle":"candidate","embedRatio":0.25,"orientation":"downslope","spanM":1.1,"source":"nat_stratified_slab/fractured_boulder__split_cleft"},
+
+    {"id":"friable_scarp","lithology":"Friable","role":"wall","lifecycle":"candidate","embedM":0.6,"orientation":"contour","source":"nat_scan_cliff_face/continuous_coastal_wall","window":[0.52,0.16,0.94,0.76]},
+    {"id":"friable_ravel","lithology":"Friable","role":"wall","lifecycle":"candidate","embedM":0.6,"orientation":"contour","source":"nat_scan_cliff_face/mossy_layered_face","window":[0.14,0.16,0.86,0.72]},
+    {"id":"friable_cleft","lithology":"Friable","role":"outcrop","lifecycle":"candidate","embedRatio":0.45,"orientation":"bedding","source":"nat_stratified_slab/fractured_boulder__split_cleft"},
+    {"id":"friable_wedge","lithology":"Friable","role":"outcrop","lifecycle":"candidate","embedRatio":0.48,"orientation":"bedding","source":"nat_stratified_slab/fractured_boulder__wedge_monolith"},
+    {"id":"friable_crag","lithology":"Friable","role":"outcrop","lifecycle":"candidate","embedRatio":0.4,"orientation":"bedding","source":"nat_scan_boulder/craggy_weathered_boulder"},
+    {"id":"friable_small","lithology":"Friable","role":"debris","lifecycle":"candidate","embedRatio":0.27,"orientation":"downslope","spanM":0.24,"source":"nat_scan_boulder/low_waterline_slab"},
+    {"id":"friable_medium","lithology":"Friable","role":"debris","lifecycle":"candidate","embedRatio":0.28,"orientation":"downslope","spanM":0.55,"source":"nat_scan_boulder/craggy_weathered_boulder"},
+    {"id":"friable_large","lithology":"Friable","role":"debris","lifecycle":"candidate","embedRatio":0.3,"orientation":"downslope","spanM":1.1,"source":"nat_stratified_slab/stratified_ledge__horizontal_step"}
+  ]
+}

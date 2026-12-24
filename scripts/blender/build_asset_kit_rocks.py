@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
@@ -170,7 +171,236 @@ def export_fbx(obj, path, *, export_tangents=True):
     )
 
 
+def wall_relief(source, window):
+    """Sample the exposed face of a scan in Blender's X/Z plane, looking along +Y."""
+    tree = BVHTree.FromPolygons([v.co for v in source.vertices], [p.vertices[:] for p in source.polygons])
+    xyz = np.array([v.co[:] for v in source.vertices])
+    x, y, z = xyz.min(axis=0)
+    width, _, height = np.ptp(xyz, axis=0)
+    left, bottom, right, top = window
+    cols = x + width * np.linspace(left, right, 121)
+    rows = z + height * np.linspace(bottom, top, 81)
+    depth = np.full((len(rows), len(cols)), np.nan)
+    for j, level in enumerate(rows):
+        for i, across in enumerate(cols):
+            hit = tree.ray_cast((across, y - 1, level), (0, 1, 0))[0]
+            if hit is not None:
+                depth[j, i] = hit.y
+    coverage = np.isfinite(depth).mean()
+    log(source.name, "wall scan coverage", round(coverage, 3))
+    if coverage < 0.65:
+        raise ValueError(f"Too little scan coverage: {source.name}")
+    # Bridge holes in open scans before resampling both LODs from the same surface.
+    for rows in (depth, depth.T):
+        for row in rows:
+            valid = np.flatnonzero(np.isfinite(row))
+            if valid.size:
+                row[:] = np.interp(np.arange(len(row)), valid, row[valid])
+    near, far = np.percentile(depth, [1, 99])
+    return np.clip((far - depth) / (far - near), 0, 1)
+
+
+def wall_mesh(relief, spec, bottom, lod):
+    """Closed socket with a common seam on both ends and recessed lip, toe and back."""
+    nx, nz = (120, 80) if lod == 0 else (72, 48)
+    width, height = spec["widthM"], spec["heightM"]
+    vertices, faces = [], []
+    for j in range(nz + 1):
+        # Include both lip breakpoints at either resolution to join mixed LODs.
+        z = float(np.interp(j / nz, [0, .125, .875, 1], [0, bottom, height - spec["topEmbedM"], height]))
+        lip = min(1, z / bottom, (height - z) / spec["topEmbedM"])
+        for i in range(nx + 1):
+            x = width * (i / nx - 0.5)
+            blend = min(1, (width / 2 - abs(x)) / 0.85)
+            sample = relief[round(j * 80 / nz), round(i * 120 / nx)]
+            projection = 0.45 + blend * (1.45 * sample - 0.25)
+            vertices.append((x, 0.35 * (1 - lip) - projection * lip, z - bottom))
+            if i and j:
+                a = j * (nx + 1) + i
+                faces.extend([(a - nx - 2, a - nx - 1, a), (a - nx - 2, a, a - 1)])
+    last = len(vertices) - 1
+    ring = (list(range(nx)) + [nx + j * (nx + 1) for j in range(nz)]
+            + [last - i for i in range(nx)] + [last - nx - j * (nx + 1) for j in range(nz)])
+    back = len(vertices)
+    vertices.extend((vertices[k][0], spec["backEmbedM"], vertices[k][2]) for k in ring)
+    center = len(vertices)
+    vertices.append((0, spec["backEmbedM"], height / 2 - bottom))
+    for i, a in enumerate(ring):
+        k = (i + 1) % len(ring)
+        faces.extend([(ring[k], a, back + i), (ring[k], back + i, back + k), (center, back + k, back + i)])
+    mesh = bpy.data.meshes.new("Socket")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.update()
+    uv = mesh.uv_layers.new()
+    for face in mesh.polygons:
+        front = face.index < 2 * nx * nz
+        face.use_smooth = front
+        for loop in face.loop_indices:
+            x, y, z = vertices[mesh.loops[loop].vertex_index]
+            # Metric tile UVs on the new topology, never the scan's atlas.
+            u, v = (x, z) if front or abs(face.normal.y) > 0.9 else (
+                (y, z) if abs(face.normal.x) > 0.9 else (x, y))
+            uv.data[loop].uv = (u / 2, v / 2)
+    mesh.materials.append(bpy.data.materials.get("Rock1") or bpy.data.materials.new("Rock1"))
+    obj = bpy.data.objects.new("Wall", mesh)
+    bpy.context.collection.objects.link(obj)
+    return obj
+
+
+def measure_ground_fbx(path, part, wall, lod):
+    """Check the exported Y-up geometry, including the contact plane and seam profiles."""
+    from io_scene_fbx import parse_fbx
+
+    root, _ = parse_fbx.parse(str(path))
+    objects = next(e for e in root.elems if e.id == b"Objects")
+    geometry, = [e for e in objects.elems if e.id == b"Geometry"]
+    fields = {e.id: e for e in geometry.elems}
+    xyz = np.array(fields[b"Vertices"].props[0]).reshape(-1, 3)
+    indices = np.array(fields[b"PolygonVertexIndex"].props[0])
+    count = len(indices) - 2 * np.count_nonzero(indices < 0)
+    w, h, _ = size = np.ptp(xyz, axis=0)
+    x, y, z = xyz.T
+    if (not np.isfinite(xyz).all() or min(size) <= 0 or b"LayerElementUV" not in fields
+            or not y.min() < 0 < y.max() or count <= 0):
+        raise ValueError(f"Invalid geometry or ground contact: {path}")
+    # FBX stores the last vertex of each polygon complemented. Require actual
+    # edges through the ground, not just a bounding box straddling the pivot.
+    starts = np.r_[0, np.flatnonzero(indices < 0)[:-1] + 1]
+    heights = y[np.where(indices < 0, ~indices, indices)]
+    contacts = np.count_nonzero((np.minimum.reduceat(heights, starts) <= 0)
+                                & (np.maximum.reduceat(heights, starts) > 0))
+    if contacts < 3:
+        raise ValueError(f"No ground intersection: {path}")
+    if part["role"] == "wall":
+        if (not 8 <= w <= 16 or not 4 <= h <= 12
+                or not np.allclose([w, h, -y.min(), -z.min()],
+                                   [wall["joinPitchM"], wall["heightM"], part["embedM"], wall["backEmbedM"]])
+                or z[np.isclose(y, y.min()) | np.isclose(y, y.max())].max() >= 0):
+            raise ValueError(f"Wall does not fit socket: {path}")
+        for edge in (-w / 2, w / 2):
+            seam = np.isclose(x, edge) & (z > -wall["backEmbedM"] + 0.001)
+            levels = y[seam] - y.min()
+            lip = np.minimum(1, np.minimum(levels / part["embedM"], (h - levels) / wall["topEmbedM"]))
+            if (len(levels) != (81, 49)[lod] or not np.allclose(z[seam], 0.8 * lip - 0.35, atol=1e-5)):
+                raise ValueError(f"Broken wall seam: {path}")
+    else:
+        if not np.isclose(-y.min() / h, part["embedRatio"], atol=0.001):
+            raise ValueError(f"Wrong burial: {path}")
+        if part["role"] == "outcrop" and not (0.3 <= part["embedRatio"] <= 0.5 and 0.8 <= max(size) <= 8):
+            raise ValueError(f"Outcrop bounds: {path}")
+        if part["role"] == "debris" and (not np.isclose(max(size), part["spanM"]) or min(size) / max(size) < 0.30):
+            raise ValueError(f"Flat or incorrectly sized debris: {path}")
+    return {"file": path.name, "triangles": int(count), "groundFaces": int(contacts),
+            "dimensionsM": size.round(4).tolist(),
+            "buriedM": round(float(-y.min()), 4), "exposedM": round(float(y.max()), 4)}
+
+
+def build_ground_rocks(job):
+    kit = json.loads(job.read_text(encoding="utf-8"))
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sources, previews, reports = {}, [], []
+    for part in kit["parts"]:
+        name, role, path = part["id"], part["role"], part["input"]
+        if path not in sources:
+            bpy.ops.import_scene.fbx(filepath=path)
+            obj, = [o for o in bpy.context.selected_objects if o.type == "MESH"]
+            obj.data.transform(obj.matrix_world)
+            obj.matrix_world = Matrix.Identity(4)
+            obj.data.update()
+            obj.hide_render = True
+            sources[path] = obj
+        source = sources[path]
+        if role == "wall":
+            relief = wall_relief(source.data, part["window"])
+        else:
+            budget = 9500 if role == "outcrop" else (2800 if part["spanM"] > 0.8 else 1150)
+        lods = []
+        for lod in range(2):
+            stem = f"{name}_lod{lod}"
+            if role == "wall":
+                obj = wall_mesh(relief, kit["wall"], part["embedM"], lod)
+            else:
+                obj = decimated_copy(source, stem, budget if not lod else int(lods[0]["triangles"] * 0.45))
+                size = normalize_pivot(obj, part["embedRatio"])
+                if role == "debris":
+                    obj.data.transform(Matrix.Scale(part["spanM"] / max(size), 4))
+            obj.name = stem
+            fbx = job.parent / (stem + ".fbx")
+            export_fbx(obj, fbx, export_tangents=False)
+            lods.append(measure_ground_fbx(fbx, part, kit["wall"], lod))
+            obj.hide_render = lod != 0
+            if not lod:
+                previews.append((obj, part, lods[0]))
+        a, b = lods
+        if (b["triangles"] > 0.55 * a["triangles"]
+                or not np.allclose(a["dimensionsM"], b["dimensionsM"], rtol=0.05, atol=0.001)):
+            raise ValueError(f"LOD mismatch: {lods}")
+        reports.append({"id": name, "source": part["source"], "lods": lods})
+        log(name, a["dimensionsM"], a["triangles"], b["triangles"])
+    (job.parent / "measurements.json").write_text(json.dumps(reports, indent=2), encoding="utf-8")
+    ground_sheet(previews, job.parent / "ground-rocks.png")
+
+
+def ground_sheet(previews, output):
+    """CPU-only orthographic clay inspection. Fit each part separately and print metric bounds."""
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 12
+    scene.cycles.max_bounces = 2
+    scene.cycles.use_denoising = True
+    scene.render.resolution_x, scene.render.resolution_y = 2400, 990
+    scene.render.resolution_percentage = 100
+    scene.world = bpy.data.worlds.new("Slate")
+    scene.world.use_nodes = True
+    scene.world.node_tree.nodes.get("Background").inputs["Color"].default_value = (.065, .085, .12, 1)
+    scene.view_settings.view_transform = "Standard"
+    bpy.ops.object.camera_add(location=(0, -40, 0), rotation=(1.57079633, 0, 0))
+    scene.camera = bpy.context.object
+    scene.camera.data.type = "ORTHO"
+    scene.camera.data.ortho_scale = 24
+    bpy.ops.object.light_add(type="SUN")
+    sun = bpy.context.object
+    sun.rotation_euler = Vector((.65, .7, -1)).to_track_quat("-Z", "Y").to_euler()
+    sun.data.energy = 2.7
+    ink = bpy.data.materials.new("Labels")
+    ink.use_nodes = True
+    nodes = ink.node_tree.nodes
+    emission = nodes.new("ShaderNodeEmission")
+    ink.node_tree.links.new(emission.outputs[0], nodes.get("Material Output").inputs["Surface"])
+    for i, (obj, part, measurement) in enumerate(previews):
+        x, z = (i % 8 - 3.5) * 3, (1 - i // 8) * 3.25
+        obj.data.materials.clear()
+        clay = bpy.data.materials.new("Clay")
+        clay.use_nodes = True
+        shader = clay.node_tree.nodes.get("Principled BSDF")
+        shader.inputs["Base Color"].default_value = {
+            "Massive": (.51, .54, .57, 1), "Layered": (.64, .49, .35, 1),
+            "Friable": (.52, .41, .33, 1)}[part["lithology"]]
+        shader.inputs["Roughness"].default_value = .85
+        obj.data.materials.append(clay)
+        obj.rotation_euler = (.28, 0, -.23)
+        rotation = obj.rotation_euler.to_matrix()
+        points = np.array([(rotation @ v.co)[:] for v in obj.data.vertices])
+        extent = np.ptp(points, axis=0)
+        scale = min(2.65 / extent[0], 2.22 / extent[2])
+        obj.scale = (scale,) * 3
+        obj.location = Vector((x, 0, z + .32)) - Vector(points.min(axis=0) + extent / 2) * scale
+        for line, label in enumerate((part["id"], " x ".join(f"{s:.2f}" for s in measurement["dimensionsM"]) + " m")):
+            bpy.ops.object.text_add(location=(x, -4, z - 1.01 - line * .24), rotation=(1.57079633, 0, 0))
+            text = bpy.context.object.data
+            text.body, text.align_x, text.size = label, "CENTER", .205 if not line else .16
+            text.materials.append(ink)
+    scene.render.filepath = str(output)
+    bpy.ops.render.render(write_still=True)
+    log("Rendered", output)
+
+
 def main():
+    args = sys.argv[sys.argv.index("--") + 1:]
+    if args[0] == "ground-rocks":
+        build_ground_rocks(Path(args[1]))
+        return
     job = json.loads(Path(sys.argv[sys.argv.index("--") + 1]).read_text(encoding="utf-8"))
     work = Path(job["work"])
     work.mkdir(parents=True, exist_ok=True)

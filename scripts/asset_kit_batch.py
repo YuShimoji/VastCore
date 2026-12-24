@@ -7,6 +7,7 @@ One table (ROCKS, DECALS) drives the whole batch, so a new kit is a new row and 
     python scripts/asset_kit_batch.py meadow-plants      # offline VPR-011: ten selected plants only
     python scripts/asset_kit_batch.py forest-floor       # offline VFR-010: seven forest floor CC0 assets only
     python scripts/asset_kit_batch.py rocks              # Blender: real-scale pivot, LOD0/LOD1, original Poly Haven normals
+    python scripts/asset_kit_batch.py ground-rocks       # Offline candidate FBX pairs and measured contact sheet outside Assets
     python scripts/asset_kit_batch.py rock-kit           # fetch and rebuild rock FBX, textures, source records and .meta only
     python scripts/asset_kit_batch.py decals             # ambientCG decals + Blender-baked generated decals (RGBA PBR)
     python scripts/asset_kit_batch.py meta               # Unity .meta and rock material bindings (DS-012 import defaults)
@@ -1701,16 +1702,59 @@ def forest_floor(cache: Path, blender: Path) -> None:
         write_meta_tree(target)
 
 
+def ground_rocks(blender: Path) -> None:
+    catalog = REPO / "Assets/Resources/RegionMap3D/GroundRockCatalog.json"
+    kit = json.loads(catalog.read_text(encoding="utf-8"))
+    props = json.loads((REPO / "docs/02_design/environment-props-catalog.json").read_text(encoding="utf-8-sig"))
+    candidates = {p["id"] for p in props["props"] if p["lifecycle"] == "candidate" and p["domain"] == "NAT"}
+    parts = kit["parts"]
+    groups = {"Massive", "Layered", "Friable"}
+    if {p["lithology"] for p in parts} != groups or len({p["id"] for p in parts}) != len(parts):
+        raise ValueError("Expected three lithologies and unique ground rock ids")
+    wall = kit["wall"]
+    if (wall["socketLithologies"] != ["Massive", "Layered"] or wall["joinPitchM"] != wall["widthM"]
+            or min(wall["backEmbedM"], wall["topEmbedM"]) <= 0):
+        raise ValueError("Incompatible DS-017 sockets")
+    for group in groups:
+        rows = [p for p in parts if p["lithology"] == group]
+        for role, count in (("wall", 2), ("outcrop", 3)):
+            shapes = {(p["source"], tuple(p.get("window", []))) for p in rows if p["role"] == role}
+            if len(shapes) < count:
+                raise ValueError(f"Missing distinct {group} {role} variants")
+        if sorted(p["spanM"] for p in rows if p["role"] == "debris") != [0.24, 0.55, 1.1]:
+            raise ValueError(f"Missing {group} talus sizes")
+    orientations = {"wall": "contour", "outcrop": "bedding", "debris": "downslope"}
+    for p in parts:
+        family, variant = p["source"].split("/")
+        stem = variant if "__" in variant else f"{family}__{variant}"
+        source = MODELS / "NAT" / family / (stem + "_lod0.fbx")
+        if (family not in candidates or family == "nat_river_pebble_patch" or not source.is_file()
+                or p["lifecycle"] != "candidate" or p["orientation"] != orientations[p["role"]]
+                or not p["id"].replace("_", "").isalnum()):
+            raise ValueError(f"Invalid candidate {p['id']} from {source}")
+        p["input"] = str(source)
+    out = Path("D:/AI-Runs/VastCore/ground-state/VGS-011")
+    out.mkdir(parents=True, exist_ok=True)
+    job = out / "ground-rocks.json"
+    job.write_text(json.dumps(kit, indent=2), encoding="utf-8")
+    run_blender(blender, REPO / "scripts/blender/build_asset_kit_rocks.py", ["ground-rocks", str(job)])
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("step", choices=("fetch", "rocks", "rock-kit", "decals", "meta", "records", "track-a2",
-                                         "granite", "conifers", "fetch-plants", "meadow-plants", "forest-floor", "all"))
+                                         "granite", "conifers", "fetch-plants", "meadow-plants", "forest-floor", "ground-rocks", "all"))
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     parser.add_argument("--blender", type=Path, default=DEFAULT_BLENDER)
     parser.add_argument("--alpine-sources", type=Path, default=ALPINE_SOURCES, help="Track A2 AlpineRiver source-assets folder")
     parser.add_argument("--tiles-only", action="store_true", help="conifers: render the card atlas only")
     parser.add_argument("--only", default="", help="Limit rock operations to these comma-separated Poly Haven ids")
     args = parser.parse_args()
+    if args.step == "ground-rocks":
+        if args.only or args.tiles_only:
+            parser.error("ground-rocks validates the complete kit")
+        ground_rocks(args.blender)
+        return 0
     if args.step == "forest-floor":
         if args.only or args.tiles_only:
             parser.error("forest-floor uses the fixed VFR-010 selection")
