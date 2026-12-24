@@ -86,6 +86,8 @@ if ($GroundLook -and $Mode -ne 'explore') { throw '-GroundLook は -Mode explore
 $ProjectPath = (Resolve-Path "$PSScriptRoot/..").Path
 # explore / play で探索シーンの地域を替える引数（RegionExplorerSmoke.ApplyRegionArguments が読む）
 $regionArgs = @()
+# 探索版 Player と品質測定の標準設定に起伏をそろえる。
+if ($Mode -in 'play', 'explore') { $regionArgs += @('-terrainRelief', '1') }
 if ($PSBoundParameters.ContainsKey('Seed')) { $regionArgs += @('-regionSeed', $Seed) }
 elseif ($GrasslandGround) { $regionArgs += @('-regionSeed', '8') }
 if ($ModernDevelopment) { $regionArgs += @('-regionModern', 'true') }
