@@ -67,5 +67,5 @@ authority.
 
 ## 作業の振り分け
 
-- 新しい作業は自分で始めず、`recordinator board add --kind <research|prep|implement|test|fetch|judge|design|accept>` でカードにしてから `board next` で振り分ける（2026-12-21 本人）。
-- Claude向けは判断・設計・検収（`judge`・`design`・`accept`）だけ。手順の決まった作業（調べもの・下準備・実装・試験の追加・取得や配置）はCodex・Antigravity・Haiku向けにする。
+- 新しい作業は自分で始めず、`recordinator board add` でカードにしてから `board next` で振り分ける（2026-12-21 本人）。
+- 担当AIと検収AIは名指ししない（本人 2026-12-25「他のカードもモデル指定はユニバーサルにしたい」）。書き方（AIの案）は `--for-agent claude,codex,antigravity,haiku --review peer`。要る端末は `--for-device`、画面・配備・clone外への保存などは `--needs` に書く。`--kind` と `--prefer` は名指しが入るので、REC-124（Recordinator）が済むまで付けない。3DモデルとUnityを使うカードだけ `haiku` を外す（本人 2026-12-20）。
