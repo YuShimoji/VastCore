@@ -20,11 +20,12 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 - 巨大構造物は形の画像の道具待ち（記名ノート `01M826EJVYAQ286JCV61M303BM`）。
 - 基盤（2026-12-05）: Unity を使わない検査は `./scripts/check-foundation.ps1` の1コマンドで、同じ検査が CI（Foundation Checks、テクスチャは Texture Audit）でも走る。2026-12-14 のローカル実行は6項目（状態・[アセンブリ構成](docs/02_design/ASSEMBLY_ARCHITECTURE.md)・構造・RegionMap Core・テクスチャ・model-trials）すべて通過。CI は 2026-12-13〜14 の push で Foundation Checks・Texture Audit・Project State and Pulse がすべて success（TX002 は解消済み）。全件の Unity EditMode は 2026-12-05 以後は未実行。Unity の検査の終了コードは 0 通過・1 問題あり・2 検査できず（[手順](docs/03_guides/COMPILATION_GUARD_PROTOCOL.md)）。
 
+- V1 は「広げる」（[SP-021](docs/02_design/REGION_MAP_EXPLORATION_SPEC.md) 8節）。一辺384 kmは比較用。既定は256 km。
+
 ## 判断待ち
 
 | ID | 問い | 選択肢 | 選ぶと変わること | 止まっている作業 | Recordinator Q |
 |---|---|---|---|---|---|
-| V1 | 地域の規模と解像度（SP-021 9節） | 256km・1024² のまま／広げる／細かくする | 生成範囲と負荷、街・道路の配置 | なし（回答まで今の規模で現代試作を進める） | `01M8ZG0T44CW665SKVNS19N318` |
 | V2 | 平野の筋を減らすしきい値 `RegionSpec.IncisionThreshold` | 0／0.05／0.08／0.12 | 0.05 で seed 9 の都市が移り、0.08 以上では都市を置けない | 既定値の変更（決まるまで 0） | `01M8ZG2TGRQWTVM966SVCRBR5N` |
 | V3 | 段9 近景の駐車車両の個別美術 | 受け入れる／直す点を書く／未確認 | 直す点があれば直す | なし（自動判定で進む、DS-018） | `01M8ZG0W9K19EX6NWGC6ZEG6WV` |
 | V4 | 写真の縮尺の細部と Voyage 手動操作・物理パッドの本人確認 | 項目ごとに受け入れる／直す点を書く／未確認 | 受入済みとして記録するか | 両機能の受入記録 | `01M8ZG2VYJJZ3B3FY9MTJEF7N1` |
@@ -48,7 +49,7 @@ prop の見た目は種類ごとに問わず、[DS-018](docs/02_design/PROP_AUTO
 - 屋外設備の担当: [住宅 Hydrology Pilot の出所記録](Assets/Art/EnvironmentPackages/UrbanSuburbanResidentialHydrology/texture-source.json) に Dots Phase 02 の生成元を記録。両 PNG は納品 ZIP・納品マニフェスト・Git LFS の SHA-256 と一致し、納品コードとリポジトリの再生成コードで RGB 全画素が一致。静的監査は 489 枚、error 0・warning 50。上流での確認は共有を許可された版で Texture Audit と対象 EditMode に絞る。
 - 各 worktree の持ち主: `docs/04_reports/LEGACY_UI_MIGRATION_REPORT.md` の未コミット差分は、Editor 起動ごとの自動スキャンが書いていたもの（`3626f506` で停止）。この commit を取り込んだ後は `git checkout -- docs/04_reports/LEGACY_UI_MIGRATION_REPORT.md` で戻してよい。
 - 統合の節目（`docs/runtime-state.md` を編集中の Codex 側 worktree がこの branch へ統合された時点）で、基盤の担当が2つを行う（2026-12-05 本人決定）: 状態文書を CONTINUATION.md 1本にまとめ、Pulse・`check-project-state.ps1`・`build-work-hub.py` の読み先を付け替える。ProjectSettings の `.asset` 25件を `.gitattributes` の LFS 対象から外して入れ直す。
-- 本人: V1〜V5 に回答する。巨大構造物用の画像生成の道具を用意する。
+- 本人: V2〜V5 に回答する。巨大構造物用の画像生成の道具を用意する。
 
 ## ブロッカー
 
