@@ -51,10 +51,21 @@ def model(name, extent=2, tris=100, category="Models/CNT"):
 
 
 class DensityTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        doc = judge.load_json(Path(__file__).resolve().parents[2] / "docs/quality/criteria.json")
+        cls.rule = next(c for c in doc["criteria"] if c["id"] == "asset.density_consistency")
+
+    def test_density_verdict_boundaries(self):
+        for value, expected in ((0.7, "pass"), (0.700001, "warn"), (1.0, "warn"), (1.000001, "fail")):
+            with self.subTest(value=value):
+                self.assertEqual(judge.verdict_of(self.rule, value), expected)
+
     def test_limit_before_regression_and_lod_filter(self):
         rows = [model(str(i), i, i**2) for i in (1, 2, 3, 4, 5, 50)]
         rows += [model("large", 50.001, 1), model("small_lod1"), model("tree_far")]
-        measure_density(rows, 50)
+        measure_density(rows, self.rule["applies_to"]["extent_m_max"])
+        self.assertEqual(rows[6]["density_status"], "excluded:extent>50m")
         for row in rows[:6]:
             self.assertAlmostEqual(row["density_vs_category"], 0)
             self.assertEqual(row["density_group_size"], 6)
@@ -89,8 +100,8 @@ class DensityTests(unittest.TestCase):
                 for i, n in enumerate([100] * 5 + [1, 600])]
         measure_density(rows, 50)
         self.assertEqual(rows[-2]["density_side"], "coarse")
-        self.assertGreater(rows[-2]["density_vs_category"], 1)
-        self.assertTrue(0.7 < rows[-1]["density_vs_category"] < 1)
+        self.assertEqual(judge.verdict_of(self.rule, rows[-2]["density_vs_category"]), "fail")
+        self.assertEqual(judge.verdict_of(self.rule, rows[-1]["density_vs_category"]), "warn")
 
 
 if __name__ == "__main__":
