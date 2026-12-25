@@ -1,5 +1,8 @@
 # Haiku 作業レーン（設計メモ）
 
+> 2026-12-25 訂正。本人「わたしが想定していたのは、モデル能力に関係なくクオリティや精度が出る仕組みづくりが重要であり、そのためにOpusでもHaikuでも問題なく動作するよう全体を組み上げたい、というものです。」
+> 下の「上位モデル」は「カードを書く回・検収する回」、「Haiku」は「カードを実行する回」と読む。制限はこの置き場のカードの範囲を示すもので、モデルの能力を示すものではない。`board/cards/` のカードには当てはめない。
+
 2026-12-20 作成。本人の依頼（2026-12-20）「調査や試作および構造理解などHaikuあたりでも出来そうなタスクに落とし込んで今後運用したい」に基づく。
 
 ## 目的
@@ -60,9 +63,9 @@ docs/haiku/RUNBOOK.md を読んでから、docs/haiku/cards/<ID>.md を実行し
 
 - 2026-12-20 本人「VastCoreは早くまともにワールドマップ探索できるようにしたいです。」により、カードは探索 v1（地図→サーチ→降下→地上の移動→帰還の一巡）を先にする。道筋・仮決め・上位と Haiku の分担は [EXPLORATION_PLAN.md](EXPLORATION_PLAN.md)。
 
-- 狙いは使い方の調査・効率化の試作・構造の理解（2026-12-20 本人「3Dモデルのクオリティに直接影響させるのではなく、うまい使い方と効率化を図りたい」）。3Dモデル・景観・テクスチャの品質判断、Look-Dev、受入の判定はカードにしない。
-- Haiku のカードでは Unity Editor を開かず、`scripts/unity-slot.ps1` の枠（共有 Unity・GPU 枠）を取らない。厳密計測の待ち列を Haiku で埋めないため。
-- `Assets/`・`ProjectSettings/`・`Packages/`・`docs/runtime-state.md`・`CONTINUATION.md` は Haiku が変えない。状態の反映は上位が、現在の成果を持つ branch で行う（`docs/REPO_LOCAL_RULES.md` の State Sync）。
+- 本人の原文（2026-12-20）「VastCoreの調査や試作および構造理解などHaikuあたりでも出来そうなタスクに落とし込んで今後運用したいです。３Dモデルのクオリティに直接影響させるのではなく、うまい使い方と効率化を図りたいです。」「3Dの品質判断・Look-Dev・受入をカードにしない」は、これをAIが読み替えたもので、2026-12-25 に取り下げた。
+- この置き場のカード（HK-）は、Unity Editor と `scripts/unity-slot.ps1` の枠を使わずに終わる大きさで書く（AIの案。厳密計測の待ち列をふさがないため）。Unityが要る作業は `board/cards/` のカードにする。
+- `Assets/`・`ProjectSettings/`・`Packages/`・`docs/runtime-state.md`・`CONTINUATION.md` は HK- のカードでは変えない。状態の反映は検収する回が、現在の成果を持つ branch で行う（`docs/REPO_LOCAL_RULES.md` の State Sync）。
 - `docs/REPO_LOCAL_RULES.md` と `docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md` の「走査・集計は haiku」と同じ方針で、このレーンはその置き場と手順を決めたもの。
 - 大きい出力は `D:/AI-Runs/VastCore/haiku/<ID>/` に置く（端末ごと。リポジトリに画像を commit しない）。
 - 置き場の一本化：`.scratch/worker-dispatch/` の地図で、票の置き場（票03）・票の書式（票04）・役割（票05）が本人の回答待ち。決まったら、このレーンのカードもその置き場と書式へ寄せる。それまでは `docs/haiku/` に置き、カードの書式は票04の比較材料として使える。

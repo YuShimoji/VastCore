@@ -61,11 +61,11 @@ authority.
 ## Haiku 作業レーン
 
 - 調査・構造の書き出し・試作・定型の検証は、`docs/haiku/` の作業カードにして Claude Haiku に回せる。設計メモは `docs/haiku/README.md`、カードの一覧は `docs/haiku/cards/INDEX.md`、Haiku が毎回読むのは `docs/haiku/RUNBOOK.md`。
-- カードを書く・検収する・状態文書へ反映するのは上位モデル。Haiku はカード1枚とその結果ファイルだけを変える。
+- `docs/haiku/` のカードは、書く回・実行する回・検収する回を分ける。どの回もモデルは問わず、実行する回はカード1枚とその結果ファイルだけを変える。
 - 取得・配置・変換・実行はAIが行う。本人に回すのはログインなど本人にしかできない一歩だけ（2026-12-20 本人）。
-- 3Dモデル・景観の品質判断はカードにしない。Haiku のカードは Unity Editor と共有 GPU 枠を使わない（2026-12-20 本人「3Dモデルのクオリティに直接影響させるのではなく、うまい使い方と効率化を図りたい」）。
+- モデル名を理由に、3Dや景観の作業から外さない（本人 2026-12-25「モデル能力に関係なくクオリティや精度が出る仕組みづくりが重要であり、そのためにOpusでもHaikuでも問題なく動作するよう全体を組み上げたい」）。画面操作・Unity・GPU枠は、カードの `needs` と `scripts/unity-slot.ps1` の枠で扱う。
 
 ## 作業の振り分け
 
 - 新しい作業は自分で始めず、`recordinator board add` でカードにしてから `board next` で振り分ける（2026-12-21 本人）。
-- 担当AIと検収AIは名指ししない（本人 2026-12-25「他のカードもモデル指定はユニバーサルにしたい」）。書き方（AIの案）は `--for-agent claude,codex,antigravity,haiku --review peer`。要る端末は `--for-device`、画面・配備・clone外への保存などは `--needs` に書く。`--kind` と `--prefer` は名指しが入るので、REC-124（Recordinator）が済むまで付けない。3DモデルとUnityを使うカードだけ `haiku` を外す（本人 2026-12-20）。
+- 担当AIと検収AIは名指ししない（本人 2026-12-25「他のカードもモデル指定はユニバーサルにしたい」）。書き方（AIの案）は `--for-agent claude,codex,antigravity,haiku --review peer`。要る端末は `--for-device`、画面・配備・clone外への保存などは `--needs` に書く。`--kind` と `--prefer` は名指しが入るので、REC-124（Recordinator）が済むまで付けない。
