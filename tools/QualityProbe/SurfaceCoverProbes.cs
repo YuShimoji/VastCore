@@ -317,7 +317,7 @@ namespace Vastcore.RegionMap.Quality
                     float mesh = c.MeshPart.Rock[i];
                     // RegionChunkView の Color32 と RegionTerrain.shader の通常地形の合成。
                     float slopeRock = Math.Clamp((0.766f - ny) / (0.766f - 0.53f), 0f, 1f);
-                    float shader = RegionSurfaceState.Enabled && d.Exposure != null && d.MesaContactHeight == null
+                    float shader = d.UsesVertexRock
                         ? 1f - RegionSurfaceState.EncodeRockByte(mesh) / 255f
                         : Math.Max(slopeRock, 1f - (byte)((1f - mesh) * 255f) / 255f);
                     bool visible = shader >= 0.5f;

@@ -1126,14 +1126,14 @@ namespace Vastcore.RegionMap
                     // CPU レイマーチング影を省略し、GPU 光源/影に委ねる（急斜面ほど岩肌・やや暗め）
                     sun[v] = 1f;
                     sky[v] = 0.72f + 0.28f * ny;
-                    if (RegionSurfaceState.Enabled && data.Exposure != null && data.MesaContactHeight == null)
+                    if (data.UsesVertexRock && data.Exposure != null)
                     {
                         rock[v] = data.Exposure[v];
                     }
                     else
                     {
                         float slopeMag = (float)Math.Sqrt(slopeX * slopeX + slopeZ * slopeZ);
-                        rock[v] = RegionNoise.Smooth(0.45f, 1.05f, slopeMag);
+                        rock[v] = data.RockWeight(v, RegionNoise.Smooth(0.45f, 1.05f, slopeMag));
                     }
                     tint[v] = 0.5f;
                 }

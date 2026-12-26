@@ -63,6 +63,20 @@ namespace Vastcore.RegionMap
         /// <summary>地表の状態（RegionSurfaceState.Enabled の時だけ作る）。露出（0〜1）。</summary>
         public float[] Exposure;
 
+        // 通常地形は生物群の岩判定を頂点色まで保つ。砂岩は従来どおり法線も使う。
+        public bool UsesVertexRock => MesaContactHeight == null;
+
+        public float RockWeight(int index, float blend)
+        {
+            if (!UsesVertexRock) return blend;
+            if (Exposure != null) return Exposure[index];
+            // 地表シミュレーションが切の時も、色の濃淡は残しつつ
+            // Color32 の丸めで生物群の判定が逆転しない範囲に収める。
+            return Biome[index] == RegionBiome.Rock
+                ? System.Math.Max(128f / 255f, blend)
+                : System.Math.Min(127f / 255f, blend);
+        }
+
         /// <summary>地表の状態（RegionSurfaceState.Enabled の時だけ作る）。土の厚さ（0〜2 m）。</summary>
         public float[] Soil;
 

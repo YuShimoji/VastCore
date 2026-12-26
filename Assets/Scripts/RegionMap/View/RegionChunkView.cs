@@ -284,7 +284,7 @@ namespace Vastcore.RegionMap
             RegionBiomeSurfaceProfile profile = data.BiomeSurface ?? RegionBiomeSurface.ProfileFor(data.PrimaryBiome);
             material.SetColor("_RockColor", new Color(profile.CliffR, profile.CliffG, profile.CliffB, 1f));
             material.SetFloat("_BandAmount", RegionLookScene.BandAmount);
-            if (RegionSurfaceState.Enabled && data.TerrainData?.MesaContactHeight == null)
+            if (data.TerrainData?.UsesVertexRock == true)
                 material.SetFloat("_SurfaceStateExposure", 1f);
             material.EnableKeyword("REGION_BIOME_SURFACE");
             // 地表の写真の質感は全部のチャンクが同じ組・同じ値で貼り、頂点の重みで混ぜる（チャンクの辺で質感を切り替えない。
@@ -487,7 +487,7 @@ namespace Vastcore.RegionMap
                 Color = new Color32(
                     (byte)(Mathf.Clamp01(part.Sky[v]) * 255f),
                     (byte)(Mathf.Clamp01(part.Sun[v]) * 255f),
-                    RegionSurfaceState.Enabled && part.Data?.MesaContactHeight == null
+                    part.Data?.UsesVertexRock == true
                         ? RegionSurfaceState.EncodeRockByte(part.Rock[v])
                         : (byte)((1f - Mathf.Clamp01(part.Rock[v])) * 255f),
                     (byte)(Mathf.Clamp01(part.Tint[v]) * 255f)),

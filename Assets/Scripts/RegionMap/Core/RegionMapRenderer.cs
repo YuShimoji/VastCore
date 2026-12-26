@@ -445,7 +445,7 @@ namespace Vastcore.RegionMap
             float rock;
             float light = 0f;
             float snowLoss;
-            if (RegionSurfaceState.Enabled && data.Exposure != null && data.MesaContactHeight == null)
+            if (data.UsesVertexRock && data.Exposure != null)
             {
                 rock = data.Exposure[i];
                 snowLoss = rock;
@@ -472,6 +472,7 @@ namespace Vastcore.RegionMap
                     light = (117f - ground) * (exposure - rock) * 0.9f - (grain - 0.5f) * 8f * rock;
                     snowLoss = exposure;
                 }
+                rock = data.RockWeight(i, rock);
             }
 #if QUALITY_PROBE
             data.SatelliteRock[i] = rock;
