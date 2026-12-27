@@ -504,12 +504,15 @@ namespace Vastcore.RegionMap
             data.LandFraction = landCount / (float)count;
         }
 
+        /// <summary>海岸と内陸を分ける標高（m）。</summary>
+        internal const float CoastHeight = 10f;
+
         /// <summary>気温・湿り気・傾き・標高から陸の土地の種類を決める（川と湖は呼ぶ側で先に分ける）。</summary>
         internal static RegionBiome LandBiome(float t, float m, float slope, float height)
         {
             if (t < -3f) return RegionBiome.Snow;
             if (slope > 0.42f) return RegionBiome.Rock;
-            if (height < 10f) return RegionBiome.Coast;
+            if (height < CoastHeight) return RegionBiome.Coast;
             if (t < 3f) return RegionBiome.Tundra;
             if (t < 9f) return m > 0.38f ? RegionBiome.Taiga : RegionBiome.Tundra;
             if (t < 20f) return m < 0.2f ? RegionBiome.Desert : (m < 0.45f ? RegionBiome.Grassland : RegionBiome.Forest);
@@ -521,7 +524,7 @@ namespace Vastcore.RegionMap
         {
             if (RegionSurfaceState.IsRock(exposure)) return RegionBiome.Rock;
             if (t < -3f) return RegionBiome.Snow;
-            if (height < 10f) return RegionBiome.Coast;
+            if (height < CoastHeight) return RegionBiome.Coast;
             if (t < 3f) return RegionBiome.Tundra;
             if (t < 9f) return m > 0.38f ? RegionBiome.Taiga : RegionBiome.Tundra;
             if (t < 20f) return m < 0.2f ? RegionBiome.Desert : (m < 0.45f ? RegionBiome.Grassland : RegionBiome.Forest);

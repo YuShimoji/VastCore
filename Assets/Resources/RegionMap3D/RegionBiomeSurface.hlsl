@@ -91,6 +91,7 @@ half3 EvaluateBiomeSurface(
     half rockMask,
     half3 baseAlbedoLinear,
     float4 biomeChannels,
+    half meadowShare,
     half tintAlpha,
     half openness,
     float viewDistance,
@@ -108,8 +109,14 @@ half3 EvaluateBiomeSurface(
     bool continuous = meadow && _GrasslandSurface.w > 0.5;
     bool tussocks = meadow && _GrasslandSurface.w > 1.5;
     float2 geographic = positionWS.xz;
+    float2 photo = positionWS.xz;
     if (meadow)
-        geographic = TransformWorldToObject(positionWS).xz * float2(1.0, -1.0) + _GrasslandSurface.xy;
+    {
+        // World metres reach 200 km, where a float only resolves 1.6 cm. That is enough for the grass fields, but not
+        // for photos: they keep the small local metres and add the phase of the origin (RegionBiomeSurface.PhotoPhase).
+        photo = TransformWorldToObject(positionWS).xz * float2(1.0, -1.0);
+        geographic = photo + _GrasslandSurface.xy;
+    }
     float macro = BiomeNoise(geographic * 0.045);
     float mid = BiomeNoise(geographic * 0.19 + float2(5.2, 1.7));
     float micro = BiomeNoise(geographic * 1.45 - float2(2.3, 8.1));
@@ -135,9 +142,9 @@ half3 EvaluateBiomeSurface(
     half growth = 0.0h;
     half colonyWeight = 0.0h;
     half3 groundNormal = normalWS;
-    // The meadow follows the grass share of each vertex, so a chunk that also holds shore or other land
-    // keeps those parts bare. Grassland vertices carry 0.72 or more and stay fully covered.
-    half meadowMask = meadow ? smoothstep(0.40h, 0.65h, (half)biomeChannels.x) : 0.0h;
+    // The meadow follows the share of grassland at each vertex (RegionBiomeSurface.BlendedSurface). Every chunk
+    // binds it the same way, so chunk edges do not show, and forest, taiga and savanna keep their own ground.
+    half meadowMask = meadow ? saturate(meadowShare) : 0.0h;
     if (meadow)
     {
         float3 field = tussocks ? GrasslandTussockCanopy(geographic, biomeChannels.y)
@@ -217,10 +224,10 @@ half3 EvaluateBiomeSurface(
     float subsoilScale = _RegionBiomeTile.y > 0.001 ? _RegionBiomeTile.y : 0.45;
     float cliffScale = _RegionBiomeTile.z > 0.001 ? _RegionBiomeTile.z : 0.36;
 
-    float2 gUv0 = geographic * groundScale;
-    float2 gUv1 = geographic * (groundScale * 0.29) + float2(3.7, 1.9);
-    float2 sUv0 = geographic * subsoilScale;
-    float2 sUv1 = geographic * (subsoilScale * 0.31) + float2(6.1, 4.3);
+    float2 gUv0 = photo * groundScale + _GroundPhotoPhase.xy;
+    float2 gUv1 = photo * (groundScale * 0.29) + _GroundPhotoPhase.zw + float2(3.7, 1.9);
+    float2 sUv0 = photo * subsoilScale + _SubsoilPhotoPhase.xy;
+    float2 sUv1 = photo * (subsoilScale * 0.31) + _SubsoilPhotoPhase.zw + float2(6.1, 4.3);
 
     // 崖面用の簡易 biplanar UV（横軸 + 高さ）
     half3 absN = abs(normalWS);

@@ -89,9 +89,10 @@ namespace Vastcore.RegionMap
                 Jitter=RegionNoise.Hash01(x,z,Key+3);
             }
 
-            public bool TrySpread(int x,int z,float wet,float slope,uint salt,float density,out float spread)
+            public bool TrySpread(int x,int z,float wet,float slope,uint salt,float density,float meadowShare,out float spread)
             {
                 spread=0;
+                if(meadowShare<1 && RegionNoise.Hash01(x,z,Key+14)>=meadowShare) return false;
                 if(!RegionMeadow.StandsInCell(Bias,density)) return false;
                 spread=RegionOrchardGrass.PatchDensity(x+U,z+V,wet,slope,salt);
                 return RegionMeadow.StandsAt(Bias,spread);
@@ -256,11 +257,12 @@ namespace Vastcore.RegionMap
                     if(slope>.86f) continue;
                     float wet=Mathf.Clamp01(data.Moisture[index]);
                     float density=RegionOrchardGrass.PatchDensity(x+.5f,z+.5f,wet,slope,salt);
+                    float meadowShare=RegionBiomeSurface.MeadowShareAt(data,index);
                     for(int j=0;j<Slots;j++)
                     {
                         bool turf=j>=2;
                         var root=new MeadowRoot(x,z,j,salt);
-                        if(!root.TrySpread(x,z,wet,slope,salt,density,out float spread) ||
+                        if(!root.TrySpread(x,z,wet,slope,salt,density,meadowShare,out float spread) ||
                             (!turf && !root.PanicleAt(spread))) continue;
                         double e=x+(double)root.U,s=z+(double)root.V;
                         if(chunk.StreetNetwork!=null && chunk.StreetNetwork.SurfaceAt((float)e,(float)s,

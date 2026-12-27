@@ -198,10 +198,16 @@ namespace Vastcore.RegionMap
         RegionFieldGrid.Cell FieldAt(RegionData data,int index) =>
             CropsEnabled && data.Fields!=null ? data.Fields.Cells[index] : default;
 
+        // Beyond the grassland vertices the leaves thin out with the same share as the meadow ground.
+        static bool BlendsMeadow(RegionData data,int i) =>
+            data.Biome[i]!=RegionBiome.Grassland && data.Biome[i]!=RegionBiome.Rock && data.Height[i]>1 &&
+            data.LakeDepth[i]<=0 && (data.WaterCoverage?[i]??0)<.01f && (data.StructureCoverage?[i]??0)<.01f &&
+            RegionBiomeSurface.MeadowShareAt(data,i)>0;
+
         internal bool TryGetPlantingCell(RegionData data,int index,out RegionFieldGrid.Cell cell,out bool fringe)
         {
             cell=FieldAt(data,index);
-            fringe=!RegionFieldGrid.Valid(data,index);
+            fringe=!RegionFieldGrid.Valid(data,index) && !BlendsMeadow(data,index);
             if(fringe && (data.Biome[index]!=RegionBiome.Rock || data.Height[index]<=1 ||
                 data.LakeDepth[index]>0 || (data.WaterCoverage?[index]??0)>=.01f ||
                 (data.StructureCoverage?[index]??0)>=.01f)) return false;
@@ -244,6 +250,7 @@ namespace Vastcore.RegionMap
                         GrassAt(x+.5,z-1.5) || GrassAt(x+.5,z+2.5))) continue;
                     density*=Mathf.InverseLerp(.6f,.39f,slope);
                 }
+                float meadowShare=grain ? 1 : RegionBiomeSurface.MeadowShareAt(data,index);
                 int count=grain ? 36 : RegionMeadow.RootsPerCell;
                 for(int j=0;j<count;j++)
                 {
@@ -293,7 +300,7 @@ namespace Vastcore.RegionMap
                     else
                     {
                         if(fringe && bias>.07f+.48f*density) continue;
-                        if(Level(dist,0)!=0 || !root.TrySpread(x,z,wet,slope,salt,density,out float spread)) continue;
+                        if(Level(dist,0)!=0 || !root.TrySpread(x,z,wet,slope,salt,density,meadowShare,out float spread)) continue;
                         yaw=root.Yaw(spread,slope);
                         if(!fringe && j<2 && cell.Crop==0 && root.PanicleAt(spread))
                         {

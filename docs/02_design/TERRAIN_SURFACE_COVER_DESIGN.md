@@ -191,13 +191,13 @@ dotnet artifacts/quality-probe/bin/Release/net9.0/QualityProbe.dll --seed 9 --mo
 
 | 見え方 | 原因 | 場所 |
 |---|---|---|
-| 境でくっきり切れる | 草原の地面の絵を、草原の頂点が1%以上あるチャンクにだけ入れる。混ぜる量は草地度合いだけで決まるので、森（0.85以上）の頂点にも掛かる。1節の合格後も、隣のチャンクで512 mの直線に切れうる（画面で再現、7.6） | `RegionChunkView`（`BindGround`）、`RegionBiomeSurface.ChunkSurfaceBiome`、`RegionBiomeSurface.hlsl` の `meadowMask` |
+| 境でくっきり切れる | 直した（VGS-003）。草原の絵は全チャンクに渡し、頂点の草原の割合（`BlendedSurface` の9組、海岸の高さは連続）で混ぜる。写真の座標は原点の余りだけを倍精度で渡す（世界座標のままだと1.6 cmの升目になる） | `RegionChunkView`（`BindGround`）、`RegionBiomeSurface`、`RegionBiomeSurface.hlsl` |
 | 測定は合格なのに切れる | VGS-002 前は `SurfaceWeightsAt` が芝・土・焼いた色しか数えなかった | `RegionBiomeSurface.cs` |
 | 草・小物も辺で変わる | 生態プロファイルをチャンクごとに1つ選ぶ | `RegionChunkStreamer.cs`、`RegionPropView.cs` |
 | 灰色の岩がぼけて塗られる | 岩の判定が4か所で別の傾き（0.42／0.3〜0.85／0.45〜1.05／約0.84〜1.6）。形に岩棚も崩れも無い | `LandBiome`、`SatelliteLand`、`BuildMeshPart`、`RegionTerrain.shader` |
 | 丸い丘が続く | 高さが補間＋ノイズの和。筋の3段が同じ元の傾きを使うので枝分かれしない | `RegionChunkBuilder.DetailHeight` |
 | 通常入口はさらに平ら | 済み（5451dfbd）。play・explore とも品質測定と同じ1 | `scripts/region-map.ps1` |
-| 遠景と近景が食い違う | 遠景は生物群を最寄りの250 m升、気温・湿りをゆがめ無しで読む | `RegionChunkData.BuildFarData` |
+| 遠景と近景が食い違う | 直した（VGS-003）。遠景も近景と同じゆがみ・補間・高さで生物群を読む | `RegionChunkData.BuildFarData` |
 
 ### 7.2 状態の値 `RegionSurfaceState`（Core、Unity に依らない）
 
@@ -270,7 +270,7 @@ dotnet artifacts/quality-probe/bin/Release/net9.0/QualityProbe.dll --seed 9 --mo
 | 課題 | 基準 id（指標） | 測り方 | 合格線（warn／fail） | 今の値 |
 |---|---|---|---|---|
 | 1 主 | `terrain.surface.layer_jump`（`surface.layer_jump`） | 隣り合う頂点の芝・土・焼いた色・草原の絵の重みの差の最大（辺を含む） | ≤0.25／≤0.5 | 1.0、9/59 不合格 |
-| 7 境 | `terrain.surface.meadow_edge` | 共有頂点の草原の絵の重みの最大差。草原チャンクだけ写真の重み×smoothstep(0.40,0.65,草地度) | ≤0.25／≤0.5 | 1.0、9/59（東102400 m・南165888 mで0と1） |
+| 7 境 | `terrain.surface.meadow_edge` | 共有頂点の草原の絵の重みの最大差。写真の重み×草原の割合 | ≤0.25／≤0.5 | 1.0、9/59（東102400 m・南165888 mで0と1） |
 | 7 散布 | `ecology.scatter.boundary_jump` | プロファイルが変わる辺の両側32 m。層ごとの個数差÷多い側の最大（多い側10個以上）。全層の差は個/haでも出す | ≤0.25／≤0.5（仮） | 1.0、12/43。切替25/172辺 |
 | 7 遠景 | `terrain.surface.far_color` | 遠景頂点と同じ座標で近景の最寄り頂点を読み、RGB絶対差を平均。生物群の不一致率も記録 | ≤8／≤15 | 最大30.08、20/43。生物群は最大58.26% |
 | 7 岩 | `terrain.cover.rock_disagreement` | 陸で生物群が岩か、衛星色・メッシュ・通常シェーダーの岩の重みが0.5以上かを比較。4判定が割れる割合 | 0／0 | 最大51.74%、43/43 |

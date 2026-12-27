@@ -274,7 +274,7 @@ namespace Vastcore.RegionMap
                 {
                     material.EnableKeyword("REGION_BIOME_SURFACE");
                     RegionSurfaceMaterials.BindBiomeSurfaces(material, biomeProfile);
-                    if (meadowCover) RegionGrasslandCover.BindGround(material, (float)origin.X, (float)origin.Y,
+                    if (meadowCover) RegionGrasslandCover.BindGround(material, origin.X, origin.Y,
                         scene.PropsSlice, scene.Spec.GrasslandStyle);
                 }
                 if (part == scene.InnerTerrain)
@@ -405,13 +405,17 @@ namespace Vastcore.RegionMap
                 RegionData data = part.Data;
                 bool hasSandstone = data.MesaContactHeight != null;
                 var biomeChannels = new Vector4[count];
+                var meadow = new Vector2[count];
                 for (int v = 0; v < count; v++)
                 {
                     RegionBiomeSurface.ComputeTerrainChannels(data, part.GridIndex != null ? part.GridIndex[v] : v, hasSandstone,
                         out float bx, out float by, out float bz, out float bw);
                     biomeChannels[v] = new Vector4(bx, by, bz, bw);
+                    // 固定画面は1つの土地だけを描く。草地度合いで草原の絵を敷く、これまでの見え方を保つ
+                    meadow[v] = new Vector2(RegionNoise.Smooth(0.40f, 0.65f, bx), 0f);
                 }
                 mesh.SetUVs(2, biomeChannels);
+                mesh.SetUVs(3, meadow);
             }
             mesh.SetColors(colors);
             mesh.SetTriangles(triangles, 0, true);

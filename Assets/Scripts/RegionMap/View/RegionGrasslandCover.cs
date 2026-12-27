@@ -308,7 +308,7 @@ namespace Vastcore.RegionMap
                 {
                     var surface = Surface(request.Key);
                     if (surface.Part == null) continue;
-                    _syncBuilder.Reset(style, _tussockFrames, _look?.PropsSlice);
+                    _syncBuilder.Reset(style, _tussockFrames, _look?.PropsSlice, _look == null);
                     _syncBuilder.Build(request.Key, surface.Part, surface.East, surface.South, surface.Cell);
                     Tile tile = CreateTile(surface.Part, _syncBuilder);
                     _tiles.Add(request.Key, tile);
@@ -342,7 +342,7 @@ namespace Vastcore.RegionMap
             RegionGrasslandStyle style)
         {
             if (!_builders.TryTake(out TileBuilder builder)) builder = new TileBuilder();
-            builder.Reset(style, _tussockFrames, null);
+            builder.Reset(style, _tussockFrames, null, true);
             _building.Add(key);
             var done = new FinishedTile { Key = key, Part = surface.Part, Geometry = builder, Generation = _generation };
             ConcurrentQueue<FinishedTile> queue = _finished;
@@ -640,7 +640,14 @@ namespace Vastcore.RegionMap
             }
         }
 
-        private static bool HasGrassland(RegionData data, float gridX, float gridZ, float span)
+        // The streamed meadow thins its leaves by the same grassland share as the ground. The fixed look keeps its own outline.
+        private static float LeafShare(RegionData data, int v, bool blended)
+        {
+            if (!blended) return data.Biome[v] == RegionBiome.Grassland ? 1f : 0f;
+            return data.Biome[v] == RegionBiome.Rock ? 0f : RegionBiomeSurface.MeadowShareAt(data, v);
+        }
+
+        private static bool HasGrassland(RegionData data, float gridX, float gridZ, float span, bool blended)
         {
             int n = data.Resolution;
             int lastX = Mathf.Min(n - 1, Mathf.CeilToInt(gridX + span));
@@ -648,7 +655,7 @@ namespace Vastcore.RegionMap
             int firstX = Mathf.Max(0, Mathf.FloorToInt(gridX));
             for (int z = Mathf.Max(0, Mathf.FloorToInt(gridZ)); z <= lastZ; z++)
             for (int x = firstX; x <= lastX; x++)
-                if (data.Biome[x + z * n] == RegionBiome.Grassland) return true;
+                if (LeafShare(data, x + z * n, blended) > 0f) return true;
             return false;
         }
 
@@ -668,12 +675,14 @@ namespace Vastcore.RegionMap
             internal bool ColonySurface, ColonyMiddle;
             private Vector4[] _tussockFrames;
             private RegionPropProofSlice _props;
+            private bool _blended;
 
-            internal void Reset(RegionGrasslandStyle style, Vector4[] tussockFrames, RegionPropProofSlice props)
+            internal void Reset(RegionGrasslandStyle style, Vector4[] tussockFrames, RegionPropProofSlice props, bool blended)
             {
                 Style = style;
                 _tussockFrames = tussockFrames;
                 _props = props;
+                _blended = blended;
                 ColonySurface = ColonyMiddle = false;
             }
 
@@ -707,7 +716,7 @@ namespace Vastcore.RegionMap
                 float east = key.x * (float)tileSize, south = key.y * (float)tileSize;
                 float localX = (float)(east - originEast), localZ = (float)(south - originSouth);
                 float firstX = part.Positions[0], firstZ = part.Positions[2];
-                if (!HasGrassland(data, (localX - firstX) / cell, (localZ - firstZ) / cell, tileSize / cell))
+                if (!HasGrassland(data, (localX - firstX) / cell, (localZ - firstZ) / cell, tileSize / cell, _blended))
                     return false;
                 int n = data.Resolution;
                 var props = _props;
@@ -772,7 +781,8 @@ namespace Vastcore.RegionMap
                             float gx = (px - originX) / gridCell, gz = (pz - originZ) / gridCell;
                             if (gx < 0f || gz < 0f || gx >= res - 1 || gz >= res - 1) continue;
                             int v = Mathf.RoundToInt(gx) + Mathf.RoundToInt(gz) * res;
-                            if (Occupied(data,v) || data.Biome[v] != RegionBiome.Grassland || data.Height[v] <= 0f || data.LakeDepth[v] > 0f ||
+                            float share = LeafShare(data, v, _blended);
+                            if (Occupied(data,v) || share <= 0f || data.Height[v] <= 0f || data.LakeDepth[v] > 0f ||
                                 (data.WaterCoverage?[v] ?? 0f) > 0.24f || (data.StructureCoverage?[v] ?? 0f) > 0.12f)
                                 continue;
                             float normalY = lookPart.Normals[3 * v + 1];
@@ -787,7 +797,7 @@ namespace Vastcore.RegionMap
                             // their full, even overlap: any gap or shorter board there shows the board's straight ends and root band
                             // (tried three ways on 2026-12-09); near variation waits for real blades (stage 2).
                             if (cLayer == 0) cover *= 1f - Opening(tileEast + x, tileSouth + z);
-                            if (RegionNoise.Hash01(ix, iz, plantSalt + 2) >= cover) continue;
+                            if (RegionNoise.Hash01(ix, iz, plantSalt + 2) >= cover * share) continue;
                             if (sliceProps != null && Mathf.Abs(tileEast + x - tEast) < 9f && Mathf.Abs(tileSouth + z - tSouth) < 7f &&
                                 OnRock(sliceProps, px, pz)) continue;
                             if (!lookPart.TryGridHeight(px, pz, (int)gx + (int)gz * (res - 1), out float height)) continue;
@@ -848,7 +858,8 @@ namespace Vastcore.RegionMap
                             float gx = (px - originX) / gridCell, gz = (pz - originZ) / gridCell;
                             if (gx < 0f || gz < 0f || gx >= res - 1 || gz >= res - 1) continue;
                             int v = Mathf.RoundToInt(gx) + Mathf.RoundToInt(gz) * res;
-                            if (Occupied(data,v) || data.Biome[v] != RegionBiome.Grassland || data.Height[v] <= 0f || data.LakeDepth[v] > 0f ||
+                            float share = LeafShare(data, v, _blended);
+                            if (Occupied(data,v) || share <= 0f || data.Height[v] <= 0f || data.LakeDepth[v] > 0f ||
                                 (data.WaterCoverage?[v] ?? 0f) > 0.24f || (data.StructureCoverage?[v] ?? 0f) > 0.12f)
                                 continue;
                             float normalY = lookPart.Normals[3 * v + 1];
@@ -860,7 +871,7 @@ namespace Vastcore.RegionMap
                             float cover = Mathf.Lerp(0.84f, 0.98f, growth) * RegionNoise.Smooth(0.75f, 0.96f, normalY);
                             // A few stray blades stay in the openings so the turf there is short, not bare.
                             cover *= 1f - 0.65f * Opening(tileEast + x, tileSouth + z);
-                            if (RegionNoise.Hash01(ix, iz, plantSalt + 2) >= cover) continue;
+                            if (RegionNoise.Hash01(ix, iz, plantSalt + 2) >= cover * share) continue;
                             if (sliceProps != null && Mathf.Abs(tileEast + x - tEast) < 9f && Mathf.Abs(tileSouth + z - tSouth) < 7f &&
                                 OnRock(sliceProps, px, pz)) continue;
                             if (!lookPart.TryGridHeight(px, pz, (int)gx + (int)gz * (res - 1), out float height)) continue;
@@ -897,7 +908,8 @@ namespace Vastcore.RegionMap
                         float gx = (px - firstX) / cell, gz = (pz - firstZ) / cell;
                         if (gx < 0f || gz < 0f || gx >= n - 1 || gz >= n - 1) continue;
                         int v = Mathf.RoundToInt(gx) + Mathf.RoundToInt(gz) * n;
-                        if (Occupied(data,v) || data.Biome[v] != RegionBiome.Grassland || data.Height[v] <= 0f || data.LakeDepth[v] > 0f ||
+                        float share = LeafShare(data, v, _blended);
+                        if (Occupied(data,v) || share <= 0f || data.Height[v] <= 0f || data.LakeDepth[v] > 0f ||
                             (data.WaterCoverage?[v] ?? 0f) > 0.24f || (data.StructureCoverage?[v] ?? 0f) > 0.12f)
                             continue;
                         float normalY = part.Normals[3 * v + 1];
@@ -911,7 +923,7 @@ namespace Vastcore.RegionMap
                         if (grouped) coverage *= Mathf.Lerp(0.32f, 0.83f, RegionNoise.Smooth(0.30f, 0.72f, tuft));
                         if (understory) coverage = 1f;
                         float cover = coverage * RegionNoise.Smooth(0.76f, 0.96f, normalY) * (1f - trail);
-                        if (RegionNoise.Hash01(ix, iz, plantSalt + 2) >= cover) continue;
+                        if (RegionNoise.Hash01(ix, iz, plantSalt + 2) >= cover * share) continue;
                         if (props != null && Mathf.Abs(east + x - trailEast) < 9f && Mathf.Abs(south + z - trailSouth) < 7f &&
                             OnRock(props, px, pz)) continue;
                         if (!part.TryGridHeight(px, pz, (int)gx + (int)gz * (n - 1), out float height)) continue;
@@ -1003,9 +1015,9 @@ namespace Vastcore.RegionMap
                         {
                             int v = Mathf.RoundToInt(gx) + Mathf.RoundToInt(gz) * n;
                             normal = new Vector3(part.Normals[3 * v], part.Normals[3 * v + 1], -part.Normals[3 * v + 2]);
-                            float land = !Occupied(data,v) && data.Biome[v] == RegionBiome.Grassland && data.Height[v] > 0f && data.LakeDepth[v] <= 0f &&
+                            float land = !Occupied(data,v) && data.Height[v] > 0f && data.LakeDepth[v] <= 0f &&
                                 (data.WaterCoverage?[v] ?? 0f) <= 0.24f && (data.StructureCoverage?[v] ?? 0f) <= 0.12f
-                                ? RegionNoise.Smooth(0.78f, 0.97f, normal.y) : 0f;
+                                ? RegionNoise.Smooth(0.78f, 0.97f, normal.y) * LeafShare(data, v, _blended) : 0f;
                             float moisture = Mathf.Clamp01((data.Moisture[v] - 0.14f) / 0.46f);
                             if (props != null && Mathf.Abs(px - props.CratesCenterX) < 9f &&
                                 Mathf.Abs(pz - props.CratesCenterZ) < 7f && OnRock(props, px, pz)) land = 0f;
@@ -1506,16 +1518,26 @@ namespace Vastcore.RegionMap
             return s_farCanopyTexture;
         }
 
-        internal static void BindGround(Material material, float east, float south, RegionPropProofSlice props = null,
+        /// <summary>地面の写真の縮尺（_RegionBiomeTile）を先に設定してから呼ぶ。</summary>
+        internal static void BindGround(Material material, double east, double south, RegionPropProofSlice props = null,
             RegionGrasslandStyle style = RegionGrasslandStyle.Colonies)
         {
             float canopy = style == RegionGrasslandStyle.Colonies ? 3f
                 : UsesTussocks(style) ? 2f : style == RegionGrasslandStyle.Continuous ? 1f : 0f;
-            material.SetVector("_GrasslandSurface", new Vector4(east, south, 1f, canopy));
+            material.SetVector("_GrasslandSurface", new Vector4((float)east, (float)south, 1f, canopy));
+            Vector4 tile = material.GetVector("_RegionBiomeTile");
+            // 0.29 と 0.31 は RegionBiomeSurface.hlsl の粗い重ねの倍率
+            material.SetVector("_GroundPhotoPhase", PhotoPhase(tile.x, 0.29));
+            material.SetVector("_SubsoilPhotoPhase", PhotoPhase(tile.y, 0.31));
+
+            Vector4 PhotoPhase(double fine, double coarse) => new Vector4(
+                RegionBiomeSurface.PhotoPhase(east, fine), RegionBiomeSurface.PhotoPhase(south, fine),
+                RegionBiomeSurface.PhotoPhase(east, fine * coarse), RegionBiomeSurface.PhotoPhase(south, fine * coarse));
+
             if (style == RegionGrasslandStyle.Colonies)
                 material.SetTexture("_MeadowFarCanopy", FarCanopyTexture());
             if (props != null)
-                material.SetVector("_GrasslandTrail", new Vector4(east + props.CratesCenterX, south + props.CratesCenterZ, 1f, 0f));
+                material.SetVector("_GrasslandTrail", new Vector4((float)(east + props.CratesCenterX), (float)(south + props.CratesCenterZ), 1f, 0f));
         }
 
         private static void Release(Tile tile)

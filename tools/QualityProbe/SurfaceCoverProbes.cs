@@ -45,20 +45,21 @@ namespace Vastcore.RegionMap.Quality
         private static void VerifyMeadowMask(string file)
         {
             string shader = File.ReadAllText(file);
-            var match = System.Text.RegularExpressions.Regex.Match(shader,
-                @"half meadowMask\s*=\s*meadow\s*\?\s*smoothstep\(([\d.]+)h,\s*([\d.]+)h,\s*\(half\)biomeChannels\.x\)\s*:\s*0\.0h;");
-            if (!match.Success || !shader.Contains("bool meadow = _GrasslandSurface.z > 0.5;"))
+            string terrain = File.ReadAllText(Path.Combine(Path.GetDirectoryName(file), "RegionTerrain.shader"));
+            // 絵を混ぜる量が、頂点の草原の割合（TEXCOORD3）そのままで、チャンクごとの値に依らないこと
+            if (!shader.Contains("half meadowMask = meadow ? saturate(meadowShare) : 0.0h;") ||
+                !shader.Contains("bool meadow = _GrasslandSurface.z > 0.5;") ||
+                !terrain.Contains("float2 meadowShare : TEXCOORD3;") ||
+                !terrain.Contains("output.meadowShare = input.meadowShare.x;") ||
+                !terrain.Contains("input.biomeSurface, input.meadowShare,"))
                 throw new InvalidDataException("Check meadowMask against RegionBiomeSurface.hlsl");
-            double low = double.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
-            double high = double.Parse(match.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture);
             foreach (bool enabled in new[] { false, true })
             for (int i = 0; i <= 1000; i++)
             {
-                float grass = i / 1000f;
-                double t = Math.Clamp((grass - low) / (high - low), 0, 1);
-                double expected = enabled ? t * t * (3 - 2 * t) : 0;
-                if (Math.Abs(RegionBiomeSurface.MeadowMask(enabled, grass) - expected) > 1e-6)
-                    throw new InvalidDataException($"meadowMask mismatch: enabled={enabled}, grass={grass}");
+                float share = i / 1000f;
+                double expected = enabled ? share : 0;
+                if (Math.Abs(RegionBiomeSurface.MeadowMask(enabled, share) - expected) > 1e-6)
+                    throw new InvalidDataException($"meadowMask mismatch: enabled={enabled}, share={share}");
             }
         }
 
