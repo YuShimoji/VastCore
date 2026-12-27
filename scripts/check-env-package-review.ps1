@@ -24,6 +24,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'tool-env.ps1')
 $errors = [System.Collections.Generic.List[string]]::new()
 $warnings = [System.Collections.Generic.List[string]]::new()
 
@@ -78,8 +79,17 @@ if ($ManifestName -ne 'package-review.json' -and (Test-Path (Join-Path $ReviewDi
     $canonical = Get-Content -Raw -Encoding utf8 (Join-Path $ReviewDir 'package-review.json') | ConvertFrom-Json
     if ($canonical.reviewCase -or $canonical.reviewRequired) { Add-Err 'Review case requires the canonical manifest.' }
 }
-& python $gate @gateArgs
-if ($LASTEXITCODE -ne 0) { Add-Err 'Issue review is incomplete. See the development action above.' }
+$gatePython = Assert-VastCorePython -RepoRoot (Split-Path -Parent $PSScriptRoot) -RequireModules @('pillow')
+$previousGateEncoding = $env:PYTHONIOENCODING
+$env:PYTHONIOENCODING = 'utf-8'
+try {
+    & $gatePython $gate @gateArgs
+    $gateExit = $LASTEXITCODE
+}
+finally {
+    $env:PYTHONIOENCODING = $previousGateEncoding
+}
+if ($gateExit -ne 0) { Add-Err 'Issue review is incomplete. See the development action above.' }
 
 $strictGround = $RequireGroundEvidence -or $m.PSObject.Properties['groundEvidence']
 $imageFields = @('targetConceptImage', 'unityBeforeImage', 'unityAfterImage')
@@ -605,15 +615,16 @@ if (($RequireCodeAndVisualAudit -or $RequireSpatialTechGate) -and -not $SkipCode
     }
     $codeFull = @($codePaths | ForEach-Object { if ([System.IO.Path]::IsPathRooted($_)) { $_ } else { Join-Path $repoRoot $_ } })
     $auditJson = Join-Path ([System.IO.Path]::GetTempPath()) ('env-package-audit-' + [guid]::NewGuid().ToString('N') + '.json')
-    $python = Get-Command python -ErrorAction SilentlyContinue
-    if (-not $python) {
-        Add-Err 'python is required for -RequireCodeAndVisualAudit (scripts/env_package_code_audit.py).'
+    $auditPyRes = Resolve-VastCorePython -RepoRoot $repoRoot -RequireModules @('pillow', 'numpy')
+    if (-not $auditPyRes.Found) {
+        Write-Host "ERROR: python with pillow and numpy is required for -RequireCodeAndVisualAudit (missing: $($auditPyRes.Missing -join ', ')). Recovery: $($auditPyRes.Recovery)" -ForegroundColor Red
+        exit 2
     }
     else {
         $previousEncoding = $env:PYTHONIOENCODING
         $env:PYTHONIOENCODING = 'utf-8'
         try {
-            & $python.Source (Join-Path $PSScriptRoot 'env_package_code_audit.py') --review-dir $ReviewDir --code @codeFull `
+            & $auditPyRes.Exe (Join-Path $PSScriptRoot 'env_package_code_audit.py') --review-dir $ReviewDir --code @codeFull `
                 --layouts (Join-Path $repoRoot 'Assets/Art/EnvironmentPackages') --json-out $auditJson | Out-Host
             $auditExit = $LASTEXITCODE
         }

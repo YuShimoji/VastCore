@@ -1,0 +1,7 @@
+# VastCore local Python tool environment (DS-021 §7.2, VLO-001)
+# Built into <repo>/.venv via scripts/bootstrap-env.ps1
+pillow>=10.0.0
+numpy>=1.26.0
+scipy>=1.11.0
+# Optional for DS-021 Phase 3 (tools/landscape_ingest): install via bootstrap-env.ps1 -IncludeOnnx
+# onnxruntime>=1.18.0

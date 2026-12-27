@@ -158,3 +158,6 @@ __pycache__/
 
 # Recordinator task binding (local to each checkout)
 .recordinator-local/
+
+# Local Python tool environment (scripts/bootstrap-env.ps1)
+.venv/
