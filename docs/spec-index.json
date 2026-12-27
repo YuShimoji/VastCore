@@ -439,5 +439,14 @@
     "cat": "system",
     "file": "docs/02_design/SCREEN_LINEAGE_AND_UI_THEORY_SPEC.md",
     "summary": "現行Unity 3画面群と旧12案の批判的解体、一次資料に基づく8画面系統図鑑(L1〜L8)、UIデザイン理論7本柱、非AI画像依存の決定論HTML/SVG 2巡再構築プロトコル(build_screen_redesign_studio.py)"
+  },
+  {
+    "id": "DS-021",
+    "title": "広域景観・マップ作成システム全面改修仕様",
+    "status": "draft",
+    "pct": 0,
+    "cat": "system",
+    "file": "docs/02_design/LANDSCAPE_OVERHAUL_SPEC.md",
+    "summary": "30 m小空間前提の解体(scaleProfile/RGFloat広域計測/役割別scaleXYZ)、8層マルチスケール地形シェーダー(LandscapeGround Top-3 HeightBlend+Biplanar)、共有リグ拡張(滝/GPU森林散布/遠景樹冠シェル)とゲート厳格化(EXIT 0/10/1・Round 0 Capability Gate)、複数図案→Field IR(.r32互換)ローカル変換基盤、Unity並列写し自動同期・自己完結ツール環境。カード VLO-001〜009"
   }
 ]
