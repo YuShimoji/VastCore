@@ -191,12 +191,12 @@ dotnet artifacts/quality-probe/bin/Release/net9.0/QualityProbe.dll --seed 9 --mo
 
 | 見え方 | 原因 | 場所 |
 |---|---|---|
-| 境でくっきり切れる | 草原の地面の絵を、草原の頂点が1%以上あるチャンクにだけ入れる。混ぜる量は草地度合いだけで決まるので、森（0.85以上）の頂点にも掛かる。1節の合格後も、隣のチャンクで512 mの直線に切れうる（コードからの特定。画面での再現は VGS-001） | `RegionChunkView`（`BindGround`）、`RegionBiomeSurface.ChunkSurfaceBiome`、`RegionBiomeSurface.hlsl` の `meadowMask` |
+| 境でくっきり切れる | 草原の地面の絵を、草原の頂点が1%以上あるチャンクにだけ入れる。混ぜる量は草地度合いだけで決まるので、森（0.85以上）の頂点にも掛かる。1節の合格後も、隣のチャンクで512 mの直線に切れうる（画面で再現、7.6） | `RegionChunkView`（`BindGround`）、`RegionBiomeSurface.ChunkSurfaceBiome`、`RegionBiomeSurface.hlsl` の `meadowMask` |
 | 測定は合格なのに切れる | VGS-002 前は `SurfaceWeightsAt` が芝・土・焼いた色しか数えなかった | `RegionBiomeSurface.cs` |
 | 草・小物も辺で変わる | 生態プロファイルをチャンクごとに1つ選ぶ | `RegionChunkStreamer.cs`、`RegionPropView.cs` |
 | 灰色の岩がぼけて塗られる | 岩の判定が4か所で別の傾き（0.42／0.3〜0.85／0.45〜1.05／約0.84〜1.6）。形に岩棚も崩れも無い | `LandBiome`、`SatelliteLand`、`BuildMeshPart`、`RegionTerrain.shader` |
 | 丸い丘が続く | 高さが補間＋ノイズの和。筋の3段が同じ元の傾きを使うので枝分かれしない | `RegionChunkBuilder.DetailHeight` |
-| 通常入口はさらに平ら | `region-map.ps1 -Mode play` は `-terrainRelief` を渡さず0。品質測定と探索版は1 | `scripts/region-map.ps1` |
+| 通常入口はさらに平ら | 済み（5451dfbd）。play・explore とも品質測定と同じ1 | `scripts/region-map.ps1` |
 | 遠景と近景が食い違う | 遠景は生物群を最寄りの250 m升、気温・湿りをゆがめ無しで読む | `RegionChunkData.BuildFarData` |
 
 ### 7.2 状態の値 `RegionSurfaceState`（Core、Unity に依らない）
@@ -256,6 +256,8 @@ dotnet artifacts/quality-probe/bin/Release/net9.0/QualityProbe.dll --seed 9 --mo
 本人の選択は「草原と岩の斜面」。seed 49 の X30.2 Y77.5 付近に、丸い丘・灰色の塗り・途切れる草が1画面で出ている。
 
 - 固定3視点（足元・斜面・遠景）を最初に決め、以後の全カードが同じ視点の前後を残す。
+- 視点（東m,南m／目の高さm／向き°・下向き°、画角55）：足元 77312,198400／1.7／270・22、斜面 同／1.7／195・4、遠景 同／3／0・2、境目 79020,201216／6／90・12。
+- 切れ目→原因：草と岩の縁＝傾き0.42で絵と草が同時に替わる（形は連続）。草原と森の直線＝7.1の1行目。草の葉の終わり＝近景の外辺。近景と中景の段は最大4.1 m。詳細は [VGS-001](../../board/cards/VGS-001.md)。
 - 測定の合格と、画面で差が見えることの両方を満たして閉じる。
 - 見た目の合否は本人が、形・絵・岩と土砂・植生を分けて決める（VGS-014）。合格するまで他のバイオームと名所（LOC-003〜010）へ広げない。
 
