@@ -1,0 +1,16 @@
+{
+  "files": [
+    {
+      "file": "WaterfallStreak.png",
+      "license": "VastCore original procedural",
+      "source": "scripts/build-fjord-valley.py write_waterfall_texture()",
+      "purpose": "Vertical feathered RGBA waterfall foam ribbon mask"
+    },
+    {
+      "file": "WaterfallMist.png",
+      "license": "VastCore original procedural",
+      "source": "scripts/build-fjord-valley.py write_waterfall_texture()",
+      "purpose": "Soft radial RGBA plunge mist veil mask"
+    }
+  ]
+}

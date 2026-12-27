@@ -1,0 +1,40 @@
+{
+  "models": [
+    {
+      "files": [
+        "FjordValleyTerrain.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original mesh; Blender authoring in scripts/build-rural-coastal.py"
+    },
+    {
+      "files": [
+        "FjordWaterSurface.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original mesh; Blender authoring in scripts/build-fjord-valley.py; Vastcore/RegionAlpineWater + CC0 CoastalFoam_Mask"
+    },
+    {
+      "files": [
+        "FjordFarRidges.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original mesh; Blender authoring in scripts/build-fjord-valley.py (continuous 3D distant mountains, no photo backdrop)"
+    },
+    {
+      "files": [
+        "FjordWaterfalls.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original mesh; Blender authoring in scripts/build-fjord-valley.py + procedural WaterfallStreak.png RGBA"
+    }
+  ]
+}
