@@ -3,8 +3,8 @@
 - **作成日**: 2026-11-27
 - **ステータス**: active (設計・3Dアセット制作基準)
 - **上位仕様**: [SSOT_WORLD.md](../SSOT_WORLD.md)
-- **関連仕様**: [REGION_TERRAIN_LOOK_SPEC.md](REGION_TERRAIN_LOOK_SPEC.md) / [REGION_SURFACE_MATERIALS_SPEC.md](REGION_SURFACE_MATERIALS_SPEC.md) / [SP018_PARAMETRIC_VARIATION_SPEC.md](SP018_PARAMETRIC_VARIATION_SPEC.md) / [BUILDING_DEFINITION_SPEC.md](BUILDING_DEFINITION_SPEC.md) / [BUILDING_STRUCTURE_INVENTORY.md](BUILDING_STRUCTURE_INVENTORY.md)
-- **機械可読データ**: [environment-props-catalog.json](environment-props-catalog.json)
+- **関連仕様**: [REGION_TERRAIN_LOOK_SPEC.md](REGION_TERRAIN_LOOK_SPEC.md) / [REGION_SURFACE_MATERIALS_SPEC.md](REGION_SURFACE_MATERIALS_SPEC.md) / [SP018_PARAMETRIC_VARIATION_SPEC.md](SP018_PARAMETRIC_VARIATION_SPEC.md) / [BUILDING_DEFINITION_SPEC.md](BUILDING_DEFINITION_SPEC.md) / [BUILDING_STRUCTURE_INVENTORY.md](BUILDING_STRUCTURE_INVENTORY.md) / [DS-019 全アセット図鑑・経緯データ化](ASSET_ENCYCLOPEDIA_AND_PROVENANCE_SPEC.md)
+- **機械可読データ**: [environment-props-catalog.json](environment-props-catalog.json)（横断展開・提案経緯検査は [asset-encyclopedia.json](asset-encyclopedia.json) / `scripts/check_proposal_provenance.py`）
 
 ---
 

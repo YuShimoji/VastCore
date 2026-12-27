@@ -1,0 +1,921 @@
+{
+  "schemaVersion": 1,
+  "specId": "DS-019",
+  "lastUpdated": "2026-12-27",
+  "title": "VastCore 全アセット10大系統 図鑑正本",
+  "description": "既存正本（DS-011/013/016/017/020, SP-011/019/021/022）の内容を複製せず、ID参照と形態素軸・CCA整合規則・7種の目録外探索プレイブックで統合する図鑑正本。",
+  "lineages": [
+    {
+      "id": "TER",
+      "nameJa": "地形・地質構造",
+      "nameEn": "Landforms & Geology",
+      "ownerSpecs": ["docs/02_design/TERRAIN_SURFACE_COVER_DESIGN.md", "docs/02_design/NATURAL_ENVIRONMENT_PACKAGES_SPEC.md"],
+      "leafLedgers": ["docs/quality/BOARD.md", "board/locations/loc/index.html"],
+      "morphologicalAxes": {
+        "lithology": ["basalt_columnar", "sandstone_stratified", "limestone_karst", "granite_glacial", "chalk_marine", "alluvial_gravel", "evaporite_salt"],
+        "reliefForm": ["canyon_slot", "mesa_plateau", "terrace_stepped", "fjord_u_valley", "alcove_overhang", "sea_stack_arch", "dune_barchan"],
+        "surfaceCover": ["bare_bedrock", "talus_scree", "regolith_thin", "soil_thick", "moss_crust", "salt_crust"],
+        "scaleBand": ["micro_2m", "meso_30m", "macro_300m", "regional_8km"]
+      },
+      "entries": [
+        {
+          "id": "ter_sandstone_mesa_alcove",
+          "lineage": "TER",
+          "nameJa": "層状砂岩の台地と崖下アルコーブ",
+          "morphology": "水平地層の硬軟差が生む階段状崖面、オーバーハング窪み、崖錐スカート",
+          "materiality": "赤褐色砂岩・Biplanar露出岩・風成砂堆積",
+          "scaleAndDistance": "中景〜遠景（30〜2000m）、局所体積アルコーブ",
+          "context": {"climates": ["arid", "semi_arid"], "regions": ["colorado_plateau_type"], "eras": ["geologic"], "landUses": ["natural"]},
+          "functionalRole": "ランドマーク稜線・遮蔽・洞窟閾値",
+          "references": [{"url": "https://www.nps.gov/places/old-mine-tour-nurse-logs.htm", "domain": "nps.gov", "title": "NPS Geomorphology Reference"}],
+          "repoStatus": "implemented",
+          "repoLinks": ["docs/02_design/REGION_TERRAIN_LOOK_SPEC.md"]
+        },
+        {
+          "id": "ter_basalt_columnar_canyon",
+          "lineage": "TER",
+          "nameJa": "柱状節理の玄武岩峡谷",
+          "morphology": "六角柱の垂直束と水平割れによる階段状テラス・両岸絶壁回廊",
+          "materiality": "黒灰色玄武岩・水際濡れ暗化・粗度差",
+          "scaleAndDistance": "二段（遠景150m渓谷壁＋徒歩40mテラス）",
+          "context": {"climates": ["subarctic", "temperate"], "regions": ["iceland_scotland_type"], "eras": ["geologic"], "landUses": ["natural"]},
+          "functionalRole": "歩行導線・垂直囲み空間",
+          "references": [{"url": "https://www.east.is/en/unsorted/nature/studlagil-canyon", "domain": "east.is", "title": "Stuðlagil Canyon - Visit Austurland"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["board/cards/LOC-001.md"]
+        },
+        {
+          "id": "ter_travertine_terraces",
+          "lineage": "TER",
+          "nameJa": "白亜の石灰華段丘（トラバーチン）",
+          "morphology": "炭酸カルシウム沈殿によるリム付き階段状プール群",
+          "materiality": "高明度石灰華・浅水透過・エッジ微結晶",
+          "scaleAndDistance": "中景〜近景（5〜200m）",
+          "context": {"climates": ["mediterranean", "temperate"], "regions": ["anatolia_huanglong_type"], "eras": ["geologic"], "landUses": ["natural"]},
+          "functionalRole": "高輝度背景ストレステスト・水際遷移",
+          "references": [{"url": "https://www.usgs.gov/faqs/what-travertine", "domain": "usgs.gov", "title": "USGS Travertine Geology"}],
+          "repoStatus": "cataloged_only",
+          "repoLinks": ["board/cards/LOC-003.md"]
+        },
+        {
+          "id": "ter_chalk_sea_cliff",
+          "lineage": "TER",
+          "nameJa": "海食白亜崖と礫浜",
+          "morphology": "垂直白崖・ノッチ波食窪・崩壊チョーク塊・丸礫浜",
+          "materiality": "高アルベド白亜・フリント結核・濡れ黒礫",
+          "scaleAndDistance": "遠景岬〜近景波打ち際（2〜500m）",
+          "context": {"climates": ["oceanic_temperate"], "regions": ["normandy_dover_type"], "eras": ["geologic"], "landUses": ["natural"]},
+          "functionalRole": "海岸境界・高コントラスト崖",
+          "references": [{"url": "https://www.bgs.ac.uk/discovering-geology/fossils-and-geological-time/geological-timechart/", "domain": "bgs.ac.uk", "title": "British Geological Survey Stratigraphy"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["Assets/Art/EnvironmentPackages/NormandyChalkCoast"]
+        },
+        {
+          "id": "ter_hex_salt_flat",
+          "lineage": "TER",
+          "nameJa": "鏡面塩原と六角塩殻",
+          "morphology": "蒸発多角形リッジによる極平坦盆地と薄水膜鏡面",
+          "materiality": "白塩殻・低粗度水膜・空反射支配",
+          "scaleAndDistance": "超広域水平線（1〜5000m）",
+          "context": {"climates": ["arid_highland"], "regions": ["bolivia_utah_type"], "eras": ["geologic"], "landUses": ["natural"]},
+          "functionalRole": "極平坦スケール比較・高輝度白飛び反例",
+          "references": [{"url": "https://earthobservatory.nasa.gov/images", "domain": "earthobservatory.nasa.gov", "title": "NASA Earth Observatory Salt Flats"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["board/cards/LOC-002.md"]
+        },
+        {
+          "id": "ter_karst_cenote",
+          "lineage": "TER",
+          "nameJa": "天窓の陥没泉（セノーテ）",
+          "morphology": "円形天井崩落口・垂下鍾乳・垂直石壁と底面淡水池",
+          "materiality": "濡れ石灰岩・苔・開口部シャフト光",
+          "scaleAndDistance": "閉鎖垂直空間（15〜80m）",
+          "context": {"climates": ["tropical"], "regions": ["yucatan_type"], "eras": ["geologic"], "landUses": ["natural"]},
+          "functionalRole": "局所体積洞窟・強明暗コントラスト",
+          "references": [{"url": "https://www.usgs.gov/special-topics/water-science-school/science/karst-topography", "domain": "usgs.gov", "title": "USGS Karst Topography"}],
+          "repoStatus": "cataloged_only",
+          "repoLinks": ["board/cards/LOC-004.md"]
+        }
+      ]
+    },
+    {
+      "id": "ECO",
+      "nameJa": "生態・植生・地被",
+      "nameEn": "Biomes, Flora & Ground Cover",
+      "ownerSpecs": ["docs/02_design/ECOSYSTEM_GENERATION_SPEC.md", "docs/02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md"],
+      "leafLedgers": ["docs/02_design/environment-props-catalog.json", "Assets/Art/PropRecipes"],
+      "morphologicalAxes": {
+        "biome": ["grassland", "temperate_forest", "rainforest", "taiga", "tundra", "savanna", "desert", "coastal_dune", "alpine", "wetland"],
+        "stratum": ["canopy_tree", "understory_tree", "shrub", "tall_herb", "short_tussock", "ground_forb", "bryophyte_litter"],
+        "growthForm": ["round_crown", "conical_spire", "wind_flagged", "multi_stem_thicket", "rosette", "creeping_mat", "aquatic_reed"],
+        "densityPattern": ["uniform_turf", "clumped_patch", "gallery_corridor", "edge_ecotone", "sparse_pioneer"]
+      },
+      "entries": [
+        {
+          "id": "eco_temperate_meadow_strata",
+          "lineage": "ECO",
+          "nameJa": "温帯混生草原（短草・長草・穂・草花）",
+          "morphology": "株間隙間に草花を挟む多層叢生群落と風波パッチ",
+          "materiality": "緑7割・枯れ色2〜3割・逆光透過SSS",
+          "scaleAndDistance": "0-18m立体株 / 18-60m簡略株 / 60-150m群落塊",
+          "context": {"climates": ["temperate"], "regions": ["eurasia_oceania_type"], "eras": ["present"], "landUses": ["natural", "farmland"]},
+          "functionalRole": "連続地被・風可視化・露出制御基準",
+          "references": [{"url": "https://gobotany.nativeplanttrust.org/", "domain": "gobotany.nativeplanttrust.org", "title": "Native Plant Trust Go Botany"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["Assets/Art/PropRecipes/grass_meadow.json"]
+        },
+        {
+          "id": "eco_temperate_broadleaf_forest",
+          "lineage": "ECO",
+          "nameJa": "温帯落葉広葉樹林（ブナ・ナラ・ハシバミ）",
+          "morphology": "若木・成木・老木の3齢級林冠＋低木層＋林床倒木・シダ",
+          "materiality": "樹皮法線・透光葉カード・腐植落葉マット",
+          "scaleAndDistance": "林内0-30m / 林縁60m / 遠景樹冠",
+          "context": {"climates": ["temperate"], "regions": ["europe_east_asia_type"], "eras": ["present"], "landUses": ["natural"]},
+          "functionalRole": "縦空間遮蔽・木漏れ日・林床遷移",
+          "references": [{"url": "https://www.treesandshrubsonline.org/", "domain": "treesandshrubsonline.org", "title": "International Dendrology Society"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["Assets/Art/PropRecipes/forest_beech_mature.json"]
+        },
+        {
+          "id": "eco_moss_boulder_gorge",
+          "lineage": "ECO",
+          "nameJa": "苔むす巨岩沢とシダ林床",
+          "morphology": "多湿渓谷の丸巨岩被覆苔・根張り・シダ群生",
+          "materiality": "高湿度暗化・ベルベット粗度・沢水膜",
+          "scaleAndDistance": "近景0-40m、高密度層状",
+          "context": {"climates": ["humid_temperate"], "regions": ["yakushima_pacific_type"], "eras": ["present"], "landUses": ["natural"]},
+          "functionalRole": "湿潤マイクロクライメート・暗部表現",
+          "references": [{"url": "https://www.env.go.jp/nature/nationalparks/try/all/act1247.html", "domain": "env.go.jp", "title": "環境省 白谷雲水峡"}],
+          "repoStatus": "cataloged_only",
+          "repoLinks": ["board/cards/VCL-003.md"]
+        },
+        {
+          "id": "eco_coastal_saltmarsh_wetland",
+          "lineage": "ECO",
+          "nameJa": "湿地・ヨシ原・泥棚エコトーン",
+          "morphology": "水位勾配に沿う抽水ヨシ・枯れ茎・開水面の帯状遷移",
+          "materiality": "湿泥・艶のある枯茎・浮葉反射",
+          "scaleAndDistance": "水際0-80m",
+          "context": {"climates": ["temperate", "oceanic"], "regions": ["global_estuary"], "eras": ["present"], "landUses": ["natural"]},
+          "functionalRole": "水位境界・視界透過リズム",
+          "references": [{"url": "https://www.fws.gov/refuge/blackwater", "domain": "fws.gov", "title": "USFWS Blackwater Marsh"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["Assets/Art/EnvironmentPackages/RuralCoastal"]
+        },
+        {
+          "id": "eco_boreal_taiga_mosaic",
+          "lineage": "ECO",
+          "nameJa": "亜寒帯針葉樹林（タイガ）",
+          "morphology": "狭円錐針葉樹・泥炭湿地・倒木帯のモザイク",
+          "materiality": "暗緑針葉・灰褐色幹・地衣類マット",
+          "scaleAndDistance": "中景〜超遠景樹林帯",
+          "context": {"climates": ["subarctic"], "regions": ["siberia_canada_type"], "eras": ["present"], "landUses": ["natural"]},
+          "functionalRole": "広域バイオーム空白（盤fail対策）",
+          "references": [{"url": "https://www.fs.usda.gov/database/feis/", "domain": "fs.usda.gov", "title": "USDA Forest Service FEIS"}],
+          "repoStatus": "unexplored_gap",
+          "repoLinks": []
+        },
+        {
+          "id": "eco_tropical_mangrove_intertidal",
+          "lineage": "ECO",
+          "nameJa": "熱帯マングローブ潮間帯林",
+          "morphology": "支柱根・呼吸根アーチ群と潮位変動泥底",
+          "materiality": "塩性泥・付着生物帯・艶広葉",
+          "scaleAndDistance": "近景0-50m",
+          "context": {"climates": ["tropical"], "regions": ["southeast_asia_caribbean_type"], "eras": ["present"], "landUses": ["natural"]},
+          "functionalRole": "非温帯・立体根系の未開拓系統",
+          "references": [{"url": "https://oceanservice.noaa.gov/facts/mangroves.html", "domain": "oceanservice.noaa.gov", "title": "NOAA Mangrove Ecosystems"}],
+          "repoStatus": "unexplored_gap",
+          "repoLinks": []
+        }
+      ]
+    },
+    {
+      "id": "WAT",
+      "nameJa": "水圏・水際・気象大気",
+      "nameEn": "Hydrology, Coast & Atmosphere",
+      "ownerSpecs": ["docs/02_design/COASTAL_WATER_SPEC.md", "docs/02_design/CLIMATE_VISUAL_INTEGRATION_SPEC.md"],
+      "leafLedgers": ["Packages/com.vastcore.water", "Packages/com.vastcore.weather"],
+      "morphologicalAxes": {
+        "waterBody": ["open_ocean", "rocky_intertidal", "braided_river", "alpine_rapid", "calm_lake", "estuary", "ephemeral_wash"],
+        "cloudMorphology": ["cumulonimbus_super", "cumulus_humilis", "stratus_deck", "orographic_cap", "cyclone_spiral", "cirrus_streak"],
+        "opticalState": ["clear_high_sun", "low_golden_angle", "overcast_diffuse", "valley_fog", "heavy_rain_wet", "dust_haze"]
+      },
+      "entries": [
+        {
+          "id": "wat_river_gravel_bar",
+          "lineage": "WAT",
+          "nameJa": "川の礫州と濡れ縁遷移",
+          "morphology": "水流に平行な丸礫帯・砂の裾・引っ掛かり漂着枝",
+          "materiality": "乾礫と濡れ暗化礫・低粗度水膜",
+          "scaleAndDistance": "岸際0-60m",
+          "context": {"climates": ["temperate", "alpine"], "regions": ["global_fluvial"], "eras": ["present"], "landUses": ["natural"]},
+          "functionalRole": "水陸境界連続性",
+          "references": [{"url": "https://www.usgs.gov/media/images/gravel-bar-south-seven-rivers", "domain": "usgs.gov", "title": "USGS River Gravel Bar"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["Assets/Art/EnvironmentPackages/RiverGravelBar"]
+        },
+        {
+          "id": "wat_rocky_intertidal_tidepool",
+          "lineage": "WAT",
+          "nameJa": "岩礁・潮だまり・海食棚",
+          "morphology": "水平棚上の窪み水溜まりと波飛沫帯",
+          "materiality": "潮間帯生物付着・濡れ岩SpecularAA・屈折",
+          "scaleAndDistance": "近景0-50m",
+          "context": {"climates": ["oceanic", "temperate"], "regions": ["pacific_atlantic_coast"], "eras": ["present"], "landUses": ["natural"]},
+          "functionalRole": "水面接触・多孔質濡れ検証",
+          "references": [{"url": "https://www.nps.gov/goga/learn/nature/intertidal.htm", "domain": "nps.gov", "title": "NPS Intertidal Zone"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["Assets/Scripts/RegionMap/View/RegionRockyCoast.cs"]
+        },
+        {
+          "id": "wat_orographic_weather_sync",
+          "lineage": "WAT",
+          "nameJa": "2D-3D連動 地形性雲と渦雲",
+          "morphology": "風向と山脈上昇による雲帯・低気圧渦・降雨帯",
+          "materiality": "自己影ボリューム・落影マスク・大気散乱",
+          "scaleAndDistance": "地域256km〜地上空層1.5-3.6km",
+          "context": {"climates": ["global"], "regions": ["global"], "eras": ["present"], "landUses": ["natural"]},
+          "functionalRole": "2D地図と3D空の空間一貫性",
+          "references": [{"url": "https://www.nhc.noaa.gov/marinersguide.pdf", "domain": "nhc.noaa.gov", "title": "NOAA Mariners Guide to Tropical Cyclones"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["docs/02_design/CLIMATE_VISUAL_INTEGRATION_SPEC.md"]
+        },
+        {
+          "id": "wat_alpine_glacial_rapid",
+          "lineage": "WAT",
+          "nameJa": "高山渓流の早瀬と淵",
+          "morphology": "岩盤狭窄部の白泡早瀬と対岸反射の深い淵",
+          "materiality": "深度透過・平面反射・白泡マスク",
+          "scaleAndDistance": "渓谷0-150m",
+          "context": {"climates": ["alpine"], "regions": ["alps_rockies_japan_alps"], "eras": ["present"], "landUses": ["natural"]},
+          "functionalRole": "流水方向読解・反射対岸接続",
+          "references": [{"url": "https://www.swisstopo.admin.ch/en/height-model-swissalti3d", "domain": "swisstopo.admin.ch", "title": "swisstopo swissALTI3D"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["Assets/Art/EnvironmentPackages/AlpineRiverReach"]
+        }
+      ]
+    },
+    {
+      "id": "ARC",
+      "nameJa": "建築・集落・都市形態",
+      "nameEn": "Architecture & Urban Morphology",
+      "ownerSpecs": ["docs/02_design/BUILDING_DEFINITION_SPEC.md", "docs/02_design/REGION_MAP_EXPLORATION_SPEC.md"],
+      "leafLedgers": ["Assets/Art/ModernCity", "scripts/blender/build_house.py", "scripts/blender/build_midrise.py"],
+      "morphologicalAxes": {
+        "typology": ["detached_house", "row_gable_lane", "boathouse_stilt", "midrise_mixed", "industrial_shed", "courtyard_compound", "mountain_terrace_village"],
+        "materialSystem": ["dry_stone_masonry", "timber_frame", "reinforced_concrete", "corrugated_metal", "brick_modular", "rammed_earth"],
+        "roofForm": ["pitched_gable", "hipped", "flat_parapet", "sawtooth_industrial", "curved_vault"],
+        "condition": ["active_maintained", "weathered_lived", "abandoned_overgrown", "ruined_partial"]
+      },
+      "entries": [
+        {
+          "id": "arc_regional_town_grid",
+          "lineage": "ARC",
+          "nameJa": "豪州・北米型の地方都市街区（201×101m）",
+          "morphology": "目抜き通り・大型店・工場・公園・住宅の用途別街区格子",
+          "materiality": "アスファルト・煉瓦・コンクリ・金属屋根PBR",
+          "scaleAndDistance": "航空写真縮尺（×128〜512）〜歩行街路",
+          "context": {"climates": ["temperate", "semi_arid"], "regions": ["australia_north_america"], "eras": ["modern"], "landUses": ["city", "suburb"]},
+          "functionalRole": "現代試作の標準都市基盤",
+          "references": [{"url": "https://www.planning.nsw.gov.au/", "domain": "planning.nsw.gov.au", "title": "NSW Planning Urban Grid Patterns"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["Assets/Art/EnvironmentPackages/UrbanMainStreet"]
+        },
+        {
+          "id": "arc_limestone_village_lane",
+          "lineage": "ARC",
+          "nameJa": "石造りの切妻連棟と緩坂村道",
+          "morphology": "段違い切妻・低い石垣・木戸がカーブに連なる景観",
+          "materiality": "蜂蜜灰石灰岩・スレート屋根・苔・草花",
+          "scaleAndDistance": "歩行目線〜30m先展開",
+          "context": {"climates": ["oceanic_temperate"], "regions": ["cotswolds_type"], "eras": ["historic_active"], "landUses": ["village"]},
+          "functionalRole": "曲線導線と生活痕の密度基準",
+          "references": [{"url": "https://www.nationaltrust.org.uk/visit/gloucestershire-cotswolds/bibury", "domain": "nationaltrust.org.uk", "title": "National Trust Bibury"}],
+          "repoStatus": "cataloged_only",
+          "repoLinks": ["board/cards/VCL-001.md"]
+        },
+        {
+          "id": "arc_coastal_boathouses",
+          "lineage": "ARC",
+          "nameJa": "入江の木造舟屋群",
+          "morphology": "1階船格納開口＋2階住居の水際連続ファサード",
+          "materiality": "風化杉板・濡れ石段・瓦・係船縄",
+          "scaleAndDistance": "軒下近接〜対岸50-150m",
+          "context": {"climates": ["humid_temperate"], "regions": ["japan_sea_type"], "eras": ["historic_active"], "landUses": ["village", "coast"]},
+          "functionalRole": "非西洋の水陸接続建築",
+          "references": [{"url": "https://www.ine-kankou.jp/funaya", "domain": "ine-kankou.jp", "title": "伊根の舟屋"}],
+          "repoStatus": "cataloged_only",
+          "repoLinks": ["board/cards/VCL-002.md"]
+        },
+        {
+          "id": "arc_adobe_courtyard_settlement",
+          "lineage": "ARC",
+          "nameJa": "日干し煉瓦・中庭型乾燥地集落",
+          "morphology": "厚壁・小開口・日陰回廊・中庭水盤の集積形態",
+          "materiality": "版築土・石灰漆喰・木梁突出",
+          "scaleAndDistance": "集落俯瞰〜路地歩行",
+          "context": {"climates": ["arid"], "regions": ["mena_andean_type"], "eras": ["vernacular"], "landUses": ["village"]},
+          "functionalRole": "非欧米・非現代の乾燥地建築空白",
+          "references": [{"url": "https://whc.unesco.org/en/list/", "domain": "whc.unesco.org", "title": "UNESCO Vernacular Earth Settlements"}],
+          "repoStatus": "unexplored_gap",
+          "repoLinks": []
+        },
+        {
+          "id": "arc_midrise_interior_mapping",
+          "lineage": "ARC",
+          "nameJa": "中層業務・集合棟（TrimSheet＋疑似室内窓）",
+          "morphology": "2〜8階モジュール・軒・バルコニー・屋上設備・室内奥行",
+          "materiality": "2K TrimSheet・ガラス反射・InteriorMapping",
+          "scaleAndDistance": "街区中景20-300m",
+          "context": {"climates": ["global"], "regions": ["modern_urban"], "eras": ["modern"], "landUses": ["city"]},
+          "functionalRole": "低負荷で密度ある都市ファサード",
+          "references": [{"url": "https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.0/manual/index.html", "domain": "docs.unity3d.com", "title": "Unity URP Technical Reference"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["scripts/blender/build_midrise.py"]
+        }
+      ]
+    },
+    {
+      "id": "INF",
+      "nameJa": "インフラ・交通・産業設備",
+      "nameEn": "Infrastructure & Industry",
+      "ownerSpecs": ["docs/02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md"],
+      "leafLedgers": ["Assets/Art/EnvironmentPackages/RoadDrainage", "Assets/Art/EnvironmentPackages/UrbanIndustrialYard"],
+      "morphologicalAxes": {
+        "systemType": ["highway_divided", "rural_arterial", "urban_street", "bridge_cable_stayed", "harbor_quay", "drainage_culvert", "rail_corridor", "cliff_mine"],
+        "gradeInteraction": ["at_grade", "cut_slope", "embankment", "elevated_viaduct", "tunnel_portal"],
+        "surfaceState": ["fresh_marked", "worn_patched", "gravel_shoulder", "overgrown_abandoned"]
+      },
+      "entries": [
+        {
+          "id": "inf_highway_arterial_corridor",
+          "lineage": "INF",
+          "nameJa": "平野・田園の高速道路と一般幹線",
+          "morphology": "上下分離・中央帯・路肩砂利2.2m・法面・側溝・進入口",
+          "materiality": "Asphalt010・Ground007砂利・ガードレール",
+          "scaleAndDistance": "4.6km連続〜入口近接0.5m",
+          "context": {"climates": ["temperate"], "regions": ["japan_rural_type"], "eras": ["modern"], "landUses": ["road", "farmland"]},
+          "functionalRole": "都市間導線と地形すり付け",
+          "references": [{"url": "https://www.mlit.go.jp/road/sign/kouzourei_kaisetsu.html", "domain": "mlit.go.jp", "title": "国土交通省 道路構造令解説"}],
+          "repoStatus": "implemented",
+          "repoLinks": ["Assets/Scripts/RegionMap/Core/RegionRoads.cs"]
+        },
+        {
+          "id": "inf_road_drainage_culvert",
+          "lineage": "INF",
+          "nameJa": "道路沿い排水側溝・吐口・護床",
+          "morphology": "舗装端→砂利肩→草法面→土側溝→袖付きコンクリ吐口",
+          "materiality": "乾湿コンクリ・金属管・割石護床",
+          "scaleAndDistance": "歩行近接0-30m",
+          "context": {"climates": ["temperate", "humid"], "regions": ["global_rural"], "eras": ["modern"], "landUses": ["road"]},
+          "functionalRole": "土木と自然地表の境界接合",
+          "references": [{"url": "https://highways.fhwa.dot.gov/safety/local-rural/maintenance-drainage-features-safety/iv-correcting-unsafe-drainage-features", "domain": "highways.fhwa.dot.gov", "title": "FHWA Drainage Features"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["Assets/Art/EnvironmentPackages/RoadDrainage"]
+        },
+        {
+          "id": "inf_harbor_quay_wall",
+          "lineage": "INF",
+          "nameJa": "港の岸壁と係船設備",
+          "morphology": "垂直コンクリ壁・目地・係船柱・防舷材・水位濡れ帯",
+          "materiality": "塩害コンクリ・錆鋼・多孔質濡れ暗化",
+          "scaleAndDistance": "水際歩行0-80m",
+          "context": {"climates": ["oceanic"], "regions": ["japan_port_type"], "eras": ["modern"], "landUses": ["industrial", "coast"]},
+          "functionalRole": "人工構造物と水面の垂直境界",
+          "references": [{"url": "https://www.notofukkousuishin.pa.hrr.mlit.go.jp/storage/002/202603/260331_notokouwan.pdf", "domain": "mlit.go.jp", "title": "国土交通省 港湾岸壁資料"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["Assets/Art/EnvironmentPackages/RuralCoastal"]
+        },
+        {
+          "id": "inf_canyon_cable_stayed_bridge",
+          "lineage": "INF",
+          "nameJa": "渓谷を超高層で跨ぐ斜張橋と橋脚",
+          "morphology": "主塔・放射ケーブル・桁・地形着地橋脚の超スケール構造",
+          "materiality": "PCコンクリ・塗装鋼索・保守足場",
+          "scaleAndDistance": "超遠景2000m〜橋脚足元見上げ",
+          "context": {"climates": ["temperate", "mountain"], "regions": ["millau_type"], "eras": ["modern"], "landUses": ["road"]},
+          "functionalRole": "絶景人工スケール対比",
+          "references": [{"url": "https://www.archdaily.com/tag/bridges", "domain": "archdaily.com", "title": "ArchDaily Bridge Architecture"}],
+          "repoStatus": "cataloged_only",
+          "repoLinks": ["board/cards/LOC-005.md"]
+        },
+        {
+          "id": "inf_cliffside_abandoned_mine",
+          "lineage": "INF",
+          "nameJa": "海崖に張り付く機関棟・廃鉱群",
+          "morphology": "急崖沿いの段状基礎・煙突・石積トロッコ擁壁",
+          "materiality": "風化花崗岩積・錆鉄・潮風草地",
+          "scaleAndDistance": "見下ろし俯瞰〜崖縁近接",
+          "context": {"climates": ["oceanic"], "regions": ["cornwall_type"], "eras": ["industrial_abandoned"], "landUses": ["industrial"]},
+          "functionalRole": "産業遺構と急崖地形の高低差統合",
+          "references": [{"url": "https://www.nationaltrust.org.uk/visit/cornwall/botallack/botallack-and-kenidjack-coastal-walk", "domain": "nationaltrust.org.uk", "title": "National Trust Botallack Mine"}],
+          "repoStatus": "cataloged_only",
+          "repoLinks": ["board/cards/VCL-008.md"]
+        }
+      ]
+    },
+    {
+      "id": "MEG",
+      "nameJa": "巨大構造物・遺構・ランドマーク",
+      "nameEn": "Megastructures & Landmarks",
+      "ownerSpecs": ["docs/SSOT_WORLD.md", "docs/02_design/ENVIRONMENT_PACKAGE_CATALOG.md"],
+      "leafLedgers": ["board/locations/loc/index.html", "board/README.md"],
+      "morphologicalAxes": {
+        "archetype": ["disc_monument", "stepwell_inverted", "aqueduct_tiered", "wedge_vault", "submerged_spire", "light_court_cut"],
+        "geometryGrammar": ["cantilever_disc", "fractal_stair", "rhythmic_arch", "monolith_cut", "vertical_shaft"],
+        "integration": ["summit_crown", "subterranean_carved", "water_emergent", "valley_span"]
+      },
+      "entries": [
+        {
+          "id": "meg_summit_disc_monument",
+          "lineage": "MEG",
+          "nameJa": "山頂の円盤型ブルータリズム記念碑",
+          "morphology": "尾根上の軸性階段・片持ち円盤・垂直塔の幾何対比",
+          "materiality": "打放しコンクリ・剥離鉄筋・地衣類・苔",
+          "scaleAndDistance": "遠景稜線シルエット〜近接階段",
+          "context": {"climates": ["mountain", "temperate"], "regions": ["balkans_type"], "eras": ["late_20c_abandoned"], "landUses": ["natural"]},
+          "functionalRole": "山頂ランドマーク・巨大構造物の基準",
+          "references": [{"url": "https://www.spomenikdatabase.org/", "domain": "spomenikdatabase.org", "title": "Spomenik Database"}],
+          "repoStatus": "cataloged_only",
+          "repoLinks": ["board/cards/LOC-009.md"]
+        },
+        {
+          "id": "meg_geometric_stepwell",
+          "lineage": "MEG",
+          "nameJa": "幾何学階段井戸",
+          "morphology": "地表下に反転展開する三角階段リズムと水面",
+          "materiality": "赤砂岩/凝灰岩・鋭い明暗シャドウ",
+          "scaleAndDistance": "地表開口見下ろし〜底面見上げ",
+          "context": {"climates": ["arid", "semi_arid"], "regions": ["rajasthan_gujarat_type"], "eras": ["historic"], "landUses": ["village", "natural"]},
+          "functionalRole": "負の空間（掘削型）ランドマーク",
+          "references": [{"url": "https://asi.nic.in/", "domain": "asi.nic.in", "title": "Archaeological Survey of India"}],
+          "repoStatus": "cataloged_only",
+          "repoLinks": ["board/cards/LOC-007.md"]
+        },
+        {
+          "id": "meg_multitier_aqueduct",
+          "lineage": "MEG",
+          "nameJa": "多層石造大水路",
+          "morphology": "上下段でスパンが変わるアーチ列と谷底の浅瀬",
+          "materiality": "粗面切石・水垢垂れ・風化目地",
+          "scaleAndDistance": "谷底見上げ〜遠景横断",
+          "context": {"climates": ["mediterranean"], "regions": ["southern_france_type"], "eras": ["ancient"], "landUses": ["natural", "farmland"]},
+          "functionalRole": "リズム構造と自然谷の対比",
+          "references": [{"url": "https://pontdugard.fr/en/discover/monument", "domain": "pontdugard.fr", "title": "Pont du Gard"}],
+          "repoStatus": "cataloged_only",
+          "repoLinks": ["board/cards/VCL-007.md"]
+        },
+        {
+          "id": "meg_permafrost_wedge_vault",
+          "lineage": "MEG",
+          "nameJa": "凍土に突き出す楔形の貯蔵庫入口",
+          "morphology": "雪斜面から急角に突出する無装飾コンクリ楔口",
+          "materiality": "氷結コンクリ・亜鉛鋼・高輝度雪面対比",
+          "scaleAndDistance": "中遠景斜面の異物アクセント",
+          "context": {"climates": ["polar", "tundra"], "regions": ["svalbard_type"], "eras": ["modern"], "landUses": ["natural"]},
+          "functionalRole": "ミニマル人工構造物（SSOT目的直結）",
+          "references": [{"url": "https://www.seedvault.no/", "domain": "seedvault.no", "title": "Svalbard Global Seed Vault"}],
+          "repoStatus": "cataloged_only",
+          "repoLinks": ["board/cards/LOC-006.md"]
+        },
+        {
+          "id": "meg_subterranean_light_court",
+          "lineage": "MEG",
+          "nameJa": "岩盤を切り裂く地中光庭スリット",
+          "morphology": "自然岩盤に直角開口されたコンクリ中庭と光帯",
+          "materiality": "露岩・打放しコンクリ・強直射スリット光",
+          "scaleAndDistance": "内部歩行・見上げ・地上開口",
+          "context": {"climates": ["coastal", "temperate"], "regions": ["global"], "eras": ["contemporary"], "landUses": ["natural"]},
+          "functionalRole": "光そのものを構造化した空間",
+          "references": [{"url": "https://www.dezeen.com/", "domain": "dezeen.com", "title": "Dezeen Architectural Light Courts"}],
+          "repoStatus": "cataloged_only",
+          "repoLinks": ["board/cards/LOC-010.md"]
+        }
+      ]
+    },
+    {
+      "id": "PRP",
+      "nameJa": "環境小道具・生活痕・瓦礫",
+      "nameEn": "Props, Clutter & Debris",
+      "ownerSpecs": ["docs/02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md", "docs/02_design/PROP_AUTO_GATE_SPEC.md"],
+      "leafLedgers": ["docs/02_design/environment-props-catalog.json"],
+      "morphologicalAxes": {
+        "ds011Domain": ["NAT", "RUB", "STR", "CNT", "MAC", "SET", "EXP"],
+        "damageState": ["pristine", "worn", "damaged", "ruined"],
+        "clusterSpread": ["single", "stacked_grid", "huddled", "directional_cone", "wall_skirt", "radial_scatter"],
+        "era": ["ancient", "medieval", "industrial", "modern", "near_future"]
+      },
+      "entries": [
+        {
+          "id": "prp_ds011_containers_kit",
+          "lineage": "PRP",
+          "nameJa": "容器・積荷キット（木箱・樽・ドラム缶・コンテナ）",
+          "morphology": "すのこ/密閉/筋交い/開放/長尺の組み方5型＋パレット積載",
+          "materiality": "生木/古木/塗装ステンシル/鉄帯/錆",
+          "scaleAndDistance": "近景Tier S〜M（0.25-6.0m）",
+          "context": {"climates": ["global"], "regions": ["global"], "eras": ["medieval", "modern"], "landUses": ["village", "industrial", "road"]},
+          "functionalRole": "生活・物流・探索スケールの基準",
+          "references": [{"url": "https://polyhaven.com/models", "domain": "polyhaven.com", "title": "Poly Haven CC0 Models"}],
+          "repoStatus": "implemented",
+          "repoLinks": ["docs/02_design/environment-props-catalog.json"]
+        },
+        {
+          "id": "prp_ds011_rubble_skirt",
+          "lineage": "PRP",
+          "nameJa": "瓦礫・崩壊スカート群（3層構成）",
+          "morphology": "Core Pile＋Mid Fragments＋Micro Scatterの扇状/壁際帯",
+          "materiality": "親構造物一致材・接地埋没0.08-0.20m・TopDust",
+          "scaleAndDistance": "近景〜中景境界（0.05-6.0m）",
+          "context": {"climates": ["global"], "regions": ["global"], "eras": ["all"], "landUses": ["natural", "village", "industrial"]},
+          "functionalRole": "人工物と自然地表の直線境界破壊",
+          "references": [{"url": "https://ambientcg.com/", "domain": "ambientcg.com", "title": "ambientCG CC0 PBR"}],
+          "repoStatus": "implemented",
+          "repoLinks": ["docs/02_design/environment-props-catalog.json"]
+        },
+        {
+          "id": "prp_everyday_street_furniture",
+          "lineage": "PRP",
+          "nameJa": "街路家具・生活小物（標識・柵・灯・ベンチ・郵便）",
+          "morphology": "連続スパン＋1スパン欠損/傾き変異・付属物トグル",
+          "materiality": "亜鉛鋼・塗装アルミ・コンクリ台座",
+          "scaleAndDistance": "歩行目線0-50m",
+          "context": {"climates": ["temperate"], "regions": ["australia_japan_urban"], "eras": ["modern"], "landUses": ["city", "suburb", "road"]},
+          "functionalRole": "街区の時代・地域識別（非自然偏りの解消）",
+          "references": [{"url": "https://www.transport.nsw.gov.au/", "domain": "transport.nsw.gov.au", "title": "NSW Road & Street Standards"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["Assets/Art/StreetProps"]
+        }
+      ]
+    },
+    {
+      "id": "MOB",
+      "nameJa": "移動体・拠点・ロボット",
+      "nameEn": "Vehicles, Airship & Robots",
+      "ownerSpecs": ["docs/02_design/VOYAGE_SPEC.md"],
+      "leafLedgers": ["Assets/Scripts/Voyage/Ship", "Assets/Scripts/RegionMap/View/DroneController.cs"],
+      "morphologicalAxes": {
+        "locomotion": ["airship_buoyant", "multirotor_drone", "wheeled_buggy", "wheeled_robot", "tracked_rover", "boat_small"],
+        "interiorMode": ["walkable_container_rooms", "cockpit_only", "external_remote", "unmanned"],
+        "aestheticRegister": ["utilitarian_nomad_cargo", "industrial_survey", "maritime_work", "retro_analog"]
+      },
+      "entries": [
+        {
+          "id": "mob_nomad_container_airship",
+          "lineage": "MOB",
+          "nameJa": "コンテナ組ノマド飛空艇（7部屋拠点）",
+          "morphology": "海上コンテナ結合フレーム・艦橋/厨房/居住/格納庫/倉庫/デッキ/シャワー",
+          "materiality": "コルゲート塗装鋼・合板・露出配管・作業灯",
+          "scaleAndDistance": "タイトル遠景〜船内一人称0.5-10m",
+          "context": {"climates": ["sky_global"], "regions": ["nomad_global"], "eras": ["modern_near_future"], "landUses": ["natural"]},
+          "functionalRole": "探索サイクルの拠点・ダイエジェティック端末の器",
+          "references": [{"url": "https://www.iso.org/standard/37671.html", "domain": "iso.org", "title": "ISO 668 Freight Container Dimensions"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["Assets/Scripts/Voyage/Ship/AirshipBuilder.cs"]
+        },
+        {
+          "id": "mob_service_robots_quartet",
+          "lineage": "MOB",
+          "nameJa": "船内巡回ロボット4種",
+          "morphology": "案内ドローン・整備ロボ（車輪）・在庫ロボ・調理ロボ",
+          "materiality": "工業塗装樹脂・ゴム車輪・センサーレンズ",
+          "scaleAndDistance": "船内近接0.5-6m",
+          "context": {"climates": ["interior"], "regions": ["nomad_global"], "eras": ["modern_near_future"], "landUses": ["industrial"]},
+          "functionalRole": "会話・機能切替・生活感",
+          "references": [{"url": "https://spectrum.ieee.org/topic/robotics/", "domain": "spectrum.ieee.org", "title": "IEEE Spectrum Industrial Robotics"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["Assets/Scripts/Voyage/Ship/ShipRobots.cs"]
+        },
+        {
+          "id": "mob_recon_drone_and_buggy",
+          "lineage": "MOB",
+          "nameJa": "偵察ドローンと地上バギー",
+          "morphology": "軽量ローターカメラ機・ロールケージオープンバギー",
+          "materiality": "マットアルミ・カーキ/オレンジ安全色・泥跳ね",
+          "scaleAndDistance": "地上追従〜上空偵察250m",
+          "context": {"climates": ["global"], "regions": ["global"], "eras": ["modern"], "landUses": ["natural", "road"]},
+          "functionalRole": "空間視点切替と高速地上移動",
+          "references": [{"url": "https://www.dji.com/", "domain": "dji.com", "title": "DJI Aerial Platform References"}],
+          "repoStatus": "implemented",
+          "repoLinks": ["Assets/Scripts/RegionMap/View/DroneController.cs"]
+        },
+        {
+          "id": "mob_civilian_parked_vehicles",
+          "lineage": "MOB",
+          "nameJa": "一般駐車車両（ハッチバック・バン等）",
+          "morphology": "街区実寸車体・窓反射・タイヤ接地",
+          "materiality": "クリアコート塗装・無光沢ゴム・ガラス",
+          "scaleAndDistance": "街路0-150m",
+          "context": {"climates": ["temperate"], "regions": ["global_urban"], "eras": ["modern"], "landUses": ["city", "suburb", "road"]},
+          "functionalRole": "人間の縮尺感・現代生活痕",
+          "references": [{"url": "https://www.nhtsa.gov/", "domain": "nhtsa.gov", "title": "Vehicle Class Dimensional Reference"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["Assets/Scripts/RegionMap/View/RegionParkedCars.cs"]
+        }
+      ]
+    },
+    {
+      "id": "MAT",
+      "nameJa": "表面材質・シェーダー・空間表現",
+      "nameEn": "Materials, Shaders & Spatial Tech",
+      "ownerSpecs": ["docs/02_design/SPATIAL_RENDERING_TECH_SPEC.md", "docs/02_design/TEXTURE_PIPELINE_SPEC.md"],
+      "leafLedgers": ["docs/02_design/texture-rules.json", "Assets/Resources/RegionMap3D/VastcoreSurfaceTech.hlsl"],
+      "morphologicalAxes": {
+        "layer": ["L1_pbr_base", "L2_depth_silhouette", "L3_blend_weathering", "L4_light_atmosphere", "L5_authoring_streaming"],
+        "surfaceClass": ["rock_porous", "soil_organic", "asphalt_wet", "concrete_weathered", "foliage_thin", "glass_interior", "metal_painted"],
+        "wetnessState": ["bone_dry", "damp_darkened", "film_wet", "submerged"]
+      },
+      "entries": [
+        {
+          "id": "mat_ds016_core_pbr_blend",
+          "lineage": "MAT",
+          "nameJa": "フルPBR＋Biplanar＋HeightBlend＋接地スカート",
+          "morphology": "L1-L3標準配線（T1/T3/T6/T7/T9/T10）",
+          "materiality": "Linear色空間・BC7/BC5・SpecularAA",
+          "scaleAndDistance": "全距離帯（近景重点）",
+          "context": {"climates": ["global"], "regions": ["global"], "eras": ["all"], "landUses": ["natural", "city", "road", "industrial"]},
+          "functionalRole": "単色・Lambert手抜きの根絶基盤",
+          "references": [{"url": "https://iquilezles.org/articles/biplanar/", "domain": "iquilezles.org", "title": "Inigo Quilez Biplanar Mapping"}],
+          "repoStatus": "implemented",
+          "repoLinks": ["Assets/Resources/RegionMap3D/VastcoreSurfaceTech.hlsl"]
+        },
+        {
+          "id": "mat_ds016_pom_decal_interior",
+          "lineage": "MAT",
+          "nameJa": "POM視差・DBufferデカール・疑似室内窓",
+          "morphology": "ポリゴン増ゼロの奥行き・汚れ投影・立体窓（T4/T8/T14）",
+          "materiality": "ハイトマップ・DBuffer AlbedoNormalMAOS・窓レイキャスト",
+          "scaleAndDistance": "近景0-20m / 都市建物20-300m",
+          "context": {"climates": ["global"], "regions": ["global"], "eras": ["all"], "landUses": ["city", "industrial", "village"]},
+          "functionalRole": "高密度ディテールの省コスト実現",
+          "references": [{"url": "https://learnopengl.com/Advanced-Lighting/Parallax-Mapping", "domain": "learnopengl.com", "title": "Parallax Occlusion Mapping"}],
+          "repoStatus": "prototyped",
+          "repoLinks": ["Assets/Settings/PC_Renderer.asset"]
+        },
+        {
+          "id": "mat_ds016_trimsheet_catalog",
+          "lineage": "MAT",
+          "nameJa": "建築・遺構 2K Trim Sheet パック",
+          "morphology": "軒・窓枠・基礎・配管・目地を1枚に集約する反復共有UV",
+          "materiality": "2KフルPBRセット＋エッジ摩耗・汚れ帯",
+          "scaleAndDistance": "中景〜近景建築全般",
+          "context": {"climates": ["global"], "regions": ["global"], "eras": ["ancient", "modern"], "landUses": ["city", "village", "industrial"]},
+          "functionalRole": "建築群のドローコール削減と品質統一（現在0枚）",
+          "references": [{"url": "https://www.gdcvault.com/", "domain": "gdcvault.com", "title": "GDC Environment Trim Sheet Techniques"}],
+          "repoStatus": "unexplored_gap",
+          "repoLinks": []
+        }
+      ]
+    },
+    {
+      "id": "SCR",
+      "nameJa": "画面系統・UI・情報設計",
+      "nameEn": "Screen Lineages & UI Architecture",
+      "ownerSpecs": ["docs/02_design/SCREEN_LINEAGE_AND_UI_THEORY_SPEC.md"],
+      "leafLedgers": ["Assets/Scripts/RegionMap/View/RegionExplorer.cs", "Assets/Scripts/Voyage/VoyageScreens.cs"],
+      "morphologicalAxes": {
+        "lineageClass": ["L1_cartographic_marginalia", "L2_swiss_editorial", "L3_industrial_instrument", "L4_japanese_ma", "L5_pure_diegetic", "L6_brutalist_data_ink", "L7_optical_evf", "L8_survey_field_plate"],
+        "colorPolarity": ["light", "dark", "dual_adaptive", "mineral_neutral", "monochrome"],
+        "surfaceGrammar": ["edge_marginalia_hairline", "matte_tactile_rail", "boxless_ma_scrim", "zero_radius_rule_grid", "viewfinder_ticks", "survey_plate_frame", "diegetic_physical_glass"],
+        "layoutArchetype": ["perimeter_marginalia", "bottom_instrument_bar", "asymmetric_corner_whisper", "left_dense_table_rail", "crosshair_corner_evf", "margin_folio_drawer"],
+        "diegesisMode": ["diegetic", "spatial", "meta", "non_diegetic", "hybrid_spatial_non_diegetic"],
+        "screenRole": ["2d_region_map", "3d_ground_drone", "title_shell", "ship_interior", "settings_hub"]
+      },
+      "entries": [
+        {
+          "id": "scr_l1_cartographic_marginalia",
+          "lineage": "SCR",
+          "nameJa": "L1 精密地図・海図・等高線整飾系統",
+          "morphology": "図郭外整飾（マージナリア）に座標・経緯・縮尺を逃がし浮遊枠を排す",
+          "materiality": "透過ミネラルアイボリー縁＋1px墨罫＋朱/藍測量色",
+          "scaleAndDistance": "画面全周縁のみ（中央82%無遮蔽）",
+          "context": {"climates": ["global"], "regions": ["swiss_japan_cartography"], "eras": ["modern"], "landUses": ["natural", "road", "city"]},
+          "functionalRole": "2D衛星地図の正統派空間読解",
+          "references": [
+            {"url": "https://www.gsi.go.jp/KIDS/map-sign-tizukigou.html", "domain": "gsi.go.jp", "title": "国土地理院 地図記号・地形図"},
+            {"url": "https://www.library.ethz.ch/en/research-and-publishing/historical-collections/maps.html", "domain": "library.ethz.ch", "title": "ETH Zurich Eduard Imhof Archive"}
+          ],
+          "repoStatus": "unexplored_gap",
+          "repoLinks": ["docs/02_design/SCREEN_LINEAGE_AND_UI_THEORY_SPEC.md"]
+        },
+        {
+          "id": "scr_l2_swiss_editorial_grid",
+          "lineage": "SCR",
+          "nameJa": "L2 スイス・グリッド＆エディトリアル系統",
+          "morphology": "12列モジュラーグリッドと文字サイズ・太さ・罫線のみで階層化",
+          "materiality": "高コントラスト紙白/墨・角丸0・機能色1色",
+          "scaleAndDistance": "設定ハブ・発見図鑑・地図ドロワー",
+          "context": {"climates": ["global"], "regions": ["swiss_international"], "eras": ["modern"], "landUses": ["city", "natural"]},
+          "functionalRole": "多情報の一貫整列・タイポ主体UI",
+          "references": [{"url": "https://www.moma.org/artists/4154-josef-muller-brockmann", "domain": "moma.org", "title": "MoMA Josef Müller-Brockmann"}],
+          "repoStatus": "unexplored_gap",
+          "repoLinks": ["docs/02_design/SCREEN_LINEAGE_AND_UI_THEORY_SPEC.md"]
+        },
+        {
+          "id": "scr_l3_industrial_instrument",
+          "lineage": "SCR",
+          "nameJa": "L3 工業計器・タクタイルハードウェア系統",
+          "morphology": "物理トグル・ダイヤル・等幅数値テレメトリ・露出8pxグリッド",
+          "materiality": "無光沢ウォームストーン透過帯・信号緑/テラコッタ機能色のみ",
+          "scaleAndDistance": "下辺計器レール＋状態表示",
+          "context": {"climates": ["global"], "regions": ["german_swedish_industrial"], "eras": ["modern"], "landUses": ["industrial", "road"]},
+          "functionalRole": "飛空艇・ドローン操作の明快な計器UI",
+          "references": [
+            {"url": "https://www.vitsoe.com/gb/about/good-design", "domain": "vitsoe.com", "title": "Dieter Rams Ten Principles"},
+            {"url": "https://teenage.engineering/products/op-1", "domain": "teenage.engineering", "title": "Teenage Engineering OP-1 Display Grammar"}
+          ],
+          "repoStatus": "unexplored_gap",
+          "repoLinks": ["docs/02_design/SCREEN_LINEAGE_AND_UI_THEORY_SPEC.md"]
+        },
+        {
+          "id": "scr_l4_japanese_ma_multiscript",
+          "lineage": "SCR",
+          "nameJa": "L4 日本ゲームUI・間（Ma）・和欧混植系統",
+          "morphology": "囲い枠を全廃し、非対称の余白・極細線・和欧光学サイズ補正で構成",
+          "materiality": "適応放射スクリム＋墨/藍/青磁・92%無遮蔽",
+          "scaleAndDistance": "2D探索・3D地上双方",
+          "context": {"climates": ["global"], "regions": ["japan_editorial"], "eras": ["modern"], "landUses": ["natural", "village"]},
+          "functionalRole": "日本語UIの美観・景観保護最大化",
+          "references": [{"url": "https://www.w3.org/TR/jlreq/", "domain": "w3.org", "title": "W3C Requirements for Japanese Text Layout (JLReq)"}],
+          "repoStatus": "unexplored_gap",
+          "repoLinks": ["docs/02_design/SCREEN_LINEAGE_AND_UI_THEORY_SPEC.md"]
+        },
+        {
+          "id": "scr_l5_pure_diegetic_spatial",
+          "lineage": "SCR",
+          "nameJa": "L5 純ダイエジェティック＆空間統合系統",
+          "morphology": "浮遊画面枠を削り、船内計器・空間ピン・環境変化で情報伝達",
+          "materiality": "実体物パネル・3D空間アンカー・最小プロンプト",
+          "scaleAndDistance": "船内一人称・3D地上探索",
+          "context": {"climates": ["global"], "regions": ["global"], "eras": ["modern_near_future"], "landUses": ["natural", "industrial"]},
+          "functionalRole": "没入感維持・偽ダイエジェティックからの脱却",
+          "references": [{"url": "https://research.chalmers.se/en/publication/111085", "domain": "chalmers.se", "title": "Fagerholt & Lorentzon - Beyond the HUD"}],
+          "repoStatus": "unexplored_gap",
+          "repoLinks": ["docs/02_design/SCREEN_LINEAGE_AND_UI_THEORY_SPEC.md"]
+        },
+        {
+          "id": "scr_l6_brutalist_data_ink",
+          "lineage": "SCR",
+          "nameJa": "L6 高密度データ・ブルータリズム / CAD-GIS 系統",
+          "morphology": "Data-Ink比最大化・1px直線格子・キーボード即応座標表・装飾ゼロ",
+          "materiality": "モノクロ高対比＋コバルト1色・角丸0・影0",
+          "scaleAndDistance": "左端データレール・上端コマンドストリップ",
+          "context": {"climates": ["global"], "regions": ["technical_gis"], "eras": ["modern"], "landUses": ["city", "road", "industrial"]},
+          "functionalRole": "熟練探索者・測量者の最短到達道具UI",
+          "references": [{"url": "https://www.edwardtufte.com/book/the-visual-display-of-quantitative-information/", "domain": "edwardtufte.com", "title": "Edward Tufte - Data-Ink Ratio"}],
+          "repoStatus": "unexplored_gap",
+          "repoLinks": ["docs/02_design/SCREEN_LINEAGE_AND_UI_THEORY_SPEC.md"]
+        },
+        {
+          "id": "scr_l7_optical_evf",
+          "lineage": "SCR",
+          "nameJa": "L7 光学ファインダー・シネマEVF系統",
+          "morphology": "四隅クロップマーク・水平線・最小数値・瞬時クリーン切替",
+          "materiality": "極細白/黒デュアルハロー線・95%無遮蔽",
+          "scaleAndDistance": "3D地上・ドローン偵察・望遠観察",
+          "context": {"climates": ["global"], "regions": ["optical_cinema"], "eras": ["modern"], "landUses": ["natural", "city"]},
+          "functionalRole": "撮影・観測の純粋視界確保",
+          "references": [{"url": "https://www.arri.com/en/camera-systems/cameras", "domain": "arri.com", "title": "Cinema Camera Viewfinder Overlay Standards"}],
+          "repoStatus": "unexplored_gap",
+          "repoLinks": ["docs/02_design/SCREEN_LINEAGE_AND_UI_THEORY_SPEC.md"]
+        },
+        {
+          "id": "scr_l8_survey_field_plate",
+          "lineage": "SCR",
+          "nameJa": "L8 測量野帳・博物図譜プレート系統",
+          "morphology": "断面スケッチ・実測記録・図版番号を一体設計した明色プレート",
+          "materiality": "生成り紙透過面・細線断面図・鉛筆/セピア墨",
+          "scaleAndDistance": "発見記録・詳細ドロワー・図鑑画面",
+          "context": {"climates": ["global"], "regions": ["natural_history_survey"], "eras": ["historic_modern"], "landUses": ["natural", "village"]},
+          "functionalRole": "記録・発見の読み物体験（暗色HUD貼り付け回避）",
+          "references": [{"url": "https://www.davidrumsey.com/", "domain": "davidrumsey.com", "title": "David Rumsey Historical Map Collection"}],
+          "repoStatus": "unexplored_gap",
+          "repoLinks": ["docs/02_design/SCREEN_LINEAGE_AND_UI_THEORY_SPEC.md"]
+        }
+      ]
+    }
+  ],
+  "ccaRules": [
+    {
+      "id": "cca_no_polar_mangrove",
+      "description": "極地・氷雪気候と熱帯マングローブ生態の組合せを除外",
+      "when": {"climate": "polar", "entryId": "eco_tropical_mangrove_intertidal"},
+      "action": "exclude"
+    },
+    {
+      "id": "cca_no_arid_rainforest_moss",
+      "description": "乾燥砂漠気候と多湿苔沢林床の無条件交配を除外（オアシス特例は別軸）",
+      "when": {"climate": "arid", "entryId": "eco_moss_boulder_gorge"},
+      "action": "exclude"
+    },
+    {
+      "id": "cca_no_diegetic_floating_glass",
+      "description": "純ダイエジェティックと浮遊ガラスカードの矛盾を除外",
+      "when": {"diegesisMode": "diegetic", "surfaceGrammar": "floating_glass_card"},
+      "action": "exclude"
+    },
+    {
+      "id": "cca_no_uninhabited_urban",
+      "description": "無人原生地域と高密度都市中核の組合せを除外",
+      "when": {"era": "uninhabited_wilderness", "landUse": "city"},
+      "action": "exclude"
+    },
+    {
+      "id": "cca_no_en_only_screen",
+      "description": "VastCore画面系統（SCR）での英語専用UIコピーを除外",
+      "when": {"lineage": "SCR", "copyLanguage": "en_only"},
+      "action": "exclude"
+    }
+  ],
+  "discoveryPlaybooks": [
+    {
+      "id": "WEB-RAND-ARCHIVE",
+      "nameJa": "公開アーカイブ・ランダム抽出",
+      "description": "Wikimedia Commons・David Rumsey・NDL・Smithsonian・国土地理院等からシード付きでランダム抽出し、既存目録外の構造・地景・図式を取り込む。",
+      "endpoints": [
+        {"name": "Wikimedia Commons Random (Geology)", "url": "https://commons.wikimedia.org/wiki/Special:RandomInCategory/Landforms"},
+        {"name": "David Rumsey Map Collection", "url": "https://www.davidrumsey.com/"},
+        {"name": "NDL Digital Collections (Japan)", "url": "https://dl.ndl.go.jp/"},
+        {"name": "Smithsonian Open Access", "url": "https://www.si.edu/openaccess"},
+        {"name": "国土地理院 地図・空中写真閲覧", "url": "https://mapps.gsi.go.jp/maplibSearch.do"},
+        {"name": "Metropolitan Museum Open Access", "url": "https://www.metmuseum.org/art/collection"}
+      ],
+      "apiTemplate": "https://commons.wikimedia.org/w/api.php?action=query&generator=random&grnnamespace=6&grnlimit=3&prop=imageinfo&iiprop=url|extmetadata&format=json"
+    },
+    {
+      "id": "RAND-COORD-EO",
+      "nameJa": "未網羅気候帯・ランダム座標観測",
+      "description": "ケッペン気候帯ごとの緯度経度ボックスから層化ランダム座標を抽出し、実世界の地形・集落・道路・水際パターンを観測する。",
+      "strata": [
+        {"zone": "BWh_arid_north_africa", "latRange": [18.0, 31.0], "lonRange": [-5.0, 32.0]},
+        {"zone": "Dfc_subarctic_siberia", "latRange": [58.0, 67.0], "lonRange": [85.0, 145.0]},
+        {"zone": "Af_tropical_se_asia", "latRange": [-4.0, 7.0], "lonRange": [100.0, 125.0]},
+        {"zone": "ET_polar_tundra_nordic", "latRange": [67.5, 71.0], "lonRange": [14.0, 31.0]},
+        {"zone": "Cwb_highland_andes", "latRange": [-22.0, -8.0], "lonRange": [-78.0, -64.0]},
+        {"zone": "Csb_mediterranean_chile", "latRange": [-38.0, -31.0], "lonRange": [-73.0, -70.5]}
+      ]
+    },
+    {
+      "id": "DISCIPLINE-PORT",
+      "nameJa": "異分野設計言語の移植",
+      "description": "ゲームUI/3D以外の専門領域から構造文法（整飾・記号・状態表示・モジュール組版）を抽出し、対象系統へ移植する。",
+      "disciplines": [
+        {"domain": "nautical_chart", "label": "海図・水深等深線と灯標記号", "url": "https://www1.kaiho.mlit.go.jp/KAIYO/syoukai/kaizu.html"},
+        {"domain": "railway_diagram", "label": "鉄道ダイヤグラム・駅サイン計画（JIS Z 8210）", "url": "https://www.jisc.go.jp/"},
+        {"domain": "aviation_efis", "label": "航空計器（EFIS/PFD）の水平姿勢と最小視線動線", "url": "https://www.faa.gov/regulations_policies/handbooks_manuals/aviation"},
+        {"domain": "museum_placard", "label": "博物館展示キャプションと標本図版レイアウト", "url": "https://www.vam.ac.uk/"},
+        {"domain": "botanical_plate", "label": "博物図譜・植物誌のスケールバーと断面図配置", "url": "https://www.biodiversitylibrary.org/"},
+        {"domain": "architectural_section", "label": "建築断面図・配置図の線幅階層（太/中/細）", "url": "https://www.archdaily.com/"}
+      ]
+    },
+    {
+      "id": "OBLIQUE-DISRUPT",
+      "nameJa": "制約破壊カード（共通項の強制禁止）",
+      "description": "直近バッチの共通パターン（暗色・枠線・角丸・対称・英語表記）を強制禁止して別解を引き出す。",
+      "cards": [
+        "すべての四角い枠線と角丸を削除し、文字サイズ・太さ・0.5px罫線・余白のみで情報階層を組む",
+        "無彩色＋機能色1色のみで全状態（通常・選択・警告・水系・地形）を表現する",
+        "通常時は画面の92%以上を完全無遮蔽にし、操作は必要な瞬間にだけ現れる",
+        "左右対称レイアウトを禁止し、視線動線を左下→右上または外周縁のみに集約する",
+        "背景を白雪（高輝度）に固定しても黒文字も白文字も破綻しない可読構造にする",
+        "「現代・欧米・晴天・昼」のどれか2つを反転させた条件で成立を確認する"
+      ]
+    },
+    {
+      "id": "COUNTER-EXAMPLE",
+      "nameJa": "極端反例・失敗条件の先行探索",
+      "description": "白雪・逆光砂漠・高密度日本語地名・色覚多様性・モノクロ印刷等の極端入力で現行設計の破綻を炙り出す。",
+      "cases": [
+        "高輝度雪原/白亜崖でのUI白文字消失",
+        "濃密針葉樹林/夜陰でのUI暗文字消失",
+        "長い日本語複合地名（14文字以上）と座標の同時表示",
+        "P型・D型色覚での水系/警告/選択マークの識別",
+        "狭幅画面（1280×720）とワイド（2560×1080）の同時成立"
+      ]
+    },
+    {
+      "id": "CULTURAL-ERA-SWEEP",
+      "nameJa": "地域・時代・書記体系の系統走査",
+      "description": "欧米現代・自然偏重（worldMatrix 89% natural）を崩すため、非西洋地域・歴史時代・和欧混植を計画的に走査する。",
+      "targets": [
+        "東アジアの里山・水田棚田・木造集落・漁港",
+        "中東・北アフリカの版築・中庭・風採塔・階段井戸",
+        "アンデス・チベットの石段耕作地と高地集落",
+        "産業革命〜昭和期の煉瓦・トラス・運河・水門インフラ",
+        "和欧混植の光学サイズ補正・縦書き補助ラベルの可能性"
+      ]
+    },
+    {
+      "id": "NEGATIVE-SPACE-SUBTRACT",
+      "nameJa": "引き算・冗長構造の削除監査",
+      "description": "画面やアセット構成要素を1つずつ削除し、目的と識別性を保ったまま削れる装飾・手抜きを特定する。",
+      "checks": [
+        "パネル背景のぼかし（backdrop-filter）を切っても読めるか",
+        "アイコンを消して日本語ラベル1語だけにしたら速いか遅いか",
+        "境界線と影の両方を貼っている二重装飾がないか",
+        "同じ情報を2箇所以上に重複表示していないか（例: 右上と左上の座標）"
+      ]
+    }
+  ]
+}

@@ -421,5 +421,23 @@
     "cat": "system",
     "file": "docs/02_design/PROP_AUTO_GATE_SPEC.md",
     "summary": "prop の種類ごとの本人確認をやめ、quality-kit の自動判定で既定に入れる。本人には3つの区切りで1回ずつまとめて見せ、返事を待たない。本人に残すのは方向の判断だけ。カード VPR-014〜017"
+  },
+  {
+    "id": "DS-019",
+    "title": "全アセット図鑑・多様化展開・メタレビュー・提案経緯データ化",
+    "status": "done",
+    "pct": 100,
+    "cat": "system",
+    "file": "docs/02_design/ASSET_ENCYCLOPEDIA_AND_PROVENANCE_SPEC.md",
+    "summary": "10大系統の図鑑正本(asset-encyclopedia.json)、6演算子+CCA展開(catalog_expand.py)、偏り監査と7種の目録外探索(catalog_metareview.py)、提案経緯スキーマ(proposal-provenance.schema.json)と均質性/モデル依存検査(check_proposal_provenance.py)"
+  },
+  {
+    "id": "DS-020",
+    "title": "画面系統図鑑・UIデザイン理論体系・再構築手順",
+    "status": "done",
+    "pct": 100,
+    "cat": "system",
+    "file": "docs/02_design/SCREEN_LINEAGE_AND_UI_THEORY_SPEC.md",
+    "summary": "現行Unity 3画面群と旧12案の批判的解体、一次資料に基づく8画面系統図鑑(L1〜L8)、UIデザイン理論7本柱、非AI画像依存の決定論HTML/SVG 2巡再構築プロトコル(build_screen_redesign_studio.py)"
   }
 ]

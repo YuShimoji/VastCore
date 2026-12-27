@@ -1,0 +1,292 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vastcore.local/schemas/proposal-provenance.schema.json",
+  "title": "VastCore Proposal Provenance Schema (DS-019)",
+  "description": "提案（アセット・ロケーション・画面/UI・展開カード）の起点、一次資料根拠、明示決定、継承制約、棄却デフォルト、モデル依存箇所をデータ化する正本スキーマ。",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schemaVersion",
+    "proposalId",
+    "createdAt",
+    "targetLineage",
+    "scope",
+    "title",
+    "origin",
+    "evidenceTrace",
+    "decisionDecomposition",
+    "critiqueHistory"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "proposalId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,80}$"
+    },
+    "createdAt": {
+      "type": "string",
+      "minLength": 10
+    },
+    "targetLineage": {
+      "type": "string",
+      "enum": ["TER", "ECO", "WAT", "ARC", "INF", "MEG", "PRP", "MOB", "MAT", "SCR"]
+    },
+    "scope": {
+      "type": "string",
+      "enum": ["research", "concept", "prototype", "asset_card", "screen_system"]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3
+    },
+    "approvalRequired": {
+      "type": "boolean",
+      "default": false
+    },
+    "approvalReason": {
+      "type": "string"
+    },
+    "origin": {
+      "type": "object",
+      "required": ["method", "trigger", "operatorChain", "seed", "searchQueries"],
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": [
+            "BRANCH",
+            "MIX",
+            "MUTATE",
+            "VIEWPOINT",
+            "INVERT",
+            "SERENDIPITY",
+            "WEB-RAND-ARCHIVE",
+            "RAND-COORD-EO",
+            "DISCIPLINE-PORT",
+            "OBLIQUE-DISRUPT",
+            "COUNTER-EXAMPLE",
+            "CULTURAL-ERA-SWEEP",
+            "NEGATIVE-SPACE-SUBTRACT",
+            "USER-DIRECTIVE"
+          ]
+        },
+        "trigger": {
+          "type": "string",
+          "minLength": 3
+        },
+        "operatorChain": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "searchQueries": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "sourceBatchId": {
+          "type": "string"
+        }
+      }
+    },
+    "evidenceTrace": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "url",
+          "title",
+          "domain",
+          "sourceKind",
+          "fetchedAt",
+          "observedTraits",
+          "appliedTraits",
+          "excludedTraits"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "pattern": "^https?://.+"
+          },
+          "title": { "type": "string", "minLength": 1 },
+          "domain": { "type": "string", "minLength": 3 },
+          "sourceKind": {
+            "type": "string",
+            "enum": [
+              "primary_reference",
+              "academic_paper",
+              "official_standard",
+              "open_archive",
+              "field_observation",
+              "design_treatise",
+              "repo_code"
+            ]
+          },
+          "fetchedAt": { "type": "string", "minLength": 10 },
+          "observedTraits": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "appliedTraits": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "excludedTraits": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "decisionDecomposition": {
+      "type": "object",
+      "required": [
+        "explicitInputs",
+        "inheritedConstraints",
+        "rejectedDefaults",
+        "modelDependentFills"
+      ],
+      "properties": {
+        "explicitInputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["axis", "value", "decidedBy", "basis"],
+            "properties": {
+              "axis": { "type": "string", "minLength": 1 },
+              "value": { "type": "string", "minLength": 1 },
+              "decidedBy": {
+                "type": "string",
+                "enum": [
+                  "user_decision",
+                  "theory_derived",
+                  "operator_generated",
+                  "repo_ground_truth",
+                  "agent_hypothesis"
+                ]
+              },
+              "basis": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "inheritedConstraints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["constraint", "source", "decisionDate", "strength"],
+            "properties": {
+              "constraint": { "type": "string", "minLength": 1 },
+              "source": { "type": "string", "minLength": 1 },
+              "decisionDate": { "type": "string", "minLength": 10 },
+              "strength": {
+                "type": "string",
+                "enum": ["hard_invariant", "revisable_precedent"]
+              }
+            }
+          }
+        },
+        "rejectedDefaults": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["defaultPattern", "reason"],
+            "properties": {
+              "defaultPattern": { "type": "string", "minLength": 1 },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "modelDependentFills": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["axis", "impact", "description", "mitigation"],
+            "properties": {
+              "axis": { "type": "string", "minLength": 1 },
+              "impact": {
+                "type": "string",
+                "enum": ["none", "low", "medium", "high"]
+              },
+              "description": { "type": "string", "minLength": 1 },
+              "mitigation": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "visualTokens": {
+      "type": "object",
+      "required": [
+        "colorPolarity",
+        "primarySurface",
+        "primaryAccent",
+        "typographyScripts",
+        "surfaceGrammar",
+        "layoutArchetype",
+        "diegesisMode",
+        "copyLanguage",
+        "sampleCopy"
+      ],
+      "properties": {
+        "colorPolarity": {
+          "type": "string",
+          "enum": ["light", "dark", "dual_adaptive", "mineral_neutral", "monochrome"]
+        },
+        "primarySurface": { "type": "string", "minLength": 1 },
+        "primaryAccent": { "type": "string", "minLength": 1 },
+        "typographyScripts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "surfaceGrammar": { "type": "string", "minLength": 1 },
+        "layoutArchetype": { "type": "string", "minLength": 1 },
+        "diegesisMode": {
+          "type": "string",
+          "enum": ["diegetic", "spatial", "meta", "non_diegetic", "hybrid_spatial_non_diegetic"]
+        },
+        "copyLanguage": { "type": "string", "minLength": 1 },
+        "sampleCopy": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "silentLegacyJustification": { "type": "string" }
+      }
+    },
+    "critiqueHistory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["round", "detectedShortcut", "reconstructionAction", "deltaSummary"],
+        "properties": {
+          "round": { "type": "integer", "minimum": 1 },
+          "detectedShortcut": { "type": "string", "minLength": 1 },
+          "reconstructionAction": { "type": "string", "minLength": 1 },
+          "deltaSummary": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "targetLineage": { "const": "SCR" }
+        }
+      },
+      "then": {
+        "required": ["visualTokens"]
+      }
+    }
+  ]
+}

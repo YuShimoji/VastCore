@@ -37,6 +37,8 @@ On hold (not the next work unless the user reopens it): SP-017 Arch round trip
 - [スクリーンショットと進捗](project-gallery.html) — ブラウザーで開く画像一覧・確認ページ・開発履歴
 - [全Props バイオーム・パッケージ別一覧](props-inventory.html) — DS-011 カタログ・実FBX・Prefab・CC0アトラスの自動集計一覧（再生成: `python scripts/build-props-inventory.py`）
 - [環境パッケージと Props の制作一覧](02_design/ENVIRONMENT_PACKAGE_CATALOG.md) — 環境から場所、部品、形状・材質差分までの分類と、Unity の独立パッケージ。
+- [全アセット図鑑・展開・メタレビュー・経緯データ化 (DS-019)](02_design/ASSET_ENCYCLOPEDIA_AND_PROVENANCE_SPEC.md) — 10大系統図鑑 [asset-encyclopedia.json](02_design/asset-encyclopedia.json)、経緯スキーマ [proposal-provenance.schema.json](02_design/proposal-provenance.schema.json)、`scripts/check_proposal_provenance.py` / `catalog_expand.py` / `catalog_metareview.py`。
+- [画面系統図鑑・UIデザイン理論体系 (DS-020)](02_design/SCREEN_LINEAGE_AND_UI_THEORY_SPEC.md) — 8画面系統・7本柱のUI理論・決定論HTML/SVG再構築スタジオ（`D:\AI-Runs\VastCore\screen-redesign-studio\index.html`）。
 - Product purpose and world-level priority: `docs/SSOT_WORLD.md`
 - Current state and active bottleneck: `docs/runtime-state.md`
 - Public current-state projection: pinned GitHub Issue
