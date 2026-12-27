@@ -257,5 +257,57 @@ class TestCatalogMetaReview(unittest.TestCase):
             self.assertTrue((out_dir / "discovery-seeds.json").exists())
 
 
+class TestScreenRedesignStudioR3(unittest.TestCase):
+    def test_studio_round3_endpoints_and_html_contracts(self) -> None:
+        import build_screen_redesign_studio as srs
+
+        rc = srs.main()
+        self.assertEqual(rc, 0)
+        proposals_dir = srs.STUDIO_DIR / "proposals"
+        report = cpp.check_paths(proposals_dir, batch_diversity=True)
+        self.assertEqual(report["status"], "PASS", msg=str(report["issues"]))
+        self.assertEqual(report["errorCount"], 0)
+        self.assertEqual(report["warningCount"], 0)
+
+        proposals = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(proposals_dir.glob("*.json"))]
+        self.assertEqual(len(proposals), 5)
+        required_param_keys = {
+            "layoutTopology",
+            "figureGround",
+            "surfaceOpacity",
+            "backdropBlurPx",
+            "colorPolarity",
+            "primaryAccent",
+            "secondaryAccent",
+            "borderGrammar",
+            "typeFamily",
+            "jpOpticalScale",
+            "letterSpacingEm",
+            "lineHeight",
+            "tabularNums",
+            "densityAndInteraction",
+            "diegesisAllocation",
+        }
+        for prop in proposals:
+            self.assertEqual(prop["decisionDecomposition"]["modelDependentFills"], [])
+            self.assertTrue(required_param_keys.issubset(set(prop["designParams"].keys())))
+            self.assertTrue(any(c.get("round") == 2 for c in prop["critiqueHistory"]))
+
+        html = (srs.STUDIO_DIR / "index.html").read_text(encoding="utf-8")
+        for screen_id in ('"map2d"', '"ground3d"', '"drone3d"', '"title"', '"ship"'):
+            self.assertIn(screen_id, html)
+        for req_id in ("region", "coords", "scale", "zoom", "layers", "filter", "site", "actions", "return"):
+            self.assertIn(f'"{req_id}"', html)
+        # Ensure title & ship use calibration canvases, never map/salt backgrounds
+        self.assertIn("専用Unity実背景未収録（他画面の流用禁止）", html)
+        self.assertIn('id="diff-table"', html)
+        self.assertIn('id="param-controls"', html)
+        # Ensure banned legacy palette/copy tokens do not appear in active visualTokens or designParams
+        for prop in proposals:
+            blob = json.dumps({"visualTokens": prop["visualTokens"], "designParams": prop["designParams"]}, ensure_ascii=False).lower()
+            for banned in ("#141920", "#0a0d12", "#e8aa46", "#4aded2", "aethelgard", "vespera"):
+                self.assertNotIn(banned, blob)
+
+
 if __name__ == "__main__":
     unittest.main()
