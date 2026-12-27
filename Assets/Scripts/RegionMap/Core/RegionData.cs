@@ -66,6 +66,9 @@ namespace Vastcore.RegionMap
         // 通常地形は生物群の岩判定を頂点色まで保つ。砂岩は従来どおり法線も使う。
         public bool UsesVertexRock => MesaContactHeight == null;
 
+        /// <summary>遠景で生物群を決めた傾き。地図の色が同じ4点を読み直さないために渡し、塗り終えたら捨てる（読んでいない升は NaN）。</summary>
+        internal float[] FarGroundSlope;
+
         public float RockWeight(int index, float blend)
         {
             if (!UsesVertexRock) return blend;

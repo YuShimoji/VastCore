@@ -349,7 +349,12 @@ namespace Vastcore.RegionMap
                     if (id.Ring != RegionChunkRing.Near)
                     {
                         groundPattern = (near.ChunkMeters, nearCell, RegionGenerator.RiverThreshold(nearResolution));
-                        sampleGroundSlope = (x, y) => SlopeAt(x, y, nearCell);
+                        float[] known = terrainData.FarGroundSlope;
+                        sampleGroundSlope = (x, y) =>
+                        {
+                            float saved = known != null ? known[x + y * n] : float.NaN;
+                            return float.IsNaN(saved) ? SlopeAt(x, y, nearCell) : saved;
+                        };
                     }
 
                     // Rock outcrops have a wider footprint than individual steep faces.
@@ -357,6 +362,7 @@ namespace Vastcore.RegionMap
                 }
                 albedo = RegionMapRenderer.Render(terrainData, plain, id.X * (n - 1), id.Z * (n - 1), sampleOutside,
                     groundPattern: groundPattern, sampleGroundSlope: sampleGroundSlope, sampleCoverSlope: sampleCoverSlope);
+                terrainData.FarGroundSlope = null;
                 albedoSize = terrainData.Resolution;
                 CopyPavedShare(terrainData, albedo);
                 if (streets != null) CoverUnderStreets(terrainData, n, cell, minEastM, minSouthM, streets, entrances);
@@ -1005,6 +1011,8 @@ namespace Vastcore.RegionMap
                 return Math.Max(0f, ground);
             }
 
+            float[] groundSlope = data.FarGroundSlope = new float[n * n];
+            for (int i = 0; i < groundSlope.Length; i++) groundSlope[i] = float.NaN;
             bool useStateFar = RegionSurfaceState.Enabled;
             if (useStateFar)
             {
@@ -1064,8 +1072,8 @@ namespace Vastcore.RegionMap
                         // 近景（BuildDetailData）と同じ判定。広域の升の生物群をそのまま使うと、約 250 m の四角で近景と食い違う
                         float gradX = (GroundAt(worldX + biomeStep, worldY) - GroundAt(worldX - biomeStep, worldY)) / (2f * biomeStep);
                         float gradY = (GroundAt(worldX, worldY + biomeStep) - GroundAt(worldX, worldY - biomeStep)) / (2f * biomeStep);
-                        data.Biome[idx] = RegionGenerator.LandBiome(data.Temperature[idx], data.Moisture[idx],
-                            (float)Math.Sqrt(gradX * gradX + gradY * gradY), ground);
+                        float slope = groundSlope[idx] = (float)Math.Sqrt(gradX * gradX + gradY * gradY);
+                        data.Biome[idx] = RegionGenerator.LandBiome(data.Temperature[idx], data.Moisture[idx], slope, ground);
                     }
                 }
             });
