@@ -302,11 +302,11 @@ dotnet artifacts/quality-probe/bin/Release/net9.0/QualityProbe.dll --seed 9 --mo
 
 ## カード（取る順）
 
-VCQ-020〜022 は済み（測定・散布・芝と土の境目）。続きは VGS-001〜023 で、内容と終わりの条件は各カードが持つ。順番は依存で決まる（`priority` は VCQ の札だけ品質の盤の順で書き換わる）。
+VCQ-020〜022 は済み（測定・散布・芝と土の境目）。続きは VGS-001〜024 で、内容と終わりの条件は各カードが持つ。順番は依存で決まる（`priority` は VCQ の札だけ品質の盤の順で書き換わる）。
 
 | 区切り | カード |
 |---|---|
 | 測る・見える境を直す | [VGS-001](../../board/cards/VGS-001.md) 固定視点と「切断」の切り分け → [VGS-002](../../board/cards/VGS-002.md) 測定の穴 → [VGS-003](../../board/cards/VGS-003.md) 地面の絵・[VGS-004](../../board/cards/VGS-004.md) 散布の境 |
 | 土台を決める | VGS-005 本節の仕様（済み）→ [VGS-006](../../board/cards/VGS-006.md) 状態の値。[VGS-007](../../board/cards/VGS-007.md) 形の比較 → [VGS-008](../../board/cards/VGS-008.md) 決定。VCQ-007・015 山の規模 |
-| 最初の場所 | [VGS-009](../../board/cards/VGS-009.md) 形・[VGS-022](../../board/cards/VGS-022.md) 読込と海岸→[VGS-023](../../board/cards/VGS-023.md) 露出→[VGS-010](../../board/cards/VGS-010.md) 絵・[VGS-011](../../board/cards/VGS-011.md) 部品 → [VGS-012](../../board/cards/VGS-012.md) 配置 → [VGS-013](../../board/cards/VGS-013.md) 計測 → [VGS-014](../../board/cards/VGS-014.md) 本人の合否 |
+| 最初の場所 | [VGS-009](../../board/cards/VGS-009.md) 形・[VGS-022](../../board/cards/VGS-022.md) 読込→[VGS-024](../../board/cards/VGS-024.md) 海岸→[VGS-023](../../board/cards/VGS-023.md) 露出→[VGS-010](../../board/cards/VGS-010.md) 絵・[VGS-011](../../board/cards/VGS-011.md) 部品 → [VGS-012](../../board/cards/VGS-012.md) 配置 → [VGS-013](../../board/cards/VGS-013.md) 計測 → [VGS-014](../../board/cards/VGS-014.md) 本人の合否 |
 | 広げる | VGS-015〜018 森・寒冷・海岸・乾燥、[VGS-019](../../board/cards/VGS-019.md) 2D拡大図、[VGS-020](../../board/cards/VGS-020.md) 名所の据え付け、[VGS-021](../../board/cards/VGS-021.md) 次の充実化の順 |
