@@ -1,0 +1,2850 @@
+{
+  "label": "ノルマンディー白亜海食崖・海岸線（NormandyChalkCoast / Nano Banana 複数図案実験）",
+  "reference": "D:/AI-Runs/VastCore/normandy-chalk-coast-exp/target.jpg",
+  "views": [
+    {
+      "id": "ground",
+      "eye": [
+        -14.8,
+        2.25,
+        -12.0
+      ],
+      "look": [
+        2.5,
+        13.5,
+        78.0
+      ],
+      "fov": 54
+    },
+    {
+      "id": "walk30m",
+      "eye": [
+        -6.2,
+        2.15,
+        20.0
+      ],
+      "look": [
+        2.0,
+        14.0,
+        86.0
+      ],
+      "fov": 52
+    },
+    {
+      "id": "cliffClose",
+      "eye": [
+        9.514,
+        3.715,
+        13.0
+      ],
+      "look": [
+        26.72424082772764,
+        10.5,
+        24.0
+      ],
+      "fov": 56
+    },
+    {
+      "id": "beachClose",
+      "eye": [
+        -4.469,
+        1.948,
+        -4.0
+      ],
+      "look": [
+        6.261844625476459,
+        2.2,
+        28.0
+      ],
+      "fov": 52
+    },
+    {
+      "id": "overview",
+      "eye": [
+        -74.0,
+        68.0,
+        -40.0
+      ],
+      "look": [
+        14.0,
+        12.0,
+        64.0
+      ],
+      "fov": 50
+    }
+  ],
+  "walk": [
+    {
+      "values": [
+        -2.837,
+        0,
+        -10.0
+      ]
+    },
+    {
+      "values": [
+        -2.1,
+        0,
+        -6.133
+      ]
+    },
+    {
+      "values": [
+        -1.178,
+        0,
+        -2.267
+      ]
+    },
+    {
+      "values": [
+        -0.114,
+        0,
+        1.6
+      ]
+    },
+    {
+      "values": [
+        1.051,
+        0,
+        5.467
+      ]
+    },
+    {
+      "values": [
+        2.276,
+        0,
+        9.333
+      ]
+    },
+    {
+      "values": [
+        3.52,
+        0,
+        13.2
+      ]
+    },
+    {
+      "values": [
+        4.742,
+        0,
+        17.067
+      ]
+    },
+    {
+      "values": [
+        5.906,
+        0,
+        20.933
+      ]
+    },
+    {
+      "values": [
+        6.973,
+        0,
+        24.8
+      ]
+    },
+    {
+      "values": [
+        7.911,
+        0,
+        28.667
+      ]
+    },
+    {
+      "values": [
+        8.688,
+        0,
+        32.533
+      ]
+    },
+    {
+      "values": [
+        9.274,
+        0,
+        36.4
+      ]
+    },
+    {
+      "values": [
+        9.642,
+        0,
+        40.267
+      ]
+    },
+    {
+      "values": [
+        9.77,
+        0,
+        44.133
+      ]
+    },
+    {
+      "values": [
+        9.635,
+        0,
+        48.0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "Continuous Normandy shingle beach, chalk cliff base and green plateau",
+      "role": "terrain",
+      "asset": "ChalkCoastTerrain.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0.0,
+      "scale": 1.0,
+      "materials": [],
+      "source": "VastCore original mesh; Blender 5.2 authoring in scripts/build-normandy-chalk-coast.py",
+      "groundLayers": [
+        {
+          "slot": "FlintShingle",
+          "tint": "#E8EBF0",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_rough_2k.jpg",
+          "tile": 4.5,
+          "smoothness": 0.22,
+          "normalStrength": 0.95,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "CoastalTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 2.5,
+          "smoothness": 0.05,
+          "normalStrength": 0.75,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkBedrock",
+          "tint": "#EAE5DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.08,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "keepGroundSlots": []
+    },
+    {
+      "name": "Receding white chalk headlands horizon",
+      "role": "context",
+      "asset": "FarChalkHeadlands.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0.0,
+      "scale": 1.0,
+      "materials": [],
+      "source": "VastCore original mesh; Blender 5.2 authoring in scripts/build-normandy-chalk-coast.py (continuous 3D distant chalk headlands, no photo backdrop)",
+      "groundLayers": [
+        {
+          "slot": "FarShingle",
+          "tint": "#B8C0C8",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_rough_2k.jpg",
+          "tile": 1.5,
+          "smoothness": 0.1,
+          "normalStrength": 0.55,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FarTurf",
+          "tint": "#7E8E58",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.2,
+          "smoothness": 0.05,
+          "normalStrength": 0.55,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "FarChalk",
+          "tint": "#D2CEC4",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 0.9,
+          "smoothness": 0.08,
+          "normalStrength": 0.78,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "keepGroundSlots": []
+    },
+    {
+      "name": "English Channel coastal sea surface",
+      "role": "water",
+      "asset": "WaterSurface.fbx",
+      "lod1": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0.0,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "Water",
+          "tint": "#3F7A82",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.92,
+          "normalStrength": 0.82,
+          "metallic": 0.0,
+          "opacity": 0.84
+        }
+      ],
+      "source": "VastCore original mesh; Blender 5.2 authoring in scripts/build-normandy-chalk-coast.py",
+      "coastWater": {
+        "shore": "Shore_Mask.png",
+        "extent": 560.0,
+        "pool": false
+      }
+    },
+    {
+      "name": "Hero Normandy chalk sea arch",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__sea_arch_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__sea_arch_lod1.fbx",
+      "x": -2.0,
+      "y": -1.6,
+      "z": 84.0,
+      "yaw": -8.0,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff sea_arch",
+      "scaleXYZ": [
+        1.06,
+        1.04,
+        1.0
+      ],
+      "lod0ScreenHeight": 0.06,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 1.4,
+      "detailNormalFade": 36.0
+    },
+    {
+      "name": "Offshore chalk sea stack needle",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__sea_stack_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__sea_stack_lod1.fbx",
+      "x": 2.6,
+      "y": -1.8,
+      "z": 124.0,
+      "yaw": 22.0,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff sea_stack",
+      "scaleXYZ": [
+        0.95,
+        1.02,
+        0.92
+      ],
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.4,
+      "detailNormalMetres": 1.4,
+      "detailNormalFade": 36.0
+    },
+    {
+      "name": "Cove chalk cliff buttress 1",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod1.fbx",
+      "x": 18.0329,
+      "y": -1.6,
+      "z": -16,
+      "yaw": 7.2,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff buttress_wall",
+      "scaleXYZ": [
+        1.1117,
+        1.1203,
+        1.16
+      ],
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.55,
+      "detailNormalMetres": 1.2,
+      "detailNormalFade": 36.0
+    },
+    {
+      "name": "Cove chalk cliff buttress 2",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod1.fbx",
+      "x": 22.2968,
+      "y": -1.6,
+      "z": -5,
+      "yaw": 1.13,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff buttress_wall",
+      "scaleXYZ": [
+        1.1241,
+        1.0868,
+        1.16
+      ],
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.55,
+      "detailNormalMetres": 1.2,
+      "detailNormalFade": 36.0
+    },
+    {
+      "name": "Cove chalk cliff buttress 3",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod1.fbx",
+      "x": 27.7969,
+      "y": -1.6,
+      "z": 6,
+      "yaw": 5.36,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff buttress_wall",
+      "scaleXYZ": [
+        1.1423,
+        1.1257,
+        1.16
+      ],
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.55,
+      "detailNormalMetres": 1.2,
+      "detailNormalFade": 36.0
+    },
+    {
+      "name": "Cove chalk cliff buttress 4",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod1.fbx",
+      "x": 31.0302,
+      "y": -1.6,
+      "z": 17,
+      "yaw": 2.28,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff buttress_wall",
+      "scaleXYZ": [
+        1.0736,
+        1.1304,
+        1.16
+      ],
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.55,
+      "detailNormalMetres": 1.2,
+      "detailNormalFade": 36.0
+    },
+    {
+      "name": "Cove chalk cliff buttress 5",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod1.fbx",
+      "x": 33.9597,
+      "y": -1.6,
+      "z": 28,
+      "yaw": 6.3,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff buttress_wall",
+      "scaleXYZ": [
+        1.103,
+        1.158,
+        1.16
+      ],
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.55,
+      "detailNormalMetres": 1.2,
+      "detailNormalFade": 36.0
+    },
+    {
+      "name": "Cove chalk cliff buttress 6",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod1.fbx",
+      "x": 38.8667,
+      "y": -1.6,
+      "z": 39,
+      "yaw": -4.97,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff buttress_wall",
+      "scaleXYZ": [
+        1.0694,
+        1.1415,
+        1.16
+      ],
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.55,
+      "detailNormalMetres": 1.2,
+      "detailNormalFade": 36.0
+    },
+    {
+      "name": "Cove chalk cliff buttress 7",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod1.fbx",
+      "x": 39.2035,
+      "y": -1.6,
+      "z": 50,
+      "yaw": 9.99,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff buttress_wall",
+      "scaleXYZ": [
+        1.1527,
+        1.1715,
+        1.16
+      ],
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.55,
+      "detailNormalMetres": 1.2,
+      "detailNormalFade": 36.0
+    },
+    {
+      "name": "Cove chalk cliff buttress 8",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod1.fbx",
+      "x": 33.8545,
+      "y": -1.6,
+      "z": 61,
+      "yaw": -8.85,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff buttress_wall",
+      "scaleXYZ": [
+        1.0877,
+        1.0692,
+        1.16
+      ],
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.55,
+      "detailNormalMetres": 1.2,
+      "detailNormalFade": 36.0
+    },
+    {
+      "name": "Cove chalk cliff buttress 9",
+      "role": "landmark",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod1.fbx",
+      "x": 26.628,
+      "y": -1.6,
+      "z": 72,
+      "yaw": -5.92,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff buttress_wall",
+      "scaleXYZ": [
+        1.1627,
+        1.1149,
+        1.16
+      ],
+      "lod0ScreenHeight": 0.05,
+      "detailNormalStrength": 0.55,
+      "detailNormalMetres": 1.2,
+      "detailNormalFade": 36.0
+    },
+    {
+      "name": "Northeast headland buttress 1",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod1.fbx",
+      "x": 41.3483,
+      "y": -1.6,
+      "z": 108,
+      "yaw": -15.46,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff buttress_wall",
+      "scaleXYZ": [
+        1.12,
+        1.1253,
+        1.18
+      ],
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Northeast headland buttress 2",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod1.fbx",
+      "x": 53.0876,
+      "y": -1.6,
+      "z": 126,
+      "yaw": -6.71,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff buttress_wall",
+      "scaleXYZ": [
+        1.12,
+        1.0879,
+        1.18
+      ],
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Northeast headland buttress 3",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod1.fbx",
+      "x": 56.6168,
+      "y": -1.6,
+      "z": 144,
+      "yaw": -5.03,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff buttress_wall",
+      "scaleXYZ": [
+        1.12,
+        1.054,
+        1.18
+      ],
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Northeast headland buttress 4",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod1.fbx",
+      "x": 50.3841,
+      "y": -1.6,
+      "z": 162,
+      "yaw": 0.5,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff buttress_wall",
+      "scaleXYZ": [
+        1.12,
+        1.112,
+        1.18
+      ],
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Northeast headland buttress 5",
+      "role": "context",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod1.fbx",
+      "x": 44.2675,
+      "y": -1.6,
+      "z": 180,
+      "yaw": 4.17,
+      "scale": 1.0,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff buttress_wall",
+      "scaleXYZ": [
+        1.12,
+        1.071,
+        1.18
+      ],
+      "lod0ScreenHeight": 0.04
+    },
+    {
+      "name": "Chalk talus cluster 1",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod1.fbx",
+      "x": 22.914,
+      "y": 2.6039,
+      "z": 21.0,
+      "yaw": 18.0,
+      "scale": 1.55,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff talus_cluster",
+      "lod0ScreenHeight": 0.06,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.8,
+      "detailNormalFade": 24.0
+    },
+    {
+      "name": "Chalk talus cluster 2",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod1.fbx",
+      "x": 25.7804,
+      "y": 2.6815,
+      "z": 25.0,
+      "yaw": 145.0,
+      "scale": 1.4,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff talus_cluster",
+      "lod0ScreenHeight": 0.06,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.8,
+      "detailNormalFade": 24.0
+    },
+    {
+      "name": "Chalk talus cluster 3",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod1.fbx",
+      "x": 20.8915,
+      "y": 2.5692,
+      "z": 18.5,
+      "yaw": 82.0,
+      "scale": 1.05,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff talus_cluster",
+      "lod0ScreenHeight": 0.06,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.8,
+      "detailNormalFade": 24.0
+    },
+    {
+      "name": "Chalk talus cluster 4",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod1.fbx",
+      "x": 26.5938,
+      "y": 2.6718,
+      "z": 29.0,
+      "yaw": 224.0,
+      "scale": 1.22,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff talus_cluster",
+      "lod0ScreenHeight": 0.06,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.8,
+      "detailNormalFade": 24.0
+    },
+    {
+      "name": "Chalk talus cluster 5",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod1.fbx",
+      "x": 30.6932,
+      "y": 2.7078,
+      "z": 42.0,
+      "yaw": 62.0,
+      "scale": 1.18,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff talus_cluster",
+      "lod0ScreenHeight": 0.06,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.8,
+      "detailNormalFade": 24.0
+    },
+    {
+      "name": "Chalk talus cluster 6",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod1.fbx",
+      "x": 27.0201,
+      "y": 2.6102,
+      "z": 58.0,
+      "yaw": -34.0,
+      "scale": 1.15,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff talus_cluster",
+      "lod0ScreenHeight": 0.06,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.8,
+      "detailNormalFade": 24.0
+    },
+    {
+      "name": "Chalk talus cluster 7",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod1.fbx",
+      "x": 18.2721,
+      "y": 2.6425,
+      "z": 7.0,
+      "yaw": 112.0,
+      "scale": 0.98,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff talus_cluster",
+      "lod0ScreenHeight": 0.06,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.8,
+      "detailNormalFade": 24.0
+    },
+    {
+      "name": "Chalk talus cluster 8",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod1.fbx",
+      "x": 10.2,
+      "y": 2.0223,
+      "z": 76.0,
+      "yaw": 48.0,
+      "scale": 1.08,
+      "materials": [
+        {
+          "slot": "ChalkCliff",
+          "tint": "#E8E4DA",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.98,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkWetBase",
+          "tint": "#7A7E70",
+          "color": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/rock_face_01/rock_face_01_Roughness.png",
+          "tile": 1.0,
+          "smoothness": 0.44,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTurf",
+          "tint": "#8E9960",
+          "color": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/grassland_meadow_turf/Grass005_1K-JPG_Roughness.jpg",
+          "tile": 1.0,
+          "smoothness": 0.05,
+          "normalStrength": 0.72,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "ChalkTalus",
+          "tint": "#DCD7CB",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.2,
+          "smoothness": 0.08,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Track A nat_chalk_cliff talus_cluster",
+      "lod0ScreenHeight": 0.06,
+      "detailNormalStrength": 0.45,
+      "detailNormalMetres": 0.8,
+      "detailNormalFade": 24.0
+    },
+    {
+      "name": "Waterline shore rock 1",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod1.fbx",
+      "x": 1.264,
+      "y": -0.4579,
+      "z": 56.0,
+      "yaw": 42.0,
+      "scale": 1.15,
+      "materials": [
+        {
+          "slot": "DS011_Baked_coast_rocks_05",
+          "tint": "#7B8284",
+          "color": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.46,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Waterline shore rock 2",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod1.fbx",
+      "x": 0.2914,
+      "y": -0.3733,
+      "z": 66.0,
+      "yaw": 128.0,
+      "scale": 1.25,
+      "materials": [
+        {
+          "slot": "DS011_Baked_coast_rocks_05",
+          "tint": "#7B8284",
+          "color": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.46,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Waterline shore rock 3",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod1.fbx",
+      "x": -3.8111,
+      "y": -0.4078,
+      "z": 74.0,
+      "yaw": 215.0,
+      "scale": 1.32,
+      "materials": [
+        {
+          "slot": "DS011_Baked_coast_rocks_05",
+          "tint": "#7B8284",
+          "color": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.46,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Waterline shore rock 4",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod1.fbx",
+      "x": -11.2,
+      "y": -0.7913,
+      "z": 82.0,
+      "yaw": 75.0,
+      "scale": 1.18,
+      "materials": [
+        {
+          "slot": "DS011_Baked_coast_rocks_05",
+          "tint": "#7B8284",
+          "color": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.46,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Waterline shore rock 5",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_coast_rock/nat_scan_coast_rock__wave_cut_shore_rock_lod1.fbx",
+      "x": -1.2701,
+      "y": -0.2247,
+      "z": 18.0,
+      "yaw": 165.0,
+      "scale": 0.82,
+      "materials": [
+        {
+          "slot": "DS011_Baked_coast_rocks_05",
+          "tint": "#7B8284",
+          "color": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/coast_rocks_05/coast_rocks_05_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.46,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Foreground shingle patch 1",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": -5.2,
+      "y": 0.3014,
+      "z": -3.5,
+      "yaw": 18.0,
+      "scale": 1.12,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#DCE0E5",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Foreground shingle patch 2",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": -2.0,
+      "y": 0.6786,
+      "z": 1.8,
+      "yaw": 72.0,
+      "scale": 1.18,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#DCE0E5",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Foreground shingle patch 3",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": 2.4,
+      "y": 1.2358,
+      "z": 5.2,
+      "yaw": 134.0,
+      "scale": 1.16,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#DCE0E5",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Foreground shingle patch 4",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": -4.0,
+      "y": -0.2761,
+      "z": 9.6,
+      "yaw": 205.0,
+      "scale": 1.18,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#DCE0E5",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Foreground shingle patch 5",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": 0.8,
+      "y": 0.46,
+      "z": 14.0,
+      "yaw": 45.0,
+      "scale": 1.12,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#DCE0E5",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Foreground shingle patch 6",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": 4.6,
+      "y": 0.9847,
+      "z": 17.8,
+      "yaw": 112.0,
+      "scale": 1.15,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#DCE0E5",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Foreground shingle patch 7",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": -6.8,
+      "y": -0.2162,
+      "z": 2.2,
+      "yaw": 265.0,
+      "scale": 1.08,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#DCE0E5",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Foreground shingle patch 8",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": -1.4,
+      "y": 1.0307,
+      "z": -1.8,
+      "yaw": 88.0,
+      "scale": 1.12,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#DCE0E5",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Foreground shingle patch 9",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_river_pebble_patch/nat_river_pebble_patch__waterline_cobbles_lod1.fbx",
+      "x": 6.4,
+      "y": 1.5233,
+      "z": 12.2,
+      "yaw": 152.0,
+      "scale": 1.14,
+      "materials": [
+        {
+          "slot": "DS011_Baked_ganges_river_pebbles",
+          "tint": "#DCE0E5",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_shingle/normandy_chalk_shingle_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.22,
+          "normalStrength": 0.92,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Scattered chalk slab 1",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod1.fbx",
+      "x": 19.7766,
+      "y": 2.6599,
+      "z": 20.0,
+      "yaw": 35.0,
+      "scale": 0.92,
+      "materials": [
+        {
+          "slot": "DS011_Baked_boulder_01",
+          "tint": "#CFCAC0",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Scattered chalk slab 2",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod1.fbx",
+      "x": 21.7969,
+      "y": 2.6724,
+      "z": 24.0,
+      "yaw": 148.0,
+      "scale": 1.08,
+      "materials": [
+        {
+          "slot": "DS011_Baked_boulder_01",
+          "tint": "#CFCAC0",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Scattered chalk slab 3",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod1.fbx",
+      "x": 19.73,
+      "y": 2.6953,
+      "z": 16.0,
+      "yaw": 212.0,
+      "scale": 0.85,
+      "materials": [
+        {
+          "slot": "DS011_Baked_boulder_01",
+          "tint": "#CFCAC0",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Scattered chalk slab 4",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod1.fbx",
+      "x": 24.8162,
+      "y": 2.7381,
+      "z": 31.0,
+      "yaw": 82.0,
+      "scale": 0.95,
+      "materials": [
+        {
+          "slot": "DS011_Baked_boulder_01",
+          "tint": "#CFCAC0",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Scattered chalk slab 5",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod1.fbx",
+      "x": 19.0632,
+      "y": 2.5752,
+      "z": 22.0,
+      "yaw": 118.0,
+      "scale": 0.68,
+      "materials": [
+        {
+          "slot": "DS011_Baked_boulder_01",
+          "tint": "#CFCAC0",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Scattered chalk slab 6",
+      "role": "cluster",
+      "asset": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_scan_boulder/nat_scan_boulder__angular_rock_slab_lod1.fbx",
+      "x": 21.975,
+      "y": 2.5991,
+      "z": 27.0,
+      "yaw": 264.0,
+      "scale": 0.78,
+      "materials": [
+        {
+          "slot": "DS011_Baked_boulder_01",
+          "tint": "#CFCAC0",
+          "color": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_diff_2k.jpg",
+          "normal": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_nor_gl_2k.jpg",
+          "roughness": "Assets/Art/Textures/NAT/normandy_chalk_cliff/normandy_chalk_cliff_rough_2k.jpg",
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.88,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.06
+    },
+    {
+      "name": "Talus edge coastal grass 1",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": 26.6804,
+      "y": 3.2963,
+      "z": 25.0,
+      "yaw": 151.19,
+      "scale": 0.78,
+      "materials": [
+        {
+          "slot": "mat_grass_lushblade",
+          "tint": "#7E8E52",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.08,
+          "normalStrength": 0.6,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "mat_grass_seededochre",
+          "tint": "#A9A46E",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.08,
+          "normalStrength": 0.6,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Talus edge coastal grass 2",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": 28.0781,
+      "y": 3.3247,
+      "z": 27.5,
+      "yaw": 333.44,
+      "scale": 0.85,
+      "materials": [
+        {
+          "slot": "mat_grass_lushblade",
+          "tint": "#7E8E52",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.08,
+          "normalStrength": 0.6,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "mat_grass_seededochre",
+          "tint": "#A9A46E",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.08,
+          "normalStrength": 0.6,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Talus edge coastal grass 3",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": 25.5511,
+      "y": 3.2862,
+      "z": 22.8,
+      "yaw": 172.51,
+      "scale": 0.66,
+      "materials": [
+        {
+          "slot": "mat_grass_lushblade",
+          "tint": "#7E8E52",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.08,
+          "normalStrength": 0.6,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "mat_grass_seededochre",
+          "tint": "#A9A46E",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.08,
+          "normalStrength": 0.6,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Talus edge coastal grass 4",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_grass_tussock/nat_grass_tussock__lush_meadow_clump_lod1.fbx",
+      "x": 28.6884,
+      "y": 3.2957,
+      "z": 30.2,
+      "yaw": 186.48,
+      "scale": 0.72,
+      "materials": [
+        {
+          "slot": "mat_grass_lushblade",
+          "tint": "#7E8E52",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.08,
+          "normalStrength": 0.6,
+          "metallic": 0.0,
+          "opacity": 1.0
+        },
+        {
+          "slot": "mat_grass_seededochre",
+          "tint": "#A9A46E",
+          "color": "",
+          "normal": "",
+          "roughness": "",
+          "tile": 1.0,
+          "smoothness": 0.08,
+          "normalStrength": 0.6,
+          "metallic": 0.0,
+          "opacity": 1.0
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Cliff slump coastal shrub 1",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 29.175,
+      "y": 7.8983,
+      "z": 27.0,
+      "yaw": 9.14,
+      "scale": 1.05,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "packed": true,
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.72
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "packed": true,
+          "cutoff": 0.5,
+          "tile": 1.0,
+          "smoothness": 0.08,
+          "normalStrength": 0.68
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    },
+    {
+      "name": "Cliff slump coastal shrub 2",
+      "role": "cover",
+      "asset": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod0.fbx",
+      "lod1": "Assets/Art/Models/NAT/nat_coastal_shrub/nat_coastal_shrub__low_searsia_lod1.fbx",
+      "x": 31.0209,
+      "y": 6.1464,
+      "z": 32.0,
+      "yaw": 80.83,
+      "scale": 0.92,
+      "materials": [
+        {
+          "slot": "DS011_Baked_searsia_lucida",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_Color.jpg",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "packed": true,
+          "tile": 1.0,
+          "smoothness": 0.1,
+          "normalStrength": 0.72
+        },
+        {
+          "slot": "DS011_Baked_searsia_lucida_cutout",
+          "color": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_cutout_Color.png",
+          "normal": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_NormalGL.jpg",
+          "roughness": "Assets/Art/Textures/NAT/searsia_lucida/searsia_lucida_arm.png",
+          "packed": true,
+          "cutoff": 0.5,
+          "tile": 1.0,
+          "smoothness": 0.08,
+          "normalStrength": 0.68
+        }
+      ],
+      "source": "Poly Haven CC0 photogrammetry scan via Track A asset kit (scripts/asset_kit_batch.py)",
+      "lod0ScreenHeight": 0.05
+    }
+  ],
+  "farClip": 2200,
+  "atmosphere": {
+    "sunIntensity": 2.25,
+    "sunAzimuth": 26,
+    "ambientIntensity": 0.68,
+    "contrast": 1.1,
+    "skyIntensity": 1.22,
+    "horizonSharpness": 3.2,
+    "cloudBase": 1350,
+    "cloudTop": 3400,
+    "cloudBrightness": 1.22,
+    "cloudRelief": 1.55,
+    "cloudCover": 0.52,
+    "cloudShadow": 0.1,
+    "cloudSeed": 73,
+    "fogDensity": 0.00058,
+    "fogFalloffMeters": 340,
+    "zenith": [
+      0.3,
+      0.56,
+      0.9
+    ],
+    "fog": [
+      0.74,
+      0.84,
+      0.93
+    ]
+  },
+  "decals": [
+    {
+      "name": "Hero cliff vertical rain streak 1",
+      "baseMap": "Assets/Art/Textures/DEC/wall_rain_streaks/wall_rain_streaks_Color.png",
+      "normalMap": "Assets/Art/Textures/DEC/wall_rain_streaks/wall_rain_streaks_NormalGL.png",
+      "position": [
+        26.163182607572466,
+        12.5,
+        22.0
+      ],
+      "size": [
+        6.5,
+        18.0,
+        4.5
+      ],
+      "yaw": -90.0,
+      "pitch": 0.0,
+      "opacity": 0.32,
+      "source": "Track A DBuffer decal (wall_rain_streaks) reused for vertical chalk weathering"
+    },
+    {
+      "name": "Hero cliff vertical rain streak 2",
+      "baseMap": "Assets/Art/Textures/DEC/wall_rain_streaks/wall_rain_streaks_Color.png",
+      "normalMap": "Assets/Art/Textures/DEC/wall_rain_streaks/wall_rain_streaks_NormalGL.png",
+      "position": [
+        32.215395187148346,
+        14.0,
+        38.0
+      ],
+      "size": [
+        7.5,
+        20.0,
+        4.5
+      ],
+      "yaw": -90.0,
+      "pitch": 0.0,
+      "opacity": 0.28,
+      "source": "Track A DBuffer decal (wall_rain_streaks) reused for vertical chalk weathering"
+    }
+  ],
+  "grassScatter": [
+    {
+      "name": "Cliff-top coastal meadow",
+      "area": [
+        38,
+        -20,
+        115,
+        -20,
+        138,
+        145,
+        52,
+        145
+      ],
+      "avoid": [],
+      "slots": [
+        "Ground"
+      ],
+      "spacing": 1.8,
+      "nearSpacing": 1.1,
+      "nearReach": 35,
+      "height": [
+        0.22,
+        0.48
+      ],
+      "coverage": [
+        0.5,
+        0.8
+      ],
+      "minNormalY": 0.72,
+      "routeClearance": 0.5,
+      "routeFeather": 0.8,
+      "patchContrast": 0.45,
+      "accent": 0.16,
+      "tint": "#7B8D4B",
+      "seed": 2026,
+      "source": "RegionGrasslandCover via RegionPackageGrassScatter on chalk cliff-top plateau"
+    }
+  ]
+}

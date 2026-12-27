@@ -1,0 +1,23 @@
+{
+  "models": [
+    {
+      "files": [
+        "ChalkCoastTerrain.fbx",
+        "WaterSurface.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original mesh; Blender 5.2 authoring in scripts/build-normandy-chalk-coast.py"
+    },
+    {
+      "files": [
+        "FarChalkHeadlands.fbx"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "VastCore original mesh; Blender 5.2 authoring in scripts/build-normandy-chalk-coast.py (continuous 3D distant chalk headlands, no photo backdrop)"
+    }
+  ]
+}

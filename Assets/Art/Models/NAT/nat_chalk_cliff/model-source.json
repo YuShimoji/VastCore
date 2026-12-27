@@ -1,0 +1,74 @@
+{
+  "models": [
+    {
+      "fbx": "NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod0.fbx",
+      "fbxSha256": "f355ac237e7aa72fe3ba6a804bcb205744828fa6c9a206ae58c6f5b529793ce5",
+      "triangles": 6496,
+      "source": "VastCore procedural Normandy chalk cliff kit + derived CC0 PBR (normandy_chalk_cliff / coastal_cliff_01)",
+      "notes": "Tall Normandy chalk cliff buttress with horizontal flint strata, wave-cut notch and turf crown."
+    },
+    {
+      "fbx": "NAT/nat_chalk_cliff/nat_chalk_cliff__buttress_wall_lod1.fbx",
+      "fbxSha256": "8f8a3035118842a25733e2ed9aa73db1fe94ee7e3274056b635e78098b73f541",
+      "triangles": 720,
+      "source": "VastCore procedural Normandy chalk cliff kit + derived CC0 PBR (normandy_chalk_cliff / coastal_cliff_01)",
+      "notes": "Tall Normandy chalk cliff buttress with horizontal flint strata, wave-cut notch and turf crown."
+    },
+    {
+      "fbx": "NAT/nat_chalk_cliff/nat_chalk_cliff__sea_arch_lod0.fbx",
+      "fbxSha256": "cd613b0212b07336b2b9c02b16987b9a314b34601f0d45c9bf6995da3e63e5e0",
+      "triangles": 7948,
+      "source": "VastCore procedural Normandy chalk cliff kit + derived CC0 PBR (normandy_chalk_cliff / coastal_cliff_01)",
+      "notes": "Monumental natural chalk sea arch penetrating along Z axis (~15 m wide x 19 m tall opening)."
+    },
+    {
+      "fbx": "NAT/nat_chalk_cliff/nat_chalk_cliff__sea_arch_lod1.fbx",
+      "fbxSha256": "62aa49e6d43295f6242f79c175d205267425f3904b81ed27d94e1f1cdf49dc7a",
+      "triangles": 928,
+      "source": "VastCore procedural Normandy chalk cliff kit + derived CC0 PBR (normandy_chalk_cliff / coastal_cliff_01)",
+      "notes": "Monumental natural chalk sea arch penetrating along Z axis (~15 m wide x 19 m tall opening)."
+    },
+    {
+      "fbx": "NAT/nat_chalk_cliff/nat_chalk_cliff__sea_stack_lod0.fbx",
+      "fbxSha256": "3912a9bdff57758df6d0291b3591c2bbf834fae7bb9cd771a948bef45bff9c06",
+      "triangles": 3248,
+      "source": "VastCore procedural Normandy chalk cliff kit + derived CC0 PBR (normandy_chalk_cliff / coastal_cliff_01)",
+      "notes": "Slender pointed Normandy chalk sea stack / needle rising from sea level."
+    },
+    {
+      "fbx": "NAT/nat_chalk_cliff/nat_chalk_cliff__sea_stack_lod1.fbx",
+      "fbxSha256": "efba690874ffae110412ad429ea7c52b5782b0059bfb6e8d5295e35aa1326031",
+      "triangles": 360,
+      "source": "VastCore procedural Normandy chalk cliff kit + derived CC0 PBR (normandy_chalk_cliff / coastal_cliff_01)",
+      "notes": "Slender pointed Normandy chalk sea stack / needle rising from sea level."
+    },
+    {
+      "fbx": "NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod0.fbx",
+      "fbxSha256": "c796f3d8df781f447340e2135897dffe3137be54746db297dfc30350cee52fd8",
+      "triangles": 1440,
+      "source": "VastCore procedural Normandy chalk cliff kit + derived CC0 PBR (normandy_chalk_cliff / coastal_cliff_01)",
+      "notes": "Fan-shaped pile of angular cleaved white chalk boulders."
+    },
+    {
+      "fbx": "NAT/nat_chalk_cliff/nat_chalk_cliff__talus_cluster_lod1.fbx",
+      "fbxSha256": "516e6582d2fc4712758550b6dc56424eccabc6040443ec15ed63370cdb0449a8",
+      "triangles": 252,
+      "source": "VastCore procedural Normandy chalk cliff kit + derived CC0 PBR (normandy_chalk_cliff / coastal_cliff_01)",
+      "notes": "Fan-shaped pile of angular cleaved white chalk boulders."
+    },
+    {
+      "fbx": "NAT/nat_chalk_cliff/nat_chalk_cliff__turf_crown_ledge_lod0.fbx",
+      "fbxSha256": "0d4ae1c1a6d629a823044b2520cbedc7eecc4e8794718e2f33cabafa256376ed",
+      "triangles": 3248,
+      "source": "VastCore procedural Normandy chalk cliff kit + derived CC0 PBR (normandy_chalk_cliff / coastal_cliff_01)",
+      "notes": "Rounded coastal turf shoulder over a stratified chalk cliff lip."
+    },
+    {
+      "fbx": "NAT/nat_chalk_cliff/nat_chalk_cliff__turf_crown_ledge_lod1.fbx",
+      "fbxSha256": "6f603bb0059363bc38b94c452a78259b4b84cce2a90b66567e3c7b2fae649352",
+      "triangles": 360,
+      "source": "VastCore procedural Normandy chalk cliff kit + derived CC0 PBR (normandy_chalk_cliff / coastal_cliff_01)",
+      "notes": "Rounded coastal turf shoulder over a stratified chalk cliff lip."
+    }
+  ]
+}

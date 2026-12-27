@@ -1,0 +1,21 @@
+{
+  "sets": [
+    {
+      "files": [
+        "normandy_chalk_shingle_diff_2k.jpg",
+        "normandy_chalk_shingle_nor_gl_2k.jpg",
+        "normandy_chalk_shingle_rough_2k.jpg",
+        "normandy_chalk_shingle_ao_2k.jpg",
+        "normandy_chalk_shingle_arm_2k.jpg"
+      ],
+      "origin": "generated",
+      "source": "Derived from Poly Haven CC0 ganges_river_pebbles (https://polyhaven.com/a/ganges_river_pebbles)",
+      "license": "CC0-1.0",
+      "author": "VastCore (derived from Poly Haven CC0)",
+      "retrieved": "2026-12-27",
+      "tileMetres": 2.2,
+      "generator": "scripts/build-normandy-chalk-coast.py",
+      "notes": "Normandy rounded flint shingle (galets) PBR anchored to Design D: blue-grey, charcoal, ivory-white and rare pale-ochre rounded pebbles."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "sets": [
+    {
+      "files": [
+        "Shore_Mask.png"
+      ],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "source": "VastCore original mesh; Blender 5.2 authoring in scripts/build-normandy-chalk-coast.py",
+      "tileMetres": 0,
+      "notes": "Linear lookup data for RegionCoastWater. R=depth/12.75, G=exposure, B=sediment, A=water mask."
+    }
+  ]
+}
