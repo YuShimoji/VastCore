@@ -6,7 +6,6 @@ from pathlib import Path
 
 ENVIRONMENT_PACKAGES = {
     "AlpineRiverReach": ("高山渓流の河岸", "coast_water", "NAT"),
-    "FjordGlacialValley": ("氷河フィヨルド全体（Nano Banana複数図案実験）", "coast_water", "NAT"),
     "BasaltColumnCanyon": ("柱状節理の玄武岩峡谷", "cave_mountain", "NAT"),
     "HexSaltMirrorFlat": ("鏡面の塩原と六角塩殻", "coast_water", "NAT"),
     "RiverGravelBar": ("川の礫州と岸", "coast_water", "NAT"),
