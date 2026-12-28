@@ -209,6 +209,8 @@ def measure(a, dll, commit, seed, destination):
         if not stage.finish(code == 0, f"judge exit {code}" if code else "") and not code:
             return 2
     print(f"結果: {out / 'judgment/report.md'}（直しの票は {out / 'judgment/fix-cards'}）")
+    if not a.no_board and not a.seeds:
+        run([sys.executable, "scripts/quality/unfinished.py"])  # 盤が変わったので、担当のいない不合格を出す（合否には入れない）
     return code
 
 

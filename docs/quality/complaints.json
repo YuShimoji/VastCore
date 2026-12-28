@@ -141,6 +141,33 @@
     "terrain.cover.bare_slope",
     "terrain.cover.rock_disagreement"
    ]
+  },
+  {
+   "id": "C-20261128-1",
+   "date": "2026-11-28",
+   "words": "Canvasで描画した理想図と、実際に作成して作業区切りで提出されたスクリーンショットはかなりかけ離れています",
+   "source": "USER_REQUEST_LEDGER.md（環境パッケージの制作ループ）",
+   "status": "open",
+   "criteria": [],
+   "cards": ["VAD-008"]
+  },
+  {
+   "id": "C-20261130-1",
+   "date": "2026-11-30",
+   "words": "草のボリュームが足りないと繰り返し伝えているがAsset作り直しを行わない。",
+   "source": "USER_REQUEST_LEDGER.md（草原の反復未収束の振り返り）",
+   "status": "open",
+   "criteria": [],
+   "cards": ["VPR-011", "VPR-012"]
+  },
+  {
+   "id": "C-20261229-1",
+   "date": "2026-12-29",
+   "words": "以前の崖の提出物のように、できていないものはできていないと批判的にメタレビューし、改善するシステムを組み上げてください。",
+   "source": "別のチャットからの転送。どの崖かの指定は無い。メサの崖（SP-021 5.5節）と読んだのは開発担当",
+   "status": "open",
+   "criteria": [],
+   "cards": ["VC-022"]
   }
  ]
 }
