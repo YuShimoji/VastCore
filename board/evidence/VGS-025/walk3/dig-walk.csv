@@ -1,0 +1,10 @@
+screen,1920x1080,editor,True,gpu,NVIDIA GeForce RTX 4060 Ti
+phase,frames,median_ms,p95_ms,p99_ms,max_ms,over_33ms,swap_frames,swap_median_ms,swap_max_ms,swap_over_33ms,loop_median_ms,loop_max_ms
+stand,1238,3.92,4.85,6.61,14.90,0,0,,,0,2.17,12.03
+walk,1446,4.03,5.11,6.27,12.75,0,0,,,0,2.22,7.50
+tunnel,2804,4.19,5.43,7.00,12.61,0,152,4.70,12.61,0,2.34,7.98
+down,1813,4.04,4.85,5.83,12.34,0,152,4.34,11.98,0,2.23,8.12
+digs,batches,bricks_median,worker_median_ms,worker_max_ms,upload_max_ms,collider_max_ms,seen_median_ms,seen_p95_ms,seen_max_ms,solid_median_ms,solid_max_ms
+76,76,4.00,13.78,27.43,0.68,0.23,16.42,27.18,31.34,21.07,35.19
+no_ground_frames,below_volume_frames,chest_in_rock_frames,deepest_sink_m,tunnel_advanced_m,tunnel_depth_m,dug_down_m,deepest_m,down_digs
+0,0,0,0.000,22.00,10.82,10.06,20.88,38
