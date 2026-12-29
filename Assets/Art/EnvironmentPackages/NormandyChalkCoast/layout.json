@@ -2808,43 +2808,5 @@
       "opacity": 0.28,
       "source": "Track A DBuffer decal (wall_rain_streaks) reused for vertical chalk weathering"
     }
-  ],
-  "grassScatter": [
-    {
-      "name": "Cliff-top coastal meadow",
-      "area": [
-        38,
-        -20,
-        115,
-        -20,
-        138,
-        145,
-        52,
-        145
-      ],
-      "avoid": [],
-      "slots": [
-        "Ground"
-      ],
-      "spacing": 1.8,
-      "nearSpacing": 1.1,
-      "nearReach": 35,
-      "height": [
-        0.22,
-        0.48
-      ],
-      "coverage": [
-        0.5,
-        0.8
-      ],
-      "minNormalY": 0.72,
-      "routeClearance": 0.5,
-      "routeFeather": 0.8,
-      "patchContrast": 0.45,
-      "accent": 0.16,
-      "tint": "#7B8D4B",
-      "seed": 2026,
-      "source": "RegionGrasslandCover via RegionPackageGrassScatter on chalk cliff-top plateau"
-    }
   ]
 }

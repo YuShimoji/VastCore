@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1",
-  "updated": "2026-12-22",
+  "updated": "2026-12-30",
   "ownerSpec": "docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md",
   "stageSpec": "docs/02_design/REGION_MAP_EXPLORATION_SPEC.md",
   "workHub": {
@@ -1875,22 +1875,23 @@
       },
       "parts": {
         "objects": {
-          "status": "ready",
+          "status": "partial",
           "existing": [
-            "Assets/Scripts/RegionMap/View/RegionGrasslandCover.cs",
-            "Assets/Art/Models/NAT/nat_grass_tussock",
+            "Assets/Scripts/RegionMap/View/RegionOrchardGrass.Recipe.cs",
+            "Assets/Scripts/RegionMap/View/RegionHarvestView.Meadow.cs",
             "Assets/Art/Models/NAT/nat_grassland_outcrop",
             "Assets/Art/Models/NAT/nat_meadow_shrub",
             "Assets/Art/Models/NAT/nat_meadow_turf_skirt"
           ],
           "missing": [
-            "4系統草株のカタログ登録と最終美術採否（本人判断待ち）"
+            "18 m 以遠の草の見た目の採否（本人）",
+            "パッケージの板草の置き換え（VC-023）"
           ],
           "delegateRecommended": false,
           "quality": {
-            "status": "meets_target",
-            "targetGap": null,
-            "evidence": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/round5-compare/three-fence.jpg"
+            "status": "below_target",
+            "targetGap": "2026-12-30 本人の指摘 C-20261230-1（バランに見える草）で基準到達を取り消した。以前の根拠は11月29日の板草の画像で、板草は12月22日に通常ダイブから外れている。通常ダイブの草は RegionOrchardGrass が作る",
+            "evidence": null
           }
         },
         "textures": {
@@ -1905,9 +1906,9 @@
           "missing": [],
           "delegateRecommended": false,
           "quality": {
-            "status": "meets_target",
-            "targetGap": null,
-            "evidence": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/asset/atlas-proof.jpg"
+            "status": "below_target",
+            "targetGap": "2026-12-30 本人の指摘 C-20261230-1（バランに見える草）で基準到達を取り消した。以前の根拠は11月29日の板草の画像で、板草は12月22日に通常ダイブから外れている。Meadow の画像3枚は旧い板草用",
+            "evidence": null
           }
         },
         "shaders": {
@@ -1920,9 +1921,9 @@
           "missing": [],
           "delegateRecommended": false,
           "quality": {
-            "status": "meets_target",
-            "targetGap": null,
-            "evidence": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/round5-compare/three-walking.jpg"
+            "status": "below_target",
+            "targetGap": "2026-12-30 本人の指摘 C-20261230-1（バランに見える草）で基準到達を取り消した。以前の根拠は11月29日の板草の画像で、板草は12月22日に通常ダイブから外れている。RegionGrasslandCover は旧い板草用",
+            "evidence": null
           }
         }
       },
@@ -1933,10 +1934,10 @@
         "note": "Blender Cycles で MeadowClumps（2048px ワイド草カーテン）・MeadowFarCanopy（1024px シームレス遠景毛並み）・nat_grass_tussock FBX 3変種を再制作し、水平下敷きを廃して交差ワイドカーテン＋地形法線ライティング＋小道抜きの 5巡目改修を完了（三角形 847k→295k・1600×900 GPU差 +0.60〜2.30ms・着地後最大 8.8ms・EditMode 28/28）。"
       },
       "nextMove": {
-        "actor": "user",
-        "lane": "Acceptance",
-        "actionType": "user_acceptance",
-        "summary": "刷新済み草原の完成図・3枚比較ページと実機確認に基づく最終美術採否"
+        "actor": "assistant",
+        "lane": "Production",
+        "actionType": "fix_material",
+        "summary": "草の葉幅を直した版の前後を同じ視点で見せ、残る差を1つずつ直す（VPR-011）"
       }
     },
     {
@@ -2141,10 +2142,10 @@
             "Assets/Resources/RegionMap3D/MeadowClumps.png"
           ],
           "quality": {
-            "status": "meets_target",
-            "targetGap": null,
+            "status": "below_target",
+            "targetGap": "草が旧い板草の MeadowClumps を使う（指摘 C-20261230-1）。置き換えは VC-023",
             "licenseRecorded": true,
-            "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html"
+            "evidence": null
           }
         },
         "shaders": {
@@ -3102,9 +3103,9 @@
       "license": "プロジェクト内実装",
       "notes": "Package Browser、ClearAfternoon＋積雲16刻みジッター、3層Height Blend＋マルチスケール色むら、Decal、GrassScatter（accent・tint・初回ウォームアップ）、riverWater（RegionAlpineWater 浅瀬屈折＋白泡）を C# 追加ゼロで全 layout.json に適用",
       "quality": {
-        "status": "meets_target",
-        "targetGap": null,
-        "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html",
+        "status": "below_target",
+        "targetGap": "GrassScatter が旧い板草を撒く（指摘 C-20261230-1）。置き換えは VC-023",
+        "evidence": null,
         "lod": "lod",
         "lod0Triangles": null,
         "licenseRecorded": true

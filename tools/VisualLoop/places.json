@@ -1,0 +1,25 @@
+{
+  "note": "制作ループの固定視点。前後を同じ視点で比べるので、途中で値を変えない。変えるときは新しい名前を足す。east・south は m（探索の座標×2560）。",
+  "places": [
+    {
+      "id": "slope49",
+      "note": "最初の場所（草原と岩の斜面、X30.2 Y77.5）",
+      "seed": 49, "look": "30.2,77.5",
+      "shots": [
+        { "name": "eye0", "east": 77312, "south": 198400, "agl": 1.7, "yaw": 0, "pitch": 10, "fov": 62 },
+        { "name": "eye90", "east": 77312, "south": 198400, "agl": 1.7, "yaw": 90, "pitch": 10, "fov": 62 },
+        { "name": "third195", "east": 77312, "south": 198400, "agl": 3.5, "yaw": 195, "pitch": 14, "fov": 62 },
+        { "name": "tele90", "east": 77312, "south": 198400, "agl": 1.7, "yaw": 90, "pitch": 5, "fov": 22 }
+      ]
+    },
+    {
+      "id": "meadow38",
+      "note": "平らな草原（X33.5 Y50.0）",
+      "seed": 38, "look": "33.5,50.0",
+      "shots": [
+        { "name": "eye0", "east": 85760, "south": 128000, "agl": 1.7, "yaw": 0, "pitch": 10, "fov": 62 },
+        { "name": "eye180", "east": 85760, "south": 128000, "agl": 1.7, "yaw": 180, "pitch": 10, "fov": 62 }
+      ]
+    }
+  ]
+}

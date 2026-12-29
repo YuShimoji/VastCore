@@ -21,6 +21,12 @@
    "haiku": true,
    "what": "DS-018 変種ごとの材質・出所・カタログ整合"
   },
+  "vastcore.grass": {
+   "command": "python scripts/quality/run.py",
+   "unity": false,
+   "haiku": true,
+   "what": "scripts/quality/probe_grass.py。通常ダイブの草の葉が、描き始める距離で何画素の幅に見えるか"
+  },
   "vastcore.assets": {
    "command": "python scripts/quality/run.py",
    "unity": false,
@@ -364,7 +370,7 @@
    "warn": 0.8,
    "fail": 0.5,
    "provenance": "agent_proposal",
-   "basis": "陸の面積のうち、そのバイオームを受け持つ環境パッケージが探索の世界に入っている（diveIntegrationStatus=done、partial は半分）割合。対応表は docs/quality/coverage-map.json。",
+   "basis": "陸の面積のうち、そのバイオームを受け持つ環境パッケージが探索の世界に入り（diveIntegrationStatus=done、partial は半分）、部品が全部 meets_target で、未解決の指摘に当たる素材を使っていない割合。組み込んだだけの割合は coverage.dive_integrated_share に分け、完成度に使わない（2026-12-30 本人の指摘 C-20261230-2）。対応表は docs/quality/coverage-map.json。",
    "origin": [
     {
      "date": "2026-12-20",
@@ -376,7 +382,7 @@
    "fix": {
     "owner": "upper",
     "where": "docs/02_design/environment-readiness.json の biomes（面積の大きい順に組み込む）",
-    "approach": "面積の大きいバイオームの受け持ちパッケージから探索の世界へ組み込む。部分は coverage.biome_dive_weight で順を見る"
+    "approach": "面積の大きいバイオームから、数えない理由（測定の where）を1つずつ消す。台帳の判定だけを書き換えて通さない"
    }
   },
   {
@@ -389,7 +395,7 @@
    "warn": 1.0,
    "fail": 0.5,
    "provenance": "agent_proposal",
-   "basis": "バイオームごとの組み込みの度合い（done 1・partial 0.5・その他 0）。落ちた行は面積の大きい順に直す。",
+   "basis": "バイオームごとの組み込みの度合い（done 1・partial 0.5・その他 0）。品質の判定を通らないパッケージは 0。落ちた行は面積の大きい順に直す。",
    "origin": [
     {
      "date": "2026-12-20",
@@ -402,6 +408,31 @@
     "owner": "upper",
     "where": "docs/02_design/environment-readiness.json",
     "approach": "同上"
+   }
+  },
+  {
+   "id": "vegetation.grass.blade_width",
+   "kind": "consistency",
+   "title": "草の葉が短冊（バラン）に見えない",
+   "metric": "vegetation.blade_width_px",
+   "probe": "vastcore.grass",
+   "direction": "max",
+   "warn": 2.0,
+   "fail": 2.5,
+   "provenance": "agent_proposal",
+   "basis": "描き始める距離での葉の幅（1080p・縦の視野62度の画素数）。2画素を超えると線でなく帯に見える。指摘時の値は 13〜76 m の株 4.24、60 m〜の塊 3.06、18〜60 m の株 2.79。葉を間引いて幅を広げる方法では合格できない。",
+   "origin": [
+    {
+     "date": "2026-12-30",
+     "words": "いつまでもバランと指摘された草オブジェクトを援用し続け",
+     "source": "Claude Code（チャット）"
+    }
+   ],
+   "priority": 1,
+   "fix": {
+    "owner": "upper",
+    "where": "Assets/Scripts/RegionMap/View/RegionOrchardGrass.Recipe.cs（BuildMeadowTurf・BuildMeadowClump・BuildMeadowPanicleLod）",
+    "approach": "葉の総面積を保ったまま、本数を増やして幅を狭める"
    }
   },
   {

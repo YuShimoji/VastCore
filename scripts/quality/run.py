@@ -119,7 +119,11 @@ def probe_inputs(name, cmd, out):
     if name == "coverage":
         return dict(code=evidence.digest(REPO / cmd[1]), terrain=evidence.digest(out / "terrain/measurements.json"),
                     recipe=evidence.files([REPO / "docs/quality/coverage-map.json",
+                                           REPO / "docs/quality/complaints.json",
                                            REPO / "docs/02_design/environment-readiness.json"]))
+    if name == "grass":
+        from probe_grass import SOURCES
+        return dict(code=evidence.digest(REPO / cmd[1]), recipe=evidence.files([REPO / p for p in SOURCES]))
     from probe_assets import IMAGE_EXT
     extensions = IMAGE_EXT | {".mat", ".fbx", ".meta"}
     return dict(code=evidence.digest(REPO / cmd[1]),
@@ -174,6 +178,11 @@ def measure(a, dll, commit, seed, destination):
         return 2
     if not a.only:
         measurements.append(out / "coverage/measurements.json")
+    if not a.only:
+        if not run_probe(a, out, "grass", [sys.executable, "scripts/quality/probe_grass.py",
+                "--out", out / "grass", "--commit", commit]):
+            return 2
+        measurements.append(out / "grass/measurements.json")
     if not a.no_assets:
         if not run_probe(a, out, "assets", [sys.executable, "scripts/quality/probe_assets.py",
                 "--out", out / "assets", "--commit", commit]):

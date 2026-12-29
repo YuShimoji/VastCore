@@ -1,7 +1,7 @@
 {
  "kit": "quality-kit/1",
  "project": "VastCore",
- "note": "本人の指摘と、それを捉える基準の対応。指摘が来たら必ずここに1行足し、基準が無ければ基準を作る（基準が無い指摘は judge が「検査の穴」として盤に出す）。status は本人の確認で resolved にする。",
+ "note": "本人の指摘と、それを捉える基準の対応。指摘が来たら必ずここに1行足し、基準が無ければ基準を作る（基準が無い指摘は judge が「検査の穴」として盤に出す）。status は本人の確認で resolved にする。assets には指摘された素材の名前（台帳の部品の path に含まれる語）を書く。open の間、その素材を使うバイオームは作り込みの割合に数えず、基準到達にもできない。",
  "complaints": [
   {
    "id": "C-20261220-1",
@@ -168,6 +168,30 @@
    "status": "open",
    "criteria": [],
    "cards": ["VC-022", "VC-024"]
+  },
+  {
+   "id": "C-20261230-1",
+   "date": "2026-12-30",
+   "words": "いつまでもバランと指摘された草オブジェクトを援用し続け",
+   "source": "Claude Code（チャット）。以前の「バラン」の指摘の原文は、台帳にも会話記録にも見つからない。どの草かは開発担当の特定（通常ダイブの 13 m 以遠の株と塊、環境パッケージの板草）",
+   "status": "open",
+   "criteria": [
+    "vegetation.grass.blade_width"
+   ],
+   "cards": ["VPR-011", "VC-023"],
+   "assets": ["RegionOrchardGrass", "RegionHarvestView", "RegionGrasslandCover", "MeadowClumps", "MeadowTussocks", "GrassScatter", "nat_grass_tussock"]
+  },
+  {
+   "id": "C-20261230-2",
+   "date": "2026-12-30",
+   "words": "しかもそれが完成度に乗る",
+   "source": "Claude Code（チャット）。C-20261230-1 の続き",
+   "status": "open",
+   "criteria": [
+    "world.coverage.dive_packages",
+    "world.coverage.biome_dive"
+   ],
+   "cards": ["VPR-011"]
   }
  ]
 }
