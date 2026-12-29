@@ -36,7 +36,7 @@ namespace Vastcore.RegionMap
         private RegionDigWalk _walk;
         private ProfilerRecorder _loop;
         private string _phase;
-        private int _shown, _solid, _noGround, _below, _inRock;
+        private int _shown, _solid, _downDigs, _noGround, _below, _inRock;
         private float _deepestSink, _bottom, _deepest;
 
         private IEnumerator Start()
@@ -158,6 +158,7 @@ namespace Vastcore.RegionMap
             // 立っている真下を掘り続ける。古い当たり判定が先に消えると、ここで落ちる
             Begin("down");
             float top = _walk.Feet.y;
+            int before = _walk.Digs;
             for (float t = 0f; t < 6f; t += Time.unscaledDeltaTime)
             {
                 _walk.LookAt(_walk.Feet + ahead * 0.15f);
@@ -173,6 +174,7 @@ namespace Vastcore.RegionMap
             while (stage.Site.Busy) yield return null;
             _phase = null;
             float down = top - _walk.Feet.y;
+            _downDigs = _walk.Digs - before;
             _walk.LookAt(_walk.Feet + ahead * 1.5f + Vector3.up * 3f);
             Shot?.Invoke("play-down");
             _walk.Return();
@@ -206,9 +208,9 @@ namespace Vastcore.RegionMap
             float[] worker = Sorted(d => d.WorkerMs), seen = Sorted(d => d.SeenMs), solid = Sorted(d => d.SolidMs);
             text.AppendLine(string.Join(",", _walk.Digs.ToString(c), digs.Count.ToString(c), At(Sorted(d => d.Bricks), 0.5f), At(worker, 0.5f), At(worker, 1f),
                 At(Sorted(d => d.UploadMs), 1f), At(Sorted(d => d.ColliderMs), 1f), At(seen, 0.5f), At(seen, 0.95f), At(seen, 1f), At(solid, 0.5f), At(solid, 1f)));
-            text.AppendLine("no_ground_frames,below_volume_frames,chest_in_rock_frames,deepest_sink_m,tunnel_advanced_m,tunnel_depth_m,dug_down_m,deepest_m");
+            text.AppendLine("no_ground_frames,below_volume_frames,chest_in_rock_frames,deepest_sink_m,tunnel_advanced_m,tunnel_depth_m,dug_down_m,deepest_m,down_digs");
             text.AppendLine(string.Join(",", _noGround.ToString(c), _below.ToString(c), _inRock.ToString(c), _deepestSink.ToString("F3", c),
-                advanced.ToString("F2", c), tunnelDepth.ToString("F2", c), down.ToString("F2", c), _deepest.ToString("F2", c)));
+                advanced.ToString("F2", c), tunnelDepth.ToString("F2", c), down.ToString("F2", c), _deepest.ToString("F2", c), _downDigs.ToString(c)));
             Directory.CreateDirectory(Output);
             File.WriteAllText(Path.Combine(Output, "dig-walk.csv"), text.ToString());
             var each = new StringBuilder("phase,ms,loop_ms,swap\n");

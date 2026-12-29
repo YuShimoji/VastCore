@@ -42,6 +42,8 @@ namespace Vastcore.RegionMap
 
             var body = new GameObject("Dig walker") { hideFlags = HideFlags.DontSave };
             body.transform.SetParent(transform, false);
+            // 真下を掘る光線と、足元を調べる光線が、自分の体に当たらないようにする（Ignore Raycast の層）
+            body.layer = 2;
             _walker = body.AddComponent<CharacterController>();
             _walker.height = 1.72f;
             _walker.radius = 0.30f;
