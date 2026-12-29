@@ -255,7 +255,14 @@ namespace Vastcore.RegionMap
             built.Dig = new Vector4[count];
             built.Biome = new Vector4[count];
             built.Colors = new Color32[count];
-            built.Indices = brick.Indices;
+            // 位置の Z は南が正から北が正へ反転するので、三角形の回り順も入れ替える（そのままだと裏向きになり、絵も当たり判定も抜ける）
+            built.Indices = new int[brick.Indices.Length];
+            for (int t = 0; t < built.Indices.Length; t += 3)
+            {
+                built.Indices[t] = brick.Indices[t];
+                built.Indices[t + 1] = brick.Indices[t + 2];
+                built.Indices[t + 2] = brick.Indices[t + 1];
+            }
             float cell = _chunk.Data.CellMeters, size = _chunk.Data.SizeMeters;
             for (int v = 0; v < count; v++)
             {
