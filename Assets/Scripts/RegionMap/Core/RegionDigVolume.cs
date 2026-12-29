@@ -69,7 +69,7 @@ namespace Vastcore.RegionMap
         public const int BrickCells = 32;
         /// <summary>範囲の縁と底に残す厚さ（m）。</summary>
         public const float WallMeters = 1.25f;
-        public const float CutRange = 2f;
+        public const float CutRange = 1f;
         private const float NoiseReach = 2.4f;
         private const float RangeMeters = 8f;
         private const float ToShort = 32767f / RangeMeters;
@@ -190,6 +190,7 @@ namespace Vastcore.RegionMap
                     }
                 }
             }
+            SmoothRim(i0, i1, j0, j1, k0, k1);
             if (!changed || ci1 < 0) return false;
             _edits.Add(edit);
             if (dirty == null) return true;
@@ -206,6 +207,37 @@ namespace Vastcore.RegionMap
             }
             return true;
         }
+
+        /// <summary>
+        /// 縁の近くの密度を、隣の格子とならす。穴の天井が地面へ抜ける所は、升目より薄い三角の縁になり、輪郭が階段に見える。
+        /// ならすと薄い先が丸く引っ込む。空洞から離れた所は、元の地面の値のまま変えない。
+        /// </summary>
+        private void SmoothRim(int i0, int i1, int j0, int j1, int k0, int k1)
+        {
+            i0 = Math.Max(1, i0); i1 = Math.Min(_nx - 2, i1);
+            j0 = Math.Max(1, j0); j1 = Math.Min(_ny - 2, j1);
+            k0 = Math.Max(1, k0); k1 = Math.Min(_nx - 2, k1);
+            float reach = Spec.BlendMeters + _v;
+            short near = Quantize(reach);
+            System.Threading.Tasks.Parallel.For(k0, k1 + 1, k =>
+            {
+                for (int j = j0; j <= j1; j++)
+                for (int i = i0; i <= i1; i++)
+                {
+                    int at = At(i, j, k);
+                    if (_cavity[at] >= near || _cavity[at] <= -near || Math.Abs(Base(i, j, k) * ToMeters) >= reach) continue;
+                    float sum = 0f;
+                    for (int c = -1; c <= 1; c++)
+                    for (int b = -1; b <= 1; b++)
+                    for (int a = -1; a <= 1; a++)
+                        sum += Raw(i + a, j + b, k + c) * ((2 - Math.Abs(a)) * (2 - Math.Abs(b)) * (2 - Math.Abs(c)));
+                    _density[at] = Quantize(sum / 64f);
+                }
+            });
+        }
+
+        private float Raw(int i, int j, int k) =>
+            SmoothMin(Base(i, j, k) * ToMeters, _cavity[At(i, j, k)] * ToMeters, Spec.BlendMeters);
 
         /// <summary>区画のメッシュを作る。面が無ければ null。<see cref="Apply"/> と同時に呼ばない。区画どうしは同時に呼べる。</summary>
         public RegionDigBrick BuildBrick(int index)

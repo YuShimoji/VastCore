@@ -34,12 +34,23 @@ namespace Vastcore.RegionMap.Editor
                     {
                         if (state == "before" && (view.Name == "inside" || view.Name == "face")) continue;
                         prototype.Look(view);
+                        // 面が裏向きだと、絵も当たり判定も抜ける
+                        if (!Physics.Raycast(prototype.Eye.transform.position, Vector3.down, 12f))
+                            throw new InvalidOperationException("No ground below the eye of view " + view.Name);
                         RegionTerrainViewMenu.Capture(prototype.Eye, null, null);
                         RegionTerrainViewMenu.Capture(prototype.Eye, output, state + "-" + view.Name + ".png");
                         prototype.ShowGrass(false);
                         RegionTerrainViewMenu.Capture(prototype.Eye, output, state + "-" + view.Name + "-no-grass.png");
                         prototype.ShowGrass(true);
                     }
+                }
+                prototype.Backlit(true);
+                foreach (RegionDigSample.View view in prototype.Sample.Views)
+                {
+                    if (view.Name != "mouth" && view.Name != "pit") continue;
+                    prototype.Look(view);
+                    RegionTerrainViewMenu.Capture(prototype.Eye, null, null);
+                    RegionTerrainViewMenu.Capture(prototype.Eye, output, "after-" + view.Name + "-backlit.png");
                 }
                 Report(prototype, output);
                 exit = 0;

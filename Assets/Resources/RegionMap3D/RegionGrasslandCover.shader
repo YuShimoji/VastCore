@@ -212,12 +212,12 @@ Shader "Vastcore/RegionGrasslandCover"
             SAMPLER(sampler_RegionDigMask);
             float4 _RegionDigMaskRect;
 
-            bool GrasslandDugAway(float3 rootWS)
+            bool GrasslandDugAway(float3 rootWS, float margin)
             {
                 if (_RegionDigMaskRect.w < 0.5) return false;
                 float2 uv = float2(rootWS.x - _RegionDigMaskRect.x, _RegionDigMaskRect.y - rootWS.z) * _RegionDigMaskRect.z;
                 if (any(uv < 0.0) || any(uv > 1.0)) return false;
-                return SAMPLE_TEXTURE2D_LOD(_RegionDigMask, sampler_RegionDigMask, uv, 0).r < 0.52;
+                return SAMPLE_TEXTURE2D_LOD(_RegionDigMask, sampler_RegionDigMask, uv, 0).r < 0.5 + 0.5 * margin;
             }
 
             Varyings Vert(Attributes input)
@@ -225,7 +225,12 @@ Shader "Vastcore/RegionGrasslandCover"
                 float3 root = input.rootAndLayer.xyz;
                 float3 offset = input.positionOS.xyz - root;
                 float3 rootWS = TransformObjectToWorld(root);
-                if (GrasslandDugAway(rootWS))
+                // 幅のある草の束は、穴の上へ張り出さないように縁から離す。細い葉は縁まで残す
+                float digMargin = 0.05;
+                #if defined(GRASSLAND_TUSSOCKS)
+                if (input.tussock.z > 0.2) digMargin = 0.9;
+                #endif
+                if (GrasslandDugAway(rootWS, digMargin))
                 {
                     // 1 点につぶして描かない（根が同じ頂点は同じ答えになるので、葉が伸びて残らない）
                     Varyings gone = (Varyings)0;

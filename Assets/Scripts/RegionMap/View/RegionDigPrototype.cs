@@ -23,7 +23,8 @@ namespace Vastcore.RegionMap
         private readonly List<RegionChunkView> _chunks = new List<RegionChunkView>();
         private RegionGrasslandCover _grass;
         private RegionWorldCoordinates _coords;
-        private Transform _digChunk;
+        private Transform _digChunk, _sun;
+        private Quaternion _northWest;
 
         private void Awake()
         {
@@ -118,7 +119,15 @@ namespace Vastcore.RegionMap
             atmosphere.PrepareSun();
             GameObject volume = atmosphere.Apply(Eye, light, ground);
             volume.transform.SetParent(transform, false);
+            _sun = sun.transform;
+            _northWest = _sun.rotation;
+            Backlit(false);
         }
+
+        /// <summary>
+        /// 太陽の向き。true は既定の北西（穴は南東を向くので逆光で、断面は全部日陰）、false は南（断面に日が当たる）。
+        /// </summary>
+        public void Backlit(bool on) => _sun.rotation = on ? _northWest : Quaternion.Euler(_northWest.eulerAngles.x, 23f, 0f);
 
         private void OnDestroy()
         {

@@ -56,8 +56,8 @@ namespace Vastcore.RegionMap
             {
                 Ax = a[0], Ay = a[1], Az = a[2], Bx = b[0], By = b[1], Bz = b[2], Radius = radius, Roughness = rough, HasFloor = true, FloorY = y,
             });
-            Tunnel(mouth, bend, 1.9f, floor, 0.16f);
-            Tunnel(bend, end, 2.2f, floor + 0.1f, 0.2f);
+            Tunnel(mouth, bend, 2.1f, floor, 0.16f);
+            Tunnel(bend, end, 2.1f, floor, 0.16f);
             foreach (float[] dig in new[]
                 { new[] { -8f, -5f, 0.2f, 1.5f }, new[] { -9.2f, -4.4f, 0.9f, 1.4f }, new[] { -8.4f, -3.6f, 1.4f, 1.5f }, new[] { -9.4f, -5.6f, 1.6f, 1.3f } })
             {
@@ -76,7 +76,7 @@ namespace Vastcore.RegionMap
             Look("face", new[] { bend[0], floor + 1.7f, bend[2] }, new[] { mouth[0] + sx * 2.4f, floor + 1.5f, mouth[2] + sz * 2.4f }, 60f);
             sample.Approach = At(0f, -12f, 0f);
             sample.Mouth = new[] { mouth[0], floor, mouth[2] };
-            sample.End = new[] { end[0], floor + 0.1f, end[2] };
+            sample.End = new[] { end[0], floor, end[2] };
             return sample;
         }
     }

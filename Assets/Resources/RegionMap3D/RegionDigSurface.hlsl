@@ -97,7 +97,8 @@ DigSurface EvaluateDigSurface(float3 p, half3 normal, float4 surface, half openn
     if (o.share < 0.002h) return o;
 
     float depth = max(0.0, surface.y);
-    float soil = max(0.25, surface.z);
+    float soil = max(0.0, surface.z);
+    half thick = saturate(soil * 1.2); // 土の薄い所では、境の揺れも小さくする
     float loamScale = _RegionBiomeTile.y > 0.001 ? _RegionBiomeTile.y : 0.45;
     float rockScale = _RegionBiomeTile.z > 0.001 ? _RegionBiomeTile.z : 0.36;
     DigProjection loamAt = DigProject(p, normal, loamScale * 1.15);
@@ -108,23 +109,25 @@ DigSurface EvaluateDigSurface(float3 p, half3 normal, float4 surface, half openn
     half rockRelief = BiomeLayerRelief(rock);
 
     // 土：根の混じる黒い土から、下の明るい土へ。写真は粒と明暗を持ち、色は層で決める
-    half lower = smoothstep(0.16, 0.44, depth + (coarse - 0.5h) * 0.26h + (loamRelief - 0.5h) * 0.10h);
-    half3 soilTint = lerp(half3(0.060h, 0.041h, 0.027h), half3(0.205h, 0.128h, 0.071h), lower);
+    half lower = smoothstep(0.24, 0.50, depth + (coarse - 0.5h) * 0.26h + (loamRelief - 0.5h) * 0.10h);
+    half3 soilTint = lerp(half3(0.052h, 0.040h, 0.030h), half3(0.170h, 0.128h, 0.088h), lower);
     soilTint *= 0.84h + 0.32h * middle;
-    half3 soilColor = lerp(soilTint * (loam / DigLuma(loam)), loam, 0.22h);
+    // 写真からは明暗だけを取る（写真の色も掛けると、赤みが二重になる）
+    half3 soilColor = soilTint * (0.42h + 1.28h * loamRelief);
 
     // 岩：土の厚さより下。境は波打ち、写真の高い所から先に岩が出る。境の上には礫が混じる
     half3 rockTint = _RegionBiomeCliffColor.a > 0.01h ? _RegionBiomeCliffColor.rgb : _RockColor.rgb;
     rockTint *= 0.74h + 0.36h * coarse;
-    half3 rockColor = lerp(rockTint * (rock / DigLuma(rock)), rock, 0.45h);
-    float bed = depth - soil + (coarse - 0.5h) * 0.75h + (middle - 0.5h) * 0.22h;
-    half stony = smoothstep(-0.75, -0.05, bed) * smoothstep(0.55h, 0.68h, 0.62h * middle + 0.38h * rockRelief + 0.10h * fine);
+    half rockLuma = DigLuma(rock); // 岩の写真の苔の緑は、地中の岩には出さない
+    half3 rockColor = lerp(rockTint * (0.45h + 1.1h * rockRelief), lerp(rock, rockLuma.xxx, 0.8h), 0.45h);
+    float bed = depth - soil + ((coarse - 0.5h) * 0.75h + (middle - 0.5h) * 0.22h) * thick;
+    half stony = thick * smoothstep(-0.75, -0.05, bed) * smoothstep(0.55h, 0.68h, 0.62h * middle + 0.38h * rockRelief + 0.10h * fine);
     half bedrock = smoothstep(-0.07, 0.07, bed + (rockRelief - 0.5h) * 0.16h);
     half rockShare = saturate(max(bedrock, stony * 0.9h));
 
     half3 color = lerp(soilColor, rockColor, rockShare);
     // 湿り：外の光の届かない所と、岩のすぐ上の土は暗い
-    half damp = saturate((1.0h - openness) * 0.55h + 0.35h * smoothstep(-0.35, -0.02, bed) * (1.0h - bedrock));
+    half damp = saturate((1.0h - openness) * 0.25h + 0.35h * smoothstep(-0.35, -0.02, bed) * (1.0h - bedrock));
     o.albedo = color * (1.0h - 0.38h * damp * (1.0h - 0.5h * rockShare));
 
     half detail = saturate(1.0h - (viewDistance - 25.0) / 70.0);
@@ -137,6 +140,15 @@ DigSurface EvaluateDigSurface(float3 p, half3 normal, float4 surface, half openn
     o.roughness = lerp(0.93h, 0.80h, rockShare) - 0.18h * damp;
     o.specular = 0.35h + 0.35h * damp;
     return o;
+}
+
+// 穴の中の空の光。共通の照り返しは、日なたの地面の橙色を前提にするので、地中では使わない。
+// 奥は目が慣れた明るさとして、弱い灰色の光を残す
+half3 DigIndirect(half3 normalWS, half openness)
+{
+    half3 sky = SampleSH(normalize(normalWS + half3(0.0h, 0.8h, 0.0h))) * openness;
+    half3 walls = half3(0.150h, 0.142h, 0.130h) * (0.45h + 0.90h * openness) * (0.80h + 0.20h * normalWS.y);
+    return sky + walls;
 }
 
 #endif

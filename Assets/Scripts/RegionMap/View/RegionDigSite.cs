@@ -125,7 +125,9 @@ namespace Vastcore.RegionMap
             for (int x = 0; x < _nodesPerSide; x++)
             {
                 _nodes[x + z * _nodesPerSide] = RegionChunkView.ReadVertex(data, fromX + x + (fromZ + z) * data.Resolution);
-                _soil[x + z * _nodesPerSide] = soilMeters((fromX + x) * cell, (fromZ + z) * cell);
+                // 表面に岩が出ている所は、下にも土が無い（岩の地面の下に土の壁が出ない）
+                float rock = 1f - _nodes[x + z * _nodesPerSide].Color.b / 255f;
+                _soil[x + z * _nodesPerSide] = soilMeters((fromX + x) * cell, (fromZ + z) * cell) * (1f - Mathf.SmoothStep(0f, 1f, rock * 1.6f));
             }
 
             CutHole(chunk, spec);
@@ -279,14 +281,15 @@ namespace Vastcore.RegionMap
                     Mathf.Lerp(_soil[at + _nodesPerSide], _soil[at + _nodesPerSide + 1], fx), fz);
                 var own = new Vector3(brick.Normals[v * 3], brick.Normals[v * 3 + 1], -brick.Normals[v * 3 + 2]);
                 built.Positions[v] = new Vector3(x, y, -z);
-                // 元の地面のままの所は、周りのチャンクと同じ法線。縁の丸みの所から、掘った面の法線へ移る
-                built.Normals[v] = Vector3.Lerp(ground.Normal.normalized, own, Mathf.SmoothStep(0f, 1f, brick.Depth[v] / 0.08f)).normalized;
+                // 草の側は、角の丸みに関わらず周りのチャンクと同じ法線と明るさ（縁に暗い帯を出さない）。縁の線から先が掘った面
+                float face = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.12f, 0.06f, brick.Cut[v]));
+                built.Normals[v] = Vector3.Lerp(ground.Normal.normalized, own, face).normalized;
                 built.Uv[v] = new Vector2(x / size, 1f - z / size);
                 built.Meadow[v] = new Vector2(ground.Meadow, 0f);
                 built.Biome[v] = ground.Biome;
                 built.Dig[v] = new Vector4(brick.Cut[v], brick.Depth[v], soil, 0f);
                 Color32 color = ground.Color;
-                color.r = (byte)(color.r * Mathf.Clamp01(brick.Sky[v]));
+                color.r = (byte)(color.r * Mathf.Lerp(1f, Mathf.Clamp01(brick.Sky[v]), face));
                 built.Colors[v] = color;
             }
             return built;

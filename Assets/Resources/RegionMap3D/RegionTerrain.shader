@@ -324,8 +324,7 @@ Shader "Vastcore/RegionTerrain"
                 surfaceOcclusion = lerp(surfaceOcclusion, dug.occlusion, dug.share);
                 specularWeight = lerp(specularWeight, dug.specular, dug.share);
                 roughness = lerp(roughness, dug.roughness, dug.share);
-                // 穴の中は、入口から離れるほど暗い。遠くの山の影は、真上の元の地面で調べる（格子は掘る前の高さを持つ）
-                open = lerp(open, 0.07 + 0.93 * input.color.r * input.color.r, dug.share);
+                // 遠くの山の影は、真上の元の地面で調べる（格子は掘る前の高さを持つ）
                 sunFrom.y += max(0.0, input.surface.y);
                 #endif
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
@@ -342,6 +341,9 @@ Shader "Vastcore/RegionTerrain"
                 half indirectAO = occlusion.indirectAmbientOcclusion * surfaceOcclusion;
                 half3 indirectDiffuse = RegionIndirectDiffuse(shade, light.direction, sunlit, open)
                     * RegionMultiBounceAO(indirectAO, albedo);
+                #if defined(REGION_DIG_SURFACE) && defined(REGION_BIOME_SURFACE)
+                indirectDiffuse = lerp(indirectDiffuse, DigIndirect(shade, input.color.r) * RegionMultiBounceAO(indirectAO, albedo), dug.share);
+                #endif
                 half3 color = albedo * (light.color * direct + indirectDiffuse);
 
                 float3 viewDirection = SafeNormalize(_WorldSpaceCameraPos - input.positionWS);
