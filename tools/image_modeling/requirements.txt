@@ -1,0 +1,7 @@
+# Python 3.13 venv; pycolmap is only needed by consistency.py. Blender 5.2 runs export.py.
+numpy==2.6.0
+scipy==1.18.1
+opencv-python-headless==5.1.0
+scikit-image==0.26.0
+fast-simplification
+pycolmap==4.2.1
