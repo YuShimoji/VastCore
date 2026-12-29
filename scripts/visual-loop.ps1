@@ -59,19 +59,23 @@ public static class HiddenDesktop{
 }
 '@
 
+# 強制終了の跡が残ると、次に写しを使う人の Unity が復元の確認窓で止まる。消さずに退避する。
+function Move-SceneBackup {
+  $stale = "$copy\Temp\__Backupscenes"
+  if (Test-Path $stale) { Move-Item $stale "$out\backupscenes-$(Get-Date -Format HHmmss)" }
+}
+
 # 本人の画面とは別のデスクトップで、消音・1920×1080 で撮る。
 function Shoot([string]$round) {
   $dir = "$out\$round"
   New-Item -ItemType Directory -Force $dir | Out-Null
   Get-ChildItem $dir -File | Remove-Item
   $spot | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 "$dir\place.json"
-  # 前回の強制終了の跡があると、起動時に復元の確認窓が出て止まる。消さずに退避する。
-  $stale = "$copy\Temp\__Backupscenes"
-  if (Test-Path $stale) { Move-Item $stale "$out\backupscenes-$(Get-Date -Format HHmmss)" }
+  Move-SceneBackup
   # 最適化なし（Debug）の Editor では、着地の準備が製品の上限15秒に間に合わない。
   $a = "-projectPath `"$copy`" -releaseCodeOptimization -executeMethod Vastcore.RegionMap.Editor.RegionLoopCapture.Run -regionOut `"$dir`" -regionSeed $($spot.seed) -regionWater true -regionStreets true -terrainRelief 1 -groundLook $($spot.look) -logFile `"$dir\unity.log`""
   $p = Get-Process -Id ([HiddenDesktop]::Start($unity, $a)); $null = $p.Handle
-  if (-not $p.WaitForExit($LimitMinutes * 60000)) { $p.Kill($true); [void]$p.WaitForExit(30000); throw "$round：${LimitMinutes}分で終わらない（$dir\unity.log）" }
+  if (-not $p.WaitForExit($LimitMinutes * 60000)) { $p.Kill($true); [void]$p.WaitForExit(30000); Move-SceneBackup; throw "$round：${LimitMinutes}分で終わらない（$dir\unity.log）" }
   $status = if (Test-Path "$dir\status.txt") { Get-Content -Raw "$dir\status.txt" } else { 'status なし' }
   if ($status -notlike 'PASS*') { throw "${round}：$status（$dir\unity.log）" }
   Write-Host "$round $status"; Get-Content "$dir\perf.csv" | Write-Host
