@@ -65,6 +65,9 @@ namespace Vastcore.RegionMap
         public RegionDigVolume Volume { get; private set; }
         /// <summary>終わった掘りの時間。古い順。</summary>
         public readonly List<Timing> Timings = new List<Timing>();
+        /// <summary>絵を差し替えた回数と、当たり判定を差し替えた回数（フレーム時間の測定で、差し替えたフレームを見分ける）。</summary>
+        public int Shown { get; private set; }
+        public int Solid => Timings.Count;
         public bool Busy => _work != null || _bake != null || _waiting.Count > 0;
 
         private RegionChunkView _chunk;
@@ -183,6 +186,7 @@ namespace Vastcore.RegionMap
                 {
                     long from = Stopwatch.GetTimestamp();
                     Show(batch);
+                    Shown++;
                     batch.Timing.UploadMs = Ms(from);
                     batch.Timing.SeenMs = Ms(batch.Asked);
                     _baking = batch;

@@ -24,6 +24,7 @@ namespace Vastcore.RegionMap
         private RegionGrasslandCover _grass;
         private RegionWorldCoordinates _coords;
         private Transform _digChunk, _sun;
+        private RegionChunkData _home;
         private Quaternion _northWest;
 
         private void Awake()
@@ -70,7 +71,7 @@ namespace Vastcore.RegionMap
                 if (view.Data.Contains(east, south) && view.Data.Id.Equals(center)) home = view;
             }
 
-            RegionChunkData data = home.Data;
+            RegionChunkData data = _home = home.Data;
             float ground = data.HeightAt(east, south);
             Stage(ground);
             _digChunk = home.Root.transform;
@@ -93,6 +94,21 @@ namespace Vastcore.RegionMap
 
         /// <summary>草の葉を消す・出す（地面だけの絵を撮る時）。</summary>
         public void ShowGrass(bool on) => _grass.SetVisible(on);
+
+        /// <summary>場面の座標の真上・真下にある、掘る前の地面の高さ（場面の Y）。</summary>
+        public float OriginalGround(Vector3 scene)
+        {
+            Vector3 local = _digChunk.InverseTransformPoint(scene);
+            float height = _home.HeightAt(_home.MinEastM + local.x, _home.MinSouthM - local.z);
+            return _digChunk.TransformPoint(new Vector3(local.x, height, local.z)).y;
+        }
+
+        /// <summary>場面の座標を、体積の座標（東・高さ・南、m）へ。</summary>
+        public Vector3 ToVolume(Vector3 scene)
+        {
+            Vector3 local = _digChunk.InverseTransformPoint(scene);
+            return new Vector3(local.x, local.y, -local.z);
+        }
 
         /// <summary>チャンクの北西の角からの位置（東・高さ・南、m）を、場面の座標へ。</summary>
         public Vector3 ToScene(float x, float y, float z) => _digChunk.TransformPoint(new Vector3(x, y, -z));

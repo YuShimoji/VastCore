@@ -6,8 +6,9 @@
   #           決まった 3 つの視点の画像 look-far.png・look-mid.png・look-near.png を <OutDir> へ書き出す（バッチ。-Seed を書かなければ seed 9）
   # view3d-cave : 崖と洞窟（局所の体積の試作）の 3 つの視点の画像を <OutDir> へ書き出す（バッチ）
   # view3d-dig : 掘れる地形の試作（VGS-025）の、掘る前と後の固定の視点の画像と、掘るのに掛かった時間を <OutDir> へ書き出す（バッチ）
+  # view3d-dig-walk : 同じ試作を再生して自動で歩いて掘り、フレーム時間・床抜けの記録（dig-walk.csv）と画像を <OutDir> へ書き出す（ウィンドウを開く）
   # build-windows : 探索シーンから起動する Windows x64 Player を <OutDir> にビルドする
-  [ValidateSet('setup','explore','play','view3d','view3d-cave','view3d-dig','build-windows')] [string]$Mode = 'setup',
+  [ValidateSet('setup','explore','play','view3d','view3d-cave','view3d-dig','view3d-dig-walk','build-windows')] [string]$Mode = 'setup',
   [int]$Seed = 7,
   [int]$Resolution = 1024,
   [string]$Style = 'satellite',
@@ -122,6 +123,14 @@ if ($Mode -eq 'setup') {
     '-logFile', "`"$log`""
   )
   if ($ModernDevelopment) { $unityArgs += @('-regionModern', 'true', '-regionDevelopmentDetails', 'true') }
+} elseif ($Mode -eq 'view3d-dig-walk') {
+  # 再生して測るので -batchmode は付けない
+  $unityArgs = @(
+    '-projectPath', "`"$ProjectPath`"",
+    '-executeMethod', 'Vastcore.RegionMap.Editor.RegionDigWalkSmoke.RunFromCommandLine',
+    '-regionOut', "`"$OutFull`"",
+    '-logFile', "`"$log`""
+  )
 } elseif ($Mode -in 'view3d', 'view3d-cave', 'view3d-dig') {
   # 画面を描くので -nographics は付けない
   $method = if ($Mode -eq 'view3d') { 'CaptureFromCommandLine' } else { 'CaptureCaveFromCommandLine' }
@@ -211,7 +220,7 @@ $process.WaitForExit()
 Write-Host "exit code: $($process.ExitCode)"
 
 if (Test-Path $log) {
-  if ($Mode -in 'view3d', 'view3d-cave', 'view3d-dig') {
+  if ($Mode -in 'view3d', 'view3d-cave', 'view3d-dig', 'view3d-dig-walk') {
     $shaderFailure = Select-String -LiteralPath $log -Pattern "Shader error in 'Vastcore/Region(Terrain|Plants|GrasslandCover|Prop)'" | Select-Object -First 1
     if ($shaderFailure) { throw $shaderFailure.Line }
   }
