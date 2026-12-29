@@ -237,6 +237,19 @@ Shader "Vastcore/RegionGrasslandCover"
                     gone.positionCS = float4(0.0, 0.0, -10.0, 1.0);
                     return gone;
                 }
+                #if defined(GRASSLAND_TUSSOCKS)
+                bool looseBlade = input.tussock.z < 0.2;
+                #else
+                bool looseBlade = true;
+                #endif
+                // 細い葉は 1 つの根から数十 cm 離れて生えるので、葉そのものの位置でも調べる（穴の上に浮いて残らない）。
+                // 高い所ほど余白を広げるので、根元が消えて先だけ残ることはない。NaN の頂点を持つ三角形は描かれない
+                if (looseBlade && GrasslandDugAway(TransformObjectToWorld(input.positionOS.xyz), min(0.95, 0.12 + max(0.0, offset.y))))
+                {
+                    Varyings cut = (Varyings)0;
+                    cut.positionCS = asfloat(0x7fc00000u).xxxx;
+                    return cut;
+                }
                 float eyeDistance = distance(rootWS, _WorldSpaceCameraPos);
                 offset += GrasslandWindBend(rootWS, offset.y, eyeDistance);
                 float layer = input.rootAndLayer.w;

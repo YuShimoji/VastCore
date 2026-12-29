@@ -43,7 +43,7 @@ namespace Vastcore.RegionMap
             public int Index;
             public Vector3[] Positions, Normals;
             public Vector2[] Uv, Meadow;
-            public Vector4[] Dig, Biome;
+            public Vector4[] Dig, Biome, Ground;
             public Color32[] Colors;
             public int[] Indices;
         }
@@ -256,6 +256,7 @@ namespace Vastcore.RegionMap
             built.Meadow = new Vector2[count];
             built.Dig = new Vector4[count];
             built.Biome = new Vector4[count];
+            built.Ground = new Vector4[count];
             built.Colors = new Color32[count];
             // 位置の Z は南が正から北が正へ反転するので、三角形の回り順も入れ替える（そのままだと裏向きになり、絵も当たり判定も抜ける）
             built.Indices = new int[brick.Indices.Length];
@@ -281,16 +282,15 @@ namespace Vastcore.RegionMap
                     Mathf.Lerp(_soil[at + _nodesPerSide], _soil[at + _nodesPerSide + 1], fx), fz);
                 var own = new Vector3(brick.Normals[v * 3], brick.Normals[v * 3 + 1], -brick.Normals[v * 3 + 2]);
                 built.Positions[v] = new Vector3(x, y, -z);
-                // 草の側は、角の丸みに関わらず周りのチャンクと同じ法線と明るさ（縁に暗い帯を出さない）。縁の線から先が掘った面
-                float face = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.12f, 0.06f, brick.Cut[v]));
-                built.Normals[v] = Vector3.Lerp(ground.Normal.normalized, own, face).normalized;
+                // 草の側は周りのチャンクと同じ法線と明るさで描く。両方を渡し、縁の線での切り替えは画素ごとにシェーダーで行う
+                built.Normals[v] = own;
+                Vector3 up = ground.Normal.normalized;
+                built.Ground[v] = new Vector4(up.x, up.y, up.z, Mathf.Clamp01(brick.Sky[v]));
                 built.Uv[v] = new Vector2(x / size, 1f - z / size);
                 built.Meadow[v] = new Vector2(ground.Meadow, 0f);
                 built.Biome[v] = ground.Biome;
                 built.Dig[v] = new Vector4(brick.Cut[v], brick.Depth[v], soil, 0f);
-                Color32 color = ground.Color;
-                color.r = (byte)(color.r * Mathf.Lerp(1f, Mathf.Clamp01(brick.Sky[v]), face));
-                built.Colors[v] = color;
+                built.Colors[v] = ground.Color;
             }
             return built;
         }
@@ -326,6 +326,7 @@ namespace Vastcore.RegionMap
                 mesh.SetUVs(1, built.Dig);
                 mesh.SetUVs(2, built.Biome);
                 mesh.SetUVs(3, built.Meadow);
+                mesh.SetUVs(4, built.Ground);
                 mesh.SetTriangles(built.Indices, 0, true);
                 brick.Filter.sharedMesh = mesh;
                 batch.Meshes[i] = mesh;

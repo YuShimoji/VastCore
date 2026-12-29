@@ -143,11 +143,12 @@ DigSurface EvaluateDigSurface(float3 p, half3 normal, float4 surface, half openn
 }
 
 // 穴の中の空の光。共通の照り返しは、日なたの地面の橙色を前提にするので、地中では使わない。
-// 奥は目が慣れた明るさとして、弱い灰色の光を残す
-half3 DigIndirect(half3 normalWS, half openness)
+// 奥は目が慣れた明るさとして灰色の光を残し、目の方を向く面をわずかに明るくして、壁と天井の凹凸を読めるようにする
+half3 DigIndirect(half3 normalWS, half openness, half3 viewDirection)
 {
     half3 sky = SampleSH(normalize(normalWS + half3(0.0h, 0.8h, 0.0h))) * openness;
-    half3 walls = half3(0.150h, 0.142h, 0.130h) * (0.45h + 0.90h * openness) * (0.80h + 0.20h * normalWS.y);
+    half3 walls = half3(0.150h, 0.144h, 0.134h) * lerp(2.6h, 1.5h, openness)
+        * (0.90h + 0.10h * normalWS.y) * (0.62h + 0.38h * saturate(dot(normalWS, viewDirection)));
     return sky + walls;
 }
 

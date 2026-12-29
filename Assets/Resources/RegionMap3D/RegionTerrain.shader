@@ -64,7 +64,7 @@ Shader "Vastcore/RegionTerrain"
             #pragma multi_compile_local_fragment _ REGION_BIOME_SURFACE
             #pragma multi_compile_local_fragment _ REGION_WOODLAND_TRAIL
             // Dug ground (RegionDigSite). shader_feature: builds without a dig material carry no extra variants.
-            #pragma shader_feature_local_fragment REGION_DIG_SURFACE
+            #pragma shader_feature_local REGION_DIG_SURFACE
             #pragma require integers : REGION_BIOME_SURFACE
             // The PC renderer is Forward+. Without this keyword URP takes the sun strength from per-object
             // light data that Forward+ does not fill, so the sun can come out as zero in some runs (TD-023).
@@ -132,6 +132,9 @@ Shader "Vastcore/RegionTerrain"
                 float4 surface : TEXCOORD1;
                 float4 biomeSurface : TEXCOORD2;
                 float2 meadowShare : TEXCOORD3;
+                #if defined(REGION_DIG_SURFACE)
+                float4 groundAndSky : TEXCOORD4; // normal of the undisturbed ground, sky openness of the dug face
+                #endif
                 half4 color : COLOR;
             };
 
@@ -145,6 +148,9 @@ Shader "Vastcore/RegionTerrain"
                 float4 surface : TEXCOORD4;
                 float4 biomeSurface : TEXCOORD5;
                 half meadowShare : TEXCOORD6;
+                #if defined(REGION_DIG_SURFACE)
+                half4 groundAndSky : TEXCOORD7;
+                #endif
             };
 
             Varyings Vert(Attributes input)
@@ -159,12 +165,21 @@ Shader "Vastcore/RegionTerrain"
                 output.surface = input.surface;
                 output.biomeSurface = input.biomeSurface;
                 output.meadowShare = input.meadowShare.x;
+                #if defined(REGION_DIG_SURFACE)
+                output.groundAndSky = half4(TransformObjectToWorldNormal(input.groundAndSky.xyz), input.groundAndSky.w);
+                #endif
                 return output;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
                 half3 normal = normalize(input.normalWS);
+                #if defined(REGION_DIG_SURFACE)
+                // 草の側は掘る前の地面の法線で描き、掘った面との切り替えは画素ごとに dug.share で行う。
+                // 頂点で切り替えると、升目の三角形の形が縁のとげになって見える
+                half3 faceNormal = normal;
+                normal = normalize(input.groundAndSky.xyz);
+                #endif
                 half4 groundMap = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
                 half3 albedo = groundMap.rgb;
 
@@ -317,13 +332,15 @@ Shader "Vastcore/RegionTerrain"
                 half open = 0.35 + 0.65 * input.color.r;
                 float3 sunFrom = input.positionWS;
                 #if defined(REGION_DIG_SURFACE) && defined(REGION_BIOME_SURFACE)
-                DigSurface dug = EvaluateDigSurface(TransformWorldToObject(input.positionWS), normal, input.surface,
-                    input.color.r, distance(input.positionWS, _WorldSpaceCameraPos));
+                half digSky = input.color.r * saturate(input.groundAndSky.w);
+                DigSurface dug = EvaluateDigSurface(TransformWorldToObject(input.positionWS), faceNormal, input.surface,
+                    digSky, distance(input.positionWS, _WorldSpaceCameraPos));
                 albedo = lerp(albedo, dug.albedo, dug.share);
                 shade = normalize(lerp(shade, dug.normalWS, dug.share));
                 surfaceOcclusion = lerp(surfaceOcclusion, dug.occlusion, dug.share);
                 specularWeight = lerp(specularWeight, dug.specular, dug.share);
                 roughness = lerp(roughness, dug.roughness, dug.share);
+                normal = normalize(lerp(normal, faceNormal, dug.share));
                 // 遠くの山の影は、真上の元の地面で調べる（格子は掘る前の高さを持つ）
                 sunFrom.y += max(0.0, input.surface.y);
                 #endif
@@ -342,7 +359,7 @@ Shader "Vastcore/RegionTerrain"
                 half3 indirectDiffuse = RegionIndirectDiffuse(shade, light.direction, sunlit, open)
                     * RegionMultiBounceAO(indirectAO, albedo);
                 #if defined(REGION_DIG_SURFACE) && defined(REGION_BIOME_SURFACE)
-                indirectDiffuse = lerp(indirectDiffuse, DigIndirect(shade, input.color.r) * RegionMultiBounceAO(indirectAO, albedo), dug.share);
+                indirectDiffuse = lerp(indirectDiffuse, DigIndirect(shade, digSky, SafeNormalize(_WorldSpaceCameraPos - input.positionWS)) * RegionMultiBounceAO(indirectAO, albedo), dug.share);
                 #endif
                 half3 color = albedo * (light.color * direct + indirectDiffuse);
 
