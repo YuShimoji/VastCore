@@ -349,7 +349,12 @@ namespace Vastcore.RegionMap
                     if (id.Ring != RegionChunkRing.Near)
                     {
                         groundPattern = (near.ChunkMeters, nearCell, RegionGenerator.RiverThreshold(nearResolution));
-                        sampleGroundSlope = (x, y) => SlopeAt(x, y, nearCell);
+                        float[] known = terrainData.FarGroundSlope;
+                        sampleGroundSlope = (x, y) =>
+                        {
+                            float saved = known != null ? known[x + y * n] : float.NaN;
+                            return float.IsNaN(saved) ? SlopeAt(x, y, nearCell) : saved;
+                        };
                     }
 
                     // Rock outcrops have a wider footprint than individual steep faces.
@@ -357,6 +362,7 @@ namespace Vastcore.RegionMap
                 }
                 albedo = RegionMapRenderer.Render(terrainData, plain, id.X * (n - 1), id.Z * (n - 1), sampleOutside,
                     groundPattern: groundPattern, sampleGroundSlope: sampleGroundSlope, sampleCoverSlope: sampleCoverSlope);
+                terrainData.FarGroundSlope = null;
                 albedoSize = terrainData.Resolution;
                 CopyPavedShare(terrainData, albedo);
                 if (streets != null) CoverUnderStreets(terrainData, n, cell, minEastM, minSouthM, streets, entrances);
@@ -986,6 +992,8 @@ namespace Vastcore.RegionMap
             };
             sampleOutside = (x, y) => heightAt(minEastM + x * (double)cell, minSouthM + y * (double)cell);
             sampleDetailHeight = (east, south, _) => heightAt(east, south);
+            // 生物群を決める傾きは、近景と同じ歩幅・同じ川床と湖底の高さで取る
+            float biomeStep = nearCell;
             // 川筋は近景の幅で地表色だけに反映し、遠景の地形と湖の水面は変えない。
             RegionDetailBuilder.WaterWindow window = WaterChannels
                 ? RegionDetailBuilder.BuildWaterWindow(region, minEastM, minSouthM, sizeMeters, rivers: true)
@@ -993,6 +1001,18 @@ namespace Vastcore.RegionMap
             float riverThreshold = RegionGenerator.RiverThreshold(region);
             data.WaterCoverage = new float[n * n];
 
+            float GroundAt(double worldX, double worldY)
+            {
+                WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
+                float ground = DetailHeight(SampleCoarseHeight(region.Height, coarse, qx, qy), region.Height, coarse, qx, qy,
+                    worldX, worldY, seed, coarseCell);
+                if (window != null && !window.Empty)
+                    RegionDetailBuilder.SampleWater(window, qx, qy, nearCell, ref ground, out _, out _, out _, out _, out _);
+                return Math.Max(0f, ground);
+            }
+
+            float[] groundSlope = data.FarGroundSlope = new float[n * n];
+            for (int i = 0; i < groundSlope.Length; i++) groundSlope[i] = float.NaN;
             bool useStateFar = RegionSurfaceState.Enabled;
             if (useStateFar)
             {
@@ -1014,14 +1034,14 @@ namespace Vastcore.RegionMap
                     float baseH = SampleCoarseHeight(region.Height, coarse, qx, qy);
                     float h = DetailHeight(baseH, region.Height, coarse, qx, qy, worldX, worldY, seed, coarseCell);
                     data.Height[idx] = h;
+                    float ground = h;
                     SampleGroundClimate(region, worldX, worldY, seed, qx, qy,
                         out data.Temperature[idx], out data.Moisture[idx], out data.Flow[idx]);
                     if (window != null && !window.Empty)
                     {
-                        float bed = h;
-                        var kind = RegionDetailBuilder.SampleWater(window, qx, qy, nearCell, ref bed,
+                        var kind = RegionDetailBuilder.SampleWater(window, qx, qy, nearCell, ref ground,
                             out float level, out _, out _, out _, out data.WaterCoverage[idx]);
-                        if (kind == RegionWaterKind.Lake) data.LakeDepth[idx] = Math.Max(0.05f, level - bed);
+                        if (kind == RegionWaterKind.Lake) data.LakeDepth[idx] = Math.Max(0.05f, level - ground);
                     }
                     else if (baseH > 0f)
                     {
@@ -1044,9 +1064,16 @@ namespace Vastcore.RegionMap
                         data.Wetness[idx] = st.Wetness;
                         data.Biome[idx] = RegionGenerator.LandBiomeWithExposure(data.Temperature[idx], data.Moisture[idx], h, qExp);
                     }
+                    else if (ground <= 0f) data.Biome[idx] = RegionBiome.Ocean;
+                    else if (data.LakeDepth[idx] > 0f) data.Biome[idx] = RegionBiome.Lake;
+                    else if (data.WaterCoverage[idx] > 0.5f) data.Biome[idx] = RegionBiome.River;
                     else
                     {
-                        data.Biome[idx] = region.Biome[src];
+                        // 近景（BuildDetailData）と同じ判定。広域の升の生物群をそのまま使うと、約 250 m の四角で近景と食い違う
+                        float gradX = (GroundAt(worldX + biomeStep, worldY) - GroundAt(worldX - biomeStep, worldY)) / (2f * biomeStep);
+                        float gradY = (GroundAt(worldX, worldY + biomeStep) - GroundAt(worldX, worldY - biomeStep)) / (2f * biomeStep);
+                        float slope = groundSlope[idx] = (float)Math.Sqrt(gradX * gradX + gradY * gradY);
+                        data.Biome[idx] = RegionGenerator.LandBiome(data.Temperature[idx], data.Moisture[idx], slope, ground);
                     }
                 }
             });

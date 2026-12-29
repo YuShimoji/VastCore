@@ -18,6 +18,7 @@ namespace Vastcore.RegionMap
             public Color32 Color;
             public Vector2 Uv;
             public Vector4 Biome;
+            public float Meadow;
 
             public static Vertex Lerp(Vertex a, Vertex b, float t)
             {
@@ -28,6 +29,7 @@ namespace Vastcore.RegionMap
                     Color = Color32.LerpUnclamped(a.Color, b.Color, t),
                     Uv = Vector2.LerpUnclamped(a.Uv, b.Uv, t),
                     Biome = Vector4.LerpUnclamped(a.Biome, b.Biome, t),
+                    Meadow = Mathf.LerpUnclamped(a.Meadow, b.Meadow, t),
                 };
             }
         }
@@ -70,7 +72,7 @@ namespace Vastcore.RegionMap
         internal sealed class MeshChannels
         {
             private readonly Vector3[] _positions, _normals;
-            private readonly Vector2[] _uv;
+            private readonly Vector2[] _uv, _meadow;
             private readonly Vector4[] _biome;
             private readonly Color32[] _colors;
 
@@ -80,6 +82,7 @@ namespace Vastcore.RegionMap
                 _positions = new Vector3[count];
                 _normals = new Vector3[count];
                 _uv = new Vector2[count];
+                _meadow = new Vector2[count];
                 _biome = new Vector4[count];
                 _colors = new Color32[count];
                 for (int i = 0; i < count; i++)
@@ -89,6 +92,7 @@ namespace Vastcore.RegionMap
                     _normals[i] = vertex.Normal;
                     _uv[i] = vertex.Uv;
                     _biome[i] = vertex.Biome;
+                    _meadow[i] = new Vector2(vertex.Meadow, 0f);
                     _colors[i] = vertex.Color;
                 }
             }
@@ -101,6 +105,7 @@ namespace Vastcore.RegionMap
                 mesh.SetNormals(_normals);
                 mesh.SetUVs(0, _uv);
                 mesh.SetUVs(2, _biome);
+                mesh.SetUVs(3, _meadow);
                 mesh.SetColors(_colors);
             }
         }
@@ -289,10 +294,12 @@ namespace Vastcore.RegionMap
             material.EnableKeyword("REGION_BIOME_SURFACE");
             // 地表の写真の質感は全部のチャンクが同じ組・同じ値で貼り、頂点の重みで混ぜる（チャンクの辺で質感を切り替えない。
             // 品質の盤 terrain.surface.layer_jump、DS-017 課題1）
+            // 草原の地面の絵も同じ：全部のチャンクに渡し、頂点の草原の割合（TEXCOORD3）で混ぜる
             if (RegionBiomeSurface.ChunkBindsSurface(data))
+            {
                 RegionSurfaceMaterials.BindBiomeSurfaces(material, RegionBiomeSurface.BlendSurfaceProfile());
-            if (profile.Biome == RegionBiome.Grassland)
-                RegionGrasslandCover.BindGround(material, (float)data.MinEastM, (float)data.MinSouthM);
+                RegionGrasslandCover.BindGround(material, data.MinEastM, data.MinSouthM);
+            }
 
             var filter = go.AddComponent<MeshFilter>();
             filter.sharedMesh = mesh;
@@ -472,10 +479,11 @@ namespace Vastcore.RegionMap
             }
 
             Vector4 biome = Vector4.zero;
+            float meadow = 0f;
             if (part.Data != null)
             {
                 RegionBiomeSurface.ComputeTerrainChannels(part.Data, source, part.Data.MesaContactHeight != null,
-                    out float bx, out float by, out float bz, out float bw);
+                    out float bx, out float by, out float bz, out float bw, out meadow);
                 biome = new Vector4(bx, by, bz, bw);
             }
 
@@ -492,6 +500,7 @@ namespace Vastcore.RegionMap
                         : (byte)((1f - Mathf.Clamp01(part.Rock[v])) * 255f),
                     (byte)(Mathf.Clamp01(part.Tint[v]) * 255f)),
                 Biome = biome,
+                Meadow = meadow,
             };
         }
 

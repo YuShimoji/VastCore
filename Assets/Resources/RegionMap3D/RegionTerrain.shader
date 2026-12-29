@@ -22,6 +22,8 @@ Shader "Vastcore/RegionTerrain"
         [HideInInspector][NoScaleOffset] _SedimentMap ("Sediment maps (deposit, wash, scree, coarse)", 2D) = "black" {}
         [HideInInspector] _SedimentRect ("Sediment map placement", Vector) = (0, 0, 0, 0)
         [HideInInspector] _GrasslandSurface ("Grassland coordinates", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _GroundPhotoPhase ("Turf photo phase at the origin", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _SubsoilPhotoPhase ("Soil photo phase at the origin", Vector) = (0, 0, 0, 0)
         [HideInInspector] _GrasslandTrail ("Sample trail anchor", Vector) = (0, 0, 0, 0)
         [HideInInspector][NoScaleOffset] _MeadowFarCanopy ("Meadow far canopy", 2D) = "white" {}
         [HideInInspector][NoScaleOffset] _WoodlandTrailRows ("Woodland trail footprint", 2D) = "black" {}
@@ -93,6 +95,8 @@ Shader "Vastcore/RegionTerrain"
                 half _SurfaceStateExposure;
                 float4 _SedimentRect;   // 土砂の地図の置き場所（RegionSedimentLayers）。z が 0 なら地図なし
                 float4 _GrasslandSurface;
+                float4 _GroundPhotoPhase;
+                float4 _SubsoilPhotoPhase;
                 float4 _GrasslandTrail;
                 float4 _WoodlandTrail;
                 float4 _RegionBiomeParams;
@@ -122,6 +126,7 @@ Shader "Vastcore/RegionTerrain"
                 float2 uv : TEXCOORD0;
                 float4 surface : TEXCOORD1;
                 float4 biomeSurface : TEXCOORD2;
+                float2 meadowShare : TEXCOORD3;
                 half4 color : COLOR;
             };
 
@@ -134,6 +139,7 @@ Shader "Vastcore/RegionTerrain"
                 half4 color : COLOR;
                 float4 surface : TEXCOORD4;
                 float4 biomeSurface : TEXCOORD5;
+                half meadowShare : TEXCOORD6;
             };
 
             Varyings Vert(Attributes input)
@@ -147,6 +153,7 @@ Shader "Vastcore/RegionTerrain"
                 output.color = input.color;
                 output.surface = input.surface;
                 output.biomeSurface = input.biomeSurface;
+                output.meadowShare = input.meadowShare.x;
                 return output;
             }
 
@@ -205,7 +212,7 @@ Shader "Vastcore/RegionTerrain"
                     BiomeSurfaceExtra bExtra;
                     half coastalRock = _CoastalRockDetail > 0.5h ? max(rock, input.biomeSurface.x) : rock;
                     half3 biomeAlbedo = EvaluateBiomeSurface(
-                        input.positionWS, normal, coastalRock, albedo, input.biomeSurface, input.color.a, input.color.r, biomeDist, bExtra);
+                        input.positionWS, normal, coastalRock, albedo, input.biomeSurface, input.meadowShare, input.color.a, input.color.r, biomeDist, bExtra);
                     if (_CoastalRockDetail > 0.5h)
                     {
                         half wet = saturate(input.biomeSurface.y);

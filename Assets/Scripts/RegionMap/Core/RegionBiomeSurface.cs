@@ -189,9 +189,16 @@ namespace Vastcore.RegionMap
         public static void ComputeTerrainChannels(RegionData data, int i, bool hasSandstone,
             out float grass, out float moisture, out float subsoil, out float weight)
         {
+            ComputeTerrainChannels(data, i, hasSandstone, out grass, out moisture, out subsoil, out weight, out _);
+        }
+
+        /// <summary>meadow は草原である割合（0..1、TEXCOORD3）。草原の地面の絵と草の葉をこの割合で混ぜる。</summary>
+        public static void ComputeTerrainChannels(RegionData data, int i, bool hasSandstone,
+            out float grass, out float moisture, out float subsoil, out float weight, out float meadow)
+        {
             if (data == null || data.Height == null || i < 0 || i >= data.Height.Length)
             {
-                grass = moisture = subsoil = weight = 0f;
+                grass = moisture = subsoil = weight = meadow = 0f;
                 return;
             }
 
@@ -200,7 +207,7 @@ namespace Vastcore.RegionMap
             bool flooded = h <= 0f || (data.LakeDepth != null && data.LakeDepth[i] > 0f) || water >= 0.85f;
             if (flooded)
             {
-                grass = moisture = subsoil = weight = 0f;
+                grass = moisture = subsoil = weight = meadow = 0f;
                 return;
             }
 
@@ -210,7 +217,7 @@ namespace Vastcore.RegionMap
                 : 0f;
 
             moisture = RegionNoise.Clamp01((data.Moisture[i] - 0.14f) / 0.46f);
-            BlendedSurface(data.Temperature[i], data.Moisture[i], h, hasSandstone, out float veg, out float blendedBase);
+            BlendedSurface(data.Temperature[i], data.Moisture[i], h, hasSandstone, out float veg, out float blendedBase, out meadow);
             float wetFade = 1f - RegionNoise.Clamp01(water);
             float structure = data.StructureCoverage != null ? data.StructureCoverage[i] : 0f;
             float nonUrban = 1f - RegionNoise.Clamp01(structure);
@@ -232,6 +239,9 @@ namespace Vastcore.RegionMap
         private static readonly float[] BlendDt = { 0f, -2.4f, 2.4f, -1.2f, 1.2f, -2.0f, 2.0f, -0.6f, 0.6f };
         private static readonly float[] BlendDm = { 0f, 0.03f, -0.03f, -0.07f, 0.07f, 0.05f, -0.05f, 0.09f, -0.09f };
         private static readonly float[] BlendDh = { 0f, 3f, -3f, -6f, 6f, 1.5f, -1.5f, 4.5f, -4.5f };
+        // 海岸と内陸の境（高さ）は、9 組のそれぞれの中でも ±3 m で連続に混ぜる。急な海岸では隣の頂点まで 3 m 以上上がり、
+        // 段々のままだと一度に 3 組が切り替わる
+        private const float CoastBlend = 3f;
 
         /// <summary>
         /// 植生の量（0..1）と写真の質感の基の重みを、生物群の境で 1 頂点で跳ばずに漸移させた値。判定の入力を少しずつ
@@ -240,20 +250,38 @@ namespace Vastcore.RegionMap
         /// 細かく揺れ、岩の生物群が 1 頂点ずつ切り替わる。急な所の岩はシェーダーの面の傾きと頂点の岩の量（崖の質感）で連続に出す。
         /// </summary>
         public static void BlendedSurface(float temperature, float moisture, float height, bool hasSandstone,
-            out float vegetation, out float baseWeight)
+            out float vegetation, out float baseWeight, out float meadow)
         {
-            float veg = 0f, weight = 0f;
+            float veg = 0f, weight = 0f, grassland = 0f;
             for (int k = 0; k < BlendDt.Length; k++)
             {
                 float t = temperature + BlendDt[k], m = moisture + BlendDm[k];
-                RegionBiome b = RegionGenerator.LandBiome(t, m, 0f, height + BlendDh[k]);
-                veg += BiomeVegetationFactor(b, moisture, temperature);
+                float inland = RegionNoise.Clamp01((height + BlendDh[k] - RegionGenerator.CoastHeight) / (2f * CoastBlend) + 0.5f);
+                if (inland > 0f) Add(RegionGenerator.LandBiome(t, m, 0f, float.MaxValue), inland);
+                if (inland < 1f) Add(RegionGenerator.LandBiome(t, m, 0f, 0f), 1f - inland);
+            }
+
+            void Add(RegionBiome b, float share)
+            {
+                veg += share * BiomeVegetationFactor(b, moisture, temperature);
+                if (b == RegionBiome.Grassland) grassland += share;
                 // 砂岩の描き方の所は 0（今の砂岩の描画と同じ）、砂漠は 0.65
                 bool sandstoneOwned = hasSandstone && (b == RegionBiome.Desert || b == RegionBiome.Rock);
-                weight += sandstoneOwned || b == RegionBiome.Snow ? 0f : (b == RegionBiome.Desert && !hasSandstone ? 0.65f : 1f);
+                weight += share * (sandstoneOwned || b == RegionBiome.Snow ? 0f : (b == RegionBiome.Desert && !hasSandstone ? 0.65f : 1f));
             }
             vegetation = veg / BlendDt.Length;
             baseWeight = weight / BlendDt.Length;
+            meadow = grassland / BlendDt.Length;
+        }
+
+        /// <summary>
+        /// 草の葉を植える割合。地面の草原の絵と同じ「草原である割合」で、水の中は 0。岩の生物群かどうかは呼び出し側で見る。
+        /// </summary>
+        public static float MeadowShareAt(RegionData data, int i)
+        {
+            if (data.Height[i] <= 0f || (data.LakeDepth != null && data.LakeDepth[i] > 0f) || !IsLandBiome(data.Biome[i])) return 0f;
+            BlendedSurface(data.Temperature[i], data.Moisture[i], data.Height[i], data.MesaContactHeight != null, out _, out _, out float meadow);
+            return meadow;
         }
 
         /// <summary>
@@ -344,6 +372,16 @@ namespace Vastcore.RegionMap
         }
 
         /// <summary>
+        /// 原点 <paramref name="metres"/> での地面の写真の位相（絵の周期で割った余り、0〜1）。世界座標は 20 万 m に届き、
+        /// 32 ビットのまま縮尺を掛けると写真が 1.6 cm の升目になるので、余りだけを倍精度で出してシェーダーへ渡す。
+        /// </summary>
+        public static float PhotoPhase(double metres, double repeatsPerMetre)
+        {
+            double turns = metres * repeatsPerMetre;
+            return (float)(turns - Math.Floor(turns));
+        }
+
+        /// <summary>
         /// ストリーミングのチャンクが地表の素材に使うバイオーム。草原が少しでも入るチャンクは草原の地表を持ち、
         /// 草の被覆は頂点ごとの草地度合いで混ぜる。中心の1点で決めると、隣のチャンクとの境に直線の継ぎ目が出る。
         /// </summary>
@@ -356,9 +394,9 @@ namespace Vastcore.RegionMap
             return grassland * 100 >= data.Biome.Length ? RegionBiome.Grassland : primary;
         }
 
-        // RegionBiomeSurface.hlsl の meadowMask。BindGround は草原プロファイルだけで有効。
-        internal static float MeadowMask(bool enabled, float grass) =>
-            enabled ? RegionNoise.Smooth(0.40f, 0.65f, grass) : 0f;
+        // RegionBiomeSurface.hlsl の meadowMask。BindGround はチャンクの生物群に依らず有効で、混ぜる量は頂点の草原の割合だけで決まる。
+        internal static float MeadowMask(bool enabled, float meadow) =>
+            enabled ? RegionNoise.Clamp01(meadow) : 0f;
 
         /// <summary>地表の素材の種類の数（重みの配列の長さ）。</summary>
         public const int SurfaceMaterialCount = 16;
@@ -373,11 +411,11 @@ namespace Vastcore.RegionMap
         {
             Array.Clear(weights, 0, weights.Length);
             int i = vx + vz * chunk.Resolution;
-            float textured = 0f, grass = 0f;
+            float textured = 0f, grass = 0f, meadowShare = 0f;
             if (ChunkBindsSurface(chunk) && chunk.TerrainData != null)
                 ComputeTerrainChannels(chunk.TerrainData, i, chunk.TerrainData.MesaContactHeight != null,
-                    out grass, out _, out _, out textured);
-            float meadow = MeadowMask((chunk.BiomeSurface?.Biome ?? chunk.PrimaryBiome) == RegionBiome.Grassland, grass);
+                    out grass, out _, out _, out textured, out meadowShare);
+            float meadow = MeadowMask(ChunkBindsSurface(chunk), meadowShare);
             weights[3] = textured * meadow;
             weights[0] = textured * (1f - meadow) * grass;
             weights[1] = textured * (1f - meadow) * (1f - grass);

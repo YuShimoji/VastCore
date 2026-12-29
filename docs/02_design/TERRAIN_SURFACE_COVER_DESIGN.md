@@ -191,13 +191,13 @@ dotnet artifacts/quality-probe/bin/Release/net9.0/QualityProbe.dll --seed 9 --mo
 
 | 見え方 | 原因 | 場所 |
 |---|---|---|
-| 境でくっきり切れる | 草原の地面の絵を、草原の頂点が1%以上あるチャンクにだけ入れる。混ぜる量は草地度合いだけで決まるので、森（0.85以上）の頂点にも掛かる。1節の合格後も、隣のチャンクで512 mの直線に切れうる（コードからの特定。画面での再現は VGS-001） | `RegionChunkView`（`BindGround`）、`RegionBiomeSurface.ChunkSurfaceBiome`、`RegionBiomeSurface.hlsl` の `meadowMask` |
+| 境でくっきり切れる | 直した（VGS-003）。草原の絵は全チャンクに渡し、頂点の草原の割合（`BlendedSurface` の9組、海岸の高さは連続）で混ぜる。写真の座標は原点の余りだけを倍精度で渡す（世界座標のままだと1.6 cmの升目になる） | `RegionChunkView`（`BindGround`）、`RegionBiomeSurface`、`RegionBiomeSurface.hlsl` |
 | 測定は合格なのに切れる | VGS-002 前は `SurfaceWeightsAt` が芝・土・焼いた色しか数えなかった | `RegionBiomeSurface.cs` |
 | 草・小物も辺で変わる | 生態プロファイルをチャンクごとに1つ選ぶ | `RegionChunkStreamer.cs`、`RegionPropView.cs` |
 | 灰色の岩がぼけて塗られる | 岩の判定が4か所で別の傾き（0.42／0.3〜0.85／0.45〜1.05／約0.84〜1.6）。形に岩棚も崩れも無い | `LandBiome`、`SatelliteLand`、`BuildMeshPart`、`RegionTerrain.shader` |
 | 丸い丘が続く | 高さが補間＋ノイズの和。筋の3段が同じ元の傾きを使うので枝分かれしない | `RegionChunkBuilder.DetailHeight` |
-| 通常入口はさらに平ら | `region-map.ps1 -Mode play` は `-terrainRelief` を渡さず0。品質測定と探索版は1 | `scripts/region-map.ps1` |
-| 遠景と近景が食い違う | 遠景は生物群を最寄りの250 m升、気温・湿りをゆがめ無しで読む | `RegionChunkData.BuildFarData` |
+| 通常入口はさらに平ら | 済み（5451dfbd）。play・explore とも品質測定と同じ1 | `scripts/region-map.ps1` |
+| 遠景と近景が食い違う | 直した（VGS-003）。遠景も近景と同じゆがみ・補間・高さで生物群を読む | `RegionChunkData.BuildFarData` |
 
 ### 7.2 状態の値 `RegionSurfaceState`（Core、Unity に依らない）
 
@@ -256,6 +256,8 @@ dotnet artifacts/quality-probe/bin/Release/net9.0/QualityProbe.dll --seed 9 --mo
 本人の選択は「草原と岩の斜面」。seed 49 の X30.2 Y77.5 付近に、丸い丘・灰色の塗り・途切れる草が1画面で出ている。
 
 - 固定3視点（足元・斜面・遠景）を最初に決め、以後の全カードが同じ視点の前後を残す。
+- 視点（東m,南m／目の高さm／向き°・下向き°、画角55）：足元 77312,198400／1.7／270・22、斜面 同／1.7／195・4、遠景 同／3／0・2、境目 79020,201216／6／90・12。
+- 切れ目→原因：草と岩の縁＝傾き0.42で絵と草が同時に替わる（形は連続）。草原と森の直線＝7.1の1行目。草の葉の終わり＝近景の外辺。近景と中景の段は最大4.1 m。詳細は [VGS-001](../../board/cards/VGS-001.md)。
 - 測定の合格と、画面で差が見えることの両方を満たして閉じる。
 - 見た目の合否は本人が、形・絵・岩と土砂・植生を分けて決める（VGS-014）。合格するまで他のバイオームと名所（LOC-003〜010）へ広げない。
 
@@ -268,7 +270,7 @@ dotnet artifacts/quality-probe/bin/Release/net9.0/QualityProbe.dll --seed 9 --mo
 | 課題 | 基準 id（指標） | 測り方 | 合格線（warn／fail） | 今の値 |
 |---|---|---|---|---|
 | 1 主 | `terrain.surface.layer_jump`（`surface.layer_jump`） | 隣り合う頂点の芝・土・焼いた色・草原の絵の重みの差の最大（辺を含む） | ≤0.25／≤0.5 | 1.0、9/59 不合格 |
-| 7 境 | `terrain.surface.meadow_edge` | 共有頂点の草原の絵の重みの最大差。草原チャンクだけ写真の重み×smoothstep(0.40,0.65,草地度) | ≤0.25／≤0.5 | 1.0、9/59（東102400 m・南165888 mで0と1） |
+| 7 境 | `terrain.surface.meadow_edge` | 共有頂点の草原の絵の重みの最大差。写真の重み×草原の割合 | ≤0.25／≤0.5 | 1.0、9/59（東102400 m・南165888 mで0と1） |
 | 7 散布 | `ecology.scatter.boundary_jump` | プロファイルが変わる辺の両側32 m。層ごとの個数差÷多い側の最大（多い側10個以上）。全層の差は個/haでも出す | ≤0.25／≤0.5（仮） | 1.0、12/43。切替25/172辺 |
 | 7 遠景 | `terrain.surface.far_color` | 遠景頂点と同じ座標で近景の最寄り頂点を読み、RGB絶対差を平均。生物群の不一致率も記録 | ≤8／≤15 | 最大30.08、20/43。生物群は最大58.26% |
 | 7 岩 | `terrain.cover.rock_disagreement` | 陸で生物群が岩か、衛星色・メッシュ・通常シェーダーの岩の重みが0.5以上かを比較。4判定が割れる割合 | 0／0 | 最大51.74%、43/43 |
@@ -300,11 +302,11 @@ dotnet artifacts/quality-probe/bin/Release/net9.0/QualityProbe.dll --seed 9 --mo
 
 ## カード（取る順）
 
-VCQ-020〜022 は済み（測定・散布・芝と土の境目）。続きは VGS-001〜021 で、内容と終わりの条件は各カードが持つ。順番は依存で決まる（`priority` は VCQ の札だけ品質の盤の順で書き換わる）。
+VCQ-020〜022 は済み（測定・散布・芝と土の境目）。続きは VGS-001〜024 で、内容と終わりの条件は各カードが持つ。順番は依存で決まる（`priority` は VCQ の札だけ品質の盤の順で書き換わる）。
 
 | 区切り | カード |
 |---|---|
 | 測る・見える境を直す | [VGS-001](../../board/cards/VGS-001.md) 固定視点と「切断」の切り分け → [VGS-002](../../board/cards/VGS-002.md) 測定の穴 → [VGS-003](../../board/cards/VGS-003.md) 地面の絵・[VGS-004](../../board/cards/VGS-004.md) 散布の境 |
 | 土台を決める | VGS-005 本節の仕様（済み）→ [VGS-006](../../board/cards/VGS-006.md) 状態の値。[VGS-007](../../board/cards/VGS-007.md) 形の比較 → [VGS-008](../../board/cards/VGS-008.md) 決定。VCQ-007・015 山の規模 |
-| 最初の場所 | [VGS-009](../../board/cards/VGS-009.md) 形・[VGS-010](../../board/cards/VGS-010.md) 絵・[VGS-011](../../board/cards/VGS-011.md) 部品 → [VGS-012](../../board/cards/VGS-012.md) 配置 → [VGS-013](../../board/cards/VGS-013.md) 計測 → [VGS-014](../../board/cards/VGS-014.md) 本人の合否 |
+| 最初の場所 | [VGS-009](../../board/cards/VGS-009.md) 形・[VGS-022](../../board/cards/VGS-022.md) 読込→[VGS-024](../../board/cards/VGS-024.md) 海岸→[VGS-023](../../board/cards/VGS-023.md) 露出→[VGS-010](../../board/cards/VGS-010.md) 絵・[VGS-011](../../board/cards/VGS-011.md) 部品 → [VGS-012](../../board/cards/VGS-012.md) 配置 → [VGS-013](../../board/cards/VGS-013.md) 計測 → [VGS-014](../../board/cards/VGS-014.md) 本人の合否 |
 | 広げる | VGS-015〜018 森・寒冷・海岸・乾燥、[VGS-019](../../board/cards/VGS-019.md) 2D拡大図、[VGS-020](../../board/cards/VGS-020.md) 名所の据え付け、[VGS-021](../../board/cards/VGS-021.md) 次の充実化の順 |

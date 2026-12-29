@@ -138,6 +138,51 @@ namespace Vastcore.Tests.EditMode
         }
 
         [Test]
+        public void GroundPhoto_KeepsItsPhaseAcrossChunkEdgesFarFromTheOrigin()
+        {
+            const float scale = 1f / 2.7f;
+            foreach (double coarse in new[] { 1.0, 0.29, 0.31 })
+                foreach (double size in new[] { 512.0, 1536.0, 6144.0 })
+                    foreach (double origin in new[] { 0.0, 79360.0, 201216.0, 249344.0 })
+                    {
+                        float left = (float)size * (scale * (float)coarse) + RegionBiomeSurface.PhotoPhase(origin, scale * coarse);
+                        float right = RegionBiomeSurface.PhotoPhase(origin + size, scale * coarse);
+                        double turns = left - right;
+                        Assert.That(turns - Math.Round(turns), Is.EqualTo(0.0).Within(1e-3), $"{origin} + {size}, {coarse}");
+                    }
+        }
+
+        [TestCase(14f, 0.32f, 1f)] // 草原の中
+        [TestCase(14f, 0.80f, 0f)] // 森
+        [TestCase(26f, 0.32f, 0f)] // サバンナ
+        [TestCase(5.5f, 0.70f, 0f)] // タイガ
+        public void MeadowShare_CoversGrasslandOnly(float temperature, float moisture, float expected)
+        {
+            RegionBiomeSurface.BlendedSurface(temperature, moisture, 200f, false, out _, out _, out float share);
+            Assert.That(share, Is.EqualTo(expected).Within(1e-6f));
+        }
+
+        [Test]
+        public void MeadowShare_ChangesGraduallyAcrossTheForestAndASteepShore()
+        {
+            float before = 1f;
+            for (float moisture = 0.32f; moisture < 0.60f; moisture += 0.001f)
+            {
+                RegionBiomeSurface.BlendedSurface(14f, moisture, 200f, false, out _, out _, out float share);
+                Assert.That(share, Is.LessThanOrEqualTo(before + 1e-6f));
+                Assert.That(before - share, Is.LessThan(0.12f), $"moisture {moisture}");
+                before = share;
+            }
+            Assert.That(before, Is.EqualTo(0f));
+            for (float height = 0f; height < 24f; height += 0.5f)
+            {
+                RegionBiomeSurface.BlendedSurface(14f, 0.32f, height, false, out _, out _, out float low);
+                RegionBiomeSurface.BlendedSurface(14f, 0.32f, height + 3f, false, out _, out _, out float high);
+                Assert.That(high - low, Is.InRange(-1e-6f, 0.25f), $"height {height}");
+            }
+        }
+
+        [Test]
         public void ChunkBuilder_AdjacentNearChunks_HaveSeamlessSharedEdgeAndFastBuild()
         {
             RegionData region = GetTestRegion();
