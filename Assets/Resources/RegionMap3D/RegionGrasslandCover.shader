@@ -207,11 +207,31 @@ Shader "Vastcore/RegionGrasslandCover"
             }
             #endif
 
+            // 掘って地面が無くなった所（RegionDigSite）。値は掘った縁までの距離（-1〜1 m を 0〜1 に）。掘れる場所が無ければ rect.w は 0
+            TEXTURE2D(_RegionDigMask);
+            SAMPLER(sampler_RegionDigMask);
+            float4 _RegionDigMaskRect;
+
+            bool GrasslandDugAway(float3 rootWS)
+            {
+                if (_RegionDigMaskRect.w < 0.5) return false;
+                float2 uv = float2(rootWS.x - _RegionDigMaskRect.x, _RegionDigMaskRect.y - rootWS.z) * _RegionDigMaskRect.z;
+                if (any(uv < 0.0) || any(uv > 1.0)) return false;
+                return SAMPLE_TEXTURE2D_LOD(_RegionDigMask, sampler_RegionDigMask, uv, 0).r < 0.52;
+            }
+
             Varyings Vert(Attributes input)
             {
                 float3 root = input.rootAndLayer.xyz;
                 float3 offset = input.positionOS.xyz - root;
                 float3 rootWS = TransformObjectToWorld(root);
+                if (GrasslandDugAway(rootWS))
+                {
+                    // 1 点につぶして描かない（根が同じ頂点は同じ答えになるので、葉が伸びて残らない）
+                    Varyings gone = (Varyings)0;
+                    gone.positionCS = float4(0.0, 0.0, -10.0, 1.0);
+                    return gone;
+                }
                 float eyeDistance = distance(rootWS, _WorldSpaceCameraPos);
                 offset += GrasslandWindBend(rootWS, offset.y, eyeDistance);
                 float layer = input.rootAndLayer.w;

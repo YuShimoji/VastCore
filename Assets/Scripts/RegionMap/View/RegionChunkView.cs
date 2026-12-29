@@ -466,7 +466,7 @@ namespace Vastcore.RegionMap
             return mesh;
         }
 
-        private static Vertex ReadVertex(RegionChunkData chunk, int v)
+        internal static Vertex ReadVertex(RegionChunkData chunk, int v)
         {
             RegionLookPart part = chunk.MeshPart;
             int n = chunk.Resolution;
