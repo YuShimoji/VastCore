@@ -3,6 +3,8 @@
 //   Unity -batchmode -projectPath <copy> -executeMethod PlateModelCheck.Run -quit    (PLATE_OUT = folder for report.json and pictures)
 // Folder per model: Assets/_PlateCheck/<id>/ with <id>.fbx, <id>_BaseColor|Normal|Mask.png and cameras.txt
 // (one line per view: name width height focalPx eye(3) forward(3) up(3), Blender axes, metres).
+// VIM-002: every view is shot twice with the same camera, model and material: __before (the light of VIM-001) and __after (warm overcast daylight).
+// Optional <id>/light.txt = "r g b": light gain of the after set (exposure and white balance per model, measured against the reference plate).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -55,10 +57,21 @@ public static class PlateModelCheck
 
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         RenderSettings.ambientMode = AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.55f, 0.57f, 0.6f);
         RenderSettings.fog = false;
         var sun = new GameObject("Sun").AddComponent<Light>();
-        sun.type = LightType.Directional; sun.intensity = 1.1f; sun.shadows = LightShadows.Soft;
+        sun.type = LightType.Directional; sun.shadows = LightShadows.Soft;
+        Color gain = Color.white;
+        string gainFile = folder + "/light.txt";
+        if (File.Exists(gainFile)) { float[] g = File.ReadAllText(gainFile).Split((char[])null, StringSplitOptions.RemoveEmptyEntries).Select(t => float.Parse(t, CultureInfo.InvariantCulture)).ToArray(); gain = new Color(g[0], g[1], g[2]); }
+        Action<string> light = set =>
+        {
+            if (set == "before") { RenderSettings.ambientLight = new Color(0.55f, 0.57f, 0.6f); sun.color = Color.white; sun.intensity = 1.1f; sun.shadowStrength = 1f; }
+            else
+            {   // warm overcast daylight: weaker, warmer sun, more sky fill, softer shadow; per-model gain from light.txt
+                RenderSettings.ambientLight = Mul(new Color(0.60f, 0.575f, 0.52f), gain);
+                sun.color = Mul(new Color(1f, 0.95f, 0.87f), gain); sun.intensity = 1.0f; sun.shadowStrength = 0.7f;
+            }
+        };
         sun.transform.rotation = Quaternion.LookRotation(Axes(0.45f, 0.75f, -0.75f));
 
         var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(stem + ".fbx"));
@@ -79,15 +92,17 @@ public static class PlateModelCheck
         camera.backgroundColor = Color.magenta;
         camera.nearClipPlane = 0.1f; camera.farClipPlane = 3000f;
         var shots = new List<string>();
+        foreach (string set in new[] { "before", "after" })
         foreach (string line in File.ReadAllLines(stem.Substring(0, stem.Length - id.Length) + "cameras.txt").Where(l => l.Trim().Length > 0))
         {
+            light(set);
             string[] p = line.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
             float[] v = p.Skip(1).Select(s => float.Parse(s, CultureInfo.InvariantCulture)).ToArray();
             int w = (int)v[0], h = (int)v[1];
             camera.fieldOfView = 2f * Mathf.Atan(h / (2f * v[2])) * Mathf.Rad2Deg;
             camera.transform.SetPositionAndRotation(Axes(v[3], v[4], v[5]), Quaternion.LookRotation(Axes(v[6], v[7], v[8]), Axes(v[9], v[10], v[11])));
-            Shoot(camera, w, h, Path.Combine(output, id + "_" + p[0] + ".png"));
-            shots.Add("\"" + p[0] + "\"");
+            Shoot(camera, w, h, Path.Combine(output, id + "_" + p[0] + "__" + set + ".png"));
+            shots.Add("\"" + p[0] + "__" + set + "\"");
         }
         return "{\"id\":\"" + id + "\",\"sizeM\":[" + N(box.size.x) + "," + N(box.size.y) + "," + N(box.size.z) + "],\"minM\":[" + N(box.min.x) + "," + N(box.min.y) + "," + N(box.min.z) + "],\"lodGroup\":" + (group == null ? 0 : group.lodCount)
             + ",\"shader\":\"" + material.shader.name + "\",\"shaderSupported\":" + Flag(material.shader.isSupported) + ",\"texture\":[" + colour.width + "," + colour.height + "],\"levels\":[" + string.Join(",", levels) + "],\"views\":[" + string.Join(",", shots) + "]}";
@@ -95,6 +110,7 @@ public static class PlateModelCheck
 
     // Blender (Z up, right-handed) through FBX to Unity (Y up, left-handed)
     static Vector3 Axes(float x, float y, float z) => new Vector3(-x, z, -y);
+    static Color Mul(Color a, Color b) => new Color(a.r * b.r, a.g * b.g, a.b * b.b, 1f);
     static string N(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
     static string Flag(bool b) => b ? "true" : "false";
 
