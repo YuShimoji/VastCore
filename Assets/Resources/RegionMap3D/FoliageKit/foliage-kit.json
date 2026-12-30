@@ -1,0 +1,23 @@
+{
+  "binds": [
+    {"catalogId": "nat_meadow_broadleaf", "kits": ["kit_oak", "kit_beech"], "scale": 0.62},
+    {"catalogId": "nat_meadow_wind_broadleaf", "kits": ["kit_oak"], "scale": 0.52},
+    {"catalogId": "nat_meadow_thicket", "kits": ["kit_hazel"], "scale": 0.65},
+    {"catalogId": "nat_meadow_cushion", "kits": ["kit_heath"], "scale": 0.9},
+    {"catalogId": "nat_meadow_leafy_shrub", "kits": ["kit_hazel"], "scale": 0.45},
+    {"catalogId": "nat_meadow_shrub", "kits": ["kit_fern", "kit_hazel"], "scale": 0.8},
+    {"catalogId": "nat_alpine_conifer", "kits": ["kit_fir"], "scale": 0.9, "clumps": [
+      {"variant": "nat_alpine_conifer__far_fir_ridge_14", "count": 9, "lengthM": 42, "widthM": 15},
+      {"variant": "nat_alpine_conifer__far_fir_stand_9", "count": 7, "lengthM": 23, "widthM": 20}]},
+    {"catalogId": "nat_riparian_fir", "kits": ["kit_fir"], "scale": 0.55},
+    {"catalogId": "nat_forest_fern", "kits": ["kit_fern"], "scale": 0.6}
+  ],
+  "kits": [
+    {"id": "kit_beech", "variants": 3, "wind": 0.07, "translucency": 0.7, "lod1M": 45, "lod2M": 150, "bark": {"r": 1.15, "g": 1.2, "b": 1.2, "a": 1}},
+    {"id": "kit_oak", "variants": 3, "wind": 0.06, "translucency": 0.6, "lod1M": 45, "lod2M": 150, "bark": {"r": 0.95, "g": 0.95, "b": 0.92, "a": 1}},
+    {"id": "kit_fir", "variants": 3, "wind": 0.04, "translucency": 0.25, "lod1M": 45, "lod2M": 150, "bark": {"r": 1.0, "g": 0.86, "b": 0.78, "a": 1}},
+    {"id": "kit_hazel", "variants": 4, "wind": 0.05, "translucency": 0.7, "lod1M": 18, "lod2M": 55, "bark": {"r": 1.0, "g": 0.95, "b": 0.88, "a": 1}},
+    {"id": "kit_heath", "variants": 4, "wind": 0.02, "translucency": 0.4, "lod1M": 12, "lod2M": 40, "bark": {"r": 0.8, "g": 0.75, "b": 0.7, "a": 1}},
+    {"id": "kit_fern", "variants": 4, "wind": 0.03, "translucency": 0.7, "lod1M": 18, "lod2M": 45, "bark": {"r": 0.7, "g": 0.8, "b": 0.5, "a": 1}}
+  ]
+}

@@ -328,4 +328,5 @@ Props Proof は同じ配置に `DS011_Props_Proof`（仮形状）と `DS011_Prop
 - 経路は `reuse`→`cc0`→`recipe` の順。`cc0` は Poly Haven と ambientCG。承認済みの取得12点は [VPR-008](../../board/cards/VPR-008.md)。それ以外と岩・崖は取得前に本人へ聞く。有料・クラウド生成は使わない。
 - 散布は `Biomes/*.json` の層のまま。層に `mix`（`[{ "catalogId": "...", "weight": 1.0 }]`）だけ足す。無ければ今の選び方。
 - 草原の距離分担：0〜18 m 立体の草と草花、18〜60 m 同じ根元の簡略株、60〜150 m 群落の低い塊と低木、150 m〜 地表と木の遠景（株は置かない）。
+- 木・低木・シダの量産形式は葉束キット（[VPR-018](../../board/cards/VPR-018.md)、`candidate`）。種ごとの JSON（`Assets/Art/FoliageKits/`）を `scripts/blender/foliage_kit.py` で葉束の絵と LOD3段にする。置く位置は変えず、対応・倍率・切替距離は `FoliageKit/foliage-kit.json`、表示は `-foliageKit true`（既定は切）。
 - 作業は [VPR-001〜012](../../board/cards/VPR-001.md)。次のバイオームは草原の自動判定（VPR-012）の後に、不足の大きい順で決める。

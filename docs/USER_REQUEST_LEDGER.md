@@ -267,6 +267,12 @@
 
   反映：指摘を [complaints.json](quality/complaints.json) の C-20261230-1・2 に登録、[制作ループ](quality/README.md#制作ループ)、[VPR-011](../board/cards/VPR-011.md)。「バラン」を通常ダイブの中・遠景の草（`BuildMeadowTurf`・`BuildMeadowPanicleLod`・`BuildMeadowClump`）と読んだのは開発担当の解釈。
 
+- 2026-12-30（散布の見た目と量産形式）。本人原文：
+
+  > このセッション系統では、散布システムの見た目などあまりにもプレースホルダーとして頼りないので、これの洗練化を進めてください。コストパフォーマンスに優れ、量産可能な形式を探して下さい。
+
+  反映：木・低木・シダの葉束キット（[DS-011 10.5節](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md)、[VPR-018](../board/cards/VPR-018.md)）。見た目の採否は本人待ち。
+
 ## Standing Reporting Preferences
 
 - Use Japanese for normal project reports.

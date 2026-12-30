@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "kit_fern",
+  "nameJa": "シダの株",
+  "seed": 5601,
+  "variants": 4,
+  "shape": "ovate",
+  "leafCm": 3.4,
+  "widthScale": 0.85,
+  "tileM": 0.8,
+  "color": [
+    0.06,
+    0.112,
+    0.026
+  ],
+  "tilt": 0.12,
+  "fold": 0.1,
+  "droop": 0.1,
+  "hueJitter": 0.1,
+  "twigColor": [
+    0.16,
+    0.17,
+    0.06
+  ],
+  "spray": {
+    "arrange": "frond",
+    "side": 24,
+    "angle": 72,
+    "reach": 0.3,
+    "gap": 0.33,
+    "leafAngle": 66,
+    "bare": 0.13
+  },
+  "barkMaterial": "broadleaf_bark",
+  "lods": [
+    {
+      "maxM": 18,
+      "keep": 1.0,
+      "scale": 1.0,
+      "grid": [
+        4,
+        2
+      ],
+      "wood": -1,
+      "woodStep": 1,
+      "sides": 3
+    },
+    {
+      "maxM": 45,
+      "keep": 0.6,
+      "scale": 1.1,
+      "grid": [
+        2,
+        2
+      ],
+      "wood": -1,
+      "woodStep": 1,
+      "sides": 3
+    },
+    {
+      "maxM": 90,
+      "keep": 0.35,
+      "scale": 1.2,
+      "grid": [
+        1,
+        1
+      ],
+      "wood": -1,
+      "woodStep": 1,
+      "sides": 3
+    }
+  ],
+  "plant": {
+    "form": "rosette",
+    "heightM": [
+      0.7,
+      1.1
+    ],
+    "limbs": [
+      13,
+      17
+    ],
+    "cardWidth": 0.95,
+    "droop": 0.5,
+    "fold": 0.22
+  }
+}

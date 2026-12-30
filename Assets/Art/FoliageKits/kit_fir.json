@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "id": "kit_fir",
+  "nameJa": "モミ・トウヒ型の針葉樹",
+  "seed": 5301,
+  "variants": 3,
+  "shape": "needle",
+  "leafCm": 2.8,
+  "widthScale": 3.0,
+  "tileM": 0.72,
+  "color": [
+    0.05,
+    0.08,
+    0.03
+  ],
+  "tilt": 0.25,
+  "hueJitter": 0.08,
+  "valueJitter": 0.16,
+  "twigColor": [
+    0.12,
+    0.085,
+    0.05
+  ],
+  "spray": {
+    "arrange": "needles",
+    "side": 17,
+    "angle": 46,
+    "reach": 0.46,
+    "gap": 0.055,
+    "leafAngle": 52,
+    "forkGap": 0.085
+  },
+  "barkMaterial": "broadleaf_bark",
+  "lods": [
+    {
+      "maxM": 45,
+      "keep": 1.0,
+      "scale": 1.0,
+      "grid": [
+        1,
+        2
+      ],
+      "wood": 2,
+      "woodStep": 2,
+      "sides": 8
+    },
+    {
+      "maxM": 140,
+      "keep": 0.42,
+      "scale": 1.45,
+      "grid": [
+        1,
+        2
+      ],
+      "wood": 1,
+      "woodStep": 2,
+      "sides": 6
+    },
+    {
+      "maxM": 600,
+      "keep": 0.17,
+      "scale": 1.95,
+      "grid": [
+        1,
+        1
+      ],
+      "wood": 0,
+      "woodStep": 6,
+      "sides": 4
+    }
+  ],
+  "plant": {
+    "form": "conifer",
+    "heightM": [
+      16,
+      23
+    ],
+    "trunkRadiusM": [
+      0.2,
+      0.3
+    ],
+    "crownBaseM": [
+      3.2,
+      6.8
+    ],
+    "crownWidthM": [
+      5.2,
+      6.8
+    ],
+    "limbs": [
+      84,
+      98
+    ],
+    "limbAngle": [
+      106,
+      58
+    ],
+    "limbLift": 0.3,
+    "limbBias": 0.92,
+    "wobble": 0.16,
+    "subPerM": 1.8,
+    "subReach": 0.3,
+    "subFrom": 0.22,
+    "subUp": -0.05,
+    "sprayGap": 0.3,
+    "flat": 0.7,
+    "droop": 0.34,
+    "fold": 0.24,
+    "lean": 0.015,
+    "splay": 0.65,
+    "reachJitter": [
+      0.62,
+      1.12
+    ]
+  },
+  "barkM": 1.1
+}

@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "id": "kit_beech",
+  "nameJa": "ブナ型の高木",
+  "seed": 5101,
+  "variants": 3,
+  "shape": "ovate",
+  "leafCm": 8.5,
+  "tileM": 0.95,
+  "color": [
+    0.062,
+    0.11,
+    0.025
+  ],
+  "tilt": 0.34,
+  "fold": 0.3,
+  "droop": 0.3,
+  "hueJitter": 0.1,
+  "spray": {
+    "side": 13,
+    "angle": 52,
+    "reach": 0.46,
+    "gap": 0.19,
+    "leafAngle": 52,
+    "ragged": 0.55,
+    "arrange": "tips"
+  },
+  "barkMaterial": "broadleaf_bark",
+  "lods": [
+    {
+      "maxM": 45,
+      "keep": 1.0,
+      "scale": 1.0,
+      "grid": [
+        1,
+        2
+      ],
+      "wood": 2,
+      "woodStep": 2,
+      "sides": 8
+    },
+    {
+      "maxM": 140,
+      "keep": 0.34,
+      "scale": 1.6,
+      "grid": [
+        1,
+        2
+      ],
+      "wood": 1,
+      "woodStep": 2,
+      "sides": 6
+    },
+    {
+      "maxM": 600,
+      "keep": 0.12,
+      "scale": 2.3,
+      "grid": [
+        1,
+        1
+      ],
+      "wood": 0,
+      "woodStep": 6,
+      "sides": 4
+    }
+  ],
+  "plant": {
+    "form": "oval",
+    "heightM": [
+      17,
+      21
+    ],
+    "trunkRadiusM": [
+      0.3,
+      0.4
+    ],
+    "crownBaseM": [
+      3.2,
+      5.0
+    ],
+    "crownWidthM": [
+      10,
+      12.5
+    ],
+    "limbs": [
+      30,
+      36
+    ],
+    "limbAngle": [
+      72,
+      26
+    ],
+    "limbLift": 0.55,
+    "subPerM": 1.7,
+    "subReach": 0.42,
+    "sprayGap": 0.27,
+    "flat": 0.62,
+    "droop": 0.22,
+    "fold": 0.22,
+    "reachJitter": [
+      0.8,
+      1.06
+    ]
+  },
+  "widthScale": 1.15
+}
