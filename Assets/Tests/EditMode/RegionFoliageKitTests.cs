@@ -100,6 +100,12 @@ namespace Vastcore.Tests.EditMode
         }
 
         [Test]
+        public void Kits_AreOnByDefault()
+        {
+            Assert.IsTrue((bool)typeof(RegionFoliageKit).GetProperty("Enabled", Any).GetValue(null));
+        }
+
+        [Test]
         public void LeafShader_Compiles()
         {
             var shader = Resources.Load<Shader>("RegionMap3D/RegionFoliage");

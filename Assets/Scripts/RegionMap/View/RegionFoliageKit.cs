@@ -7,7 +7,7 @@ namespace Vastcore.RegionMap
     /// <summary>
     /// 葉束キット（scripts/blender/foliage_kit.py が Assets/Art/FoliageKits/*.json から作る木・低木・シダ）を、
     /// 散布の配置を変えずに描く。どのカタログの物をどのキットで描くかは Resources の foliage-kit.json が持つ。
-    /// 起動引数 -foliageKit true の時だけ使う。既定は切。
+    /// 既定で使う。起動引数 -foliageKit false で旧モデルに戻して比べられる。
     /// </summary>
     public static class RegionFoliageKit
     {
@@ -149,8 +149,8 @@ namespace Vastcore.RegionMap
         {
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i + 1 < args.Length; i++)
-                if (args[i] == "-foliageKit") return args[i + 1] == "true";
-            return false;
+                if (args[i] == "-foliageKit") return args[i + 1] != "false";
+            return true;
         }
     }
 }

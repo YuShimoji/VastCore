@@ -271,7 +271,7 @@
 
   > このセッション系統では、散布システムの見た目などあまりにもプレースホルダーとして頼りないので、これの洗練化を進めてください。コストパフォーマンスに優れ、量産可能な形式を探して下さい。
 
-  反映：木・低木・シダの葉束キット（[DS-011 10.5節](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md)、[VPR-018](../board/cards/VPR-018.md)）。見た目の採否は本人待ち。
+  反映：木・低木・シダの葉束キット（[DS-011 10.5節](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md)、[VPR-018](../board/cards/VPR-018.md)）。2026-12-30 本人「採用ですが最終確定でなく、今後も鮮度高く更新する前提で進めます。」により森・草原とも既定にした。
 
 ## Standing Reporting Preferences
 
