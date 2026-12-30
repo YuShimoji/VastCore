@@ -14,6 +14,7 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
   - 操作停止：自動審査が削除を拒否。削除許可後に `D:\AI-Runs\VastCore\dive-landscapes\` の `gallery-check\`、`preview.png`、カード下書き10件（直下の作成済みtxt）のみ片付ける。
 
 - 対象: `codex/vc-development-readiness-20260711`（HEAD はこの文書を更新した commit。見た目の基準は `f27a0d6d` の読書室・作業室・屋外の細部）。
+- アプリの完成度（タイトル〜地上〜保存、2D地図と3D地上の画面。2026-12-30 本人依頼）は、同日の本人の指示で停止中。コードは未commit で動かしての確認は未実施。残りと再開の順は [VAP-001](board/cards/VAP-001.md)。
 - 通常入口: `./scripts/region-map.ps1 -Mode play -ModernDevelopment -Seed 9`。Unity 6000.3.6f1（Hub 必須）。
 - 段9 は素材が先（2026-11-29 本人）。近景の街路樹2種・戸建て・2〜8階の中層棟・物置・駐車車両は着地確認済み。
 - PC Player の街（seed 9）は着地後2秒の最大 15.4〜20.9 ms・草 0.847〜1.238秒で合格。
