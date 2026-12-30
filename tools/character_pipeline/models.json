@@ -1,0 +1,58 @@
+{
+  "modelRoot": "C:/LocalArt-Codex/LocalArt/ComfyUI_windows_portable/ComfyUI/models",
+  "extraModelRoots": [
+    "D:/ComfyUI_windows_portable/ComfyUI/models",
+    "D:/AI-Runs/AnimationResearch/koma-20261230/models"
+  ],
+  "files": {
+    "anima-turbo": {
+      "group": "image", "repo": "circlestone-labs/Anima", "path": "split_files/diffusion_models/anima-turbo-v1.2.safetensors",
+      "folder": "diffusion_models", "file": "anima-turbo-v1.2.safetensors", "gb": 4.18,
+      "sha256": "61399914175858db09b03f329a93193277a8e682077695b5ee006c12fb22be21",
+      "license": "CircleStone Labs Non-Commercial v1.2 (weights). Outputs may be used commercially, including game assets, per the model card and section 2.e.",
+      "sampling": { "steps": 10, "cfg": 1.0, "sampler": "euler", "scheduler": "simple" }
+    },
+    "anima-aesthetic": {
+      "group": "image", "repo": "circlestone-labs/Anima", "path": "split_files/diffusion_models/anima-aesthetic-v1.1.safetensors",
+      "folder": "diffusion_models", "file": "anima-aesthetic-v1.1.safetensors", "gb": 4.18,
+      "sha256": "3c1868387a3a1ff504bbb87c33678321965ead381fcf87afbd0264daa600c082",
+      "license": "same as anima-turbo",
+      "sampling": { "steps": 30, "cfg": 4.0, "sampler": "euler", "scheduler": "simple" }
+    },
+    "anima-text": {
+      "group": "image", "repo": "circlestone-labs/Anima", "path": "split_files/text_encoders/qwen_3_06b_base.safetensors",
+      "folder": "text_encoders", "file": "qwen_3_06b_base.safetensors", "gb": 1.19,
+      "sha256": "cd2a512003e2f9f3cd3c32a9c3573f820bb28c940f73c57b1ddaa983d9223eba", "license": "distributed with Anima"
+    },
+    "anima-vae": {
+      "group": "image", "repo": "circlestone-labs/Anima", "path": "split_files/vae/qwen_image_vae.safetensors",
+      "folder": "vae", "file": "qwen_image_vae.safetensors", "gb": 0.25,
+      "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f", "license": "distributed with Anima"
+    },
+    "birefnet": {
+      "group": "image", "repo": "Comfy-Org/BiRefNet", "path": "background_removal/birefnet.safetensors",
+      "folder": "background_removal", "file": "birefnet.safetensors", "gb": 0.44,
+      "sha256": "9ab37426bf4de0567af6b5d21b16151357149139362e6e8992021b8ce356a154", "license": "MIT"
+    },
+    "trellis2": {
+      "group": "mesh", "repo": "Comfy-Org/TRELLIS.2", "path": "diffusion_models/trellis_2_int8_convrot.safetensors",
+      "folder": "diffusion_models", "file": "trellis_2_int8_convrot.safetensors", "gb": 5.25,
+      "sha256": "d01952ad137213f6a868f86b6b877026276f84af5eec23069217475a0bad3a31", "license": "MIT"
+    },
+    "trellis2-shape-vae": {
+      "group": "mesh", "repo": "Comfy-Org/TRELLIS.2", "path": "vae/trellis_2_shape_vae_bf16.safetensors",
+      "folder": "vae", "file": "trellis_2_shape_vae_bf16.safetensors", "gb": 1.10,
+      "sha256": "de0cb4949a76c59ee5c091a995a69bcc8c51d5aeda939f0c641a50d2a72341f4", "license": "MIT"
+    },
+    "trellis2-texture-vae": {
+      "group": "mesh", "repo": "Comfy-Org/TRELLIS.2", "path": "vae/trellis_2_texture_vae_bf16.safetensors",
+      "folder": "vae", "file": "trellis_2_texture_vae_bf16.safetensors", "gb": 0.95,
+      "sha256": "714e5ebf094a610e12a8e3b5175c18a62f37f6ea4218acb6073644456b73ab0e", "license": "MIT"
+    },
+    "dinov3": {
+      "group": "mesh", "repo": "Comfy-Org/TRELLIS.2", "path": "clip_vision/dino_v3_vit_l.safetensors",
+      "folder": "clip_vision", "file": "dino_v3_vit_l.safetensors", "gb": 1.21,
+      "sha256": "5cb785e458de7c460579082418af81f5c62380c181599344bdc60898c63468ee", "license": "DINOv3 License (Meta); not re-read here"
+    }
+  }
+}

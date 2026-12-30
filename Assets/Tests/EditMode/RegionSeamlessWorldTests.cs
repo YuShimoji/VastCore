@@ -383,6 +383,19 @@ namespace Vastcore.Tests.EditMode
         // ---- Phase 4: Locomotion Ground Rules & Nearest Standable ----
 
         [Test]
+        public void FootprintsOverlap_SeparatesRotatedRectangles()
+        {
+            // 8×6 m の建物の脇に 2.6×4.4 m の車。幅方向は 4 + 1.3 = 5.3 m で離れる
+            Assert.IsTrue(RegionLocomotionMath.FootprintsOverlap(5.2f, 0f, 1f, 0f, 1.3f, 2.2f, 0f, 0f, 1f, 0f, 4f, 3f));
+            Assert.IsFalse(RegionLocomotionMath.FootprintsOverlap(5.4f, 0f, 1f, 0f, 1.3f, 2.2f, 0f, 0f, 1f, 0f, 4f, 3f));
+            // 車を 90 度回すと、長い辺が建物の側を向いて重なる
+            Assert.IsTrue(RegionLocomotionMath.FootprintsOverlap(5.4f, 0f, 0f, 1f, 1.3f, 2.2f, 0f, 0f, 1f, 0f, 4f, 3f));
+            // 45 度の相手は、角の向きでは外接矩形より内側で離れる
+            float d = (float)System.Math.Sqrt(0.5);
+            Assert.IsFalse(RegionLocomotionMath.FootprintsOverlap(2f, 2f, 1f, 0f, 0.5f, 0.5f, 0f, 0f, d, d, 1.5f, 1.5f));
+        }
+
+        [Test]
         public void LocomotionMath_ClassifiesSlopesWaterAndFindsStandableGround()
         {
             var spec = new RegionTraversalSpec();

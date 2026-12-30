@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "id": "kit_oak",
+  "nameJa": "ナラ型の高木",
+  "seed": 5201,
+  "variants": 3,
+  "shape": "lobed",
+  "leafCm": 12.5,
+  "tileM": 1.25,
+  "color": [
+    0.056,
+    0.094,
+    0.023
+  ],
+  "tilt": 0.4,
+  "fold": 0.22,
+  "droop": 0.22,
+  "hueJitter": 0.12,
+  "spray": {
+    "side": 12,
+    "angle": 55,
+    "reach": 0.44,
+    "gap": 0.2,
+    "leafAngle": 62,
+    "ragged": 0.45,
+    "arrange": "tips"
+  },
+  "barkMaterial": "broadleaf_bark",
+  "lods": [
+    {
+      "maxM": 45,
+      "keep": 1.0,
+      "scale": 1.0,
+      "grid": [
+        1,
+        2
+      ],
+      "wood": 2,
+      "woodStep": 2,
+      "sides": 8
+    },
+    {
+      "maxM": 140,
+      "keep": 0.36,
+      "scale": 1.55,
+      "grid": [
+        1,
+        2
+      ],
+      "wood": 1,
+      "woodStep": 2,
+      "sides": 6
+    },
+    {
+      "maxM": 600,
+      "keep": 0.13,
+      "scale": 2.3,
+      "grid": [
+        1,
+        1
+      ],
+      "wood": 0,
+      "woodStep": 6,
+      "sides": 4
+    }
+  ],
+  "plant": {
+    "form": "broad",
+    "heightM": [
+      12,
+      15
+    ],
+    "trunkRadiusM": [
+      0.38,
+      0.52
+    ],
+    "crownBaseM": [
+      2.2,
+      3.2
+    ],
+    "crownWidthM": [
+      13,
+      16
+    ],
+    "limbs": [
+      26,
+      30
+    ],
+    "limbAngle": [
+      78,
+      30
+    ],
+    "limbLift": 0.45,
+    "limbBias": 0.85,
+    "wobble": 0.62,
+    "subPerM": 1.5,
+    "subReach": 0.42,
+    "sprayGap": 0.3,
+    "flat": 0.5,
+    "droop": 0.12,
+    "fold": 0.3,
+    "lean": 0.06,
+    "reachJitter": [
+      0.78,
+      1.06
+    ]
+  },
+  "widthScale": 1.15
+}

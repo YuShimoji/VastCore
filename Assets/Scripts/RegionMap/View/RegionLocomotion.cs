@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -385,6 +387,7 @@ namespace Vastcore.RegionMap
         private Transform[] _wheelSpinPivots;
         private GameObject _driverVisual;
         private Material _brakeLightMat;
+        private RegionVehicleRig _rig;
         private float _steerInput;
         private float _throttleInput;
         private bool _brakeInput;
@@ -445,6 +448,11 @@ namespace Vastcore.RegionMap
             transform.SetPositionAndRotation(_rb.position, _rb.rotation);
             _streamer.Coordinates.LocalToWorld(localPos.x, localPos.y, localPos.z, out double east, out _, out double south);
             _recoveryPoint = new RegionWorldPoint(east, localPos.y, south);
+            if (_rig != null && _streamer.Region != null)
+            {
+                _streamer.Coordinates.WorldMetersToMap(east, south, out float mapX, out float mapY);
+                _rig.SetDustColor(RegionPropAssets.GroundColorFor(_streamer.Region.BiomeAtMap(mapX, mapY)));
+            }
         }
 
         public void ApplyOriginShift(Vector3 localDelta)
@@ -557,6 +565,7 @@ namespace Vastcore.RegionMap
             }
             brake |= !loaded || hazardAhead;
             IsBraking = brake && IsActive;
+            if (_rig != null) _rig.SetBrake(IsBraking);
             if (_brakeLightMat != null)
                 _brakeLightMat.SetColor("_EmissionColor", IsBraking ? new Color(1.4f, 0.15f, 0.12f) : new Color(0.25f, 0.03f, 0.03f));
 
@@ -665,6 +674,15 @@ namespace Vastcore.RegionMap
             _brakeLightMat = new Material(s) { hideFlags = HideFlags.DontSave, color = new Color(0.6f, 0.1f, 0.1f) };
             _brakeLightMat.EnableKeyword("_EMISSION");
 
+            _rig = RegionVehicleRig.Create(RegionVehicleRig.BuggyModel, transform);
+            if (_rig == null) BuildPrimitiveBody(bodyMat, frameMat, tireMat, headMat);
+            BuildDriver(bodyMat, rimMat);
+            BuildWheels(tireMat, rimMat);
+        }
+
+        /// <summary>モデルが無い時と、前の見た目を指定した時の車体。</summary>
+        private void BuildPrimitiveBody(Material bodyMat, Material frameMat, Material tireMat, Material headMat)
+        {
             AddPart("Chassis", PrimitiveType.Cube, new Vector3(0f, 0.50f, -0.05f), new Vector3(1.86f, 0.42f, 3.45f), Vector3.zero, bodyMat);
             AddPart("Nose Hood", PrimitiveType.Cube, new Vector3(0f, 0.56f, 1.28f), new Vector3(1.52f, 0.28f, 1.05f), new Vector3(12f, 0f, 0f), bodyMat);
             AddPart("Bumper", PrimitiveType.Cube, new Vector3(0f, 0.42f, 1.88f), new Vector3(1.78f, 0.20f, 0.24f), Vector3.zero, frameMat);
@@ -679,9 +697,14 @@ namespace Vastcore.RegionMap
                 AddPart("Headlight" + side, PrimitiveType.Cube, new Vector3(side * 0.56f, 0.54f, 1.82f), new Vector3(0.24f, 0.14f, 0.08f), Vector3.zero, headMat);
                 AddPart("Taillight" + side, PrimitiveType.Cube, new Vector3(side * 0.64f, 0.62f, -1.76f), new Vector3(0.24f, 0.12f, 0.08f), Vector3.zero, _brakeLightMat);
             }
+        }
 
+        private void BuildDriver(Material bodyMat, Material rimMat)
+        {
             _driverVisual = new GameObject("Seated Driver");
             _driverVisual.transform.SetParent(transform, false);
+            // 新しい車体の座席は前の車体より低い
+            if (_rig != null) _driverVisual.transform.localPosition = _rig.DriverSeat.localPosition + new Vector3(0.34f, -0.56f, 0.14f);
             var torso = GameObject.CreatePrimitive(PrimitiveType.Cube);
             Destroy(torso.GetComponent<Collider>());
             torso.transform.SetParent(_driverVisual.transform, false);
@@ -695,7 +718,10 @@ namespace Vastcore.RegionMap
             helm.transform.localScale = new Vector3(0.28f, 0.28f, 0.28f);
             helm.GetComponent<MeshRenderer>().sharedMaterial = rimMat;
             _driverVisual.SetActive(false);
+        }
 
+        private void BuildWheels(Material tireMat, Material rimMat)
+        {
             Vector3[] offsets =
             {
                 new Vector3(-1.05f, 0.45f, 1.35f),
@@ -720,6 +746,11 @@ namespace Vastcore.RegionMap
                 var spin = new GameObject("WheelSpin " + i);
                 spin.transform.SetParent(hub.transform, false);
                 _wheelSpinPivots[i] = spin.transform;
+                if (_rig != null)
+                {
+                    _rig.AttachWheel(i, hub.transform, spin.transform);
+                    continue;
+                }
 
                 var wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 wheel.name = "Tire " + i;
@@ -939,10 +970,11 @@ namespace Vastcore.RegionMap
                 out double we, out _, out double ws);
 
             // 先に乗れる距離の内側を探し、無い時だけ 30 m まで広げる（崖寄りの所で 6 m の外に出て乗れなかった。2026-12-20 探索 v1）
+            Func<double, double, RegionGround> parkable = ParkingGround(ActiveAgent.Root.eulerAngles.y);
             if (!RegionLocomotionMath.FindNearestStandable(we, ws, 4f, MountRangeMeters - 0.5f, 2f,
-                    LoadedGround, out double be, out double bs) &&
+                    parkable, out double be, out double bs) &&
                 !RegionLocomotionMath.FindNearestStandable(we, ws, 5f, 30f, 3f,
-                    LoadedGround, out be, out bs))
+                    parkable, out be, out bs))
                 return Reject("近くにバギーを呼び出せる地面がありません。");
             float gy = _streamer.SampleGroundHeight(be, bs);
             _streamer.Coordinates.WorldToLocal(be, gy, bs, out float lx, out float ly, out float lz);
@@ -1014,6 +1046,47 @@ namespace Vastcore.RegionMap
         {
             return _streamer.IsTargetNearReady(east, south) ? _streamer.SampleGroundType(east, south) : RegionGround.Cliff;
         }
+
+        // バギーの当たり箱（2.1×3.8 m）に、壁の厚みと車輪の張り出しの余裕を足した半分の大きさ
+        private const float ParkHalfWidth = 1.35f;
+        private const float ParkHalfLength = 2.2f;
+
+        /// <summary>呼んだ車を置ける地面の判定。建物・駐車車両・障害物と重なる所は Cliff として返す。</summary>
+        private Func<double, double, RegionGround> ParkingGround(float yawDegrees)
+        {
+            var footprints = new List<RegionObstacleFootprints>();
+            var ground = new HashSet<Transform>();
+            foreach (RegionChunkView view in _streamer.LoadedViews)
+            {
+                ground.Add(view.Root.transform);
+                view.Root.GetComponentsInChildren(true, _footprintBuffer);
+                footprints.AddRange(_footprintBuffer);
+            }
+            Quaternion rotation = Quaternion.Euler(0f, yawDegrees, 0f);
+            Vector3 right = rotation * Vector3.right;
+            return (east, south) =>
+            {
+                RegionGround type = LoadedGround(east, south);
+                if (type != RegionGround.Walk && type != RegionGround.Steep) return type;
+                _streamer.Coordinates.WorldToLocal(east, _streamer.SampleGroundHeight(east, south), south,
+                    out float x, out float y, out float z);
+                foreach (RegionObstacleFootprints holder in footprints)
+                    if (holder.Overlaps(x, z, right, ParkHalfWidth, ParkHalfLength)) return RegionGround.Cliff;
+                // 岩や大きな小物。箱の底を地面から浮かせ、地形と路面の当たりは数えない
+                foreach (Collider hit in Physics.OverlapBox(new Vector3(x, y + 1.2f, z),
+                             new Vector3(ParkHalfWidth, 0.85f, ParkHalfLength), rotation,
+                             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
+                    Transform body = hit.transform;
+                    if (Buggy != null && body.IsChildOf(Buggy.transform)) continue;
+                    if (hit is MeshCollider && (ground.Contains(body) || (body.name == "Streets" && ground.Contains(body.parent)))) continue;
+                    return RegionGround.Cliff;
+                }
+                return type;
+            };
+        }
+
+        private readonly List<RegionObstacleFootprints> _footprintBuffer = new List<RegionObstacleFootprints>();
 
         private bool TryStandingPosition(Vector3 position, out Vector3 standing)
         {

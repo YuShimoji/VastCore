@@ -49,7 +49,24 @@ def names(card: dict, criterion: str) -> bool:
     return re.search(rf"(?<![\w]){re.escape(criterion)}(?![\w])|(?<![\w.]){re.escape(short)}(?![\w])", text) is not None
 
 
-def inspect(cards: dict[str, dict], board: str, complaints: dict) -> dict:
+def counted_rejects(readiness: dict, complaints: dict) -> list[tuple[str, str]]:
+    """未解決の指摘に当たる素材を使いながら「基準到達」になっている部品。"""
+    rejected = [(c["id"], asset) for c in complaints.get("complaints", []) if c.get("status") == "open"
+                for asset in c.get("assets", [])]
+    parts = [(f"{b['id']}.{name}", part, part.get("existing") or [])
+             for b in readiness.get("biomes", []) for name, part in (b.get("parts") or {}).items()]
+    parts += [(s["id"], s, [s.get("path", ""), s.get("notes", "")]) for s in readiness.get("sharedComponents", [])]
+    found = []
+    for target, part, used in parts:
+        if (part.get("quality") or {}).get("status") != "meets_target":
+            continue
+        hit = next(((i, asset) for i, asset in rejected if any(asset in u for u in used)), None)
+        if hit:
+            found.append((target, f"指摘 {hit[0]} の素材 {hit[1]} を使うのに、基準到達になっている"))
+    return found
+
+
+def inspect(cards: dict[str, dict], board: str, complaints: dict, readiness: dict | None = None) -> dict:
     holes: list[dict] = []
     add = lambda kind, target, text: holes.append({"kind": kind, "target": target, "text": text})
     is_open = lambda i: i in cards and cards[i].get("status") != "done"
@@ -86,6 +103,9 @@ def inspect(cards: dict[str, dict], board: str, complaints: dict) -> dict:
     for item in complaints.get("complaints", []):
         if item.get("status") == "open" and not item.get("criteria") and not any(is_open(i) for i in item.get("cards", [])):
             add("指摘の置き去り", item["id"], f"「{item['words']}」に、基準も開いたカードも無い")
+
+    for target, text in counted_rejects(readiness or {}, complaints):
+        add("不合格を完成に計上", target, text)
 
     done = [i for i, c in cards.items() if c.get("status") == "done"]
     unseen = {i: found[0].strip() for i in done if i not in merged and (found := UNSEEN.findall(cards[i].get("result", "")))}
@@ -139,6 +159,15 @@ def self_test() -> int:
         ("指摘の置き去り", kinds({}, k=[{"id": "C-1", "words": "崖", "status": "open", "criteria": []}]), ["指摘の置き去り"]),
         ("指摘にカードあり", kinds({"T-001": card()}, k=[{"id": "C-1", "words": "崖", "status": "open", "criteria": [], "cards": ["T-001"]}]), []),
     ]
+    ledger = lambda state, used="A/Board.png": {"biomes": [{"id": "g", "parts": {"textures": {"existing": [used], "quality": {"status": state}}}}]}
+    reject = lambda state: {"complaints": [{"id": "C-1", "words": "草", "status": state, "criteria": ["a"], "assets": ["Board"]}]}
+    counted = lambda r, c: [h["kind"] for h in inspect({}, "", c, r)["holes"]]
+    cases += [
+        ("指摘された素材が基準到達", counted(ledger("meets_target"), reject("open")), ["不合格を完成に計上"]),
+        ("基準未達なら計上でない", counted(ledger("below_target"), reject("open")), []),
+        ("別の素材は計上でない", counted(ledger("meets_target", "A/Leaf.png"), reject("open")), []),
+        ("本人が解決とした指摘", counted(ledger("meets_target"), reject("resolved")), []),
+    ]
     bad = [(name, got, want) for name, got, want in cases if got != want]
     for name, got, want in bad:
         print(f"NG {name}: {got} != {want}", file=sys.stderr)
@@ -160,10 +189,11 @@ def main(argv=None) -> int:
         cards = {p.stem: read_card(p) for p in sorted((a.repo / "board/cards").glob("*.md"))}
         board = (a.repo / "docs/quality/BOARD.md").read_text(encoding="utf-8-sig")
         complaints = json.loads((a.repo / "docs/quality/complaints.json").read_text(encoding="utf-8-sig"))
+        readiness = json.loads((a.repo / "docs/02_design/environment-readiness.json").read_text(encoding="utf-8-sig"))
     except (OSError, ValueError) as error:
         print(error, file=sys.stderr)
         return 2
-    result = inspect(cards, board, complaints)
+    result = inspect(cards, board, complaints, readiness)
     print(json.dumps(result, ensure_ascii=False, indent=2)) if a.json else show(result)
     return 1 if result["holes"] else 0
 

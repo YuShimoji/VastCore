@@ -261,6 +261,18 @@
 
   本人の選択：自然の斜面の露出は「気候と地質で変える」／名所 LOC-003〜010 は「地表の後に回す」／最初に合格まで持っていく場所は「草原と岩の斜面」（seed 49、X30.2 Y77.5 付近）。計画を承認。反映：[DS-017 7節](02_design/TERRAIN_SURFACE_COVER_DESIGN.md)、[SP-021 4.4節](02_design/REGION_MAP_EXPLORATION_SPEC.md)、[VGS-001〜021](../board/cards/VGS-001.md)。露出の割合の数値は開発担当の仮の値で、本人の決定ではない。
 
+- 2026-12-30（かんばんの整理と制作ループ）。本人原文：
+
+  > このプロジェクトのかんばんを整理して、判断次第で着手や廃統合などを行い、実制作のループを回せるよう強く基盤整備してください。特に以下の課題があります。・いつまでもバランと指摘された草オブジェクトを援用し続け、しかもそれが完成度に乗る。
+
+  反映：指摘を [complaints.json](quality/complaints.json) の C-20261230-1・2 に登録、[制作ループ](quality/README.md#制作ループ)、[VPR-011](../board/cards/VPR-011.md)。「バラン」を通常ダイブの中・遠景の草（`BuildMeadowTurf`・`BuildMeadowPanicleLod`・`BuildMeadowClump`）と読んだのは開発担当の解釈。
+
+- 2026-12-30（散布の見た目と量産形式）。本人原文：
+
+  > このセッション系統では、散布システムの見た目などあまりにもプレースホルダーとして頼りないので、これの洗練化を進めてください。コストパフォーマンスに優れ、量産可能な形式を探して下さい。
+
+  反映：木・低木・シダの葉束キット（[DS-011 10.5節](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md)、[VPR-018](../board/cards/VPR-018.md)）。2026-12-30 本人「採用ですが最終確定でなく、今後も鮮度高く更新する前提で進めます。」により森・草原とも既定にした。
+
 ## Standing Reporting Preferences
 
 - Use Japanese for normal project reports.

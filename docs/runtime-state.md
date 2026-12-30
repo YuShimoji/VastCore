@@ -1,6 +1,6 @@
 # VastCore Runtime State
 
-Last Updated: 2026-12-27
+Last Updated: 2026-12-30
 
 ## Current Position
 
@@ -12,7 +12,7 @@ Last Updated: 2026-12-27
 | Active outcome | SP-021 現代試作。2都市・都市間幹線・空港・郊外を同じ座標で広域と拡大に描く。×4 で地形、×128〜512（1画素3 m未満）で敷地・屋根・屋上設備・樹木・車・車線・影を描く。[道路パッケージ](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md#61-平野田園の高速道路と一般幹線)は3プリセットと幹線から敷地への入口を持つ。路肩の短草・礫と舗装際を2 seedで確認（通常生成・接地・負荷）。 |
 | Active artifact | `docs/02_design/REGION_MAP_EXPLORATION_SPEC.md` |
 | Next mission | 地表の作り直し（2026-12-23 本人依頼）。岩盤・土の厚さ・土砂・露出を1つの場にし、形・絵・岩・植生が全部それを読む形へ変える。設計は [DS-017 7節](02_design/TERRAIN_SURFACE_COVER_DESIGN.md)、作業は [VGS-001〜021](../board/cards/VGS-001.md)。最初の場所は seed 49 の草原と岩の斜面（X30.2 Y77.5）で、その自動判定（VGS-014、[DS-018](02_design/PROP_AUTO_GATE_SPEC.md)）が通るまで他のバイオームと名所 LOC-003〜010 へ広げない。段9 の素材（[SP-021 4.2節](02_design/REGION_MAP_EXPLORATION_SPEC.md#42-段9-の工程素材が先)、[台帳](02_design/environment-readiness.json) の RES-009）は並行できる分だけ続ける。 |
-| Current bottleneck | 地表。鋭さと斜面の被覆は測った23地点すべて不合格、作り込みが効く面積は 0.309（[盤](quality/BOARD.md) 12-22、seed 9）。草原の絵と散布がチャンク単位で切り替わる。[VGS-006](../board/cards/VGS-006.md) は岩の4判定を露出に統一（既定は切）。畑の外周も8 m先の岩盤を参照し、seed 39 の四辺30,840点で隣接地形と一致。ほかに、街の個別美術は本人確認待ち、地域の規模と平野の筋は未決（SP-021 9節）、巨大構造物は形の画像の道具待ち（`01M821KYJMRRFKP1VY1F6Q1HS2`）。 |
+| Current bottleneck | 地表。鋭さと斜面の被覆は測った23地点すべて不合格、作り込みが効く面積は 0（[盤](quality/BOARD.md)、seed 9）。以前の 0.309 は組み込んだだけの面積で、部品の合否を見ていなかった（2026-12-30 に数え方を修正）。草原は中・遠景の草が幅広の板に見える（C-20261230-1、[VPR-011](../board/cards/VPR-011.md)）。草原の絵と散布がチャンク単位で切り替わる。[VGS-006](../board/cards/VGS-006.md) は岩の4判定を露出に統一（既定は切）。畑の外周も8 m先の岩盤を参照し、seed 39 の四辺30,840点で隣接地形と一致。ほかに、街の個別美術は本人確認待ち、地域の規模と平野の筋は未決（SP-021 9節）、巨大構造物は形の画像の道具待ち（`01M821KYJMRRFKP1VY1F6Q1HS2`）。 |
 | Change relation | 訂正（2026-11-24、本人「今現在のこのプロジェクトで間違った方向に進みつつあるので訂正してほしいです。」。本人が選んだ訂正は作業対象と進め方の2つ）。同日の差し戻し3件・動きの回答・段6の「保留」と所見「色々ゲーム部分を勝手に決めすぎ」も同じ向き。2026-11-22 の依頼「複数のタスクの軸が考えられるため整理して、そのまま可能なら開発を継続」で開発担当が作った軸 A〜H の順（SP-021 4.1節）は、次の作業の順として使わない |
 
 目的は [SSOT_WORLD](SSOT_WORLD.md) 1節と1.1節。目標アンカー：
@@ -46,6 +46,7 @@ Last Updated: 2026-12-27
 
 ## Next Action
 
+- **制作ループ（2026-12-30 本人依頼）**：着手列は10枚。先頭は [VPR-011](../board/cards/VPR-011.md)（草原の中・遠景）。回し方は [品質 README の「制作ループ」](quality/README.md#制作ループ)、前後の撮影は `scripts/visual-loop.ps1`。
 - **地表の作り直し（2026-12-23）**：`recordinator board next` で取る。先頭は [VGS-001](../board/cards/VGS-001.md)（固定視点と「切断」の切り分け）・[VCQ-007](../board/cards/VCQ-007.md)（山の規模）。[VGS-002](../board/cards/VGS-002.md) は草原の絵・散布・岩の不一致を測定（[DS-017](02_design/TERRAIN_SURFACE_COVER_DESIGN.md#測り方品質の盤の基準と合格線)）。修正はVGS-003・004・006・010。VCQ-023・024 の試作は採らず、VGS-009・012 の後に測り直す。写真との差（VCQ-026〜031）は形の物差しとして使う。
 - 探索 v1：K1・K2・K3・K6・K7 合格（fix12、12-20）。残りは[計画](haiku/EXPLORATION_PLAN.md)の表。
 - 中間層の試作（VCQ-033、2026-12-21、既定オフ、2巡で停止）：250 m と 2 m の間に水の流れで谷を刻む約8 m の層を試した。細かい波打ちは消えたが、谷が格子の向きに揃う。見た目の採否は本人。測定値・使えない条件・再開手順は [DS-017 6節](02_design/TERRAIN_SURFACE_COVER_DESIGN.md)。
@@ -53,7 +54,7 @@ Last Updated: 2026-12-27
 
 - 段9 の街の完成想定図は、本人が方向2（豪州・北米の地方都市）を選び（2026-11-29）、2D 街区を作り直して3視点で出し直した。街区は 201×101 m（NSW の町割り）で、用途（目抜き通り・店・大型店・工場・公園・学校・川沿いの林・住宅）を持つ。中景の建物は 3×3 チャンクで約3倍（三角形 9.5万→30万）。本人が受け入れた（2026-11-29）。[比較](<D:/AI-Runs/VastCore/stage9-town-round4/index.html>)・[参照](<D:/AI-Runs/VastCore/stage9-town-reference/index.html>)
 - 段9 の街路 prop（2026-12-09、本人選択は方向3 混成、CC0 は形の参考だけ）：P1 表面・P2 prop 14種は `138bba33`、P3 の Core（`street-props.json` の規則で歩道上に配置、seed 9 で車道上0）は `beb09303`。View・結線・prefab 作成は Unity 枠待ちの [パッチ](<D:/AI-Runs/VastCore/stage9-street-props-p3/p3-view-editor.patch>)。次は枠で向き・接地・33 ms を確認→P4→P5。
-- **props・植生の体系化（2026-12-22 本人承認）**：旧い板草を通常ダイブから外し、編集できるレシピと共通変形、全バイオームの props 表、素材の補給へ移す。規則と書式は [DS-011 10節](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md#10-モデルの使用編集補給2026-12-22-本人承認)、作業は [VPR-001〜013](../board/cards/VPR-001.md)。通常ダイブの板草は0（旧表示は `-legacyGrassBoards true`）。草は150 mまでつながり、レシピの木2種・低木2種が出る（seed 38・49・39）。残り：011 の草花（株の無い隙間 `gapM` へ移した。2026-12-23 本人判定：進捗として合格、見た目は未採択で `candidate` のまま。見た目の最終判定は草・木・低木・地表が揃った草原全体で行う）、003 の厳密計測（GPU 待ち。Editor では着地後の33 ms は未達）、012 の自動判定と区切り（[DS-018](02_design/PROP_AUTO_GATE_SPEC.md)）。
+- **props・植生の体系化（2026-12-22 本人承認）**：旧い板草を通常ダイブから外し、編集できるレシピと共通変形、全バイオームの props 表、素材の補給へ移す。規則と書式は [DS-011 10節](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md#10-モデルの使用編集補給2026-12-22-本人承認)、作業は [VPR-001〜013](../board/cards/VPR-001.md)。通常ダイブの板草は0（旧表示は `-legacyGrassBoards true`）。草は150 mまでつながり、レシピの木2種・低木2種が出る（seed 38・49・39）。残り：011 の草花（株の無い隙間 `gapM` へ移した。2026-12-23 本人判定：進捗として合格、見た目は未採択で `candidate` のまま。見た目の最終判定は草・木・低木・地表が揃った草原全体で行う）、012 の厳密計測（003 を統合。GPU 待ち。Editor では着地後の33 ms は未達）・自動判定と区切り（[DS-018](02_design/PROP_AUTO_GATE_SPEC.md)）。
 - 植生の基盤：[SP-011](02_design/ECOSYSTEM_GENERATION_SPEC.md)。[12-22 VCL-005](<D:/AI-Runs/VastCore/meadow-comparison/routes/index.html>) のD案（`fcd9c443`）を土台にする。麦畑・農道は既定オフのまま、統合美術は未採択。以前の経緯と残り（`UrbanMainStreet` 再撮影ほか）は[履歴](archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-12-22-文書の容量のために正本から移した行原文のまま)。
 - **森と木（2026-12-23 本人承認）**：設計は [SP-011 9節](02_design/ECOSYSTEM_GENERATION_SPEC.md#9-森と木2026-12-23-本人承認)、作業は [VFR-001〜025](../board/cards/VFR-001.md)。実装は未着手。最初は 001（今の森の撮影）・003（測定）・008（高木）・010（林床）。3場面を1回ずつ作った後、VFR-017 で本人が順番を決め直す。
 - 地表の第1段は完了（2026-12-12）。水際の濡れの帯は2巡で不合格、本人の判断待ち（[原文](archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-12-21-文書の容量のために正本から移した行原文のまま)）。
@@ -72,7 +73,8 @@ Last Updated: 2026-12-27
 - 都市の路面（2026-12-09 本人承認 R1）：街路を立体の道路にする R1 を実装した（`-regionStreets true`、既定は切）。評価・実装・残りは [DS-011 6.2節](02_design/ENVIRONMENT_PROPS_CATALOG_SPEC.md#62-都市の路面の厳格評価と-r12026-12-09)。残りは、空いた機械での着地の負荷の再計測（その後に既定を入れる）。既存の着地計測（`D:/AI-Runs/VastCore/street-r1/measure.ps1`、runner の `Measure-Street`）も Player を隠したウィンドウで起動しており、描画されていない疑いがある（12-14 に段9-3で判明。過去の `after-*`・`before-*` の多くが `grass -1`）。起動方法は 2026-12-16 に両方とも表示ウィンドウへ直した（直した後の計測はまだ0回。草が `-1` の回は証拠にしない）。
 - 崖：r3・方式 A 試作は不合格。12-14 本人決定：合格線（11点、SP-021 5.5節）、素材は取得より生成（新規取得は事前相談）、DS-015 2.3・6節を書き換え（生成物は同じ視点の比較で本人合格まで比較試作）。方式 C 想定図 3巡目（AI-Runs cliff-overhaul/method-c）は11点中5点が見えず不合格（[VC-022](../board/cards/VC-022.md)）。5巡目は別の会話の判定で11点すべて見える（[VC-024](../board/cards/VC-024.md)、美術の採用は本人の判断待ち）。残り：Unity への移し方、方式 A のコードの扱い。[SP-021 5.5節](02_design/REGION_TERRAIN_LOOK_SPEC.md#55-2026-12-09-崖の厳格評価と案1)。
 - 2D鳥瞰図の案Aは完了。都市の見分け・幹線の行き止まりは案B（未承認）。EditMode試験は2026-12-24 端末 J（Unity 6000.3.6f1）で通過：61/61（RegionMapTests 54・RegionDetailLayerTests 6・RegionForestMetricsTests 1、失敗0・スキップ0。VC-003、[原文](archive/REGION_MAP_EXPLORATION_HISTORY.md#2026-12-21-文書の容量のために正本から移した行原文のまま)）。
-- **図鑑・経緯データ化・画面理論再構築（2026-12-27）**: [DS-019](02_design/ASSET_ENCYCLOPEDIA_AND_PROVENANCE_SPEC.md)（10大系統 [asset-encyclopedia.json](02_design/asset-encyclopedia.json)・6演算子＋CCA展開・メタレビュー7手法・[経緯スキーマ](02_design/proposal-provenance.schema.json)・均質性/モデル依存検査 `check_proposal_provenance.py`）と [DS-020](02_design/SCREEN_LINEAGE_AND_UI_THEORY_SPEC.md)（8画面系統・UI理論7本柱・非AI依存の決定論HTML/SVG 2巡再構築 `D:\AI-Runs\VastCore\screen-redesign-studio\index.html`）を整備。Unity UI 書換えは方向選択後。
+- 図案からの3D化（2026-12-30 本人依頼、[VIM-001](../board/cards/VIM-001.md)）：`tools/image_modeling/run.py` で機関棟・大水路・火口丘の3点を生成。実測は [台帳](02_design/environment-readiness.json) の building と TD-037。ゲームには未配置、見た目の採否は本人。
+- **図鑑・経緯データ化・画面理論再構築（2026-12-27）**: [DS-019](02_design/ASSET_ENCYCLOPEDIA_AND_PROVENANCE_SPEC.md)（10大系統 [asset-encyclopedia.json](02_design/asset-encyclopedia.json)・6演算子＋CCA展開・メタレビュー7手法・[経緯スキーマ](02_design/proposal-provenance.schema.json)・検査 `check_proposal_provenance.py`）と [DS-020](02_design/SCREEN_LINEAGE_AND_UI_THEORY_SPEC.md)（Round 3: 5画面分離・2D地図9必須機能固定・12軸パラメータ駆動・1画面2〜4案並置＋自動差分表の比較スタジオ `D:\AI-Runs\VastCore\screen-redesign-studio\index.html`）を整備。Unity UI 書換えは方向選択後。
 
 ## External Pulse And Remote Resume
 

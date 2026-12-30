@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "id": "kit_hazel",
+  "nameJa": "ハシバミ型の低木",
+  "seed": 5401,
+  "variants": 4,
+  "shape": "ovate",
+  "leafCm": 6.5,
+  "widthScale": 1.25,
+  "tileM": 0.46,
+  "color": [
+    0.066,
+    0.112,
+    0.027
+  ],
+  "tilt": 0.42,
+  "fold": 0.25,
+  "droop": 0.25,
+  "hueJitter": 0.12,
+  "spray": {
+    "side": 8,
+    "angle": 50,
+    "reach": 0.45,
+    "gap": 0.21,
+    "leafAngle": 55,
+    "ragged": 0.65,
+    "arrange": "tips"
+  },
+  "barkMaterial": "broadleaf_bark",
+  "lods": [
+    {
+      "maxM": 25,
+      "keep": 1.0,
+      "scale": 1.0,
+      "grid": [
+        2,
+        2
+      ],
+      "wood": 1,
+      "woodStep": 1,
+      "sides": 6
+    },
+    {
+      "maxM": 70,
+      "keep": 0.45,
+      "scale": 1.4,
+      "grid": [
+        1,
+        2
+      ],
+      "wood": 1,
+      "woodStep": 3,
+      "sides": 5
+    },
+    {
+      "maxM": 200,
+      "keep": 0.16,
+      "scale": 2.1,
+      "grid": [
+        1,
+        1
+      ],
+      "wood": 0,
+      "woodStep": 6,
+      "sides": 3
+    }
+  ],
+  "plant": {
+    "form": "shrub",
+    "heightM": [
+      1.8,
+      3.0
+    ],
+    "spreadM": [
+      2.4,
+      3.6
+    ],
+    "limbs": [
+      30,
+      38
+    ],
+    "limbLift": 0.25,
+    "sprayGap": 0.24,
+    "flat": 0.3,
+    "droop": 0.2,
+    "fold": 0.25
+  }
+}

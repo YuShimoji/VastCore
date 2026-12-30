@@ -56,6 +56,24 @@ namespace Vastcore.RegionMap
         }
 
         /// <summary>
+        /// 水平面の向き付き矩形2つが重なるか。(x, z) は中心、(ax, az) は幅方向の単位ベクトル、
+        /// halfWidth・halfLength は幅方向と、それに直交する方向の半分の長さ。
+        /// </summary>
+        public static bool FootprintsOverlap(
+            float x1, float z1, float ax1, float az1, float halfWidth1, float halfLength1,
+            float x2, float z2, float ax2, float az2, float halfWidth2, float halfLength2)
+        {
+            float dx = x2 - x1, dz = z2 - z1;
+            float along = Math.Abs(ax1 * ax2 + az1 * az2);
+            float across = Math.Abs(ax1 * az2 - az1 * ax2);
+            // 分離軸は各矩形の2辺の向き。どれか1つで離れていれば重ならない
+            return Math.Abs(dx * ax1 + dz * az1) <= halfWidth1 + halfWidth2 * along + halfLength2 * across &&
+                   Math.Abs(dz * ax1 - dx * az1) <= halfLength1 + halfWidth2 * across + halfLength2 * along &&
+                   Math.Abs(dx * ax2 + dz * az2) <= halfWidth2 + halfWidth1 * along + halfLength1 * across &&
+                   Math.Abs(dz * ax2 - dx * az2) <= halfLength2 + halfWidth1 * across + halfLength1 * along;
+        }
+
+        /// <summary>
         /// 指定座標付近でビークル呼び出し・降車に適した平坦寄りの地点をリング探索する。
         /// 見つからなければ元の座標を返す。
         /// </summary>

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1",
-  "updated": "2026-12-22",
+  "updated": "2026-12-30",
   "ownerSpec": "docs/02_design/ENVIRONMENT_PRODUCTION_PIPELINE.md",
   "stageSpec": "docs/02_design/REGION_MAP_EXPLORATION_SPEC.md",
   "workHub": {
@@ -1875,22 +1875,23 @@
       },
       "parts": {
         "objects": {
-          "status": "ready",
+          "status": "partial",
           "existing": [
-            "Assets/Scripts/RegionMap/View/RegionGrasslandCover.cs",
-            "Assets/Art/Models/NAT/nat_grass_tussock",
+            "Assets/Scripts/RegionMap/View/RegionOrchardGrass.Recipe.cs",
+            "Assets/Scripts/RegionMap/View/RegionHarvestView.Meadow.cs",
             "Assets/Art/Models/NAT/nat_grassland_outcrop",
             "Assets/Art/Models/NAT/nat_meadow_shrub",
             "Assets/Art/Models/NAT/nat_meadow_turf_skirt"
           ],
           "missing": [
-            "4系統草株のカタログ登録と最終美術採否（本人判断待ち）"
+            "18 m 以遠の草の見た目の採否（本人）",
+            "パッケージの板草の置き換え（VC-023）"
           ],
           "delegateRecommended": false,
           "quality": {
-            "status": "meets_target",
-            "targetGap": null,
-            "evidence": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/round5-compare/three-fence.jpg"
+            "status": "below_target",
+            "targetGap": "2026-12-30 本人の指摘 C-20261230-1（バランに見える草）で基準到達を取り消した。以前の根拠は11月29日の板草の画像で、板草は12月22日に通常ダイブから外れている。通常ダイブの草は RegionOrchardGrass が作る",
+            "evidence": null
           }
         },
         "textures": {
@@ -1905,9 +1906,9 @@
           "missing": [],
           "delegateRecommended": false,
           "quality": {
-            "status": "meets_target",
-            "targetGap": null,
-            "evidence": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/asset/atlas-proof.jpg"
+            "status": "below_target",
+            "targetGap": "2026-12-30 本人の指摘 C-20261230-1（バランに見える草）で基準到達を取り消した。以前の根拠は11月29日の板草の画像で、板草は12月22日に通常ダイブから外れている。Meadow の画像3枚は旧い板草用",
+            "evidence": null
           }
         },
         "shaders": {
@@ -1920,9 +1921,9 @@
           "missing": [],
           "delegateRecommended": false,
           "quality": {
-            "status": "meets_target",
-            "targetGap": null,
-            "evidence": "D:/AI-Runs/VastCore/review-20261127-grassland-multibiome/ground-cover/connected-grass/meadow-rebuild/round5-compare/three-walking.jpg"
+            "status": "below_target",
+            "targetGap": "2026-12-30 本人の指摘 C-20261230-1（バランに見える草）で基準到達を取り消した。以前の根拠は11月29日の板草の画像で、板草は12月22日に通常ダイブから外れている。RegionGrasslandCover は旧い板草用",
+            "evidence": null
           }
         }
       },
@@ -1933,10 +1934,10 @@
         "note": "Blender Cycles で MeadowClumps（2048px ワイド草カーテン）・MeadowFarCanopy（1024px シームレス遠景毛並み）・nat_grass_tussock FBX 3変種を再制作し、水平下敷きを廃して交差ワイドカーテン＋地形法線ライティング＋小道抜きの 5巡目改修を完了（三角形 847k→295k・1600×900 GPU差 +0.60〜2.30ms・着地後最大 8.8ms・EditMode 28/28）。"
       },
       "nextMove": {
-        "actor": "user",
-        "lane": "Acceptance",
-        "actionType": "user_acceptance",
-        "summary": "刷新済み草原の完成図・3枚比較ページと実機確認に基づく最終美術採否"
+        "actor": "assistant",
+        "lane": "Production",
+        "actionType": "fix_material",
+        "summary": "草の葉幅を直した版の前後を同じ視点で見せ、残る差を1つずつ直す（VPR-011）"
       }
     },
     {
@@ -2141,10 +2142,10 @@
             "Assets/Resources/RegionMap3D/MeadowClumps.png"
           ],
           "quality": {
-            "status": "meets_target",
-            "targetGap": null,
+            "status": "below_target",
+            "targetGap": "草が旧い板草の MeadowClumps を使う（指摘 C-20261230-1）。置き換えは VC-023",
             "licenseRecorded": true,
-            "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html"
+            "evidence": null
           }
         },
         "shaders": {
@@ -3102,9 +3103,9 @@
       "license": "プロジェクト内実装",
       "notes": "Package Browser、ClearAfternoon＋積雲16刻みジッター、3層Height Blend＋マルチスケール色むら、Decal、GrassScatter（accent・tint・初回ウォームアップ）、riverWater（RegionAlpineWater 浅瀬屈折＋白泡）を C# 追加ゼロで全 layout.json に適用",
       "quality": {
-        "status": "meets_target",
-        "targetGap": null,
-        "evidence": "D:/AI-Runs/VastCore/environment-packages/AlpineRiverReach/index.html",
+        "status": "below_target",
+        "targetGap": "GrassScatter が旧い板草を撒く（指摘 C-20261230-1）。置き換えは VC-023",
+        "evidence": null,
         "lod": "lod",
         "lod0Triangles": null,
         "licenseRecorded": true
@@ -3478,6 +3479,17 @@
             "regenerate": "なし",
             "handles": "（候補）階・柱間・開口の分割規則",
             "limits": "VastCore にも GameProjects にも実装なし"
+          },
+          {
+            "method": "M-IMGRECON",
+            "maturity": "prototype",
+            "evidence": [
+              "tools/image_modeling/run.py",
+              "board/cards/VIM-001.md"
+            ],
+            "regenerate": "python tools/image_modeling/run.py --asset <作業フォルダ> --blender <blender.exe>（図案は定額枠の agy。依頼文と参照が同じ図は作り直さない）",
+            "handles": "平らな壁・矩形やアーチの開口・崩れた天端を持つ石造の一点物。複数図案から寸法とカメラを同時に解き、LOD 3段と 4096² の3枚を出す",
+            "limits": "平面の組み合わせで表せる形だけ。図に写らない面は他の面の流用。図どうしの食い違いは形へ混ぜず残差で残る。成果物は D:/AI-Runs/VastCore/plate-photogrammetry/ にあり、採用は本人の判断待ち"
           }
         ],
         "measured": [
@@ -3500,13 +3512,18 @@
           {
             "value": "ModernCity 外周・屋根線の巡：別 URP の Play まで 33 分（見込み 35〜55 分）",
             "source": "DS-011 §9.5"
+          },
+          {
+            "value": "図案からの復元（未使用の図1枚との比較、図幅 1248 px）：廃鉱の機関棟は輪郭 IoU 0.969・ずれ中央値 3.2 px、大水路の一径間は 0.942・5.1 px（左右反転した図との偶然の値は 26〜29 px）。LOD0 39,964 / 42,230 三角形",
+            "source": "D:/AI-Runs/VastCore/plate-photogrammetry/enginehouse/verify.json、同 aqueduct/verify.json・model/fuse.json"
           }
         ],
         "external": "CC0 テクスチャ（derive-house-textures.py）。外部サービスなし",
         "gaps": [
           "9〜10階の板は箱のまま（2026-12-01 本人の判断。中層棟の部品は8階まで。地図の式では中心の近くに出うるが、seed 9 の中心の近景 3×3 には無い）",
           "中層棟のクリームの煉瓦は橙の煉瓦画像を色の倍率 1.16〜1.38 で持ち上げており、日向が白く飛ぶ。バルコニーの面板と盲窓が同じ材質の枠（house_glass_blind）",
-          "build_house.py と ModernCity の2系統で部品・材質の共有が無い"
+          "build_house.py と ModernCity の2系統で部品・材質の共有が無い",
+          "M-IMGRECON：曲面の壁・屋根・細い部材（柵・梁）は未対応"
         ],
         "rdCandidates": [
           {
@@ -4447,6 +4464,15 @@
       "revisit": "同心円の浅瀬と低い島に近づけ、ground・walk30m・俯瞰を再比較してからダイブ採否を判断。",
       "tags": ["water", "salt", "lighting", "pbr", "package"],
       "source": "D:/AI-Runs/VastCore/environment-packages/HexSaltMirrorFlat/index.html"
+    },
+    {
+      "id": "TD-037",
+      "method": "VIM-001。複数図案から写真測量の手順で3D化。建造物は寸法の少ないブロックモデルとカメラを同時推定し、描き足しは色と起伏だけに限る。地形は真上図と標高図を敷き、斜めの図へ描いて比べて高さとカメラを解く。",
+      "result": "図案どうしを COLMAP へそのまま入れると7枚中6枚だけ登録。ブロックモデル拘束では2点とも未使用の図で輪郭 0.94 以上。標高図の細かい凹凸は入れるほど図との一致が落ちた（0 で 0.873、そのままで 0.824）。火口丘の未使用の図のずれは 18.2 px（偶然 49.7 px）。",
+      "decision": "標高図は大きな山形だけに使い、岩は部品として置く。図案の採否は見た目ではなく、未使用の図との輪郭とずれ、偶然の値で決める。平面1枚だけが写る図は焦点距離を縛らないと姿勢が破綻する。",
+      "revisit": "曲面の壁・屋根付き・細い部材を扱う時、または近景 1.7 m で地表 13 px/m を超える細部が要る時。",
+      "tags": ["mesh", "texture", "lod", "ground", "metrics", "workflow"],
+      "source": "D:/AI-Runs/VastCore/plate-photogrammetry/"
     }
   ]
 }

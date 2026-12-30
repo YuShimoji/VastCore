@@ -39,6 +39,8 @@ namespace Vastcore.RegionMap
             internal Part[] Lod0;
             internal Part[] Lod1;
             internal Part[] Lod2;
+            /// <summary>葉束キットの切替距離の2乗。0 なら層の距離を使う。</summary>
+            internal float Lod1Sq, Lod2Sq;
         }
 
         private sealed class Cell
@@ -175,6 +177,24 @@ namespace Vastcore.RegionMap
                 Quaternion tilt = inst.TiltDeg > 0f
                     ? Quaternion.AngleAxis(inst.TiltDeg, Quaternion.Euler(0f, inst.TiltAzimuthDeg, 0f) * Vector3.right)
                     : Quaternion.identity;
+                RegionEcologyAsset picked = _pools.ByLayer[inst.Layer][asset];
+                if (RegionFoliageKit.ClumpFor(picked.PropId, picked.Variant) is { } clump)
+                {
+                    float turn = inst.YawDeg * Mathf.Deg2Rad, cos = Mathf.Cos(turn), sin = Mathf.Sin(turn);
+                    for (int i = 0; i < clump.count; i++)
+                    {
+                        RegionFoliageKit.ClumpMember(clump, inst.VariantHash, i, out float along, out float across, out float memberYaw, out float memberScale);
+                        float e = east + along * cos + across * sin, s = south + along * sin - across * cos;
+                        // 隣のチャンクの地面は手元に無い。境を越える木は置かない。
+                        if (e < 0f || s < 0f || e >= data.SizeMeters || s >= data.SizeMeters) continue;
+                        float ground = data.HeightAt(data.MinEastM + e, data.MinSouthM + s);
+                        if (ground <= 0.5f || Mathf.Abs(ground - inst.Height) > clump.lengthM * 0.6f) continue;
+                        cell.Assets.Add((asset + i) % _pools.ByLayer[inst.Layer].Length);
+                        cell.Poses.Add(Matrix4x4.TRS(new Vector3(e, ground, -s), Quaternion.Euler(0f, memberYaw, 0f), Vector3.one * (inst.Scale * memberScale)));
+                    }
+                    added++;
+                    continue;
+                }
                 cell.Assets.Add(asset);
                 cell.Poses.Add(Matrix4x4.TRS(new Vector3(east, inst.Height, -south), tilt * yaw, Vector3.one * inst.Scale));
                 added++;
@@ -235,6 +255,20 @@ namespace Vastcore.RegionMap
             if (parts != null) return parts;
             RegionEcologyAsset a = _pools.ByLayer[layer][asset];
             RegionPropModel model = FindModel(_source, a.PropId, a.Variant);
+            var kitModels = new GameObject[3];
+            if (RegionFoliageKit.TryResolve(a.PropId, asset, kitModels, out RegionFoliageKit.Kit kit, out float kitScale))
+            {
+                parts = new AssetParts
+                {
+                    Lod0 = Extract(kitModels[0], kit, kitScale),
+                    Lod1 = kitModels[1] != null ? Extract(kitModels[1], kit, kitScale) : null,
+                    Lod2 = kitModels[2] != null ? Extract(kitModels[2], kit, kitScale) : null,
+                    Lod1Sq = kit.lod1M * kit.lod1M,
+                    Lod2Sq = kit.lod2M * kit.lod2M,
+                };
+                _parts[layer][asset] = parts;
+                return parts;
+            }
             parts = new AssetParts
             {
                 Lod0 = Extract(model?.Lod0),
@@ -245,11 +279,11 @@ namespace Vastcore.RegionMap
             return parts;
         }
 
-        private Part[] Extract(GameObject model)
+        private Part[] Extract(GameObject model, RegionFoliageKit.Kit kit = null, float scale = 1f)
         {
             if (model == null) return Array.Empty<Part>();
             var parts = new List<Part>();
-            Matrix4x4 toRoot = model.transform.worldToLocalMatrix;
+            Matrix4x4 toRoot = kit != null ? Matrix4x4.Scale(Vector3.one * scale) * model.transform.worldToLocalMatrix : model.transform.worldToLocalMatrix;
             foreach (MeshFilter filter in model.GetComponentsInChildren<MeshFilter>(true))
             {
                 if (filter.sharedMesh == null || !filter.TryGetComponent(out MeshRenderer renderer)) continue;
@@ -258,8 +292,10 @@ namespace Vastcore.RegionMap
                 RegionBiome materialBiome = _profile.Biomes.Length > 0 ? _profile.Biomes[0] : RegionBiome.Grassland;
                 for (int s = 0; s < filter.sharedMesh.subMeshCount; s++)
                 {
-                    Material material = RegionPropView.InstancedMaterial(_source, materialBiome,
-                        materials.Length > 0 ? materials[Math.Min(s, materials.Length - 1)] : null);
+                    Material original = materials.Length > 0 ? materials[Math.Min(s, materials.Length - 1)] : null;
+                    Material material = RegionPropView.InstancedMaterial(_source, materialBiome, original);
+                    if (kit != null && original != null)
+                        material = RegionFoliageKit.MaterialFor(kit, original.name, RegionPropAssets.GroundColorFor(materialBiome), material) ?? material;
                     if (material == null) continue;
                     parts.Add(new Part { Mesh = filter.sharedMesh, Submesh = s, Material = material, Local = local,
                         Identity = local == Matrix4x4.identity });
@@ -316,15 +352,22 @@ namespace Vastcore.RegionMap
                             float d2 = dx * dx + dy * dy + dz * dz;
                             if (d2 > draw2) continue;
                             int asset = cell.Assets[i];
-                            int lod = d2 > lod1Sq ? 1 : 0;
-                            if (lod == 1 && d2 > lod2Sq)
+                            float toLod1 = lod1Sq, toLod2 = lod2Sq;
+                            if (RegionFoliageKit.Enabled && Parts(l, asset) is { Lod1Sq: > 0f } own)
+                            {
+                                toLod1 = own.Lod1Sq;
+                                toLod2 = own.Lod2Sq;
+                                // 影は1段粗い形で、影が届く距離の個体だけを描く（インスタンス描画は個体を選別しないため）。
+                                if (layer.KeepOutM > 0f && d2 < KitShadowM * KitShadowM) Add((l << 17) | (asset << 2) | KitShadowLevel, pose);
+                            }
+                            int lod = d2 > toLod1 ? 1 : 0;
+                            if (lod == 1 && d2 > toLod2)
                             {
                                 AssetParts candidate = Parts(l, asset);
                                 if (candidate.Lod1 is { Length: > 0 } && candidate.Lod2 is { Length: > 0 }) lod = 2;
                             }
                             int key = (l << 17) | (asset << 2) | lod;
-                            if (!_draw.TryGetValue(key, out List<Matrix4x4> list)) _draw[key] = list = new List<Matrix4x4>(256);
-                            list.Add(pose);
+                            Add(key, pose);
                             drawn++;
                         }
                     }
@@ -338,14 +381,26 @@ namespace Vastcore.RegionMap
                 int level = pair.Key & 3;
                 bool far = level != 0;
                 AssetParts parts = Parts(layer, asset);
+                bool kit = parts.Lod1Sq > 0f;
                 Part[] lod = level == 2 ? parts.Lod2 :
                     far && parts.Lod1 != null && parts.Lod1.Length > 0 ? parts.Lod1 : parts.Lod0;
-                ShadowCastingMode shadows = _profile.Layers[layer].KeepOutM > 0f && !far ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                ShadowCastingMode shadows = level == KitShadowLevel ? ShadowCastingMode.ShadowsOnly
+                    : _profile.Layers[layer].KeepOutM > 0f && !far && !kit ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 foreach (Part part in lod) Draw(camera, part, pair.Value, shadows);
             }
             LastDrawnInstances = drawn;
             LastFrameDrawn = drawn;
             LastFrameNumber = Time.frameCount;
+        }
+
+        /// <summary>葉束キットの影だけを描く段。影の届く 50 m に、低い日で外から伸びる分を足した距離まで。</summary>
+        private const int KitShadowLevel = 3;
+        private const float KitShadowM = 75f;
+
+        private void Add(int key, Matrix4x4 pose)
+        {
+            if (!_draw.TryGetValue(key, out List<Matrix4x4> list)) _draw[key] = list = new List<Matrix4x4>(256);
+            list.Add(pose);
         }
 
         private bool CoveredByNear(double eastM, double southM)
