@@ -112,6 +112,9 @@ namespace Vastcore.RegionMap
             var holder = new GameObject("Midrise");
             holder.transform.SetParent(parent, false);
             holder.AddComponent<Spawner>().Pending = new List<Placement>(placements);
+            var footprints = holder.AddComponent<RegionObstacleFootprints>();
+            foreach (Placement p in placements)
+                footprints.Add(p.Root, Quaternion.Euler(0f, p.Yaw, 0f), p.Width, p.Depth);
         }
 
         private static Variant Pick(in Placement p)

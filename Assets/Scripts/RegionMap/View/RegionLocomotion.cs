@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -968,10 +970,11 @@ namespace Vastcore.RegionMap
                 out double we, out _, out double ws);
 
             // 先に乗れる距離の内側を探し、無い時だけ 30 m まで広げる（崖寄りの所で 6 m の外に出て乗れなかった。2026-12-20 探索 v1）
+            Func<double, double, RegionGround> parkable = ParkingGround(ActiveAgent.Root.eulerAngles.y);
             if (!RegionLocomotionMath.FindNearestStandable(we, ws, 4f, MountRangeMeters - 0.5f, 2f,
-                    LoadedGround, out double be, out double bs) &&
+                    parkable, out double be, out double bs) &&
                 !RegionLocomotionMath.FindNearestStandable(we, ws, 5f, 30f, 3f,
-                    LoadedGround, out be, out bs))
+                    parkable, out be, out bs))
                 return Reject("近くにバギーを呼び出せる地面がありません。");
             float gy = _streamer.SampleGroundHeight(be, bs);
             _streamer.Coordinates.WorldToLocal(be, gy, bs, out float lx, out float ly, out float lz);
@@ -1043,6 +1046,47 @@ namespace Vastcore.RegionMap
         {
             return _streamer.IsTargetNearReady(east, south) ? _streamer.SampleGroundType(east, south) : RegionGround.Cliff;
         }
+
+        // バギーの当たり箱（2.1×3.8 m）に、壁の厚みと車輪の張り出しの余裕を足した半分の大きさ
+        private const float ParkHalfWidth = 1.35f;
+        private const float ParkHalfLength = 2.2f;
+
+        /// <summary>呼んだ車を置ける地面の判定。建物・駐車車両・障害物と重なる所は Cliff として返す。</summary>
+        private Func<double, double, RegionGround> ParkingGround(float yawDegrees)
+        {
+            var footprints = new List<RegionObstacleFootprints>();
+            var ground = new HashSet<Transform>();
+            foreach (RegionChunkView view in _streamer.LoadedViews)
+            {
+                ground.Add(view.Root.transform);
+                view.Root.GetComponentsInChildren(true, _footprintBuffer);
+                footprints.AddRange(_footprintBuffer);
+            }
+            Quaternion rotation = Quaternion.Euler(0f, yawDegrees, 0f);
+            Vector3 right = rotation * Vector3.right;
+            return (east, south) =>
+            {
+                RegionGround type = LoadedGround(east, south);
+                if (type != RegionGround.Walk && type != RegionGround.Steep) return type;
+                _streamer.Coordinates.WorldToLocal(east, _streamer.SampleGroundHeight(east, south), south,
+                    out float x, out float y, out float z);
+                foreach (RegionObstacleFootprints holder in footprints)
+                    if (holder.Overlaps(x, z, right, ParkHalfWidth, ParkHalfLength)) return RegionGround.Cliff;
+                // 岩や大きな小物。箱の底を地面から浮かせ、地形と路面の当たりは数えない
+                foreach (Collider hit in Physics.OverlapBox(new Vector3(x, y + 1.2f, z),
+                             new Vector3(ParkHalfWidth, 0.85f, ParkHalfLength), rotation,
+                             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
+                    Transform body = hit.transform;
+                    if (Buggy != null && body.IsChildOf(Buggy.transform)) continue;
+                    if (hit is MeshCollider && (ground.Contains(body) || (body.name == "Streets" && ground.Contains(body.parent)))) continue;
+                    return RegionGround.Cliff;
+                }
+                return type;
+            };
+        }
+
+        private readonly List<RegionObstacleFootprints> _footprintBuffer = new List<RegionObstacleFootprints>();
 
         private bool TryStandingPosition(Vector3 position, out Vector3 standing)
         {

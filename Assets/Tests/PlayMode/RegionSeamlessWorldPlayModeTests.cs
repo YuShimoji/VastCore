@@ -350,7 +350,8 @@ namespace Vastcore.Tests.PlayMode
             streamer.PrefetchDive(eastM, southM);
 
             float timeout = 10f;
-            while (!streamer.IsTargetNearReady(eastM, southM) && timeout > 0f)
+            // 地点はチャンクの角で、歩ける地面は隣のチャンクにもある。周りの生成が終わるまで待つ
+            while ((!streamer.IsTargetNearReady(eastM, southM) || streamer.PendingBuildCount != 0) && timeout > 0f)
             {
                 timeout -= Time.unscaledDeltaTime;
                 yield return null;

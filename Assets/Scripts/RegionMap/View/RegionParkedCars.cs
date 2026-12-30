@@ -137,6 +137,10 @@ namespace Vastcore.RegionMap
             var spawner = holder.AddComponent<Spawner>();
             spawner.Pending = placements;
             spawner.Focus = camera.transform;
+            // 車はカメラの近くから少しずつ生成するので、当たり判定がまだ無い車も呼び出し地点から避けられるように、占める範囲を残す（いちばん長い車種に合わせる）
+            var footprints = holder.AddComponent<RegionObstacleFootprints>();
+            foreach (Placement p in placements)
+                footprints.Add(p.Position, p.Rotation, 2.1f, 5.4f);
         }
 
         private sealed class Spawner : MonoBehaviour
