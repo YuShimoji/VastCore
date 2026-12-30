@@ -17,6 +17,7 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 - アプリの完成度（タイトル〜地上〜保存、2D地図と3D地上の画面。2026-12-30 本人依頼）は、同日の本人の指示で停止中。コードは未commit で動かしての確認は未実施。残りと再開の順は [VAP-001](board/cards/VAP-001.md)。
 - 通常入口: `./scripts/region-map.ps1 -Mode play -ModernDevelopment -Seed 9`。Unity 6000.3.6f1（Hub 必須）。
 - 段9 は素材が先（2026-11-29 本人）。近景の街路樹2種・戸建て・2〜8階の中層棟・物置・駐車車両は着地確認済み。
+- 乗り物（VVH-001）は、部品キットとレシピ（JSON）から作る。車を足す時は `Assets/Art/Vehicles/recipes/` に1枚書き、`scripts/blender/build_vehicles.py`、Unity のメニュー Rebuild Vehicles の順に実行する。形を描く仕組み（シェーダー・テクスチャ1枚）は全車で共有。前の見た目は起動引数 `-primitiveVehicles`。運転手はプレイヤーの見た目なので VCH-001 の選択待ち。
 - PC Player の街（seed 9）は着地後2秒の最大 15.4〜20.9 ms・草 0.847〜1.238秒で合格。
 - 巨大構造物は形の画像の道具待ち（記名ノート `01M826EJVYAQ286JCV61M303BM`）。
 - 基盤（2026-12-05）: Unity を使わない検査は `./scripts/check-foundation.ps1` の1コマンドで、同じ検査が CI（Foundation Checks、テクスチャは Texture Audit）でも走る。2026-12-14 のローカル実行は6項目（状態・[アセンブリ構成](docs/02_design/ASSEMBLY_ARCHITECTURE.md)・構造・RegionMap Core・テクスチャ・model-trials）すべて通過。CI は 2026-12-13〜14 の push で Foundation Checks・Texture Audit・Project State and Pulse がすべて success（TX002 は解消済み）。全件の Unity EditMode は 2026-12-05 以後は未実行。Unity の検査の終了コードは 0 通過・1 問題あり・2 検査できず（[手順](docs/03_guides/COMPILATION_GUARD_PROTOCOL.md)）。

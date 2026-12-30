@@ -191,7 +191,7 @@ def cell_of(uv):
 
 
 def to_blender(v):
-    return Vector((-v.x, -v.z, v.y))  # with axis_forward -Z, axis_up Y and Unity's import this comes back as (x, y, z)
+    return Vector((v.x, v.z, v.y))  # with axis_forward -Z, axis_up Y and Unity's import this comes back as (x, y, z)
 
 
 def make_object(name, d):
@@ -277,9 +277,29 @@ def textures(path):
     im.save()
 
 
-FONT = {"0": "01110100011001110101110011000101110", "7": "11111000010001000100010000100001000",
-        "2": "01110100010000100010001000100011111", "1": "00100011000010000100001000010001110",
-        "V": "10001100011000110001100010101000100", "C": "01110100011000010000100001000101110", "-": "0" * 15 + "11111" + "0" * 15}
+def letters(body, W, H, box, weight=0.0):
+    """Coverage 0..1 of a line of text that fills box = (x0, x1, y0, y1) of a W x H picture. Inter (OFL), shipped with Blender."""
+    font = os.path.join(bpy.utils.system_resource("DATAFILES"), "fonts", "Inter.woff2")
+    curve = bpy.data.curves.new("text", "FONT")
+    curve.body, curve.font, curve.offset, curve.resolution_u = body, bpy.data.fonts.load(font), weight, 6
+    ob = bpy.data.objects.new("text", curve)
+    bpy.context.scene.collection.objects.link(ob)
+    me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    P = np.array([v.co[:2] for v in me.vertices])
+    lo, size = P.min(0), np.ptp(P, 0)
+    q = 3  # samples per pixel along each axis
+    P = (np.array([box[0], box[2]]) + (P - lo) / size * np.array([box[1] - box[0], box[3] - box[2]])) * (W * q, H * q)
+    out = np.zeros((H * q, W * q))
+    me.calc_loop_triangles()
+    for t in me.loop_triangles:
+        a, b, c = P[list(t.vertices)]
+        x0, y0 = np.floor(np.minimum(np.minimum(a, b), c)).astype(int)
+        x1, y1 = np.ceil(np.maximum(np.maximum(a, b), c)).astype(int) + 1
+        y, x = np.mgrid[y0:y1, x0:x1] + .5
+        e = [(v[0] - u[0]) * (y - u[1]) - (v[1] - u[1]) * (x - u[0]) for u, v in ((a, b), (b, c), (c, a))]
+        out[y0:y1, x0:x1][((e[0] >= 0) & (e[1] >= 0) & (e[2] >= 0)) | ((e[0] <= 0) & (e[1] <= 0) & (e[2] <= 0))] = 1
+    bpy.data.objects.remove(ob)
+    return out.reshape(H, q, W, q).mean((1, 3))
 
 
 def decals(S):
@@ -291,21 +311,14 @@ def decals(S):
     def put(name, layers):
         i = DECALS.index(name)
         c = np.zeros((H, W, 4))
+        c[..., :3] = layers[0][1]  # colour of the uncovered part, so the smaller mips do not get a foreign fringe
         for mask, col in layers:
-            c[mask] = (*col, 1)
+            a = mask.astype(float)[..., None]
+            c[..., :3] = np.where(c[..., 3:] > 0, c[..., :3] * (1 - a) + np.array(col) * a, np.where(a > 0, col, c[..., :3]))
+            c[..., 3:] = np.maximum(c[..., 3:], a)
         y0 = (1 - i // 4) * H
         img[y0:y0 + H, (i % 4) * W:(i % 4 + 1) * W] = c
 
-    def text(s, x0, x1, y0, y1):
-        n = len(s)
-        m = np.zeros((H, W), bool)
-        cw = (x1 - x0) / n
-        for j, ch in enumerate(s):
-            a, b = (u - x0 - j * cw) / (cw * .84) * 5, (y1 - v) / (y1 - y0) * 7
-            ok = (a >= 0) & (a < 5) & (b >= 0) & (b < 7)
-            g = np.array([int(t) for t in FONT[ch]]).reshape(7, 5)
-            m[ok] |= g[b[ok].astype(int), a[ok].astype(int)] > 0
-        return m
     white, black, red = (.82, .81, .77), (.05, .05, .055), (.70, .10, .06)
     d1, d2 = np.hypot((u - .27) * 1.0, (v - .5) * .5) / .24, np.hypot((u - .74), (v - .5) * .5) / .20
     a1, a2 = np.degrees(np.arctan2((v - .5) * .5, u - .27)), np.degrees(np.arctan2((v - .5) * .5, u - .74))
@@ -315,8 +328,8 @@ def decals(S):
     put("hazard", [(u > -1, (.80, .56, .06)), (((u * 5 + v * .5) % 1) < .5, black)])
     slot = (np.abs(u - .5) < .42) & (np.abs((v * 9) % 1 - .5) < .30) & (v > .03) & (v < .97)
     put("vent", [(slot, (.012, .012, .014))])
-    put("number", [(text("07", .06, 1.02, .08, .92), white)])
-    put("plate", [(u > -1, white), ((u < .02) | (u > .98) | (v < .05) | (v > .95), black), (text("VC-0721", .06, .98, .20, .80), black)])
+    put("number", [(letters("07", W, H, (.06, .94, .10, .90), .03), white)])
+    put("plate", [(u > -1, white), ((u < .02) | (u > .98) | (v < .05) | (v > .95), black), (letters("VC 07-21", W, H, (.07, .93, .24, .76), .02), black)])
     tri = (v > .62) & (v < .92) & (np.abs(u - .2) < (.92 - v) * .5)
     lines = (np.abs((v * 11) % 1 - .5) < .22) & (((u > .42) & (u < .92 - .25 * (np.floor(v * 11) % 3 == 1))) | ((v < .55) & (u > .08) & (u < .92 - .3 * (np.floor(v * 11) % 2))))
     put("label", [(u > -1, (.80, .60, .10)), (tri, black), (lines & (v > .06) & (v < .95), black)])
@@ -368,7 +381,23 @@ def preview_material(name, recipe, detail):
         uv.uv_map = "Detail"
         nt.links.new(uv.outputs[0], mp.inputs[0])
         nt.links.new(mp.outputs[0], t.inputs[0])
-        nt.links.new(t.outputs[0], b.inputs["Base Color"])
+        # uncovered parts show the paint or, for vents, the dark frame colour under them
+        below = nt.nodes.new("ShaderNodeUVMap")
+        below.uv_map = "Material"
+        xyz = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(below.outputs[0], xyz.inputs[0])
+        for factor, first, second in ((xyz.outputs[1], recipe["paint"], recipe["frame"]), (t.outputs[1], None, None)):
+            m2 = nt.nodes.new("ShaderNodeMix")
+            m2.data_type = "RGBA"
+            c = [i for i in m2.inputs if i.type == "RGBA"]
+            nt.links.new(factor, next(i for i in m2.inputs if i.type == "VALUE"))
+            if first:
+                c[0].default_value, c[1].default_value = (*lin(first), 1), (*lin(second), 1)
+            else:
+                nt.links.new(src, c[0])
+                nt.links.new(t.outputs[0], c[1])
+            src = next(o for o in m2.outputs if o.type == "RGBA")
+        nt.links.new(src, b.inputs["Base Color"])
         src = None
     if src:
         mul = nt.nodes.new("ShaderNodeVectorMath")
@@ -388,7 +417,7 @@ def preview(recipe, objs, folder, tag, views, size=(760, 500), samples=20):
     if detail:
         detail.alpha_mode = "CHANNEL_PACKED"
     mats = [preview_material(n, recipe, detail) for n in MATS]
-    B = Matrix(((-1, 0, 0), (0, 0, -1), (0, 1, 0)))  # Unity to Blender axes
+    B = Matrix(((1, 0, 0), (0, 0, 1), (0, 1, 0)))  # Unity to Blender axes
     shown = []
     for name, spots in placements(recipe).items():
         ob = objs.get(name)
@@ -454,6 +483,7 @@ VIEWS = {"rear": ((-3.6, 2.6, -5.2), (0, .55, -.1), 50), "front": ((3.3, 1.5, 4.
          "side": ((6.2, 1.1, .2), (0, .55, 0), 48)}
 LARGE = {"rear": ((-4.6, 2.9, -6.2), (0, .92, -.1), 50), "front": ((4.3, 1.9, 6.0), (0, .9, 0), 50), "side": ((8.4, 1.4, .2), (0, 1.0, 0), 48)}
 SMALL = {"rear": ((-1.5, 1.2, -2.3), (0, 0, 0), 48), "front": ((1.5, .5, 2.4), (0, -.02, 0), 48), "side": ((.4, 2.6, -1.4), (0, 0, 0), 48)}
+FIGURE = {"rear": ((-1.4, 1.2, -1.7), (0, .32, .2), 48), "front": ((1.1, .95, 1.9), (0, .32, .2), 48), "side": ((2.3, .5, .3), (0, .3, .28), 48)}
 
 
 # -------------------------------------------------------------------- main
@@ -471,10 +501,10 @@ def main():
     names = [n for n in A.only.split(",") if n] or sorted(f[:-5] for f in os.listdir(os.path.join(ART, "recipes")) if f.endswith(".json"))
     table_path = os.path.join(ART, "vehicles.json")
     table = json.load(open(table_path, encoding="utf-8")) if os.path.exists(table_path) else {"vehicles": []}
-    rows = {r["id"]: r for r in table["vehicles"]}
+    rows = {r["id"]: r for r in table["vehicles"] if os.path.exists(os.path.join(ART, "recipes", r["id"] + ".json"))}
     for name in names:
         recipe = load_recipe(name)
-        row = {k: recipe[k] for k in ("id", "title", "paint", "frame", "accent", "ground", "wheels", "armPivot", "shockTop", "spare", "rotors", "driver", "standing", "colliders")
+        row = {k: recipe[k] for k in ("id", "title", "paint", "frame", "accent", "ground", "wheels", "armPivot", "shockTop", "spare", "rotors", "driver", "standing", "colliders", "dust")
                if k in recipe}
         for k in ("paint", "frame", "accent"):
             row[k] = dict(zip("rgba", recipe[k] + [1]))
@@ -513,7 +543,7 @@ def main():
                                          apply_scale_options="FBX_SCALE_UNITS", axis_forward="-Z", axis_up="Y", bake_space_transform=True,
                                          object_types={"MESH"}, mesh_smooth_type="FACE", colors_type="LINEAR", path_mode="STRIP")
             if A.preview:
-                views = LARGE if recipe.get("large") else SMALL if "rotors" in recipe else VIEWS
+                views = LARGE if recipe.get("large") else SMALL if "rotors" in recipe else FIGURE if recipe.get("figure") else VIEWS
                 preview(posed, objs, A.preview, f"lod{lod}", views if lod == 0 else {"rear": views["rear"]})
         row["buildSeconds"] = round(time.perf_counter() - started, 1)
         print("VEHICLE", name, row["triangles"], "seconds", row["buildSeconds"])

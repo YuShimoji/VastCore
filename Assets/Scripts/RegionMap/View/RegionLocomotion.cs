@@ -385,6 +385,7 @@ namespace Vastcore.RegionMap
         private Transform[] _wheelSpinPivots;
         private GameObject _driverVisual;
         private Material _brakeLightMat;
+        private RegionVehicleRig _rig;
         private float _steerInput;
         private float _throttleInput;
         private bool _brakeInput;
@@ -445,6 +446,11 @@ namespace Vastcore.RegionMap
             transform.SetPositionAndRotation(_rb.position, _rb.rotation);
             _streamer.Coordinates.LocalToWorld(localPos.x, localPos.y, localPos.z, out double east, out _, out double south);
             _recoveryPoint = new RegionWorldPoint(east, localPos.y, south);
+            if (_rig != null && _streamer.Region != null)
+            {
+                _streamer.Coordinates.WorldMetersToMap(east, south, out float mapX, out float mapY);
+                _rig.SetDustColor(RegionPropAssets.GroundColorFor(_streamer.Region.BiomeAtMap(mapX, mapY)));
+            }
         }
 
         public void ApplyOriginShift(Vector3 localDelta)
@@ -557,6 +563,7 @@ namespace Vastcore.RegionMap
             }
             brake |= !loaded || hazardAhead;
             IsBraking = brake && IsActive;
+            if (_rig != null) _rig.SetBrake(IsBraking);
             if (_brakeLightMat != null)
                 _brakeLightMat.SetColor("_EmissionColor", IsBraking ? new Color(1.4f, 0.15f, 0.12f) : new Color(0.25f, 0.03f, 0.03f));
 
@@ -665,6 +672,15 @@ namespace Vastcore.RegionMap
             _brakeLightMat = new Material(s) { hideFlags = HideFlags.DontSave, color = new Color(0.6f, 0.1f, 0.1f) };
             _brakeLightMat.EnableKeyword("_EMISSION");
 
+            _rig = RegionVehicleRig.Create(RegionVehicleRig.BuggyModel, transform);
+            if (_rig == null) BuildPrimitiveBody(bodyMat, frameMat, tireMat, headMat);
+            BuildDriver(bodyMat, rimMat);
+            BuildWheels(tireMat, rimMat);
+        }
+
+        /// <summary>モデルが無い時と、前の見た目を指定した時の車体。</summary>
+        private void BuildPrimitiveBody(Material bodyMat, Material frameMat, Material tireMat, Material headMat)
+        {
             AddPart("Chassis", PrimitiveType.Cube, new Vector3(0f, 0.50f, -0.05f), new Vector3(1.86f, 0.42f, 3.45f), Vector3.zero, bodyMat);
             AddPart("Nose Hood", PrimitiveType.Cube, new Vector3(0f, 0.56f, 1.28f), new Vector3(1.52f, 0.28f, 1.05f), new Vector3(12f, 0f, 0f), bodyMat);
             AddPart("Bumper", PrimitiveType.Cube, new Vector3(0f, 0.42f, 1.88f), new Vector3(1.78f, 0.20f, 0.24f), Vector3.zero, frameMat);
@@ -679,9 +695,14 @@ namespace Vastcore.RegionMap
                 AddPart("Headlight" + side, PrimitiveType.Cube, new Vector3(side * 0.56f, 0.54f, 1.82f), new Vector3(0.24f, 0.14f, 0.08f), Vector3.zero, headMat);
                 AddPart("Taillight" + side, PrimitiveType.Cube, new Vector3(side * 0.64f, 0.62f, -1.76f), new Vector3(0.24f, 0.12f, 0.08f), Vector3.zero, _brakeLightMat);
             }
+        }
 
+        private void BuildDriver(Material bodyMat, Material rimMat)
+        {
             _driverVisual = new GameObject("Seated Driver");
             _driverVisual.transform.SetParent(transform, false);
+            // 新しい車体の座席は前の車体より低い
+            if (_rig != null) _driverVisual.transform.localPosition = _rig.DriverSeat.localPosition + new Vector3(0.34f, -0.56f, 0.14f);
             var torso = GameObject.CreatePrimitive(PrimitiveType.Cube);
             Destroy(torso.GetComponent<Collider>());
             torso.transform.SetParent(_driverVisual.transform, false);
@@ -695,7 +716,10 @@ namespace Vastcore.RegionMap
             helm.transform.localScale = new Vector3(0.28f, 0.28f, 0.28f);
             helm.GetComponent<MeshRenderer>().sharedMaterial = rimMat;
             _driverVisual.SetActive(false);
+        }
 
+        private void BuildWheels(Material tireMat, Material rimMat)
+        {
             Vector3[] offsets =
             {
                 new Vector3(-1.05f, 0.45f, 1.35f),
@@ -720,6 +744,11 @@ namespace Vastcore.RegionMap
                 var spin = new GameObject("WheelSpin " + i);
                 spin.transform.SetParent(hub.transform, false);
                 _wheelSpinPivots[i] = spin.transform;
+                if (_rig != null)
+                {
+                    _rig.AttachWheel(i, hub.transform, spin.transform);
+                    continue;
+                }
 
                 var wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 wheel.name = "Tire " + i;

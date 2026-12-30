@@ -1,0 +1,11 @@
+{
+  "models": [
+    {
+      "files": ["*.fbx"],
+      "origin": "original",
+      "author": "VastCore",
+      "license": "project",
+      "notes": "Built from recipes/*.json by scripts/blender/build_vehicles.py and vehicle_kit.py. Photos of real vehicles on Wikimedia Commons were looked at for proportions only; nothing was traced or copied."
+    }
+  ]
+}

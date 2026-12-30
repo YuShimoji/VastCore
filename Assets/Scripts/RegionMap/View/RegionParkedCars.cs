@@ -13,17 +13,31 @@ namespace Vastcore.RegionMap
         private static readonly Material[] s_paints = new Material[4];
         private static GameObject s_prefab;
 
+        // レシピから作った車（Assets/Art/Vehicles）。20台あたりの台数で混ぜ、残りはハッチバック
+        private static readonly (string Id, int Share, bool Repaint)[] KitModels =
+            { ("town_wagon", 5, true), ("town_pickup", 4, true), ("survey_truck", 1, false) };
+        private static readonly Color[] KitPaints =
+        {
+            new Color(0.80f, 0.80f, 0.78f), new Color(0.52f, 0.54f, 0.55f), new Color(0.19f, 0.26f, 0.21f),
+            new Color(0.13f, 0.18f, 0.27f), new Color(0.46f, 0.13f, 0.10f), new Color(0.63f, 0.56f, 0.43f),
+        };
+        private static readonly GameObject[] s_kitPrefabs = new GameObject[KitModels.Length];
+        private static readonly Material[,] s_kitPaints = new Material[KitModels.Length, KitPaints.Length];
+
         internal readonly struct Placement
         {
             public readonly Vector3 Position;
             public readonly Quaternion Rotation;
             public readonly int Paint;
+            /// <summary>0 はハッチバック、1 からは KitModels の並び。</summary>
+            public readonly int Model;
 
-            public Placement(Vector3 position, Quaternion rotation, int paint)
+            public Placement(Vector3 position, Quaternion rotation, int paint, int model)
             {
                 Position = position;
                 Rotation = rotation;
                 Paint = paint;
+                Model = model;
             }
         }
 
@@ -48,6 +62,42 @@ namespace Vastcore.RegionMap
                 paint.SetTextureOffset("_BaseMap", new Vector2(0f, i / (float)s_paints.Length));
                 s_paints[i] = paint;
             }
+            LoadKit();
+        }
+
+        private static void LoadKit()
+        {
+            bool primitive = Array.IndexOf(Environment.GetCommandLineArgs(), RegionVehicleRig.PrimitiveArgument) >= 0;
+            for (int model = 0; model < KitModels.Length; model++)
+            {
+                for (int i = 0; i < KitPaints.Length; i++)
+                {
+                    if (s_kitPaints[model, i]) Object.Destroy(s_kitPaints[model, i]);
+                    s_kitPaints[model, i] = null;
+                }
+                GameObject prefab = primitive ? null : Resources.Load<GameObject>("RegionMap3D/Vehicles/" + KitModels[model].Id);
+                s_kitPrefabs[model] = prefab;
+                if (!prefab || !KitModels[model].Repaint) continue;
+                Material original = prefab.GetComponentInChildren<MeshRenderer>().sharedMaterial;
+                for (int i = 0; i < KitPaints.Length; i++)
+                {
+                    var paint = new Material(original) { hideFlags = HideFlags.DontSave };
+                    paint.SetColor("_Paint", KitPaints[i]);
+                    s_kitPaints[model, i] = paint;
+                }
+            }
+        }
+
+        /// <summary>車の番号から車種を選ぶ。同じ場所には、いつも同じ車が停まる。</summary>
+        private static int ModelFor(uint key)
+        {
+            int pick = (int)((key * 2654435761u >> 12) % 20u);
+            for (int model = 0; model < KitModels.Length; model++)
+            {
+                pick -= KitModels[model].Share;
+                if (pick < 0) return s_kitPrefabs[model] is null ? 0 : model + 1;
+            }
+            return 0;
         }
 
         internal static List<Placement> Build(RegionTownParkedCar[] cars, RegionChunkData chunk)
@@ -69,8 +119,10 @@ namespace Vastcore.RegionMap
                 var rightAxis = new Vector3(-car.Sin, roll, -car.Cos);
                 var position = new Vector3((float)(car.X - chunk.MinEastM), ground, -(float)(car.Y - chunk.MinSouthM));
                 var rotation = Quaternion.LookRotation(forwardAxis, Vector3.Cross(forwardAxis, rightAxis));
-                int paint = (int)((car.Key ^ (car.Key >> 16)) & 3u);
-                placements.Add(new Placement(position, rotation, paint));
+                int model = ModelFor(car.Key);
+                uint tone = car.Key ^ (car.Key >> 16);
+                int paint = (int)(model == 0 ? tone & 3u : tone % (uint)KitPaints.Length);
+                placements.Add(new Placement(position, rotation, paint, model));
             }
             return placements;
         }
@@ -115,12 +167,15 @@ namespace Vastcore.RegionMap
                     Placement placement = Pending[last];
                     if (DistanceSquared(placement.Position, focus) > SpawnRange * SpawnRange) break;
                     Pending.RemoveAt(last);
-                    GameObject car = Object.Instantiate(s_prefab, transform, false);
-                    car.name = s_prefab.name;
+                    GameObject prefab = placement.Model == 0 ? s_prefab : s_kitPrefabs[placement.Model - 1];
+                    GameObject car = Object.Instantiate(prefab, transform, false);
+                    car.name = prefab.name;
                     car.transform.SetLocalPositionAndRotation(placement.Position, placement.Rotation);
-                    if (placement.Paint == 0) continue;
+                    Material paint = placement.Model > 0 ? s_kitPaints[placement.Model - 1, placement.Paint]
+                        : placement.Paint > 0 ? s_paints[placement.Paint] : null;
+                    if (!paint) continue;
                     foreach (LOD lod in car.GetComponent<LODGroup>().GetLODs())
-                        lod.renderers[0].sharedMaterial = s_paints[placement.Paint];
+                        lod.renderers[0].sharedMaterial = paint;
                 }
                 if (Pending.Count == 0) Destroy(this);
             }

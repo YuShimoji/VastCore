@@ -1,0 +1,16 @@
+{
+  "id": "hauler_buggy",
+  "title": "運搬バギー",
+  "extends": "expedition_buggy",
+  "paint": [0.13, 0.27, 0.33],
+  "accent": [0.80, 0.24, 0.08],
+  "without": ["boards", "cargo", "roof"],
+  "parts": [
+    {"part": "box", "tag": "cargo", "at": [0, 1.24, -1.17], "size": [1.10, 0.46, 0.80], "mat": "metal", "bevel": 0.02},
+    {"part": "box", "tag": "cargo", "at": [0, 1.48, -1.17], "size": [1.14, 0.04, 0.84], "mat": "frame", "bevel": 0.012},
+    {"part": "decal", "tag": "cargo", "at": [0, 1.25, -1.5715], "size": [0.60, 0.12], "cell": "hazard", "rot": [0, 180, 0]},
+    {"part": "decal", "tag": "cargo", "at": [0.5515, 1.26, -1.17], "size": [0.24, 0.24], "cell": "target", "rot": [0, 90, 0]},
+    {"part": "decal", "tag": "cargo", "at": [-0.5515, 1.26, -1.17], "size": [0.24, 0.24], "cell": "target", "rot": [0, -90, 0]},
+    {"part": "bag", "tag": "cargo", "at": [0, 1.56, -0.28], "size": [0.92, 0.18, 0.40]}
+  ]
+}

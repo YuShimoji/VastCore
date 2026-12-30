@@ -1,0 +1,29 @@
+{
+  "id": "town_pickup",
+  "title": "町のピックアップ",
+  "extends": "town_wagon",
+  "paint": [0.62, 0.16, 0.11],
+  "spare": null,
+  "colliders": [[[0, 0.83, -0.02], [1.80, 0.70, 4.50]], [[0, 1.52, 0.16], [1.62, 0.76, 1.35]]],
+  "without": ["rear", "glass", "roof", "tail", "slider"],
+  "parts": [
+    {"part":"panel","tag":"bed","note":"cab corner","mirror":true,"inset":0.003,"round":0.02,"skin":"side","outline":[[-0.22,0.44],[-0.22,1.86],[-0.50,1.86],[-0.56,1.12],[-0.56,0.44]]},
+    {"part":"panel","tag":"bed","note":"bed side","mirror":true,"inset":0.004,"round":0.03,"skin":"side","thick":0.045,"bevel":0.010,"outline":[[-0.57,0.46],[-0.57,1.12],[-2.24,1.12],[-2.24,0.56],[-1.36,0.40,0.47,159,6]]},
+    {"part":"box","tag":"bed","note":"bed rail","at":[0.865,1.128,-1.405],"size":[0.075,0.022,1.67],"mat":"plastic","bevel":0.008,"mirror":true},
+    {"part":"box","tag":"bed","note":"bed floor","at":[0,0.90,-1.405],"size":[1.70,0.03,1.65],"mat":"chequer","bevel":0},
+    {"part":"box","tag":"bed","at":[0.70,0.93,-1.36],"size":[0.30,0.12,0.90],"mat":"paint","bevel":0.03,"mirror":true},
+    {"part":"box","tag":"bed","at":[0,0.99,-0.58],"size":[1.72,0.27,0.04],"mat":"paint","bevel":0.01},
+    {"part":"panel","tag":"bed","note":"tailgate","on":"rear","round":0.03,"inset":0.004,"thick":0.05,"bevel":0.010,"skin":[[0.60,-2.24],[1.12,-2.24]],"outline":[[-0.76,0.62],[0.76,0.62],[0.76,1.12],[-0.76,1.12]]},
+    {"part":"panel","tag":"bed","on":"rear","mirror":true,"inset":0.002,"skin":[[0.60,-2.24],[1.12,-2.24]],"outline":[[0.76,0.56],[0.868,0.56],[0.868,1.12],[0.76,1.12]]},
+    {"part":"box","tag":"bed","at":[0.814,0.90,-2.246],"size":[0.075,0.26,0.03],"mat":"lens_red","bevel":0.008,"mirror":true},
+    {"part":"box","tag":"bed","at":[0.814,0.80,-2.250],"size":[0.070,0.05,0.03],"mat":"lamp","bevel":0.006,"mirror":true,"lod":1},
+    {"part":"box","tag":"bed","at":[0,1.03,-2.246],"size":[0.24,0.05,0.02],"mat":"plastic","bevel":0.006,"lod":1},
+    {"part":"decal","tag":"bed","at":[0,0.74,-2.2445],"size":[0.34,0.13],"cell":"plate","rot":[0,180,0]},
+    {"part":"panel","tag":"bed","note":"cab back","on":"rear","round":0.04,"crown":0.02,"inset":0.003,"skin":[[0.90,-0.565],[1.12,-0.56],[1.90,-0.49]],"outline":[[-0.86,0.90],[0.86,0.90],[0.862,1.12],[0.785,1.86],[-0.785,1.86],[-0.862,1.12]],"holes":[[[-0.62,1.28],[0.62,1.28],[0.58,1.74],[-0.58,1.74]]]},
+    {"part":"panel","tag":"bed","on":"rear","mat":"lens_clear","out":-0.014,"thick":0.004,"bevel":0,"crown":0.02,"skin":[[0.90,-0.565],[1.12,-0.56],[1.90,-0.49]],"outline":[[-0.68,1.24],[0.68,1.24],[0.63,1.78],[-0.63,1.78]]},
+    {"part":"panel","tag":"bed","note":"side glass","mirror":true,"mat":"lens_clear","out":-0.016,"thick":0.004,"bevel":0,"skin":"side","outline":[[0.76,1.16],[0.52,1.84],[-0.21,1.84],[-0.21,1.16]]},
+    {"part":"panel","tag":"bed","note":"window seal","mirror":true,"mat":"rubber","out":-0.010,"thick":0.01,"bevel":0,"lod":1,"skin":"side","outline":[[0.785,1.15],[0.53,1.855],[-0.45,1.855],[-0.45,1.15]],"holes":[[[0.665,1.225],[0.465,1.775],[-0.135,1.775],[-0.135,1.225]]]},
+    {"part":"loft","tag":"bed","note":"roof","e":5,"n":28,"sections":[[[0,1.865,0.585],0.765,0.030],[[0,1.885,0.55],0.795,0.050],[[0,1.900,0.42],0.805,0.062],[[0,1.908,-0.10],0.806,0.064],[[0,1.890,-0.44],0.792,0.052],[[0,1.868,-0.51],0.765,0.028]]},
+    {"part":"tube","tag":"bed","note":"drip rail","mat":"plastic","r":0.012,"mirror":true,"round":0.05,"pts":[[0.865,1.17,0.865],[0.812,1.862,0.575],[0.818,1.872,0.30],[0.812,1.872,-0.46]]}
+  ]
+}

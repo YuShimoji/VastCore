@@ -201,6 +201,14 @@ namespace Vastcore.RegionMap
             root.transform.SetParent(transform, false);
             _bodyVisual = root.transform;
 
+            RegionVehicleRig rig = RegionVehicleRig.Create("survey_drone", _bodyVisual);
+            if (rig != null)
+            {
+                _rotors = rig.Rotors;
+                _bodyVisual.gameObject.SetActive(false);
+                return;
+            }
+
             Material bodyMat = CreateSimpleMaterial(new Color(0.18f, 0.21f, 0.25f));
             Material accentMat = CreateSimpleMaterial(new Color(0.92f, 0.56f, 0.16f));
             Material lensMat = CreateSimpleMaterial(new Color(0.12f, 0.72f, 0.88f));

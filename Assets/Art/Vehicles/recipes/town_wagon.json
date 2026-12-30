@@ -1,0 +1,13 @@
+{
+  "id": "town_wagon",
+  "title": "町の四駆",
+  "extends": "survey_truck",
+  "paint": [0.23, 0.31, 0.25],
+  "accent": [0.62, 0.62, 0.61],
+  "without": ["cargo", "rack", "snorkel", "aerial", "number", "bullbar"],
+  "dust": 0.06,
+  "parts": [
+    {"part":"box","tag":"frontplate","at":[0,0.54,2.319],"size":[0.32,0.13,0.01],"mat":"metal_dark","bevel":0.003,"lod":1},
+    {"part":"decal","tag":"frontplate","at":[0,0.54,2.3255],"size":[0.30,0.115],"cell":"plate","rot":[0,0,0]}
+  ]
+}

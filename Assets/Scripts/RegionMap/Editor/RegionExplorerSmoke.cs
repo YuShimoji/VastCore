@@ -116,7 +116,7 @@ namespace Vastcore.RegionMap.Editor
         /// コマンドラインの -regionSeed と -regionModern を、開いた探索シーンの RegionExplorer へ入れる。
         /// シーンは保存しない（値は再生へ持ち越される）。指定が無ければ何も変えない。現代試作を指定した時は true。
         /// </summary>
-        private static bool ApplyRegionArguments()
+        internal static bool ApplyRegionArguments()
         {
             string seed = RegionMapMenu.Argument("-regionSeed", "");
             bool modern = bool.Parse(RegionMapMenu.Argument("-regionModern", "false"));

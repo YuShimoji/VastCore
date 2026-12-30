@@ -554,7 +554,7 @@
       "nameJa": "移動体・拠点・ロボット",
       "nameEn": "Vehicles, Airship & Robots",
       "ownerSpecs": ["docs/02_design/VOYAGE_SPEC.md"],
-      "leafLedgers": ["Assets/Scripts/Voyage/Ship", "Assets/Scripts/RegionMap/View/DroneController.cs"],
+      "leafLedgers": ["Assets/Scripts/Voyage/Ship", "Assets/Scripts/RegionMap/View/DroneController.cs", "Assets/Art/Vehicles/vehicles.json"],
       "morphologicalAxes": {
         "locomotion": ["airship_buoyant", "multirotor_drone", "wheeled_buggy", "wheeled_robot", "tracked_rover", "boat_small"],
         "interiorMode": ["walkable_container_rooms", "cockpit_only", "external_remote", "unmanned"],
@@ -598,12 +598,12 @@
           "functionalRole": "空間視点切替と高速地上移動",
           "references": [{"url": "https://www.dji.com/", "domain": "dji.com", "title": "DJI Aerial Platform References"}],
           "repoStatus": "implemented",
-          "repoLinks": ["Assets/Scripts/RegionMap/View/DroneController.cs"]
+          "repoLinks": ["Assets/Art/Vehicles/recipes", "scripts/blender/vehicle_kit.py", "Assets/Scripts/RegionMap/View/RegionVehicleRig.cs", "Assets/Scripts/RegionMap/View/DroneController.cs"]
         },
         {
           "id": "mob_civilian_parked_vehicles",
           "lineage": "MOB",
-          "nameJa": "一般駐車車両（ハッチバック・バン等）",
+          "nameJa": "一般駐車車両（ハッチバック・四駆・ピックアップ）",
           "morphology": "街区実寸車体・窓反射・タイヤ接地",
           "materiality": "クリアコート塗装・無光沢ゴム・ガラス",
           "scaleAndDistance": "街路0-150m",
@@ -611,7 +611,7 @@
           "functionalRole": "人間の縮尺感・現代生活痕",
           "references": [{"url": "https://www.nhtsa.gov/", "domain": "nhtsa.gov", "title": "Vehicle Class Dimensional Reference"}],
           "repoStatus": "prototyped",
-          "repoLinks": ["Assets/Scripts/RegionMap/View/RegionParkedCars.cs"]
+          "repoLinks": ["Assets/Scripts/RegionMap/View/RegionParkedCars.cs", "Assets/Art/Vehicles/recipes"]
         }
       ]
     },

@@ -1,0 +1,13 @@
+{
+  "sets": [
+    {
+      "files": ["vehicle_detail.png"],
+      "origin": "generated",
+      "generator": "scripts/blender/build_vehicles.py",
+      "license": "project",
+      "author": "VastCore",
+      "tileMetres": 0,
+      "notes": "One 6-layer array shared by every vehicle (1024 px each, from the top: grain, paint, weave, chequer, cast, decals). Layers 0-4 hold normal xy, roughness and tone; layer 5 holds colour and coverage. No photo or downloaded source. Rebuild with --textures."
+    }
+  ]
+}
