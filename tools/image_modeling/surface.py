@@ -66,9 +66,9 @@ def green_mask(image: np.ndarray) -> np.ndarray:
     return np.clip((110 - key) / 60, 0, 1)
 
 
-def fill_key(image: np.ndarray, mask: np.ndarray) -> np.ndarray:
-    """Replace keyed pixels by the nearest object colour so no green can bleed into mipmaps."""
-    solid = cv2.erode((mask > 0.98).astype(np.uint8), np.ones((5, 5), np.uint8))
+def fill_key(image: np.ndarray, mask: np.ndarray, rim: int = 5) -> np.ndarray:
+    """Replace keyed pixels, and a rim whose colour the key has tinted, by the nearest clean object colour."""
+    solid = cv2.erode((mask > 0.98).astype(np.uint8), np.ones((rim, rim), np.uint8))
     if solid.min() == 1 or solid.max() == 0:
         return image
     _, label = cv2.distanceTransformWithLabels(1 - solid, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
@@ -168,11 +168,22 @@ class Surface:
             keep = cv2.dilate(keep, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (m, m)))
             keep[int(low) - 2:] = keep[int(low) - 3]
             image[keep == 0] = GREEN
+            inner = np.zeros((H, W), np.uint8)  # a hole the model does not know is a hollow the redraw took for an opening
+            cv2.fillPoly(inner, [np.int32(outline.round())], 1)
+            for ring in face.get("holes", []):
+                cv2.fillPoly(inner, [np.int32(to_px(ring).round())], 0)
+            inner = cv2.erode(inner, np.ones((m, m), np.uint8), borderValue=0)
+            count, label, stats, _ = cv2.connectedComponentsWithStats((green_mask(image) < 0.9).astype(np.uint8))
+            stray = [i for i in range(1, count) if (inner[label == i].mean() > 0.95 and stats[i, 4] < 1.0 * ppm ** 2)]
+            if stray:
+                spot = cv2.dilate(np.isin(label, stray).astype(np.uint8), np.ones((7, 7), np.uint8))
+                image = cv2.inpaint(image, spot, 5, cv2.INPAINT_TELEA)
+                note["filledHollows"] = len(stray)
         solid = green_mask(image) > 0.5
         ground = round((chart["h"] - self.asset.value(raw.get("groundRow", "0.6"))) * ppm)  # a row safely inside the wall
         broken = [y for y in range(ground, H) if (solid[y] & solid[ground]).sum() < 0.9 * solid[ground].sum()]
         if broken:  # masonry stops above the chart's lower edge: mirror it down so the wall can sit in uneven ground
-            y0 = broken[0] - 2
+            y0 = broken[0] - max(2, round(0.012 * H))  # above the ragged foot
             for y in range(y0, H):
                 image[y] = image[max(0, 2 * y0 - y - 1)]
             note["mirroredBelowRow"] = int(y0)
@@ -310,7 +321,7 @@ def build_sheet(folder: str, name: str) -> tuple[str, dict]:
     W, H = round(chart["w"] * ppm), round(chart["h"] * ppm)
     base = cv2.resize(master, (W, H), interpolation=cv2.INTER_CUBIC)
     mask = cv2.GaussianBlur(green_mask(base), (0, 0), ppm * 0.006)
-    colour = fill_key(base, mask).astype(np.float32)
+    colour = fill_key(base, mask, 2 * round(0.03 * ppm) + 5).astype(np.float32)
     total, weight, report = np.zeros((H, W, 3), np.float32), np.zeros((H, W), np.float32), {}
     TW, TH = round(tw * ppm), round(th * ppm)
     bx = np.minimum(np.arange(TW), np.arange(TW)[::-1]) / (0.13 * TW)
@@ -329,7 +340,7 @@ def build_sheet(folder: str, name: str) -> tuple[str, dict]:
         if (after["medianNcc"] or 0) < 0.45 or after["matchedRatio"] < 0.4:
             report[t["name"]]["rejected"] = True  # the redraw invented another wall; the master stays
             continue
-        image = fill_key(image, green_mask(image)).astype(np.float32)
+        image = fill_key(image, green_mask(image), 13).astype(np.float32)
         x, y = round(t["x"] * ppm), round(t["y"] * ppm)
         x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + TW), min(H, y + TH)
         part, w = image[y0 - y:y1 - y, x0 - x:x1 - x], feather[y0 - y:y1 - y, x0 - x:x1 - x]

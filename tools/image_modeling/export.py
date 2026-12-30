@@ -80,7 +80,8 @@ if "no-fbx" not in opt:
 
 views = []
 if "plates" in opt:
-    solution = json.loads((root / "solution.json").read_text("utf-8"))["plates"]
+    book = json.loads((root / "solution.json").read_text("utf-8"))
+    solution = {**book["plates"], **{n: c for n, c in book.get("holdout", {}).items() if c}}
     names = list(solution) if opt["plates"] is True else opt["plates"].split(",")
     views += [{"name": f"plate_{n}", "camera": solution[n], "size": solution[n]["size"], "alpha": True} for n in names if n in solution]
 if "views" in opt:

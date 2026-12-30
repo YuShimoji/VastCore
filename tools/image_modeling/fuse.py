@@ -6,7 +6,8 @@ Vertex normals come from the field without relief and the normal map carries all
 
     python fuse.py --asset <dir> [--voxel 0.035] [--lods 40000,12000,3000]
 
-recipe.json "charts".<name>: "thickness", optional "relief" (metres between joint and stone, default 0.032).
+recipe.json "charts".<name>: "thickness"; optional "relief" (metres between joint and stone, default 0.032),
+"sheetOf" (reuse another chart's picture), "reveal" ([u0, v0, u1, v1], a plain patch of the wall for deep openings).
 Output: model/<id>_{BaseColor,Normal,Mask}.png, model/<id>.npz (LOD arrays for export.py), model/fuse.json
 """
 from __future__ import annotations
@@ -21,6 +22,7 @@ import cv2
 import fast_simplification
 import numpy as np
 from scipy import ndimage, sparse
+from scipy.spatial import cKDTree
 from skimage.measure import marching_cubes
 
 from charts import Asset
@@ -32,12 +34,13 @@ MAP = 100  # px per metre of the silhouette and relief fields used for geometry
 class Slab:
     def __init__(self, asset: Asset, name: str):
         self.name, self.chart = name, asset.chart(name)
+        sheet_name = self.sheet = self.chart["raw"].get("sheetOf", name)
         raw = self.chart["raw"]
         self.T = asset.value(raw["thickness"])
-        sheet = cv2.imread(str(asset.dir / "surface" / f"{name}_albedo.png"), cv2.IMREAD_UNCHANGED)
+        sheet = cv2.imread(str(asset.dir / "surface" / f"{sheet_name}_albedo.png"), cv2.IMREAD_UNCHANGED)
         self.albedo, self.alpha = sheet[..., :3], sheet[..., 3].astype(np.float32) / 255
         self.ppm = sheet.shape[1] / self.chart["w"]
-        gray = cv2.imread(str(asset.dir / "surface" / f"{name}_height.png"), 0)
+        gray = cv2.imread(str(asset.dir / "surface" / f"{sheet_name}_height.png"), 0)
         size = self.alpha.shape[::-1]
         gray = cv2.resize(gray, size, interpolation=cv2.INTER_CUBIC)
         gray = fill_key(cv2.merge([gray] * 3), self.alpha)[..., 0].astype(np.float32)
@@ -60,6 +63,33 @@ class Slab:
         self.gu, self.gv = np.gradient(soft, axis=1) * MAP, -np.gradient(soft, axis=0) * MAP
         r = cv2.resize(cv2.GaussianBlur(self.height, (0, 0), 0.02 * self.ppm), small.shape[::-1], interpolation=cv2.INTER_AREA)
         self.r = cv2.copyMakeBorder(r, *[self.pad] * 4, cv2.BORDER_REPLICATE)
+
+        self.reveal = self._reveal(asset, raw["reveal"], raw) if "reveal" in raw else None
+
+    def _reveal(self, asset, spec, raw, margin=4.0):
+        """Deep reveals, soffits and tops: a plain patch of this wall, courses running into the depth,
+        addressed by (depth, length along the outline). It repeats along the outline."""
+        x0, y0, x1, y1 = (asset.value(e) for e in spec)
+        k, h = self.ppm, self.chart["h"]
+        rows, cols = slice(round((h - y1) * k), round((h - y0) * k)), slice(round(x0 * k), round(x1 * k))
+        n, m = rows.stop - rows.start, round(margin * k)
+        blend = round(0.5 * k)
+        def tile(a):  # periodic in height: the last strip fades into what lies above the first
+            a = a.astype(np.float32); body = a[rows, cols].copy()
+            t = np.linspace(0, 1, blend, dtype=np.float32).reshape(-1, *[1] * (a.ndim - 1))
+            body[-blend:] = body[-blend:] * (1 - t) + a[rows.start - blend:rows.start, cols] * t
+            return np.pad(body, [(m, m)] + [(0, 0)] * (a.ndim - 1), mode="wrap")
+        ring = []
+        solid = (cv2.copyMakeBorder((self.alpha > 0.5).astype(np.uint8), 2, 2, 2, 2, cv2.BORDER_CONSTANT, value=0))
+        for c in cv2.findContours(solid, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)[0]:
+            if len(c) < 2 * k:
+                continue
+            c = ndimage.gaussian_filter1d(c[:, 0].astype(float) - 2, 0.12 * k, axis=0, mode="wrap")
+            step = np.hypot(*(np.roll(c, -1, 0) - c).T) / k
+            ring.append(np.c_[c[:, 0] / k, h - c[:, 1] / k, np.r_[0, np.cumsum(step)[:-1]], np.full(len(c), step.sum())])
+        ring = np.vstack(ring)
+        return {"albedo": tile(self.albedo), "detail": tile(self.detail), "length": n / k, "margin": margin, "width": x1 - x0,
+                "tree": cKDTree(ring[:, :2]), "ring": ring}
 
     def locate(self, P):
         q = P - self.chart["origin"]
@@ -99,35 +129,60 @@ def largest(verts, faces, share=0.02):
     return verts[used], inverse.reshape(-1, 3)
 
 
-def pack(slabs, size, gutter=10):
-    """Shelf-pack the used part of every sheet; returns placements and one common scale."""
-    boxes = {}
+def drop_folded(verts, faces):
+    """Weld equal positions and drop triangles without area, plus pairs that lie back to back."""
+    _, first, same = np.unique(np.round(verts, 5), axis=0, return_index=True, return_inverse=True)
+    f = same.reshape(-1)[faces]
+    f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
+    _, group, count = np.unique(np.sort(f, 1), axis=0, return_inverse=True, return_counts=True)
+    return verts[first], f[count[group.reshape(-1)] == 1]
+
+
+class Sheet:
+    """What goes into the atlas: one picture, its relief, the part of it that is used."""
+    def __init__(self, name, albedo, detail, ppm, box):
+        self.name, self.albedo, self.detail, self.ppm, self.box = name, albedo, detail, ppm, box
+
+
+def sheets_of(slabs):
+    out = {}
     for s in slabs:
-        ys, xs = np.nonzero(s.alpha > 0.3)
-        boxes[s.name] = (max(0, xs.min() - 4), max(0, ys.min() - 4), min(s.alpha.shape[1], xs.max() + 5), min(s.alpha.shape[0], ys.max() + 5))
+        if s.sheet not in out:
+            ys, xs = np.nonzero(s.alpha > 0.3)
+            H, W = s.alpha.shape
+            out[s.sheet] = Sheet(s.sheet, s.albedo, s.detail, s.ppm, (max(0, xs.min() - 4), max(0, ys.min() - 4), min(W, xs.max() + 5), min(H, ys.max() + 5)))
+        if s.reveal:
+            r = s.reveal
+            out[s.name + ":reveal"] = Sheet(s.name + ":reveal", r["albedo"], r["detail"], s.ppm, (0, 0, r["detail"].shape[1], r["detail"].shape[0]))
+    return list(out.values())
+
+
+def pack(sheets, size, gutter=10):
+    """Shelf-pack every sheet; returns placements and one common scale."""
     best = None
-    for order in itertools.permutations(slabs):
-        for shelves in ([1] * len(order), [2] * (len(order) // 2) + [1] * (len(order) % 2), [len(order)], [3] * (len(order) // 3) + ([len(order) % 3] if len(order) % 3 else [])):
-            at, y, width, place = 0, 0.0, 0.0, {}
-            for k in shelves:
-                x, tall = 0.0, 0.0
-                for s in order[at:at + k]:
-                    b = boxes[s.name]
-                    w, h = (b[2] - b[0]) / s.ppm, (b[3] - b[1]) / s.ppm
-                    place[s.name] = (x, y, w, h); x += w + 0.06; tall = max(tall, h)
-                at += k; y += tall + 0.06; width = max(width, x)
-            side = max(width, y)
+    for order in itertools.permutations(sheets):
+        for cuts in range(2 ** (len(order) - 1)):  # every way to break the row into shelves
+            x = y = tall = width = 0.0
+            place = {}
+            for i, s in enumerate(order):
+                w, h = (s.box[2] - s.box[0]) / s.ppm, (s.box[3] - s.box[1]) / s.ppm
+                if i and cuts >> (i - 1) & 1:
+                    y += tall + 0.06; x = tall = 0.0
+                place[s.name] = (x, y); x += w + 0.06; tall = max(tall, h); width = max(width, x)
+            side = max(width, y + tall)
             if best is None or side < best[0]:
                 best = (side, place)
     ppm = (size - 2 * gutter) / best[0]
-    return ppm, {n: (gutter + x * ppm, gutter + y * ppm, boxes[n]) for n, (x, y, _, _) in best[1].items()}
+    boxes = {s.name: s.box for s in sheets}
+    return ppm, {n: (gutter + x * ppm, gutter + y * ppm, boxes[n]) for n, (x, y) in best[1].items()}
 
 
 def bake(slabs, size):
-    ppm, places = pack(slabs, size)
+    sources = sheets_of(slabs)
+    ppm, places = pack(sources, size)
     sheet = {"BaseColor": np.zeros((size, size, 3), np.float32), "Normal": np.zeros((size, size, 3), np.float32), "Mask": np.zeros((size, size, 4), np.float32)}
     cover = np.zeros((size, size), np.uint8)
-    for s in slabs:
+    for s in sources:
         x, y, b = places[s.name]
         k = ppm / s.ppm
         M = np.float32([[1 / k, 0, b[0] - x / k], [0, 1 / k, b[1] - y / k]])
@@ -180,16 +235,28 @@ def unwrap(slabs, verts, faces, normals, ppm, places, size):
             ok = s.sample(s.d, u - gu / length * depth * f, v - gv / length * depth * f, 1) < -0.4 * depth * f
             best = np.where(ok & (best >= (f - 0.25) * depth - 1e-9), f * depth, best)
         u, v = u - gu / length * best, v - gv / length * best
-        x, y, b = places[s.name]
+        x, y, b = places[s.sheet]
         px = x + (u * s.ppm - b[0]) * ppm / s.ppm
         py = y + ((s.chart["h"] - v) * s.ppm - b[1]) * ppm / s.ppm
+        turn = np.zeros(len(u), np.int64)
+        if s.reveal:
+            r, u0, v0 = s.reveal, *s.locate(verts[faces[mine]].reshape(-1, 3))[:2]
+            hit = r["ring"][r["tree"].query(np.c_[u0, v0])[1]]
+            along, loop = hit[:, 2].reshape(-1, 3), hit[:, 3].reshape(-1, 3)
+            along += np.round((along[:, :1] - along) / loop) * loop  # a triangle never spans the seam of a closed outline
+            tile = np.floor(along.mean(1) / r["length"])
+            row = np.clip(along - tile[:, None] * r["length"] + r["margin"], 0, r["length"] + 2 * r["margin"]).ravel()
+            x, y, _ = places[s.name + ":reveal"]
+            deep = np.clip(-w, 0, s.T) * min(1.0, r["width"] / s.T)
+            px, py = np.where(edge, x + deep * ppm, px), np.where(edge, y + (r["length"] + 2 * r["margin"] - row) * ppm, py)
+            turn = np.where(edge, np.repeat(tile, 3) % 64, 0).astype(np.int64)
         uv[mine] = np.stack([px / size, 1 - py / size], -1).reshape(-1, 3, 2)
         flat_n = np.sign(np.sum(fn[mine] * s.normal(centre[mine]), -1))[:, None, None] * np.broadcast_to(s.normal(verts[faces[mine]].reshape(-1, 3)), (len(mine) * 3, 3)).reshape(-1, 3, 3)
         soft_n = normals[faces[mine]]
         out_of = np.sum(soft_n * np.abs(flat_n) * np.sign(flat_n), -1, keepdims=True) * flat_n
         e = edge.reshape(-1, 3)[..., None]
         nrm[mine] = np.where(e, soft_n - 0.7 * out_of, 0.85 * flat_n + 0.15 * soft_n)  # walls stay flat, corners stay corners
-        key[mine] = (faces[mine] * len(slabs) + i) * 2 + (edge.reshape(-1, 3))
+        key[mine] = ((faces[mine] * len(slabs) + i) * 2 + edge.reshape(-1, 3)) * 64 + turn.reshape(-1, 3)
     _, first, index = np.unique(key.ravel(), return_index=True, return_inverse=True)
     flat = faces.ravel()[first]
     nrm = np.stack([np.bincount(index.ravel(), nrm[..., i].ravel(), len(first)) for i in range(3)], -1)
@@ -219,11 +286,22 @@ def run(folder: Path, voxel: float, lods: list[int], size: int) -> dict:
     ppm, places, sheets = bake(slabs, size)
     writes = [pool.submit(cv2.imwrite, str(out / f"{ident}_{name}.png"), image) for name, image in sheets.items()]
     pack_, report = {}, {"voxel": voxel, "grid": shape, "sourceTriangles": len(faces), "atlas": size, "atlasPxPerM": round(ppm, 1), "lods": []}
-    v = f = None
     for level, target in enumerate(lods):
-        v, f = verts, faces
-        if len(faces) > target:
-            v, f = fast_simplification.simplify(verts.astype(np.float32), faces.astype(np.int32), target_count=target, agg=5)
+        for step in (1, 2, 3, 4):  # if edge collapse stalls on the rough skin, start again from a coarser field
+            if step == 1:
+                v, f = verts, faces
+            else:
+                v, f, _, _ = marching_cubes(ndimage.gaussian_filter(solid, step / 3)[::step, ::step, ::step], 0.0, spacing=(voxel * step,) * 3)
+                v, f = largest(v, f[:, ::-1])
+                f = f if np.einsum("ij,ij->i", np.cross(v[f[:, 0]], v[f[:, 1]]), v[f[:, 2]]).sum() > 0 else f[:, ::-1]
+            if len(f) > target:
+                for goal in (target, round(1.2 * target)):  # collapse leaves folded slivers; they count but show nothing
+                    kept = drop_folded(*fast_simplification.simplify(v.astype(np.float32), f.astype(np.int32), target_count=goal, agg=6))
+                    if len(kept[1]) > 0.95 * target:
+                        break
+                v, f = kept
+            if len(f) < 1.15 * target:
+                break
         n = np.stack([ndimage.map_coordinates(g, (v / voxel).T, order=1, mode="nearest") for g in grad], -1)
         n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9
         mesh = unwrap(slabs, v + lo, f, n, ppm, places, size)

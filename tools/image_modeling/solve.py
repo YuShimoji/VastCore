@@ -252,7 +252,7 @@ class Solver:
 
     def _resect(self, name, dims, cams):
         """Pose from matches to already solved plates, lifted to 3D through the wall planes."""
-        pts, X, U = self.recipe.points(dims), [], []
+        pts, X, U, found = self.recipe.points(dims), [], [], {}
         for other, cam in cams.items():
             ua, ub = self._match(other, name)
             for face in self.recipe.data["solveFaces"]:
@@ -262,16 +262,31 @@ class Solver:
                 if (c - o) @ n <= 0:
                     continue
                 keep = inside(f, pts, cam, ua, self.plates[other]["size"])
-                X.append(to_plane(cam, ua[keep], o, n, self.plates[other]["size"])); U.append(ub[keep])
-        if not X or sum(map(len, X)) < 8:
+                found.setdefault(face, []).append((to_plane(cam, ua[keep], o, n, self.plates[other]["size"]), ub[keep]))
+        for face, parts in found.items():  # one wall is one homography: drop what does not follow it before asking for a pose
+            x, u = np.vstack([q[0] for q in parts]), np.vstack([q[1] for q in parts])
+            if len(x) < 12:
+                continue
+            o, n = plane(self.recipe.faces()[face], pts)
+            s = np.cross([0, 0, 1.0], n) if abs(n[2]) < 0.9 else np.array([1.0, 0, 0])
+            flat = np.c_[(x - o) @ s, (x - o) @ np.cross(n, s)]
+            H, good = cv2.findHomography(flat, u, cv2.USAC_MAGSAC, 8.0, maxIters=20000)
+            if H is not None and good.sum() >= 12:
+                X.append(x[good.ravel() > 0]); U.append(u[good.ravel() > 0])
+        if not X:
             return None
         X, U, best = np.vstack(X), np.vstack(U), None
         w, h = self.plates[name]["size"]
         for f in np.exp(np.linspace(np.log(0.7 * w), np.log(1.3 * w), 5)):
             K = np.array([[f, 0, w / 2], [0, f, h / 2], [0, 0, 1]])
-            ok, r, t, inl = cv2.solvePnPRansac(X, U, K, None, iterationsCount=400, reprojectionError=8, flags=cv2.SOLVEPNP_AP3P)
-            if ok and inl is not None and (best is None or len(inl) > best[0]):
-                best = (len(inl), np.r_[np.log(f), r.ravel(), t.ravel()])
+            ok, r, t, inl = cv2.solvePnPRansac(X, U, K, None, iterationsCount=1000, reprojectionError=12, flags=cv2.SOLVEPNP_AP3P)
+            if not ok or inl is None or len(inl) < 12:
+                continue
+            r, t = cv2.solvePnPRefineLM(X[inl[:, 0]], U[inl[:, 0]], K, None, r, t)
+            cam = np.r_[np.log(f), r.ravel(), t.ravel()]
+            score = (np.hypot(*(project(cam, X, (w, h)) - U).T) < 12).sum()  # after refinement: a flipped plane pose falls apart here
+            if best is None or score > best[0]:
+                best = (score, cam)
         return best[1] if best and best[0] >= 12 else None
 
     def _link(self, dims, cams, limit):

@@ -3479,6 +3479,17 @@
             "regenerate": "なし",
             "handles": "（候補）階・柱間・開口の分割規則",
             "limits": "VastCore にも GameProjects にも実装なし"
+          },
+          {
+            "method": "M-IMGRECON",
+            "maturity": "prototype",
+            "evidence": [
+              "tools/image_modeling/run.py",
+              "board/cards/VIM-001.md"
+            ],
+            "regenerate": "python tools/image_modeling/run.py --asset <作業フォルダ> --blender <blender.exe>（図案は定額枠の agy。依頼文と参照が同じ図は作り直さない）",
+            "handles": "平らな壁・矩形やアーチの開口・崩れた天端を持つ石造の一点物。複数図案から寸法とカメラを同時に解き、LOD 3段と 4096² の3枚を出す",
+            "limits": "平面の組み合わせで表せる形だけ。図に写らない面は他の面の流用。図どうしの食い違いは形へ混ぜず残差で残る。成果物は D:/AI-Runs/VastCore/plate-photogrammetry/ にあり、採用は本人の判断待ち"
           }
         ],
         "measured": [
@@ -3501,13 +3512,18 @@
           {
             "value": "ModernCity 外周・屋根線の巡：別 URP の Play まで 33 分（見込み 35〜55 分）",
             "source": "DS-011 §9.5"
+          },
+          {
+            "value": "図案からの復元（未使用の図1枚との比較、図幅 1248 px）：廃鉱の機関棟は輪郭 IoU 0.969・ずれ中央値 3.2 px、大水路の一径間は 0.942・5.1 px（左右反転した図との偶然の値は 26〜29 px）。LOD0 39,964 / 42,230 三角形",
+            "source": "D:/AI-Runs/VastCore/plate-photogrammetry/enginehouse/verify.json、同 aqueduct/verify.json・model/fuse.json"
           }
         ],
         "external": "CC0 テクスチャ（derive-house-textures.py）。外部サービスなし",
         "gaps": [
           "9〜10階の板は箱のまま（2026-12-01 本人の判断。中層棟の部品は8階まで。地図の式では中心の近くに出うるが、seed 9 の中心の近景 3×3 には無い）",
           "中層棟のクリームの煉瓦は橙の煉瓦画像を色の倍率 1.16〜1.38 で持ち上げており、日向が白く飛ぶ。バルコニーの面板と盲窓が同じ材質の枠（house_glass_blind）",
-          "build_house.py と ModernCity の2系統で部品・材質の共有が無い"
+          "build_house.py と ModernCity の2系統で部品・材質の共有が無い",
+          "M-IMGRECON：曲面の壁・屋根・細い部材（柵・梁）は未対応"
         ],
         "rdCandidates": [
           {
@@ -4448,6 +4464,15 @@
       "revisit": "同心円の浅瀬と低い島に近づけ、ground・walk30m・俯瞰を再比較してからダイブ採否を判断。",
       "tags": ["water", "salt", "lighting", "pbr", "package"],
       "source": "D:/AI-Runs/VastCore/environment-packages/HexSaltMirrorFlat/index.html"
+    },
+    {
+      "id": "TD-037",
+      "method": "VIM-001。複数図案から写真測量の手順で3D化。建造物は寸法の少ないブロックモデルとカメラを同時推定し、描き足しは色と起伏だけに限る。地形は真上図と標高図を敷き、斜めの図へ描いて比べて高さとカメラを解く。",
+      "result": "図案どうしを COLMAP へそのまま入れると7枚中6枚だけ登録。ブロックモデル拘束では2点とも未使用の図で輪郭 0.94 以上。標高図の細かい凹凸は入れるほど図との一致が落ちた（0 で 0.873、そのままで 0.824）。火口丘の未使用の図のずれは 18.2 px（偶然 49.7 px）。",
+      "decision": "標高図は大きな山形だけに使い、岩は部品として置く。図案の採否は見た目ではなく、未使用の図との輪郭とずれ、偶然の値で決める。平面1枚だけが写る図は焦点距離を縛らないと姿勢が破綻する。",
+      "revisit": "曲面の壁・屋根付き・細い部材を扱う時、または近景 1.7 m で地表 13 px/m を超える細部が要る時。",
+      "tags": ["mesh", "texture", "lod", "ground", "metrics", "workflow"],
+      "source": "D:/AI-Runs/VastCore/plate-photogrammetry/"
     }
   ]
 }
