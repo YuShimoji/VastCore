@@ -86,7 +86,7 @@ namespace Vastcore.RegionMap.Editor
                 settings.aniso = 8;
                 settings.mipmapEnabled = true;
                 importer.SetTextureSettings(settings);
-                importer.maxTextureSize = 8192;
+                importer.maxTextureSize = 2048; // 1層ごとに効く（元の画像の縦 6144 は縮まない）
                 importer.textureCompression = TextureImporterCompression.CompressedHQ;
                 importer.SaveAndReimport();
             }
