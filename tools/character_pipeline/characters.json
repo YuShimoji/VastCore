@@ -1,59 +1,73 @@
 {
-  "note": "Original characters only. No artist tag (@...), no existing character or series name. look = identity shared by every picture of one character.",
+  "note": "Original characters only. No artist tag (@...), no existing character or series name. look = identity shared by every picture of one character; prop = hand-held things, only in the key picture (on a sheet they get drawn detached from the body). Turbo models run at CFG 1 and ignore the negative, so unwanted things are avoided by positive wording.",
   "quality": "masterpiece, best quality, score_7, safe, year 2025, newest, highres",
   "negative": "worst quality, low quality, blurry, jpeg artifacts, artist name, watermark, text, nsfw, extra digits, bad hands",
   "characters": [
     {
-      "id": "surveyor", "label": "A 測量士",
+      "id": "surveyor",
+      "label": "A 測量士",
       "count": "1girl, solo",
-      "look": "young woman, original character, short silver bob hair with one cyan inner-colored lock, teal eyes, oversized vivid orange cropped mountain parka with white shoulder panels, high collar, black fitted turtleneck, charcoal cargo shorts, black tights, chunky white and orange hiking boots, large square grey survey backpack with a small round glowing cyan beacon lamp and a short antenna",
+      "look": "young adult woman, original character, short silver bob hair with one cyan inner-colored lock, teal eyes, oversized vivid orange cropped mountain parka with white shoulder panels, zipped up to a high collar, charcoal cargo shorts, black tights, chunky white and orange hiking boots, large square grey survey backpack with one round glowing cyan beacon lamp in its center",
+      "prop": "empty hands",
       "scene": "standing on a grassy ridge, turning back over her shoulder toward the viewer, wind in hair, vast rolling grassland and a gigantic ancient monolith on the horizon, strong backlight, rim light, lens glow, clear blue sky with cumulus clouds",
       "style": "clean anime coloring, crisp thin lineart, transparent luminous colors, soft gradient hair, detailed sparkling eyes"
     },
     {
-      "id": "ruinseeker", "label": "B 遺跡探し",
+      "id": "ruinseeker",
+      "label": "B 遺跡探し",
       "count": "1boy, solo, male focus",
-      "look": "young man, original character, messy black hair, amber eyes, long vermilion red scarf split into two long tails trailing behind, white long coat with a divided back hem and black geometric trim, dark navy trousers, brown leather harness with brass buckles, knee-high dark boots, fingerless gloves, short climbing axe on the belt",
-      "scene": "walking forward inside a colossal broken stone gate, floating dust, shafts of light from above, holding a small glowing compass, low angle, dramatic lighting, teal shadows and warm highlights",
+      "look": "young adult man, original character, messy black hair, amber eyes, vermilion red scarf wrapped around the neck with two narrow long tails hanging down the back, white long coat with a divided back hem and black geometric trim, dark navy trousers, brown leather harness with brass buckles, knee-high dark boots, fingerless gloves, short climbing axe on the belt",
+      "prop": "holding a small glowing compass",
+      "scene": "walking forward inside a colossal broken stone gate, floating dust, shafts of light from above, low angle, dramatic lighting, teal shadows and warm highlights",
       "style": "polished mobile game splash art, semi-realistic shading, painterly thick coloring, high detail fabric folds, cinematic contrast"
     },
     {
-      "id": "windreader", "label": "C 風読み",
+      "id": "windreader",
+      "label": "C 風読み",
       "count": "1girl, solo",
-      "look": "young woman, original character, very long dark navy hair in one thick low braid tied with a white ribbon, violet eyes, wide ivory hooded short poncho cape with large indigo geometric embroidery and red tassels on the hem, long-sleeved indigo tunic, wide white trousers tucked into brown leather boots, wooden staff with small wind vanes and a red streamer",
-      "scene": "standing in tall golden grass at sunset, poncho and braid blown sideways by strong wind, eyes half closed, huge layered clouds, warm orange light, floating grass seeds",
+      "look": "young adult woman, original character, very long dark navy hair in one thick low braid tied with a white ribbon, violet eyes, wide ivory hooded short poncho cape with large indigo geometric embroidery and red tassels on the hem, long-sleeved indigo tunic, wide white trousers tucked into brown leather boots",
+      "prop": "holding one tall wooden staff topped with a small brass wind vane and a red streamer",
+      "scene": "standing in tall golden grass at sunset, poncho and braid blown sideways by strong wind, face softly lit and clearly visible, gentle eyes looking into the distance, huge layered clouds, warm orange light, floating grass seeds",
       "style": "delicate anime illustration, soft watercolor-like shading, muted elegant palette, atmospheric perspective, fine lineart"
     },
     {
-      "id": "courier", "label": "D 機械耳の運び屋",
+      "id": "courier",
+      "label": "D 機械耳の運び屋",
       "count": "1girl, solo",
-      "look": "young woman, original character, long pale blonde twin tails with cyan tips, cyan eyes, white mechanical headphones shaped like small fins, glossy white and black techwear jacket with a big cyan luminous arrow on the back, black pleated skort over black leggings, white armored sneakers with cyan soles, slim black messenger pack with orange straps",
-      "scene": "crouching on the edge of a rooftop at blue hour, city lights and a distant giant tower behind, cyan rim light and pink neon reflections, wind, looking at viewer with a confident grin",
+      "look": "young adult woman, original character, pale platinum blonde bob hair with one long braided side ponytail on her left, hot pink hair tips, magenta eyes, white mechanical headset shaped like small angular fins, glossy black and white techwear jacket with one big glowing hot pink triangle on the back, high white collar, loose black cargo trousers with white straps, white armored sneakers with hot pink soles, slim black sling bag with an orange buckle",
+      "prop": "empty hands",
+      "scene": "crouching on the edge of a rooftop at blue hour, city lights and a distant giant tower behind, cool blue rim light and pink neon reflections, wind, looking at viewer with a confident grin",
       "style": "trendy vivid anime illustration, high saturation accents, bold rim lighting, glossy highlights, crisp lineart"
     },
     {
-      "id": "aviator", "label": "E 空の整備士",
+      "id": "aviator",
+      "label": "E 空の整備士",
       "count": "1girl, solo",
-      "look": "young woman, original character, fluffy chestnut short wolf-cut hair, green eyes, round aviator goggles on the head, thick mustard yellow bomber jacket with a big red circle patch on the back, white t-shirt, dark blue work overalls with rolled hems, chunky red boots, small canvas tool roll on the hip",
-      "scene": "sitting on the wing of an old propeller plane eating a sandwich, bright summer noon, flat pastel sky with simple clouds, playful smile",
+      "look": "young adult woman, original character, fluffy chestnut short wolf-cut hair, green eyes, round aviator goggles on the head, thick plain mustard yellow bomber jacket with one wide red horizontal band across the back and both sleeves, white t-shirt, dark blue work overalls with rolled hems, chunky red boots, small canvas tool roll on the hip",
+      "prop": "holding a sandwich",
+      "scene": "sitting on the wing of an old propeller plane, bright summer noon, flat pastel sky with simple clouds, playful smile",
       "style": "retro pop anime style, flat colors, thick bold outlines, limited palette, halftone accents, 1990s inspired cel look"
     },
     {
-      "id": "sentinel", "label": "F 仮面の巡礼者",
+      "id": "sentinel",
+      "label": "F 仮面の巡礼者",
       "count": "1other, solo, androgynous",
-      "look": "tall slender adult, original character, face hidden by a smooth white mask with one vertical cyan slit, short ash grey hair, long charcoal hooded cloak with a bright orange lining and a large white ring symbol on the back, layered black robes, light grey armored greaves, thin long staff topped with a floating metal ring",
+      "look": "tall slender adult, original character, face hidden by a smooth white mask with one vertical cyan slit, short ash grey hair, long charcoal hooded cloak with a bright orange lining and one large empty white ring, a simple thin circle outline, between the shoulder blades on the back of the cloak, layered black robes, light grey armored greaves",
+      "prop": "holding one thin long staff topped with a metal ring",
       "scene": "standing before an immense circular megastructure half buried in snow mist, tiny against the scale, cold morning light, orange cloak lining flaring in the wind",
       "style": "refined dark fantasy anime illustration, painterly background, high contrast silhouette, restrained palette, dramatic scale"
     }
   ],
   "shots": {
     "key": {
-      "width": 896, "height": 1344,
-      "template": "{quality}, {count}, {look}, {scene}, {style}"
+      "width": 896,
+      "height": 1344,
+      "template": "{quality}, {count}, {look}, {prop}, {scene}, {style}, plain unprinted clothing"
     },
     "sheet": {
-      "width": 1536, "height": 1024,
-      "template": "{quality}, {count}, multiple views, character reference sheet, turnaround, full body, {look}, standing straight, arms slightly away from the body, neutral expression, simple background, white background, even lighting, {style}. The same character is drawn three times side by side at the same scale: front view on the left, side view in the center, and view from behind on the right, showing the back of the outfit."
+      "width": 1536,
+      "height": 1024,
+      "template": "{quality}, {count}, multiple views, character reference sheet, turnaround, full body, {look}, plain unprinted clothing, empty hands, standing straight, arms slightly away from the body, neutral expression, simple background, white background, even lighting, {style}. The same character is drawn three times side by side at the same scale: front view on the left, strict side profile view facing left in the center, and view from behind on the right, showing the back of the outfit. The three figures are small enough to leave wide empty white space above the heads and below the shoes, and clear gaps between them."
     }
   }
 }
