@@ -2,7 +2,7 @@
   "presets": [
     {
       "id": "d1_ribbon_hall",
-      "title": "D1a 流れるリボン大屋根（本棟）",
+      "title": "D1 流れるリボン大屋根",
       "archetype": "ribbon",
       "rx": 36.5,
       "ry": 24.0,
@@ -21,28 +21,8 @@
       "cam_close_tgt": [12, -16, 10.0]
     },
     {
-      "id": "d1_ribbon_pavilion",
-      "title": "D1b リボン・パビリオン（小型・強曲率変異）",
-      "archetype": "ribbon",
-      "rx": 24.0,
-      "ry": 19.0,
-      "superellipse_p": 2.5,
-      "upper_base_z": 11.0,
-      "peak_boost": 6.2,
-      "rear_boost": 2.5,
-      "waist_dip": 2.2,
-      "arch_boost": 4.6,
-      "arch_overhang": 9.5,
-      "floor_pitch": 4.2,
-      "fascia_thick": 1.65,
-      "cam_hero": [-34, -68, 6.0],
-      "cam_tgt": [1, -1, 7.5],
-      "cam_close": [-12, -38, 3.6],
-      "cam_close_tgt": [6, -12, 7.0]
-    },
-    {
       "id": "d2_cantilever_museum",
-      "title": "D2 曲線積層の片持ち美術館",
+      "title": "D2 曲線積層の片持ちテラス",
       "archetype": "cantilever_stack",
       "rx": 28.0,
       "ry": 20.0,
@@ -52,16 +32,30 @@
       "slab_thick": 1.55,
       "overhang": 4.2,
       "shifts": [
-        [0.0, 0.0, 0.0, 0.88],
-        [-5.5, -2.5, 4.0, 1.00],
-        [6.5, 2.0, -5.0, 1.04],
-        [-4.5, 3.0, 6.0, 0.98],
-        [5.0, -3.5, -4.0, 0.92]
+        [0.0, 0.0, 0.0, 0.90],
+        [-4.5, -2.0, 4.0, 1.00],
+        [5.0, 1.8, -5.0, 1.03],
+        [-3.8, 2.2, 5.5, 0.98],
+        [4.0, -2.5, -4.0, 0.93]
       ],
-      "cam_hero": [-48, -82, 9.0],
+      "cam_hero": [-48, -84, 9.0],
       "cam_tgt": [0, 0, 13.5],
       "cam_close": [-18, -46, 5.5],
       "cam_close_tgt": [4, -14, 12.0]
+    },
+    {
+      "id": "d3_shell_fins",
+      "title": "D3 波打つルーバーの有機シェル",
+      "archetype": "shell_fins",
+      "span_x": 86.0,
+      "depth_y": 46.0,
+      "peak_z": 24.0,
+      "arch_z": 16.5,
+      "rib_count": 26,
+      "cam_hero": [-38, -94, 7.0],
+      "cam_tgt": [0, 0, 10.5],
+      "cam_close": [-14, -50, 4.5],
+      "cam_close_tgt": [8, -14, 10.0]
     },
     {
       "id": "d4_twisted_tower",
@@ -78,10 +72,39 @@
       "podium_rx": 34.0,
       "podium_ry": 25.0,
       "podium_floors": 2,
-      "cam_hero": [-58, -118, 14.0],
-      "cam_tgt": [0, 0, 44.0],
+      "cam_hero": [-78, -158, 18.0],
+      "cam_tgt": [0, 0, 50.0],
       "cam_close": [-24, -52, 8.0],
       "cam_close_tgt": [0, -10, 22.0]
+    },
+    {
+      "id": "d5_void_atrium",
+      "title": "D5 ボイド貫通の彫刻的アトリウム",
+      "archetype": "void_atrium",
+      "outer_rx": 38.0,
+      "outer_z": 31.0,
+      "depth_y": 38.0,
+      "void_rx": 14.5,
+      "void_z": 10.5,
+      "bridge_z": 9.8,
+      "cam_hero": [-34, -92, 8.0],
+      "cam_tgt": [0, 0, 14.5],
+      "cam_close": [-14, -46, 5.5],
+      "cam_close_tgt": [4, -4, 11.5]
+    },
+    {
+      "id": "d6_terraced_curve",
+      "title": "D6 階段状グリーンテラスの曲線複合棟",
+      "archetype": "terraced_curve",
+      "base_rx": 40.0,
+      "base_ry": 24.0,
+      "layers": 5,
+      "floor_height": 4.8,
+      "slab_thick": 1.35,
+      "cam_hero": [-44, -96, 8.0],
+      "cam_tgt": [-2, 0, 11.5],
+      "cam_close": [-18, -50, 5.0],
+      "cam_close_tgt": [6, -14, 10.5]
     }
   ]
 }

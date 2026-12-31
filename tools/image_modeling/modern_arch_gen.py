@@ -391,9 +391,18 @@ def build_cantilever_stack(spec: dict, level: int) -> Bag:
         zb = plinth + k * fh
         zt = zb + fh - st
 
+        # Keep glass drum safely inset within BOTH current slab and previous slab below (prevents overhanging mullions)
+        if k > 0:
+            psx, psy, prot_d, psc = shifts[(k - 1) % len(shifts)]
+            gsx, gsy = 0.55 * sx + 0.45 * psx, 0.55 * sy + 0.45 * psy
+            grot_r = math.radians(0.55 * rot_d + 0.45 * prot_d)
+            gsc = min(sc, psc)
+        else:
+            gsx, gsy, grot_r, gsc = sx, sy, rot_r, sc
+
         # Recessed faceted glass drum for floor k
-        g_rx, g_ry = rx * sc - ov * 0.75, ry * sc - ov * 0.75
-        g_pts = [superellipse_pt(t, g_rx, g_ry, p_exp, sx, sy, rot_r) for t in thetas_g]
+        g_rx, g_ry = rx * gsc - ov * 0.95, ry * gsc - ov * 0.95
+        g_pts = [superellipse_pt(t, g_rx, g_ry, p_exp, gsx, gsy, grot_r) for t in thetas_g]
         for i in range(n_glass):
             j = (i + 1) % n_glass
             p0, p1 = g_pts[i], g_pts[j]
@@ -516,6 +525,334 @@ def build_twisted_tower(spec: dict, level: int) -> Bag:
 
 
 # ---------------------------------------------------------------------------
+# Archetype 4: Undulating Fin & Glass Organic Shell (parametric D3 family)
+# ---------------------------------------------------------------------------
+def build_shell_fins(spec: dict, level: int) -> Bag:
+    bag = Bag()
+    span_x = spec["span_x"]
+    depth_y = spec["depth_y"]
+    peak_z = spec["peak_z"]
+    arch_z = spec["arch_z"]
+    rib_count = (spec["rib_count"], max(14, spec["rib_count"] // 2), 8)[level]
+
+    nx = (72, 44, 24)[level]
+    ny = (24, 14, 8)[level]
+    n_g = (44, 26, 16)[level]
+    plinth = 0.6
+
+    add_plinth(bag, span_x * 0.56, depth_y * 0.65, level)
+
+    def shell_z(u: float, v: float) -> float:
+        """u in [-1, 1] along X, v in [-1, 1] along Y (-1=front, +1=rear).
+        Aerodynamic double-wave shell peaking near center, sweeping down to plaza at both ends,
+        and arching gracefully up at the front & rear center portals.
+        """
+        env_x = max(0.0, 1.0 - u * u)
+        # Smooth organic roof crest along X (slight double-wave)
+        crest = peak_z * (env_x ** 0.72) * (1.0 + 0.10 * math.cos(u * math.pi * 2.2))
+        # Along Y, arches down toward front & rear edges EXCEPT lifted in center for grand glass portal
+        portal_lift = math.exp(-((u / 0.44) ** 2))
+        edge_drop = (v * v) * (1.0 - 0.68 * portal_lift)
+        z = plinth + crest * (1.0 - 0.78 * edge_drop)
+        # Front/rear portal arch rim height
+        if abs(v) > 0.85:
+            t_edge = (abs(v) - 0.85) / 0.15
+            z_rim = plinth + arch_z * (portal_lift ** 1.15) * (env_x ** 0.4)
+            z = z * (1.0 - 0.35 * t_edge) + max(z, z_rim) * (0.35 * t_edge)
+        return max(plinth, z)
+
+    def shell_pt(u: float, v: float, dz: float = 0.0) -> tuple[float, float, float]:
+        # Taper depth smoothly near ends u=+-1 so footprint is aerodynamic oval
+        taper_y = 0.55 + 0.45 * math.sqrt(max(0.0, 1.0 - 0.82 * u * u))
+        x = u * (span_x * 0.5)
+        y = v * (depth_y * 0.5) * taper_y
+        z = shell_z(u, v) + dz
+        return x, y, z
+
+    # Outer & inner aerodynamic concrete/roof shell with thick aluminum-rimmed front/rear edges
+    thick = 1.25
+    us = [-1.0 + 2.0 * i / nx for i in range(nx + 1)]
+    vs = [-1.0 + 2.0 * j / ny for j in range(ny + 1)]
+
+    for i in range(nx):
+        for j in range(ny):
+            u0, u1, v0, v1 = us[i], us[i + 1], vs[j], vs[j + 1]
+            # Top roof shell
+            p00, p10 = shell_pt(u0, v0, thick), shell_pt(u1, v0, thick)
+            p11, p01 = shell_pt(u1, v1, thick), shell_pt(u0, v1, thick)
+            bag.add([p00, p10, p11, p01], "Roof", [(p[0] / 6, p[1] / 6) for p in (p00, p10, p11, p01)])
+            # Bottom soffit shell
+            b00, b10 = shell_pt(u0, v0, 0.0), shell_pt(u1, v0, 0.0)
+            b11, b01 = shell_pt(u1, v1, 0.0), shell_pt(u0, v1, 0.0)
+            bag.add([b01, b11, b10, b00], "Concrete", [(p[0] / 4, p[1] / 4) for p in (b01, b11, b10, b00)])
+
+    # Front & rear aluminum fascia edges closing shell thickness
+    for v_edge, flip in ((-1.0, False), (1.0, True)):
+        for i in range(nx):
+            u0, u1 = us[i], us[i + 1]
+            b0, b1 = shell_pt(u0, v_edge, 0.0), shell_pt(u1, v_edge, 0.0)
+            t0, t1 = shell_pt(u0, v_edge, thick), shell_pt(u1, v_edge, thick)
+            pts = [b1, b0, t0, t1] if flip else [b0, b1, t1, t0]
+            bag.add(pts, "Aluminum", [(i * 0.5, 0.05), ((i + 1) * 0.5, 0.05), ((i + 1) * 0.5, 0.95), (i * 0.5, 0.95)])
+
+    # Flowing warm-timber / brushed metallic parametric louver ribs sweeping horizontally across the shell!
+    rib_depth = 0.55
+    rib_h = 0.24
+    for r in range(rib_count):
+        v_rib = -0.96 + 1.92 * (r / max(1, rib_count - 1))
+        for i in range(nx):
+            u0, u1 = us[i], us[i + 1]
+            p0 = shell_pt(u0, v_rib, thick + 0.08)
+            p1 = shell_pt(u1, v_rib, thick + 0.08)
+            # Small extruded fin crest along the shell
+            q0 = (p0[0], p0[1], p0[2] + rib_depth)
+            q1 = (p1[0], p1[1], p1[2] + rib_depth)
+            # Front, back, top of each flowing rib
+            uv = [(i * 0.4, 0.0), ((i + 1) * 0.4, 0.0), ((i + 1) * 0.4, 1.0), (i * 0.4, 1.0)]
+            bag.add([(p0[0], p0[1] - rib_h, p0[2]), (p1[0], p1[1] - rib_h, p1[2]),
+                     (q1[0], q1[1] - rib_h * 0.6, q1[2]), (q0[0], q0[1] - rib_h * 0.6, q0[2])], "Timber", uv)
+            bag.add([(p1[0], p1[1] + rib_h, p1[2]), (p0[0], p0[1] + rib_h, p0[2]),
+                     (q0[0], q0[1] + rib_h * 0.6, q0[2]), (q1[0], q1[1] + rib_h * 0.6, q1[2])], "Timber", uv)
+            bag.add([(q0[0], q0[1] - rib_h * 0.6, q0[2]), (q1[0], q1[1] - rib_h * 0.6, q1[2]),
+                     (q1[0], q1[1] + rib_h * 0.6, q1[2]), (q0[0], q0[1] + rib_h * 0.6, q0[2])], "Timber", uv)
+
+    # Recessed arched panelized glass curtain walls inside front & rear portals
+    floors = [plinth, 4.6, 8.8, 13.0, 17.5, 22.0]
+    for v_wall, sgn in ((-0.76, -1.0), (0.76, 1.0)):
+        ugs = [-0.88 + 1.76 * i / n_g for i in range(n_g + 1)]
+        for i in range(n_g):
+            u0, u1 = ugs[i], ugs[i + 1]
+            p0 = shell_pt(u0, v_wall, 0.35)
+            p1 = shell_pt(u1, v_wall, 0.35)
+            # Ensure outward facing normal
+            if sgn > 0:
+                p0, p1 = p1, p0
+            dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+            sl = math.hypot(dx, dy) + 1e-6
+            ux, uy = dx / sl, dy / sl
+            zt0, zt1 = p0[2], p1[2]
+            if max(zt0, zt1) <= plinth + 0.5:
+                continue
+            pnorm = (i % 19) / 19.0
+            for fi in range(len(floors) - 1):
+                zb, zt = floors[fi], floors[fi + 1]
+                if zb >= max(zt0, zt1) - 0.2:
+                    break
+                a1, b1 = min(zt, zt0), min(zt, zt1)
+                if min(a1, b1) <= zb + 0.25:
+                    continue
+                m = 0.07 if level < 2 else 0.03
+                g0, g1 = (p0[0] + ux * m, p0[1] + uy * m), (p1[0] - ux * m, p1[1] - uy * m)
+                bag.add([(g0[0], g0[1], zb + m), (g1[0], g1[1], zb + m), (g1[0], g1[1], b1 - m), (g0[0], g0[1], a1 - m)],
+                        "Glass", [(0, 0), (1, 0), (1, 1), (0, 1)], [(pnorm, (fi + 1) / 5.0, 0.25 if sgn < 0 else 0.75)] * 4)
+                if level == 0:
+                    add_box_prism(bag, p0, p1, zb - 0.07, zb + 0.07, 0.16, 0.14, "Mullion")
+            if level == 0:
+                add_box_prism(bag, (p0[0] - ux * 0.07, p0[1] - uy * 0.07), (p0[0] + ux * 0.07, p0[1] + uy * 0.07),
+                              plinth, zt0, 0.22, 0.16, "Mullion")
+            elif level == 1 and (i % 2 == 0):
+                add_box_prism(bag, (p0[0] - ux * 0.06, p0[1] - uy * 0.06), (p0[0] + ux * 0.06, p0[1] + uy * 0.06),
+                              plinth, zt0, 0.16, 0.10, "Mullion")
+    return bag
+
+
+# ---------------------------------------------------------------------------
+# Archetype 5: Sculptural Void Atrium (parametric D5 family)
+# ---------------------------------------------------------------------------
+def build_void_atrium(spec: dict, level: int) -> Bag:
+    """Clean quad-topology monumental arch/ring shell with a massive rounded central through-void,
+    curved faceted glass atrium lining the inner void walls, and a sleek skybridge spanning the opening.
+    Zero messy booleans — pure analytical arch-loop parameterization!
+    """
+    bag = Bag()
+    rx_out = spec["outer_rx"]
+    z_out = spec["outer_z"]
+    depth_y = spec["depth_y"]
+    vrx = spec["void_rx"]
+    vz = spec["void_z"]
+    bridge_z = spec["bridge_z"]
+
+    nu = (64, 36, 20)[level]  # around the arch from left ground (0) over crown (pi/2) to right ground (pi)
+    nv = (20, 12, 8)[level]   # along depth Y (-1..+1)
+    plinth = 0.6
+
+    add_plinth(bag, rx_out + 10.0, depth_y * 0.85, level)
+
+    def arch_pt(u: float, v: float, is_inner: bool) -> tuple[float, float, float]:
+        """u in [0, pi]: 0 = right foot (+X), pi/2 = top crown, pi = left foot (-X).
+        v in [-1, 1]: -1 = front (-Y), +1 = rear (+Y).
+        """
+        c, s = math.cos(u), math.sin(u)
+        if not is_inner:
+            # Sculptural pinched-foot fluid arch (tapers gracefully inward near ground, blooms wide at mid-height)
+            bloom = 0.78 + 0.28 * math.sin(u) + 0.08 * math.sin(2.0 * u)
+            ax = rx_out * bloom * c
+            az = plinth + (z_out - plinth) * (s ** 0.74) * (1.0 + 0.09 * c)
+            hy = depth_y * 0.5 * (0.76 + 0.24 * (1.0 - s * 0.45)) * (1.0 - 0.10 * v * v)
+            return ax, v * hy, max(plinth, az)
+        else:
+            flare = 1.0 + 0.24 * (v * v)
+            ix = vrx * flare * c
+            iz = plinth + (vz * 2.0 * (0.94 + 0.14 * v * v)) * (s ** 0.80)
+            hy = depth_y * 0.5 * (0.76 + 0.24 * (1.0 - s * 0.45)) * (1.0 - 0.10 * v * v)
+            return ix, v * hy, max(plinth, iz)
+
+    us = [math.pi * i / nu for i in range(nu + 1)]
+    vs = [-1.0 + 2.0 * j / nv for j in range(nv + 1)]
+
+    # 1. Outer monolithic white architectural concrete / roof shell
+    for i in range(nu):
+        for j in range(nv):
+            u0, u1, v0, v1 = us[i], us[i + 1], vs[j], vs[j + 1]
+            p00, p10 = arch_pt(u0, v0, False), arch_pt(u1, v0, False)
+            p11, p01 = arch_pt(u1, v1, False), arch_pt(u0, v1, False)
+            mat = "Roof" if 0.25 * math.pi < 0.5 * (u0 + u1) < 0.75 * math.pi else "Concrete"
+            bag.add([p00, p01, p11, p10], mat, [(i * 0.4, j * 0.4), (i * 0.4, (j + 1) * 0.4), ((i + 1) * 0.4, (j + 1) * 0.4), ((i + 1) * 0.4, j * 0.4)])
+
+    # 2. Inner through-void lining: curved panelized dark glass atrium with physical mullions!
+    for i in range(nu):
+        for j in range(nv):
+            u0, u1, v0, v1 = us[i], us[i + 1], vs[j], vs[j + 1]
+            p00, p10 = arch_pt(u0, v0, True), arch_pt(u1, v0, True)
+            p11, p01 = arch_pt(u1, v1, True), arch_pt(u0, v1, True)
+            pnorm = ((i + j * 3) % 19) / 19.0
+            flnorm = ((i % 5) + 1) / 6.0
+            is_glass = (0.03 * math.pi < 0.5 * (u0 + u1) < 0.43 * math.pi) or (0.57 * math.pi < 0.5 * (u0 + u1) < 0.97 * math.pi)
+            if is_glass:
+                bag.add([p00, p10, p11, p01], "Glass", [(0, 0), (1, 0), (1, 1), (0, 1)], [(pnorm, flnorm, 0.5)] * 4)
+                # Crisp dark aluminum mullions framing the curved atrium glass (LOD0/1)
+                if (level == 0 and (j % 2 == 0)) or (level == 1 and (j % 4 == 0)):
+                    # Rib along u
+                    add_box_prism(bag, (p00[0], p00[1]), (p10[0], p10[1]), min(p00[2], p10[2]) - 0.08, max(p00[2], p10[2]) + 0.08, 0.12, 0.12, "Mullion")
+                if level == 0 and (i % 3 == 0):
+                    # Horizontal bar along v
+                    add_box_prism(bag, (p00[0], p00[1]), (p01[0], p01[1]), p00[2] - 0.08, p00[2] + 0.08, 0.12, 0.12, "Mullion")
+            else:
+                bag.add([p00, p10, p11, p01], "Concrete", [(i * 0.4, j * 0.4), ((i + 1) * 0.4, j * 0.4), ((i + 1) * 0.4, (j + 1) * 0.4), (i * 0.4, (j + 1) * 0.4)])
+
+    # 3. Front & rear sculpted faces bridging outer shell to inner void (white concrete + aluminum rim)
+    for v_end, flip in ((-1.0, False), (1.0, True)):
+        for i in range(nu):
+            u0, u1 = us[i], us[i + 1]
+            o0, o1 = arch_pt(u0, v_end, False), arch_pt(u1, v_end, False)
+            i0, i1 = arch_pt(u0, v_end, True), arch_pt(u1, v_end, True)
+            # Midpoint ring to separate crisp aluminum inner-void rim from concrete body
+            m0 = (i0[0] + (o0[0] - i0[0]) * 0.14, i0[1], i0[2] + (o0[2] - i0[2]) * 0.14)
+            m1 = (i1[0] + (o1[0] - i1[0]) * 0.14, i1[1], i1[2] + (o1[2] - i1[2]) * 0.14)
+            q_rim = [i1, i0, m0, m1] if flip else [i0, i1, m1, m0]
+            q_body = [m1, m0, o0, o1] if flip else [m0, m1, o1, o0]
+            bag.add(q_rim, "Aluminum", [(i * 0.5, 0.05), ((i + 1) * 0.5, 0.05), ((i + 1) * 0.5, 0.95), (i * 0.5, 0.95)])
+            bag.add(q_body, "Concrete", [(p[0] / 5, p[2] / 5) for p in q_body])
+
+    # 4. Sleek skybridge spanning across the through-void!
+    bx0, bx1 = -(vrx + 3.0), (vrx + 3.0)
+    by0, by1 = -3.4, 3.4
+    bz0, bz1 = bridge_z, bridge_z + 1.15
+    # Bridge white aluminum deck box
+    bag.add([(bx0, by0, bz1), (bx1, by0, bz1), (bx1, by1, bz1), (bx0, by1, bz1)], "Concrete", [(0, 0), (8, 0), (8, 2), (0, 2)])
+    bag.add([(bx0, by1, bz0), (bx1, by1, bz0), (bx1, by0, bz0), (bx0, by0, bz0)], "Concrete", [(0, 0), (8, 0), (8, 2), (0, 2)])
+    bag.add([(bx0, by0, bz0), (bx1, by0, bz0), (bx1, by0, bz1), (bx0, by0, bz1)], "Aluminum", [(0, 0.05), (12, 0.05), (12, 0.95), (0, 0.95)])
+    bag.add([(bx1, by1, bz0), (bx0, by1, bz0), (bx0, by1, bz1), (bx1, by1, bz1)], "Aluminum", [(0, 0.05), (12, 0.05), (12, 0.95), (0, 0.95)])
+    # Glass balustrade railings along both sides of skybridge
+    for r_y, flip in ((by0 + 0.1, False), (by1 - 0.1, True)):
+        p_a, p_b = (bx0, r_y), (bx1, r_y)
+        if flip:
+            p_a, p_b = p_b, p_a
+        bag.add([(p_a[0], p_a[1], bz1), (p_b[0], p_b[1], bz1), (p_b[0], p_b[1], bz1 + 1.35), (p_a[0], p_a[1], bz1 + 1.35)],
+                "Glass", [(0, 0), (1, 0), (1, 1), (0, 1)], [(0.5, 0.5, 0.5)] * 4)
+
+    return bag
+
+
+# ---------------------------------------------------------------------------
+# Archetype 6: Terraced Biophilic Curve Complex (parametric D6 family)
+# ---------------------------------------------------------------------------
+def build_terraced_curve(spec: dict, level: int) -> Bag:
+    """Cascading fluid white curved terraces stepping back like an organic hill,
+    with continuous curved greenery planter bands and deeply recessed panelized glass facades.
+    """
+    bag = Bag()
+    rx0 = spec["base_rx"]
+    ry0 = spec["base_ry"]
+    layers = spec["layers"]
+    fh = spec["floor_height"]
+    st = spec["slab_thick"]
+
+    n_slab = (112, 64, 32)[level]
+    n_glass = (64, 40, 24)[level]
+    bevel = (0.06, 0.03, 0.0)[level]
+    plinth = 0.6
+
+    add_plinth(bag, rx0 + 10.0, ry0 + 10.0, level)
+
+    thetas_s = [2.0 * math.pi * i / n_slab for i in range(n_slab)]
+    thetas_g = [2.0 * math.pi * i / n_glass for i in range(n_glass)]
+
+    def wave_curve_pt(theta: float, rx: float, ry: float, cx: float, cy: float, k: int) -> tuple[float, float]:
+        """Organic undulating hill-terrace contour with gentle S-wave ripples."""
+        c, s = math.cos(theta), math.sin(theta)
+        rb = (abs(c) ** 3.0 + abs(s) ** 3.0) ** (-1.0 / 3.0)
+        ripple = 1.0 + 0.09 * math.sin(theta * 3.0 + k * 0.45) + 0.05 * math.cos(theta * 2.0 - 0.6)
+        return cx + c * rb * rx * ripple, cy + s * rb * ry * ripple
+
+    for k in range(layers):
+        u = k / max(1, layers - 1)
+        # Step back progressively toward the left-rear hill crest (-X, +Y)
+        sc_x = 1.0 - 0.42 * (u ** 1.08)
+        sc_y = 1.0 - 0.38 * (u ** 1.05)
+        cx = -10.0 * u
+        cy = 5.5 * u
+        zb = plinth + k * fh
+        zt = zb + fh - st
+
+        # Recessed faceted glass curtain wall under terrace k
+        g_pts = [wave_curve_pt(t, rx0 * sc_x - 3.6, ry0 * sc_y - 3.6, cx, cy, k) for t in thetas_g]
+        for i in range(n_glass):
+            j = (i + 1) % n_glass
+            p0, p1 = g_pts[i], g_pts[j]
+            dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+            sl = math.hypot(dx, dy) + 1e-6
+            ux, uy = dx / sl, dy / sl
+            m = 0.075 if level < 2 else 0.04
+            g0, g1 = (p0[0] + ux * m, p0[1] + uy * m), (p1[0] - ux * m, p1[1] - uy * m)
+            pnorm, snorm = ((i + k * 4) % 19) / 19.0, 0.25 if math.sin(thetas_g[i]) < 0 else 0.75
+            bag.add([(g0[0], g0[1], zb + m), (g1[0], g1[1], zb + m), (g1[0], g1[1], zt - m), (g0[0], g0[1], zt - m)],
+                    "Glass", [(0, 0), (1, 0), (1, 1), (0, 1)], [(pnorm, (k + 1) / float(layers + 1), snorm)] * 4)
+            if level == 0:
+                add_box_prism(bag, (p0[0] - ux * 0.07, p0[1] - uy * 0.07), (p0[0] + ux * 0.07, p0[1] + uy * 0.07),
+                              zb, zt, 0.20, 0.14, "Mullion")
+                add_box_prism(bag, p0, p1, zb, zb + 0.14, 0.16, 0.12, "Mullion")
+            elif level == 1 and (i % 2 == 0):
+                add_box_prism(bag, (p0[0] - ux * 0.06, p0[1] - uy * 0.06), (p0[0] + ux * 0.06, p0[1] + uy * 0.06),
+                              zb, zt, 0.14, 0.08, "Mullion")
+
+        # Sweeping white terrace slab
+        s_pts = [wave_curve_pt(t, rx0 * sc_x, ry0 * sc_y, cx, cy, k) for t in thetas_s]
+        add_flat_curved_slab(bag, s_pts, zt, st, top_mat="Roof" if k == layers - 1 else "Concrete", bevel=bevel, center_xy=(cx, cy))
+
+        # Biophilic lush greenery planter ribbon hugging the outer rim of each terrace!
+        if k < layers - 1:
+            f_out = offset_closed_loop(s_pts, -0.35)
+            f_in = offset_closed_loop(s_pts, -2.10)
+            f_mid = offset_closed_loop(s_pts, -1.15)
+            z_base = zt + st
+            for i in range(n_slab):
+                j = (i + 1) % n_slab
+                # Organic undulating shrub height along the planter rim
+                h0 = 0.85 + 0.45 * math.sin(i * 0.9 + k * 2.1) + 0.22 * math.cos(i * 2.3)
+                h1 = 0.85 + 0.45 * math.sin(j * 0.9 + k * 2.1) + 0.22 * math.cos(j * 2.3)
+                o0, o1 = f_out[i], f_out[j]
+                m0, m1 = f_mid[i], f_mid[j]
+                in0, in1 = f_in[i], f_in[j]
+                uv = [(i * 0.5, 0.0), ((i + 1) * 0.5, 0.0), ((i + 1) * 0.5, 1.0), (i * 0.5, 1.0)]
+                # Outer foliage slope & inner foliage slope forming lush rounded bush mounds
+                bag.add([(o0[0], o0[1], z_base), (o1[0], o1[1], z_base), (m1[0], m1[1], z_base + h1), (m0[0], m0[1], z_base + h0)], "Foliage", uv)
+                bag.add([(m0[0], m0[1], z_base + h0), (m1[0], m1[1], z_base + h1), (in1[0], in1[1], z_base), (in0[0], in0[1], z_base)], "Foliage", uv)
+
+    return bag
+
+
+# ---------------------------------------------------------------------------
 # Procedural shared PBR textures (zero PIL dependency)
 # ---------------------------------------------------------------------------
 def _save_rgba_png(arr_u8: np.ndarray, path: Path, is_data: bool = False):
@@ -572,11 +909,38 @@ def write_shared_textures(dest: Path):
         cmask[y:min(ch, y + 3), :, 1] = 175
     _save_rgba_png(cmask, dest / "modern_Concrete_MaskMap.png", is_data=True)
 
+    # 3. Warm architectural timber / anodized bronze louver texture (D3)
+    tw, th = 512, 512
+    t_arr = np.full((th, tw, 4), 255, dtype=np.float32)
+    t_arr[:, :, :3] = (176.0, 144.0, 108.0)
+    tgy, tgx = np.mgrid[0:th, 0:tw]
+    grain = np.sin(tgy * 0.35 + np.sin(tgx * 0.04) * 3.0) * 10.0 + rng.normal(0.0, 3.5, (th, tw))
+    t_arr[:, :, :3] = np.clip(t_arr[:, :, :3] + grain[:, :, None], 0, 255)
+    _save_rgba_png(t_arr.astype(np.uint8), dest / "modern_Timber_BaseColor.png", is_data=False)
+    tmask = np.zeros((th, tw, 4), dtype=np.uint8)
+    tmask[:, :, 0], tmask[:, :, 1], tmask[:, :, 2], tmask[:, :, 3] = 18, 240, 128, 92
+    _save_rgba_png(tmask, dest / "modern_Timber_MaskMap.png", is_data=True)
+
+    # 4. Biophilic lush greenery planter texture (D6)
+    fw, fh_p = 512, 512
+    f_arr = np.full((fh_p, fw, 4), 255, dtype=np.float32)
+    fgy, fgx = np.mgrid[0:fh_p, 0:fw]
+    leaf = (np.sin(fgx * 0.25) * np.cos(fgy * 0.25) * 18.0
+            + np.sin((fgx + fgy) * 0.6) * 12.0
+            + rng.normal(0.0, 14.0, (fh_p, fw)))
+    f_arr[:, :, 0] = np.clip(64.0 + leaf * 0.6, 20, 150)
+    f_arr[:, :, 1] = np.clip(104.0 + leaf * 1.1, 45, 195)
+    f_arr[:, :, 2] = np.clip(48.0 + leaf * 0.4, 18, 110)
+    _save_rgba_png(f_arr.astype(np.uint8), dest / "modern_Foliage_BaseColor.png", is_data=False)
+    fmask = np.zeros((fh_p, fw, 4), dtype=np.uint8)
+    fmask[:, :, 0], fmask[:, :, 1], fmask[:, :, 2], fmask[:, :, 3] = 0, 220, 128, 42
+    _save_rgba_png(fmask, dest / "modern_Foliage_MaskMap.png", is_data=True)
+
 
 # ---------------------------------------------------------------------------
 # Mesh export (welded curved shells + 40 deg sharp edge split)
 # ---------------------------------------------------------------------------
-def create_mesh(scene, name: str, bag: Bag, mats: dict, smooth_mats=("Concrete", "Roof", "Aluminum")):
+def create_mesh(scene, name: str, bag: Bag, mats: dict, smooth_mats=("Concrete", "Roof", "Aluminum", "Timber", "Foliage")):
     mat_names = sorted({m for _, _, m, _ in bag.quads})
     mat_idx = {m: i for i, m in enumerate(mat_names)}
     smooth_ids = {mat_idx[m] for m in smooth_mats if m in mat_idx}
@@ -637,7 +1001,7 @@ def create_mesh(scene, name: str, bag: Bag, mats: dict, smooth_mats=("Concrete",
 
 def make_mats():
     mats = {}
-    for name in ("Concrete", "Roof", "Aluminum", "Mullion", "Glass", "Plaza"):
+    for name in ("Concrete", "Roof", "Aluminum", "Mullion", "Glass", "Plaza", "Timber", "Foliage"):
         mats[name] = bpy.data.materials.new(name)
     return mats
 
@@ -645,7 +1009,10 @@ def make_mats():
 BUILDERS = {
     "ribbon": build_ribbon,
     "cantilever_stack": build_cantilever_stack,
+    "shell_fins": build_shell_fins,
     "twisted_tower": build_twisted_tower,
+    "void_atrium": build_void_atrium,
+    "terraced_curve": build_terraced_curve,
 }
 
 bpy.ops.wm.read_factory_settings(use_empty=True)

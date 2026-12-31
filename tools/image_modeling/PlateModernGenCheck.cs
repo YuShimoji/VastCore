@@ -108,6 +108,28 @@ public static class PlateModernGenCheck
         plaza.EnableKeyword("_OCCLUSIONMAP");
         plaza.SetTextureScale("_BaseMap", Vector2.one * (600f / 2.4f));
 
+        var timber = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Timber" };
+        timber.SetColor("_BaseColor", Color.white);
+        timber.SetTexture("_BaseMap", Tex("modern_Timber_BaseColor", true));
+        Texture timMask = Tex("modern_Timber_MaskMap", false);
+        timber.SetTexture("_MetallicGlossMap", timMask);
+        timber.EnableKeyword("_METALLICSPECGLOSSMAP");
+        timber.SetFloat("_Smoothness", 0.36f);
+        timber.SetFloat("_Metallic", 0.08f);
+        timber.SetTexture("_OcclusionMap", timMask);
+        timber.EnableKeyword("_OCCLUSIONMAP");
+
+        var foliage = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Foliage" };
+        foliage.SetColor("_BaseColor", Color.white);
+        foliage.SetTexture("_BaseMap", Tex("modern_Foliage_BaseColor", true));
+        Texture folMask = Tex("modern_Foliage_MaskMap", false);
+        foliage.SetTexture("_MetallicGlossMap", folMask);
+        foliage.EnableKeyword("_METALLICSPECGLOSSMAP");
+        foliage.SetFloat("_Smoothness", 0.16f);
+        foliage.SetFloat("_Metallic", 0.0f);
+        foliage.SetTexture("_OcclusionMap", folMask);
+        foliage.EnableKeyword("_OCCLUSIONMAP");
+
         var mats = new Dictionary<string, Material>
         {
             ["Concrete"] = concrete,
@@ -116,6 +138,8 @@ public static class PlateModernGenCheck
             ["Mullion"] = mullion,
             ["Glass"] = glass,
             ["Plaza"] = plaza,
+            ["Timber"] = timber,
+            ["Foliage"] = foliage,
         };
 
         var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
