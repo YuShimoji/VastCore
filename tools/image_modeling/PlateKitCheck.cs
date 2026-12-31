@@ -52,31 +52,76 @@ public static class PlateKitCheck
         foreach (var r in models.Values.SelectMany(m => m).SelectMany(l => l)) r.probeAnchor = r.name.EndsWith("glassB") ? back.transform : front.transform;
 
         var camera = new GameObject("Camera").AddComponent<Camera>(); camera.clearFlags = CameraClearFlags.Skybox; camera.nearClipPlane = .1f; camera.farClipPlane = 3000f; camera.allowHDR = true;
-        var shots = new List<string>(); string lit = "";
-        foreach (string[] p in File.ReadAllLines(Root + "shots.txt").Where(l => l.Trim().Length > 0).Select(l => l.Split(' ')).OrderBy(p => p[1]))
+        var entries = File.ReadAllLines(Root + "shots.txt")
+            .Where(l => l.Trim().Length > 0)
+            .Select(l => l.Split(' '))
+            .SelectMany(p => p[3].Split(',').Select(which => (p, which)))
+            .OrderBy(e => e.p[1], StringComparer.Ordinal)
+            .ThenBy(e => e.which, StringComparer.Ordinal)
+            .ToList();
+
+        var shots = new List<string>();
+        var redFlags = new List<string>();
+        var diagEntries = new List<string>();
+        string curSet = "", curLit = "";
+        int probeBakes = 0;
+        bool diagDone = false;
+
+        foreach (var (p, which) in entries)
         {
             float[] v = p.Skip(4).Select(F).ToArray(); int w = (int)v[0], h = (int)v[1], lod = int.Parse(p[2]);
             camera.fieldOfView = 2f * Mathf.Atan(h / (2f * v[2])) * Mathf.Rad2Deg;
             camera.transform.SetPositionAndRotation(Axes(v[3], v[4], v[5]), Quaternion.LookRotation(Axes(v[6], v[7], v[8]), Axes(v[9], v[10], v[11])));
-            foreach (string which in p[3].Split(','))
+            if (curSet != p[1])
             {
-                if (lit != p[1] + which)
-                {
-                    lit = p[1] + which; Light(p[1], sun); Show(models, which, 0);
-                    foreach (var probe in new[] { front, back })
-                    {
-                        string file = Root + "probe_" + probe.name + "_" + lit + ".exr"; if (!Lightmapping.BakeReflectionProbe(probe, file)) throw new Exception("probe not baked: " + file);
-                        AssetDatabase.ImportAsset(file); probe.customBakedTexture = AssetDatabase.LoadAssetAtPath<Texture>(file); if (probe.customBakedTexture == null) throw new Exception("probe missing " + file);
-                    }
-                }
-                Show(models, which, lod); string name = p[0] + "_" + p[1] + "_lod" + lod + "_" + which;
-                Shoot(camera, w, h, Path.Combine(output, name + ".png")); shots.Add("\"" + name + "\"");
+                curSet = p[1];
+                Light(curSet, sun);
             }
+            if (curLit != p[1] + which)
+            {
+                curLit = p[1] + which;
+                Show(models, which, 0);
+                foreach (var probe in new[] { front, back })
+                {
+                    string file = Root + "probe_" + probe.name + "_" + curLit + ".exr";
+                    if (!Lightmapping.BakeReflectionProbe(probe, file)) throw new Exception("probe not baked: " + file);
+                    probeBakes++;
+                    Texture baked = AssetDatabase.LoadAssetAtPath<Texture>(file);
+                    if (baked == null) { AssetDatabase.ImportAsset(file); baked = AssetDatabase.LoadAssetAtPath<Texture>(file); }
+                    if (baked == null) throw new Exception("probe missing " + file);
+                    probe.customBakedTexture = baked;
+                }
+            }
+            if (!diagDone && p[0] == "hero" && p[1] == "day" && lod == 0 && which == "kit")
+            {
+                diagDone = true;
+                Show(models, which, lod);
+                float r1 = Shoot(camera, w, h, Path.Combine(output, "diag_probe_1st.png"));
+                float r2 = Shoot(camera, w, h, Path.Combine(output, "diag_probe_2nd.png"));
+                diagEntries.Add("\"probe1stRedPct\":" + r1.ToString("F4", Inv));
+                diagEntries.Add("\"probe2ndRedPct\":" + r2.ToString("F4", Inv));
+                if (r1 > 0.05f || r2 > 0.05f)
+                {
+                    front.enabled = false; back.enabled = false;
+                    float rNoProbe = Shoot(camera, w, h, Path.Combine(output, "diag_no_probe.png"));
+                    diagEntries.Add("\"noProbeRedPct\":" + rNoProbe.ToString("F4", Inv));
+                    front.enabled = true; back.enabled = true;
+                    // Test DynamicGI.UpdateEnvironment() + re-render
+                    DynamicGI.UpdateEnvironment();
+                    float rAfterGI = Shoot(camera, w, h, Path.Combine(output, "diag_after_gi.png"));
+                    diagEntries.Add("\"afterGiRedPct\":" + rAfterGI.ToString("F4", Inv));
+                }
+            }
+            Show(models, which, lod); string name = p[0] + "_" + p[1] + "_lod" + lod + "_" + which;
+            float redPct = Shoot(camera, w, h, Path.Combine(output, name + ".png"));
+            shots.Add("\"" + name + "\"");
+            if (redPct > 0.05f) redFlags.Add("\"" + name + "\":" + redPct.ToString("F4", Inv));
         }
         string levels = string.Join(",", models.Select(m => "\"" + m.Key + "\":[" + string.Join(",", m.Value.Select(l => "{\"triangles\":" + l.Sum(r => r.GetComponent<MeshFilter>().sharedMesh.triangles.Length / 3) + ",\"vertices\":" + l.Sum(r => r.GetComponent<MeshFilter>().sharedMesh.vertexCount)
             + ",\"renderers\":" + l.Count + ",\"drawsPerPass\":" + l.Sum(r => r.GetComponent<MeshFilter>().sharedMesh.subMeshCount) + "}")) + "]"));
         Bounds b = models["kit"][0][0].bounds; foreach (var r in models["kit"][0]) b.Encapsulate(r.bounds);
-        return "{\"pipeline\":\"" + GraphicsSettings.currentRenderPipeline.name + "\",\"kitSizeM\":\"" + b.size.ToString("F3", Inv) + "\",\"glassSupported\":" + (mats["Glass"].shader.isSupported ? "true" : "false") + ",\"levels\":{" + levels + "},\"shots\":[" + string.Join(",", shots) + "]}";
+        return "{\"pipeline\":\"" + GraphicsSettings.currentRenderPipeline.name + "\",\"kitSizeM\":\"" + b.size.ToString("F3", Inv) + "\",\"glassSupported\":" + (mats["Glass"].shader.isSupported ? "true" : "false")
+            + ",\"probeBakes\":" + probeBakes + ",\"redDiag\":{" + string.Join(",", diagEntries) + "},\"redShots\":{" + string.Join(",", redFlags) + "},\"levels\":{" + levels + "},\"shots\":[" + string.Join(",", shots) + "]}";
     }
 
     static List<Renderer>[] Load(string id, Dictionary<string, Material> slots, Material single)
@@ -120,8 +165,10 @@ public static class PlateKitCheck
     }
 
     static Material Glass(string name, bool clear)
-    {   // solar-control glass: specular workflow, strong slightly blue mirror; the near one lets a dim room through
-        Material m = Lit(name, new Color(.010f, .016f, .022f, clear ? .66f : 1f), .985f, 0f); Color c = m.GetColor("_BaseColor"); c.a = clear ? .66f : 1f; m.SetColor("_BaseColor", c);
+    {   // solar-control glass: specular workflow, strong slightly blue mirror; the near one lets a dim room through,
+        // while the opaque far glass raises its linear base colour to match the room contribution seen through LOD0.
+        Color baseLinear = clear ? new Color(.010f, .016f, .022f, .66f) : new Color(.048f, .052f, .052f, 1f);
+        Material m = Lit(name, baseLinear, .985f, 0f); Color c = m.GetColor("_BaseColor"); c.a = clear ? .66f : 1f; m.SetColor("_BaseColor", c);
         m.SetFloat("_WorkflowMode", 0f); m.EnableKeyword("_SPECULAR_SETUP"); m.SetColor("_SpecColor", new Color(.135f, .18f, .225f).gamma);
         if (!clear) return m;
         m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 1f); m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
@@ -140,11 +187,35 @@ public static class PlateKitCheck
     static Color Srgb(float[] v, int i) => new Color(v[i], v[i + 1], v[i + 2]).gamma;
     static Vector3 Axes(float x, float y, float z) => new Vector3(-x, z, -y); // Blender (Z up) through FBX to Unity (Y up)
 
-    static void Shoot(Camera camera, int w, int h, string path)
+    static float Shoot(Camera camera, int w, int h, string path)
     {   // 2x2 supersampling, so edges do not depend on the project's anti-aliasing setting
-        var big = new RenderTexture(w * 2, h * 2, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); var small = new RenderTexture(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); big.filterMode = FilterMode.Bilinear;
-        camera.aspect = (float)w / h; RenderPipeline.SubmitRenderRequest(camera, new RenderPipeline.StandardRequest { destination = big }); Graphics.Blit(big, small);
-        var before = RenderTexture.active; RenderTexture.active = small; var picture = new Texture2D(w, h, TextureFormat.RGB24, false); picture.ReadPixels(new Rect(0, 0, w, h), 0, 0); picture.Apply(); RenderTexture.active = before;
-        File.WriteAllBytes(path, picture.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(picture); big.Release(); small.Release();
+        var before = RenderTexture.active;
+        var big = new RenderTexture(w * 2, h * 2, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        var small = new RenderTexture(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        big.filterMode = FilterMode.Bilinear;
+        Texture2D picture = null;
+        try
+        {
+            camera.aspect = (float)w / h;
+            RenderPipeline.SubmitRenderRequest(camera, new RenderPipeline.StandardRequest { destination = big });
+            Graphics.Blit(big, small);
+            RenderTexture.active = small;
+            picture = new Texture2D(w, h, TextureFormat.RGB24, false);
+            picture.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            picture.Apply();
+            File.WriteAllBytes(path, picture.EncodeToPNG());
+            Color32[] px = picture.GetPixels32();
+            int red = 0;
+            for (int i = 0; i < px.Length; i++)
+                if (px[i].r > 150 && px[i].r - px[i].g > 60 && px[i].r - px[i].b > 60) red++;
+            return 100f * red / px.Length;
+        }
+        finally
+        {
+            RenderTexture.active = before;
+            if (picture != null) UnityEngine.Object.DestroyImmediate(picture);
+            big.Release();
+            small.Release();
+        }
     }
 }
