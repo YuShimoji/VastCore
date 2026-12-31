@@ -1,0 +1,15 @@
+{
+  "sets": [
+    {
+      "files": [
+        "loose_rock_sandstone_*"
+      ],
+      "origin": "generated",
+      "generator": "tools/texture_cycle/run.py",
+      "license": "project",
+      "retrieved": "2026-12-31",
+      "tileMetres": 2.0,
+      "notes": "Generated via tools/texture_cycle/run.py (loose-rock)"
+    }
+  ]
+}
