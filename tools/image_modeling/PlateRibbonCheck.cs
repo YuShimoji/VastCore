@@ -103,12 +103,14 @@ public static class PlateRibbonCheck
 
         // Solar-control architectural glass + unified Interior Mapping across LOD0/1/2
         var glass = new Material(glassShader) { name = "Glass" };
-        glass.SetFloat("_F0", 0.24f);
-        glass.SetFloat("_FresnelMax", 0.92f);
-        glass.SetColor("_ReflectTint", new Color(0.92f, 0.96f, 1.0f, 1f));
+        glass.SetColor("_GlassTint", new Color(0.085f, 0.135f, 0.175f, 1f));
+        glass.SetColor("_ReflectTint", new Color(1.06f, 1.12f, 1.22f, 1f));
+        glass.SetFloat("_F0", 0.30f);
+        glass.SetFloat("_FresnelMax", 0.96f);
+        glass.SetFloat("_FresnelPower", 3.0f);
         glass.SetFloat("_InteriorDepth", 1.85f);
-        glass.SetFloat("_InteriorBrightness", 0.98f);
-        glass.SetFloat("_LampStrength", 0.75f);
+        glass.SetFloat("_InteriorBrightness", 1.28f);
+        glass.SetFloat("_LampStrength", 0.85f);
 
         // Plaza stone tiles
         var plaza = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Plaza" };
@@ -147,8 +149,8 @@ public static class PlateRibbonCheck
         var levels = LoadLods(mats);
 
         // Box-projected reflection probes surrounding front & rear of the curved pavilion
-        ReflectionProbe probeF = MakeProbe("front", Axes(0, -34, 11), new Vector3(160f, 60f, 110f));
-        ReflectionProbe probeB = MakeProbe("rear", Axes(0, 34, 11), new Vector3(160f, 60f, 110f));
+        ReflectionProbe probeF = MakeProbe("front", Axes(0, -34, 15), new Vector3(170f, 70f, 120f));
+        ReflectionProbe probeB = MakeProbe("rear", Axes(0, 34, 15), new Vector3(170f, 70f, 120f));
         foreach (var r in levels.SelectMany(l => l))
         {
             r.probeAnchor = probeF.transform;
@@ -292,11 +294,11 @@ public static class PlateRibbonCheck
         bool dusk = set == "dusk";
         var sky = new Material(Shader.Find("Skybox/Panoramic"));
         sky.SetTexture("_MainTex", Tex("sky_" + set, true, false, true));
-        sky.SetFloat("_Exposure", dusk ? 0.95f : 1.05f);
+        sky.SetFloat("_Exposure", dusk ? 0.98f : 1.22f);
         RenderSettings.skybox = sky;
-        RenderSettings.ambientSkyColor = dusk ? new Color(0.28f, 0.30f, 0.42f) : new Color(0.62f, 0.67f, 0.74f);
-        RenderSettings.ambientEquatorColor = dusk ? new Color(0.32f, 0.25f, 0.24f) : new Color(0.56f, 0.58f, 0.60f);
-        RenderSettings.ambientGroundColor = dusk ? new Color(0.14f, 0.13f, 0.13f) : new Color(0.34f, 0.33f, 0.31f);
+        RenderSettings.ambientSkyColor = dusk ? new Color(0.28f, 0.30f, 0.42f) : new Color(0.72f, 0.77f, 0.84f);
+        RenderSettings.ambientEquatorColor = dusk ? new Color(0.32f, 0.25f, 0.24f) : new Color(0.62f, 0.64f, 0.66f);
+        RenderSettings.ambientGroundColor = dusk ? new Color(0.14f, 0.13f, 0.13f) : new Color(0.38f, 0.37f, 0.35f);
 
         sun.color = dusk ? new Color(1.0f, 0.62f, 0.36f) : new Color(0.98f, 0.97f, 0.95f);
         sun.intensity = dusk ? 1.55f : 1.75f;

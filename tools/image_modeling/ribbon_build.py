@@ -49,21 +49,19 @@ def smooth_bump(theta: float, center: float, width: float) -> float:
 
 
 def plan_point(theta: float, inset: float = 0.0) -> tuple[float, float]:
-    """Bold rounded-rectangle organic footprint (p=3.8) with larger right main hall (+X)
-    and slightly narrower, gently pinched left wing (-X).
-    theta=0: +X (right), -pi/2: -Y (front), pi: -X (left), +pi/2: +Y (rear).
+    """Bold rounded-rectangle organic footprint (p=3.8) with taller, deeper right main hall (+X)
+    and compact lower left wing (-X), tighter aspect ratio matching the hero plate.
     """
     c, s = math.cos(theta), math.sin(theta)
     p = 3.8
     r_base = (abs(c) ** p + abs(s) ** p) ** (-1.0 / p)
-    rx = 41.0
-    ry = 23.0
-    # Right main hall deeper (+14%), waist pinched near front-left (-0.72*pi) and rear-left (+0.74*pi)
+    rx = 36.5
+    ry = 24.0
     depth_mod = (
         1.0
-        + 0.14 * math.tanh(c * 1.5)
-        - 0.16 * smooth_bump(theta, -0.70 * math.pi, 0.34 * math.pi)
-        - 0.10 * smooth_bump(theta, 0.72 * math.pi, 0.30 * math.pi)
+        + 0.16 * math.tanh(c * 1.6)
+        - 0.15 * smooth_bump(theta, -0.70 * math.pi, 0.32 * math.pi)
+        - 0.08 * smooth_bump(theta, 0.72 * math.pi, 0.28 * math.pi)
     )
     x = c * r_base * rx
     y = s * r_base * ry * depth_mod
@@ -73,45 +71,40 @@ def plan_point(theta: float, inset: float = 0.0) -> tuple[float, float]:
         x0, y0 = plan_point(theta - eps, 0.0)
         tx, ty = x1 - x0, y1 - y0
         ln = math.hypot(tx, ty) + 1e-9
-        nx, ny = ty / ln, -tx / ln  # outward normal for CCW
+        nx, ny = ty / ln, -tx / ln
         x -= nx * inset
         y -= ny * inset
     return x, y
 
 
 def upper_roof_z(theta: float) -> float:
-    """Upper sweeping ribbon roofline (underside of aluminum fascia)."""
-    # High right-front corner (-0.22*pi -> ~21.5m) sweeping smoothly across rear (+0.35*pi -> ~19.5m),
-    # dipping cleanly at the central waist (-0.72*pi -> ~9.6m), rising to left wing (pi -> ~13.8m)
-    z = 14.2
-    z += 7.6 * smooth_bump(theta, -0.20 * math.pi, 0.56 * math.pi)
-    z += 4.2 * smooth_bump(theta, 0.38 * math.pi, 0.52 * math.pi)
-    z -= 4.8 * smooth_bump(theta, -0.70 * math.pi, 0.32 * math.pi)
-    z -= 1.2 * smooth_bump(theta, 0.96 * math.pi, 0.42 * math.pi)
-    return max(9.2, z)
+    """Upper sweeping ribbon roofline: soaring right-front corner (~24.8m), tall rear (~20.5m),
+    graceful waist dip (~11.0m), lower left wing (~14.5m).
+    """
+    z = 15.2
+    z += 9.8 * smooth_bump(theta, -0.18 * math.pi, 0.56 * math.pi)
+    z += 4.8 * smooth_bump(theta, 0.38 * math.pi, 0.50 * math.pi)
+    z -= 4.4 * smooth_bump(theta, -0.70 * math.pi, 0.30 * math.pi)
+    z -= 1.0 * smooth_bump(theta, 0.96 * math.pi, 0.42 * math.pi)
+    return max(10.2, z)
 
 
 def upper_overhang(theta: float) -> float:
-    """Horizontal outward cantilever of the upper roof ribbon beyond glass facade."""
-    ov = 3.8
-    ov += 3.6 * smooth_bump(theta, -0.20 * math.pi, 0.48 * math.pi)
-    ov += 2.0 * smooth_bump(theta, 0.35 * math.pi, 0.45 * math.pi)
-    ov += 1.6 * smooth_bump(theta, 0.98 * math.pi, 0.42 * math.pi)
+    """Generous outward cantilever of the upper roof ribbon, strongest at the front-right brow."""
+    ov = 4.2
+    ov += 4.4 * smooth_bump(theta, -0.18 * math.pi, 0.48 * math.pi)
+    ov += 2.2 * smooth_bump(theta, 0.35 * math.pi, 0.45 * math.pi)
+    ov += 1.8 * smooth_bump(theta, 0.98 * math.pi, 0.42 * math.pi)
     return ov
 
 
 def upper_fascia_thick(theta: float) -> float:
-    return 2.05 + 0.55 * smooth_bump(theta, -0.20 * math.pi, 0.52 * math.pi)
+    return 2.20 + 0.65 * smooth_bump(theta, -0.18 * math.pi, 0.52 * math.pi)
 
 
 def lower_ribbon_profile(theta: float) -> tuple[float, float, float, float]:
-    """Returns (z_bottom_edge, overhang_out, fascia_thick, foot_ground_blend) for the sculptural lower ribbon.
-    - Front entrance (-0.54*pi): arches up to z=10.4m, cantilevers 14.5m forward!
-    - Left abutment (-0.79*pi) & Right abutment (-0.25*pi): thick sculptural concrete feet sweeping
-      all the way down to the plinth (z=0.6m) with broad sweeping flanks!
-    - Right flank (-0.02*pi): sweeps up to z=8.8m forming the dramatic S-wave under the right glass hall.
-    - Rear (+0.52*pi): clean mid-level ribbon at z=5.8m, dipping to ground at rear-right (+0.26*pi).
-    - Left wing (+0.85*pi..pi): clean mid-level belt at z=5.0m.
+    """Returns (z_bottom_edge, overhang_out, fascia_thick, foot_ground_blend).
+    Front entrance (-0.54*pi): arches up to z_top=14.0m (soffit ~11.8m), cantilevers 16m outward!
     """
     plinth = 0.6
     arch = smooth_bump(theta, -0.54 * math.pi, 0.27 * math.pi)
@@ -120,18 +113,14 @@ def lower_ribbon_profile(theta: float) -> tuple[float, float, float, float]:
     td_rear = smooth_bump(theta, 0.24 * math.pi, 0.18 * math.pi)
     wave_r = smooth_bump(theta, 0.00 * math.pi, 0.18 * math.pi)
 
-    # Top edge of the lower ribbon (continuous smooth wave!)
-    z_top = 7.4 + 5.2 * arch + 3.6 * wave_r - 1.4 * td_left - 0.8 * td_right - 1.0 * td_rear
-    # Fascia thickness (stays crisp aluminum band 1.7-2.2m at the outer rim)
-    fascia = 1.75 + 0.45 * arch + 0.25 * wave_r
+    z_top = 7.6 + 6.4 * arch + 3.8 * wave_r - 1.4 * td_left - 0.8 * td_right - 1.0 * td_rear
+    fascia = 1.85 + 0.50 * arch + 0.25 * wave_r
 
-    # Bottom soffit height: drops all the way to plinth at the sculptural abutment legs!
     td = max(td_left, td_right, 0.82 * td_rear)
     z_bot_free = z_top - fascia
     z_bot = z_bot_free * (1.0 - td) + plinth * td
 
-    # Outward cantilever
-    ov = 3.2 + 12.2 * arch + 3.8 * td_right + 2.6 * td_left + 1.8 * wave_r + 1.5 * td_rear
+    ov = 3.4 + 13.6 * arch + 4.0 * td_right + 2.8 * td_left + 1.8 * wave_r + 1.5 * td_rear
     return z_bot, ov, fascia, td
 
 
@@ -178,10 +167,11 @@ def add_lower_sculptural_ribbon(bag: Bag, n_seg: int, bevel: float = 0.06):
         ox, oy = outer_xy[i]
         ix, iy = inner_xy[i]
         # Top of aluminum fascia
-        z_top = max(z_bot + fascia, (7.4 + 5.2 * smooth_bump(t, -0.54 * math.pi, 0.27 * math.pi)
-                                     + 3.6 * smooth_bump(t, 0.0, 0.18 * math.pi)
+        z_top = max(z_bot + fascia, (7.6 + 6.4 * smooth_bump(t, -0.54 * math.pi, 0.27 * math.pi)
+                                     + 3.8 * smooth_bump(t, 0.0, 0.18 * math.pi)
                                      - 1.4 * smooth_bump(t, -0.80 * math.pi, 0.17 * math.pi)
-                                     - 0.8 * smooth_bump(t, -0.24 * math.pi, 0.22 * math.pi)))
+                                     - 0.8 * smooth_bump(t, -0.24 * math.pi, 0.22 * math.pi)
+                                     - 1.0 * smooth_bump(t, 0.24 * math.pi, 0.18 * math.pi)))
         z_fas_bot = z_top - fascia
         # Concrete underside drops from z_fas_bot down to z_bot at the abutment legs (sculptural sweeping wall!)
         dx, dy = ix - ox, iy - oy
@@ -309,26 +299,21 @@ def add_upper_roof_shell(bag: Bag, n_seg: int, bevel: float = 0.06):
         bag.add([r0["mt"], r1["mt"], r1["it"], r0["it"]], "Roof",
                 [(cu0, sp * 0.5), (cu1, sp * 0.5), (cu1, sp), (cu0, sp)])
 
-    # Contoured roof deck closing the top (smooth valley between right main hall & left wing)
+    # Smooth sculpted roof deck closing the top (gentle crown without central pit)
     ring_prev = [r["it"] for r in rings]
-    for frac in (0.68, 0.35, 0.0):
+    for frac in (0.72, 0.42, 0.16, 0.0):
         ring_cur = []
         for i, t in enumerate(thetas):
             px, py, pz = rings[i]["it"]
-            sx = max(-22.0, min(20.0, px * 0.52))
+            sx = max(-20.0, min(18.0, px * 0.50))
             sy = 0.0
-            # Spine elevation: high over right main hall (+X), graceful saddle at x=-10, lower crest on left wing
-            if sx >= 0.0:
-                crown_z = 22.8 - 0.03 * abs(sx - 10.0)
-            elif sx >= -12.0:
-                u = (sx + 12.0) / 12.0
-                crown_z = 14.8 + 7.7 * (u * u * (3 - 2 * u))
-            else:
-                u = (sx + 22.0) / 10.0
-                crown_z = 15.6 - 0.8 * u
+            # Smooth monotonic crown from left wing (17.2m) up to right main hall (25.6m)
+            u_s = max(0.0, min(1.0, (sx + 20.0) / 38.0))
+            crown_z = 17.2 + 8.4 * (u_s * u_s * (3.0 - 2.0 * u_s))
             nx = sx + (px - sx) * frac
             ny = sy + (py - sy) * frac
-            nz = crown_z * (1.0 - frac) + pz * frac + 0.35 * math.sin(math.pi * frac)
+            # Smooth convex blend (prevents any concave pinch/dent in aerial view)
+            nz = crown_z * (1.0 - frac) + pz * frac + 0.55 * math.sin(math.pi * frac)
             ring_cur.append((nx, ny, nz))
         for i in range(n_seg):
             j = (i + 1) % n_seg
@@ -358,9 +343,12 @@ def add_box_prism(bag: Bag, p0, p1, z0, z1, thick_out, thick_in, mat: str):
 def add_panelized_curtain_wall(bag: Bag, n_panels: int, level: int):
     plinth = 0.6
     thetas = [2.0 * math.pi * i / n_panels for i in range(n_panels)]
-    # Recessed 1.0 m inside the plan baseline (so upper/lower ribbons cantilever deeply past the glass)
-    pts = [plan_point(t, inset=1.0) for t in thetas]
-    floor_levels = [plinth, 4.8, 9.2, 13.8, 18.4, 24.0]
+    # Recessed 1.2 m inside baseline, and recessed deeply (-4.5 m extra) inside the front entrance arch!
+    pts = [
+        plan_point(t, inset=1.2 + 4.5 * smooth_bump(t, -0.54 * math.pi, 0.25 * math.pi))
+        for t in thetas
+    ]
+    floor_levels = [plinth, 5.0, 9.6, 14.4, 19.4, 26.5]
 
     for i in range(n_panels):
         j = (i + 1) % n_panels
@@ -551,8 +539,11 @@ def make_materials(dest: Path) -> dict[str, bpy.types.Material]:
 
 
 def create_mesh_object(name: str, bag: Bag, mats: dict[str, bpy.types.Material], smooth_mats=("Concrete", "Roof", "Aluminum")):
+    import bmesh
     mat_names = sorted({m for _, _, m, _ in bag.quads})
     mat_idx = {m: i for i, m in enumerate(mat_names)}
+    smooth_mat_ids = {mat_idx[m] for m in smooth_mats if m in mat_idx}
+
     verts, faces, uvs, cols, f_mats, f_smooth = [], [], [], [], [], []
     for pts, uv, mat, col in bag.quads:
         base_v = len(verts)
@@ -578,9 +569,36 @@ def create_mesh_object(name: str, bag: Bag, mats: dict[str, bpy.types.Material],
     for li, c in enumerate(cols):
         col_attr.data[li].color = (c[0], c[1], c[2], 1.0)
     me.update()
+
+    # Weld vertices on curved shell materials (preserving per-corner UV & vertex color)
+    # and split sharp creases (>40 deg) or material boundaries so curved surfaces shade silky-smooth in Unity
+    # while architectural fascia edges remain razor-sharp.
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    smooth_verts = list({v for f in bm.faces if f.material_index in smooth_mat_ids for v in f.verts})
+    bmesh.ops.remove_doubles(bm, verts=smooth_verts, dist=0.002)
+    bm.normal_update()
+
+    sharp_edges = []
+    crease_rad = math.radians(40.0)
+    for e in bm.edges:
+        if len(e.link_faces) == 2:
+            f0, f1 = e.link_faces[0], e.link_faces[1]
+            if f0.material_index != f1.material_index:
+                sharp_edges.append(e)
+            elif f0.material_index in smooth_mat_ids and f0.normal.angle(f1.normal, 0.0) > crease_rad:
+                sharp_edges.append(e)
+    if sharp_edges:
+        bmesh.ops.split_edges(bm, edges=sharp_edges)
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+
     obj = bpy.data.objects.new(name, me)
     scene.collection.objects.link(obj)
-    return obj, len(faces) * 2, len(mat_names)
+    return obj, len(me.polygons) * 2, len(mat_names)
 
 
 def render_previews():
