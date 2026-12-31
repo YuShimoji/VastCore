@@ -24,6 +24,8 @@ from pathlib import Path
 import bmesh
 import bpy
 import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 opt = {argv[i][2:]: (argv[i + 1] if i + 1 < len(argv) and not argv[i + 1].startswith("--") else True)
@@ -234,7 +236,7 @@ def build_ribbon(spec: dict, level: int) -> Bag:
 
     add_plinth(bag, rx + arch_ov * 0.65, ry + arch_ov * 0.9, level)
 
-    # Panelized glass curtain wall
+    # Panelized glass curtain wall (1st floor fi==0 uses real transparent LobbyGlass on LOD0/1 + real interior lobby!)
     thetas_g = [2.0 * math.pi * i / n_glass for i in range(n_glass)]
     pts_g = [plan_pt(t, inset=1.2 + (arch_ov * 0.32) * smooth_bump(t, -0.54 * math.pi, 0.25 * math.pi)) for t in thetas_g]
     max_h = upper_base + peak_boost + 4.0
@@ -257,10 +259,15 @@ def build_ribbon(spec: dict, level: int) -> Bag:
                 continue
             m = 0.08 if level < 2 else 0.04
             g0, g1 = (p0[0] + ux * m, p0[1] + uy * m), (p1[0] - ux * m, p1[1] - uy * m)
+            is_lobby = (fi == 0 and level < 2)
+            mat_g = "LobbyGlass" if is_lobby else "Glass"
             bag.add([(g0[0], g0[1], zb + m), (g1[0], g1[1], zb + m), (g1[0], g1[1], b1 - m), (g0[0], g0[1], a1 - m)],
-                    "Glass", [(0, 0), (1, 0), (1, 1), (0, 1)], [(pnorm, (fi + 1) / 5.0, snorm)] * 4)
+                    mat_g, [(0, 0), (1, 0), (1, 1), (0, 1)], [(pnorm, (fi + 1) / 5.0, snorm)] * 4)
             if level == 0:
                 add_box_prism(bag, p0, p1, zb - 0.08, zb + 0.08, 0.18, 0.16, "Mullion")
+                # Double-door entrance frames in the front lobby arch zone
+                if is_lobby and (-0.72 * math.pi < t0 < -0.35 * math.pi) and (i % 2 == 0):
+                    add_box_prism(bag, p0, p1, zb + 2.65, zb + 2.82, 0.18, 0.16, "Mullion")
             elif level == 1 and fi in (0, 1, 2):
                 add_box_prism(bag, p0, p1, zb - 0.07, zb + 0.07, 0.14, 0.08, "Mullion")
         if level == 0:
@@ -269,6 +276,38 @@ def build_ribbon(spec: dict, level: int) -> Bag:
         elif level == 1 and (i % 2 == 0):
             add_box_prism(bag, (p0[0] - ux * 0.07, p0[1] - uy * 0.07), (p0[0] + ux * 0.07, p0[1] + uy * 0.07),
                           0.6, zt0, 0.18, 0.10, "Mullion")
+
+    # Real 1st-floor lobby interior geometry visible through LobbyGlass (LOD0 & LOD1):
+    # stone floor, recessed concrete back core wall, structural columns, ceiling soffit + warm linear light strips!
+    if level < 2:
+        lz0, lz1 = 0.62, floors[1] - 0.08
+        n_in = (36, 20)[level]
+        t_in = [2.0 * math.pi * i / n_in for i in range(n_in)]
+        core_pts = [plan_pt(t, inset=9.5 + 3.5 * smooth_bump(t, -0.54 * math.pi, 0.28 * math.pi)) for t in t_in]
+        outer_in = [plan_pt(t, inset=1.5 + (arch_ov * 0.32) * smooth_bump(t, -0.54 * math.pi, 0.25 * math.pi)) for t in t_in]
+        for i in range(n_in):
+            j = (i + 1) % n_in
+            c0, c1 = core_pts[i], core_pts[j]
+            o0, o1 = outer_in[i], outer_in[j]
+            # Lobby back core wall (faces outward toward glass)
+            bag.add([(c0[0], c0[1], lz0), (c1[0], c1[1], lz0), (c1[0], c1[1], lz1), (c0[0], c0[1], lz1)],
+                    "Concrete", [(i * 0.8, 0), ((i + 1) * 0.8, 0), ((i + 1) * 0.8, 1.2), (i * 0.8, 1.2)])
+            # Lobby floor & ceiling slab spanning between core wall and curtain wall
+            bag.add([(o0[0], o0[1], lz0), (o1[0], o1[1], lz0), (c1[0], c1[1], lz0), (c0[0], c0[1], lz0)],
+                    "Plaza", [(o0[0] / 3, o0[1] / 3), (o1[0] / 3, o1[1] / 3), (c1[0] / 3, c1[1] / 3), (c0[0] / 3, c0[1] / 3)])
+            bag.add([(c0[0], c0[1], lz1), (c1[0], c1[1], lz1), (o1[0], o1[1], lz1), (o0[0], o0[1], lz1)],
+                    "Concrete", [(c0[0] / 4, c0[1] / 4), (c1[0] / 4, c1[1] / 4), (o1[0] / 4, o1[1] / 4), (o0[0] / 4, o0[1] / 4)])
+            # Recessed warm linear architectural ceiling light strip halfway inside the lobby
+            m0 = (0.55 * o0[0] + 0.45 * c0[0], 0.55 * o0[1] + 0.45 * c0[1])
+            m1 = (0.55 * o1[0] + 0.45 * c1[0], 0.55 * o1[1] + 0.45 * c1[1])
+            m0b = (0.48 * o0[0] + 0.52 * c0[0], 0.48 * o0[1] + 0.52 * c0[1])
+            m1b = (0.48 * o1[0] + 0.52 * c1[0], 0.48 * o1[1] + 0.52 * c1[1])
+            bag.add([(m0b[0], m0b[1], lz1 - 0.04), (m1b[0], m1b[1], lz1 - 0.04), (m1[0], m1[1], lz1 - 0.04), (m0[0], m0[1], lz1 - 0.04)],
+                    "LobbyLight", [(0, 0), (1, 0), (1, 1), (0, 1)])
+            # Structural interior lobby columns every 3 segments
+            if i % 3 == 0:
+                col_c = (0.62 * o0[0] + 0.38 * c0[0], 0.62 * o0[1] + 0.38 * c0[1])
+                add_box_prism(bag, (col_c[0] - 0.38, col_c[1]), (col_c[0] + 0.38, col_c[1]), lz0, lz1, 0.38, 0.38, "Concrete")
 
     # Lower sculptural ribbon
     thetas = [2.0 * math.pi * i / n_rib for i in range(n_rib)]
@@ -831,24 +870,35 @@ def build_terraced_curve(spec: dict, level: int) -> Bag:
         s_pts = [wave_curve_pt(t, rx0 * sc_x, ry0 * sc_y, cx, cy, k) for t in thetas_s]
         add_flat_curved_slab(bag, s_pts, zt, st, top_mat="Roof" if k == layers - 1 else "Concrete", bevel=bevel, center_xy=(cx, cy))
 
-        # Biophilic lush greenery planter ribbon hugging the outer rim of each terrace!
+        # Biophilic planter curb + scatter point export for real Unity FoliageKit (kit_heath) clusters!
         if k < layers - 1:
             f_out = offset_closed_loop(s_pts, -0.35)
-            f_in = offset_closed_loop(s_pts, -2.10)
-            f_mid = offset_closed_loop(s_pts, -1.15)
+            f_in = offset_closed_loop(s_pts, -2.20)
+            f_mid = offset_closed_loop(s_pts, -1.25)
             z_base = zt + st
+            # Planter dark soil bed (so real foliage kits sit naturally in soil planters)
             for i in range(n_slab):
                 j = (i + 1) % n_slab
-                # Organic undulating shrub height along the planter rim
-                h0 = 0.85 + 0.45 * math.sin(i * 0.9 + k * 2.1) + 0.22 * math.cos(i * 2.3)
-                h1 = 0.85 + 0.45 * math.sin(j * 0.9 + k * 2.1) + 0.22 * math.cos(j * 2.3)
-                o0, o1 = f_out[i], f_out[j]
-                m0, m1 = f_mid[i], f_mid[j]
-                in0, in1 = f_in[i], f_in[j]
-                uv = [(i * 0.5, 0.0), ((i + 1) * 0.5, 0.0), ((i + 1) * 0.5, 1.0), (i * 0.5, 1.0)]
-                # Outer foliage slope & inner foliage slope forming lush rounded bush mounds
-                bag.add([(o0[0], o0[1], z_base), (o1[0], o1[1], z_base), (m1[0], m1[1], z_base + h1), (m0[0], m0[1], z_base + h0)], "Foliage", uv)
-                bag.add([(m0[0], m0[1], z_base + h0), (m1[0], m1[1], z_base + h1), (in1[0], in1[1], z_base), (in0[0], in0[1], z_base)], "Foliage", uv)
+                o0, o1, in0, in1 = f_out[i], f_out[j], f_in[i], f_in[j]
+                bag.add([(o0[0], o0[1], z_base + 0.06), (o1[0], o1[1], z_base + 0.06),
+                         (in1[0], in1[1], z_base + 0.06), (in0[0], in0[1], z_base + 0.06)],
+                        "Soil", [(i * 0.4, 0), ((i + 1) * 0.4, 0), ((i + 1) * 0.4, 1), (i * 0.4, 1)])
+            # Export dense FoliageKit scatter points once (at LOD0)
+            if level == 0:
+                if "_foliage_pts" not in spec:
+                    spec["_foliage_pts"] = []
+                rng_f = np.random.default_rng(100 + k * 31)
+                for i in range(0, n_slab, 2):
+                    mx, my = f_mid[i]
+                    ox, oy = f_out[i]
+                    # Two staggered rows along the curved planter rim for lush architectural greenery
+                    for row_t in (0.35, 0.72):
+                        px = ox + (mx - ox) * row_t + float(rng_f.uniform(-0.22, 0.22))
+                        py = oy + (my - oy) * row_t + float(rng_f.uniform(-0.22, 0.22))
+                        yaw = float(rng_f.uniform(0.0, 360.0))
+                        sc = float(rng_f.uniform(0.95, 1.55))
+                        variant = int(rng_f.integers(0, 4))
+                        spec["_foliage_pts"].append([round(px, 3), round(py, 3), round(z_base + 0.02, 3), round(yaw, 1), round(sc, 3), variant])
 
     return bag
 
@@ -889,6 +939,37 @@ def write_shared_textures(dest: Path):
         mask[:, x:min(w, x + 5), 1] = 80
         mask[:, x:min(w, x + 5), 3] = 60
     _save_rgba_png(mask, dest / "modern_Aluminum_MaskMap.png", is_data=True)
+
+    # 1b. Brushed aluminum panel Normal Map: sharp vertical seam V-grooves + subtle architectural oil-canning pillowing!
+    ay, ax = np.mgrid[0:h, 0:w].astype(np.float32)
+    h_map = np.zeros((h, w), dtype=np.float32)
+    for p in range(4):
+        x0, x1 = p * 256, (p + 1) * 256
+        u_loc = (ax[:, x0:x1] - x0) / 256.0
+        v_loc = ay[:, x0:x1] / float(h)
+        # Subtle panel pillowing / oil-canning distortion (different phase per panel)
+        ph = p * 1.7 + 0.5
+        oil = (np.sin(math.pi * u_loc) * np.sin(math.pi * v_loc) * (0.35 + 0.15 * math.sin(ph))
+               + 0.18 * np.sin(2.0 * math.pi * u_loc + ph) * np.sin(math.pi * v_loc))
+        h_map[:, x0:x1] = oil * 0.25
+    # Crisp vertical V-groove panel seams
+    for x in (0, 256, 512, 768):
+        for dx, depth in ((0, -2.4), (1, -3.2), (2, -3.2), (3, -2.4), (4, -1.0)):
+            if x + dx < w:
+                h_map[:, x + dx] += depth
+    # Top/bottom lip edge groove
+    h_map[:4, :] -= 1.2
+    h_map[-4:, :] -= 1.2
+    # Convert heightmap -> tangent-space GL normal map
+    gx_n = (np.roll(h_map, -1, axis=1) - np.roll(h_map, 1, axis=1)) * 0.55
+    gy_n = (np.roll(h_map, -1, axis=0) - np.roll(h_map, 1, axis=0)) * 0.55
+    nz = np.ones_like(gx_n)
+    inv_l = 1.0 / np.sqrt(gx_n * gx_n + gy_n * gy_n + nz * nz)
+    n_arr = np.full((h, w, 4), 255, dtype=np.uint8)
+    n_arr[:, :, 0] = np.clip((-gx_n * inv_l * 0.5 + 0.5) * 255.0, 0, 255).astype(np.uint8)
+    n_arr[:, :, 1] = np.clip((gy_n * inv_l * 0.5 + 0.5) * 255.0, 0, 255).astype(np.uint8)
+    n_arr[:, :, 2] = np.clip((nz * inv_l * 0.5 + 0.5) * 255.0, 0, 255).astype(np.uint8)
+    _save_rgba_png(n_arr, dest / "modern_Aluminum_Normal.png", is_data=True)
 
     # 2. Neutral pale architectural concrete (no heavy grid normal artifacts on roof)
     cw, ch = 1024, 1024
@@ -941,10 +1022,64 @@ def write_shared_textures(dest: Path):
 # ---------------------------------------------------------------------------
 # Mesh export (welded curved shells + 40 deg sharp edge split)
 # ---------------------------------------------------------------------------
-def create_mesh(scene, name: str, bag: Bag, mats: dict, smooth_mats=("Concrete", "Roof", "Aluminum", "Timber", "Foliage")):
+def _fibonacci_hemisphere(n: int) -> list[Vector]:
+    dirs = []
+    ga = math.pi * (3.0 - math.sqrt(5.0))
+    for i in range(n):
+        z = (i + 0.5) / n  # [0..1] upper hemisphere
+        r = math.sqrt(max(0.0, 1.0 - z * z))
+        th = ga * i
+        dirs.append(Vector((math.cos(th) * r, math.sin(th) * r, z)).normalized())
+    return dirs
+
+
+_HEMI_16 = _fibonacci_hemisphere(16)
+
+
+def bake_vertex_ao(bm: bmesh.types.BMesh, skip_mat_ids: set[int], max_dist: float = 16.0):
+    """Raycast geometric architectural AO onto vertex color G channel for all non-glass surfaces
+    (captures deep canopy soffits, arched vaults, slab overhangs, and facade recesses)."""
+    bvh = BVHTree.FromBMesh(bm)
+    col_layer = bm.loops.layers.color.get("Color")
+    if col_layer is None:
+        return
+    # Compute AO per vertex (weighted by average normal of non-glass faces)
+    bm.verts.ensure_lookup_table()
+    v_ao = {}
+    for v in bm.verts:
+        n = v.normal
+        if n.length < 1e-5:
+            v_ao[v.index] = 1.0
+            continue
+        n = n.normalized()
+        up = Vector((0.0, 0.0, 1.0)) if abs(n.z) < 0.9 else Vector((1.0, 0.0, 0.0))
+        t = n.cross(up).normalized()
+        b = n.cross(t).normalized()
+        origin = v.co + n * 0.08
+        occ = 0.0
+        for d in _HEMI_16:
+            wdir = (t * d.x + b * d.y + n * d.z).normalized()
+            hit, _, _, dist = bvh.ray_cast(origin, wdir, max_dist)
+            if hit is not None:
+                # Closer occlusion darkens more strongly (physically-inspired architectural falloff)
+                occ += max(0.0, 1.0 - (dist / max_dist) ** 0.75)
+        ao = max(0.18, min(1.0, 1.0 - (occ / len(_HEMI_16)) * 1.15))
+        v_ao[v.index] = ao
+
+    for f in bm.faces:
+        if f.material_index in skip_mat_ids:
+            continue
+        for lp in f.loops:
+            c = lp[col_layer]
+            ao = v_ao.get(lp.vert.index, 1.0)
+            lp[col_layer] = (c[0], ao, c[2], 1.0)
+
+
+def create_mesh(scene, name: str, bag: Bag, mats: dict, smooth_mats=("Concrete", "Roof", "Aluminum", "Timber", "Foliage", "Soil")):
     mat_names = sorted({m for _, _, m, _ in bag.quads})
     mat_idx = {m: i for i, m in enumerate(mat_names)}
     smooth_ids = {mat_idx[m] for m in smooth_mats if m in mat_idx}
+    glass_ids = {mat_idx[m] for m in ("Glass", "LobbyGlass", "LobbyLight") if m in mat_idx}
 
     verts, faces, uvs, cols, f_mats, f_smooth = [], [], [], [], [], []
     for pts, uv, mat, col in bag.quads:
@@ -979,6 +1114,9 @@ def create_mesh(scene, name: str, bag: Bag, mats: dict, smooth_mats=("Concrete",
     bmesh.ops.remove_doubles(bm, verts=sverts, dist=0.002)
     bm.normal_update()
 
+    # Bake true geometric architectural AO into vertex color G channel before edge split
+    bake_vertex_ao(bm, skip_mat_ids=glass_ids, max_dist=16.0)
+
     sharp = []
     crease = math.radians(40.0)
     for e in bm.edges:
@@ -1002,7 +1140,7 @@ def create_mesh(scene, name: str, bag: Bag, mats: dict, smooth_mats=("Concrete",
 
 def make_mats():
     mats = {}
-    for name in ("Concrete", "Roof", "Aluminum", "Mullion", "Glass", "Plaza", "Timber", "Foliage"):
+    for name in ("Concrete", "Roof", "Aluminum", "Mullion", "Glass", "LobbyGlass", "LobbyLight", "Plaza", "Timber", "Foliage", "Soil"):
         mats[name] = bpy.data.materials.new(name)
     return mats
 
@@ -1047,11 +1185,15 @@ for spec in presets:
         mesh_smooth_type="FACE",
         bake_space_transform=True,
     )
+    if "_foliage_pts" in spec and spec["_foliage_pts"]:
+        fp = models_dir / f"{ident}_foliage_points.txt"
+        fp.write_text("\n".join(" ".join(map(str, row)) for row in spec["_foliage_pts"]) + "\n", encoding="utf-8")
     entry = {
         "id": ident,
         "title": spec["title"],
         "archetype": spec["archetype"],
         "fbx": f"{ident}.fbx",
+        "foliage_points": f"{ident}_foliage_points.txt" if "_foliage_pts" in spec else "",
         "lods": lods_info,
         "cam_hero": spec["cam_hero"],
         "cam_tgt": spec["cam_tgt"],

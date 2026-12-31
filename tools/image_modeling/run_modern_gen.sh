@@ -1,7 +1,6 @@
 #!/bin/bash
-# VIM-003 (3) Parametric Modern Architecture Catalog in Unity:
-# Acquires visual slot of D:/vcv/VastCore via heavy.ps1, shoots all generated buildings (day/close/dusk/LOD0..2),
-# restores & verifies copy, releases slot.
+# VIM-003 (3) Photoreal Optical & Material Upgrade Unity harness:
+# Stages generated FBX + measured Poly Haven Concrete/Timber PBR + FoliageKit (kit_heath) + ACES/SSAO/VertexAO shaders.
 HEAVY=/d/AI-Runs/board-work/Recordinator/scripts/board-worker/heavy.ps1
 if [ -z "${MGEN_INNER:-}" ]; then export MGEN_INNER=1; exec pwsh -NoProfile -File $HEAVY --timeout-minutes 20 --wait-minutes 40 --card VIM-003 -- "$(cygpath -w "$(command -v bash)")" "$(cygpath -m "$0")" "$@"; fi
 set -u
@@ -10,24 +9,39 @@ KIT2_DIR=$(cygpath -u "$2")
 PY="$3"
 T=$(cd "$(dirname "$0")" && pwd)
 R=$T/../..
+MAIN_REPO=/c/Users/user/source/repos/VastCore
 C=/d/vcv/VastCore
 U=$GEN_DIR/unity
-WHO='VastCore VIM-003 modern_gen'
+WHO='VastCore VIM-003 modern_gen_photoreal'
 
 list(){ (cd $C && { find Assets Packages ProjectSettings -type f -printf '%p %s\n'; find Assets/Settings Packages ProjectSettings -type f -exec md5sum {} +; } | sort); }
 S=$U/stage/_PlateCheck
 rm -rf "$U/stage"
-mkdir -p "$S/gen" "$S/Editor" "$U/out"
+mkdir -p "$S/gen/foliage" "$S/Editor" "$U/out"
 rm -f "$U"/out/*
 
 cp "$T/PlateModernGenCheck.cs" "$S/Editor/"
-cp "$T/KitWallPBR.shader" "$T/KitArchGlass.shader" "$S/gen/"
+cp "$T/KitWallPBR.shader" "$T/KitPanelPBR.shader" "$T/KitArchGlass.shader" "$S/gen/"
 cp "$GEN_DIR"/models/*.fbx "$GEN_DIR"/models/modern_*.png "$S/gen/"
-cp "$KIT2_DIR"/model/modern_hall_kit_v2_Wall_Normal.png "$KIT2_DIR"/model/modern_hall_kit_v2_Detail_*.png "$KIT2_DIR"/model/modern_hall_kit_v2_Plaza_*.png "$KIT2_DIR"/model/sky_*.hdr "$S/gen/"
+cp "$GEN_DIR"/models/*_foliage_points.txt "$S/gen/" 2>/dev/null || true
+cp "$KIT2_DIR"/model/modern_hall_kit_v2_Detail_*.png "$KIT2_DIR"/model/modern_hall_kit_v2_Plaza_*.png "$KIT2_DIR"/model/sky_*.hdr "$S/gen/"
+
+# Measured Poly Haven Concrete & Timber PBR from repo
+cp "$MAIN_REPO/Assets/Art/Textures/STR/concrete_road_barrier_02/concrete_road_barrier_02_diff_1k.jpg" "$S/gen/"
+cp "$MAIN_REPO/Assets/Art/Textures/STR/concrete_road_barrier_02/concrete_road_barrier_02_nor_gl_1k.jpg" "$S/gen/"
+cp "$MAIN_REPO/Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_diff_2k.jpg" "$S/gen/"
+cp "$MAIN_REPO/Assets/Art/Textures/CNT/weathered_pine_timber/raw_plank_wall_nor_gl_2k.jpg" "$S/gen/"
+
+# Real FoliageKit (VPR-018 kit_heath) for D6 biophilic terraces
+cp "$MAIN_REPO/Assets/Resources/RegionMap3D/FoliageKit/kit_heath/kit_heath_spray_rgba.png" "$S/gen/foliage/"
+cp "$MAIN_REPO/Assets/Resources/RegionMap3D/FoliageKit/kit_heath/kit_heath__0_lod0.fbx" "$S/gen/foliage/"
+cp "$MAIN_REPO/Assets/Resources/RegionMap3D/FoliageKit/kit_heath/kit_heath__1_lod0.fbx" "$S/gen/foliage/"
+cp "$MAIN_REPO/Assets/Resources/RegionMap3D/FoliageKit/kit_heath/kit_heath__2_lod0.fbx" "$S/gen/foliage/"
+cp "$MAIN_REPO/Assets/Resources/RegionMap3D/FoliageKit/kit_heath/kit_heath__3_lod0.fbx" "$S/gen/foliage/"
 
 "$PY" -c "import json,sys; m=json.load(open(sys.argv[1],encoding='utf-8'))['models']; open(sys.argv[2],'w',encoding='utf-8').write('\n'.join(' '.join([x['id'],*map(str,x['cam_hero']),*map(str,x['cam_tgt']),*map(str,x['cam_close']),*map(str,x['cam_close_tgt'])]) for x in m)+'\n')" "$(cygpath -m "$GEN_DIR/models/manifest.json")" "$(cygpath -m "$S/gen/models_list.txt")" || exit 3
 
-pwsh -NoProfile -File "$R/scripts/unity-slot.ps1" acquire -Kind visual -Holder "$WHO" -Purpose 'VIM-003 (3) パラメトリック現代建築4棟一括 Unity比較撮影' -Minutes 20 -Restore "Assets/_PlateCheck と .meta を $(cygpath -m "$U") へ移す" || exit 2
+pwsh -NoProfile -File "$R/scripts/unity-slot.ps1" acquire -Kind visual -Holder "$WHO" -Purpose 'VIM-003 (3) D1+D6 光学基盤・実測PBR・実透過ロビー・葉束キット比較撮影' -Minutes 20 -Restore "Assets/_PlateCheck と .meta を $(cygpath -m "$U") へ移す" || exit 2
 list > "$U/before.txt"
 back(){
   D=$U/imported

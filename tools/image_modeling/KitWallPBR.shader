@@ -20,6 +20,7 @@ Shader "VastCore/KitWallPBR"
         _WallNormalScale ("Wall Normal Scale", Range(0, 2)) = 1.0
         _BaseColorTint ("Tint", Color) = (1, 1, 1, 1)
         _WeatheringStrength ("Macro Weathering Strength", Range(0, 2)) = 1.0
+        _VertexAOStrength ("Baked Vertex AO Strength", Range(0, 1.5)) = 1.0
         _UseStochastic ("Use Stochastic Anti-Tiling", Range(0, 1)) = 1.0
         _BuildingHeight ("Building Height (m)", Float) = 26.0
         _SillHeights ("Sill Y0, Y1, Roof Y", Vector) = (11.0, 18.3, 26.0, 0.0)
@@ -52,6 +53,7 @@ Shader "VastCore/KitWallPBR"
                 half _DetailNormalStrength;
                 half _WallNormalScale;
                 half _WeatheringStrength;
+                half _VertexAOStrength;
                 half _UseStochastic;
                 float _BuildingHeight;
                 float4 _SillHeights;
@@ -267,9 +269,11 @@ Shader "VastCore/KitWallPBR"
                 half3 nDet = lerp(half3(0, 0, 1), detNormTS, nearFade);
                 half3 normalTS = normalize(half3(baseNormTS.xy + nDet.xy, baseNormTS.z * nDet.z));
 
-                // Physical roughness & AO fusion (never hard-coded scalar!)
+                // Physical roughness & AO fusion + baked geometric vertex AO (i.color.g)
                 half roughness = clamp(lerp(wallRough, (wallRough + detRough) * 0.5h, 0.65h), 0.58h, 0.96h);
-                half ao = clamp(wallAO * lerp(1.0h, detAO, 0.6h), 0.25h, 1.0h);
+                half vAO = saturate(lerp(1.0h, i.color.g, _VertexAOStrength));
+                half ao = clamp(wallAO * lerp(1.0h, detAO, 0.6h) * vAO, 0.14h, 1.0h);
+                albedo *= lerp(1.0h, vAO, 0.35h * saturate(_VertexAOStrength));
 
                 // 3. World-space macro variation & weathering (subtle, monolithic architectural concrete)
                 if (_WeatheringStrength > 0.001h)
