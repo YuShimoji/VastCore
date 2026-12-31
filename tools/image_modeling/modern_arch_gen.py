@@ -731,7 +731,8 @@ def build_void_atrium(spec: dict, level: int) -> Bag:
                 bag.add([p00, p10, p11, p01], "Concrete", [(i * 0.4, j * 0.4), ((i + 1) * 0.4, j * 0.4), ((i + 1) * 0.4, (j + 1) * 0.4), (i * 0.4, (j + 1) * 0.4)])
 
     # 3. Front & rear sculpted faces bridging outer shell to inner void (white concrete + aluminum rim)
-    for v_end, flip in ((-1.0, False), (1.0, True)):
+    # Note: u runs from +X (0) over top (pi/2) to -X (pi), so on front face (-Y, normal=(0,-1,0)) CCW is [i1, i0, m0, m1].
+    for v_end, flip in ((-1.0, True), (1.0, False)):
         for i in range(nu):
             u0, u1 = us[i], us[i + 1]
             o0, o1 = arch_pt(u0, v_end, False), arch_pt(u1, v_end, False)
