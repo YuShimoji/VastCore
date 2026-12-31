@@ -95,15 +95,16 @@ Shader "VastCore/KitArchGlass"
                 return o;
             }
 
-            // Deterministic world-up orthonormal window basis (zero ddx/ddy quad skew)
+            // Deterministic orthonormal window basis with sloped/skylight fallback (zero ddx/ddy quad skew)
             void WindowFrame(float2 uv, float3 posWS, half3 nWS, out float3 tWS, out float3 bWS)
             {
                 float3 n = normalize((float3)nWS);
-                float3 up = float3(0.0, 1.0, 0.0);
-                tWS = normalize(cross(n, up));
+                bool steep = abs(n.y) > 0.92;
+                float3 refUp = steep ? float3(0.0, 0.0, 1.0) : float3(0.0, 1.0, 0.0);
+                tWS = normalize(cross(n, refUp));
                 bWS = normalize(cross(tWS, n));
-                // Ensure bWS points +Y
-                if (bWS.y < 0.0) bWS = -bWS;
+                // Ensure bWS points +Y on vertical/sloped facades
+                if (!steep && bWS.y < 0.0) bWS = -bWS;
             }
 
             // Raycast monumental gallery room behind the solar-control window pane (UV in [0,1]x[0,1])
