@@ -380,6 +380,17 @@ namespace Vastcore.RegionMap.TerrainEditor
             void ApplyEntityCommand(TerrainEditCommand cmd)
             {
                 if (cmd == null || !cmd.Enabled) return;
+                // The first enabled override owns a snapshot. Undo releases it back to the generator.
+                if(cmd.GetStringParam("sourceSpecies")!="" && !string.IsNullOrEmpty(cmd.TargetStableId) &&
+                   !map.ContainsKey(cmd.TargetStableId))
+                {
+                    var original=new TerrainEditStableEntity { StableId=cmd.TargetStableId, CatalogId=cmd.GetStringParam("sourceSpecies"),
+                        EntityKind=cmd.GetStringParam("sourceLayer"), EastM=cmd.GetParam("sourceEast",0),
+                        SouthM=cmd.GetParam("sourceSouth",0), HeightM=(float)cmd.GetParam("sourceHeight",0),
+                        YawDeg=(float)cmd.GetParam("sourceYaw",0), Scale=(float)cmd.GetParam("sourceScale",1) };
+                    map.Add(original.StableId,original);
+                    order.Add(original.StableId);
+                }
                 switch (cmd.Kind)
                 {
                     case TerrainEditOperationKind.ObjectPlace:
@@ -656,7 +667,7 @@ namespace Vastcore.RegionMap.TerrainEditor
                 case TerrainEditOperationKind.VegetationBrush:
                 case TerrainEditOperationKind.VegetationMask:
                 {
-                    if (cmd.GetStringParam("speciesMix", "").Length != 0) break; // scoped to one population
+                    if (cmd.GetStringParam("populationLayer")!="" || cmd.GetStringParam("speciesMix", "").Length != 0) break; // scoped to one population
                     float targetMul = (float)cmd.GetParam("densityMultiplier", 1.0);
                     sample.VegetationDensityMultiplier = sample.VegetationDensityMultiplier + (targetMul - sample.VegetationDensityMultiplier) * (float)weight;
                     sample.LastCommandId = cmd.CommandId;
@@ -1098,7 +1109,7 @@ namespace Vastcore.RegionMap.TerrainEditor
             {
                 var layer=profile.Layers[p.Layer];
                 var id=TerrainEditDeterministicId.FormatStableEntityId(_world.WorldSeed,layer.Id,
-                    profile.Id,p.East,p.South,p.VariantHash);
+                    profile.Id,p.ParentCellX,p.ParentCellZ,p.VariantHash);
                 if(deleted.Contains(id) || TerrainEditObjectAndVegetation.Reserved(this,p.East,p.South)) return false;
                 double r=Math.Max(0.8,RegionEcologyScatter.Footprint(layer,p.Scale));
                 return !placed.Exists(v=>!v.Excluded && (v.StableId==id ||
@@ -1106,12 +1117,49 @@ namespace Vastcore.RegionMap.TerrainEditor
             });
         }
 
+        public static void ApplyRule(RegionEcologyLayer layer,TerrainEditCommand cmd)
+        {
+            float Read(string key,float min,float max)
+            {
+                double value=cmd.GetParam(key,double.NaN);
+                if(!(value>=min && value<=max)) throw new InvalidOperationException("Invalid population parameter "+key);
+                return (float)value;
+            }
+            layer.Density=Read("density",0,1);
+            layer.SpacingM=Read("spacingM",1,128);
+            layer.ClusterRadiusM=Read("clusterRadiusM",0,128);
+            layer.KeepOutM=Read("keepOutM",0,128);
+        }
+
+        public Func<string,RegionBiomeEcologyProfile> LoadPopulationProfile;
+        public List<TerrainEditScatterPoint> Survey(TerrainEditBounds area,string biome,string layer,RegionPropCatalog catalog)
+        {
+            if(Array.IndexOf(RegionBiomeEcologyProfile.DefaultProfileIds,biome)<0 || area.WidthM>2048 || area.DepthM>2048)
+                throw new InvalidOperationException("Invalid survey area or biome");
+            var profile=LoadPopulationProfile?.Invoke(biome);
+            if(profile==null || !profile.Layers.Exists(l=>l.Id==layer)) throw new InvalidOperationException("Unknown population");
+            return TerrainEditObjectAndVegetation.FromEcology(this,area,profile,catalog,layer,profile.Id);
+        }
+
+        public static TerrainEditStableEntity ToEntity(TerrainEditScatterPoint p) =>
+            new TerrainEditStableEntity { StableId=p.StableId, CatalogId=p.SpeciesId, EntityKind=p.LayerRole,
+                EastM=p.EastM, SouthM=p.SouthM, HeightM=p.HeightM, Scale=p.Scale, YawDeg=p.YawDeg };
+
         // Both interactive input and the command-line bridge pass through this gate.
         public TerrainEditPreviewResult Prepare(TerrainEditCommand source,RegionPropCatalog catalog)
         {
             if(source==null) throw new ArgumentNullException(nameof(source));
             var cmd=source.Clone();
             var kind=cmd.Kind;
+            cmd.StringParameters.Remove("sourceSpecies");
+            if(cmd.GetStringParam("populationLayer")!="")
+            {
+                if(kind!=TerrainEditOperationKind.VegetationMask ||
+                    Array.IndexOf(RegionBiomeEcologyProfile.DefaultProfileIds,cmd.RuleId)<0 ||
+                    LoadPopulationProfile?.Invoke(cmd.RuleId)?.Layers.Exists(l=>l.Id==cmd.GetStringParam("populationLayer"))!=true)
+                    throw new InvalidOperationException("Unknown population rule");
+                ApplyRule(new RegionEcologyLayer(),cmd);
+            }
             if(cmd.ExpectedRevision>=0 && cmd.ExpectedRevision!=Revision) throw new InvalidOperationException("Stale edit revision");
             if(!string.IsNullOrEmpty(cmd.TargetParentRevision) && cmd.TargetParentRevision!=BaseWorldFingerprint)
                 throw new InvalidOperationException("World mismatch");
@@ -1168,6 +1216,27 @@ namespace Vastcore.RegionMap.TerrainEditor
             {
                 var entities=ResolveEntities();
                 var old=entities.Find(e=>e.StableId==cmd.TargetStableId && !e.Excluded);
+                if(selection && old==null && LoadPopulationProfile!=null && !entities.Exists(e=>e.StableId==cmd.TargetStableId))
+                {
+                    string biome=cmd.GetStringParam("sourceBiome",string.IsNullOrEmpty(cmd.RuleId)?"grassland":cmd.RuleId);
+                    string layer=cmd.GetStringParam("sourceLayer","tree");
+                    var point=Survey(cmd.Bounds.Expanded(),biome,layer,catalog).Find(p=>p.StableId==cmd.TargetStableId);
+                    if(!string.IsNullOrEmpty(point.StableId) && cmd.Bounds.Contains(point.EastM,point.SouthM))
+                    {
+                        old=ToEntity(point);
+                        cmd.RuleId=biome;cmd.RuleRevision=Math.Max(1,cmd.RuleRevision);
+                        cmd.StringParameters["sourceBiome"]=biome;
+                        cmd.StringParameters["sourceLayer"]=layer;
+                        cmd.StringParameters["sourceSpecies"]=point.SpeciesId;
+                        cmd.Parameters["sourceEast"]=point.EastM;
+                        cmd.Parameters["sourceSouth"]=point.SouthM;
+                        cmd.Parameters["sourceHeight"]=point.HeightM;
+                        cmd.Parameters["sourceYaw"]=point.YawDeg;
+                        cmd.Parameters["sourceScale"]=point.Scale;
+                        if(kind==TerrainEditOperationKind.ObjectDelete)
+                        { cmd.Parameters["eastM"]=point.EastM;cmd.Parameters["southM"]=point.SouthM; }
+                    }
+                }
                 if(selection && old==null) throw new InvalidOperationException("Missing selection");
                 string id=cmd.GetStringParam("catalogId",old?.CatalogId ?? "");
                 if(place || move)

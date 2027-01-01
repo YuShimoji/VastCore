@@ -258,7 +258,7 @@ namespace Vastcore.RegionMap
         /// ストリーミングのチャンク1つ分。位置の判定は地域の細部関数（隣のチャンクと同じ値）、高さはチャンクのメッシュ、
         /// 舗装・水の除外はチャンクの格子で行う（街の舗装は地図の色から作るため、地域の関数には無い）。
         /// </summary>
-        public static RegionEcologyInstance[] ForChunk(RegionChunkData chunk, RegionEcologyWorld world)
+        public static RegionEcologyInstance[] ForChunk(RegionChunkData chunk, RegionEcologyWorld world, TerrainEditor.TerrainEditSession edits=null)
         {
             if (chunk == null || world == null || chunk.TerrainData == null) return Array.Empty<RegionEcologyInstance>();
             RegionBiomeEcologyProfile profile = world.Profile;
@@ -268,7 +268,7 @@ namespace Vastcore.RegionMap
             if (!profile.Covers(surface) && !profile.Covers(chunk.PrimaryBiome)) return Array.Empty<RegionEcologyInstance>();
 
             RegionEcologyInstance[] all = Build(world.Ground, profile, ring, chunk.MinEastM, chunk.MinSouthM,
-                chunk.MinEastM + chunk.SizeMeters, chunk.MinSouthM + chunk.SizeMeters, world.Seed);
+                chunk.MinEastM + chunk.SizeMeters, chunk.MinSouthM + chunk.SizeMeters, world.Seed, edits);
             RegionData data = chunk.TerrainData;
             int n = chunk.Resolution;
             var kept = new List<RegionEcologyInstance>(all.Length);
@@ -378,11 +378,41 @@ namespace Vastcore.RegionMap
         }
 
         public static RegionEcologyInstance[] Build(IRegionGroundSampler ground, RegionBiomeEcologyProfile profile,
-            RegionChunkRing ring, double minEast, double minSouth, double maxEast, double maxSouth, uint worldSeed)
+            RegionChunkRing ring, double minEast, double minSouth, double maxEast, double maxSouth, uint worldSeed,
+            TerrainEditor.TerrainEditSession edits=null)
+        {
+            var output=BuildLayers(ground,profile,ring,minEast,minSouth,maxEast,maxSouth,worldSeed,profile.Layers);
+            if(edits==null) return output;
+            // Recompute using the same world grid. Only the targeted layer inside the rectangle changes.
+            foreach(var cmd in edits.Document.Commands)
+            {
+                if(!cmd.Enabled || cmd.Kind!=TerrainEditor.TerrainEditOperationKind.VegetationMask ||
+                    cmd.RuleId!=profile.Id || cmd.GetStringParam("populationLayer","")=="") continue;
+                var b=cmd.Bounds;
+                if(b.MaxEastM<minEast || b.MinEastM>maxEast || b.MaxSouthM<minSouth || b.MinSouthM>maxSouth) continue;
+                int index=profile.Layers.FindIndex(l=>l.Id==cmd.GetStringParam("populationLayer",""));
+                if(index<0) continue;
+                var layers=new List<RegionEcologyLayer>(profile.Layers);
+                layers[index]=layers[index].CopyForEdit();
+                TerrainEditor.TerrainEditSession.ApplyRule(layers[index],cmd);
+                var revised=BuildLayers(ground,profile,ring,Math.Max(minEast,b.MinEastM),Math.Max(minSouth,b.MinSouthM),
+                    Math.Min(maxEast,b.MaxEastM),Math.Min(maxSouth,b.MaxSouthM),worldSeed,layers);
+                bool Inside(RegionEcologyInstance p)=>p.Layer==index && p.East>=b.MinEastM && p.East<b.MaxEastM &&
+                    p.South>=b.MinSouthM && p.South<b.MaxSouthM;
+                var merged=new List<RegionEcologyInstance>();
+                foreach(var p in output) if(!Inside(p)) merged.Add(p);
+                foreach(var p in revised) if(Inside(p)) merged.Add(p);
+                output=merged.ToArray();
+            }
+            return output;
+        }
+
+        private static RegionEcologyInstance[] BuildLayers(IRegionGroundSampler ground, RegionBiomeEcologyProfile profile,
+            RegionChunkRing ring, double minEast, double minSouth, double maxEast, double maxSouth, uint worldSeed,
+            List<RegionEcologyLayer> layers)
         {
             if (ground == null) throw new ArgumentNullException("ground");
             if (profile == null) throw new ArgumentNullException("profile");
-            List<RegionEcologyLayer> layers = profile.Layers;
             int last = -1;
             for (int i = 0; i < layers.Count; i++)
                 if (RegionBiomeEcologyProfile.InRing(layers[i], ring)) last = i;

@@ -67,14 +67,39 @@ namespace Vastcore.RegionMap.Editor
         private TerrainEditBounds _survey;
         private bool TreesCurrent => _trees!=null && _session!=null && _session==_treeSession && _session.Revision==_treeRevision;
 
+        private int _biomeIndex, _layerIndex=1;
+        private RegionBiomeEcologyProfile _profile;
+        private string _populationId;
+        private float _density, _spacing, _radius, _clearance;
+
+        private static RegionBiomeEcologyProfile LoadProfile(string id) =>
+            RegionBiomeEcologyProfile.Parse(Resources.Load<TextAsset>("RegionMap3D/Biomes/"+id).text);
+
+        private void PreviewRule()
+        {
+            var command=new TerrainEditCommand { CommandId="ui-rule-"+(_session.Document.Commands.Count+1),
+                Author=_author, TargetParentRevision=_session.BaseWorldFingerprint, ExpectedRevision=_session.Revision,
+                Layer=TerrainEditLayer.Vegetation, Kind=TerrainEditOperationKind.VegetationMask,
+                RuleId=_profile.Id, RuleRevision=_session.Revision+1,
+                Bounds=TerrainEditBounds.FromCircle(_focusEastM,_focusSouthM,_brushRadiusM) };
+            command.StringParameters["populationLayer"]=_treeLayer.Id;
+            command.Parameters["density"]=_density;
+            command.Parameters["spacingM"]=_spacing;
+            command.Parameters["clusterRadiusM"]=_radius;
+            command.Parameters["keepOutM"]=_clearance;
+            Stage(command);
+        }
+
         private void SurveyTrees()
         {
             EnsureSession();
             using var sampling=new RegionTerrainEditWorldAdapter.EditorSampling(_region,_relief);
-            var profile=RegionBiomeEcologyProfile.Parse(Resources.Load<TextAsset>("RegionMap3D/Biomes/grassland").text);
-            _treeLayer=profile.Layers.Find(l=>l.Id=="tree");
+            _session.LoadPopulationProfile=LoadProfile;
+            _profile=LoadProfile(RegionBiomeEcologyProfile.DefaultProfileIds[_biomeIndex]);
+            _treeLayer=_profile.Layers[_layerIndex];
             _survey=new TerrainEditBounds(_focusEastM-512,_focusEastM+512,_focusSouthM-512,_focusSouthM+512);
-            _trees=TerrainEditObjectAndVegetation.FromEcology(_session,_survey,profile,_catalog,"tree",profile.Id);
+            _trees=_session.Survey(_survey,_profile.Id,_treeLayer.Id,_catalog);
+            _populationId=null;
             _treeSession=_session;
             _treeRevision=_session.Revision;
             _treeDetails="";
@@ -90,10 +115,16 @@ namespace Vastcore.RegionMap.Editor
             _focusSouthM=point.SouthM;
             _toolMode=ToolMode.VegetationBrush;
             var count=_trees.FindAll(t=>t.ParentCellX==point.ParentCellX && t.ParentCellZ==point.ParentCellZ).Count;
-            var l=_treeLayer;
+            _populationId=point.StableId;
+            var l=LoadProfile(point.RuleId).Layers.Find(x=>x.Id==point.LayerRole);
+            foreach(var cmd in _session.Document.Commands)
+                if(cmd.Enabled && cmd.RuleId==point.RuleId && cmd.GetStringParam("populationLayer")==l.Id &&
+                    cmd.Bounds.Contains(point.EastM,point.SouthM))
+                    TerrainEditSession.ApplyRule(l,cmd);
+            _density=l.Density;_spacing=l.SpacingM;_radius=l.ClusterRadiusM;_clearance=l.KeepOutM;
             _treeDetails=$"{point.SpeciesId} → 親セル ({point.ParentCellX}, {point.ParentCellZ}) 範囲内 {count} 本 → {_rule}/{l.Id}\n"+
                 $"密度 {l.Density}　間隔 {l.SpacingM}m　群落半径 {l.ClusterRadiusM}m　離隔 {l.KeepOutM}m\n"+
-                "密度ブラシは円内の全植生に作用します。";
+                "下の規則編集は選択層の矩形内のみ。通常ブラシは円内の全植生に作用します。";
             Repaint();
         }
         private string[] _names;
@@ -266,11 +297,28 @@ namespace Vastcore.RegionMap.Editor
                     break;
             }
 
-            if(GUILayout.Button("周辺1024mの草原樹木を検索・更新")) SurveyTrees();
+            var ids=RegionBiomeEcologyProfile.DefaultProfileIds;
+            int biomeIndex=EditorGUILayout.Popup("バイオーム",_biomeIndex,ids);
+            if(_profile==null || biomeIndex!=_biomeIndex)
+            {
+                if(biomeIndex!=_biomeIndex) _layerIndex=0;
+                _biomeIndex=biomeIndex;_profile=LoadProfile(ids[_biomeIndex]);_trees=null;
+            }
+            int layerIndex=EditorGUILayout.Popup("散布層",_layerIndex,_profile.Layers.ConvertAll(l=>l.Id).ToArray());
+            if(_layerIndex!=layerIndex) { _layerIndex=layerIndex;_trees=null; }
+            if(GUILayout.Button("周辺1024mの個体を検索・更新")) SurveyTrees();
             if(TreesCurrent)
             {
                 EditorGUILayout.HelpBox($"Scene の緑点を選択（{_trees.Count} 本）\n"+_treeDetails,MessageType.Info);
-                if(GUILayout.Button("樹木の表示を閉じる")) { _trees=null; SceneView.RepaintAll(); }
+                if(_populationId!=null && _populationId==_target)
+                {
+                    _density=EditorGUILayout.Slider("規則の密度",_density,0,1);
+                    _spacing=EditorGUILayout.Slider("間隔 (m)",_spacing,1,128);
+                    _radius=EditorGUILayout.Slider("群落半径 (m)",_radius,0,128);
+                    _clearance=EditorGUILayout.Slider("離隔 (m)",_clearance,0,128);
+                    if(GUILayout.Button($"選択層の規則をプレビュー（一辺 {_brushRadiusM*2:F1}m）")) PreviewRule();
+                }
+                if(GUILayout.Button("個体の表示を閉じる")) { _trees=null; SceneView.RepaintAll(); }
             }
             if (GUILayout.Button("この地点を Scene ビューで見る"))
             {
@@ -483,6 +531,16 @@ namespace Vastcore.RegionMap.Editor
                     break;
                 default:
                     var selected=_session.ResolveEntities().Find(v=>v.StableId==_target && !v.Excluded);
+                    if(selected==null && TreesCurrent && _populationId==_target)
+                    {
+                        var point=_trees.Find(p=>p.StableId==_target);
+                        if(point.StableId!=null)
+                        {
+                            selected=TerrainEditSession.ToEntity(point);
+                            cmd.StringParameters["sourceBiome"]=point.RuleId;
+                            cmd.StringParameters["sourceLayer"]=point.LayerRole;
+                        }
+                    }
                     if(selected==null) { _statusMessage="履歴か地図で個体を選んでください";return; }
                     cmd.TargetStableId=_target;
                     cmd.Layer=TerrainEditLayer.Object;
@@ -526,6 +584,7 @@ namespace Vastcore.RegionMap.Editor
             try
             {
                 if(_locked.Contains(cmd.Layer)) throw new InvalidOperationException("編集中の層はロックされています");
+                _session.LoadPopulationProfile=LoadProfile;
                 var p=_session.Prepare(cmd,_catalog);
                 if(!p.Inspection.Passed) throw new InvalidOperationException(string.Join(", ",p.Inspection.Messages));
                 _pending=p;
@@ -825,6 +884,27 @@ namespace Vastcore.RegionMap.Editor
                    editor._pending.Command.RuleRevision!=1 || string.IsNullOrEmpty(tree.RuleId))
                     throw new InvalidOperationException("Population rule lookup failed");
                 log.Add($"Work Hub navigation OK, trees={editor._trees.Count} {tree.StableId} {editor._treeDetails}");
+                File.WriteAllLines(Path.Combine(path,"ids.txt"),editor._trees.ConvertAll(t=>t.StableId));
+                editor._density=0;
+                editor.PreviewRule();
+                if(editor._pending==null) throw new InvalidOperationException(editor._statusMessage);
+                File.WriteAllText(Path.Combine(path,"rule.json"),editor._aiCommandJson);
+                editor.CommitPending();
+                editor.SurveyTrees();
+                if(editor._trees.Exists(t=>t.StableId==tree.StableId)) throw new InvalidOperationException("Rule ignored");
+                editor.ChangeHistory(false);
+                editor.SurveyTrees();
+                if(editor._trees.Count!=97) throw new InvalidOperationException("Population undo failed");
+                editor.SelectTree(editor._trees.Find(t=>t.StableId==tree.StableId));
+                editor._toolMode=ToolMode.Delete;
+                editor.ExecuteToolAt(tree.EastM,tree.SouthM);
+                if(editor._pending==null) throw new InvalidOperationException(editor._statusMessage);
+                File.WriteAllText(Path.Combine(path,"population-delete.json"),editor._aiCommandJson);
+                editor.CommitPending();
+                editor.SurveyTrees();
+                if(editor._trees.Exists(t=>t.StableId==tree.StableId)) throw new InvalidOperationException("Delete ignored");
+                log.Add($"rule off, undo, delete → {editor._trees.Count}");
+                File.WriteAllText(Path.Combine(path,"deleted.json"),editor._session.ExportJson());
                 File.WriteAllLines(Path.Combine(path,"verified.txt"),log);
                 Debug.Log("VTE-004 verified "+string.Join(", ",log));
             }

@@ -570,7 +570,7 @@ namespace Vastcore.RegionMap.TerrainEditor
             var ground=session.RegionAdapter?.Ground.ForSession(session) ?? throw new InvalidOperationException("Regional ground required");
             var pool=RegionEcologyPools.Resolve(profile,catalog);
             var input=RegionEcologyScatter.Build(ground,profile,RegionChunkRing.Near,bounds.MinEastM,bounds.MinSouthM,
-                bounds.MaxEastM,bounds.MaxSouthM,(uint)session.Document.Header.WorldSeed);
+                bounds.MaxEastM,bounds.MaxSouthM,(uint)session.Document.Header.WorldSeed,session);
             var result=new List<TerrainEditScatterPoint>();
             var entities=session.ResolveEntities();
             foreach(var p in input)
@@ -582,7 +582,7 @@ namespace Vastcore.RegionMap.TerrainEditor
                 if (surface.IsWater || surface.VegetationDensityMultiplier<=0 ||
                     EstimateSlope(session,p.East,p.South,2)>0.9f) continue;
                 var id=TerrainEditDeterministicId.FormatStableEntityId(session.Document.Header.WorldSeed,layerId,
-                    ruleId,p.East,p.South,p.VariantHash);
+                    ruleId,p.ParentCellX,p.ParentCellZ,p.VariantHash);
                 if (surface.VegetationDensityMultiplier<1 &&
                     (TerrainEditDeterministicId.Hash64(id+"|density") & 0xffffff)/16777216.0>=surface.VegetationDensityMultiplier) continue;
                 double gap=Math.Max(0.8,RegionEcologyScatter.SelfSpacing(layer));

@@ -46,6 +46,7 @@ namespace Vastcore.RegionMap
     /// </summary>
     public sealed class RegionEcologyLayer
     {
+        internal RegionEcologyLayer CopyForEdit() => (RegionEcologyLayer)MemberwiseClone();
         public string Id = "";
         /// <summary>カタログの `ecologyRole` と照合する役割名（tussock / shrub / outcrop / tree など）。</summary>
         public string Role = "";

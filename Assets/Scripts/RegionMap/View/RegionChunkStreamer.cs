@@ -501,7 +501,7 @@ namespace Vastcore.RegionMap
                             if (profileId != null && ecologyWorlds.TryGetValue(profileId, out RegionEcologyWorld ecoWorld))
                             {
                                 prepared.EcologyProfileId = profileId;
-                                prepared.Ecology = RegionEcologyScatter.ForChunk(built, ecoWorld);
+                                prepared.Ecology = RegionEcologyScatter.ForChunk(built, ecoWorld, editSnapshot);
                                 if(editSnapshot!=null)
                                     prepared.Ecology=editSnapshot.FilterPopulation(prepared.Ecology,ecoWorld.Profile);
                             }

@@ -20,6 +20,9 @@ namespace Vastcore.RegionMap.Quality
             var world=new RegionTerrainEditWorldAdapter(region);
             var session=document==null ? new TerrainEditSession(world) : TerrainEditSession.ImportJson(world,File.ReadAllText(document));
             var catalog=RegionPropCatalog.LoadDefault();
+            session.LoadPopulationProfile=biome=>RegionBiomeEcologyProfile.Parse(File.ReadAllText(Path.Combine(
+                Path.GetDirectoryName(RegionPropCatalog.FindDefaultCatalogPath()),"..","..","Assets","Resources","RegionMap3D","Biomes",biome+".json")));
+            var rows=new List<object>();
             string output=Path.Combine(directory,"document.json");
             if(document!=null && Path.GetFullPath(document).Equals(Path.GetFullPath(output),StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Use a separate output directory");
@@ -27,8 +30,17 @@ namespace Vastcore.RegionMap.Quality
             switch(action)
             {
                 case "observe": case "replay": case "discard": break;
-                case "select":
-                    if(!session.ResolveEntities().Exists(e=>e.StableId==id && !e.Excluded)) throw new InvalidOperationException("Missing selection");
+                case "survey": case "select":
+                    if(action=="select" && session.ResolveEntities().Exists(e=>e.StableId==id && !e.Excluded)) break;
+                    var query=command==null ? null : TerrainEditJson.DeserializeCommand(File.ReadAllText(command));
+                    var area=query?.Bounds ?? new TerrainEditBounds(76800,77824,197888,198912);
+                    var biome=string.IsNullOrEmpty(query?.RuleId)?"grassland":query.RuleId;
+                    var layer=query?.GetStringParam("sourceLayer",query.GetStringParam("populationLayer","tree")) ?? "tree";
+                    foreach(var p in session.Survey(area,biome,layer,catalog))
+                        if(action=="survey" || p.StableId==id)
+                            rows.Add(new {p.StableId,CatalogId=p.SpeciesId,p.EastM,p.SouthM,p.HeightM,Locked=false,
+                                p.RuleId,p.LayerRole,p.ParentCellX,p.ParentCellZ});
+                    if(action=="select" && rows.Count==0) throw new InvalidOperationException("Missing selection");
                     break;
                 case "undo":
                     if(!(id==null ? session.Undo() : session.UndoCommand(id))) throw new InvalidOperationException("Nothing to undo");
@@ -46,8 +58,7 @@ namespace Vastcore.RegionMap.Quality
                     break;
                 default: throw new InvalidOperationException("Unknown VTE action");
             }
-            var rows=new List<object>();
-            foreach(var e in session.ResolveEntities()) if(!e.Excluded && (action!="select" || id==e.StableId))
+            if(action!="survey") foreach(var e in session.ResolveEntities()) if(!e.Excluded && (action!="select" || id==e.StableId))
                 rows.Add(new { e.StableId,e.CatalogId,e.EastM,e.SouthM,e.HeightM,e.Locked });
             File.WriteAllText(output,session.ExportJson());
             File.WriteAllText(Path.Combine(directory,"response.json"),System.Text.Json.JsonSerializer.Serialize(new {
