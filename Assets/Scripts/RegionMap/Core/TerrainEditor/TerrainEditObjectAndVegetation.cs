@@ -38,6 +38,7 @@ namespace Vastcore.RegionMap.TerrainEditor
     {
         public string StampId = "";
         public string Label = "";
+        public bool AlignDownhill;
         public double RadiusM = 12.0;
         public List<TerrainEditCompoundStampItem> Items = new List<TerrainEditCompoundStampItem>();
     }
@@ -45,6 +46,9 @@ namespace Vastcore.RegionMap.TerrainEditor
     /// <summary>VTE-003: 支持面の土厚・湿り・露出・編集マスクから再計算された群落個体 1 件。</summary>
     public struct TerrainEditScatterPoint
     {
+        public string RuleId;
+        public float PreviewWeight;
+        public bool OwnsCollider;
         public string StableId;
         public string SpeciesId;
         public string LayerRole;
@@ -159,11 +163,20 @@ namespace Vastcore.RegionMap.TerrainEditor
             double anchorSouthM,
             float yawDeg,
             string author,
-            string commandPrefix)
+            string commandPrefix, RegionPropCatalog catalog = null)
         {
             if (session == null) throw new ArgumentNullException("session");
             if (stamp == null) throw new ArgumentNullException("stamp");
             var committed = new List<TerrainEditCommand>();
+            if (stamp.AlignDownhill)
+            {
+                double dx = session.SampleAt(anchorEastM-2, anchorSouthM).HeightM - session.SampleAt(anchorEastM+2, anchorSouthM).HeightM;
+                double dz = session.SampleAt(anchorEastM, anchorSouthM-2).HeightM - session.SampleAt(anchorEastM, anchorSouthM+2).HeightM;
+                if (dx*dx + dz*dz < 1e-6) return committed;
+                // Local +S follows the slope, +E follows strike.
+                yawDeg = (float)(Math.Atan2(-dx, dz) * 180 / Math.PI);
+            }
+            var pending = new List<TerrainEditCommand>();
             double rad = yawDeg * Math.PI / 180.0;
             double cos = Math.Cos(rad);
             double sin = Math.Sin(rad);
@@ -177,13 +190,27 @@ namespace Vastcore.RegionMap.TerrainEditor
                 double worldS = anchorSouthM + rz;
 
                 TerrainEditSample s = session.SampleAt(worldE, worldS);
-                if (s.SoilM < item.MinSoilM) continue;
+                if (s.SoilM < item.MinSoilM || !(s.HeightM > 0) || !(item.Scale > 0)) return committed;
                 float slope = EstimateSlope(session, worldE, worldS, 2.0);
-                if (slope > item.MaxSlope) continue;
+                if (slope > item.MaxSlope) return committed;
+                float yaw = yawDeg + item.YawOffsetDeg;
+                if (catalog != null)
+                {
+                    if (!catalog.TryGetProp(item.CatalogId, out var prop)) return committed;
+                    var pose = RegionPropPlacementSolver.ResolveSingle(prop, (uint)session.Document.Header.WorldSeed,
+                        i, (float)worldE, s.HeightM, (float)worldS, (float)(Math.Atan(slope)*180/Math.PI),
+                        scaleOverride: item.Scale, yawOverride: yaw);
+                    yaw = pose.YawDeg;
+                }
+                foreach (var previous in pending)
+                {
+                    double de = previous.Bounds.CenterEastM - worldE, ds = previous.Bounds.CenterSouthM - worldS;
+                    if (de*de + ds*ds < 1) return committed;
+                }
 
                 TerrainEditPlacementResolution resolved = ResolvePlacement(
                     session, worldE, worldS, item.EmbedDepthM, item.EmbedAlreadyApplied, 1.0);
-                if (!resolved.Accepted) continue;
+                if (!resolved.Accepted) return committed;
 
                 string stableId = TerrainEditDeterministicId.FormatStableEntityId(
                     session.Document.Header.WorldSeed, item.EntityKind, item.CatalogId,
@@ -206,20 +233,25 @@ namespace Vastcore.RegionMap.TerrainEditor
                         { "eastM", resolved.FinalEastM },
                         { "southM", resolved.FinalSouthM },
                         { "heightM", resolved.FinalHeightM },
-                        { "yawDeg", yawDeg + item.YawOffsetDeg },
+                        { "yawDeg", yaw },
+                        { "followGround", 1 },
+                        { "groundOffsetM", -resolved.AppliedEmbedM },
                         { "scale", item.Scale },
                         { "locked", 0.0 },
+                        { "offsetE", item.OffsetEastM }, { "offsetS", item.OffsetSouthM },
+                        { "relativeYaw", item.YawOffsetDeg }, { "minSoil", item.MinSoilM },
+                        { "maxSlope", item.MaxSlope }, { "alignDownhill", stamp.AlignDownhill ? 1 : 0 },
                     },
                     StringParameters = new Dictionary<string, string>(StringComparer.Ordinal)
                     {
+                        { "groupId", commandPrefix },
                         { "entityKind", item.EntityKind },
                         { "catalogId", item.CatalogId },
                     },
                 };
-                if (session.Commit(cmd, out _))
-                    committed.Add(cmd);
+                pending.Add(cmd);
             }
-            return committed;
+            return session.CommitGroup(pending, out _) ? pending : committed;
         }
 
         /// <summary>
@@ -233,16 +265,30 @@ namespace Vastcore.RegionMap.TerrainEditor
             string layerRole,
             string[] speciesMix,
             double cliffFootEastM = double.NaN,
-            double cliffFootSouthM = double.NaN)
+            double cliffFootSouthM = double.NaN, double fadeM = 2, bool preview = false,
+            double density = 1, string ruleId = "")
         {
             if (session == null) throw new ArgumentNullException("session");
             double step = Math.Max(1.0, spacingM);
+            var mixtures = new List<(TerrainEditCommand command, string[] species)>();
+            foreach (var cmd in session.Document.Commands)
+            {
+                if (!cmd.Enabled || cmd.Kind != TerrainEditOperationKind.VegetationBrush ||
+                    cmd.RuleId != ruleId || cmd.GetStringParam("layerRole","") != layerRole) continue;
+                var species = cmd.GetStringParam("speciesMix","").Split(new[]{','}, StringSplitOptions.RemoveEmptyEntries);
+                if (species.Length > 0) mixtures.Add((cmd,species));
+            }
             var results = new List<TerrainEditScatterPoint>();
             var entities = session.ResolveEntities();
             var excludedIds = new HashSet<string>(StringComparer.Ordinal);
             for (int i = 0; i < entities.Count; i++)
             {
-                if (entities[i].Excluded) excludedIds.Add(entities[i].StableId);
+                excludedIds.Add(entities[i].StableId);
+            }
+            foreach (var cmd in session.Document.Commands)
+            {
+                if (cmd.Enabled && cmd.Kind == TerrainEditOperationKind.ObjectDelete)
+                    excludedIds.Add(cmd.TargetStableId);
             }
 
             int minIx = (int)Math.Floor(bounds.MinEastM / step);
@@ -256,12 +302,13 @@ namespace Vastcore.RegionMap.TerrainEditor
             for (int ix = minIx; ix <= maxIx; ix++)
             {
                 ulong h = TerrainEditDeterministicId.Hash64(
-                    seed.ToString(CultureInfo.InvariantCulture) + "|" + layerRole + "|" + ix + "|" + iz);
+                    seed.ToString(CultureInfo.InvariantCulture) + "|" + ruleId + "|" + layerRole + "|" + ix + "|" + iz);
                 double jx = ((h & 0xFFFFUL) / 65535.0) * 0.7 + 0.15;
                 double jz = (((h >> 16) & 0xFFFFUL) / 65535.0) * 0.7 + 0.15;
                 double e = (ix + jx) * step;
                 double s = (iz + jz) * step;
-                if (!bounds.Contains(e, s)) continue;
+                if (!bounds.Contains(e, s) || e >= bounds.MaxEastM || s >= bounds.MaxSouthM) continue;
+                if (session.Document.ProtectionZones.Exists(zone => zone.ContainsHorizontal(e, s))) continue;
 
                 TerrainEditSample sample = session.SampleAt(e, s);
                 bool isTalus = string.Equals(layerRole, "talus", StringComparison.OrdinalIgnoreCase);
@@ -287,11 +334,19 @@ namespace Vastcore.RegionMap.TerrainEditor
                     scale = (float)(0.75 + (((h >> 32) & 0xFFUL) / 255.0) * 0.55);
                 }
 
+                var localPool = pool;
+                foreach (var brush in mixtures)
+                {
+                    double weight = TerrainEditSession.ComputeFalloffWeight(e,s,brush.command.Bounds);
+                    if (weight <= 0) continue;
+                    prob *= 1 + weight*(brush.command.GetParam("densityMultiplier",1)-1);
+                    if (((h >> 32) & 0xff)/256.0 < weight) localPool = brush.species;
+                }
                 double roll = ((h >> 40) & 0xFFFFUL) / 65535.0;
-                if (roll > prob) continue;
+                if (roll >= Math.Min(1, prob * density)) continue;
 
-                string species = pool[(int)((h >> 56) % (ulong)pool.Length)];
-                string stableId = TerrainEditDeterministicId.FormatStableEntityId(seed, layerRole, species, e, s, (uint)(h & 0xFFFFFFFFUL));
+                string species = localPool[(int)((h >> 56) % (ulong)localPool.Length)];
+                string stableId = TerrainEditDeterministicId.FormatStableEntityId(seed, layerRole, ruleId, e, s, (uint)(h & 0xFFFFFFFFUL));
                 if (excludedIds.Contains(stableId)) continue;
 
                 // 既存のアクティブ個体との二重配置・重複を防止
@@ -309,9 +364,15 @@ namespace Vastcore.RegionMap.TerrainEditor
                 }
                 if (overlapsExisting) continue;
 
+                double edge = Math.Min(Math.Min(e - bounds.MinEastM, bounds.MaxEastM - e),
+                    Math.Min(s - bounds.MinSouthM, bounds.MaxSouthM - s));
+                double u = fadeM > 0 ? Math.Min(1, edge / fadeM) : 1;
                 results.Add(new TerrainEditScatterPoint
                 {
                     StableId = stableId,
+                    PreviewWeight = (float)(u*u*(3 - 2*u)),
+                    OwnsCollider = !preview,
+                    RuleId = ruleId,
                     SpeciesId = species,
                     LayerRole = layerRole,
                     EastM = e,
@@ -322,6 +383,83 @@ namespace Vastcore.RegionMap.TerrainEditor
                 });
             }
             return results;
+        }
+
+        public static TerrainEditCompoundStamp ReadStamp(TerrainEditSession session, string group)
+        {
+            var stamp = new TerrainEditCompoundStamp();
+            foreach (var cmd in session.Document.Commands)
+            {
+                if (!cmd.Enabled || cmd.Kind != TerrainEditOperationKind.ObjectPlace ||
+                    !cmd.Tag.StartsWith("stamp:", StringComparison.Ordinal) ||
+                    cmd.GetStringParam("groupId", "") != group) continue;
+                stamp.StampId = cmd.Tag.Substring(6);
+                stamp.AlignDownhill = cmd.GetParam("alignDownhill", 0) > 0;
+                stamp.Items.Add(new TerrainEditCompoundStampItem
+                {
+                    CatalogId = cmd.GetStringParam("catalogId", ""), EntityKind = cmd.GetStringParam("entityKind", ""),
+                    OffsetEastM = cmd.GetParam("offsetE", 0), OffsetSouthM = cmd.GetParam("offsetS", 0),
+                    YawOffsetDeg = (float)cmd.GetParam("relativeYaw", 0), Scale = (float)cmd.GetParam("scale", 1),
+                    MinSoilM = (float)cmd.GetParam("minSoil", 0), MaxSlope = (float)cmd.GetParam("maxSlope", 1.2),
+                    EmbedDepthM = -(float)cmd.GetParam("groundOffsetM", 0)
+                });
+            }
+            return stamp;
+        }
+
+        // Snap a local socket to an explicit world-space connection, retaining ground contact.
+        public static bool SnapToSocket(TerrainEditSession session, string id, string operation, string author,
+            double localEast, double localSouth, double targetEast, double targetSouth, float yawDeg, out string conflict)
+        {
+            var e = session.ResolveEntities().Find(v => v.StableId == id && !v.Excluded);
+            if (e == null) { conflict = "Missing socket owner"; return false; }
+            double a = yawDeg*Math.PI/180;
+            double x = targetEast - e.Scale*(Math.Cos(a)*localEast-Math.Sin(a)*localSouth);
+            double z = targetSouth - e.Scale*(Math.Sin(a)*localEast+Math.Cos(a)*localSouth);
+            return TransformSelection(session,new[]{id},operation,author,x-e.EastM,z-e.SouthM,yawDeg-e.YawDeg,1,false,out conflict);
+        }
+
+        // Pivot is the first selected object. Only explicit duplication may copy a locked object.
+        public static bool TransformSelection(TerrainEditSession session, IList<string> ids, string operation,
+            string author, double east, double south, float yaw, float scale, bool duplicate, out string conflict)
+        {
+            conflict = "Missing selection or invalid scale";
+            if (ids == null || ids.Count == 0 || !(scale > 0)) return false;
+            var selected = new HashSet<string>(ids, StringComparer.Ordinal);
+            var all = session.ResolveEntities();
+            var pivot = all.Find(e => e.StableId == ids[0] && !e.Excluded);
+            if (pivot == null || selected.Count != ids.Count) return false;
+            var edits = new List<TerrainEditCommand>();
+            double cos = Math.Cos(yaw*Math.PI/180)*scale, sin = Math.Sin(yaw*Math.PI/180)*scale;
+            foreach (string id in ids)
+            {
+                var e = all.Find(v => v.StableId == id && !v.Excluded);
+                if (e == null || (e.Locked && !duplicate)) { conflict = "Missing or fixed: " + id; return false; }
+                double dx = e.EastM - pivot.EastM, dz = e.SouthM - pivot.SouthM;
+                double x = pivot.EastM + east + cos*dx - sin*dz, z = pivot.SouthM + south + sin*dx + cos*dz;
+                bool Near(double a, double b) => (a-x)*(a-x)+(b-z)*(b-z) < 1;
+                if (session.Document.ProtectionZones.Exists(p => p.ContainsHorizontal(x,z)) ||
+                    all.Exists(v => !v.Excluded && (duplicate || !selected.Contains(v.StableId)) && Near(v.EastM,v.SouthM)) ||
+                    edits.Exists(c => Near(c.GetParam("eastM",0),c.GetParam("southM",0))))
+                { conflict = "Occupied: " + id; return false; }
+                var surface = session.SampleAt(x,z);
+                if (!(surface.HeightM > 0)) { conflict = "Unsupported: " + id; return false; }
+                float offset = e.HeightM - session.SampleAt(e.EastM,e.SouthM).HeightM;
+                edits.Add(new TerrainEditCommand
+                {
+                    CommandId = operation + "/" + id, Author = author, Layer = TerrainEditLayer.Object,
+                    Kind = duplicate ? TerrainEditOperationKind.ObjectPlace : TerrainEditOperationKind.ObjectTransform,
+                    TargetStableId = duplicate ? operation + "/" + id : id, TargetParentRevision = session.BaseWorldFingerprint,
+                    Tag = operation, Face = surface.SurfaceFace,
+                    Bounds = new TerrainEditBounds(Math.Min(x,e.EastM)-1, Math.Max(x,e.EastM)+1,
+                        Math.Min(z,e.SouthM)-1, Math.Max(z,e.SouthM)+1),
+                    Parameters = { ["eastM"]=x, ["southM"]=z, ["heightM"]=surface.HeightM+offset,
+                        ["followGround"]=1, ["groundOffsetM"]=offset, ["scale"]=e.Scale*scale, ["yawDeg"]=e.YawDeg+yaw,
+                        ["deltaEastM"]=x-e.EastM, ["deltaSouthM"]=z-e.SouthM, ["deltaYawDeg"]=yaw, ["scaleFactor"]=scale },
+                    StringParameters = { ["entityKind"]=e.EntityKind, ["catalogId"]=e.CatalogId, ["groupId"]=operation }
+                });
+            }
+            return session.CommitGroup(edits, out conflict);
         }
 
         private static float EstimateSlope(TerrainEditSession session, double eastM, double southM, double stepM)

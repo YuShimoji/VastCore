@@ -306,6 +306,7 @@ namespace Vastcore.RegionMap.TerrainEditor
         {
             var map = new Dictionary<string, TerrainEditStableEntity>(StringComparer.Ordinal);
             var order = new List<string>();
+            var follow = new Dictionary<string, float>(StringComparer.Ordinal);
             for (int i = 0; i < _doc.BaseEntities.Count; i++)
             {
                 var e = _doc.BaseEntities[i].Clone();
@@ -350,6 +351,9 @@ namespace Vastcore.RegionMap.TerrainEditor
                         };
                         if (!map.ContainsKey(id)) order.Add(id);
                         map[id] = placed;
+                        follow.Remove(id);
+                        if (!placed.Locked && cmd.GetParam("followGround", 0) > 0)
+                            follow[id] = (float)cmd.GetParam("groundOffsetM", 0);
                         break;
                     }
                     case TerrainEditOperationKind.ObjectTransform:
@@ -362,6 +366,9 @@ namespace Vastcore.RegionMap.TerrainEditor
                             e.HeightM += (float)cmd.GetParam("deltaHeightM", 0.0);
                             e.YawDeg += (float)cmd.GetParam("deltaYawDeg", 0.0);
                             e.Scale *= (float)cmd.GetParam("scaleFactor", 1.0);
+                            if (cmd.GetParam("followGround", 0) > 0) follow[e.StableId] = (float)cmd.GetParam("groundOffsetM", 0);
+                            if (follow.ContainsKey(e.StableId)) follow[e.StableId] += (float)cmd.GetParam("deltaHeightM", 0);
+                            e.CatalogId = cmd.GetStringParam("catalogId", e.CatalogId);
                             e.SourceCommandId = cmd.CommandId;
                         }
                         break;
@@ -371,6 +378,10 @@ namespace Vastcore.RegionMap.TerrainEditor
                         if (!string.IsNullOrEmpty(cmd.TargetStableId) && map.TryGetValue(cmd.TargetStableId, out var e))
                         {
                             e.Locked = cmd.GetParam("locked", 1.0) > 0.5;
+                            if (e.Locked && follow.Remove(e.StableId))
+                                e.HeightM = (float)cmd.GetParam("fixedHeightM", e.HeightM);
+                            if (!e.Locked && cmd.GetParam("followGround", 0) > 0)
+                                follow[e.StableId] = (float)cmd.GetParam("groundOffsetM", 0);
                             e.SourceCommandId = cmd.CommandId;
                         }
                         break;
@@ -395,7 +406,12 @@ namespace Vastcore.RegionMap.TerrainEditor
 
             var list = new List<TerrainEditStableEntity>(order.Count);
             for (int i = 0; i < order.Count; i++)
-                list.Add(map[order[i]]);
+            {
+                var e = map[order[i]];
+                if (follow.TryGetValue(e.StableId, out float offset))
+                    e.HeightM = SampleAt(e.EastM, e.SouthM, previewExtra).HeightM + offset;
+                list.Add(e);
+            }
             return list;
         }
 
@@ -553,6 +569,7 @@ namespace Vastcore.RegionMap.TerrainEditor
                 case TerrainEditOperationKind.VegetationBrush:
                 case TerrainEditOperationKind.VegetationMask:
                 {
+                    if (cmd.GetStringParam("speciesMix", "").Length != 0) break; // scoped to one population
                     float targetMul = (float)cmd.GetParam("densityMultiplier", 1.0);
                     sample.VegetationDensityMultiplier = sample.VegetationDensityMultiplier + (targetMul - sample.VegetationDensityMultiplier) * (float)weight;
                     sample.LastCommandId = cmd.CommandId;
@@ -561,7 +578,7 @@ namespace Vastcore.RegionMap.TerrainEditor
             }
         }
 
-        private static double ComputeFalloffWeight(double eastM, double southM, TerrainEditBounds bounds)
+        internal static double ComputeFalloffWeight(double eastM, double southM, TerrainEditBounds bounds)
         {
             double cx = bounds.CenterEastM;
             double cz = bounds.CenterSouthM;
@@ -804,6 +821,16 @@ namespace Vastcore.RegionMap.TerrainEditor
         /// <summary>4. 確定（Commit）: 検査を通過したコマンドのみ履歴に追加し改訂番号を進める。</summary>
         public bool Commit(TerrainEditCommand candidate, out TerrainEditInspectionReport report)
         {
+            if (candidate != null && candidate.Kind == TerrainEditOperationKind.ObjectLock &&
+                candidate.GetParam("locked", 1) > 0 && !candidate.Parameters.ContainsKey("fixedHeightM"))
+            {
+                var target = ResolveEntities().Find(e => e.StableId == candidate.TargetStableId);
+                if (target != null)
+                {
+                    candidate = candidate.Clone();
+                    candidate.Parameters["fixedHeightM"] = target.HeightM;
+                }
+            }
             report = Inspect(candidate);
             if (!report.Passed) return false;
 
@@ -816,6 +843,38 @@ namespace Vastcore.RegionMap.TerrainEditor
             _doc.UndoHistory.Add(new List<string> { stored.CommandId });
             _doc.RedoHistory.Clear();
             _doc.Revision++;
+            return true;
+        }
+
+        // Stage against a copy. A failed member must leave both history stacks untouched.
+        public bool CommitGroup(IReadOnlyList<TerrainEditCommand> members, out string conflict)
+        {
+            conflict = "Empty selection";
+            if (members == null || members.Count == 0) return false;
+            var trial = ImportJson(_world, ExportJson());
+            var ids = new List<string>();
+            foreach (var member in members)
+            {
+                if (member.ExpectedRevision >= 0 && member.ExpectedRevision != Revision)
+                {
+                    conflict = "Stale selection";
+                    return false;
+                }
+                var cmd = member.Clone();
+                cmd.ExpectedRevision = trial.Revision;
+                if (!trial.Commit(cmd, out var report))
+                {
+                    conflict = string.Join(", ", report.Messages);
+                    return false;
+                }
+                ids.Add(cmd.CommandId);
+            }
+            var undo = trial.Document.UndoHistory;
+            undo.RemoveRange(undo.Count - ids.Count, ids.Count);
+            undo.Add(ids);
+            _doc = trial.Document;
+            RebuildIndices();
+            conflict = "";
             return true;
         }
 

@@ -625,6 +625,96 @@ namespace Vastcore.RegionMap.Quality
             WriteCrossSectionCsv(Path.Combine(outDir, "seed49_section_edited.csv"), secOrig);
             File.WriteAllText(Path.Combine(outDir, "vte001_document.json"), savedJson, new UTF8Encoding(false));
 
+            var library = RegionPropCatalog.LoadDefault();
+            var grove = new TerrainEditSession(world);
+            var pattern = new TerrainEditCompoundStamp
+            {
+                StampId = "skirt", AlignDownhill = true,
+                Items = {
+                    new TerrainEditCompoundStampItem { CatalogId="nat_stratified_slab", EmbedAlreadyApplied=true, MaxSlope=4 },
+                    new TerrainEditCompoundStampItem { CatalogId="set_trail_signpost", EntityKind="prop", OffsetEastM=6, EmbedDepthM=0, MaxSlope=4 },
+                    new TerrainEditCompoundStampItem { CatalogId="nat_grass_tussock", EntityKind="plant", OffsetSouthM=5, EmbedDepthM=0, MaxSlope=4 }
+                }
+            };
+            var firstGroup = TerrainEditObjectAndVegetation.ApplyCompoundStamp(grove,pattern,77312,198400,0,"human","first",library);
+            grove = TerrainEditSession.ImportJson(world,grove.ExportJson());
+            var recipe = TerrainEditObjectAndVegetation.ReadStamp(grove,"first");
+            var secondGroup = TerrainEditObjectAndVegetation.ApplyCompoundStamp(grove,recipe,77200,198336,0,"ai","second",library);
+            var deployed = grove.ResolveEntities();
+            bool projected = deployed.Count == 6 && deployed.TrueForAll(e => e.HeightM == grove.SampleAt(e.EastM,e.SouthM).HeightM)
+                && Math.Abs(deployed[1].YawDeg-deployed[4].YawDeg)>0.1;
+            string beforeFailure = grove.ExportJson();
+            pattern.Items[2].MinSoilM=500;
+            bool atomic = TerrainEditObjectAndVegetation.ApplyCompoundStamp(grove,pattern,77250,198430,0,"ai","unsupported",library).Count==0
+                && grove.ExportJson()==beforeFailure;
+            checks.Add(("vte003_catalog_slope_reuse",projected && atomic && firstGroup.Count==3 && secondGroup.Count==3,
+                $"groups={firstGroup.Count}/{secondGroup.Count},projected={projected},atomic={atomic}"));
+
+            if (deployed.Count == 6)
+            {
+                var selected = new [] {deployed[1].StableId, deployed[2].StableId};
+                bool copied = TerrainEditObjectAndVegetation.TransformSelection(grove,selected,"copy","ai",30,10,30,1.2f,true,out _)
+                    && grove.ResolveEntities().Count==8 && grove.Undo() && grove.ResolveEntities().Count==6;
+                bool moved = TerrainEditObjectAndVegetation.TransformSelection(grove,selected,"move","human",20,10,15,1.1f,false,out _)
+                    && grove.ResolveEntities()[1].EastM==deployed[1].EastM+20 && grove.Undo();
+                bool snapped=TerrainEditObjectAndVegetation.SnapToSocket(grove,selected[0],"socket","human",2,0,77350,198410,90,out _)
+                    && grove.ResolveEntities()[1].SouthM==198408 && grove.Undo();
+                checks.Add(("vte003_socket",snapped,$"snapped={snapped}"));
+                var pin = new TerrainEditCommand { Kind=TerrainEditOperationKind.ObjectLock, CommandId="pin",
+                    Layer=TerrainEditLayer.Object, TargetStableId=deployed[0].StableId, Bounds=TerrainEditBounds.FromCircle(77312,198400,2) };
+                bool pinned=grove.Commit(pin,out _) && grove.Commit(brush,out _);
+                grove=TerrainEditSession.ImportJson(world,grove.ExportJson());
+                var afterBrush=grove.ResolveEntities();
+                bool held=afterBrush[0].HeightM==deployed[0].HeightM && afterBrush[0].Locked &&
+                    afterBrush[1].HeightM!=deployed[1].HeightM && afterBrush[1].HeightM==grove.SampleAt(deployed[1].EastM,deployed[1].SouthM).HeightM;
+                pin.CommandId="unpin"; pin.Parameters["locked"]=0; pin.Parameters["followGround"]=1;
+                bool released=grove.Commit(pin,out _) && grove.ResolveEntities()[0].HeightM==grove.SampleAt(77312,198400).HeightM;
+                checks.Add(("vte003_group_pin_follow",copied && moved && pinned && held && released,
+                    $"copy={copied},move={moved},locked={pinned},held={held},release={released}"));
+            }
+            var woods = new TerrainEditSession(world);
+            string[] mix={"nat_meadow_broadleaf","nat_meadow_wind_broadleaf"};
+            var area=new TerrainEditBounds(77200,77424,198310,198430);
+            List<TerrainEditScatterPoint> Trees(TerrainEditBounds box,bool preview=false) =>
+                TerrainEditObjectAndVegetation.EvaluateDeterministicScatter(woods,box,5,"trees",mix,preview:preview,ruleId:"edge");
+            var trees=Trees(area);
+            var ids=new HashSet<string>();
+            foreach(var tree in Trees(new TerrainEditBounds(77312,77424,198310,198430))) ids.Add(tree.StableId);
+            foreach(var tree in Trees(new TerrainEditBounds(77200,77312,198310,198430))) ids.Add(tree.StableId);
+            bool seam=trees.Count>1 && ids.Count==trees.Count && trees.TrueForAll(t=>ids.Contains(t.StableId));
+            checks.Add(("vte003_boundary_union",seam,$"trees={trees.Count},split={ids.Count}"));
+            if (trees.Count>1)
+            {
+                var oak=trees[trees.Count/2];
+                TerrainEditScatterPoint At(double d) => Trees(new TerrainEditBounds(oak.EastM-5,oak.EastM+d,oak.SouthM-5,oak.SouthM+5),true)
+                    .Find(t=>t.StableId==oak.StableId);
+                var halfway=At(1);
+                bool fade=At(-0.1).StableId==null && At(0.01).PreviewWeight<0.001 && halfway.PreviewWeight==0.5f &&
+                    !halfway.OwnsCollider && At(2).PreviewWeight==1 && oak.OwnsCollider && At(1).HeightM==oak.HeightM;
+                var replaceSpecies = new TerrainEditCommand { CommandId="species", RuleId="edge", RuleRevision=1,
+                    Kind=TerrainEditOperationKind.VegetationBrush, Layer=TerrainEditLayer.Vegetation,
+                    StringParameters={["layerRole"]="trees",["speciesMix"]="nat_grass_tussock,nat_meadow_shrub"},
+                    Bounds=TerrainEditBounds.FromCircle(oak.EastM,oak.SouthM,36) };
+                bool painted=woods.Commit(replaceSpecies,out _);
+                woods=TerrainEditSession.ImportJson(world,woods.ExportJson());
+                var mixed=Trees(area);
+                bool scoped=library.TryGetProp("nat_meadow_shrub",out _) && mixed.Exists(t=>t.SpeciesId=="nat_grass_tussock") &&
+                    mixed.Exists(t=>t.SpeciesId=="nat_meadow_shrub") && mixed.Exists(t=>t.StableId==oak.StableId && t.SpeciesId!=oak.SpeciesId) &&
+                    mixed.Exists(t=>t.SpeciesId==oak.SpeciesId) && woods.UndoCommand("species") &&
+                    Trees(area).Find(t=>t.StableId==oak.StableId).SpeciesId==oak.SpeciesId;
+                checks.Add(("vte003_local_mix_undo",painted && scoped,$"local={scoped}"));
+                var erase=new TerrainEditCommand { Kind=TerrainEditOperationKind.ObjectDelete,Layer=TerrainEditLayer.Object,
+                    TargetStableId=oak.StableId,CommandId="clear-one",Bounds=TerrainEditBounds.FromCircle(oak.EastM,oak.SouthM,1) };
+                bool removed=woods.Commit(erase,out _);
+                woods=TerrainEditSession.ImportJson(world,woods.ExportJson());
+                Array.Reverse(mix);
+                var survivors=Trees(area);
+                bool deletionHeld=survivors.Count==trees.Count-1 && !survivors.Exists(t=>t.StableId==oak.StableId);
+                woods.AddProtectionZone(new TerrainEditProtectionZone {ProtectionId="route",CenterEastM=trees[0].EastM,CenterSouthM=trees[0].SouthM,RadiusM=5});
+                bool clear=!Trees(area).Exists(t=>t.StableId==trees[0].StableId);
+                checks.Add(("vte003_edge_tombstone",fade && removed && deletionHeld && clear && library.TryGetProp(mix[0],out _) && library.TryGetProp(mix[1],out _),
+                    $"fade={fade},deleted={removed},after={survivors.Count},kept={deletionHeld},protected={clear}"));
+            }
             bool allPassed = true;
             var sb = new StringBuilder();
             sb.Append("{\n  \"card\": \"VTE-001\",\n  \"seed\": 49,\n  \"worldFingerprint\": \"")
