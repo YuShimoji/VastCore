@@ -183,7 +183,7 @@ namespace Vastcore.RegionMap
             _material = material;
             if (RegionChunkBuilder.MonochromeComparison)
             {
-                FracturedRocks = null;
+                FracturedRocks = Array.Empty<RegionFracturedRockPlacement>();
                 Ecology = null;
                 EcologyProfileId = null;
             }
