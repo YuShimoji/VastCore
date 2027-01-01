@@ -55,6 +55,7 @@
     "traversability_sightline_and_lod_popping"
   ],
   "costLedgerSchema": {
+    "measurementRevision": "2027-01-01-map-editor-2",
     "separateInitialImplementationFromPerRun": true,
     "fields": [
       "run_id",
@@ -69,6 +70,11 @@
       "total_elapsed_minutes",
       "regenerate_count",
       "fix_iteration_count",
+      "selection_retries",
+      "recovery_seconds",
+      "preview_latency_ms",
+      "collision_ready_latency_ms",
+      "peak_memory_bytes",
       "api_tokens_or_cost",
       "gpu_seconds",
       "device_j_occupied_minutes",

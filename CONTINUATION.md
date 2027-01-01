@@ -40,6 +40,8 @@ prop の見た目は種類ごとに問わず、[DS-018](docs/02_design/PROP_AUTO
 
 ## 次の一手
 
+- MapEditor（2027-01-01 本人依頼）　生成結果と規則を地図から直す。[VTE-001](board/cards/VTE-001.md) の履歴・版 → 002 実面と003 個体・群 → 004 人とAIの一往復と005 診断 → [006 実測](board/cards/VTE-006.md) → [007 独立比較](board/cards/VTE-007.md)。[比較条件](scripts/quality/vte_benchmark_contract.json)。Seed 49で草だけを戻し通常探索まで確認。次の転用候補は林縁、曲面店舗の増築、机と固定小物。空白・支持・隣接を再評価し、原型編集はProp Studioに残す。全域既定は維持。
+
 - **最優先：地表の作り直し（2026-12-23 本人依頼）**。[DS-017 7節](docs/02_design/TERRAIN_SURFACE_COVER_DESIGN.md)の設計を、[VGS-001〜021](board/cards/VGS-001.md) の順（依存で決まる）に `recordinator board next` で取って進める。先頭は VGS-001・002 と VCQ-007。名所 LOC-003〜010 は最初の場所の自動判定（VGS-014）の後。全体の区切り A〜E は [SP-021](docs/02_design/REGION_MAP_EXPLORATION_SPEC.md) 4.4節。
 - prop の自動判定（DS-018）: [VPR-014〜017](board/cards/VPR-014.md)。014 が草原・地表の区切りの前提なので先に取る。
 - 探索 v1（[計画](docs/haiku/EXPLORATION_PLAN.md)）：順2〜4 済み。2026-12-20 の所見を完了条件 K1〜K8 にし、通し試験（`./scripts/exploration-player.ps1 -Mode smoke`）が着地ごとに合否を出す。K6 水中の遺構・K7 バギーは合格、K1〜K5・K8 は不合格（値と次の手は計画の表）。Haiku は HK-VC-106〜108。本人は `-Mode play` の一巡と、起伏の試し（`-Relief`）の採否。
