@@ -3,6 +3,7 @@ import argparse
 import io
 import json
 import difflib
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -28,13 +29,16 @@ def overlay(path):
     """Export only the diagnostic hunks, not intervening changes to the baseline."""
     patches = []
     for name, markers in {
-        VIEW: [("                            int key = (l << 17)", 3, True)],
+        VIEW: [],
         "scripts/region-map.ps1": [("  [int]$Seed =", 1, False), ("$regionArgs = @()", 4, False)],
         "scripts/exploration-player.ps1": [("  [int]$Seed =", 1, False), ("if ($NoWarmup)", 4, False)]
     }.items():
         base = git("show", BASE+":"+name).decode().splitlines(True)
         current = (ev.ROOT/name).read_text(encoding="utf-8").splitlines(True)
         modified = base.copy()
+        if name==VIEW:
+            index=next(i for i,l in enumerate(base) if "int key = (l << 17)" in l)
+            modified[index:index]=["                            lod = RegionLocalDetail.Active.Select(batch.MinEastM + cell.Poses[i].m03, batch.MinSouthM - cell.Poses[i].m23, lod);\n"]
         for token, count, before in markers:
             i = next(i for i,l in enumerate(current) if l.startswith(token))
             j = next(i for i,l in enumerate(modified) if l.startswith(token))
@@ -48,18 +52,45 @@ def overlay(path):
         patches.extend(difflib.unified_diff([], (ev.ROOT/name).read_text().splitlines(True), "/dev/null","b/"+name))
     path.write_bytes("".join(patches).encode())
     with tempfile.TemporaryDirectory(dir=path.parent) as temp:
-        import os
         env = dict(os.environ, GIT_INDEX_FILE=str(Path(temp)/"index"))
         subprocess.run(["git","read-tree",BASE],cwd=ev.ROOT,env=env,check=True)
         subprocess.run(["git","apply","--cached","--check",str(path)],cwd=ev.ROOT,env=env,check=True)
 
 
+KIT="Assets/Resources/RegionMap3D/FoliageKit"
+
+
+def check_requests(work, view):
+    rows=view["rows"]
+    src=work/"requests.json"
+    dst=work/"keys.json"
+    src.write_text(json.dumps(rows))
+    for mode in ("normal","detail","restored"):
+        cmd=["dotnet","bin/Release/net10.0/Probe.dll","requests",str(src),str(dst)]
+        if mode=="detail":
+            cmd+=["-localDetail",view["arg"]]
+        subprocess.run(cmd,cwd=work,check=True)
+        expected=[]
+        for row in rows:
+            prefix=(row["idx"]<<17)|(row["slot"]<<2)
+            if row["kit"] and row["casts"] and row["d2"]<75*75:
+                expected.append(prefix|3)
+            expected.append(prefix|row[mode])
+        actual=json.loads(dst.read_text())
+        if actual!=expected:
+            raise ValueError("draw order, LOD or shadow mismatch")
+        view[mode+"Keys"]=actual
+
+
 def run(rev, poses, target):
     with tempfile.TemporaryDirectory(dir=target.parent) as temp:
         work = Path(temp)
-        blob = git("archive", "--format=zip", rev, CORE, PROFILE, CATALOG, VIEW)
+        extra=[KIT] if git("ls-tree",rev,KIT) else []
+        blob = git("archive", "--format=zip", rev, CORE, PROFILE, CATALOG, VIEW,*extra)
         with zipfile.ZipFile(io.BytesIO(blob)) as archive:
             archive.extractall(work)
+        if extra:
+            shutil.copyfile(work/KIT/"foliage-kit.json",work/"kit.json")
         shutil.copyfile(ev.ROOT / DETAIL, work / DETAIL)
         shutil.copyfile(ev.ROOT / PROBE, work / "Program.cs")
         shutil.copyfile(work / PROFILE, work / "grassland.json")
@@ -71,6 +102,11 @@ def run(rev, poses, target):
 </PropertyGroup><ItemGroup><Compile Include="Program.cs"/><Compile Include="Assets/Scripts/RegionMap/Core/**/*.cs"/></ItemGroup>
 </Project>""")
         subprocess.run(["dotnet", "run", "-c", "Release", "--", str(target)], cwd=work, check=True)
+        rendered=json.loads(target.read_text())
+        for view,pose in zip(rendered,json.loads((work/"views.json").read_text())):
+            view["pose"]=pose
+            check_requests(work,view)
+        target.write_text(json.dumps(rendered))
 
 
 def main():
@@ -90,6 +126,9 @@ def main():
                   pending="No capture until clock, weather, exposure, wind, timestep and graphics are bound by VAD-003/007",
                   source=ev.files([ev.ROOT / f for f in [DETAIL, VIEW, PROBE, "scripts/quality/local_detail.py",
                                   "scripts/quality/evidence.py", "scripts/region-map.ps1", "scripts/exploration-player.ps1"]]))
+    inputs["budget"]=dict(radiusM=64,maxProbeDistanceM=160,extraIndividuals=0,drawRange="existing profile",gpuMs=None)
+    inputs["common"]={k:v for k,v in inputs.items() if k not in ("source","pending")}
+    inputs["allowedDifferences"]={"withinPair":["localDetail","colourLOD"],"betweenPairs":["revision","dependencies","generated roots","draw keys"]}
     versions = {"AB":git("rev-parse", BASE).decode().strip(), "CD":args.candidate}
     inputs["versions"] = {pair:dict(revision=rev, dependencies=ev.fingerprint(
         git("ls-tree","-r",rev,CORE,VIEW,CATALOG,"Assets/Resources/RegionMap3D","Assets/Art/PropRecipes").decode()))
@@ -118,9 +157,21 @@ def main():
                 outside=sum(not r["inside"] for r in rows), captures=[None,None],
                 excluded="No corresponding individual" if not rows else None)
         print(pair,pairs[pair],flush=True)
-        ev.check_detail_pair(inputs,inputs,path)
+        measured=dict(inputs["common"],views=[v["pose"] for v in data])
+        ev.check_detail_pair(inputs["common"],measured,path)
+    ab,cd=[json.loads((out/(pair+".json")).read_text()) for pair in ("AB","CD")]
+    contrast={}
+    for old,new in zip(ab,cd,strict=True):
+        if (old["pose"],old["arg"])!=(new["pose"],new["arg"]):
+            raise ValueError("cross-version camera or area mismatch")
+        left,right=({r["key"] for r in v["rows"]} for v in (old,new))
+        contrast[old["view"]]=dict(shared=len(left&right),onlyAB=len(left-right),onlyCD=len(right-left))
+    if not any(k%4==2 for v in cd for k in v["normalKeys"]):
+        raise ValueError("missing LOD2 coverage")
+    if not any(k%4==3 for v in cd for k in v["normalKeys"]):
+        raise ValueError("missing shadow coverage")
     summary.write_text(json.dumps(pairs,indent=2))
-    if not stage.finish(True,pairs=pairs):
+    if not stage.finish(True,pairs=pairs,contrast=contrast):
         raise ValueError("Incomplete receipt")
 
 

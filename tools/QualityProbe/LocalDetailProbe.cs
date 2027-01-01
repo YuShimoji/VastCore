@@ -10,6 +10,30 @@ internal static class LocalDetailProbe
     static void Main(string[] args)
     {
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
+        if(args[0]=="requests")
+        {
+            using var input=JsonDocument.Parse(File.ReadAllText(args[1]));
+            var keys=new List<int>();
+            foreach(var r in input.RootElement.EnumerateArray())
+            {
+                int key=RegionLocalDetail.Active.Request(r.GetProperty("idx").GetInt32(),r.GetProperty("slot").GetInt32(),
+                    r.GetProperty("e").GetDouble(),r.GetProperty("s").GetDouble(),r.GetProperty("d2").GetSingle(),
+                    r.GetProperty("first").GetSingle(),r.GetProperty("second").GetSingle(),r.GetProperty("both").GetBoolean(),
+                    r.GetProperty("kit").GetBoolean(),r.GetProperty("casts").GetBoolean(),out int shadow);
+                if(shadow>=0) keys.Add(shadow);
+                keys.Add(key);
+            }
+            File.WriteAllText(args[2],JsonSerializer.Serialize(keys));
+            return;
+        }
+        var kits=new Dictionary<string,JsonElement>();
+        var bindings=new Dictionary<string,JsonElement>();
+        if(File.Exists("kit.json"))
+        {
+            using var table=JsonDocument.Parse(File.ReadAllText("kit.json"));
+            foreach(var k in table.RootElement.GetProperty("kits").EnumerateArray()) kits[k.GetProperty("id").GetString()]=k.Clone();
+            foreach(var b in table.RootElement.GetProperty("binds").EnumerateArray()) bindings[b.GetProperty("catalogId").GetString()]=b.Clone();
+        }
         var spec=new RegionSpec { Seed=49, Resolution=1024, ModernDevelopment=true, NameStyle=RegionNameStyle.Systematic };
         RegionChunkBuilder.ExtraRelief=1;
         RegionChunkBuilder.WaterChannels=true;
@@ -54,12 +78,31 @@ internal static class LocalDetailProbe
                     double e=tile.MinEastM+(float)(p.East-tile.MinEastM), s=tile.MinSouthM+(float)(p.South-tile.MinSouthM);
                     double d=Math.Sqrt((x-e)*(x-e)+(z-s)*(z-s)+(eye-p.Height)*(eye-p.Height));
                     if(d>Math.Min(160,l.DrawM)) continue;
-                    int normal=d>l.Lod1M ? 1 : 0;
+                    int idx=p.Layer, slot=(int)(p.VariantHash%(uint)pool.ByLayer[idx].Length);
+                    float first=l.Lod1M, second=(l.Lod1M+l.DrawM)*.5f, d2=(float)(d*d);
+                    bool kit=false,both=false,casts=l.KeepOutM>0;
+                    string kitId=null;
+                    if(bindings.TryGetValue(asset.PropId,out var bind))
+                    {
+                        var choices=bind.GetProperty("kits");
+                        kitId=choices[slot%choices.GetArrayLength()].GetString();
+                        var k=kits[kitId];
+                        int v=slot/choices.GetArrayLength()%k.GetProperty("variants").GetInt32();
+                        bool Has(int level)=>File.Exists($"Assets/Resources/RegionMap3D/FoliageKit/{kitId}/{kitId}__{v}_lod{level}.fbx");
+                        if(Has(0))
+                        {
+                            kit=true;both=Has(1)&&Has(2);
+                            first=k.GetProperty("lod1M").GetSingle();
+                            second=k.GetProperty("lod2M").GetSingle();
+                        }
+                    }
+                    first*=first;second*=second;
+                    int normal=d2<=first?0:both && d2>second?2:1;
                     int detail=on.Select(e,s,normal), restored=off.Select(e,s,normal);
                     bool inside=(cx-e)*(cx-e)+(cz-s)*(cz-s)<=64*64;
                     if(restored!=normal || detail!=(inside?0:normal)) throw new Exception("LOD leak");
                     rows.Add(new {key=$"{l.Id}/{p.VariantHash}/{e:R}/{s:R}",layer=l.Id,e,s,p.Height,p.Scale,p.YawDeg,
-                        asset.PropId,asset.Variant,normal,detail,restored,inside});
+                        asset.PropId,asset.Variant,idx,slot,d2,first,second,both,kit,kitId,casts,normal,detail,restored,inside});
                 }
             }
             output.Add(new {view=view.GetProperty("id").GetString(),arg,rows});

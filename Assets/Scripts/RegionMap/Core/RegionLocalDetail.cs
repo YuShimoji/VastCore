@@ -28,6 +28,19 @@ namespace Vastcore.RegionMap
             return new RegionLocalDetail(Read(0),Read(1),Read(2));
         }
 
+        public const int ShadowLevel=3;
+        public const float ShadowRange=75f;
+
+        // The shadow-only pass is independent of the colour mesh. Level 2 requires both lower meshes.
+        public int Request(int layer,int asset,double east,double south,float distanceSq,
+            float level1Sq,float level2Sq,bool hasBoth,bool kit,bool casts,out int shadow)
+        {
+            int prefix=(layer<<17)|(asset<<2);
+            shadow=kit && casts && distanceSq<ShadowRange*ShadowRange ? prefix|ShadowLevel : -1;
+            int lod=distanceSq<=level1Sq ? 0 : distanceSq>level2Sq && hasBoth ? 2 : 1;
+            return prefix|Select(east,south,lod);
+        }
+
         public int Select(double east, double south, int requested)
         {
             double x=east-East,z=south-South;
