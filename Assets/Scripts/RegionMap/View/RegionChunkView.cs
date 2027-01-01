@@ -181,9 +181,18 @@ namespace Vastcore.RegionMap
                     Data.SizeMeters,n));
             }
             _material = material;
-            FracturedRocks = prepared.FracturedRocks;
-            Ecology = prepared.Ecology;
-            EcologyProfileId = prepared.EcologyProfileId;
+            if (RegionChunkBuilder.MonochromeComparison)
+            {
+                FracturedRocks = null;
+                Ecology = null;
+                EcologyProfileId = null;
+            }
+            else
+            {
+                FracturedRocks = prepared.FracturedRocks;
+                Ecology = prepared.Ecology;
+                EcologyProfileId = prepared.EcologyProfileId;
+            }
             if (Data.Id.Ring != RegionChunkRing.Near && (Data.Spec == null || !Data.Spec.HasCollider))
             {
                 _sourceVertices = prepared.Vertices;

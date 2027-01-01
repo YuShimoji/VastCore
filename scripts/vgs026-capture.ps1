@@ -17,6 +17,8 @@ $unity = 'C:\Program Files\Unity\Hub\Editor\6000.3.6f1\Editor\Unity.exe'
 $holder = 'VastCore VGS-026 multilayer-hills'
 
 $syncFiles = @(
+  'Assets/Scripts/RegionMap/Core/RegionMidTerrain.cs',
+  'Assets/Scripts/RegionMap/Core/RegionEcologyScatter.cs',
   'Assets/Scripts/RegionMap/Core/RegionDigVolume.cs',
   'Assets/Scripts/RegionMap/Core/RegionDigVolume.cs.meta',
   'Assets/Scripts/RegionMap/Core/RegionDigSample.cs',
