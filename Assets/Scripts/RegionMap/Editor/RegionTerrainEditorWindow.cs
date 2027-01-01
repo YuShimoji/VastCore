@@ -118,7 +118,7 @@ namespace Vastcore.RegionMap.Editor
             _populationId=point.StableId;
             var l=LoadProfile(point.RuleId).Layers.Find(x=>x.Id==point.LayerRole);
             foreach(var cmd in _session.Document.Commands)
-                if(cmd.Enabled && cmd.RuleId==point.RuleId && cmd.GetStringParam("populationLayer")==l.Id &&
+                if(cmd.Enabled && cmd.Kind==TerrainEditOperationKind.VegetationMask && cmd.RuleId==point.RuleId && cmd.GetStringParam("populationLayer")==l.Id &&
                     cmd.Bounds.Contains(point.EastM,point.SouthM))
                     TerrainEditSession.ApplyRule(l,cmd);
             _density=l.Density;_spacing=l.SpacingM;_radius=l.ClusterRadiusM;_clearance=l.KeepOutM;

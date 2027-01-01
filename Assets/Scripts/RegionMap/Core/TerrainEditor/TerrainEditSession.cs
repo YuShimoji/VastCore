@@ -365,6 +365,9 @@ namespace Vastcore.RegionMap.TerrainEditor
         }
 
         /// <summary>現在の有効コマンドを反映した個体一覧を返す（固定・削除の例外を含む）。</summary>
+        private TerrainEditCommand PopulationOrigin(string id) =>
+            _doc.Commands.Find(c=>c.TargetStableId==id && c.GetStringParam("sourceSpecies")!="");
+
         public List<TerrainEditStableEntity> ResolveEntities(TerrainEditCommand previewExtra = null)
         {
             var map = new Dictionary<string, TerrainEditStableEntity>(StringComparer.Ordinal);
@@ -380,16 +383,21 @@ namespace Vastcore.RegionMap.TerrainEditor
             void ApplyEntityCommand(TerrainEditCommand cmd)
             {
                 if (cmd == null || !cmd.Enabled) return;
-                // The first enabled override owns a snapshot. Undo releases it back to the generator.
-                if(cmd.GetStringParam("sourceSpecies")!="" && !string.IsNullOrEmpty(cmd.TargetStableId) &&
-                   !map.ContainsKey(cmd.TargetStableId))
+                // A disabled operation still identifies the generator's base pose in older documents.
+                if(!string.IsNullOrEmpty(cmd.TargetStableId) && !map.ContainsKey(cmd.TargetStableId) &&
+                   (cmd.Kind==TerrainEditOperationKind.ObjectLock || cmd.Kind==TerrainEditOperationKind.ObjectTransform ||
+                    cmd.Kind==TerrainEditOperationKind.ObjectDelete))
                 {
-                    var original=new TerrainEditStableEntity { StableId=cmd.TargetStableId, CatalogId=cmd.GetStringParam("sourceSpecies"),
-                        EntityKind=cmd.GetStringParam("sourceLayer"), EastM=cmd.GetParam("sourceEast",0),
-                        SouthM=cmd.GetParam("sourceSouth",0), HeightM=(float)cmd.GetParam("sourceHeight",0),
-                        YawDeg=(float)cmd.GetParam("sourceYaw",0), Scale=(float)cmd.GetParam("sourceScale",1) };
-                    map.Add(original.StableId,original);
-                    order.Add(original.StableId);
+                    var origin=cmd.GetStringParam("sourceSpecies")!="" ? cmd : PopulationOrigin(cmd.TargetStableId);
+                    if(origin!=null)
+                    {
+                        var original=new TerrainEditStableEntity { StableId=cmd.TargetStableId, CatalogId=origin.GetStringParam("sourceSpecies"),
+                            EntityKind=origin.GetStringParam("sourceLayer"), EastM=origin.GetParam("sourceEast",0),
+                            SouthM=origin.GetParam("sourceSouth",0), HeightM=(float)origin.GetParam("sourceHeight",0),
+                            YawDeg=(float)origin.GetParam("sourceYaw",0), Scale=(float)origin.GetParam("sourceScale",1) };
+                        map.Add(original.StableId,original);
+                        order.Add(original.StableId);
+                    }
                 }
                 switch (cmd.Kind)
                 {
@@ -1216,6 +1224,15 @@ namespace Vastcore.RegionMap.TerrainEditor
             {
                 var entities=ResolveEntities();
                 var old=entities.Find(e=>e.StableId==cmd.TargetStableId && !e.Excluded);
+                if(selection && old!=null && PopulationOrigin(old.StableId) is TerrainEditCommand origin)
+                {
+                    foreach(string key in new[]{"sourceBiome","sourceLayer","sourceSpecies"})
+                        cmd.StringParameters[key]=origin.GetStringParam(key);
+                    foreach(string key in new[]{"sourceEast","sourceSouth","sourceHeight","sourceYaw","sourceScale"})
+                        cmd.Parameters[key]=origin.GetParam(key,0);
+                    cmd.RuleId=origin.RuleId;
+                    cmd.RuleRevision=origin.RuleRevision;
+                }
                 if(selection && old==null && LoadPopulationProfile!=null && !entities.Exists(e=>e.StableId==cmd.TargetStableId))
                 {
                     string biome=cmd.GetStringParam("sourceBiome",string.IsNullOrEmpty(cmd.RuleId)?"grassland":cmd.RuleId);
