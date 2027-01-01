@@ -1,6 +1,6 @@
 # HK-VC-006 再開時に読む文書の参照切れを洗い出す
 
-Status: open
+Status: hold board/cards/HK-VC-006.md へ移した
 種類: 調査
 基準: branch `codex/vc-development-readiness-20260711`（commit `0921218` 以降）
 大きさ: 読むファイル6本、20分以内の想定

@@ -1,6 +1,6 @@
 # HK-VC-106 探索版の Player で通し試験を2回回し、結果の表を並べる
 
-Status: open
+Status: hold board/cards/HK-VC-106.md へ移した
 種類: 定型の検証
 基準: branch `codex/vc-development-readiness-20260711`（試験の入口が入った commit 以降）
 大きさ: 試験2回（1回 約3分）、30分以内の想定

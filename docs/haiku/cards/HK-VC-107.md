@@ -1,6 +1,6 @@
 # HK-VC-107 探索版で差し替えが要るモデルを洗い出す
 
-Status: open
+Status: hold board/cards/HK-VC-107.md へ移した
 種類: 調査（読み取りだけ）
 基準: branch `codex/vc-development-readiness-20260711`（完了条件 K1〜K8 の計測が入った commit 以降）
 大きさ: コードの検索と画像の確認、60分以内の想定

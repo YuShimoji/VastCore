@@ -1,6 +1,6 @@
 # HK-VC-005 check-foundation の6検査の所要時間と読み方をまとめる
 
-Status: open
+Status: hold board/cards/HK-VC-005.md へ移した
 種類: 定型の検証
 基準: branch `codex/vc-development-readiness-20260711`（commit `0921218` 以降）
 大きさ: 読むファイル1本、実行1〜7回、30分以内の想定
