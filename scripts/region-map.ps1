@@ -10,6 +10,7 @@
   # build-windows : 探索シーンから起動する Windows x64 Player を <OutDir> にビルドする
   [ValidateSet('setup','explore','play','view3d','view3d-cave','view3d-dig','view3d-dig-walk','build-windows')] [string]$Mode = 'setup',
   [int]$Seed = 7,
+  [ValidatePattern('^\d+(\.\d+)?,\d+(\.\d+)?,\d+(\.\d+)?$')][string]$LocalDetail,
   [int]$Resolution = 1024,
   [string]$Style = 'satellite',
   [string]$OutDir = 'artifacts/region-map',
@@ -88,6 +89,10 @@ if ($GroundLook -and $Mode -ne 'explore') { throw '-GroundLook は -Mode explore
 $ProjectPath = (Resolve-Path "$PSScriptRoot/..").Path
 # explore / play で探索シーンの地域を替える引数（RegionExplorerSmoke.ApplyRegionArguments が読む）
 $regionArgs = @()
+if ($LocalDetail) {
+  if ($Mode -ne 'explore') { throw 'LocalDetail requires explore' }
+  $regionArgs += @('-localDetail', $LocalDetail)
+}
 # 探索版 Player と品質測定の標準設定に起伏をそろえる。
 if ($Mode -in 'play', 'explore') { $regionArgs += @('-terrainRelief', '1') }
 if ($PSBoundParameters.ContainsKey('Seed')) { $regionArgs += @('-regionSeed', $Seed) }

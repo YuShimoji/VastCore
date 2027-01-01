@@ -366,6 +366,9 @@ namespace Vastcore.RegionMap
                                 AssetParts candidate = Parts(l, asset);
                                 if (candidate.Lod1 is { Length: > 0 } && candidate.Lod2 is { Length: > 0 }) lod = 2;
                             }
+                            if (RegionLocalDetail.Active.Enabled)
+                                lod = RegionLocalDetail.Active.Select(batch.MinEastM + cell.Poses[i].m03,
+                                    batch.MinSouthM - cell.Poses[i].m23, lod);
                             int key = (l << 17) | (asset << 2) | lod;
                             Add(key, pose);
                             drawn++;

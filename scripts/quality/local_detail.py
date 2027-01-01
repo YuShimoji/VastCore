@@ -1,0 +1,128 @@
+"""Build the same CPU diagnostic against both source trees without opening Unity."""
+import argparse
+import io
+import json
+import difflib
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import zipfile
+
+import evidence as ev
+
+CORE = "Assets/Scripts/RegionMap/Core"
+VIEW = "Assets/Scripts/RegionMap/View/RegionEcologyLayers.cs"
+PROFILE = "Assets/Resources/RegionMap3D/Biomes/grassland.json"
+CATALOG = "docs/02_design/environment-props-catalog.json"
+BASE = "1b436497"
+PROBE = "tools/QualityProbe/LocalDetailProbe.cs"
+DETAIL = CORE + "/RegionLocalDetail.cs"
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ev.ROOT)
+
+
+def overlay(path):
+    """Export only the diagnostic hunks, not intervening changes to the baseline."""
+    patches = []
+    for name, markers in {
+        VIEW: [("                            int key = (l << 17)", 3, True)],
+        "scripts/region-map.ps1": [("  [int]$Seed =", 1, False), ("$regionArgs = @()", 4, False)],
+        "scripts/exploration-player.ps1": [("  [int]$Seed =", 1, False), ("if ($NoWarmup)", 4, False)]
+    }.items():
+        base = git("show", BASE+":"+name).decode().splitlines(True)
+        current = (ev.ROOT/name).read_text(encoding="utf-8").splitlines(True)
+        modified = base.copy()
+        for token, count, before in markers:
+            i = next(i for i,l in enumerate(current) if l.startswith(token))
+            j = next(i for i,l in enumerate(modified) if l.startswith(token))
+            addition = current[i-count:i] if before else current[i+1:i+1+count]
+            if "localdetail" not in "".join(addition).lower():
+                raise ValueError("diagnostic anchor changed: "+name)
+            offset = j if before else j+1
+            modified[offset:offset] = addition
+        patches.extend(difflib.unified_diff(base,modified,"a/"+name,"b/"+name))
+    for name in (DETAIL, DETAIL+".meta"):
+        patches.extend(difflib.unified_diff([], (ev.ROOT/name).read_text().splitlines(True), "/dev/null","b/"+name))
+    path.write_bytes("".join(patches).encode())
+    with tempfile.TemporaryDirectory(dir=path.parent) as temp:
+        import os
+        env = dict(os.environ, GIT_INDEX_FILE=str(Path(temp)/"index"))
+        subprocess.run(["git","read-tree",BASE],cwd=ev.ROOT,env=env,check=True)
+        subprocess.run(["git","apply","--cached","--check",str(path)],cwd=ev.ROOT,env=env,check=True)
+
+
+def run(rev, poses, target):
+    with tempfile.TemporaryDirectory(dir=target.parent) as temp:
+        work = Path(temp)
+        blob = git("archive", "--format=zip", rev, CORE, PROFILE, CATALOG, VIEW)
+        with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+            archive.extractall(work)
+        shutil.copyfile(ev.ROOT / DETAIL, work / DETAIL)
+        shutil.copyfile(ev.ROOT / PROBE, work / "Program.cs")
+        shutil.copyfile(work / PROFILE, work / "grassland.json")
+        shutil.copyfile(work / CATALOG, work / "catalog.json")
+        (work / "views.json").write_text(json.dumps(poses))
+        (work / "Probe.csproj").write_text("""<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework>
+<DefineConstants>QUALITY_PROBE</DefineConstants><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+</PropertyGroup><ItemGroup><Compile Include="Program.cs"/><Compile Include="Assets/Scripts/RegionMap/Core/**/*.cs"/></ItemGroup>
+</Project>""")
+        subprocess.run(["dotnet", "run", "-c", "Release", "--", str(target)], cwd=work, check=True)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    ev.options(parser)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    ev.configure(parser, args)
+    if args.card != "VAD-001":
+        parser.error("--card VAD-001 required")
+    out = args.out.resolve()
+    out.mkdir(exist_ok=True, parents=True)
+    poses = json.loads((ev.ROOT/"scripts/quality/vte_benchmark_contract.json").read_text(encoding="utf-8"))["baselineSite"]["vgs001FixedCameraPoses"]
+    inputs = dict(seed=49, resolution=1024, modern=True, relief=1, water=True, streets=True,
+                  views=poses, dimensions=[1920,1080], route="VGS-001 fixed poses", radiusM=64, maxProbeDistanceM=160,
+                  time=None, weather=None, exposure=None, windPhase=None, timestep=None, graphics=None,
+                  pending="No capture until clock, weather, exposure, wind, timestep and graphics are bound by VAD-003/007",
+                  source=ev.files([ev.ROOT / f for f in [DETAIL, VIEW, PROBE, "scripts/quality/local_detail.py",
+                                  "scripts/quality/evidence.py", "scripts/region-map.ps1", "scripts/exploration-player.ps1"]]))
+    versions = {"AB":git("rev-parse", BASE).decode().strip(), "CD":args.candidate}
+    inputs["versions"] = {pair:dict(revision=rev, dependencies=ev.fingerprint(
+        git("ls-tree","-r",rev,CORE,VIEW,CATALOG,"Assets/Resources/RegionMap3D","Assets/Art/PropRecipes").decode()))
+        for pair,rev in versions.items()}
+    summary=out/"pairs.json"
+    stage=ev.Stage(args,out,"local-detail",inputs,[out/"AB.json",out/"CD.json",summary,out/"baseline.patch"],
+                   "VAD-003 and VAD-007: bind the unmeasured conditions before capture")
+    if not stage.begin():
+        return
+    overlay(out/"baseline.patch")
+    pairs={}
+    for pair,rev in versions.items():
+        path=out/(pair+".json")
+        run(rev,poses,path)
+        data=json.loads(path.read_text())
+        pairs[pair]={}
+        for view in data:
+            rows=view["rows"]
+            if len({r["key"] for r in rows})!=len(rows):
+                raise ValueError("duplicate individual")
+            changes=[r for r in rows if r["normal"]!=r["detail"]]
+            if any(not r["inside"] for r in changes) or any(r["normal"]!=r["restored"] for r in rows):
+                raise ValueError("leak")
+            pairs[pair][view["view"]]=dict(localDetail=view["arg"],count=len(rows),
+                changed={k:sum(r["layer"]==k for r in changes) for k in sorted({r["layer"] for r in changes})},
+                outside=sum(not r["inside"] for r in rows), captures=[None,None],
+                excluded="No corresponding individual" if not rows else None)
+        print(pair,pairs[pair],flush=True)
+        ev.check_detail_pair(inputs,inputs,path)
+    summary.write_text(json.dumps(pairs,indent=2))
+    if not stage.finish(True,pairs=pairs):
+        raise ValueError("Incomplete receipt")
+
+
+if __name__=="__main__":
+    main()
