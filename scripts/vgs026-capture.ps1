@@ -17,6 +17,10 @@ $unity = 'C:\Program Files\Unity\Hub\Editor\6000.3.6f1\Editor\Unity.exe'
 $holder = 'VastCore VGS-026 multilayer-hills'
 
 $syncFiles = @(
+  'Assets/Scripts/RegionMap/Core/RegionDigVolume.cs',
+  'Assets/Scripts/RegionMap/Core/RegionDigVolume.cs.meta',
+  'Assets/Scripts/RegionMap/Core/RegionDigSample.cs',
+  'Assets/Scripts/RegionMap/Core/RegionDigSample.cs.meta',
   'Assets/Scripts/RegionMap/Core/RegionErosionFilter.cs',
   'Assets/Scripts/RegionMap/Core/RegionErosionFilter.cs.meta',
   'Assets/Scripts/RegionMap/Core/RegionMultilayerTerrain.cs',
@@ -99,11 +103,23 @@ try {
         $pidVal = [VgsHiddenDesktop]::Start($unity, $argsStr)
         $proc = Get-Process -Id $pidVal
         $null = $proc.Handle
-        if (-not $proc.WaitForExit($LimitMinutes * 60000)) {
-          $proc.Kill($true)
-          [void]$proc.WaitForExit(30000)
-          Move-SceneBackup "${site}_${mode}_${pass}_timeout"
-          throw "Timeout (${LimitMinutes}m): $site $mode $pass ($logFile)"
+        $deadline = [DateTime]::UtcNow.AddMinutes($LimitMinutes)
+        while (-not $proc.WaitForExit(3000)) {
+          if (Test-Path $logFile) {
+            $logTail = Get-Content -Tail 40 -ErrorAction SilentlyContinue $logFile | Out-String
+            if ($logTail -match 'Script Compilation Error') {
+              $proc.Kill($true)
+              [void]$proc.WaitForExit(30000)
+              Move-SceneBackup "${site}_${mode}_${pass}_compileerr"
+              throw "Unity Script Compilation Error: $site $mode $pass ($logFile)"
+            }
+          }
+          if ([DateTime]::UtcNow -gt $deadline) {
+            $proc.Kill($true)
+            [void]$proc.WaitForExit(30000)
+            Move-SceneBackup "${site}_${mode}_${pass}_timeout"
+            throw "Timeout (${LimitMinutes}m): $site $mode $pass ($logFile)"
+          }
         }
         $statusFile = Join-Path $runDir 'status.txt'
         $status = if (Test-Path $statusFile) { (Get-Content -Raw -Encoding utf8 $statusFile).Trim() } else { 'NO_STATUS' }
