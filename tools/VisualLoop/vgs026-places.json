@@ -3,7 +3,7 @@
   "card_id": "VGS-007",
   "handoff_to": "VGS-026",
   "frozen_at": "2027-01-01",
-  "code_rev": "b148198f2c555e4dab0f092d755e2f53ef14109b",
+  "code_rev": "61e82164ac68379bcf0e2473f6b7e61c463b7afa",
   "relief": 1,
   "resolution": 1024,
   "modern": true,
@@ -36,41 +36,179 @@
   "locations": {
     "seed49": {
       "seed": 49,
-      "map_xy": [30.2, 77.5],
-      "world_m": { "east": 77312.0, "south": 198400.0 },
+      "map_xy": [
+        30.2,
+        77.5
+      ],
+      "world_m": {
+        "east": 77312.0,
+        "south": 198400.0
+      },
       "relief_1km_m": 63.84,
       "sharpness_probe_applicable": false,
       "sharpness_reason": "1kmブロック起伏63.8m < 200m適用下限（実断面と傾斜分布で比較）",
       "sections": [
-        { "axis": "EW", "south_m": 198400.0, "east_range_m": [77200.0, 77392.0] },
-        { "axis": "NS", "east_m": 77312.0, "south_range_m": [198384.0, 198512.0] }
+        {
+          "axis": "EW",
+          "south_m": 198400.0,
+          "east_range_m": [
+            77200.0,
+            77392.0
+          ]
+        },
+        {
+          "axis": "NS",
+          "east_m": 77312.0,
+          "south_range_m": [
+            198384.0,
+            198512.0
+          ]
+        }
       ],
       "poses": [
-        { "id": "foot", "east_m": 77312, "south_m": 198400, "agl_m": 1.7, "yaw_deg": 270, "pitch_deg": 22, "fov_deg": 55 },
-        { "id": "slope", "east_m": 77312, "south_m": 198400, "agl_m": 1.7, "yaw_deg": 195, "pitch_deg": 4, "fov_deg": 55 },
-        { "id": "ridge", "east_m": 77312, "south_m": 198400, "agl_m": 3.0, "yaw_deg": 0, "pitch_deg": 2, "fov_deg": 55 },
-        { "id": "border", "east_m": 79020, "south_m": 201216, "agl_m": 6.0, "yaw_deg": 90, "pitch_deg": 12, "fov_deg": 55 }
+        {
+          "id": "foot",
+          "east_m": 77312,
+          "south_m": 198400,
+          "agl_m": 1.7,
+          "yaw_deg": 270,
+          "pitch_deg": 22,
+          "fov_deg": 55
+        },
+        {
+          "id": "slope",
+          "east_m": 77312,
+          "south_m": 198400,
+          "agl_m": 1.7,
+          "yaw_deg": 195,
+          "pitch_deg": 4,
+          "fov_deg": 55
+        },
+        {
+          "id": "ridge",
+          "east_m": 77312,
+          "south_m": 198400,
+          "agl_m": 3.0,
+          "yaw_deg": 0,
+          "pitch_deg": 2,
+          "fov_deg": 55
+        },
+        {
+          "id": "border",
+          "east_m": 79020,
+          "south_m": 201216,
+          "agl_m": 6.0,
+          "yaw_deg": 90,
+          "pitch_deg": 12,
+          "fov_deg": 55
+        }
       ],
-      "walk_route_m": [[77312, 198400], [77280, 198400], [77312, 198460], [77312, 198400]]
+      "walk_route_m": [
+        [
+          77312,
+          198400
+        ],
+        [
+          77280,
+          198400
+        ],
+        [
+          77312,
+          198460
+        ],
+        [
+          77312,
+          198400
+        ]
+      ]
     },
     "seed38": {
       "seed": 38,
-      "map_xy": [33.5, 50.0],
-      "world_m": { "east": 85760.0, "south": 128000.0 },
+      "map_xy": [
+        33.5,
+        50.0
+      ],
+      "world_m": {
+        "east": 85760.0,
+        "south": 128000.0
+      },
       "relief_1km_m": 80.96,
       "sharpness_probe_applicable": false,
       "sharpness_reason": "1kmブロック起伏81.0m < 200m適用下限（VPR-011既知回帰斜面、実断面と傾斜分布で比較）",
       "sections": [
-        { "axis": "EW", "south_m": 128000.0, "east_range_m": [85660.0, 85860.0] },
-        { "axis": "NS", "east_m": 85760.0, "south_range_m": [127900.0, 128100.0] }
+        {
+          "axis": "EW",
+          "south_m": 128000.0,
+          "east_range_m": [
+            85660.0,
+            85860.0
+          ]
+        },
+        {
+          "axis": "NS",
+          "east_m": 85760.0,
+          "south_range_m": [
+            127900.0,
+            128100.0
+          ]
+        }
       ],
       "poses": [
-        { "id": "foot", "east_m": 85760, "south_m": 128000, "agl_m": 1.7, "yaw_deg": 0, "pitch_deg": 18, "fov_deg": 55 },
-        { "id": "slope", "east_m": 85760, "south_m": 128000, "agl_m": 1.7, "yaw_deg": 180, "pitch_deg": 6, "fov_deg": 55 },
-        { "id": "ridge", "east_m": 85760, "south_m": 128000, "agl_m": 3.0, "yaw_deg": 90, "pitch_deg": 4, "fov_deg": 55 },
-        { "id": "border", "east_m": 86016, "south_m": 128000, "agl_m": 6.0, "yaw_deg": 270, "pitch_deg": 12, "fov_deg": 55 }
+        {
+          "id": "foot",
+          "east_m": 85760,
+          "south_m": 128000,
+          "agl_m": 1.7,
+          "yaw_deg": 0,
+          "pitch_deg": 18,
+          "fov_deg": 55
+        },
+        {
+          "id": "slope",
+          "east_m": 85760,
+          "south_m": 128000,
+          "agl_m": 1.7,
+          "yaw_deg": 180,
+          "pitch_deg": 6,
+          "fov_deg": 55
+        },
+        {
+          "id": "ridge",
+          "east_m": 85760,
+          "south_m": 128000,
+          "agl_m": 3.0,
+          "yaw_deg": 90,
+          "pitch_deg": 4,
+          "fov_deg": 55
+        },
+        {
+          "id": "border",
+          "east_m": 86016,
+          "south_m": 128000,
+          "agl_m": 6.0,
+          "yaw_deg": 270,
+          "pitch_deg": 12,
+          "fov_deg": 55
+        }
       ],
-      "walk_route_m": [[85760, 128000], [85810, 128000], [86016, 128000], [85760, 128000]]
+      "walk_route_m": [
+        [
+          85760,
+          128000
+        ],
+        [
+          85810,
+          128000
+        ],
+        [
+          86016,
+          128000
+        ],
+        [
+          85760,
+          128000
+        ]
+      ]
     }
   },
   "repro_commands": {
@@ -90,5 +228,6 @@
     "matterhorn_2m": "D:/AI-Runs/VastCore/dem/matterhorn/swissalti3d_2024_2616-1091_2_2056_5728.tif",
     "photo_aligned_gap_owner": "VCQ-026,VCQ-028"
   },
-  "external_evidence_dir": "D:/AI-Runs/VastCore/ground-state/VGS-007"
+  "external_evidence_dir": "D:/AI-Runs/VastCore/ground-state/VGS-007",
+  "run_id": "e79ac9725b404ff49c0c97dde911ab02"
 }
