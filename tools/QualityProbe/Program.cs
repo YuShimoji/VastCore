@@ -142,7 +142,7 @@ namespace Vastcore.RegionMap.Quality
             foreach (var p in points)
             {
                 chunkProbe.Measure(p, mountain[p.Cell]);
-                if (sections) WriteSectionAndStats(region, p, outDir);
+                if (sections) WriteSectionAndStats(region, p, tag, sink, outDir);
                 Console.WriteLine($"  {p.Label} {clock.Elapsed.TotalSeconds:F1}s");
             }
             chunkProbe.WriteEvidence();
@@ -203,7 +203,7 @@ namespace Vastcore.RegionMap.Quality
             return 0;
         }
 
-        private static void WriteSectionAndStats(RegionData region, SamplePoint p, string outDir)
+        private static void WriteSectionAndStats(RegionData region, SamplePoint p, string tag, MeasurementSink sink, string outDir)
         {
             uint seed = unchecked((uint)region.Spec.Seed * 1597334677u + 3812015801u);
             float coarseCell = region.CellMeters;
@@ -215,13 +215,22 @@ namespace Vastcore.RegionMap.Quality
                 return Math.Max(0f, RegionChunkBuilder.DetailHeight(baseH, region.Height, coarse, qx, qy, wx, wy, seed, coarseCell));
             }
 
-            // 東西・南北の各 200 m 断面（2 m 刻み）
+            // P2: 1チャンク単独の生成時間（ms）を計測
+            var planner = new RegionChunkPlanner();
+            var chunkId = planner.ChunkAt(RegionChunkRing.Near, p.EastM, p.SouthM);
+            var swChunk = Stopwatch.StartNew();
+            RegionChunkBuilder.Build(region, planner, chunkId, renderAlbedo: true);
+            swChunk.Stop();
+            double chunkMs = swChunk.Elapsed.TotalMilliseconds;
+            sink.Add("terrain.chunk_build_ms", tag + "/" + p.Label, chunkMs, "ms");
+
+            // P6: 東西・南北の各 ±120 m 断面（2 m 刻み。Seed 49 の EW 77200..77392・NS 198384..198512 を完全に包含）
             var sb = new StringBuilder();
             sb.AppendLine("axis,offset_m,east_m,south_m,height_m,slope_deg");
             foreach (bool eastAxis in new[] { true, false })
             {
                 string axis = eastAxis ? "EW" : "NS";
-                for (int d = -100; d <= 100; d += 2)
+                for (int d = -120; d <= 120; d += 2)
                 {
                     double ex = eastAxis ? p.EastM + d : p.EastM;
                     double sy = eastAxis ? p.SouthM : p.SouthM + d;
@@ -235,7 +244,7 @@ namespace Vastcore.RegionMap.Quality
             }
             File.WriteAllText(Path.Combine(outDir, "section-" + p.Label + ".csv"), sb.ToString(), new UTF8Encoding(false));
 
-            // 1 km 四方（512x512, 2 m 格子）で傾斜分布と 2m -> 8m -> 16m 縮小時の曲率・細部消失を計測
+            // P5: 1 km 四方（512x512, 2 m 格子）で傾斜分布・流路連続・2m->8m->16m 形状別消失を計測
             const int n = 512;
             const float cell = 2f;
             var g2 = new float[n * n];
@@ -262,19 +271,33 @@ namespace Vastcore.RegionMap.Quality
                 int b = deg < 15 ? 0 : deg < 25 ? 1 : deg < 35 ? 2 : deg < 45 ? 3 : deg < 54 ? 4 : 5;
                 bins[b]++;
             }
-            double LapP99(float[] arr, int size, float c)
+            (double lapP99, double ridgeP95, double valleyP95, double steep35, double band1030) MeasureGridFeatures(float[] arr, int size, float c)
             {
                 var laps = new List<float>(size * size);
+                var ridges = new List<float>(size * size / 2);
+                var valleys = new List<float>(size * size / 2);
+                int cnt = 0, st35 = 0;
+                double tan35 = Math.Tan(35.0 * Math.PI / 180.0);
                 for (int y = 1; y < size - 1; y++)
                 for (int x = 1; x < size - 1; x++)
                 {
                     int i = x + y * size;
                     if (arr[i] <= 0f) continue;
-                    laps.Add(Math.Abs((arr[i - 1] + arr[i + 1] + arr[i - size] + arr[i + size] - 4f * arr[i]) / (c * c)));
+                    cnt++;
+                    float lap = (arr[i - 1] + arr[i + 1] + arr[i - size] + arr[i + size] - 4f * arr[i]) / (c * c);
+                    laps.Add(Math.Abs(lap));
+                    if (lap < 0f) ridges.Add(-lap); else if (lap > 0f) valleys.Add(lap);
+                    double gx = (arr[i + 1] - arr[i - 1]) / (2.0 * c);
+                    double gy = (arr[i + size] - arr[i - size]) / (2.0 * c);
+                    if (Math.Sqrt(gx * gx + gy * gy) > tan35) st35++;
                 }
-                if (laps.Count == 0) return 0.0;
-                laps.Sort();
-                return laps[(int)(0.99 * (laps.Count - 1))];
+                laps.Sort(); ridges.Sort(); valleys.Sort();
+                double lp = laps.Count > 0 ? laps[(int)(0.99 * (laps.Count - 1))] : 0.0;
+                double rp = ridges.Count > 0 ? ridges[(int)(0.95 * (ridges.Count - 1))] : 0.0;
+                double vp = valleys.Count > 0 ? valleys[(int)(0.95 * (valleys.Count - 1))] : 0.0;
+                double s35 = cnt > 0 ? st35 / (double)cnt : 0.0;
+                ChunkProbe.Relief(arr, size, c, out _, out double fineRms, out _);
+                return (lp, rp, vp, s35, double.IsNaN(fineRms) ? 0.0 : fineRms);
             }
             float[] Downsample(float[] src, int size, int factor)
             {
@@ -293,17 +316,24 @@ namespace Vastcore.RegionMap.Quality
             }
             float[] g8 = Downsample(g2, n, 4);
             float[] g16 = Downsample(g2, n, 8);
-            double p99_2 = LapP99(g2, n, 2f);
-            double p99_8 = LapP99(g8, n / 4, 8f);
-            double p99_16 = LapP99(g16, n / 8, 16f);
+            var f2 = MeasureGridFeatures(g2, n, 2f);
+            var f8 = MeasureGridFeatures(g8, n / 4, 8f);
+            var f16 = MeasureGridFeatures(g16, n / 8, 16f);
+            double closedBasin = ChunkProbe.ClosedBasinShare(g2, n, 1.0f);
+            double drainageConnected = Math.Max(0.0, 1.0 - closedBasin);
+            double SafeRatio(double a, double b) => b > 1e-6 ? a / b : 0.0;
             string json = string.Format(CultureInfo.InvariantCulture,
-                "{{\n  \"label\": \"{0}\",\n  \"east_m\": {1:F1}, \"south_m\": {2:F1},\n  \"max_slope_deg\": {3:F2},\n  \"slope_bins_share\": [{4:F4}, {5:F4}, {6:F4}, {7:F4}, {8:F4}, {9:F4}],\n  \"lap_p99_2m\": {10:F4}, \"lap_p99_8m\": {11:F4}, \"lap_p99_16m\": {12:F4},\n  \"retention_8m_vs_2m\": {13:F4}, \"retention_16m_vs_2m\": {14:F4}\n}}\n",
-                p.Label, p.EastM, p.SouthM, maxSlope,
+                "{{\n  \"label\": \"{0}\",\n  \"east_m\": {1:F1}, \"south_m\": {2:F1},\n  \"chunk_build_ms\": {3:F2},\n  \"max_slope_deg\": {4:F2},\n  \"drainage_connected_share\": {5:F4},\n  \"slope_bins_share\": [{6:F4}, {7:F4}, {8:F4}, {9:F4}, {10:F4}, {11:F4}],\n  \"lap_p99_2m\": {12:F4}, \"lap_p99_8m\": {13:F4}, \"lap_p99_16m\": {14:F4},\n  \"retention_8m_vs_2m\": {15:F4}, \"retention_16m_vs_2m\": {16:F4},\n  \"ridge_p95_2m\": {17:F4}, \"ridge_p95_8m\": {18:F4}, \"ridge_p95_16m\": {19:F4}, \"ridge_loss_8m\": {20:F4},\n  \"valley_p95_2m\": {21:F4}, \"valley_p95_8m\": {22:F4}, \"valley_p95_16m\": {23:F4}, \"valley_loss_8m\": {24:F4},\n  \"steep35_2m\": {25:F4}, \"steep35_8m\": {26:F4}, \"steep35_16m\": {27:F4}, \"steep35_loss_8m\": {28:F4},\n  \"band_10_30m_rms_2m\": {29:F4}, \"band_10_30m_rms_8m\": {30:F4}, \"band_10_30m_loss_8m\": {31:F4}\n}}\n",
+                p.Label, p.EastM, p.SouthM, chunkMs, maxSlope, drainageConnected,
                 land > 0 ? bins[0] / (double)land : 0, land > 0 ? bins[1] / (double)land : 0,
                 land > 0 ? bins[2] / (double)land : 0, land > 0 ? bins[3] / (double)land : 0,
                 land > 0 ? bins[4] / (double)land : 0, land > 0 ? bins[5] / (double)land : 0,
-                p99_2, p99_8, p99_16,
-                p99_2 > 1e-6 ? p99_8 / p99_2 : 0, p99_2 > 1e-6 ? p99_16 / p99_2 : 0);
+                f2.lapP99, f8.lapP99, f16.lapP99,
+                SafeRatio(f8.lapP99, f2.lapP99), SafeRatio(f16.lapP99, f2.lapP99),
+                f2.ridgeP95, f8.ridgeP95, f16.ridgeP95, 1.0 - SafeRatio(f8.ridgeP95, f2.ridgeP95),
+                f2.valleyP95, f8.valleyP95, f16.valleyP95, 1.0 - SafeRatio(f8.valleyP95, f2.valleyP95),
+                f2.steep35, f8.steep35, f16.steep35, 1.0 - SafeRatio(f8.steep35, f2.steep35),
+                f2.band1030, f8.band1030, 1.0 - SafeRatio(f8.band1030, f2.band1030));
             File.WriteAllText(Path.Combine(outDir, "slope-downsample-" + p.Label + ".json"), json, new UTF8Encoding(false));
         }
     }

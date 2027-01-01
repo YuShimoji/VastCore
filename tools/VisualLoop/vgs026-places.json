@@ -75,11 +75,20 @@
   },
   "repro_commands": {
     "build": "dotnet build tools/QualityProbe/QualityProbe.csproj -c Release -p:QpTfm=net10.0 -v q -nologo",
-    "seed9_current": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 9 --modern --water --streets --relief 1 --sections --at \"16.57,28.10;84.62,27.91;16.66,71.21;25.02,73.34;69.17,65.07\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed9-current",
-    "seed9_optA": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 9 --modern --water --streets --relief 1 --erosion-filter --sections --at \"16.57,28.10;84.62,27.91;16.66,71.21;25.02,73.34;69.17,65.07\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed9-optA",
-    "seed9_optB": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 9 --modern --water --streets --relief 1 --mid --set Mid.MultiFlow=1 --sections --at \"16.57,28.10;84.62,27.91;16.66,71.21;25.02,73.34;69.17,65.07\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed9-optB",
-    "seed49_optA": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 49 --modern --water --streets --relief 1 --erosion-filter --sections --at \"30.2,77.5\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed49-optA",
-    "seed38_optA": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 38 --modern --water --streets --relief 1 --erosion-filter --sections --at \"33.50,50.00\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed38-optA"
+    "seed9_current": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 9 --modern --water --streets --relief 1 --commit HEAD --sections --at \"16.57,28.10;84.62,27.91;16.66,71.21;25.02,73.34;69.17,65.07\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed9-current",
+    "seed9_optA": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 9 --modern --water --streets --relief 1 --commit HEAD --erosion-filter --sections --at \"16.57,28.10;84.62,27.91;16.66,71.21;25.02,73.34;69.17,65.07\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed9-optA",
+    "seed9_optB": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 9 --modern --water --streets --relief 1 --commit HEAD --mid --set Mid.MultiFlow=1 --sections --at \"16.57,28.10;84.62,27.91;16.66,71.21;25.02,73.34;69.17,65.07\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed9-optB",
+    "seed49_current": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 49 --modern --water --streets --relief 1 --commit HEAD --sections --at \"30.2,77.5\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed49-current",
+    "seed49_optA": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 49 --modern --water --streets --relief 1 --commit HEAD --erosion-filter --sections --at \"30.2,77.5\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed49-optA",
+    "seed49_optB": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 49 --modern --water --streets --relief 1 --commit HEAD --mid --set Mid.MultiFlow=1 --sections --at \"30.2,77.5\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed49-optB",
+    "seed38_current": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 38 --modern --water --streets --relief 1 --commit HEAD --sections --at \"33.50,50.00\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed38-current",
+    "seed38_optA": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 38 --modern --water --streets --relief 1 --commit HEAD --erosion-filter --sections --at \"33.50,50.00\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed38-optA",
+    "seed38_optB": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 38 --modern --water --streets --relief 1 --commit HEAD --mid --set Mid.MultiFlow=1 --sections --at \"33.50,50.00\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed38-optB"
+  },
+  "real_dem_reference": {
+    "rigi_2m": "D:/AI-Runs/VastCore/dem/rigi/swissalti3d_2026_2679-1212_2_2056_5728.tif",
+    "matterhorn_2m": "D:/AI-Runs/VastCore/dem/matterhorn/swissalti3d_2024_2616-1091_2_2056_5728.tif",
+    "photo_aligned_gap_owner": "VCQ-026,VCQ-028"
   },
   "external_evidence_dir": "D:/AI-Runs/VastCore/ground-state/VGS-007"
 }
