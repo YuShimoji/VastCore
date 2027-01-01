@@ -393,6 +393,37 @@ namespace Vastcore.RegionMap.Quality
                 heatmap.Count > 0 && lookup.NearestEntity != null && floatIssue != null && fixedFloat && floatResolved && undoneAutoFix == 1,
                 "heatmapCells=" + heatmap.Count + ",fixed=" + fixedFloat + ",resolved=" + floatResolved + ",reverted=" + undoneAutoFix));
 
+            // 13. VTE-004: 通常 Player チャンク生成（RegionChunkBuilder.Build）への編集反映・境界外不変・解除復帰
+            var planner = new RegionChunkPlanner();
+            var idWest = planner.ChunkAt(RegionChunkRing.Near, 77310.0, 198400.0);
+            var idEast = planner.ChunkAt(RegionChunkRing.Near, 77314.0, 198400.0);
+            RegionChunkBuilder.ActiveEditSession = null;
+            RegionChunkData baseWest = RegionChunkBuilder.Build(seed49Region, planner, idWest, renderAlbedo: false);
+            RegionChunkData baseEast = RegionChunkBuilder.Build(seed49Region, planner, idEast, renderAlbedo: false);
+            float baseHAtEdit = baseEast.HeightAt(77312.0, 198400.0);
+            float baseHOutside = baseWest.HeightAt(77200.0, 198400.0);
+
+            RegionChunkBuilder.ActiveEditSession = session;
+            RegionChunkData editWest = RegionChunkBuilder.Build(seed49Region, planner, idWest, renderAlbedo: false);
+            RegionChunkData editEast = RegionChunkBuilder.Build(seed49Region, planner, idEast, renderAlbedo: false);
+            float editHAtEdit = editEast.HeightAt(77312.0, 198400.0);
+            float editHAtWestSeam = editWest.HeightAt(77312.0, 198400.0);
+            float editHOutside = editWest.HeightAt(77200.0, 198400.0);
+            RegionChunkBuilder.ActiveEditSession = null;
+
+            RegionChunkData restoredEast = RegionChunkBuilder.Build(seed49Region, planner, idEast, renderAlbedo: false);
+            float restoredH = restoredEast.HeightAt(77312.0, 198400.0);
+
+            float seamDiff = Math.Abs(editHAtEdit - editHAtWestSeam);
+            float outDiff = Math.Abs(editHOutside - baseHOutside);
+            float restoreDiff = Math.Abs(restoredH - baseHAtEdit);
+            checks.Add(("vte004_player_chunk_overlay_seam_and_restore",
+                (editHAtEdit - baseHAtEdit) > 1.0f && seamDiff < 1e-4f && outDiff < 1e-4f && restoreDiff < 1e-4f,
+                "deltaAt77312=" + (editHAtEdit - baseHAtEdit).ToString("F3", CultureInfo.InvariantCulture) +
+                ",seamDiff=" + seamDiff.ToString("G", CultureInfo.InvariantCulture) +
+                ",outDiff=" + outDiff.ToString("G", CultureInfo.InvariantCulture) +
+                ",restoreDiff=" + restoreDiff.ToString("G", CultureInfo.InvariantCulture)));
+
             // 断面 CSV と編集ドキュメント JSON と検証レポート JSON を保存
             WriteCrossSectionCsv(Path.Combine(outDir, "seed49_section_baseline.csv"), baselineSection);
             WriteCrossSectionCsv(Path.Combine(outDir, "seed49_section_edited.csv"), secOrig);

@@ -54,6 +54,15 @@ namespace Vastcore.RegionMap
             return 0f;
         }
 
+        private static string TerrainEditArgument()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i + 1 < args.Length; i++)
+                if (args[i] == "-terrainEdit" && !string.IsNullOrWhiteSpace(args[i + 1]))
+                    return args[i + 1];
+            return null;
+        }
+
         internal IEnumerable<RegionChunkView> LoadedViews { get { return _loaded.Values; } }
         public int PendingBuildCount { get { return _inFlight.Count + _buildOrder.Count + _scheduledCoverage.Count + _propUploads.Count; } }
         /// <summary>直近の TickStreaming がメインスレッドで使った時間（ms）。</summary>
@@ -208,6 +217,21 @@ namespace Vastcore.RegionMap
             }
             RegionChunkBuilder.WaterChannels = RegionWaterView.Enabled;
             RegionChunkBuilder.ExtraRelief = TerrainReliefArgument();
+            RegionChunkBuilder.ActiveEditSession = null;
+            string editJsonPath = TerrainEditArgument();
+            if (!string.IsNullOrEmpty(editJsonPath) && System.IO.File.Exists(editJsonPath))
+            {
+                try
+                {
+                    var adapter = new TerrainEditor.RegionTerrainEditWorldAdapter(region);
+                    RegionChunkBuilder.ActiveEditSession = TerrainEditor.TerrainEditSession.ImportJson(
+                        adapter, System.IO.File.ReadAllText(editJsonPath));
+                }
+                catch (Exception ex)
+                {
+                    UnityEngine.Debug.LogWarning("[VastCore TerrainEditor] Failed to load -terrainEdit: " + ex.Message);
+                }
+            }
             // 探索版の起伏：町・空港・幹線の周りは足さない。5 km の高低差の表は最初のチャンクの前に作っておく
             RegionChunkBuilder.ReliefMask = RegionChunkBuilder.ExtraRelief > 0f
                 ? RegionChunkBuilder.DevelopmentReliefMask(region.Development) : null;

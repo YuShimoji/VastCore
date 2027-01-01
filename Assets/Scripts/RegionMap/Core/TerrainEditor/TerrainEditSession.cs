@@ -365,6 +365,75 @@ namespace Vastcore.RegionMap.TerrainEditor
         public TerrainEditSample SampleAt(double eastM, double southM, TerrainEditCommand previewExtra = null)
         {
             TerrainEditSample sample = _world.SampleBaseAt(eastM, southM);
+            ApplyOverlayToSample(ref sample, previewExtra);
+            return sample;
+        }
+
+        /// <summary>
+        /// RegionChunkBuilder.DetailHeight から再帰なしで呼ぶための高速標高オーバーレイ。
+        /// 編集範囲外は O(N) 境界チェックのみで即座に baseHeightM を返す。
+        /// </summary>
+        public float ApplyOverlayHeight(double eastM, double southM, float baseHeightM)
+        {
+            if (_doc.Commands.Count == 0) return baseHeightM;
+            bool anyHit = false;
+            for (int i = 0; i < _doc.Commands.Count; i++)
+            {
+                TerrainEditCommand c = _doc.Commands[i];
+                if (c.Enabled && c.Bounds.ContainsExpanded(eastM, southM)) { anyHit = true; break; }
+            }
+            if (!anyHit) return baseHeightM;
+
+            var sample = new TerrainEditSample
+            {
+                EastM = eastM,
+                SouthM = southM,
+                BaseHeightM = baseHeightM,
+                HeightM = baseHeightM,
+                BedrockM = baseHeightM,
+                SoilM = 1.0f,
+                DebrisM = 0.0f,
+                Exposure = 0.0f,
+                Wetness = 0.5f,
+                VegetationDensityMultiplier = 1f,
+                SurfaceFace = TerrainEditSurfaceFace.Ground,
+                LastCommandId = "",
+            };
+            ApplyOverlayToSample(ref sample, null);
+            return Math.Max(0.1f, sample.HeightM);
+        }
+
+        /// <summary>既存の RegionSurfaceState に編集オーバーレイ（土厚・岩屑・露出・地質）を非破壊反映する。</summary>
+        public void ApplyOverlaySurface(double eastM, double southM, ref RegionSurfaceState state)
+        {
+            if (_doc.Commands.Count == 0) return;
+            var sample = new TerrainEditSample
+            {
+                EastM = eastM,
+                SouthM = southM,
+                BaseHeightM = state.Bedrock,
+                HeightM = state.Bedrock,
+                BedrockM = state.Bedrock,
+                SoilM = state.Soil,
+                DebrisM = state.Debris,
+                Exposure = state.Exposure,
+                Wetness = state.Wetness,
+                Lithology = state.Lithology,
+                VegetationDensityMultiplier = 1f,
+                SurfaceFace = TerrainEditSurfaceFace.Ground,
+                LastCommandId = "",
+            };
+            ApplyOverlayToSample(ref sample, null);
+            state.Bedrock = sample.BedrockM;
+            state.Soil = sample.SoilM;
+            state.Debris = sample.DebrisM;
+            state.Exposure = sample.Exposure;
+            state.Wetness = sample.Wetness;
+            state.Lithology = sample.Lithology;
+        }
+
+        private void ApplyOverlayToSample(ref TerrainEditSample sample, TerrainEditCommand previewExtra)
+        {
             for (int i = 0; i < _doc.Commands.Count; i++)
             {
                 TerrainEditCommand cmd = _doc.Commands[i];
@@ -373,7 +442,6 @@ namespace Vastcore.RegionMap.TerrainEditor
             }
             if (previewExtra != null && previewExtra.Enabled)
                 ApplySurfaceCommand(ref sample, previewExtra);
-            return sample;
         }
 
         private void ApplySurfaceCommand(ref TerrainEditSample sample, TerrainEditCommand cmd)

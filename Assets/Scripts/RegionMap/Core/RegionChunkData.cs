@@ -242,6 +242,12 @@ namespace Vastcore.RegionMap
         }
 
         /// <summary>
+        /// 共通地形・地質エディター（VTE-004）のアクティブ編集オーバーレイ。
+        /// 既定は null（従来の生成とビット単位で完全一致）。
+        /// </summary>
+        public static TerrainEditor.TerrainEditSession ActiveEditSession;
+
+        /// <summary>
         /// 近景のチャンクで、2D の地図と同じ街路を立体の道路（車道・縁石・側溝・歩道・標示）にし、その下の地形を道路の高さへ下げるか。
         /// 地域探索では <c>RegionChunkStreamer</c> が起動引数 <c>-regionStreets</c> から決める。Unity での確認が済むまでは既定で切る。
         /// </summary>
@@ -973,7 +979,9 @@ namespace Vastcore.RegionMap
                 }
             }
             height = Math.Max(0.1f, height);
-            return midShare > 0f ? height + (midHeight - height) * midShare : height;
+            float resolved = midShare > 0f ? height + (midHeight - height) * midShare : height;
+            TerrainEditor.TerrainEditSession editSession = ActiveEditSession;
+            return editSession != null ? editSession.ApplyOverlayHeight(worldX, worldY, resolved) : resolved;
         }
 
         // 全距離で同じ位置を歪めて双三次で読む。流量の尖った値が格子状の緑の塊にならないようにする（VCQ-001）。
