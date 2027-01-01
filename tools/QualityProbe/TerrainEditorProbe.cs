@@ -364,7 +364,7 @@ namespace Vastcore.RegionMap.Quality
                 shape.SoilM == baseline.SoilM && shape.Exposure == baseline.Exposure &&
                 cover.HeightM == baseline.HeightM && cover.BedrockM == baseline.BedrockM &&
                 cover.SoilM == baseline.SoilM && cover.Exposure > baseline.Exposure &&
-                linked.HeightM > baseline.HeightM && linked.Exposure == cover.Exposure && linked.SoilM <= baseline.SoilM,
+                linked.HeightM > baseline.HeightM && linked.Exposure > baseline.Exposure && linked.Wetness != baseline.Wetness && linked.SoilM <= baseline.SoilM,
                 $"height={baseline.HeightM}/{shape.HeightM}/{cover.HeightM}/{linked.HeightM}," +
                 $"exposure={baseline.Exposure}/{cover.Exposure},soil={baseline.SoilM}/{linked.SoilM}"));
 
@@ -715,6 +715,107 @@ namespace Vastcore.RegionMap.Quality
                 checks.Add(("vte003_edge_tombstone",fade && removed && deletionHeld && clear && library.TryGetProp(mix[0],out _) && library.TryGetProp(mix[1],out _),
                     $"fade={fade},deleted={removed},after={survivors.Count},kept={deletionHeld},protected={clear}"));
             }
+            var geology = new TerrainEditSession(world);
+            TerrainEditSample Rock(string key)
+            {
+                var c=lineLedge.Clone();
+                foreach (var name in new[]{"Massive","Layered","Friable"}) c.Parameters["lithology"+name]=key==name?1:0;
+                return geology.SampleAt(77312,198400,c);
+            }
+            var hard=Rock("Massive"); var layered=Rock("Layered"); var soft=Rock("Friable");
+            checks.Add(("vte002_lithology_response",hard.BedrockM>layered.BedrockM && layered.BedrockM>soft.BedrockM &&
+                hard.HeightM>soft.HeightM && hard.DebrisM<soft.DebrisM && hard.Exposure>soft.Exposure && soft.Wetness>hard.Wetness,
+                $"rock={hard.BedrockM}/{layered.BedrockM}/{soft.BedrockM},wet={hard.Wetness}/{soft.Wetness}"));
+            var sections=new List<TerrainEditCrossSection>();
+            var reports=new List<TerrainEditLodContourReport>();
+            foreach(string mode in new[]{"shape","exposure","coupled"})
+            {
+                var cmd=lineLedge.Clone(); cmd.StringParameters["ledgeMode"]=mode;
+                var test=new TerrainEditSession(world);
+                if(!test.Commit(cmd,out _)) throw new InvalidOperationException("section");
+                sections.Add(test.SampleCrossSection(77200,198400,77392,198400,97));
+                reports.Add(TerrainEditGeologyAndDig.AnalyzeLodContours(test,77200,77392,198400));
+            }
+            int affected=0,errors=0;
+            for(int i=0;i<97;i++)
+            {
+                var a=sections[0].Samples[i]; var b=sections[1].Samples[i]; var c=sections[2].Samples[i];
+                var raw=world.SampleBaseAt(a.EastM,a.SouthM);
+                if(a.HeightM!=raw.HeightM) affected++;
+                if(a.SoilM!=raw.SoilM || a.DebrisM!=raw.DebrisM || a.Exposure!=raw.Exposure || a.Wetness!=raw.Wetness ||
+                    b.HeightM!=raw.HeightM || b.BedrockM!=raw.BedrockM || c.SoilM>raw.SoilM) errors++;
+            }
+            checks.Add(("vte002_section_material_vs_normal",affected>5 && errors==0 && reports[0].MaxNormalChange>0 &&
+                reports[0].MaxExposureChange==0 && reports[1].MaxNormalChange==0 && reports[1].MaxExposureChange>0 &&
+                reports[2].MaxNormalChange>0 && reports[2].MaxExposureChange>0 &&
+                (reports[2].FarPeakShiftM<=23.25 || reports[2].FarFeatureLost),
+                $"affected={affected},errors={errors},width={reports[2].NearWidthM}/{reports[2].MidWidthM}/{reports[2].FarWidthM},shift={reports[2].FarPeakShiftM},lost={reports[2].FarFeatureLost},wide={reports[2].FarWidened}"));
+            var smooth = new TerrainEditCommand { Kind=TerrainEditOperationKind.Sculpt,CommandId="smooth",
+                StringParameters={["sculptMode"]="smooth"},Parameters={["strength"]=1},Bounds=TerrainEditBounds.FromCircle(77312,198400,32) };
+            geology.Commit(lineLedge,out _);
+            float mean=(geology.SampleAt(77310,198400).HeightM+geology.SampleAt(77314,198400).HeightM+
+                geology.SampleAt(77312,198398).HeightM+geology.SampleAt(77312,198402).HeightM)*0.25f;
+            float startHeight=geology.SampleAt(77312,198400).HeightM;
+            bool smoothOk=geology.Commit(smooth,out _) && Math.Abs(mean-geology.SampleAt(77312,198400).HeightM)<1e-5 &&
+                mean!=startHeight && geology.Undo() && geology.SampleAt(77312,198400).HeightM==startHeight;
+            checks.Add(("vte002_smooth_neighbors",smoothOk,$"before={startHeight},mean={mean}"));
+            var drainage=new TerrainEditSession(world);
+            var basin=new TerrainEditCommand {CommandId="basin",Kind=TerrainEditOperationKind.Sculpt,Parameters={["deltaHeightM"]=2}};
+            bool safe=false;
+            for(int r=512;r<=8192;r*=2)
+            {
+                basin.Bounds=TerrainEditBounds.FromCircle(77312,198400,r);
+                if(!world.CrossesWatershed(basin.Bounds)) continue;
+                safe=drainage.Commit(basin,out var warning) && warning.CrossesWatershed &&
+                    drainage.SampleAt(77312,198400).HeightM>baseline.HeightM && drainage.UndoCommand("basin") &&
+                    drainage.SampleAt(77312,198400).HeightM==baseline.HeightM;
+                break;
+            }
+            checks.Add(("vte002_watershed_revert",safe,$"span={basin.Bounds.WidthM},undo={safe}"));
+            bool oldState=RegionSurfaceState.Enabled,oldLayers=RegionChunkBuilder.MultilayerTerrain;
+            try
+            {
+                RegionSurfaceState.Enabled=true;
+                foreach(bool layers in new[]{false,true})
+                {
+                    RegionChunkBuilder.MultilayerTerrain=layers;
+                    var ctx=new TerrainEditSession(new RegionTerrainEditWorldAdapter(seed49Region));
+                    var cmd=lineLedge.Clone();cmd.StringParameters["ledgeMode"]="shape";cmd.TargetParentRevision=ctx.BaseWorldFingerprint;
+                    if(!ctx.Commit(cmd,out _)) throw new InvalidOperationException("shape");
+                    var broad=cmd.Clone();
+                    broad.CommandId="wide-shape";
+                    broad.Bounds=TerrainEditBounds.FromCircle(77312,198400,95);
+                    broad.Parameters.Remove("startEastM");
+                    broad.Parameters.Remove("endEastM");
+                    if(!ctx.Commit(broad,out _)) throw new InvalidOperationException("wide shape");
+                    foreach(var ring in new[]{RegionChunkRing.Near,RegionChunkRing.Far})
+                    {
+                        var slot=planner.ChunkAt(ring,77312,198400);
+                        RegionChunkBuilder.ActiveEditSession=null;
+                        var raw=RegionChunkBuilder.Build(seed49Region,planner,slot,renderAlbedo:false);
+                        RegionChunkBuilder.ActiveEditSession=ctx;
+                        var changed=RegionChunkBuilder.Build(seed49Region,planner,slot,renderAlbedo:false);
+                        RegionChunkBuilder.ActiveEditSession=null;
+                        int leaks=0,hits=0;
+                        float maxError=0;
+                        var a=raw.TerrainData; var b=changed.TerrainData;
+                        for(int i=0;i<a.Height.Length;i++)
+                        {
+                            if(a.Height[i]!=b.Height[i])
+                            {
+                                hits++;
+                                var expected=ctx.SampleAt(raw.MinEastM+(i%raw.Resolution)*(double)raw.CellMeters,
+                                    raw.MinSouthM+(i/raw.Resolution)*(double)raw.CellMeters);
+                                maxError=Math.Max(maxError,Math.Abs(expected.HeightM-b.Height[i]));
+                            }
+                            if(a.Soil[i]!=b.Soil[i] || a.Debris[i]!=b.Debris[i] || a.Wetness[i]!=b.Wetness[i] || a.Exposure[i]!=b.Exposure[i]) leaks++;
+                        }
+                        checks.Add(($"vte002_once_{ring}_{layers}",leaks==0 && hits>0 && maxError<0.001f,
+                            $"heightChanges={hits},materialLeaks={leaks},error={maxError}"));
+                    }
+                }
+            }
+            finally { RegionChunkBuilder.ActiveEditSession=null; RegionSurfaceState.Enabled=oldState; RegionChunkBuilder.MultilayerTerrain=oldLayers; }
             bool allPassed = true;
             var sb = new StringBuilder();
             sb.Append("{\n  \"card\": \"VTE-001\",\n  \"seed\": 49,\n  \"worldFingerprint\": \"")

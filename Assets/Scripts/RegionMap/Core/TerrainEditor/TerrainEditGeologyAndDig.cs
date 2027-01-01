@@ -27,6 +27,9 @@ namespace Vastcore.RegionMap.TerrainEditor
         public float FarRetentionRatio;
         public float MidPeakShiftM;
         public float FarPeakShiftM;
+        public float NearWidthM, MidWidthM, FarWidthM;
+        public bool MidWidened, FarWidened;
+        public float MaxNormalChange, MaxExposureChange;
         public bool MidFeatureLost;
         public bool FarFeatureLost;
         public List<RegionWorldPoint> SimplifiedContourPoints = new List<RegionWorldPoint>();
@@ -165,7 +168,7 @@ namespace Vastcore.RegionMap.TerrainEditor
         /// 地形・地質コマンドの高度な評価（段丘・線分岩棚・走向傾斜・割れ目・地質3種重み・表土と岩屑の連動）。
         /// 境界外では厳密に 0 を返し、範囲外の変化を起こさない。
         /// </summary>
-        public static void ApplyExtendedSurface(ref TerrainEditSample sample, TerrainEditCommand cmd, double baseWeight)
+        public static void ApplyExtendedSurface(ref TerrainEditSample sample, TerrainEditCommand cmd, double baseWeight, float? neighborHeight = null)
         {
             if (baseWeight <= 0.0) return;
 
@@ -186,7 +189,7 @@ namespace Vastcore.RegionMap.TerrainEditor
                 }
                 else if (string.Equals(mode, "smooth", StringComparison.OrdinalIgnoreCase))
                 {
-                    float targetH = (float)cmd.GetParam("targetHeightM", sample.BaseHeightM);
+                    float targetH = neighborHeight ?? throw new InvalidOperationException("Smooth requires neighboring samples");
                     float strength = (float)Math.Max(0.0, Math.Min(1.0, cmd.GetParam("strength", 0.5))) * (float)baseWeight;
                     float dH = (targetH - sample.HeightM) * strength;
                     sample.HeightM += dH;
@@ -246,23 +249,10 @@ namespace Vastcore.RegionMap.TerrainEditor
                     sample.LastCommandId = cmd.CommandId;
                     return;
                 }
-                sample.BedrockM += ledgeHeight;
-                if (mode == "shape")
-                {
-                    sample.HeightM += ledgeHeight;
-                    sample.SurfaceFace = cmd.Face;
-                    sample.LastCommandId = cmd.CommandId;
-                    return;
-                }
-                sample.HeightM += ledgeHeight + skirtDebris * 0.4f;
-                sample.SoilM = Math.Max(0f, sample.SoilM - soilStrip);
-                sample.DebrisM = Math.Min(RegionSurfaceState.MaxDebrisMeters, sample.DebrisM + skirtDebris);
-                sample.Exposure = RegionNoise.Clamp01(sample.Exposure + exposureBoost);
-
                 // 地質3種の重み更新（指定がある場合のみ正規化してブレンド）
-                if (cmd.Parameters.ContainsKey("lithologyLayered") ||
+                if (mode == "coupled" && (cmd.Parameters.ContainsKey("lithologyLayered") ||
                     cmd.Parameters.ContainsKey("lithologyMassive") ||
-                    cmd.Parameters.ContainsKey("lithologyFriable"))
+                    cmd.Parameters.ContainsKey("lithologyFriable")))
                 {
                     float w = (float)Math.Min(1.0, weight);
                     float m = (float)Math.Max(0.0, cmd.GetParam("lithologyMassive", sample.Lithology.Massive));
@@ -272,6 +262,12 @@ namespace Vastcore.RegionMap.TerrainEditor
                     if (sum > 1e-4f)
                     {
                         m /= sum; l /= sum; f /= sum;
+                        // Massive rock keeps relief. Friable rock supplies the apron and retains moisture.
+                        float resistance = m - f;
+                        ledgeHeight *= 1 + w*(0.22f*resistance + 0.06f*l);
+                        soilStrip *= 1 + w*(0.12f*resistance - 0.12f*l);
+                        exposureBoost *= 1 + w*(0.12f*resistance - 0.06f*l);
+                        skirtDebris += w*(0.18f*f + 0.05f*l);
                         sample.Lithology = new RegionLithologyWeights
                         {
                             Massive = sample.Lithology.Massive + (m - sample.Lithology.Massive) * w,
@@ -280,6 +276,21 @@ namespace Vastcore.RegionMap.TerrainEditor
                         };
                     }
                 }
+
+                sample.BedrockM += ledgeHeight;
+                if (mode == "shape")
+                {
+                    sample.HeightM += ledgeHeight;
+                    sample.SurfaceFace = cmd.Face;
+                    sample.LastCommandId = cmd.CommandId;
+                    return;
+                }
+                sample.Wetness = RegionNoise.Clamp01(sample.Wetness * (1 - 0.28f * exposureBoost)
+                    + (1 - sample.Wetness) * (0.35f * skirtDebris + 0.025f * sample.Lithology.Friable * (float)weight));
+                sample.HeightM += ledgeHeight + skirtDebris * 0.4f;
+                sample.SoilM = Math.Max(0f, sample.SoilM - soilStrip);
+                sample.DebrisM = Math.Min(RegionSurfaceState.MaxDebrisMeters, sample.DebrisM + skirtDebris);
+                sample.Exposure = RegionNoise.Clamp01(sample.Exposure + exposureBoost);
 
                 sample.SurfaceFace = cmd.Face;
                 sample.LastCommandId = cmd.CommandId;
@@ -362,6 +373,30 @@ namespace Vastcore.RegionMap.TerrainEditor
                 MidFeatureLost = nearPeak > 0.25f && midRatio < 0.5f,
                 FarFeatureLost = nearPeak > 0.25f && farRatio < 0.35f,
             };
+
+            float Width(TerrainEditCrossSection sec, float peak)
+            {
+                if (peak < 0.01f) return 0;
+                int count = sec.Samples.FindAll(v => Math.Abs(v.HeightDeltaM) >= peak*0.5f).Count;
+                return (float)(count*span/(sec.Samples.Count-1));
+            }
+            report.NearWidthM = Width(near,nearPeak);
+            report.MidWidthM = Width(mid,midPeak);
+            report.FarWidthM = Width(far,farPeak);
+            report.MidWidened = report.MidWidthM > report.NearWidthM*1.25f + 2;
+            report.FarWidened = report.FarWidthM > report.NearWidthM*1.25f + 2;
+            report.MidFeatureLost |= nearPeak > 0.25f && report.MidPeakShiftM > 6;
+            report.FarFeatureLost |= nearPeak > 0.25f && report.FarPeakShiftM > 23.25;
+            for (int i=1; i<near.Samples.Count; i++)
+            {
+                var p = near.Samples[i-1];
+                var q = near.Samples[i];
+                double dx = Math.Abs(q.EastM-p.EastM);
+                double turn = Math.Atan2(q.HeightM-p.HeightM,dx) - Math.Atan2(q.BaseHeightM-p.BaseHeightM,dx);
+                report.MaxNormalChange = Math.Max(report.MaxNormalChange,(float)Math.Abs(turn));
+                report.MaxExposureChange = Math.Max(report.MaxExposureChange,
+                    Math.Abs(q.Exposure-session.BaseSample(q.EastM,q.SouthM).Exposure));
+            }
 
             // 代表簡略輪郭（変化量が閾値を超える近景頂点を間引いて返す）
             for (int i = 0; i < near.Samples.Count; i += 4)

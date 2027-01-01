@@ -481,7 +481,7 @@ namespace Vastcore.RegionMap
             {
                 WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
                 float baseH = SampleCoarseHeight(coarseHeight, coarse, qx, qy);
-                return DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed, coarseCell, region);
+                return DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed, coarseCell, region, applyEdit: false);
             }
             float HeightAt(double worldX, double worldY, float sampleCell)
             {
@@ -496,7 +496,7 @@ namespace Vastcore.RegionMap
             sampleDetailHeight = HeightAt;
             sampleOutside = (x, y) => HeightAt(minEastM + x * (double)cell, minSouthM + y * (double)cell, cell);
             bool useState = (RegionSurfaceState.Enabled || MultilayerTerrain) && data.MesaContactHeight == null;
-            float[] bedrockHeights = useState && window != null ? new float[n * n] : height;
+            float[] bedrockHeights = useState && (window != null || ActiveEditSession != null) ? new float[n * n] : height;
             float step = RegionSurfaceState.StencilStepMeters;
             float stepRatio = step / cell;
             int stepCells = (int)Math.Round(stepRatio);
@@ -529,7 +529,8 @@ namespace Vastcore.RegionMap
                     area[idx] = coarseArea[src];
 
                     float h = DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed, coarseCell, region);
-                    if (bedrockHeights != height) bedrockHeights[idx] = h;
+                    if (bedrockHeights != height)
+                        bedrockHeights[idx] = ActiveEditSession == null ? h : BedrockHeightAt(worldX,worldY);
                     if (window != null)
                     {
                         RegionWaterKind kind = RegionDetailBuilder.SampleWater(window, qx, qy, cell, ref h,
@@ -1095,6 +1096,9 @@ namespace Vastcore.RegionMap
             float[] groundSlope = data.FarGroundSlope = new float[n * n];
             for (int i = 0; i < groundSlope.Length; i++) groundSlope[i] = float.NaN;
             bool useStateFar = RegionSurfaceState.Enabled;
+            Func<double,double,float> materialHeight = heightAt;
+            if (useStateFar && ActiveEditSession != null)
+                materialHeight = new RegionDetailGroundSampler(region).UneditedHeightAt;
             if (useStateFar)
             {
                 data.Exposure = new float[n * n];
@@ -1114,7 +1118,7 @@ namespace Vastcore.RegionMap
                     double worldX = minEastM + x * (double)cell;
                     WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
                     float baseH = SampleCoarseHeight(region.Height, coarse, qx, qy);
-                    float h = DetailHeight(baseH, region.Height, coarse, qx, qy, worldX, worldY, seed, coarseCell);
+                    float h = DetailHeight(baseH, region.Height, coarse, qx, qy, worldX, worldY, seed, coarseCell, region);
                     data.Height[idx] = h;
                     float ground = h;
                     SampleGroundClimate(region, worldX, worldY, seed, qx, qy,
@@ -1138,7 +1142,7 @@ namespace Vastcore.RegionMap
                     data.Area[idx] = region.Area[src];
                     if (useStateFar && h > 0f && data.LakeDepth[idx] <= 0f)
                     {
-                        RegionSurfaceState st = RegionSurfaceState.EvaluateAt(region, worldX, worldY, heightAt, out _);
+                        RegionSurfaceState st = RegionSurfaceState.EvaluateAt(region, worldX, worldY, materialHeight, out _);
                         TerrainEditor.TerrainEditSession editOverlay = ActiveEditSession;
                         if (editOverlay != null) editOverlay.ApplyOverlaySurface(worldX, worldY, ref st);
                         float qExp = RegionSurfaceState.QuantizeRock(st.Exposure);

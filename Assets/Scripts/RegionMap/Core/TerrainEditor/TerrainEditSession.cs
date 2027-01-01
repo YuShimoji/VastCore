@@ -64,6 +64,27 @@ namespace Vastcore.RegionMap.TerrainEditor
             return "world_" + TerrainEditDeterministicId.Hash64(sb.ToString()).ToString("x16", CultureInfo.InvariantCulture);
         }
 
+        // Trace existing drainage only. Never rewrite the regional water graph.
+        internal bool CrossesWatershed(TerrainEditBounds b)
+        {
+            var next = _region.Downstream;
+            if (next == null) return false;
+            int n = _region.Resolution;
+            int Cell(double v) => Math.Max(0, Math.Min(n-1,(int)Math.Floor(v/_region.CellMeters)));
+            int outlet = -1;
+            for (int z=Cell(b.MinSouthM-b.MarginM); z<=Cell(b.MaxSouthM+b.MarginM); z++)
+            for (int x=Cell(b.MinEastM-b.MarginM); x<=Cell(b.MaxEastM+b.MarginM); x++)
+            {
+                int i=z*n+x;
+                if (_region.Height[i]<=0) continue;
+                for (int k=0; k<next.Length && next[i]>=0 && next[i]!=i && _region.Height[next[i]]>0; k++)
+                    i=next[i];
+                if (outlet>=0 && outlet!=i) return true;
+                outlet=i;
+            }
+            return false;
+        }
+
         public TerrainEditSample SampleBaseAt(double eastM, double southM)
         {
             RegionSurfaceState state = RegionSurfaceState.EvaluateAt(
@@ -140,6 +161,7 @@ namespace Vastcore.RegionMap.TerrainEditor
         public bool ParentVersionMismatch;
         public bool StaleAsyncRejected;
         public int OutOfBoundsChanges;
+        public bool CrossesWatershed;
         public int LockedEntityDisplacements;
         public int ProtectionViolations;
         public TerrainEditBounds DirtyBounds;
@@ -518,19 +540,22 @@ namespace Vastcore.RegionMap.TerrainEditor
             return 1f;
         }
 
+        internal TerrainEditSample BaseSample(double east, double south) => _world.SampleBaseAt(east,south);
+
         private void ApplyOverlayToSample(ref TerrainEditSample sample, TerrainEditCommand previewExtra)
         {
             for (int i = 0; i < _doc.Commands.Count; i++)
             {
                 TerrainEditCommand cmd = _doc.Commands[i];
                 if (!cmd.Enabled) continue;
-                ApplySurfaceCommand(ref sample, cmd);
+                ApplySurfaceCommand(ref sample, cmd, i);
             }
             if (previewExtra != null && previewExtra.Enabled)
-                ApplySurfaceCommand(ref sample, previewExtra);
+                ApplySurfaceCommand(ref sample, previewExtra, _doc.Commands.Count);
         }
 
-        private void ApplySurfaceCommand(ref TerrainEditSample sample, TerrainEditCommand cmd)
+        private void ApplySurfaceCommand(ref TerrainEditSample sample, TerrainEditCommand cmd, int index,
+            Dictionary<(double,double,int),float> cache = null)
         {
             if (!cmd.Bounds.ContainsExpanded(sample.EastM, sample.SouthM))
                 return;
@@ -552,7 +577,23 @@ namespace Vastcore.RegionMap.TerrainEditor
                 case TerrainEditOperationKind.Sculpt:
                 case TerrainEditOperationKind.GeologicalLedge:
                 {
-                    TerrainEditGeologyAndDig.ApplyExtendedSurface(ref sample, cmd, weight);
+                    float? neighbor = null;
+                    if (cmd.Kind == TerrainEditOperationKind.Sculpt &&
+                        string.Equals(cmd.GetStringParam("sculptMode",""),"smooth",StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (cache == null) cache = new Dictionary<(double,double,int),float>();
+                        float Prior(double x,double z)
+                        {
+                            if (cache.TryGetValue((x,z,index),out float previous)) return previous;
+                            var nearby = BaseSample(x,z);
+                            for (int i=0; i<index; i++)
+                                if (_doc.Commands[i].Enabled) ApplySurfaceCommand(ref nearby,_doc.Commands[i],i,cache);
+                            return cache[(x,z,index)] = nearby.HeightM;
+                        }
+                        double e=sample.EastM, s=sample.SouthM;
+                        neighbor = (Prior(e-2,s)+Prior(e+2,s)+Prior(e,s-2)+Prior(e,s+2))*0.25f;
+                    }
+                    TerrainEditGeologyAndDig.ApplyExtendedSurface(ref sample, cmd, weight, neighbor);
                     break;
                 }
                 case TerrainEditOperationKind.SoilDebris:
@@ -562,6 +603,7 @@ namespace Vastcore.RegionMap.TerrainEditor
                     sample.SoilM = Math.Max(0f, Math.Min(RegionSurfaceState.MaxSoilMeters, sample.SoilM + soilDelta));
                     sample.DebrisM = Math.Max(0f, Math.Min(RegionSurfaceState.MaxDebrisMeters, sample.DebrisM + debrisDelta));
                     sample.HeightM += debrisDelta * 0.5f + soilDelta * 0.5f;
+                    sample.Wetness = RegionNoise.Clamp01(sample.Wetness + soilDelta*0.15f + debrisDelta*0.06f);
                     sample.Exposure = RegionNoise.Clamp01(sample.Exposure - (soilDelta + debrisDelta) * 0.4f);
                     sample.LastCommandId = cmd.CommandId;
                     break;
@@ -696,6 +738,13 @@ namespace Vastcore.RegionMap.TerrainEditor
             // v1 の marginM は筆の減衰域。参照だけの余白は筆に加えない。
             read.MarginM += candidate.ReadMarginM;
             report.AffectedChunks = read.GetAffectedChunks();
+            if (_world is RegionTerrainEditWorldAdapter adapter &&
+                (candidate.Kind == TerrainEditOperationKind.Sculpt || candidate.Kind == TerrainEditOperationKind.GeologicalLedge ||
+                 candidate.Kind == TerrainEditOperationKind.SoilDebris) && adapter.CrossesWatershed(candidate.Bounds))
+            {
+                report.CrossesWatershed = true;
+                report.Messages.Add("Watershed crossing: discard preview or undo " + candidate.CommandId);
+            }
             if (candidate.ExpectedRevision >= 0 && candidate.ExpectedRevision != Revision)
             {
                 report.ParentVersionMismatch = true;
