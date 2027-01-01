@@ -3,8 +3,8 @@ id: HK-VC-201
 title: 品質の自動検査を回して、盤の変化を記録する
 status: later
 device: any
-agent: haiku,antigravity
-review: upper
+agent: claude,codex,antigravity,haiku
+review: peer
 depends:
 done_when: `out/HK-VC-201.md` に、実行した commit、fail / warn / pass の数、前回との差、検査の穴、出力のフォルダが書いてある。
 lease_hours: 2
@@ -65,3 +65,4 @@ Status: open
 ## 履歴
 - 2027-01-01T09:28:50Z add agent:recordinator-harvest（docs/haiku/cards/HK-VC-201.md から移した）
 - 2027-01-01T09:28:50Z later full: 着手列が満杯（前の状態 ready）
+- 2027-01-01T12:47:00Z note antigravity-app@J: かんばんトリアージでユニバーサル担当指定（AGENTS.md 2026-12-25）へ統一

@@ -3,8 +3,8 @@ id: HK-VC-108
 title: 地形の起伏の細かさと見える距離の参考値を一次資料で調べる
 status: later
 device: any
-agent: haiku,antigravity
-review: upper
+agent: claude,codex,antigravity,haiku
+review: peer
 depends:
 done_when: 表に、出典の付いた値が少なくとも4行（粗さ3行以上、見える距離1行以上）。
 lease_hours: 2
@@ -62,3 +62,4 @@ Status: open
 ## 履歴
 - 2027-01-01T09:28:50Z add agent:recordinator-harvest（docs/haiku/cards/HK-VC-108.md から移した）
 - 2027-01-01T09:28:50Z later full: 着手列が満杯（前の状態 ready）
+- 2027-01-01T12:47:00Z note antigravity-app@J: かんばんトリアージでユニバーサル担当指定（AGENTS.md 2026-12-25）へ統一

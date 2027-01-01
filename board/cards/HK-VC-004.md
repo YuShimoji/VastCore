@@ -1,10 +1,10 @@
 ---
 id: HK-VC-004
 title: scripts/ の道具を棚卸しする
-status: ready
+status: later
 device: any
-agent: haiku,antigravity
-review: upper
+agent: claude,codex,antigravity,haiku
+review: peer
 depends:
 done_when: `ls scripts` の全ファイルが表か、サブフォルダの行に入っている。
 lease_hours: 2
@@ -15,6 +15,7 @@ blocked_reason:
 question:
 source: haiku-card
 legacy_status: open
+later_reason: put
 ---
 # HK-VC-004 scripts/ の道具を棚卸しする
 
@@ -60,3 +61,4 @@ Status: open
 
 ## 履歴
 - 2027-01-01T09:28:50Z add agent:recordinator-harvest（docs/haiku/cards/HK-VC-004.md から移した）
+- 2027-01-01T12:47:00Z later put: かんばんトリアージでボトルネック外の棚卸しを控えへ移し、ready枠を優先カードへ譲る（agent/review をユニバーサル化）

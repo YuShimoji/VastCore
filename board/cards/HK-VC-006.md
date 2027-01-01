@@ -3,8 +3,8 @@ id: HK-VC-006
 title: 再開時に読む文書の参照切れを洗い出す
 status: later
 device: any
-agent: haiku,antigravity
-review: upper
+agent: claude,codex,antigravity,haiku
+review: peer
 depends:
 done_when: 6本すべてについて、拾った参照の数と無かった数が書かれている。
 lease_hours: 2
@@ -60,3 +60,4 @@ Status: open
 ## 履歴
 - 2027-01-01T09:28:50Z add agent:recordinator-harvest（docs/haiku/cards/HK-VC-006.md から移した）
 - 2027-01-01T09:28:50Z later full: 着手列が満杯（前の状態 ready）
+- 2027-01-01T12:47:00Z note antigravity-app@J: かんばんトリアージでユニバーサル担当指定（AGENTS.md 2026-12-25）へ統一
