@@ -77,9 +77,13 @@ def check_requests(work, view):
                 expected.append(prefix|3)
             expected.append(prefix|row[mode])
         actual=json.loads(dst.read_text())
-        if actual!=expected:
+        shadows=[not r["kit"] and r["casts"] and r[mode]==0 for r in rows]
+        if actual["colourShadows"]!=shadows or actual["keys"]!=expected:
             raise ValueError("draw order, LOD or shadow mismatch")
-        view[mode+"Keys"]=actual
+        view[mode+"Keys"]=actual["keys"]
+        view[mode+"ColourShadows"]=actual["colourShadows"]
+    if view["normalColourShadows"]!=view["restoredColourShadows"]:
+        raise ValueError("colour shadow restoration failed")
 
 
 def run(rev, poses, target):
@@ -128,7 +132,7 @@ def main():
                                   "scripts/quality/evidence.py", "scripts/region-map.ps1", "scripts/exploration-player.ps1"]]))
     inputs["budget"]=dict(radiusM=64,maxProbeDistanceM=160,extraIndividuals=0,drawRange="existing profile",gpuMs=None)
     inputs["common"]={k:v for k,v in inputs.items() if k not in ("source","pending")}
-    inputs["allowedDifferences"]={"withinPair":["localDetail","colourLOD"],"betweenPairs":["revision","dependencies","generated roots","draw keys"]}
+    inputs["allowedDifferences"]={"withinPair":["localDetail","colourLOD","nonKitColourShadowOnAtLOD0"],"betweenPairs":["revision","dependencies","generated roots","draw keys"]}
     versions = {"AB":git("rev-parse", BASE).decode().strip(), "CD":args.candidate}
     inputs["versions"] = {pair:dict(revision=rev, dependencies=ev.fingerprint(
         git("ls-tree","-r",rev,CORE,VIEW,CATALOG,"Assets/Resources/RegionMap3D","Assets/Art/PropRecipes").decode()))
@@ -170,6 +174,9 @@ def main():
         raise ValueError("missing LOD2 coverage")
     if not any(k%4==3 for v in cd for k in v["normalKeys"]):
         raise ValueError("missing shadow coverage")
+    for data in (ab,cd):
+        if not any(v["normalColourShadows"]!=v["detailColourShadows"] for v in data):
+            raise ValueError("missing non-kit shadow transition")
     summary.write_text(json.dumps(pairs,indent=2))
     if not stage.finish(True,pairs=pairs,contrast=contrast):
         raise ValueError("Incomplete receipt")

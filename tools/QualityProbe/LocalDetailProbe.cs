@@ -14,6 +14,7 @@ internal static class LocalDetailProbe
         {
             using var input=JsonDocument.Parse(File.ReadAllText(args[1]));
             var keys=new List<int>();
+            var colourShadows=new List<bool>();
             foreach(var r in input.RootElement.EnumerateArray())
             {
                 int key=RegionLocalDetail.Active.Request(r.GetProperty("idx").GetInt32(),r.GetProperty("slot").GetInt32(),
@@ -22,8 +23,10 @@ internal static class LocalDetailProbe
                     r.GetProperty("kit").GetBoolean(),r.GetProperty("casts").GetBoolean(),out int shadow);
                 if(shadow>=0) keys.Add(shadow);
                 keys.Add(key);
+                colourShadows.Add(RegionLocalDetail.ColourCasts(key & 3,
+                    r.GetProperty("kit").GetBoolean(),r.GetProperty("casts").GetBoolean()));
             }
-            File.WriteAllText(args[2],JsonSerializer.Serialize(keys));
+            File.WriteAllText(args[2],JsonSerializer.Serialize(new {keys,colourShadows}));
             return;
         }
         var kits=new Dictionary<string,JsonElement>();

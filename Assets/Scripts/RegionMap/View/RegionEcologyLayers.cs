@@ -382,7 +382,7 @@ namespace Vastcore.RegionMap
                 Part[] lod = level == 2 ? parts.Lod2 :
                     far && parts.Lod1 != null && parts.Lod1.Length > 0 ? parts.Lod1 : parts.Lod0;
                 ShadowCastingMode shadows = level == KitShadowLevel ? ShadowCastingMode.ShadowsOnly
-                    : _profile.Layers[layer].KeepOutM > 0f && !far && !kit ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                    : RegionLocalDetail.ColourCasts(level, kit, _profile.Layers[layer].KeepOutM > 0f) ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 foreach (Part part in lod) Draw(camera, part, pair.Value, shadows);
             }
             LastDrawnInstances = drawn;

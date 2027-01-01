@@ -32,6 +32,8 @@ namespace Vastcore.RegionMap
         public const float ShadowRange=75f;
 
         // The shadow-only pass is independent of the colour mesh. Level 2 requires both lower meshes.
+        public static bool ColourCasts(int level, bool kit, bool casts) => level == 0 && !kit && casts;
+
         public int Request(int layer,int asset,double east,double south,float distanceSq,
             float level1Sq,float level2Sq,bool hasBoth,bool kit,bool casts,out int shadow)
         {
