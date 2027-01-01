@@ -905,6 +905,49 @@ namespace Vastcore.RegionMap.Editor
                 if(editor._trees.Exists(t=>t.StableId==tree.StableId)) throw new InvalidOperationException("Delete ignored");
                 log.Add($"rule off, undo, delete → {editor._trees.Count}");
                 File.WriteAllText(Path.Combine(path,"deleted.json"),editor._session.ExportJson());
+                var population=RegionEcologyScatter.Build(new RegionEcologyWorld(editor._profile,editor._region).Ground,
+                    editor._profile,RegionChunkRing.Near,tree.EastM-2,tree.SouthM-2,tree.EastM+2,tree.SouthM+2,(uint)editor._seed);
+                var generatedTree=Array.FindAll(population,t=>editor._profile.Layers[t.Layer].Id==tree.LayerRole &&
+                    Math.Abs(t.East-tree.EastM)<0.01 && Math.Abs(t.South-tree.SouthM)<0.01);
+                if(generatedTree.Length!=1) throw new InvalidOperationException("Expected one generated tree");
+                data=RegionChunkBuilder.Build(editor._region,planner,planner.ChunkAt(RegionChunkRing.Near,tree.EastM,tree.SouthM),renderAlbedo:false);
+                void CheckOverride(string label,int generated,int attached)
+                {
+                    int remaining=editor._session.FilterPopulation(generatedTree,editor._profile).Length;
+                    if(remaining!=generated) throw new InvalidOperationException("Wrong population count: "+label);
+                    log.Add($"{label}: generated={remaining}, attached={attached}");
+                    CheckModel(attached);
+                    if(attached==0) return;
+                    var e=editor._session.ResolveEntities().Find(v=>v.StableId==tree.StableId);
+                    var child=root.transform.GetChild(0);
+                    if(child.name!=tree.StableId || Math.Abs(child.localPosition.x-(e.EastM-data.MinEastM))>0.001)
+                        throw new InvalidOperationException("Wrong override transform");
+                }
+                CheckOverride("deleted",0,0);
+                editor.ChangeHistory(false);
+                CheckOverride("regenerated",1,0);
+                foreach(var operation in new[]{ToolMode.Lock,ToolMode.Replace})
+                {
+                    editor.SurveyTrees();
+                    editor.SelectTree(editor._trees.Find(t=>t.StableId==tree.StableId));
+                    editor._toolMode=ToolMode.Move;
+                    editor.ExecuteToolAt(tree.EastM+1,tree.SouthM);
+                    if(editor._pending==null) throw new InvalidOperationException(editor._statusMessage);
+                    string move=editor._pending.Command.CommandId;
+                    editor.CommitPending();
+                    CheckOverride("moved",0,1);
+                    editor._toolMode=operation;
+                    editor._catalogId="nat_grassland_outcrop";
+                    editor.ExecuteToolAt(tree.EastM+1,tree.SouthM);
+                    if(editor._pending==null) throw new InvalidOperationException(editor._statusMessage);
+                    string later=editor._pending.Command.CommandId;
+                    editor.CommitPending();
+                    CheckOverride(operation.ToString(),0,1);
+                    if(!editor._session.UndoCommand(move)) throw new InvalidOperationException("Move undo failed");
+                    CheckOverride(operation+" after undo move",0,1);
+                    if(!editor._session.UndoCommand(later)) throw new InvalidOperationException("Override undo failed");
+                    CheckOverride("restored",1,0);
+                }
                 File.WriteAllLines(Path.Combine(path,"verified.txt"),log);
                 Debug.Log("VTE-004 verified "+string.Join(", ",log));
             }

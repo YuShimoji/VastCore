@@ -391,7 +391,7 @@ namespace Vastcore.RegionMap.TerrainEditor
                     var origin=cmd.GetStringParam("sourceSpecies")!="" ? cmd : PopulationOrigin(cmd.TargetStableId);
                     if(origin!=null)
                     {
-                        var original=new TerrainEditStableEntity { StableId=cmd.TargetStableId, CatalogId=origin.GetStringParam("sourceSpecies"),
+                        var original=new TerrainEditStableEntity { RuleBased=false, StableId=cmd.TargetStableId, CatalogId=origin.GetStringParam("sourceSpecies"),
                             EntityKind=origin.GetStringParam("sourceLayer"), EastM=origin.GetParam("sourceEast",0),
                             SouthM=origin.GetParam("sourceSouth",0), HeightM=(float)origin.GetParam("sourceHeight",0),
                             YawDeg=(float)origin.GetParam("sourceYaw",0), Scale=(float)origin.GetParam("sourceScale",1) };
