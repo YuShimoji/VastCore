@@ -3,7 +3,7 @@
   "card_id": "VGS-007",
   "handoff_to": "VGS-026",
   "frozen_at": "2027-01-01",
-  "code_rev": "61e82164ac68379bcf0e2473f6b7e61c463b7afa",
+  "code_rev": "e36420b753a0f9c295cf111eaf2f9c310c40aff1",
   "relief": 1,
   "resolution": 1024,
   "modern": true,
@@ -229,5 +229,5 @@
     "photo_aligned_gap_owner": "VCQ-026,VCQ-028"
   },
   "external_evidence_dir": "D:/AI-Runs/VastCore/ground-state/VGS-007",
-  "run_id": "e79ac9725b404ff49c0c97dde911ab02"
+  "run_id": "18205f5ef89245baad3fd13c7c60e132"
 }
