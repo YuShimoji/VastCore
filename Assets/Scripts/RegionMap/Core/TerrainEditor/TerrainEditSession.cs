@@ -396,24 +396,9 @@ namespace Vastcore.RegionMap.TerrainEditor
             switch (cmd.Kind)
             {
                 case TerrainEditOperationKind.Sculpt:
-                {
-                    float deltaH = (float)(cmd.GetParam("deltaHeightM", 0.0) * weight);
-                    sample.HeightM += deltaH;
-                    sample.BedrockM += deltaH;
-                    sample.LastCommandId = cmd.CommandId;
-                    break;
-                }
                 case TerrainEditOperationKind.GeologicalLedge:
                 {
-                    float ledgeHeight = (float)(cmd.GetParam("ledgeHeightM", 1.2) * weight);
-                    float soilStrip = (float)(cmd.GetParam("soilStripM", 0.8) * weight);
-                    float exposureBoost = (float)(cmd.GetParam("exposureBoost", 0.65) * weight);
-                    sample.BedrockM += ledgeHeight;
-                    sample.HeightM += ledgeHeight;
-                    sample.SoilM = Math.Max(0f, sample.SoilM - soilStrip);
-                    sample.Exposure = RegionNoise.Clamp01(sample.Exposure + exposureBoost);
-                    sample.SurfaceFace = cmd.Face;
-                    sample.LastCommandId = cmd.CommandId;
+                    TerrainEditGeologyAndDig.ApplyExtendedSurface(ref sample, cmd, weight);
                     break;
                 }
                 case TerrainEditOperationKind.SoilDebris:

@@ -255,6 +255,144 @@ namespace Vastcore.RegionMap.Quality
                 maxOrderOriginDiff < 1e-4f,
                 "maxDiffM=" + maxOrderOriginDiff.ToString("G", CultureInfo.InvariantCulture)));
 
+            // 10. VTE-002: 線分岩棚・段丘・地質重み・近中遠 LOD 輪郭分析・局所掘削 (RegionDigVolume) 接続と床/壁/天井分類
+            var lineLedge = new TerrainEditCommand
+            {
+                CommandId = "cmd-vte002-line-ledge",
+                Author = "human",
+                Layer = TerrainEditLayer.Geology,
+                Kind = TerrainEditOperationKind.GeologicalLedge,
+                Face = TerrainEditSurfaceFace.Bedrock,
+                Bounds = new TerrainEditBounds(77240.0, 77340.0, 198380.0, 198420.0, 6.0),
+                TargetParentRevision = world.BaseWorldFingerprint,
+                Parameters = new Dictionary<string, double>(StringComparer.Ordinal)
+                {
+                    { "startEastM", 77260.0 }, { "startSouthM", 198400.0 },
+                    { "endEastM", 77320.0 }, { "endSouthM", 198400.0 },
+                    { "halfWidthM", 8.0 }, { "ledgeHeightM", 2.2 },
+                    { "strikeDeg", 10.0 }, { "dipDeg", 7.0 }, { "fractureSpacingM", 5.0 },
+                    { "lithologyLayered", 0.85 }, { "lithologyMassive", 0.10 }, { "lithologyFriable", 0.05 },
+                },
+            };
+            bool okLineLedge = session.Commit(lineLedge, out _);
+            TerrainEditLodContourReport lodReport = TerrainEditGeologyAndDig.AnalyzeLodContours(session, 77200.0, 77392.0, 198400.0);
+
+            // RegionDigVolume への局所接続と床/壁/天井分類
+            var digSpec = new RegionDigVolumeSpec
+            {
+                MinX = 0f, MinZ = 0f, SizeMeters = 32f, VoxelMeters = 0.5f, DepthMeters = 10f, BlendMeters = 0.6f, Seed = 49u,
+            };
+            var digVol = new RegionDigVolume(digSpec, (lx, lz) => session.SampleAt(77296.0 + lx, 198384.0 + lz).HeightM);
+            float digBaseY = session.SampleAt(77312.0, 198400.0).HeightM;
+            var digCmd = new TerrainEditCommand
+            {
+                CommandId = "cmd-vte002-dig-overhang",
+                Author = "human",
+                Layer = TerrainEditLayer.Geology,
+                Kind = TerrainEditOperationKind.DigVolume,
+                Face = TerrainEditSurfaceFace.Overhang,
+                Bounds = TerrainEditBounds.FromCircle(77312.0, 198400.0, 4.0),
+                Parameters = new Dictionary<string, double>(StringComparer.Ordinal)
+                {
+                    { "axEastM", 77310.0 }, { "azSouthM", 198396.0 }, { "ayHeightM", digBaseY - 3.2 },
+                    { "bxEastM", 77314.0 }, { "bzSouthM", 198404.0 }, { "byHeightM", digBaseY - 3.2 },
+                    { "radiusM", 2.0 }, { "roughnessM", 0.12 }, { "hasFloor", 1.0 }, { "floorY", digBaseY - 4.5 },
+                },
+            };
+            RegionDigEdit digEdit = TerrainEditGeologyAndDig.ToDigEdit(digCmd, 77296f, 198384f, digBaseY);
+            var dirtyBricks = new List<int>();
+            bool digApplied = digVol.Apply(digEdit, dirtyBricks);
+            int ceilCount = 0, wallCount = 0, bedCount = 0;
+            for (int b = 0; b < digVol.BrickCount; b++)
+            {
+                RegionDigBrick brick = digVol.BuildBrick(b);
+                if (brick == null) continue;
+                for (int v = 0; v < brick.VertexCount; v++)
+                {
+                    TerrainEditSurfaceFace f = TerrainEditGeologyAndDig.ClassifyDigFace(brick.Normals[v * 3 + 1], brick.Depth[v]);
+                    if (f == TerrainEditSurfaceFace.Ceiling) ceilCount++;
+                    else if (f == TerrainEditSurfaceFace.Wall) wallCount++;
+                    else if (f == TerrainEditSurfaceFace.Bedrock) bedCount++;
+                }
+            }
+            checks.Add(("vte002_geology_lod_and_dig_volume_bridge",
+                okLineLedge && digApplied && lodReport.NearPeakDeltaM > 1.5f && ceilCount > 0 && wallCount > 0 && bedCount > 0,
+                "nearPeak=" + lodReport.NearPeakDeltaM.ToString("F2", CultureInfo.InvariantCulture) +
+                ",midRet=" + lodReport.MidRetentionRatio.ToString("F2", CultureInfo.InvariantCulture) +
+                ",farRet=" + lodReport.FarRetentionRatio.ToString("F2", CultureInfo.InvariantCulture) +
+                ",digFaces(C/W/B)=" + ceilCount + "/" + wallCount + "/" + bedCount));
+
+            // 11. VTE-003: 保護域衝突時の代案解決・複合スタンプ別地点再適用・VGS-012 岩屑粒度勾配・削除個体の非復活
+            var conflictRes = TerrainEditObjectAndVegetation.ResolvePlacement(session, 77355.0, 198400.0, 0.15f, false);
+            var noDoubleEmbed = TerrainEditObjectAndVegetation.ResolvePlacement(session, 77280.0, 198400.0, 0.25f, true);
+            var stamp = new TerrainEditCompoundStamp
+            {
+                StampId = "stamp-ledge-skirt",
+                Label = "岩棚裾の岩塊群",
+                RadiusM = 10.0,
+                Items = new List<TerrainEditCompoundStampItem>
+                {
+                    new TerrainEditCompoundStampItem { EntityKind = "rock", CatalogId = "rock_talus_small", OffsetEastM = -2.0, OffsetSouthM = 1.5, Scale = 0.6f, MaxSlope = 3.0f },
+                    new TerrainEditCompoundStampItem { EntityKind = "rock", CatalogId = "rock_talus_large", OffsetEastM = 3.5, OffsetSouthM = 4.0, Scale = 1.3f, MaxSlope = 3.0f },
+                },
+            };
+            var stampA = TerrainEditObjectAndVegetation.ApplyCompoundStamp(session, stamp, 77305.0, 198402.0, 15f, "human", "sA");
+            var stampB = TerrainEditObjectAndVegetation.ApplyCompoundStamp(session, stamp, 77250.0, 198430.0, 45f, "ai", "sB");
+            var talusPoints = TerrainEditObjectAndVegetation.EvaluateDeterministicScatter(
+                session, new TerrainEditBounds(77292.0, 77332.0, 198390.0, 198416.0), 3.0, "talus",
+                new[] { "talus_granite_a", "talus_granite_b" }, 77312.0, 198392.0);
+            bool talusGradientOk = talusPoints.Count > 0;
+            if (talusPoints.Count >= 2)
+            {
+                // 崖根元(198392)から遠いほど平均スケールが大きい（VGS-012 規則）
+                float nearSum = 0f, farSum = 0f; int nearN = 0, farN = 0;
+                for (int i = 0; i < talusPoints.Count; i++)
+                {
+                    double d = Math.Sqrt(Math.Pow(talusPoints[i].EastM - 77312.0, 2) + Math.Pow(talusPoints[i].SouthM - 198392.0, 2));
+                    if (d < 10.0) { nearSum += talusPoints[i].Scale; nearN++; }
+                    else { farSum += talusPoints[i].Scale; farN++; }
+                }
+                if (nearN > 0 && farN > 0) talusGradientOk = (farSum / farN) > (nearSum / nearN);
+            }
+            checks.Add(("vte003_placement_stamp_and_talus_gradient",
+                !conflictRes.Accepted && conflictRes.UsedFallbackPosition && noDoubleEmbed.AppliedEmbedM == 0f &&
+                stampA.Count > 0 && stampB.Count > 0 && talusGradientOk,
+                "fallback=" + conflictRes.UsedFallbackPosition + ",stampA=" + stampA.Count + ",stampB=" + stampB.Count + ",talus=" + talusPoints.Count));
+
+            // 12. VTE-005: 診断ヒートマップ・浮遊個体検出・座標逆引き・局所修正＆固定物不変＆撤回
+            double floatE = 77308.0, floatS = 198405.0;
+            float groundAtFloat = session.SampleAt(floatE, floatS).HeightM;
+            string floatId = TerrainEditDeterministicId.FormatStableEntityId(49, "rock", "rock_floating_test", floatE, floatS, 77u);
+            var placeFloating = new TerrainEditCommand
+            {
+                CommandId = "cmd-vte005-place-floating",
+                Author = "ai",
+                Layer = TerrainEditLayer.Object,
+                Kind = TerrainEditOperationKind.ObjectPlace,
+                TargetStableId = floatId,
+                TargetParentRevision = world.BaseWorldFingerprint,
+                Bounds = TerrainEditBounds.FromCircle(floatE, floatS, 2.0),
+                Parameters = new Dictionary<string, double>(StringComparer.Ordinal)
+                {
+                    { "eastM", floatE }, { "southM", floatS }, { "heightM", groundAtFloat + 1.25 }, { "locked", 0.0 },
+                },
+                StringParameters = new Dictionary<string, string>(StringComparer.Ordinal)
+                {
+                    { "entityKind", "rock" }, { "catalogId", "rock_floating_test" },
+                },
+            };
+            session.Commit(placeFloating, out _);
+            var heatmap = TerrainEditDiagnostics.BuildHeatmap(session, new TerrainEditBounds(77292.0, 77332.0, 198386.0, 198414.0), 8.0);
+            var lookup = TerrainEditDiagnostics.ReverseLookup(session, floatE, floatS, 4.0);
+            var floatIssue = lookup.LocalIssues.Find(x => x.Kind == TerrainEditIssueKind.FloatingEntity && x.TargetStableId == floatId);
+            bool fixedFloat = floatIssue != null && TerrainEditDiagnostics.ApplyLocalFix(session, floatIssue, out _);
+            var afterFixIssues = TerrainEditDiagnostics.InspectIssues(session, TerrainEditBounds.FromCircle(floatE, floatS, 4.0));
+            bool floatResolved = afterFixIssues.Find(x => x.TargetStableId == floatId) == null;
+            int undoneAutoFix = session.UndoByFilter(null, "ai", "vte005-autofix");
+            checks.Add(("vte005_diagnostics_reverse_lookup_autofix_and_revert",
+                heatmap.Count > 0 && lookup.NearestEntity != null && floatIssue != null && fixedFloat && floatResolved && undoneAutoFix == 1,
+                "heatmapCells=" + heatmap.Count + ",fixed=" + fixedFloat + ",resolved=" + floatResolved + ",reverted=" + undoneAutoFix));
+
             // 断面 CSV と編集ドキュメント JSON と検証レポート JSON を保存
             WriteCrossSectionCsv(Path.Combine(outDir, "seed49_section_baseline.csv"), baselineSection);
             WriteCrossSectionCsv(Path.Combine(outDir, "seed49_section_edited.csv"), secOrig);
