@@ -1,0 +1,80 @@
+{
+  "schema": "vastcore-vte-benchmark-contract/1",
+  "frozenAtUtc": "2027-01-01T02:20:00Z",
+  "ownerCard": "VTE-001",
+  "consumers": ["VTE-006", "VTE-007"],
+  "baselineSite": {
+    "seed": 49,
+    "mapCoords": { "x": 30.2, "y": 77.5 },
+    "crossSection": {
+      "startEastM": 77200.0,
+      "endEastM": 77392.0,
+      "southM": 198400.0,
+      "boundary512mEastM": 77312.0
+    },
+    "vgs001FixedCameraPoses": [
+      { "id": "foot", "eastM": 77312.0, "southM": 198400.0, "eyeHeightM": 1.7, "yawDeg": 270.0, "pitchDownDeg": 22.0, "fovDeg": 55.0 },
+      { "id": "slope", "eastM": 77312.0, "southM": 198400.0, "eyeHeightM": 1.7, "yawDeg": 195.0, "pitchDownDeg": 4.0, "fovDeg": 55.0 },
+      { "id": "far", "eastM": 77312.0, "southM": 198400.0, "eyeHeightM": 3.0, "yawDeg": 0.0, "pitchDownDeg": 2.0, "fovDeg": 55.0 },
+      { "id": "boundary", "eastM": 79020.0, "southM": 201216.0, "eyeHeightM": 6.0, "yawDeg": 90.0, "pitchDownDeg": 12.0, "fovDeg": 55.0 }
+    ]
+  },
+  "taskPrompt": "Seed 49の草原の肩に、地層に沿った岩棚を造り、主岩と登り道、見通しを保ち、裾に岩屑を置き、土の残る所に草を戻す。",
+  "fixedControlConditions": {
+    "terrainGenerationMethod": "single_shared_vgs026_condition_frozen_before_vte006",
+    "renderingCondition": "single_shared_vad_condition_frozen_before_vte006",
+    "sharedAssetsAndRecipes": "same_prop_catalog_and_biome_profiles_across_all_methods",
+    "modelAndEffort": "identical_model_and_effort_across_methods_1_2_3",
+    "unseenGeneralizationPolicy": "exclude_known_seeds_49_38_39_and_isolate_unseen_coordinates_and_scoring_key_from_producers"
+  },
+  "comparisonMethods": [
+    { "id": "method_1_legacy_code_recipe", "label": "従来のコードまたはレシピによる編集", "minIndependentRuns": 2 },
+    { "id": "method_2_shared_editor", "label": "共通編集命令による制作", "minIndependentRuns": 2 },
+    { "id": "method_3_editor_plus_diagnostics", "label": "共通編集命令と診断を使った局所修正", "minIndependentRuns": 2 }
+  ],
+  "runRules": {
+    "minTotalRuns": 6,
+    "isolateHistoryBetweenRuns": true,
+    "randomizeMethodOrder": true,
+    "forbidCrossMethodReuse": true,
+    "recordFailedAndIncompleteRuns": true,
+    "maxWallMinutesPerRun": 45,
+    "maxIterationsPerRun": 10
+  },
+  "anonymization": {
+    "blindFields": ["methodId", "costLedger", "selfEvaluation"],
+    "deliverablesForVte007": ["fullResolutionCaptures", "walkForwardBackwardSequences", "crossSectionCsv", "entityAndDepthMaps"],
+    "scoringKeyLocation": "isolated_reviewer_only_outside_producer_workspace"
+  },
+  "evaluationAxes": [
+    "ledge_silhouette_and_strata_continuity",
+    "outcrop_debris_transition",
+    "grass_edge_and_soil_adherence",
+    "floating_overembed_and_protected_displacement",
+    "tiling_repetition_and_depth_readability",
+    "traversability_sightline_and_lod_popping"
+  ],
+  "costLedgerSchema": {
+    "separateInitialImplementationFromPerRun": true,
+    "fields": [
+      "run_id",
+      "method_id",
+      "candidate_rev",
+      "outcome_status",
+      "adoptable_count",
+      "human_edit_minutes",
+      "ai_active_minutes",
+      "wall_active_minutes",
+      "wait_minutes",
+      "total_elapsed_minutes",
+      "regenerate_count",
+      "fix_iteration_count",
+      "api_tokens_or_cost",
+      "gpu_seconds",
+      "device_j_occupied_minutes",
+      "unit_price_and_currency",
+      "unknown_cost_items"
+    ],
+    "costPerAdoptableRule": "numerator_includes_failed_runs_and_if_adoptable_is_zero_report_incomputable"
+  }
+}

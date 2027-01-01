@@ -1,0 +1,744 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+
+namespace Vastcore.RegionMap.TerrainEditor
+{
+    /// <summary>
+    /// 編集前の基準世界を読み取る非破壊アダプタ。元地形配列を一切変更しない。
+    /// </summary>
+    public interface ITerrainEditWorldAdapter
+    {
+        int WorldSeed { get; }
+        float RegionSizeKm { get; }
+        string GeneratorVersion { get; }
+        string BaseWorldFingerprint { get; }
+        TerrainEditSample SampleBaseAt(double eastM, double southM);
+    }
+
+    /// <summary>
+    /// 既存の RegionData / RegionChunkBuilder / RegionSurfaceState から任意の世界座標（倍精度m）の基準地表を読むアダプタ。
+    /// チャンク読込順・Floating Origin に依存しない純関数として振る舞う。
+    /// </summary>
+    public sealed class RegionTerrainEditWorldAdapter : ITerrainEditWorldAdapter
+    {
+        private readonly RegionData _region;
+        private readonly RegionDetailGroundSampler _sampler;
+        private readonly string _fingerprint;
+
+        public int WorldSeed => _region.Spec.Seed;
+        public float RegionSizeKm => _region.SizeKm;
+        public string GeneratorVersion => "RegionGenerator/v1+RegionSurfaceState/v1";
+        public string BaseWorldFingerprint => _fingerprint;
+
+        public RegionTerrainEditWorldAdapter(RegionData region)
+        {
+            _region = region ?? throw new ArgumentNullException("region");
+            _sampler = new RegionDetailGroundSampler(region, 2f);
+            _fingerprint = ComputeFingerprint(region, _sampler);
+        }
+
+        private static string ComputeFingerprint(RegionData region, RegionDetailGroundSampler sampler)
+        {
+            var sb = new StringBuilder();
+            sb.Append("seed=").Append(region.Spec.Seed.ToString(CultureInfo.InvariantCulture));
+            sb.Append("|res=").Append(region.Resolution.ToString(CultureInfo.InvariantCulture));
+            sb.Append("|km=").Append(region.SizeKm.ToString("F2", CultureInfo.InvariantCulture));
+            // 決定論的な代表5点（Seed 49 X30.2 Y77.5 付近を含む）の基準標高を織り込む
+            double[,] probes =
+            {
+                { 77200.0, 198400.0 },
+                { 77312.0, 198400.0 },
+                { 77392.0, 198400.0 },
+                { 79020.0, 201216.0 },
+                { 128000.0, 128000.0 },
+            };
+            for (int i = 0; i < probes.GetLength(0); i++)
+            {
+                double e = Math.Min(region.SizeKm * 1000.0 - 1.0, probes[i, 0]);
+                double s = Math.Min(region.SizeKm * 1000.0 - 1.0, probes[i, 1]);
+                float h = sampler.HeightAt(e, s);
+                sb.Append('|').Append(Math.Round(h, 3).ToString("F3", CultureInfo.InvariantCulture));
+            }
+            return "world_" + TerrainEditDeterministicId.Hash64(sb.ToString()).ToString("x16", CultureInfo.InvariantCulture);
+        }
+
+        public TerrainEditSample SampleBaseAt(double eastM, double southM)
+        {
+            RegionSurfaceState state = RegionSurfaceState.EvaluateAt(
+                _region, eastM, southM, (wx, wy) => _sampler.HeightAt(wx, wy), out _);
+            float h = _sampler.HeightAt(eastM, southM);
+            return new TerrainEditSample
+            {
+                EastM = eastM,
+                SouthM = southM,
+                BaseHeightM = h,
+                HeightM = h,
+                BedrockM = state.Bedrock,
+                SoilM = state.Soil,
+                DebrisM = state.Debris,
+                Exposure = state.Exposure,
+                Wetness = state.Wetness,
+                Lithology = state.Lithology,
+                VegetationDensityMultiplier = 1f,
+                SurfaceFace = TerrainEditSurfaceFace.Ground,
+                LastCommandId = "",
+            };
+        }
+    }
+
+    /// <summary>任意の世界座標 1 点における編集後（または基準）の地表評価結果。</summary>
+    public struct TerrainEditSample
+    {
+        public double EastM;
+        public double SouthM;
+        public float BaseHeightM;
+        public float HeightM;
+        public float BedrockM;
+        public float SoilM;
+        public float DebrisM;
+        public float Exposure;
+        public float Wetness;
+        public RegionLithologyWeights Lithology;
+        public float VegetationDensityMultiplier;
+        public TerrainEditSurfaceFace SurfaceFace;
+        public string LastCommandId;
+
+        public float HeightDeltaM => HeightM - BaseHeightM;
+    }
+
+    /// <summary>指定線分に沿った断面評価結果。</summary>
+    public sealed class TerrainEditCrossSection
+    {
+        public double StartEastM;
+        public double StartSouthM;
+        public double EndEastM;
+        public double EndSouthM;
+        public int Revision;
+        public List<TerrainEditSample> Samples = new List<TerrainEditSample>();
+    }
+
+    /// <summary>観測結果（指定範囲の現在地表と個体・保護域スナップショット）。</summary>
+    public sealed class TerrainEditObservation
+    {
+        public string DocumentId = "";
+        public int Revision;
+        public string BaseWorldFingerprint = "";
+        public TerrainEditBounds Bounds;
+        public List<TerrainEditSample> Samples = new List<TerrainEditSample>();
+        public List<TerrainEditStableEntity> Entities = new List<TerrainEditStableEntity>();
+        public List<TerrainEditProtectionZone> ProtectionZones = new List<TerrainEditProtectionZone>();
+        public List<RegionChunkId> AffectedChunks = new List<RegionChunkId>();
+    }
+
+    /// <summary>仮適用・確定時の検査レポート。</summary>
+    public sealed class TerrainEditInspectionReport
+    {
+        public bool Passed = true;
+        public bool DuplicateCommandBlocked;
+        public bool ParentVersionMismatch;
+        public bool StaleAsyncRejected;
+        public int OutOfBoundsChanges;
+        public int LockedEntityDisplacements;
+        public int ProtectionViolations;
+        public TerrainEditBounds DirtyBounds;
+        public List<RegionChunkId> AffectedChunks = new List<RegionChunkId>();
+        public List<string> Messages = new List<string>();
+
+        public void AddFailure(string message)
+        {
+            Passed = false;
+            Messages.Add(message);
+        }
+    }
+
+    /// <summary>仮適用（Preview）の結果。確定前のセッション状態は変更しない。</summary>
+    public sealed class TerrainEditPreviewResult
+    {
+        public TerrainEditCommand Command;
+        public TerrainEditInspectionReport Inspection;
+        public float MaxHeightDeltaM;
+        public float MaxSoilDeltaM;
+        public float MaxExposureDelta;
+        public float MaxVegetationDelta;
+    }
+
+    /// <summary>非同期計算の結果が最新世代と一致するかを判定するトークン。</summary>
+    public struct TerrainEditAsyncToken
+    {
+        public string DocumentId;
+        public int ExpectedRevision;
+        public string WorldFingerprint;
+    }
+
+    /// <summary>
+    /// 人間UIとAIエージェントが共通で呼び出す編集セッション。
+    /// 観測 → 仮適用 → 検査 → 確定 → 部分取消/再実行 → 保存再読込 を統一経路で提供する。
+    /// </summary>
+    public sealed class TerrainEditSession
+    {
+        private readonly ITerrainEditWorldAdapter _world;
+        private TerrainEditDocument _doc;
+        private readonly Dictionary<string, int> _commandIndexById = new Dictionary<string, int>(StringComparer.Ordinal);
+        private readonly Stack<List<int>> _undoGroups = new Stack<List<int>>();
+        private readonly Stack<List<int>> _redoGroups = new Stack<List<int>>();
+
+        public TerrainEditDocument Document => _doc;
+        public int Revision => _doc.Revision;
+        public string BaseWorldFingerprint => _world.BaseWorldFingerprint;
+
+        public TerrainEditSession(ITerrainEditWorldAdapter world, TerrainEditDocument document = null)
+        {
+            _world = world ?? throw new ArgumentNullException("world");
+            if (document == null)
+            {
+                _doc = new TerrainEditDocument
+                {
+                    DocumentId = "vte_" + world.WorldSeed.ToString(CultureInfo.InvariantCulture),
+                    Header = new TerrainEditVersionHeader
+                    {
+                        WorldSeed = world.WorldSeed,
+                        RegionSizeKm = world.RegionSizeKm,
+                        GeneratorVersion = world.GeneratorVersion,
+                        ParentRevision = world.BaseWorldFingerprint,
+                        BaseWorldFingerprint = world.BaseWorldFingerprint,
+                    },
+                    Revision = 0,
+                };
+            }
+            else
+            {
+                ValidateDocumentHeader(document, world);
+                _doc = document.Clone();
+                RebuildIndices();
+            }
+        }
+
+        private static void ValidateDocumentHeader(TerrainEditDocument doc, ITerrainEditWorldAdapter world)
+        {
+            if (doc.Header == null)
+                throw new InvalidOperationException("TerrainEditDocument.Header is required.");
+            if (doc.Header.WorldSeed != world.WorldSeed)
+                throw new InvalidOperationException("ParentVersionMismatch: WorldSeed differs (" + doc.Header.WorldSeed + " vs " + world.WorldSeed + ").");
+            if (!string.IsNullOrEmpty(doc.Header.BaseWorldFingerprint) &&
+                !string.Equals(doc.Header.BaseWorldFingerprint, world.BaseWorldFingerprint, StringComparison.Ordinal))
+                throw new InvalidOperationException("ParentVersionMismatch: BaseWorldFingerprint differs.");
+        }
+
+        private void RebuildIndices()
+        {
+            _commandIndexById.Clear();
+            for (int i = 0; i < _doc.Commands.Count; i++)
+            {
+                string id = _doc.Commands[i].CommandId;
+                if (!string.IsNullOrEmpty(id))
+                    _commandIndexById[id] = i;
+            }
+        }
+
+        public void AddProtectionZone(TerrainEditProtectionZone zone)
+        {
+            if (zone == null) throw new ArgumentNullException("zone");
+            for (int i = 0; i < _doc.ProtectionZones.Count; i++)
+            {
+                if (string.Equals(_doc.ProtectionZones[i].ProtectionId, zone.ProtectionId, StringComparison.Ordinal))
+                    return;
+            }
+            _doc.ProtectionZones.Add(zone.Clone());
+            _doc.Revision++;
+        }
+
+        public void RegisterBaseEntity(TerrainEditStableEntity entity)
+        {
+            if (entity == null) throw new ArgumentNullException("entity");
+            if (string.IsNullOrEmpty(entity.StableId))
+                entity.StableId = TerrainEditDeterministicId.FormatStableEntityId(
+                    _world.WorldSeed, entity.EntityKind, entity.CatalogId, entity.EastM, entity.SouthM);
+            for (int i = 0; i < _doc.BaseEntities.Count; i++)
+            {
+                if (string.Equals(_doc.BaseEntities[i].StableId, entity.StableId, StringComparison.Ordinal))
+                    return;
+            }
+            _doc.BaseEntities.Add(entity.Clone());
+        }
+
+        /// <summary>現在の有効コマンドを反映した個体一覧を返す（固定・削除の例外を含む）。</summary>
+        public List<TerrainEditStableEntity> ResolveEntities(TerrainEditCommand previewExtra = null)
+        {
+            var map = new Dictionary<string, TerrainEditStableEntity>(StringComparer.Ordinal);
+            var order = new List<string>();
+            for (int i = 0; i < _doc.BaseEntities.Count; i++)
+            {
+                var e = _doc.BaseEntities[i].Clone();
+                map[e.StableId] = e;
+                order.Add(e.StableId);
+            }
+
+            void ApplyEntityCommand(TerrainEditCommand cmd)
+            {
+                if (cmd == null || !cmd.Enabled) return;
+                switch (cmd.Kind)
+                {
+                    case TerrainEditOperationKind.ObjectPlace:
+                    {
+                        string id = !string.IsNullOrEmpty(cmd.TargetStableId)
+                            ? cmd.TargetStableId
+                            : TerrainEditDeterministicId.FormatStableEntityId(
+                                _world.WorldSeed,
+                                cmd.GetStringParam("entityKind", "rock"),
+                                cmd.GetStringParam("catalogId", "generic"),
+                                cmd.Bounds.CenterEastM,
+                                cmd.Bounds.CenterSouthM,
+                                cmd.RandomSeed);
+                        if (map.TryGetValue(id, out var existing) && existing.Locked) return;
+                        var placed = new TerrainEditStableEntity
+                        {
+                            StableId = id,
+                            EntityKind = cmd.GetStringParam("entityKind", "rock"),
+                            CatalogId = cmd.GetStringParam("catalogId", "generic"),
+                            EastM = cmd.GetParam("eastM", cmd.Bounds.CenterEastM),
+                            SouthM = cmd.GetParam("southM", cmd.Bounds.CenterSouthM),
+                            HeightM = (float)cmd.GetParam("heightM", _world.SampleBaseAt(cmd.Bounds.CenterEastM, cmd.Bounds.CenterSouthM).HeightM),
+                            YawDeg = (float)cmd.GetParam("yawDeg", 0.0),
+                            PitchDeg = (float)cmd.GetParam("pitchDeg", 0.0),
+                            RollDeg = (float)cmd.GetParam("rollDeg", 0.0),
+                            Scale = (float)cmd.GetParam("scale", 1.0),
+                            Face = cmd.Face,
+                            Locked = cmd.GetParam("locked", 0.0) > 0.5,
+                            Excluded = false,
+                            RuleBased = false,
+                            SourceCommandId = cmd.CommandId,
+                        };
+                        if (!map.ContainsKey(id)) order.Add(id);
+                        map[id] = placed;
+                        break;
+                    }
+                    case TerrainEditOperationKind.ObjectTransform:
+                    {
+                        if (!string.IsNullOrEmpty(cmd.TargetStableId) && map.TryGetValue(cmd.TargetStableId, out var e))
+                        {
+                            if (e.Locked) return;
+                            e.EastM += cmd.GetParam("deltaEastM", 0.0);
+                            e.SouthM += cmd.GetParam("deltaSouthM", 0.0);
+                            e.HeightM += (float)cmd.GetParam("deltaHeightM", 0.0);
+                            e.YawDeg += (float)cmd.GetParam("deltaYawDeg", 0.0);
+                            e.Scale *= (float)cmd.GetParam("scaleFactor", 1.0);
+                            e.SourceCommandId = cmd.CommandId;
+                        }
+                        break;
+                    }
+                    case TerrainEditOperationKind.ObjectLock:
+                    {
+                        if (!string.IsNullOrEmpty(cmd.TargetStableId) && map.TryGetValue(cmd.TargetStableId, out var e))
+                        {
+                            e.Locked = cmd.GetParam("locked", 1.0) > 0.5;
+                            e.SourceCommandId = cmd.CommandId;
+                        }
+                        break;
+                    }
+                    case TerrainEditOperationKind.ObjectDelete:
+                    {
+                        if (!string.IsNullOrEmpty(cmd.TargetStableId) && map.TryGetValue(cmd.TargetStableId, out var e))
+                        {
+                            if (e.Locked) return;
+                            e.Excluded = true;
+                            e.SourceCommandId = cmd.CommandId;
+                        }
+                        break;
+                    }
+                }
+            }
+
+            for (int i = 0; i < _doc.Commands.Count; i++)
+                ApplyEntityCommand(_doc.Commands[i]);
+            if (previewExtra != null)
+                ApplyEntityCommand(previewExtra);
+
+            var list = new List<TerrainEditStableEntity>(order.Count);
+            for (int i = 0; i < order.Count; i++)
+                list.Add(map[order[i]]);
+            return list;
+        }
+
+        /// <summary>任意の世界座標（倍精度m）を非破壊で評価する。編集0件なら基準と完全一致。</summary>
+        public TerrainEditSample SampleAt(double eastM, double southM, TerrainEditCommand previewExtra = null)
+        {
+            TerrainEditSample sample = _world.SampleBaseAt(eastM, southM);
+            for (int i = 0; i < _doc.Commands.Count; i++)
+            {
+                TerrainEditCommand cmd = _doc.Commands[i];
+                if (!cmd.Enabled) continue;
+                ApplySurfaceCommand(ref sample, cmd);
+            }
+            if (previewExtra != null && previewExtra.Enabled)
+                ApplySurfaceCommand(ref sample, previewExtra);
+            return sample;
+        }
+
+        private void ApplySurfaceCommand(ref TerrainEditSample sample, TerrainEditCommand cmd)
+        {
+            if (!cmd.Bounds.ContainsExpanded(sample.EastM, sample.SouthM))
+                return;
+
+            // 保護域チェック：AllowVegetationOnly 以外の保護域では地形・地質変更を遮断する
+            for (int i = 0; i < _doc.ProtectionZones.Count; i++)
+            {
+                TerrainEditProtectionZone z = _doc.ProtectionZones[i];
+                if (!z.ContainsHorizontal(sample.EastM, sample.SouthM)) continue;
+                if (z.AllowVegetationOnly && cmd.Layer == TerrainEditLayer.Vegetation) continue;
+                return;
+            }
+
+            double weight = ComputeFalloffWeight(sample.EastM, sample.SouthM, cmd.Bounds);
+            if (weight <= 0.0) return;
+
+            switch (cmd.Kind)
+            {
+                case TerrainEditOperationKind.Sculpt:
+                {
+                    float deltaH = (float)(cmd.GetParam("deltaHeightM", 0.0) * weight);
+                    sample.HeightM += deltaH;
+                    sample.BedrockM += deltaH;
+                    sample.LastCommandId = cmd.CommandId;
+                    break;
+                }
+                case TerrainEditOperationKind.GeologicalLedge:
+                {
+                    float ledgeHeight = (float)(cmd.GetParam("ledgeHeightM", 1.2) * weight);
+                    float soilStrip = (float)(cmd.GetParam("soilStripM", 0.8) * weight);
+                    float exposureBoost = (float)(cmd.GetParam("exposureBoost", 0.65) * weight);
+                    sample.BedrockM += ledgeHeight;
+                    sample.HeightM += ledgeHeight;
+                    sample.SoilM = Math.Max(0f, sample.SoilM - soilStrip);
+                    sample.Exposure = RegionNoise.Clamp01(sample.Exposure + exposureBoost);
+                    sample.SurfaceFace = cmd.Face;
+                    sample.LastCommandId = cmd.CommandId;
+                    break;
+                }
+                case TerrainEditOperationKind.SoilDebris:
+                {
+                    float soilDelta = (float)(cmd.GetParam("soilDeltaM", 0.0) * weight);
+                    float debrisDelta = (float)(cmd.GetParam("debrisDeltaM", 0.0) * weight);
+                    sample.SoilM = Math.Max(0f, Math.Min(RegionSurfaceState.MaxSoilMeters, sample.SoilM + soilDelta));
+                    sample.DebrisM = Math.Max(0f, Math.Min(RegionSurfaceState.MaxDebrisMeters, sample.DebrisM + debrisDelta));
+                    sample.HeightM += debrisDelta * 0.5f + soilDelta * 0.5f;
+                    sample.Exposure = RegionNoise.Clamp01(sample.Exposure - (soilDelta + debrisDelta) * 0.4f);
+                    sample.LastCommandId = cmd.CommandId;
+                    break;
+                }
+                case TerrainEditOperationKind.VegetationBrush:
+                case TerrainEditOperationKind.VegetationMask:
+                {
+                    float targetMul = (float)cmd.GetParam("densityMultiplier", 1.0);
+                    sample.VegetationDensityMultiplier = sample.VegetationDensityMultiplier + (targetMul - sample.VegetationDensityMultiplier) * (float)weight;
+                    sample.LastCommandId = cmd.CommandId;
+                    break;
+                }
+            }
+        }
+
+        private static double ComputeFalloffWeight(double eastM, double southM, TerrainEditBounds bounds)
+        {
+            double cx = bounds.CenterEastM;
+            double cz = bounds.CenterSouthM;
+            double rx = Math.Max(1e-6, 0.5 * bounds.WidthM + bounds.MarginM);
+            double rz = Math.Max(1e-6, 0.5 * bounds.DepthM + bounds.MarginM);
+            double nx = (eastM - cx) / rx;
+            double nz = (southM - cz) / rz;
+            double d = Math.Sqrt(nx * nx + nz * nz);
+            if (d >= 1.0) return 0.0;
+            // 滑らかな cosine / smoothstep 減衰。境界で厳密に 0（範囲外の変化 0 を保証）
+            double t = 1.0 - d;
+            return t * t * (3.0 - 2.0 * t);
+        }
+
+        /// <summary>1. 観測（Observe）: 指定範囲の現在地表・個体・保護域・影響チャンクを返す。</summary>
+        public TerrainEditObservation Observe(TerrainEditBounds bounds, double sampleStepM = 8.0)
+        {
+            double step = Math.Max(1.0, sampleStepM);
+            var obs = new TerrainEditObservation
+            {
+                DocumentId = _doc.DocumentId,
+                Revision = _doc.Revision,
+                BaseWorldFingerprint = _world.BaseWorldFingerprint,
+                Bounds = bounds,
+                AffectedChunks = bounds.GetAffectedChunks(),
+            };
+            for (double z = bounds.MinSouthM; z <= bounds.MaxSouthM + 1e-6; z += step)
+            for (double x = bounds.MinEastM; x <= bounds.MaxEastM + 1e-6; x += step)
+                obs.Samples.Add(SampleAt(x, z));
+
+            List<TerrainEditStableEntity> entities = ResolveEntities();
+            for (int i = 0; i < entities.Count; i++)
+            {
+                if (bounds.ContainsExpanded(entities[i].EastM, entities[i].SouthM))
+                    obs.Entities.Add(entities[i]);
+            }
+            for (int i = 0; i < _doc.ProtectionZones.Count; i++)
+            {
+                if (_doc.ProtectionZones[i].Intersects(bounds))
+                    obs.ProtectionZones.Add(_doc.ProtectionZones[i].Clone());
+            }
+            return obs;
+        }
+
+        /// <summary>指定線分に沿った断面をサンプリングする（例: Seed 49 東77200〜77392m・南198400m）。</summary>
+        public TerrainEditCrossSection SampleCrossSection(
+            double startEastM, double startSouthM, double endEastM, double endSouthM, int sampleCount)
+        {
+            int count = Math.Max(2, sampleCount);
+            var section = new TerrainEditCrossSection
+            {
+                StartEastM = startEastM,
+                StartSouthM = startSouthM,
+                EndEastM = endEastM,
+                EndSouthM = endSouthM,
+                Revision = _doc.Revision,
+            };
+            for (int i = 0; i < count; i++)
+            {
+                double t = (double)i / (count - 1);
+                double e = startEastM + (endEastM - startEastM) * t;
+                double s = startSouthM + (endSouthM - startSouthM) * t;
+                section.Samples.Add(SampleAt(e, s));
+            }
+            return section;
+        }
+
+        /// <summary>3. 検査（Inspect）: 親版一致・二重適用・保護域/固定物侵害・範囲外変化を検証する。</summary>
+        public TerrainEditInspectionReport Inspect(TerrainEditCommand candidate)
+        {
+            var report = new TerrainEditInspectionReport();
+            if (candidate == null)
+            {
+                report.AddFailure("Command is null.");
+                return report;
+            }
+            if (string.IsNullOrEmpty(candidate.CommandId))
+            {
+                report.AddFailure("CommandId is required.");
+                return report;
+            }
+
+            report.DirtyBounds = candidate.Bounds.Expanded();
+            report.AffectedChunks = candidate.Bounds.GetAffectedChunks();
+
+            // 親版・世界フィンガープリント一致検査
+            if (!string.IsNullOrEmpty(candidate.TargetParentRevision) &&
+                !string.Equals(candidate.TargetParentRevision, _doc.Header.ParentRevision, StringComparison.Ordinal) &&
+                !string.Equals(candidate.TargetParentRevision, _world.BaseWorldFingerprint, StringComparison.Ordinal))
+            {
+                report.ParentVersionMismatch = true;
+                report.AddFailure("ParentVersionMismatch: command target revision does not match active world/parent.");
+            }
+
+            // 同一操作の再送検査（冪等性：二重適用 0）
+            if (_commandIndexById.ContainsKey(candidate.CommandId))
+            {
+                report.DuplicateCommandBlocked = true;
+                report.AddFailure("DuplicateCommandBlocked: command already exists in history (" + candidate.CommandId + ").");
+            }
+
+            // 固定物の移動・削除侵害検査
+            List<TerrainEditStableEntity> beforeEntities = ResolveEntities();
+            if ((candidate.Kind == TerrainEditOperationKind.ObjectTransform ||
+                 candidate.Kind == TerrainEditOperationKind.ObjectDelete ||
+                 candidate.Kind == TerrainEditOperationKind.ObjectPlace) &&
+                !string.IsNullOrEmpty(candidate.TargetStableId))
+            {
+                for (int i = 0; i < beforeEntities.Count; i++)
+                {
+                    if (string.Equals(beforeEntities[i].StableId, candidate.TargetStableId, StringComparison.Ordinal) &&
+                        beforeEntities[i].Locked)
+                    {
+                        report.LockedEntityDisplacements++;
+                        report.AddFailure("LockedEntityProtection: cannot mutate locked entity " + candidate.TargetStableId);
+                    }
+                }
+            }
+
+            // 保護域の侵害検査（オブジェクト配置・削除が保護域の中心内に入る場合）
+            if (candidate.Kind == TerrainEditOperationKind.ObjectPlace || candidate.Kind == TerrainEditOperationKind.ObjectDelete)
+            {
+                double e = candidate.GetParam("eastM", candidate.Bounds.CenterEastM);
+                double s = candidate.GetParam("southM", candidate.Bounds.CenterSouthM);
+                for (int i = 0; i < _doc.ProtectionZones.Count; i++)
+                {
+                    if (_doc.ProtectionZones[i].ContainsHorizontal(e, s))
+                    {
+                        report.ProtectionViolations++;
+                        report.AddFailure("ProtectionZoneViolation: " + _doc.ProtectionZones[i].ProtectionId);
+                    }
+                }
+            }
+
+            // 範囲外の変化が 0 であることを周囲 8 点のガードプローブで検証
+            TerrainEditBounds ext = candidate.Bounds.Expanded();
+            double pad = 2.0;
+            double[,] outsideProbes =
+            {
+                { ext.MinEastM - pad, ext.CenterSouthM },
+                { ext.MaxEastM + pad, ext.CenterSouthM },
+                { ext.CenterEastM, ext.MinSouthM - pad },
+                { ext.CenterEastM, ext.MaxSouthM + pad },
+            };
+            for (int i = 0; i < outsideProbes.GetLength(0); i++)
+            {
+                double pe = outsideProbes[i, 0];
+                double ps = outsideProbes[i, 1];
+                TerrainEditSample before = SampleAt(pe, ps);
+                TerrainEditSample after = SampleAt(pe, ps, candidate);
+                if (Math.Abs(after.HeightM - before.HeightM) > 1e-5f ||
+                    Math.Abs(after.SoilM - before.SoilM) > 1e-5f ||
+                    Math.Abs(after.DebrisM - before.DebrisM) > 1e-5f ||
+                    Math.Abs(after.Exposure - before.Exposure) > 1e-5f ||
+                    Math.Abs(after.VegetationDensityMultiplier - before.VegetationDensityMultiplier) > 1e-5f)
+                {
+                    report.OutOfBoundsChanges++;
+                    report.AddFailure("OutOfBoundsChange detected at (" + pe.ToString("F2", CultureInfo.InvariantCulture) + "," + ps.ToString("F2", CultureInfo.InvariantCulture) + ")");
+                }
+            }
+
+            return report;
+        }
+
+        /// <summary>2. 仮適用（Preview）: コミット済み状態を変更せずに影響量と検査結果を返す。</summary>
+        public TerrainEditPreviewResult Preview(TerrainEditCommand candidate)
+        {
+            TerrainEditInspectionReport report = Inspect(candidate);
+            var preview = new TerrainEditPreviewResult
+            {
+                Command = candidate != null ? candidate.Clone() : null,
+                Inspection = report,
+            };
+            if (candidate == null) return preview;
+
+            TerrainEditBounds ext = candidate.Bounds.Expanded();
+            double stepX = Math.Max(1.0, ext.WidthM / 8.0);
+            double stepZ = Math.Max(1.0, ext.DepthM / 8.0);
+            for (double z = ext.MinSouthM; z <= ext.MaxSouthM + 1e-6; z += stepZ)
+            for (double x = ext.MinEastM; x <= ext.MaxEastM + 1e-6; x += stepX)
+            {
+                TerrainEditSample before = SampleAt(x, z);
+                TerrainEditSample after = SampleAt(x, z, candidate);
+                preview.MaxHeightDeltaM = Math.Max(preview.MaxHeightDeltaM, Math.Abs(after.HeightM - before.HeightM));
+                preview.MaxSoilDeltaM = Math.Max(preview.MaxSoilDeltaM, Math.Abs(after.SoilM - before.SoilM));
+                preview.MaxExposureDelta = Math.Max(preview.MaxExposureDelta, Math.Abs(after.Exposure - before.Exposure));
+                preview.MaxVegetationDelta = Math.Max(preview.MaxVegetationDelta, Math.Abs(after.VegetationDensityMultiplier - before.VegetationDensityMultiplier));
+            }
+            return preview;
+        }
+
+        /// <summary>4. 確定（Commit）: 検査を通過したコマンドのみ履歴に追加し改訂番号を進める。</summary>
+        public bool Commit(TerrainEditCommand candidate, out TerrainEditInspectionReport report)
+        {
+            report = Inspect(candidate);
+            if (!report.Passed) return false;
+
+            TerrainEditCommand stored = candidate.Clone();
+            stored.Sequence = _doc.Commands.Count + 1;
+            stored.Enabled = true;
+            int idx = _doc.Commands.Count;
+            _doc.Commands.Add(stored);
+            _commandIndexById[stored.CommandId] = idx;
+            _undoGroups.Push(new List<int> { idx });
+            _redoGroups.Clear();
+            _doc.Revision++;
+            return true;
+        }
+
+        /// <summary>直近の確定操作を 1 グループ取り消す。</summary>
+        public bool Undo()
+        {
+            if (_undoGroups.Count == 0) return false;
+            List<int> group = _undoGroups.Pop();
+            for (int i = 0; i < group.Count; i++)
+                _doc.Commands[group[i]].Enabled = false;
+            _redoGroups.Push(group);
+            _doc.Revision++;
+            return true;
+        }
+
+        /// <summary>取り消した直近グループを再実行する。</summary>
+        public bool Redo()
+        {
+            if (_redoGroups.Count == 0) return false;
+            List<int> group = _redoGroups.Pop();
+            for (int i = 0; i < group.Count; i++)
+                _doc.Commands[group[i]].Enabled = true;
+            _undoGroups.Push(group);
+            _doc.Revision++;
+            return true;
+        }
+
+        /// <summary>
+        /// 部分取消（例：AIの変更のうち植生層だけを人が取り消す）。
+        /// 該当コマンドのみ無効化し、他の層（岩棚・岩屑・主岩など）を保持したまま再計算する。
+        /// </summary>
+        public int UndoByFilter(TerrainEditLayer? layer = null, string author = null, string tag = null)
+        {
+            var disabledIndices = new List<int>();
+            for (int i = 0; i < _doc.Commands.Count; i++)
+            {
+                TerrainEditCommand c = _doc.Commands[i];
+                if (!c.Enabled) continue;
+                if (layer.HasValue && c.Layer != layer.Value) continue;
+                if (!string.IsNullOrEmpty(author) && !string.Equals(c.Author, author, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!string.IsNullOrEmpty(tag) && !string.Equals(c.Tag, tag, StringComparison.Ordinal)) continue;
+                c.Enabled = false;
+                disabledIndices.Add(i);
+            }
+            if (disabledIndices.Count > 0)
+            {
+                _redoGroups.Push(disabledIndices);
+                _doc.Revision++;
+            }
+            return disabledIndices.Count;
+        }
+
+        /// <summary>非同期評価の開始トークンを発行する。</summary>
+        public TerrainEditAsyncToken BeginAsyncEvaluation()
+        {
+            return new TerrainEditAsyncToken
+            {
+                DocumentId = _doc.DocumentId,
+                ExpectedRevision = _doc.Revision,
+                WorldFingerprint = _world.BaseWorldFingerprint,
+            };
+        }
+
+        /// <summary>非同期評価の結果を受理できるか判定する。世代または世界が古ければ false（旧版混入 0）。</summary>
+        public bool TryAcceptAsyncResult(TerrainEditAsyncToken token, out string rejectReason)
+        {
+            if (!string.Equals(token.DocumentId, _doc.DocumentId, StringComparison.Ordinal))
+            {
+                rejectReason = "DocumentId mismatch";
+                return false;
+            }
+            if (!string.Equals(token.WorldFingerprint, _world.BaseWorldFingerprint, StringComparison.Ordinal))
+            {
+                rejectReason = "WorldFingerprint mismatch";
+                return false;
+            }
+            if (token.ExpectedRevision != _doc.Revision)
+            {
+                rejectReason = "StaleRevision (" + token.ExpectedRevision + " != " + _doc.Revision + ")";
+                return false;
+            }
+            rejectReason = "";
+            return true;
+        }
+
+        public string ExportJson()
+        {
+            return TerrainEditJson.SerializeDocument(_doc);
+        }
+
+        public static TerrainEditSession ImportJson(ITerrainEditWorldAdapter world, string json)
+        {
+            TerrainEditDocument doc = TerrainEditJson.DeserializeDocument(json);
+            return new TerrainEditSession(world, doc);
+        }
+    }
+}

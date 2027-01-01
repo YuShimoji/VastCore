@@ -29,6 +29,7 @@ namespace Vastcore.RegionMap.Quality
             bool mid = false;
             bool parcels = false;
             bool fieldHalo = false;
+            bool vte001Verify = false;
             string at = null;
             for (int a = 0; a < args.Length; a++)
             {
@@ -64,6 +65,7 @@ namespace Vastcore.RegionMap.Quality
                     case "--mid": mid = true; break;
                     case "--parcels": parcels = true; break;
                     case "--field-halo": fieldHalo = true; break;
+                    case "--vte001-verify": vte001Verify = true; break;
                     // 決まった地点だけを測る（地図座標）：--at "16.57,28.10;84.62,27.91"。同じ場所の前後を数十秒で比べる
                     case "--at": at = value; a++; break;
                     case "--mountain": spec.MountainAmount = float.Parse(value, CultureInfo.InvariantCulture); a++; break;
@@ -99,6 +101,10 @@ namespace Vastcore.RegionMap.Quality
             {
                 FieldParcelProbe.CheckHalo(region);
                 return 0;
+            }
+            if (vte001Verify)
+            {
+                return TerrainEditorProbe.VerifyVte001(region, outDir);
             }
             if (mid) RegionChunkBuilder.MidTerrain = new RegionMidTerrain(region);
 
