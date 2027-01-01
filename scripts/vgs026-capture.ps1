@@ -28,6 +28,12 @@ $syncFiles = @(
   'Assets/Scripts/RegionMap/Editor/RegionMultilayerCompareCapture.cs',
   'Assets/Scripts/RegionMap/Editor/RegionMultilayerCompareCapture.cs.meta'
 )
+$teDir = Join-Path $repo 'Assets/Scripts/RegionMap/Core/TerrainEditor'
+if (Test-Path $teDir) {
+  Get-ChildItem -File $teDir | ForEach-Object {
+    $syncFiles += ('Assets/Scripts/RegionMap/Core/TerrainEditor/' + $_.Name)
+  }
+}
 
 New-Item -ItemType Directory -Force $OutRoot | Out-Null
 $backupDir = Join-Path $OutRoot 'copy-before'
