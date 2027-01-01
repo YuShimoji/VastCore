@@ -384,7 +384,7 @@ namespace Vastcore.RegionMap
             var mat = new Material(s) { name = "LocalRockMat " + Data.Id, hideFlags = HideFlags.DontSave };
             if (mono)
             {
-                mat.SetColor("_BaseColor", new Color(0.64f, 0.64f, 0.64f, 1f));
+                mat.SetColor("_BaseColor", new Color(0.50f, 0.50f, 0.52f, 1f));
                 mat.SetFloat("_Smoothness", 0.08f);
             }
             else

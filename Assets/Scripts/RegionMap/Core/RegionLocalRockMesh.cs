@@ -28,17 +28,17 @@ namespace Vastcore.RegionMap
         public int TriangleCount => Indices != null ? Indices.Length / 3 : 0;
 
         /// <summary>露岩とみなす露出下限（RegionSurfaceState.RockThreshold と整合）。</summary>
-        public static float MinExposure = 0.48f;
+        public static float MinExposure = 0.42f;
 
         /// <summary>局所岩盤を出すための最小地層立ち上がり度または最小傾斜（tan）。</summary>
-        public static float MinStrataRiser = 0.16f;
-        public static float MinSlopeTan = 0.42f;
+        public static float MinStrataRiser = 0.12f;
+        public static float MinSlopeTan = 0.38f;
 
         /// <summary>岩盤ブロックの地形面下への埋設深さ（m）。浮き・貫通隙間を防ぐ。</summary>
-        public static float EmbedDepthMeters = 1.15f;
+        public static float EmbedDepthMeters = 1.25f;
 
         /// <summary>露頭探索の水平グリッド間隔（m）。</summary>
-        public static double ClusterSpacingMeters = 10.0;
+        public static double ClusterSpacingMeters = 8.5;
 
         /// <summary>
         /// 近景チャンク内の露出岩盤から局所節理岩盤メッシュを構築する。
@@ -168,9 +168,9 @@ namespace Vastcore.RegionMap
                     if (groundH <= 1.0f) continue;
 
                     // 走向方向に長く、節理で断ち切られた角ばった岩棚ブロック寸法
-                    float halfLen = (1.5f + 1.6f * RegionNoise.Hash01(gx, gz, bSeed + 3u)) * clusterScale;
-                    float halfDepth = (0.95f + 0.95f * RegionNoise.Hash01(gx, gz, bSeed + 4u)) * clusterScale;
-                    float riseH = (0.45f + 0.95f * ledgeStrength) * (0.75f + 0.50f * RegionNoise.Hash01(gx, gz, bSeed + 5u));
+                    float halfLen = (1.8f + 1.8f * RegionNoise.Hash01(gx, gz, bSeed + 3u)) * clusterScale;
+                    float halfDepth = (1.05f + 1.05f * RegionNoise.Hash01(gx, gz, bSeed + 4u)) * clusterScale;
+                    float riseH = (0.65f + 1.15f * ledgeStrength) * (0.75f + 0.50f * RegionNoise.Hash01(gx, gz, bSeed + 5u));
                     // 上面のわずかな庇（張り出し）：硬い層理面ほど明瞭だが歩行を壊さない 0.15〜0.42 m
                     float overhang = (0.14f + 0.28f * geo.StrataHardness) * RegionNoise.Smooth(0.20f, 0.70f, ledgeStrength);
                     float jointSkew = (float)Math.Tan(geo.JointAngleRad - geo.StrikeAngleRad - Math.PI * 0.5) * 0.35f;

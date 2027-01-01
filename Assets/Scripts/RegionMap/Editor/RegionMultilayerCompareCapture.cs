@@ -228,10 +228,18 @@ namespace Vastcore.RegionMap.Editor
                 if (!isShoot)
                 {
                     if (mono)
-            {
-                DisableGroundCover(world);
-                SuppressNonTerrainVisuals();
-            }
+                    {
+                        DisableGroundCover(world);
+                        SuppressNonTerrainVisuals();
+                    }
+                    world.Streamer.Coordinates.WorldToLocal(p.EastM, 0f, p.SouthM, out float tx, out _, out float tz);
+                    if (world.Locomotion != null && Vector2.Distance(new Vector2(world.Locomotion.transform.position.x, world.Locomotion.transform.position.z), new Vector2(tx, tz)) > 80f)
+                    {
+                        world.Locomotion.transform.position = new Vector3(tx, world.Locomotion.transform.position.y, tz);
+                        _waitFrames = 20;
+                        return;
+                    }
+                    if (world.Streamer.PendingBuildCount > 0) return;
                     PlaceCamera(world, p.EastM, p.SouthM, p.AglM, p.YawDeg, p.PitchDeg, p.FovDeg, out float gH, out bool hit, out float hitH);
                     _colliderChecks++;
                     if (hit)
@@ -276,6 +284,14 @@ namespace Vastcore.RegionMap.Editor
                 float yaw = isTurnBack ? 180f : (wIdx == 0 ? 270f : (wIdx == 1 ? 180f : (wIdx == 2 ? 90f : 0f)));
                 if (!isShoot)
                 {
+                    world.Streamer.Coordinates.WorldToLocal(wp.East, 0f, wp.South, out float tx, out _, out float tz);
+                    if (world.Locomotion != null && Vector2.Distance(new Vector2(world.Locomotion.transform.position.x, world.Locomotion.transform.position.z), new Vector2(tx, tz)) > 80f)
+                    {
+                        world.Locomotion.transform.position = new Vector3(tx, world.Locomotion.transform.position.y, tz);
+                        _waitFrames = 20;
+                        return;
+                    }
+                    if (world.Streamer.PendingBuildCount > 0) return;
                     PlaceCamera(world, wp.East, wp.South, 1.7f, yaw, 8f, 55f, out float gH, out bool hit, out float hitH);
                     _colliderChecks++;
                     if (hit)
@@ -285,7 +301,7 @@ namespace Vastcore.RegionMap.Editor
                         if (err > _maxHeightErrM) _maxHeightErrM = err;
                     }
                     _walkLogs.Add(string.Format(CultureInfo.InvariantCulture,
-                        "{{\"step\":{0},\"east\":{1:F1},\"south\":{2:F1},\"ground_m\":{3:F2},\"collider_hit\":{4},\"hit_m\":{5:F2}}}",
+                        "{{\"step\":{0},\"east\":{1:F1},\"south\":{2:F1},\"ground_m\":{3:F2},\"collider_hit\":{4},\"hit_m\":{5:F2} }}",
                         wIdx, wp.East, wp.South, gH, hit ? "true" : "false", hitH));
                     SessionState.SetInt(StepKey, step + 1);
                     _waitFrames = 16;

@@ -44,16 +44,16 @@ namespace Vastcore.RegionMap
     public static class RegionMultilayerTerrain
     {
         /// <summary>地層1枚の基本層厚（m）。</summary>
-        public static float BedThicknessMeters = 7.5f;
+        public static float BedThicknessMeters = 5.5f;
 
         /// <summary>地層の岩盤段差の強さ（0〜1、過度な階段化を抑えつつ露岩に面と稜を出す）。</summary>
-        public static float StrataStrength = 0.42f;
+        public static float StrataStrength = 0.72f;
 
         /// <summary>硬い層の交差による表土薄化の強さ（0〜1）。</summary>
-        public static float OutcropSoilThinGain = 0.88f;
+        public static float OutcropSoilThinGain = 0.96f;
 
         /// <summary>表土による岩盤の微細凹凸の平滑化（厚い土の丘を滑らかに保つ）。</summary>
-        public static float ThickSoilSmoothScale = 0.72f;
+        public static float ThickSoilSmoothScale = 0.65f;
 
         /// <summary>崩積（岩屑）の上流供給から合成高さへ足す係数。</summary>
         public static float DebrisHeightScale = 0.65f;
@@ -101,40 +101,40 @@ namespace Vastcore.RegionMap
             float f = (float)(q - layerFloor);
             g.LayerIndex = layer;
 
-            // 全層を段にせず、約4割の硬い層だけを露頭候補にして丘全体の段々化（階段化）を防ぐ
+            // 全層を段にせず、約5割の硬い層だけを露頭候補にして丘全体の段々化（階段化）を防ぐ
             float pick = RegionNoise.Hash01(layer, 0, seed + 824u);
-            if (pick < 0.56f)
+            if (pick < 0.48f)
                 return g;
 
-            float bedHardness = 0.55f + 0.45f * (pick - 0.56f) / 0.44f;
-            float rockHardness = RegionNoise.Clamp01(0.35f + 0.65f * (lith.Massive + 0.9f * lith.Layered));
+            float bedHardness = 0.60f + 0.40f * (pick - 0.48f) / 0.52f;
+            float rockHardness = RegionNoise.Clamp01(0.45f + 0.55f * (lith.Massive + 0.9f * lith.Layered));
             float hardness = bedHardness * rockHardness;
 
             // 同じ硬い層も横方向に途切れさせ、連続した壁や均一な段丘にならないようにする
-            float lateralPatch = RegionNoise.Fbm((float)(worldX / 360.0) + layer * 13.7f, (float)(worldY / 360.0) - layer * 7.1f, 2, seed + 825u);
-            float present = RegionNoise.Smooth(-0.08f, 0.32f, lateralPatch);
+            float lateralPatch = RegionNoise.Fbm((float)(worldX / 240.0) + layer * 13.7f, (float)(worldY / 240.0) - layer * 7.1f, 2, seed + 825u);
+            float present = RegionNoise.Smooth(-0.18f, 0.24f, lateralPatch);
             if (present <= 0.001f)
                 return g;
 
             // 緩斜面でも凸肩・斜度がある場所では露頭を許すが、ほぼ平坦な谷底・平地では抑える
-            float slopeGate = RegionNoise.Smooth(0.08f, 0.28f, slope);
+            float slopeGate = RegionNoise.Smooth(0.05f, 0.20f, slope);
             float steepBoost = RegionNoise.Smooth(0.55f, 0.80f, slope); // 35°超の既存岩棚条件と連続接続
-            float convexShoulder = RegionNoise.Smooth(0.002f, -0.012f, concavity); // 凸部ほど露頭が出やすい
-            float outcropChance = RegionNoise.Clamp01(slopeGate * (0.45f + 0.55f * convexShoulder) + 0.55f * steepBoost);
+            float convexShoulder = RegionNoise.Smooth(0.004f, -0.008f, concavity); // 凸部ほど露頭が出やすい
+            float outcropChance = RegionNoise.Clamp01(slopeGate * (0.55f + 0.45f * convexShoulder) + 0.55f * steepBoost);
 
             float weight = StrataStrength * hardness * present * outcropChance * reliefMask * coastRamp;
             if (weight <= 0.001f)
                 return g;
 
             // RegionDetailBuilder.ApplyStrata と同じ順序保存（単調増加）写像で窪みを生まずに崖面と棚を作る
-            const float RiserSpan = 0.10f;
-            float a = 0.32f + 0.30f * RegionNoise.Hash01(layer, 1, seed + 824u);
+            const float RiserSpan = 0.15f;
+            float a = 0.30f + 0.32f * RegionNoise.Hash01(layer, 1, seed + 824u);
             float b = a + RiserSpan;
-            float rise = 0.32f + 0.22f * RegionNoise.Hash01(layer, 2, seed + 824u);
+            float rise = 0.36f + 0.22f * RegionNoise.Hash01(layer, 2, seed + 824u);
             rise *= 0.75f + 0.50f * RegionNoise.Clamp01(0.5f + 0.5f * RegionNoise.Fbm(
                 (float)(worldX / 180.0) - layer * 3.3f, (float)(worldY / 180.0) + layer * 5.9f, 2, seed + 827u));
-            if (rise < 0.18f) rise = 0.18f;
-            else if (rise > 0.62f) rise = 0.62f;
+            if (rise < 0.20f) rise = 0.20f;
+            else if (rise > 0.64f) rise = 0.64f;
 
             float below = (1f - rise) / (a + 0.65f * (1f - b));
             float above = 0.65f * below;
@@ -143,15 +143,16 @@ namespace Vastcore.RegionMap
             else if (f < b) mapped = a * below + rise * (f - a) / RiserSpan;
             else mapped = 1f - (1f - f) * above;
 
-            const float Fade = 0.035f;
+            const float Fade = 0.06f;
             float inside = f < a ? 1f - (a - f) / Fade : (f > b ? 1f - (f - b) / Fade : 1f);
-            float riser = inside > 0f ? RegionNoise.Clamp01(inside) * present * hardness * outcropChance : 0f;
+            float patchGate = RegionNoise.Smooth(0.12f, 0.45f, present * outcropChance);
+            float riser = inside > 0f ? RegionNoise.Clamp01(inside) * patchGate : 0f;
 
             g.StrataRiser = riser;
             g.StrataHardness = hardness * present;
             g.BedrockDeltaMeters = weight * thickness * (mapped - f);
-            // 硬い層が斜面と交差する帯では表土が薄くなり、35°以下でも露頭が現れる
-            g.SoilThinning = RegionNoise.Clamp01(riser * OutcropSoilThinGain * (0.55f + 0.45f * convexShoulder + 0.35f * steepBoost));
+            // 硬い層が斜面と交差する帯では表土が薄くなり、35°以下でも局所露頭が現れる（厚い土の緩斜面は丸みを維持）
+            g.SoilThinning = RegionNoise.Clamp01(riser * OutcropSoilThinGain);
             return g;
         }
 
@@ -179,7 +180,7 @@ namespace Vastcore.RegionMap
 
             // 硬い地層の露頭帯で局所的に表土を薄くする（厚い土の緩斜面は土が残り、丸みを維持）
             float soilKeep = 1f - geology.SoilThinning;
-            if (soilKeep < 0.04f) soilKeep = 0.04f;
+            if (soilKeep < 0.02f) soilKeep = 0.02f;
             float soil = surface.Soil * soilKeep;
 
             // 厚い表土がある箇所では岩盤の小さな段差を表土が覆い隠し、丘の柔らかな丸みを保つ
@@ -203,7 +204,7 @@ namespace Vastcore.RegionMap
                 3, seed + 713u);
             float lithOffset = -RegionSurfaceState.LithologyOffsetMeters * (lith.Massive + 0.5f * lith.Layered - lith.Friable);
             // 硬い層の立ち上がり帯は露出を強め、露岩の稜角と材質・植生の境界を一致させる
-            float strataExpBoost = -0.14f * geology.StrataRiser;
+            float strataExpBoost = -0.26f * geology.StrataRiser;
             float effectiveCover = soil + debris + mottle * RegionSurfaceState.MottleMeters + lithOffset + strataExpBoost;
             float exposure = 1f - RegionNoise.Smooth(RegionSurfaceState.ExposureFullMeters, RegionSurfaceState.ExposureZeroMeters, effectiveCover);
 
