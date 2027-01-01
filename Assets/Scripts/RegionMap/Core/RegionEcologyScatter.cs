@@ -99,6 +99,23 @@ namespace Vastcore.RegionMap
             RegionBiome biome = RegionGenerator.LandBiome(t, m, slope, height);
             float grass = RegionBiomeSurface.BiomeVegetationFactor(biome, m, t);
 
+            TerrainEditor.TerrainEditSession editOverlay = RegionChunkBuilder.ActiveEditSession;
+            if (editOverlay != null &&
+                editOverlay.TrySampleSurfaceAndVegetationMask(eastM, southM, out float expDelta, out float soilDelta, out _, out float vegMul))
+            {
+                if (expDelta >= 0.35f)
+                {
+                    biome = RegionBiome.Rock;
+                    grass *= 1f - RegionNoise.Smooth(0.35f, 0.65f, expDelta);
+                }
+                else if (biome == RegionBiome.Rock && soilDelta >= 0.25f)
+                {
+                    biome = RegionBiome.Grassland;
+                    grass = RegionBiomeSurface.BiomeVegetationFactor(biome, m, t);
+                }
+                grass = RegionNoise.Clamp01(grass * vegMul);
+            }
+
             sample.Height = height;
             sample.Slope = slope;
             sample.Biome = biome;

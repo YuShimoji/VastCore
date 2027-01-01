@@ -131,6 +131,13 @@ namespace Vastcore.Tests.EditMode
             // 親版・別世界への誤適用拒否
             var otherWorld = new SyntheticWorldAdapter { WorldSeed = 38, BaseWorldFingerprint = "world_other_38" };
             Assert.Throws<InvalidOperationException>(() => TerrainEditSession.ImportJson(otherWorld, json));
+
+            // 地表露出と植生密度マスクの連動および範囲外不変
+            Assert.IsTrue(reloaded.TrySampleSurfaceAndVegetationMask(77312.0, 198400.0, out float expDelta, out _, out _, out float vegMul));
+            Assert.GreaterOrEqual(expDelta, 0.35f);
+            Assert.Less(vegMul, 0.5f);
+            Assert.Less(reloaded.SampleVegetationDensityMultiplier(77312.0, 198400.0), 0.1f);
+            Assert.AreEqual(1.0f, reloaded.SampleVegetationDensityMultiplier(77200.0, 198400.0), 1e-6f);
         }
     }
 }

@@ -641,6 +641,8 @@ namespace Vastcore.RegionMap
                             h0, slope, concavity, upslopeSlope,
                             temp[i], moist[i], flow[i], riverThreshold,
                             erod, erosionStrength, worldX, worldY, seed);
+                        TerrainEditor.TerrainEditSession editOverlay = ActiveEditSession;
+                        if (editOverlay != null) editOverlay.ApplyOverlaySurface(worldX, worldY, ref st);
                         float qExp = RegionSurfaceState.QuantizeRock(st.Exposure);
                         exposure[i] = qExp;
                         soil[i] = st.Soil;
@@ -681,7 +683,19 @@ namespace Vastcore.RegionMap
                         float d0 = Math.Max(0f, y < n - 1 ? height[i + n] : sampleOutside(x, y + 1));
                         float sgx = (b0 - a0) / (2f * cell), sgy = (d0 - c0) / (2f * cell);
                         float slope = (float)Math.Sqrt(sgx * sgx + sgy * sgy);
-                        biome[i] = RegionGenerator.LandBiome(temp[i], moist[i], slope, height[i]);
+                        RegionBiome b = RegionGenerator.LandBiome(temp[i], moist[i], slope, height[i]);
+                        TerrainEditor.TerrainEditSession editOverlay = ActiveEditSession;
+                        if (editOverlay != null)
+                        {
+                            double wx = minEastM + x * cell;
+                            double wy = minSouthM + y * cell;
+                            if (editOverlay.TrySampleSurfaceAndVegetationMask(wx, wy, out float expDelta, out float soilDelta, out _, out _))
+                            {
+                                if (expDelta >= 0.35f) b = RegionBiome.Rock;
+                                else if (b == RegionBiome.Rock && soilDelta >= 0.25f) b = RegionBiome.Grassland;
+                            }
+                        }
+                        biome[i] = b;
                     }
                 }
             }
@@ -1081,6 +1095,8 @@ namespace Vastcore.RegionMap
                     if (useStateFar && h > 0f && data.LakeDepth[idx] <= 0f)
                     {
                         RegionSurfaceState st = RegionSurfaceState.EvaluateAt(region, worldX, worldY, heightAt, out _);
+                        TerrainEditor.TerrainEditSession editOverlay = ActiveEditSession;
+                        if (editOverlay != null) editOverlay.ApplyOverlaySurface(worldX, worldY, ref st);
                         float qExp = RegionSurfaceState.QuantizeRock(st.Exposure);
                         data.Exposure[idx] = qExp;
                         data.Soil[idx] = st.Soil;

@@ -432,6 +432,70 @@ namespace Vastcore.RegionMap.TerrainEditor
             state.Lithology = sample.Lithology;
         }
 
+        /// <summary>
+        /// 指定世界座標における植生密度倍率（既定 1.0）と岩盤露出の上書き有無を軽量に返す。
+        /// 編集範囲外は境界チェックのみで即座に (vegMul=1, forceRock=false, touched=false) を返す。
+        /// </summary>
+        public bool TrySampleSurfaceAndVegetationMask(
+            double eastM, double southM,
+            out float exposureDelta, out float soilDelta, out float debrisDelta, out float vegetationDensityMul)
+        {
+            exposureDelta = 0f;
+            soilDelta = 0f;
+            debrisDelta = 0f;
+            vegetationDensityMul = 1f;
+            if (_doc.Commands.Count == 0) return false;
+
+            bool anyHit = false;
+            for (int i = 0; i < _doc.Commands.Count; i++)
+            {
+                TerrainEditCommand c = _doc.Commands[i];
+                if (c.Enabled && c.Bounds.ContainsExpanded(eastM, southM)) { anyHit = true; break; }
+            }
+            if (!anyHit) return false;
+
+            const float baseSoil = 1.0f;
+            const float baseDebris = 0.0f;
+            const float baseExposure = 0.15f;
+            var sample = new TerrainEditSample
+            {
+                EastM = eastM,
+                SouthM = southM,
+                BaseHeightM = 100f,
+                HeightM = 100f,
+                BedrockM = 100f,
+                SoilM = baseSoil,
+                DebrisM = baseDebris,
+                Exposure = baseExposure,
+                Wetness = 0.5f,
+                VegetationDensityMultiplier = 1f,
+                SurfaceFace = TerrainEditSurfaceFace.Ground,
+                LastCommandId = "",
+            };
+            ApplyOverlayToSample(ref sample, null);
+            exposureDelta = sample.Exposure - baseExposure;
+            soilDelta = sample.SoilM - baseSoil;
+            debrisDelta = sample.DebrisM - baseDebris;
+            vegetationDensityMul = RegionNoise.Clamp01(sample.VegetationDensityMultiplier);
+            return true;
+        }
+
+        /// <summary>指定世界座標における植生密度倍率のみを返す（範囲外は 1.0f）。</summary>
+        public float SampleVegetationDensityMultiplier(double eastM, double southM)
+        {
+            if (TrySampleSurfaceAndVegetationMask(eastM, southM, out float expDelta, out _, out _, out float vegMul))
+            {
+                // 岩棚などで強く露岩した箇所は植生密度も自動で下げる
+                if (expDelta >= 0.35f)
+                {
+                    float rockKeep = 1f - RegionNoise.Smooth(0.35f, 0.65f, expDelta);
+                    vegMul *= rockKeep;
+                }
+                return RegionNoise.Clamp01(vegMul);
+            }
+            return 1f;
+        }
+
         private void ApplyOverlayToSample(ref TerrainEditSample sample, TerrainEditCommand previewExtra)
         {
             for (int i = 0; i < _doc.Commands.Count; i++)

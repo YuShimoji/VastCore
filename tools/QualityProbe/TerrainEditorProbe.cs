@@ -424,6 +424,33 @@ namespace Vastcore.RegionMap.Quality
                 ",outDiff=" + outDiff.ToString("G", CultureInfo.InvariantCulture) +
                 ",restoreDiff=" + restoreDiff.ToString("G", CultureInfo.InvariantCulture)));
 
+            // 14. VTE-004/006: 地表露出(Biome=Rock)・RegionSurfaceState・植生密度マスク(RegionDetailGroundSampler)の連動と範囲外不変
+            int ledgeVertIdx = 0 + ((int)Math.Round((198400.0 - editEast.MinSouthM) / editEast.CellMeters)) * editEast.Resolution;
+            bool ledgeExposedAsRock = editEast.TerrainData.Biome[ledgeVertIdx] == RegionBiome.Rock;
+
+            var detailSampler = new RegionDetailGroundSampler(seed49Region, 2f);
+            RegionChunkBuilder.ActiveEditSession = null;
+            detailSampler.TrySample(77312.0, 198400.0, out RegionGroundSample baseEco);
+            detailSampler.TrySample(77200.0, 198400.0, out RegionGroundSample baseEcoOut);
+
+            RegionChunkBuilder.ActiveEditSession = session;
+            detailSampler.TrySample(77312.0, 198400.0, out RegionGroundSample editEco);
+            detailSampler.TrySample(77200.0, 198400.0, out RegionGroundSample editEcoOut);
+            // AI 植生コマンドのみをさらに確認（岩棚外の草原側 77300,198412 で vegMul が効く）
+            float vegMulAtLedge = session.SampleVegetationDensityMultiplier(77312.0, 198400.0);
+            float vegMulOutside = session.SampleVegetationDensityMultiplier(77200.0, 198400.0);
+            RegionChunkBuilder.ActiveEditSession = null;
+
+            bool ecoOutsideUnchanged = Math.Abs(editEcoOut.Grass - baseEcoOut.Grass) < 1e-6f && editEcoOut.Biome == baseEcoOut.Biome;
+            checks.Add(("vte004_surface_exposure_and_vegetation_recede",
+                ledgeExposedAsRock && editEco.Biome == RegionBiome.Rock && editEco.Grass < 0.05f &&
+                vegMulAtLedge < 0.1f && Math.Abs(vegMulOutside - 1f) < 1e-6f && ecoOutsideUnchanged,
+                "chunkRock=" + ledgeExposedAsRock + ",ecoBiome=" + editEco.Biome +
+                ",grassBefore=" + baseEco.Grass.ToString("F3", CultureInfo.InvariantCulture) +
+                ",grassAfter=" + editEco.Grass.ToString("F3", CultureInfo.InvariantCulture) +
+                ",vegMulLedge=" + vegMulAtLedge.ToString("F3", CultureInfo.InvariantCulture) +
+                ",outUnchanged=" + ecoOutsideUnchanged));
+
             // 断面 CSV と編集ドキュメント JSON と検証レポート JSON を保存
             WriteCrossSectionCsv(Path.Combine(outDir, "seed49_section_baseline.csv"), baselineSection);
             WriteCrossSectionCsv(Path.Combine(outDir, "seed49_section_edited.csv"), secOrig);
