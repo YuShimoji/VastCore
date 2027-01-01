@@ -1161,7 +1161,9 @@ namespace Vastcore.RegionMap
                         data.Soil[idx] = st.Soil;
                         data.Debris[idx] = st.Debris;
                         data.Wetness[idx] = st.Wetness;
-                        data.Biome[idx] = RegionGenerator.LandBiomeWithExposure(data.Temperature[idx], data.Moisture[idx], h, qExp);
+                        // Use the same pre-edit climate elevation as the detail rings.
+                        float climateHeight = editOverlay == null ? h : materialHeight(worldX,worldY);
+                        data.Biome[idx] = RegionGenerator.LandBiomeWithExposure(data.Temperature[idx], data.Moisture[idx], climateHeight, qExp);
                     }
                     else if (ground <= 0f) data.Biome[idx] = RegionBiome.Ocean;
                     else if (data.LakeDepth[idx] > 0f) data.Biome[idx] = RegionBiome.Lake;

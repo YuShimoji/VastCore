@@ -265,7 +265,10 @@ namespace Vastcore.RegionMap.TerrainEditor
                         // Massive rock keeps relief. Friable rock supplies the apron and retains moisture.
                         float resistance = m - f;
                         ledgeHeight *= 1 + w*(0.22f*resistance + 0.06f*l);
-                        soilStrip *= 1 + w*(0.12f*resistance - 0.12f*l);
+                        // Limit erosion by the locally available column before applying resistance.
+                        // An absolute subtraction on a thin soil patch erased every material distinction.
+                        float removable = Math.Min(sample.SoilM,Math.Max(0,soilStrip));
+                        soilStrip = removable * (1 - w*(0.05f*m + 0.18f*l + 0.32f*f));
                         exposureBoost *= 1 + w*(0.12f*resistance - 0.06f*l);
                         skirtDebris += w*(0.18f*f + 0.05f*l);
                         sample.Lithology = new RegionLithologyWeights

@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Vastcore.RegionMap;
+using Vastcore.RegionMap.TerrainEditor;
 
 namespace Vastcore.RegionMap.Tests
 {
@@ -8,6 +9,55 @@ namespace Vastcore.RegionMap.Tests
     /// </summary>
     public sealed class RegionMultilayerTerrainTests
     {
+        [TestCase(RegionChunkRing.Near)]
+        [TestCase(RegionChunkRing.Far)]
+        public void ActiveEditSession_ChangesShapeOnce_WithoutReclassifyingMaterial(RegionChunkRing ring)
+        {
+            var previous=RegionChunkBuilder.ActiveEditSession;
+            bool multi=RegionChunkBuilder.MultilayerTerrain, state=RegionSurfaceState.Enabled;
+            try
+            {
+                RegionChunkBuilder.ActiveEditSession=null;
+                RegionChunkBuilder.MultilayerTerrain=true;
+                RegionSurfaceState.Enabled=true;
+                var region=RegionGenerator.Generate(new RegionSpec { Seed=49, Resolution=256, ModernDevelopment=true });
+                var planner=new RegionChunkPlanner();
+                var id=planner.ChunkAt(ring,77312,198400);
+                var original=RegionChunkBuilder.Build(region,planner,id,renderAlbedo:false);
+                var session=new TerrainEditSession(new RegionTerrainEditWorldAdapter(region));
+                Assert.IsTrue(session.Commit(new TerrainEditCommand
+                {
+                    CommandId="shape", Kind=TerrainEditOperationKind.GeologicalLedge, Layer=TerrainEditLayer.Geology,
+                    Bounds=TerrainEditBounds.FromCircle(77312,198400,95),
+                    StringParameters={["ledgeMode"]="shape"}
+                },out _));
+                RegionChunkBuilder.ActiveEditSession=session;
+                var edited=RegionChunkBuilder.Build(region,planner,id,renderAlbedo:false);
+                int changed=0;
+                for(int i=0;i<edited.TerrainData.Height.Length;i++)
+                {
+                    if(original.TerrainData.Height[i]==edited.TerrainData.Height[i]) continue;
+                    changed++;
+                    double x=edited.MinEastM+i%edited.Resolution*(double)edited.CellMeters;
+                    double z=edited.MinSouthM+i/edited.Resolution*(double)edited.CellMeters;
+                    Assert.AreEqual(session.SampleAt(x,z).HeightM,edited.TerrainData.Height[i],0.001f);
+                    Assert.AreEqual(original.TerrainData.Soil[i],edited.TerrainData.Soil[i]);
+                    Assert.AreEqual(original.TerrainData.Exposure[i],edited.TerrainData.Exposure[i]);
+                    Assert.AreEqual(original.TerrainData.Biome[i],edited.TerrainData.Biome[i]);
+                }
+                Assert.Greater(changed,0);
+                Assert.IsTrue(session.Undo());
+                CollectionAssert.AreEqual(original.TerrainData.Height,
+                    RegionChunkBuilder.Build(region,planner,id,renderAlbedo:false).TerrainData.Height);
+            }
+            finally
+            {
+                RegionChunkBuilder.ActiveEditSession=previous;
+                RegionChunkBuilder.MultilayerTerrain=multi;
+                RegionSurfaceState.Enabled=state;
+            }
+        }
+
         [Test]
         public void MultilayerAndLocalRock_AreDeterministic_AndZeroSeamOn512mBorder_AndRevertWhenOff()
         {

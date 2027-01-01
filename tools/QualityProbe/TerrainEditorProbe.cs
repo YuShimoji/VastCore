@@ -802,6 +802,47 @@ namespace Vastcore.RegionMap.Quality
                 break;
             }
             checks.Add(("vte002_watershed_revert",safe,$"span={basin.Bounds.WidthM},undo={safe}"));
+            TerrainEditCrossSection MaterialLine(string material)
+            {
+                var ctx=new TerrainEditSession(world);
+                var cmd=lineLedge.Clone();
+                foreach(string name in new[]{"Massive","Layered","Friable"}) cmd.Parameters["lithology"+name]=material==name?1:0;
+                if(!ctx.Commit(cmd,out _)) throw new InvalidOperationException(material);
+                var line=ctx.SampleCrossSection(77200,198400,77392,198400,97);
+                WriteCrossSectionCsv(Path.Combine(outDir,"seed49_"+material+".csv"),line);
+                return line;
+            }
+            var ma=MaterialLine("Massive");var la=MaterialLine("Layered");var fr=MaterialLine("Friable");
+            int distinct=0;
+            for(int i=0;i<ma.Samples.Count;i++)
+            {
+                var m=ma.Samples[i];var l=la.Samples[i];var f=fr.Samples[i];
+                if(m.SoilM>0 && m.SoilM<l.SoilM && l.SoilM<f.SoilM && m.DebrisM<l.DebrisM && l.DebrisM<f.DebrisM &&
+                   m.HeightM>l.HeightM && l.HeightM>f.HeightM && m.Exposure>l.Exposure && l.Exposure>f.Exposure) distinct++;
+            }
+            checks.Add(("vte002_column",distinct>5 && hard.SoilM>0 && hard.SoilM<layered.SoilM && layered.SoilM<soft.SoilM,
+                $"distinct={distinct}/97,soil={hard.SoilM}/{layered.SoilM}/{soft.SoilM}"));
+            var tools=new TerrainEditSession(world);
+            var digDown=smooth.Clone();digDown.CommandId="lower";digDown.StringParameters["sculptMode"]="lower";
+            digDown.Parameters["deltaHeightM"]=1.35;
+            var terrace=smooth.Clone();terrace.CommandId="terrace";terrace.StringParameters["sculptMode"]="terrace";
+            terrace.Parameters["terraceStepM"]=3;
+            bool lowered=tools.Commit(digDown,out _);
+            float low=tools.SampleAt(77312,198400).HeightM;
+            bool stepped=tools.Commit(terrace,out _);
+            tools=TerrainEditSession.ImportJson(world,tools.ExportJson());
+            float shelf=tools.SampleAt(77312,198400).HeightM;
+            checks.Add(("vte002_lower_terrace",lowered && stepped && Math.Abs(low-baseline.HeightM+1.35)<0.0001 &&
+                shelf==3*Math.Round(low/3) && low!=shelf && tools.Undo() && tools.SampleAt(77312,198400).HeightM==low &&
+                tools.Undo() && tools.SampleAt(77312,198400).HeightM==baseline.HeightM,$"lower={low},terrace={shelf}"));
+            var soilCmd=new TerrainEditCommand{CommandId="deposit",Layer=TerrainEditLayer.Sediment,Kind=TerrainEditOperationKind.SoilDebris,
+                Bounds=digDown.Bounds,Parameters={["soilDeltaM"]=0.2,["debrisDeltaM"]=0.3}};
+            var wet=tools.SampleAt(77312,198400,soilCmd);
+            checks.Add(("vte002_soil_wet",wet.Wetness>baseline.Wetness,$"wet={baseline.Wetness}/{wet.Wetness}"));
+            var thin=digDown.Clone();thin.CommandId="narrow-lower";thin.Bounds=TerrainEditBounds.FromCircle(77296,198400,8);
+            if(!tools.Commit(thin,out _)) throw new InvalidOperationException("narrow lower");
+            var width=TerrainEditGeologyAndDig.AnalyzeLodContours(tools,77200,77392,198400);
+            checks.Add(("vte002_widening",width.FarWidened,$"near={width.NearWidthM},far={width.FarWidthM}"));
             bool oldState=RegionSurfaceState.Enabled,oldLayers=RegionChunkBuilder.MultilayerTerrain;
             try
             {
@@ -838,7 +879,7 @@ namespace Vastcore.RegionMap.Quality
                                     raw.MinSouthM+(i/raw.Resolution)*(double)raw.CellMeters);
                                 maxError=Math.Max(maxError,Math.Abs(expected.HeightM-b.Height[i]));
                             }
-                            if(a.Soil[i]!=b.Soil[i] || a.Debris[i]!=b.Debris[i] || a.Wetness[i]!=b.Wetness[i] || a.Exposure[i]!=b.Exposure[i]) leaks++;
+                            if(a.Soil[i]!=b.Soil[i] || a.Debris[i]!=b.Debris[i] || a.Wetness[i]!=b.Wetness[i] || a.Exposure[i]!=b.Exposure[i] || a.Biome[i]!=b.Biome[i]) leaks++;
                         }
                         checks.Add(($"vte002_once_{ring}_{layers}",leaks==0 && hits>0 && maxError<0.001f,
                             $"heightChanges={hits},materialLeaks={leaks},error={maxError}"));
