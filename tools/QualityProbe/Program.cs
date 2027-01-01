@@ -30,6 +30,7 @@ namespace Vastcore.RegionMap.Quality
             bool parcels = false;
             bool fieldHalo = false;
             bool vte001Verify = false;
+            bool sections = false;
             string at = null;
             for (int a = 0; a < args.Length; a++)
             {
@@ -45,16 +46,22 @@ namespace Vastcore.RegionMap.Quality
                     case "--relief": RegionChunkBuilder.ExtraRelief = float.Parse(value, CultureInfo.InvariantCulture); a++; break;
                     // 地表の状態（DS-017 7.2、VGS-006）を有効にする
                     case "--surface-state": RegionSurfaceState.Enabled = true; break;
+                    // 案A（VGS-007）：勾配引き継ぎ型の多段侵食フィルター
+                    case "--erosion-filter": RegionChunkBuilder.ErosionFilter = true; break;
+                    // VGS-007 断面・傾斜分布・縮小消失（2m->8m->16m）の出力
+                    case "--sections": sections = true; break;
                     case "--set":
                         {
                             // 地形の式の調整用：--set GullyM=14 で RegionChunkBuilder の static な float を上書きする
                             string[] kv = value.Split('=');
-                            // 中間層の値は --set Mid.Incision=0.4、地表の状態の値は --set Surface.SoilMaxHumid=1.5
+                            // 中間層の値は --set Mid.Incision=0.4、地表の状態の値は --set Surface.SoilMaxHumid=1.5、案Aは --set Erosion.Wave1=96
                             Type owner = kv[0].StartsWith("Mid.", StringComparison.Ordinal) ? typeof(RegionMidTerrain)
                                 : kv[0].StartsWith("Surface.", StringComparison.Ordinal) ? typeof(RegionSurfaceState)
+                                : kv[0].StartsWith("Erosion.", StringComparison.Ordinal) ? typeof(RegionErosionFilter)
                                 : typeof(RegionChunkBuilder);
                             string name = owner == typeof(RegionMidTerrain) ? kv[0].Substring(4)
                                 : owner == typeof(RegionSurfaceState) ? kv[0].Substring(8)
+                                : owner == typeof(RegionErosionFilter) ? kv[0].Substring(8)
                                 : kv[0];
                             var field = owner.GetField(name, System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
                             if (field == null || field.IsLiteral || field.FieldType != typeof(float)) throw new ArgumentException("--set: " + owner.Name + " に float の " + kv[0] + " が無い");
@@ -135,6 +142,7 @@ namespace Vastcore.RegionMap.Quality
             foreach (var p in points)
             {
                 chunkProbe.Measure(p, mountain[p.Cell]);
+                if (sections) WriteSectionAndStats(region, p, outDir);
                 Console.WriteLine($"  {p.Label} {clock.Elapsed.TotalSeconds:F1}s");
             }
             chunkProbe.WriteEvidence();
@@ -180,7 +188,9 @@ namespace Vastcore.RegionMap.Quality
                 ["water"] = RegionChunkBuilder.WaterChannels ? "true" : "false",
                 ["streets"] = RegionChunkBuilder.StreetMeshes ? "true" : "false",
                 ["surface_state"] = RegionSurfaceState.Enabled ? "true" : "false",
+                ["erosion_filter"] = RegionChunkBuilder.ErosionFilter ? "true" : "false",
                 ["mid"] = mid ? "true" : "false",
+                ["mid_multiflow"] = RegionMidTerrain.MultiFlow.ToString("0.##", CultureInfo.InvariantCulture),
                 ["grid"] = grid.ToString(CultureInfo.InvariantCulture),
                 ["only"] = only == null ? "" : string.Join(",", only),
                 ["samples"] = points.Count.ToString(CultureInfo.InvariantCulture),
@@ -191,6 +201,110 @@ namespace Vastcore.RegionMap.Quality
             sink.Write(file, "vastcore.terrain", "1", run);
             Console.WriteLine("wrote " + file);
             return 0;
+        }
+
+        private static void WriteSectionAndStats(RegionData region, SamplePoint p, string outDir)
+        {
+            uint seed = unchecked((uint)region.Spec.Seed * 1597334677u + 3812015801u);
+            float coarseCell = region.CellMeters;
+            int coarse = region.Resolution;
+            float HeightAt(double wx, double wy)
+            {
+                RegionChunkBuilder.WarpDetailPoint(wx, wy, coarseCell, seed, out float qx, out float qy);
+                float baseH = RegionChunkBuilder.SampleCoarseHeight(region.Height, coarse, qx, qy);
+                return Math.Max(0f, RegionChunkBuilder.DetailHeight(baseH, region.Height, coarse, qx, qy, wx, wy, seed, coarseCell));
+            }
+
+            // 東西・南北の各 200 m 断面（2 m 刻み）
+            var sb = new StringBuilder();
+            sb.AppendLine("axis,offset_m,east_m,south_m,height_m,slope_deg");
+            foreach (bool eastAxis in new[] { true, false })
+            {
+                string axis = eastAxis ? "EW" : "NS";
+                for (int d = -100; d <= 100; d += 2)
+                {
+                    double ex = eastAxis ? p.EastM + d : p.EastM;
+                    double sy = eastAxis ? p.SouthM : p.SouthM + d;
+                    float h = HeightAt(ex, sy);
+                    float gx = (HeightAt(ex + 2.0, sy) - HeightAt(ex - 2.0, sy)) / 4f;
+                    float gy = (HeightAt(ex, sy + 2.0) - HeightAt(ex, sy - 2.0)) / 4f;
+                    double deg = Math.Atan(Math.Sqrt(gx * gx + gy * gy)) * 180.0 / Math.PI;
+                    sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2:F1},{3:F1},{4:F3},{5:F2}",
+                        axis, d, ex, sy, h, deg));
+                }
+            }
+            File.WriteAllText(Path.Combine(outDir, "section-" + p.Label + ".csv"), sb.ToString(), new UTF8Encoding(false));
+
+            // 1 km 四方（512x512, 2 m 格子）で傾斜分布と 2m -> 8m -> 16m 縮小時の曲率・細部消失を計測
+            const int n = 512;
+            const float cell = 2f;
+            var g2 = new float[n * n];
+            double x0 = p.EastM - 512.0, y0 = p.SouthM - 512.0;
+            if (RegionChunkBuilder.MidTerrain != null) RegionChunkBuilder.MidTerrain.Warm(x0, y0, n * cell);
+            System.Threading.Tasks.Parallel.For(0, n, y =>
+            {
+                double wy = y0 + y * cell;
+                for (int x = 0; x < n; x++) g2[x + y * n] = HeightAt(x0 + x * cell, wy);
+            });
+            int[] bins = new int[6]; // 0-15, 15-25, 25-35, 35-45, 45-54, >54
+            double maxSlope = 0.0;
+            int land = 0;
+            for (int y = 1; y < n - 1; y++)
+            for (int x = 1; x < n - 1; x++)
+            {
+                int i = x + y * n;
+                if (g2[i] <= 0f) continue;
+                land++;
+                double gx = (g2[i + 1] - g2[i - 1]) / (2.0 * cell);
+                double gy = (g2[i + n] - g2[i - n]) / (2.0 * cell);
+                double deg = Math.Atan(Math.Sqrt(gx * gx + gy * gy)) * 180.0 / Math.PI;
+                if (deg > maxSlope) maxSlope = deg;
+                int b = deg < 15 ? 0 : deg < 25 ? 1 : deg < 35 ? 2 : deg < 45 ? 3 : deg < 54 ? 4 : 5;
+                bins[b]++;
+            }
+            double LapP99(float[] arr, int size, float c)
+            {
+                var laps = new List<float>(size * size);
+                for (int y = 1; y < size - 1; y++)
+                for (int x = 1; x < size - 1; x++)
+                {
+                    int i = x + y * size;
+                    if (arr[i] <= 0f) continue;
+                    laps.Add(Math.Abs((arr[i - 1] + arr[i + 1] + arr[i - size] + arr[i + size] - 4f * arr[i]) / (c * c)));
+                }
+                if (laps.Count == 0) return 0.0;
+                laps.Sort();
+                return laps[(int)(0.99 * (laps.Count - 1))];
+            }
+            float[] Downsample(float[] src, int size, int factor)
+            {
+                int dn = size / factor;
+                var dst = new float[dn * dn];
+                for (int y = 0; y < dn; y++)
+                for (int x = 0; x < dn; x++)
+                {
+                    float sum = 0f;
+                    for (int dy = 0; dy < factor; dy++)
+                    for (int dx = 0; dx < factor; dx++)
+                        sum += src[(x * factor + dx) + (y * factor + dy) * size];
+                    dst[x + y * dn] = sum / (factor * factor);
+                }
+                return dst;
+            }
+            float[] g8 = Downsample(g2, n, 4);
+            float[] g16 = Downsample(g2, n, 8);
+            double p99_2 = LapP99(g2, n, 2f);
+            double p99_8 = LapP99(g8, n / 4, 8f);
+            double p99_16 = LapP99(g16, n / 8, 16f);
+            string json = string.Format(CultureInfo.InvariantCulture,
+                "{{\n  \"label\": \"{0}\",\n  \"east_m\": {1:F1}, \"south_m\": {2:F1},\n  \"max_slope_deg\": {3:F2},\n  \"slope_bins_share\": [{4:F4}, {5:F4}, {6:F4}, {7:F4}, {8:F4}, {9:F4}],\n  \"lap_p99_2m\": {10:F4}, \"lap_p99_8m\": {11:F4}, \"lap_p99_16m\": {12:F4},\n  \"retention_8m_vs_2m\": {13:F4}, \"retention_16m_vs_2m\": {14:F4}\n}}\n",
+                p.Label, p.EastM, p.SouthM, maxSlope,
+                land > 0 ? bins[0] / (double)land : 0, land > 0 ? bins[1] / (double)land : 0,
+                land > 0 ? bins[2] / (double)land : 0, land > 0 ? bins[3] / (double)land : 0,
+                land > 0 ? bins[4] / (double)land : 0, land > 0 ? bins[5] / (double)land : 0,
+                p99_2, p99_8, p99_16,
+                p99_2 > 1e-6 ? p99_8 / p99_2 : 0, p99_2 > 1e-6 ? p99_16 / p99_2 : 0);
+            File.WriteAllText(Path.Combine(outDir, "slope-downsample-" + p.Label + ".json"), json, new UTF8Encoding(false));
         }
     }
 

@@ -42,6 +42,12 @@ namespace Vastcore.RegionMap
         internal static float FinalSmooth = 0f;
         /// <summary>2 m へ広げる補間。0 = B スプライン（丸い）、1 = Catmull-Rom（格子の値を通る）。間の値は混ぜる。</summary>
         internal static float Sharp = 1f;
+        /// <summary>案B（VGS-007）：1 以上で多方向配分（MFD）と地質別の安息角上限を使う。既定は 0（旧 D8）。</summary>
+        internal static float MultiFlow = 0f;
+        /// <summary>MFD の勾配指数（大きいほど急な隣へ集中。2.0 は二乗の高速経路）。</summary>
+        internal static float MfdPower = 2.0f;
+        /// <summary>軟らかい岩での傾き上限（54°超を抑えるため、硬い岩の Talus と地質で補間する）。</summary>
+        internal static float SoftTalus = 0.85f;
 
         private readonly RegionData _region;
         private readonly uint _seed;
@@ -53,6 +59,20 @@ namespace Vastcore.RegionMap
         {
             _region = region ?? throw new ArgumentNullException(nameof(region));
             _seed = unchecked((uint)region.Spec.Seed * 1597334677u + 3812015801u);
+        }
+
+        /// <summary>並列のチャンク生成より前に、指定範囲が触れる全区画（境界帯含む）を直列に用意してスレッドプール枯渇を防ぐ。</summary>
+        internal void Warm(double minEastM, double minSouthM, double sizeMeters)
+        {
+            double margin = Blend * (double)Cell + 64.0;
+            int tx0 = (int)Math.Floor((minEastM - margin) / (Core * Cell));
+            int tx1 = (int)Math.Floor((minEastM + sizeMeters + margin) / (Core * Cell));
+            int ty0 = (int)Math.Floor((minSouthM - margin) / (Core * Cell));
+            int ty1 = (int)Math.Floor((minSouthM + sizeMeters + margin) / (Core * Cell));
+            for (int ty = ty0; ty <= ty1; ty++)
+            for (int tx = tx0; tx <= tx1; tx++)
+                _tiles.GetOrAdd(((long)tx << 32) ^ (uint)ty,
+                    _ => new Lazy<float[]>(() => Build(tx, ty), LazyThreadSafetyMode.ExecutionAndPublication)).Value.GetHashCode();
         }
 
         internal float Height(double worldX, double worldY)
@@ -112,6 +132,9 @@ namespace Vastcore.RegionMap
             var h = new float[count];
             var land = new bool[count];
             var fixedCell = new bool[count];
+            bool useMfd = MultiFlow > 0.5f;
+            float[] localTalus = useMfd ? new float[count] : null;
+            float baseErosion = _region.Spec.ErosionStrength > 1e-4f ? _region.Spec.ErosionStrength : 1f;
             Parallel.For(0, N, y =>
             {
                 double wy = y0 + y * (double)Cell;
@@ -126,6 +149,12 @@ namespace Vastcore.RegionMap
                     // 湖底は動かさない（水位は広域が持つ）
                     fixedCell[i] = !land[i] || RegionChunkBuilder.SampleCoarseBilinear(_region.LakeDepth, coarse, qx, qy) > 0.05f;
                     h[i] = fixedCell[i] ? v : v + Rough * RegionNoise.Hash01((int)Math.Round(wx / Cell), (int)Math.Round(wy / Cell), _seed + 241u);
+                    if (localTalus != null)
+                    {
+                        float erod = RegionSurfaceState.SampleErodibility(_region, qx, qy);
+                        float hard = 1f - RegionNoise.Smooth(0.75f, 1.30f, erod / baseErosion);
+                        localTalus[i] = SoftTalus + (Talus - SoftTalus) * hard;
+                    }
                 }
             });
 
@@ -141,23 +170,31 @@ namespace Vastcore.RegionMap
                 if (pass % Math.Max(1, (int)RouteEvery) == 0)
                 {
                     router.Route(h, land);
-                    router.Accumulate(rain, land, area);
+                    if (useMfd) AccumulateMfd(router, rain, land, area);
+                    else router.Accumulate(rain, land, area);
                     Parallel.For(0, count, i => strength[i] = Incision * (float)Math.Pow(area[i] * hectares, AreaPower));
                 }
                 // 下流から順に解くので、1 回の削りを大きくしても発散しない（広域の EvolveGrid と同じ）
-                for (int o = 0; o < router.Count; o++)
+                if (useMfd)
                 {
-                    int i = router.Order[o];
-                    int r = router.Receiver[i];
-                    if (r < 0 || fixedCell[i]) continue;
-                    float down = land[r] ? h[r] : 0f;
-                    if (h[i] <= down) { h[i] = down + 0.01f; continue; }
-                    int step = Math.Abs(r - i);
-                    float distance = step == 1 || step == N ? Cell : Cell * 1.4142135f;
-                    float f = strength[i] * (Cell / distance);
-                    float next = (h[i] + f * down) / (1f + f);
-                    if (next - down > Talus * distance) next = down + Talus * distance;
-                    h[i] = next;
+                    InciseMfd(router, h, land, fixedCell, strength, localTalus);
+                }
+                else
+                {
+                    for (int o = 0; o < router.Count; o++)
+                    {
+                        int i = router.Order[o];
+                        int r = router.Receiver[i];
+                        if (r < 0 || fixedCell[i]) continue;
+                        float down = land[r] ? h[r] : 0f;
+                        if (h[i] <= down) { h[i] = down + 0.01f; continue; }
+                        int step = Math.Abs(r - i);
+                        float distance = step == 1 || step == N ? Cell : Cell * 1.4142135f;
+                        float f = strength[i] * (Cell / distance);
+                        float next = (h[i] + f * down) / (1f + f);
+                        if (next - down > Talus * distance) next = down + Talus * distance;
+                        h[i] = next;
+                    }
                 }
                 // 削った分だけ全体が沈むので、大きな形を広域の高さへ戻す（隆起の代わり。谷は低く、尾根は高いまま）
                 Parallel.For(0, count, i => work[i] = fixedCell[i] ? 0f : start[i] - h[i]);
@@ -171,6 +208,112 @@ namespace Vastcore.RegionMap
             for (int i = 0; i < count; i++) if (!fixedCell[i] && router.Filled[i] > h[i]) h[i] = router.Filled[i];
             Interlocked.Add(ref BuildMilliseconds, clock.ElapsedMilliseconds);
             return h;
+        }
+
+        private static readonly int[] MfdDx = { 1, 1, 0, -1, -1, -1, 0, 1 };
+        private static readonly int[] MfdDy = { 0, 1, 1, 1, 0, -1, -1, -1 };
+        private static readonly float[] MfdDist = { Cell, Cell * 1.4142135f, Cell, Cell * 1.4142135f, Cell, Cell * 1.4142135f, Cell, Cell * 1.4142135f };
+        private static readonly float[] MfdContour = { 0.5f, 0.3535534f, 0.5f, 0.3535534f, 0.5f, 0.3535534f, 0.5f, 0.3535534f };
+
+        /// <summary>多方向配分（Freeman/Holmgren MFD）：窪地埋め済み水面 Filled の全下流隣へ勾配の MfdPower 乗で配分する。</summary>
+        private static void AccumulateMfd(FlowRouter router, float[] rain, bool[] land, float[] area)
+        {
+            Array.Clear(area, 0, area.Length);
+            for (int o = 0; o < router.Count; o++)
+            {
+                int i = router.Order[o];
+                area[i] = rain != null ? rain[i] : 1f;
+            }
+            float[] filled = router.Filled;
+            float p = Math.Max(0.5f, MfdPower);
+            float[] w = new float[8];
+            int[] nb = new int[8];
+            for (int o = router.Count - 1; o >= 0; o--)
+            {
+                int i = router.Order[o];
+                int cx = i % N, cy = i / N;
+                float fi = filled[i];
+                float sumW = 0f;
+                int cnt = 0;
+                for (int k = 0; k < 8; k++)
+                {
+                    int nx = cx + MfdDx[k], ny = cy + MfdDy[k];
+                    if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
+                    int j = nx + ny * N;
+                    float fj = land[j] ? filled[j] : 0f;
+                    float drop = fi - fj;
+                    if (drop <= 0f) continue;
+                    float slope = drop / MfdDist[k];
+                    float wk = MfdContour[k] * (Math.Abs(p - 2f) < 1e-3f ? slope * slope : (float)Math.Pow(slope, p));
+                    w[cnt] = wk;
+                    nb[cnt] = j;
+                    sumW += wk;
+                    cnt++;
+                }
+                if (sumW > 0f)
+                {
+                    float inv = area[i] / sumW;
+                    for (int m = 0; m < cnt; m++)
+                    {
+                        int j = nb[m];
+                        if (land[j]) area[j] += w[m] * inv;
+                    }
+                }
+                else
+                {
+                    int r = router.Receiver[i];
+                    if (r >= 0 && land[r]) area[r] += area[i];
+                }
+            }
+        }
+
+        /// <summary>多方向配分による侵食ステップ：複数下流隣の重み付き平均高さへ向けて削り、8方向線と斜め点線を抑える。</summary>
+        private static void InciseMfd(FlowRouter router, float[] h, bool[] land, bool[] fixedCell, float[] strength, float[] localTalus)
+        {
+            float p = Math.Max(0.5f, MfdPower);
+            for (int o = 0; o < router.Count; o++)
+            {
+                int i = router.Order[o];
+                if (fixedCell[i]) continue;
+                int cx = i % N, cy = i / N;
+                float hi = h[i];
+                float sumW = 0f, sumDown = 0f, sumDist = 0f;
+                for (int k = 0; k < 8; k++)
+                {
+                    int nx = cx + MfdDx[k], ny = cy + MfdDy[k];
+                    if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
+                    int j = nx + ny * N;
+                    float hj = land[j] ? h[j] : 0f;
+                    float drop = hi - hj;
+                    if (drop <= 0f) continue;
+                    float dist = MfdDist[k];
+                    float slope = drop / dist;
+                    float wk = MfdContour[k] * (Math.Abs(p - 2f) < 1e-3f ? slope * slope : (float)Math.Pow(slope, p));
+                    sumW += wk;
+                    sumDown += wk * hj;
+                    sumDist += wk * dist;
+                }
+                float down, distance;
+                if (sumW > 0f)
+                {
+                    down = sumDown / sumW;
+                    distance = sumDist / sumW;
+                }
+                else
+                {
+                    int r = router.Receiver[i];
+                    if (r < 0) continue;
+                    down = land[r] ? h[r] : 0f;
+                    if (hi <= down) { h[i] = down + 0.01f; continue; }
+                    int step = Math.Abs(r - i);
+                    distance = step == 1 || step == N ? Cell : Cell * 1.4142135f;
+                }
+                float f = strength[i] * (Cell / distance);
+                float next = (hi + f * down) / (1f + f);
+                float talus = localTalus[i];
+                if (next - down > talus * distance) next = down + talus * distance;
+                h[i] = next;
+            }
         }
 
         /// <summary>

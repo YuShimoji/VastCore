@@ -495,6 +495,7 @@ namespace Vastcore.RegionMap
             // entire bedrock stencil when it reads exact grid samples (8 m).
             int skipStart = haloOnly + (useState && exactGridStep ? stepCells : 1);
             int skipEnd = n - skipStart;
+            if (MidTerrain != null) MidTerrain.Warm(minEastM, minSouthM, sizeMeters);
 
             Parallel.For(0, n, y =>
             {
@@ -872,6 +873,9 @@ namespace Vastcore.RegionMap
         /// <summary>約 8 m 格子の中間層（試作、DS-017 6 節）。null（既定）で今までの地形のまま。地域ごとに作る。</summary>
         internal static RegionMidTerrain MidTerrain;
 
+        /// <summary>案A（VGS-007）：勾配引き継ぎ型の多段侵食フィルター。既定は false（現行と完全一致）。</summary>
+        internal static bool ErosionFilter;
+
         /// <summary>中間層が出発点にする形：広域の補間に、420 m・260 m の起伏だけを足したもの（細かい起伏と筋は入れない）。</summary>
         internal static float BaseShape(float[] coarseHeight, int coarse, float qx, float qy, double worldX, double worldY, uint seed)
         {
@@ -917,8 +921,11 @@ namespace Vastcore.RegionMap
                 float mountain = RegionNoise.Smooth(HillReliefFadeFrom, HillReliefFadeTo, localRelief);
                 float mesoAmp = hillIn * (1f - mountain) * HillMesoM;
                 if (hillIn > 0f)
+                {
+                    float hummockScale = ErosionFilter ? (1f - RegionNoise.Smooth(25f, 70f, localRelief)) : (1f - MountainFineCut * mountain);
                     height += mesoAmp * Meso(worldX, worldY, seed) +
-                              hillIn * (1f - MountainFineCut * mountain) * HillFineM * Hummock(RegionNoise.FbmTurned((float)(worldX / 28.0), (float)(worldY / 28.0), 1, seed + 216u));
+                              hillIn * hummockScale * HillFineM * Hummock(RegionNoise.FbmTurned((float)(worldX / 28.0), (float)(worldY / 28.0), 1, seed + 216u));
+                }
                 // 侵食の筋：斜面を下る向きに伸びる谷を刻む（Clay John・runevision の erosion noise の考え方）。
                 // こぶのノイズだけだと、こぶの間に水の抜けない窪みが散らばり卵ケースのように見える
                 // （品質の盤 terrain.relief.drainage・VCQ-017。本人の所見「山岳地帯など自然地形の風景がしょぼすぎる」）。
@@ -942,18 +949,26 @@ namespace Vastcore.RegionMap
                     float slope = (float)Math.Sqrt(gx * gx + gy * gy);
                     if (slope > 1e-4f)
                     {
-                        float ux = gx / slope, uy = gy / slope;
-                        // 筋の深さは、筋に沿って下る間に変わる量が斜面の下りより小さくなるよう斜面に比例させる
-                        // （そうしないと谷底に水の抜けない窪みができる）。上限は GullyM
-                        float wave2 = GullyWaveM * 0.42f, wave3 = GullyWaveM * 0.18f;
-                        float a1 = Math.Min(GullyM, GullySlopeK * slope * GullyWaveM);
-                        float a2 = Math.Min(GullyFine2 * GullyM, GullySlopeK * slope * wave2);
-                        float a3 = Math.Min(GullyFine3 * GullyM, GullySlopeK * slope * wave3);
-                        float g1 = Gullies(worldX, worldY, ux, uy, GullyWaveM, seed + 231u);
-                        float g2 = Gullies(worldX, worldY, ux, uy, wave2, seed + 232u);
-                        float g3 = a3 > 0.05f ? Gullies(worldX, worldY, ux, uy, wave3, seed + 233u) : 1f;
-                        // 谷底を V 字に、尾根を丸く（cos の谷側を深く）
-                        height += gullyIn * (a1 * Valley(g1) + a2 * Valley(g2) + a3 * Valley(g3));
+                        if (ErosionFilter)
+                        {
+                            RegionErosionFilter.Evaluate(worldX, worldY, gx, gy, seed, out float erosionDelta, out _);
+                            height += gullyIn * erosionDelta;
+                        }
+                        else
+                        {
+                            float ux = gx / slope, uy = gy / slope;
+                            // 筋の深さは、筋に沿って下る間に変わる量が斜面の下りより小さくなるよう斜面に比例させる
+                            // （そうしないと谷底に水の抜けない窪みができる）。上限は GullyM
+                            float wave2 = GullyWaveM * 0.42f, wave3 = GullyWaveM * 0.18f;
+                            float a1 = Math.Min(GullyM, GullySlopeK * slope * GullyWaveM);
+                            float a2 = Math.Min(GullyFine2 * GullyM, GullySlopeK * slope * wave2);
+                            float a3 = Math.Min(GullyFine3 * GullyM, GullySlopeK * slope * wave3);
+                            float g1 = Gullies(worldX, worldY, ux, uy, GullyWaveM, seed + 231u);
+                            float g2 = Gullies(worldX, worldY, ux, uy, wave2, seed + 232u);
+                            float g3 = a3 > 0.05f ? Gullies(worldX, worldY, ux, uy, wave3, seed + 233u) : 1f;
+                            // 谷底を V 字に、尾根を丸く（cos の谷側を深く）
+                            height += gullyIn * (a1 * Valley(g1) + a2 * Valley(g2) + a3 * Valley(g3));
+                        }
                     }
                 }
             }
@@ -1021,6 +1036,7 @@ namespace Vastcore.RegionMap
                 data.Debris = new float[n * n];
                 data.Wetness = new float[n * n];
             }
+            if (MidTerrain != null) MidTerrain.Warm(minEastM, minSouthM, sizeMeters);
             Parallel.For(0, n, y =>
             {
                 float gy = (float)((minSouthM + y * (double)cell) / coarseCell - 0.5);
