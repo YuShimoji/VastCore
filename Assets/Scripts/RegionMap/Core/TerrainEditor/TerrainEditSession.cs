@@ -170,6 +170,8 @@ namespace Vastcore.RegionMap.TerrainEditor
         public string DocumentId;
         public int ExpectedRevision;
         public string WorldFingerprint;
+        internal Guid LoadId;
+        internal long Request;
     }
 
     /// <summary>
@@ -181,8 +183,8 @@ namespace Vastcore.RegionMap.TerrainEditor
         private readonly ITerrainEditWorldAdapter _world;
         private TerrainEditDocument _doc;
         private readonly Dictionary<string, int> _commandIndexById = new Dictionary<string, int>(StringComparer.Ordinal);
-        private readonly Stack<List<int>> _undoGroups = new Stack<List<int>>();
-        private readonly Stack<List<int>> _redoGroups = new Stack<List<int>>();
+        private readonly Guid _loadId = Guid.NewGuid();
+        private long _lastRequest;
 
         public TerrainEditDocument Document => _doc;
         public int Revision => _doc.Revision;
@@ -213,12 +215,44 @@ namespace Vastcore.RegionMap.TerrainEditor
                 _doc = document.Clone();
                 RebuildIndices();
             }
+            RestoreHistory();
+        }
+
+        private void RestoreHistory()
+        {
+            if (_doc.UndoHistory == null && _doc.RedoHistory == null)
+            {
+                _doc.UndoHistory = new List<List<string>>();
+                _doc.RedoHistory = new List<List<string>>();
+                foreach (var c in _doc.Commands)
+                    if (c.Enabled) _doc.UndoHistory.Add(new List<string> { c.CommandId });
+                return;
+            }
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            void Check(List<List<string>> groups, bool enabled)
+            {
+                if (groups == null) throw new FormatException("Incomplete edit history.");
+                foreach (var group in groups)
+                foreach (var id in group)
+                    if (!_commandIndexById.TryGetValue(id, out int i) ||
+                        _doc.Commands[i].Enabled != enabled || !seen.Add(id))
+                        throw new FormatException("Invalid history entry: " + id);
+            }
+            Check(_doc.UndoHistory, true);
+            Check(_doc.RedoHistory, false);
+            foreach (var c in _doc.Commands)
+                if (c.Enabled && !seen.Contains(c.CommandId))
+                    throw new FormatException("Missing history entry: " + c.CommandId);
         }
 
         private static void ValidateDocumentHeader(TerrainEditDocument doc, ITerrainEditWorldAdapter world)
         {
             if (doc.Header == null)
                 throw new InvalidOperationException("TerrainEditDocument.Header is required.");
+            if (doc.Header.SchemaVersion != TerrainEditVersionHeader.CurrentSchemaVersion ||
+                doc.Header.GeneratorVersion != world.GeneratorVersion ||
+                doc.Header.RegionSizeKm != world.RegionSizeKm)
+                throw new InvalidOperationException("Incompatible terrain edit schema, generator or region size.");
             if (doc.Header.WorldSeed != world.WorldSeed)
                 throw new InvalidOperationException("ParentVersionMismatch: WorldSeed differs (" + doc.Header.WorldSeed + " vs " + world.WorldSeed + ").");
             if (!string.IsNullOrEmpty(doc.Header.BaseWorldFingerprint) &&
@@ -232,8 +266,9 @@ namespace Vastcore.RegionMap.TerrainEditor
             for (int i = 0; i < _doc.Commands.Count; i++)
             {
                 string id = _doc.Commands[i].CommandId;
-                if (!string.IsNullOrEmpty(id))
-                    _commandIndexById[id] = i;
+                if (string.IsNullOrWhiteSpace(id) || _commandIndexById.ContainsKey(id))
+                    throw new FormatException("Missing or duplicate command ID: " + id);
+                _commandIndexById.Add(id, i);
             }
         }
 
@@ -632,14 +667,45 @@ namespace Vastcore.RegionMap.TerrainEditor
                 report.AddFailure("Command is null.");
                 return report;
             }
-            if (string.IsNullOrEmpty(candidate.CommandId))
+            if (string.IsNullOrWhiteSpace(candidate.CommandId))
             {
                 report.AddFailure("CommandId is required.");
                 return report;
             }
 
-            report.DirtyBounds = candidate.Bounds.Expanded();
-            report.AffectedChunks = candidate.Bounds.GetAffectedChunks();
+            if (candidate.ExpectedRevision < -1 || candidate.RuleRevision < 0 ||
+                (string.IsNullOrWhiteSpace(candidate.RuleId) != (candidate.RuleRevision == 0)))
+            {
+                report.AddFailure("Invalid edit or rule revision.");
+                return report;
+            }
+            if (candidate.Kind == TerrainEditOperationKind.CompoundStamp ||
+                candidate.Kind == TerrainEditOperationKind.ProtectionZone ||
+                candidate.Kind == TerrainEditOperationKind.DigVolume ||
+                !Enum.IsDefined(typeof(TerrainEditOperationKind), candidate.Kind))
+            {
+                report.AddFailure("Unsupported direct command: " + candidate.Kind);
+                return report;
+            }
+            var read = candidate.Bounds;
+            double extent = _world.RegionSizeKm * 1000.0;
+            if (!(read.MinEastM >= 0 && read.MinSouthM >= 0 && read.MaxEastM <= extent &&
+                  read.MaxSouthM <= extent && read.MaxEastM >= read.MinEastM &&
+                  read.MaxSouthM >= read.MinSouthM && read.MarginM >= 0 &&
+                  candidate.ReadMarginM >= 0 && read.MarginM + candidate.ReadMarginM <= extent))
+            {
+                report.AddFailure("Invalid terrain bounds.");
+                return report;
+            }
+            report.DirtyBounds = read.Expanded();
+            // v1 の marginM は筆の減衰域。参照だけの余白は筆に加えない。
+            read.MarginM += candidate.ReadMarginM;
+            report.AffectedChunks = read.GetAffectedChunks();
+            if (candidate.ExpectedRevision >= 0 && candidate.ExpectedRevision != Revision)
+            {
+                report.ParentVersionMismatch = true;
+                report.AddFailure("Stale edit revision: " + candidate.ExpectedRevision + " != " + Revision);
+            }
 
             // 親版・世界フィンガープリント一致検査
             if (!string.IsNullOrEmpty(candidate.TargetParentRevision) &&
@@ -654,7 +720,12 @@ namespace Vastcore.RegionMap.TerrainEditor
             if (_commandIndexById.ContainsKey(candidate.CommandId))
             {
                 report.DuplicateCommandBlocked = true;
-                report.AddFailure("DuplicateCommandBlocked: command already exists in history (" + candidate.CommandId + ").");
+                var original = _doc.Commands[_commandIndexById[candidate.CommandId]];
+                var normalized = candidate.Clone();
+                normalized.Sequence = original.Sequence;
+                normalized.Enabled = original.Enabled;
+                bool same = TerrainEditJson.SerializeCommand(original) == TerrainEditJson.SerializeCommand(normalized);
+                report.AddFailure((same ? "DuplicateCommandBlocked: " : "CommandIdConflict: ") + candidate.CommandId);
             }
 
             // 固定物の移動・削除侵害検査
@@ -729,7 +800,8 @@ namespace Vastcore.RegionMap.TerrainEditor
                 Command = candidate != null ? candidate.Clone() : null,
                 Inspection = report,
             };
-            if (candidate == null) return preview;
+            if (!report.Passed) return preview;
+            preview.Command.ExpectedRevision = Revision;
 
             TerrainEditBounds ext = candidate.Bounds.Expanded();
             double stepX = Math.Max(1.0, ext.WidthM / 8.0);
@@ -759,8 +831,8 @@ namespace Vastcore.RegionMap.TerrainEditor
             int idx = _doc.Commands.Count;
             _doc.Commands.Add(stored);
             _commandIndexById[stored.CommandId] = idx;
-            _undoGroups.Push(new List<int> { idx });
-            _redoGroups.Clear();
+            _doc.UndoHistory.Add(new List<string> { stored.CommandId });
+            _doc.RedoHistory.Clear();
             _doc.Revision++;
             return true;
         }
@@ -768,50 +840,50 @@ namespace Vastcore.RegionMap.TerrainEditor
         /// <summary>直近の確定操作を 1 グループ取り消す。</summary>
         public bool Undo()
         {
-            if (_undoGroups.Count == 0) return false;
-            List<int> group = _undoGroups.Pop();
-            for (int i = 0; i < group.Count; i++)
-                _doc.Commands[group[i]].Enabled = false;
-            _redoGroups.Push(group);
-            _doc.Revision++;
-            return true;
+            return MoveHistory(_doc.UndoHistory, _doc.RedoHistory, false);
         }
 
-        /// <summary>取り消した直近グループを再実行する。</summary>
         public bool Redo()
         {
-            if (_redoGroups.Count == 0) return false;
-            List<int> group = _redoGroups.Pop();
-            for (int i = 0; i < group.Count; i++)
-                _doc.Commands[group[i]].Enabled = true;
-            _undoGroups.Push(group);
+            return MoveHistory(_doc.RedoHistory, _doc.UndoHistory, true);
+        }
+
+        private bool MoveHistory(List<List<string>> from, List<List<string>> to, bool enabled)
+        {
+            if (from.Count == 0) return false;
+            var group = from[from.Count - 1];
+            from.RemoveAt(from.Count - 1);
+            foreach (string id in group) _doc.Commands[_commandIndexById[id]].Enabled = enabled;
+            to.Add(group);
             _doc.Revision++;
             return true;
         }
 
-        /// <summary>
-        /// 部分取消（例：AIの変更のうち植生層だけを人が取り消す）。
-        /// 該当コマンドのみ無効化し、他の層（岩棚・岩屑・主岩など）を保持したまま再計算する。
-        /// </summary>
-        public int UndoByFilter(TerrainEditLayer? layer = null, string author = null, string tag = null)
+        public bool UndoCommand(string id)
         {
-            var disabledIndices = new List<int>();
-            for (int i = 0; i < _doc.Commands.Count; i++)
+            return !string.IsNullOrWhiteSpace(id) && UndoByFilter(commandId: id) == 1;
+        }
+
+        public int UndoByFilter(TerrainEditLayer? layer = null, string author = null, string tag = null,
+                                string commandId = null)
+        {
+            var ids = new List<string>();
+            foreach (var c in _doc.Commands)
             {
-                TerrainEditCommand c = _doc.Commands[i];
-                if (!c.Enabled) continue;
+                if (!c.Enabled || (commandId != null && c.CommandId != commandId)) continue;
                 if (layer.HasValue && c.Layer != layer.Value) continue;
                 if (!string.IsNullOrEmpty(author) && !string.Equals(c.Author, author, StringComparison.OrdinalIgnoreCase)) continue;
-                if (!string.IsNullOrEmpty(tag) && !string.Equals(c.Tag, tag, StringComparison.Ordinal)) continue;
+                if (!string.IsNullOrEmpty(tag) && c.Tag != tag) continue;
+                ids.Add(c.CommandId);
                 c.Enabled = false;
-                disabledIndices.Add(i);
             }
-            if (disabledIndices.Count > 0)
-            {
-                _redoGroups.Push(disabledIndices);
-                _doc.Revision++;
-            }
-            return disabledIndices.Count;
+            if (ids.Count == 0) return 0;
+            var disabled = new HashSet<string>(ids, StringComparer.Ordinal);
+            foreach (var group in _doc.UndoHistory) group.RemoveAll(disabled.Contains);
+            _doc.UndoHistory.RemoveAll(group => group.Count == 0);
+            _doc.RedoHistory.Add(ids);
+            _doc.Revision++;
+            return ids.Count;
         }
 
         /// <summary>非同期評価の開始トークンを発行する。</summary>
@@ -821,6 +893,8 @@ namespace Vastcore.RegionMap.TerrainEditor
             {
                 DocumentId = _doc.DocumentId,
                 ExpectedRevision = _doc.Revision,
+                LoadId = _loadId,
+                Request = System.Threading.Interlocked.Increment(ref _lastRequest),
                 WorldFingerprint = _world.BaseWorldFingerprint,
             };
         }
@@ -841,6 +915,11 @@ namespace Vastcore.RegionMap.TerrainEditor
             if (token.ExpectedRevision != _doc.Revision)
             {
                 rejectReason = "StaleRevision (" + token.ExpectedRevision + " != " + _doc.Revision + ")";
+                return false;
+            }
+            if (token.LoadId != _loadId || token.Request != System.Threading.Interlocked.Read(ref _lastRequest))
+            {
+                rejectReason = "Superseded evaluation or previous load";
                 return false;
             }
             rejectReason = "";

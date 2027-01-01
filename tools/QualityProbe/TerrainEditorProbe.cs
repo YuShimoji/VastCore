@@ -451,6 +451,94 @@ namespace Vastcore.RegionMap.Quality
                 ",vegMulLedge=" + vegMulAtLedge.ToString("F3", CultureInfo.InvariantCulture) +
                 ",outUnchanged=" + ecoOutsideUnchanged));
 
+            var legacy = TerrainEditJson.DeserializeDocument(savedJson);
+            legacy.UndoHistory = legacy.RedoHistory = null;
+            var history = TerrainEditSession.ImportJson(world, TerrainEditJson.SerializeDocument(legacy));
+            var older = history.BeginAsyncEvaluation();
+            var newer = history.BeginAsyncEvaluation();
+            var otherLoad = TerrainEditSession.ImportJson(world, savedJson);
+            otherLoad.BeginAsyncEvaluation();
+            checks.Add(("latest_preview_only", !history.TryAcceptAsyncResult(older, out _) &&
+                history.TryAcceptAsyncResult(newer, out _) && !otherLoad.TryAcceptAsyncResult(older, out _),
+                "same revision, two previews and a fresh load"));
+
+            var second = aiVeg.Clone();
+            second.CommandId = "veg-second";
+            second.RuleId = "soil-grass";
+            second.RuleRevision = 2;
+            second.ExpectedRevision = history.Revision;
+            second.Bounds = TerrainEditBounds.FromCircle(77309, 198400, 1);
+            second.ReadMarginM = 5;
+            second.Parameters["densityMultiplier"] = 0;
+            var inspect = history.Preview(second).Inspection;
+            bool committed = history.Commit(TerrainEditJson.DeserializeCommand(TerrainEditJson.SerializeCommand(second)), out _);
+            var sibling = second.Clone();
+            sibling.CommandId = "stale-sibling";
+            bool stale = !history.Commit(sibling, out var mismatch) && mismatch.ParentVersionMismatch;
+            second.Parameters["densityMultiplier"] = 1;
+            second.ExpectedRevision = history.Revision;
+            bool duplicate = !history.Commit(second, out var dup) && dup.DuplicateCommandBlocked &&
+                dup.Messages.Exists(m => m.StartsWith("CommandIdConflict:", StringComparison.Ordinal));
+            checks.Add(("read_halo_and_parent_revision", committed && stale && duplicate &&
+                inspect.AffectedChunks.Count == 2 && !inspect.DirtyBounds.Contains(77312, 198400) &&
+                history.SampleAt(77312, 198400).VegetationDensityMultiplier ==
+                otherLoad.SampleAt(77312, 198400).VegetationDensityMultiplier,
+                $"chunks={inspect.AffectedChunks.Count},stale={stale},idConflict={duplicate}"));
+
+            float Density(TerrainEditSession s) => s.SampleAt(77309, 198400).VegetationDensityMultiplier;
+            float both = Density(history);
+            bool single = history.UndoCommand(second.CommandId) && !history.UndoCommand(second.CommandId);
+            float retained = Density(history);
+            var resumed = TerrainEditSession.ImportJson(world, history.ExportJson());
+            var stored = resumed.Document.Commands.Find(c => c.CommandId == second.CommandId);
+            bool replay = stored != null && stored.RuleId == second.RuleId && stored.RuleRevision == 2 &&
+                resumed.Redo() && Density(resumed) == both && resumed.Undo() && Density(resumed) == retained &&
+                resumed.Undo() && Density(resumed) == 1 && resumed.Redo() && resumed.Redo() && !resumed.Redo();
+            checks.Add(("single_vegetation_undo_reload_redo", single && replay && both == 0 &&
+                retained > 0 && retained < 1 && retained == Density(otherLoad),
+                $"both={both},firstOnly={retained},replayed={replay}"));
+
+            bool invalid = false;
+            try { TerrainEditJson.DeserializeCommand(TerrainEditJson.SerializeCommand(aiVeg).Replace("VegetationBrush", "NewTool")); }
+            catch (FormatException) { invalid = true; }
+            checks.Add(("unknown_tool_rejected", invalid, "no fallback to Sculpt"));
+
+            // 土のある実区画で測る。露岩の草0→0だけでは復元を証明できない。
+            double east = 0, south = 0;
+            float grass = 0;
+            for (int z = 198336; z <= 198464 && grass == 0; z += 2)
+            for (int x = 77200; x <= 77392; x += 2)
+            {
+                if (Math.Abs(x - 77312) < 50 || Math.Abs(x - 77355) < 12) continue;
+                if (!detailSampler.TrySample(x, z, out var soil) || soil.Grass < 0.1f ||
+                    world.SampleBaseAt(x, z).SoilM <= 0) continue;
+                east = x; south = z; grass = soil.Grass;
+                break;
+            }
+            var mask = aiVeg.Clone();
+            mask.CommandId = "soil-grass-mask";
+            mask.ExpectedRevision = otherLoad.Revision;
+            mask.Bounds = TerrainEditBounds.FromCircle(east, south, 200);
+            mask.Parameters["densityMultiplier"] = 0;
+            float GrassAt(double x, double z) => detailSampler.TrySample(x, z, out var s) ? s.Grass : -1f;
+            try
+            {
+                RegionChunkBuilder.ActiveEditSession = otherLoad;
+                float trail = GrassAt(77355, 198400);
+                float rock = GrassAt(77312, 198400);
+                bool applied = grass > 0 && otherLoad.Commit(mask, out _);
+                float reduced = GrassAt(east, south);
+                bool protectedOk = trail >= 0 && trail == GrassAt(77355, 198400) &&
+                    rock == 0 && rock == GrassAt(77312, 198400) &&
+                    otherLoad.SampleVegetationDensityMultiplier(77355, 198400) == 1;
+                bool undone = otherLoad.UndoCommand(mask.CommandId);
+                float restored = GrassAt(east, south);
+                checks.Add(("positive_grass_and_protected_trail", applied && undone && protectedOk &&
+                    reduced == 0 && restored == grass,
+                    $"east={east},south={south},grass={grass}->{reduced}->{restored},protected={protectedOk}"));
+            }
+            finally { RegionChunkBuilder.ActiveEditSession = null; }
+
             // 断面 CSV と編集ドキュメント JSON と検証レポート JSON を保存
             WriteCrossSectionCsv(Path.Combine(outDir, "seed49_section_baseline.csv"), baselineSection);
             WriteCrossSectionCsv(Path.Combine(outDir, "seed49_section_edited.csv"), secOrig);

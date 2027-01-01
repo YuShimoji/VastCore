@@ -52,8 +52,44 @@ namespace Vastcore.RegionMap.TerrainEditor
                     WriteCommand(sb, doc.Commands[i]);
                 }
             }
-            sb.Append("]}");
+            sb.Append(']');
+            WriteHistory(sb, "undoHistory", doc.UndoHistory);
+            WriteHistory(sb, "redoHistory", doc.RedoHistory);
+            sb.Append('}');
             return sb.ToString();
+        }
+
+        private static void WriteHistory(StringBuilder sb, string key, List<List<string>> groups)
+        {
+            if (groups == null) return;
+            sb.Append(',');
+            WriteEscapedString(sb, key);
+            sb.Append(":[");
+            for (int i = 0; i < groups.Count; i++)
+            {
+                if (i != 0) sb.Append(',');
+                sb.Append('[');
+                for (int j = 0; j < groups[i].Count; j++)
+                {
+                    if (j != 0) sb.Append(',');
+                    WriteEscapedString(sb, groups[i][j]);
+                }
+                sb.Append(']');
+            }
+            sb.Append(']');
+        }
+
+        private static List<List<string>> ReadHistory(Dictionary<string, object> root, string key)
+        {
+            if (!root.ContainsKey(key)) return null;
+            var groups = GetArray(root, key) ?? throw new FormatException(key);
+            var result = new List<List<string>>();
+            foreach (object group in groups)
+            {
+                if (!(group is List<object> ids) || ids.Count == 0) throw new FormatException(key);
+                result.Add(ids.ConvertAll(id => id as string ?? throw new FormatException(key)));
+            }
+            return result;
         }
 
         public static string SerializeCommand(TerrainEditCommand cmd)
@@ -67,11 +103,15 @@ namespace Vastcore.RegionMap.TerrainEditor
         public static TerrainEditDocument DeserializeDocument(string json)
         {
             Dictionary<string, object> root = RegionJson.ParseObject(json);
+            if (root.ContainsKey("schema") || GetArray(root, "commands") == null)
+                throw new FormatException("Expected a terrain edit document.");
             var doc = new TerrainEditDocument
             {
                 DocumentId = GetString(root, "documentId", ""),
                 Revision = GetInt(root, "revision", 0),
-                Header = ReadHeader(GetObject(root, "header")),
+                Header = ReadHeader(GetObject(root, "header") ?? throw new FormatException("Missing header")),
+                UndoHistory = ReadHistory(root, "undoHistory"),
+                RedoHistory = ReadHistory(root, "redoHistory"),
             };
 
             List<object> zones = GetArray(root, "protectionZones");
@@ -99,8 +139,9 @@ namespace Vastcore.RegionMap.TerrainEditor
             {
                 for (int i = 0; i < commands.Count; i++)
                 {
-                    if (commands[i] is Dictionary<string, object> co)
-                        doc.Commands.Add(ReadCommand(co));
+                    if (!(commands[i] is Dictionary<string, object> co))
+                        throw new FormatException("Invalid command at " + i);
+                    doc.Commands.Add(ReadCommand(co));
                 }
             }
             return doc;
@@ -229,6 +270,13 @@ namespace Vastcore.RegionMap.TerrainEditor
             WriteProp(sb, "randomSeed", (long)c.RandomSeed, false);
             WriteProp(sb, "targetStableId", c.TargetStableId ?? "", false);
             WriteProp(sb, "targetParentRevision", c.TargetParentRevision ?? "", false);
+            if (c.ExpectedRevision >= 0) WriteProp(sb, "expectedRevision", c.ExpectedRevision, false);
+            if (c.ReadMarginM != 0) WriteProp(sb, "readMarginM", c.ReadMarginM, false);
+            if (!string.IsNullOrEmpty(c.RuleId) || c.RuleRevision != 0)
+            {
+                WriteProp(sb, "ruleId", c.RuleId, false);
+                WriteProp(sb, "ruleRevision", c.RuleRevision, false);
+            }
             WriteProp(sb, "enabled", c.Enabled, false);
             WriteProp(sb, "tag", c.Tag ?? "", false);
 
@@ -263,6 +311,12 @@ namespace Vastcore.RegionMap.TerrainEditor
 
         private static TerrainEditCommand ReadCommand(Dictionary<string, object> obj)
         {
+            if (obj.ContainsKey("schema") || GetObject(obj, "bounds") == null ||
+                string.IsNullOrWhiteSpace(GetString(obj, "kind", "")))
+                throw new FormatException("Expected a terrain command with kind and bounds.");
+            if (obj.TryGetValue("expectedRevision", out object rev) &&
+                (!(rev is double n) || n < 0 || n > int.MaxValue || n != Math.Truncate(n)))
+                throw new FormatException("Invalid expectedRevision");
             var cmd = new TerrainEditCommand
             {
                 CommandId = GetString(obj, "commandId", ""),
@@ -274,6 +328,10 @@ namespace Vastcore.RegionMap.TerrainEditor
                 RandomSeed = (uint)Math.Max(0.0, GetDouble(obj, "randomSeed", 1.0)),
                 TargetStableId = GetString(obj, "targetStableId", ""),
                 TargetParentRevision = GetString(obj, "targetParentRevision", ""),
+                ExpectedRevision = GetInt(obj, "expectedRevision", -1),
+                RuleId = GetString(obj, "ruleId", ""),
+                RuleRevision = GetInt(obj, "ruleRevision", 0),
+                ReadMarginM = GetDouble(obj, "readMarginM", 0),
                 Enabled = GetBool(obj, "enabled", true),
                 Tag = GetString(obj, "tag", ""),
             };
@@ -408,7 +466,9 @@ namespace Vastcore.RegionMap.TerrainEditor
 
         private static T ParseEnum<T>(string text, T fallback) where T : struct
         {
-            return Enum.TryParse<T>(text, true, out T parsed) ? parsed : fallback;
+            if (Enum.TryParse<T>(text, true, out T parsed) && Enum.IsDefined(typeof(T), parsed)
+                && string.Equals(text, parsed.ToString(), StringComparison.OrdinalIgnoreCase)) return parsed;
+            throw new FormatException("Unknown " + typeof(T).Name + ": " + text);
         }
     }
 }

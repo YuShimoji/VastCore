@@ -285,6 +285,11 @@ namespace Vastcore.RegionMap.TerrainEditor
         public TerrainEditBounds Bounds;
         public string TargetStableId = "";
         public string TargetParentRevision = "";
+        // -1 は旧形式の操作。新しい仮案には観測時点の編集版を付ける。
+        public int ExpectedRevision = -1;
+        public string RuleId = "";
+        public int RuleRevision;
+        public double ReadMarginM;
         public bool Enabled = true;
         public string Tag = "";
         public Dictionary<string, double> Parameters = new Dictionary<string, double>(StringComparer.Ordinal);
@@ -316,6 +321,10 @@ namespace Vastcore.RegionMap.TerrainEditor
                 Bounds = Bounds,
                 TargetStableId = TargetStableId ?? "",
                 TargetParentRevision = TargetParentRevision ?? "",
+                ExpectedRevision = ExpectedRevision,
+                RuleId = RuleId ?? "",
+                RuleRevision = RuleRevision,
+                ReadMarginM = ReadMarginM,
                 Enabled = Enabled,
                 Tag = Tag ?? "",
                 Parameters = new Dictionary<string, double>(StringComparer.Ordinal),
@@ -375,6 +384,10 @@ namespace Vastcore.RegionMap.TerrainEditor
         public List<TerrainEditCommand> Commands = new List<TerrainEditCommand>();
         public int Revision;
 
+        // 保存時の順序は下から上。旧形式は有効な命令から Undo を復元する。
+        internal List<List<string>> UndoHistory;
+        internal List<List<string>> RedoHistory;
+
         public TerrainEditDocument Clone()
         {
             var copy = new TerrainEditDocument
@@ -382,6 +395,8 @@ namespace Vastcore.RegionMap.TerrainEditor
                 DocumentId = DocumentId ?? "",
                 Header = Header != null ? Header.Clone() : new TerrainEditVersionHeader(),
                 Revision = Revision,
+                UndoHistory = UndoHistory?.ConvertAll(g => new List<string>(g)),
+                RedoHistory = RedoHistory?.ConvertAll(g => new List<string>(g)),
             };
             if (ProtectionZones != null)
             {
