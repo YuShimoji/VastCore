@@ -302,11 +302,13 @@ namespace Vastcore.RegionMap.Quality
             RegionDigEdit digEdit = TerrainEditGeologyAndDig.ToDigEdit(digCmd, 77296f, 198384f, digBaseY);
             var dirtyBricks = new List<int>();
             bool digApplied = digVol.Apply(digEdit, dirtyBricks);
+            var patch = new List<RegionDigBrick>();
             int ceilCount = 0, wallCount = 0, bedCount = 0;
             for (int b = 0; b < digVol.BrickCount; b++)
             {
                 RegionDigBrick brick = digVol.BuildBrick(b);
                 if (brick == null) continue;
+                patch.Add(brick);
                 for (int v = 0; v < brick.VertexCount; v++)
                 {
                     TerrainEditSurfaceFace f = TerrainEditGeologyAndDig.ClassifyDigFace(brick.Normals[v * 3 + 1], brick.Depth[v]);
@@ -321,6 +323,85 @@ namespace Vastcore.RegionMap.Quality
                 ",midRet=" + lodReport.MidRetentionRatio.ToString("F2", CultureInfo.InvariantCulture) +
                 ",farRet=" + lodReport.FarRetentionRatio.ToString("F2", CultureInfo.InvariantCulture) +
                 ",digFaces(C/W/B)=" + ceilCount + "/" + wallCount + "/" + bedCount));
+
+            bool PickDig(float dy, out TerrainEditGeologyAndDig.SupportHit hit) =>
+                TerrainEditGeologyAndDig.TryPickSurface(session, 77312, 198400, digBaseY - 3.2,
+                    new System.Numerics.Vector3(0, dy, 0), 12, out hit, patch, 77296, 198384, 32);
+            bool floorHit = PickDig(-1, out var floor);
+            bool ceilHit = PickDig(1, out var ceiling);
+            checks.Add(("vte002_dig_support_ids", floorHit && ceilHit &&
+                floor.Face == TerrainEditSurfaceFace.Bedrock && ceiling.Face == TerrainEditSurfaceFace.Ceiling &&
+                floor.SupportId != ceiling.SupportId && floor.HeightM < ceiling.HeightM,
+                $"down={floor.Face}/{floor.SupportId},up={ceiling.Face}/{ceiling.SupportId}"));
+
+            // Same oblique ray: compare the old horizontal-plane hit with the actual slope.
+            double originY = session.SampleAt(77300, 198400).HeightM + 24;
+            bool picked = TerrainEditGeologyAndDig.TryPickSurface(session, 77300, 198400, originY,
+                new System.Numerics.Vector3(0.5f, -1, 0), 64, out var ground);
+            double planeError = Math.Abs(ground.EastM - 77312);
+            double gap = Math.Abs(originY - 2 * (ground.EastM - 77300) - ground.HeightM);
+            checks.Add(("vte002_slope_ray", picked && gap < 0.001 && planeError > 0.01 &&
+                ground.Revision == session.Revision, $"planeErrorM={planeError:F4},gapM={gap:F6},id={ground.SupportId}"));
+
+            var modes = new TerrainEditSession(world);
+            var baseline = modes.SampleAt(77312, 198400);
+            TerrainEditSample ApplyMode(string mode)
+            {
+                var cmd = lineLedge.Clone();
+                cmd.CommandId = "mode-" + mode;
+                cmd.StringParameters["ledgeMode"] = mode;
+                if (!modes.Commit(cmd, out _)) throw new InvalidOperationException(mode);
+                var restored = TerrainEditSession.ImportJson(world, modes.ExportJson());
+                var value = restored.SampleAt(77312, 198400);
+                if (!modes.Undo() || modes.SampleAt(77312, 198400).HeightM != baseline.HeightM)
+                    throw new InvalidOperationException("mode undo failed");
+                return value;
+            }
+            var shape = ApplyMode("shape");
+            var cover = ApplyMode("exposure");
+            var linked = ApplyMode("coupled");
+            checks.Add(("vte002_shape_exposure_coupled", shape.HeightM > baseline.HeightM &&
+                shape.SoilM == baseline.SoilM && shape.Exposure == baseline.Exposure &&
+                cover.HeightM == baseline.HeightM && cover.BedrockM == baseline.BedrockM &&
+                cover.SoilM == baseline.SoilM && cover.Exposure > baseline.Exposure &&
+                linked.HeightM > baseline.HeightM && linked.Exposure == cover.Exposure && linked.SoilM <= baseline.SoilM,
+                $"height={baseline.HeightM}/{shape.HeightM}/{cover.HeightM}/{linked.HeightM}," +
+                $"exposure={baseline.Exposure}/{cover.Exposure},soil={baseline.SoilM}/{linked.SoilM}"));
+
+            var brush = new TerrainEditCommand
+            {
+                CommandId = "ridge-brush", Author = "human", Kind = TerrainEditOperationKind.Sculpt,
+                Bounds = TerrainEditBounds.FromCircle(77312, 198400, 64),
+                Parameters = { ["deltaHeightM"] = 1.25 },
+            };
+            var terrain = new TerrainEditSession(world);
+            terrain.AddProtectionZone(session.Document.ProtectionZones[0]);
+            bool brushOk = terrain.Commit(brush, out _);
+            var ridge = lineLedge.Clone();
+            ridge.CommandId = "ridge-stamp";
+            ridge.RuleId = "strata";
+            ridge.RuleRevision = 1;
+            ridge.Parameters["startEastM"] = 77305.5;
+            ridge.Parameters["endEastM"] = 77313.5;
+            ridge.Parameters["halfWidthM"] = 2.5;
+            ridge.Bounds = new TerrainEditBounds(77303, 77316, 198397.5, 198402.5);
+            bool ridgeOk = terrain.Commit(ridge, out _);
+            var replayTerrain = TerrainEditSession.ImportJson(world, terrain.ExportJson());
+            var shifted = TerrainEditGeologyAndDig.AnalyzeLodContours(replayTerrain, 77205, 77397, 198400);
+            bool shiftedLost = shifted.FarFeatureLost || shifted.FarPeakShiftM > 4;
+            checks.Add(("vte002_shifted_stamp_and_brush", brushOk && ridgeOk &&
+                replayTerrain.SampleAt(77355,198400).HeightDeltaM == 0 &&
+                replayTerrain.SampleAt(77312,198400).HeightM == terrain.SampleAt(77312,198400).HeightM &&
+                shiftedLost && shifted.SimplifiedContourPoints.Count > 0 &&
+                replayTerrain.Undo() && Math.Abs(replayTerrain.SampleAt(77312,198400).HeightDeltaM - 1.25) < 1e-4 &&
+                replayTerrain.Undo() && replayTerrain.SampleAt(77312,198400).HeightDeltaM == 0,
+                $"detected={shiftedLost},farShift={shifted.FarPeakShiftM},ratio={shifted.FarRetentionRatio}"));
+            bool wrongAssets = false;
+            var incompatible = terrain.Document.Clone();
+            incompatible.Header.AssetVersion += "-other";
+            try { new TerrainEditSession(world, incompatible); }
+            catch (InvalidOperationException) { wrongAssets = true; }
+            checks.Add(("vte002_asset_version_guard", wrongAssets, "foreign asset version rejected"));
 
             // 11. VTE-003: 保護域衝突時の代案解決・複合スタンプ別地点再適用・VGS-012 岩屑粒度勾配・削除個体の非復活
             var conflictRes = TerrainEditObjectAndVegetation.ResolvePlacement(session, 77355.0, 198400.0, 0.15f, false);

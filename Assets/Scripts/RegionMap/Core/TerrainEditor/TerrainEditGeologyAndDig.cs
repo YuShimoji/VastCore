@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Numerics;
 
 namespace Vastcore.RegionMap.TerrainEditor
 {
@@ -37,6 +38,106 @@ namespace Vastcore.RegionMap.TerrainEditor
     /// </summary>
     public static class TerrainEditGeologyAndDig
     {
+        // Origin is in East/height/South metres. Use local vectors for triangle math.
+        public readonly struct SupportHit
+        {
+            public readonly double EastM, SouthM, HeightM, DistanceM;
+            public readonly TerrainEditSurfaceFace Face;
+            public readonly string SupportId;
+            public readonly int Revision;
+
+            internal SupportHit(double east, double south, double height, double distance,
+                TerrainEditSurfaceFace face, string supportId, int revision)
+            {
+                EastM = east;
+                SouthM = south;
+                HeightM = height;
+                DistanceM = distance;
+                Face = face;
+                SupportId = supportId;
+                Revision = revision;
+            }
+        }
+
+        // Sample the first downward crossing. A dig patch replaces the height field
+        // inside its bounds, so its ceiling cannot be mistaken for the floor.
+        public static bool TryPickSurface(TerrainEditSession session, double east, double south, double height,
+            Vector3 direction, double reach, out SupportHit hit, IReadOnlyList<RegionDigBrick> patch = null,
+            double patchEast = 0, double patchSouth = 0, double patchSize = 0)
+        {
+            hit = default;
+            if (!(direction.LengthSquared() > 1e-12f) || !(reach > 0 && reach <= 10000)) return false;
+            direction = Vector3.Normalize(direction);
+            double nearest = reach;
+            bool found = false;
+            if (patch != null)
+            {
+                if (!(patchSize > 0)) throw new ArgumentOutOfRangeException(nameof(patchSize));
+                var origin = new Vector3((float)(east - patchEast), (float)height, (float)(south - patchSouth));
+                foreach (var brick in patch)
+                {
+                    if (brick == null) continue;
+                    Vector3 Vertex(int i) => new Vector3(brick.Positions[i*3], brick.Positions[i*3+1], brick.Positions[i*3+2]);
+                    for (int i = 0; i < brick.Indices.Length; i += 3)
+                    {
+                        int a = brick.Indices[i], b = brick.Indices[i+1], c = brick.Indices[i+2];
+                        Vector3 p = Vertex(a), ab = Vertex(b) - p, ac = Vertex(c) - p;
+                        Vector3 cross = Vector3.Cross(direction, ac);
+                        float det = Vector3.Dot(ab, cross);
+                        if (Math.Abs(det) < 1e-8f) continue;
+                        Vector3 delta = origin - p;
+                        float u = Vector3.Dot(delta, cross) / det;
+                        if (u < 0 || u > 1) continue;
+                        Vector3 q = Vector3.Cross(delta, ab);
+                        float v = Vector3.Dot(direction, q) / det;
+                        if (v < 0 || u + v > 1) continue;
+                        float t = Vector3.Dot(ac, q) / det;
+                        if (t < 0 || t > nearest) continue;
+                        float w = 1 - u - v;
+                        float ny = w * brick.Normals[3*a+1] + u * brick.Normals[3*b+1] + v * brick.Normals[3*c+1];
+                        float depth = w * brick.Depth[a] + u * brick.Depth[b] + v * brick.Depth[c];
+                        var face = ClassifyDigFace(ny, depth);
+                        var id = FormattableString.Invariant($"dig/{patchEast:R}/{patchSouth:R}/{brick.Index}/{i/3}");
+                        hit = new SupportHit(east + t*direction.X, south + t*direction.Z, height + t*direction.Y,
+                            t, face, id, session.Revision);
+                        nearest = t;
+                        found = true;
+                    }
+                }
+            }
+            double Gap(double t)
+            {
+                double e = east + t*direction.X, s = south + t*direction.Z;
+                double extent = session.Document.Header.RegionSizeKm * 1000.0;
+                if (e < 0 || s < 0 || e >= extent || s >= extent ||
+                    (patch != null && e >= patchEast && e < patchEast + patchSize &&
+                     s >= patchSouth && s < patchSouth + patchSize)) return double.NaN;
+                return height + t*direction.Y - session.SampleAt(e, s).HeightM;
+            }
+            double previous = Gap(0);
+            for (double start = 0; start < nearest; start += 0.5)
+            {
+                double end = Math.Min(start + 0.5, nearest);
+                double current = Gap(end);
+                if (previous >= 0 && current <= 0)
+                {
+                    for (int j = 0; j < 16; j++)
+                    {
+                        double mid = (start + end) * 0.5;
+                        if (Gap(mid) > 0) start = mid;
+                        else end = mid;
+                    }
+                    double e = east + end*direction.X, s = south + end*direction.Z;
+                    var sample = session.SampleAt(e, s);
+                    string id = FormattableString.Invariant($"terrain/{Math.Floor(e/2)}/{Math.Floor(s/2)}/{sample.SurfaceFace}");
+                    hit = new SupportHit(e, s, sample.HeightM, end, sample.SurfaceFace, id, session.Revision);
+                    return true;
+                }
+                previous = current;
+            }
+            return found;
+        }
+
         /// <summary>線分 (ax,az)-(bx,bz) までの水平距離（m）と線分上のパラメータ t (0..1) を返す。</summary>
         public static double DistanceToSegment(
             double px, double pz, double ax, double az, double bx, double bz, out double t)
@@ -138,7 +239,21 @@ namespace Vastcore.RegionMap.TerrainEditor
                 float exposureBoost = (float)(cmd.GetParam("exposureBoost", 0.70) * weight);
                 float skirtDebris = (float)(cmd.GetParam("skirtDebrisM", 0.35) * Math.Max(0.0, 1.0 - weight) * baseWeight);
 
+                string mode = cmd.GetStringParam("ledgeMode", "coupled");
+                if (mode == "exposure")
+                {
+                    sample.Exposure = RegionNoise.Clamp01(sample.Exposure + exposureBoost);
+                    sample.LastCommandId = cmd.CommandId;
+                    return;
+                }
                 sample.BedrockM += ledgeHeight;
+                if (mode == "shape")
+                {
+                    sample.HeightM += ledgeHeight;
+                    sample.SurfaceFace = cmd.Face;
+                    sample.LastCommandId = cmd.CommandId;
+                    return;
+                }
                 sample.HeightM += ledgeHeight + skirtDebris * 0.4f;
                 sample.SoilM = Math.Max(0f, sample.SoilM - soilStrip);
                 sample.DebrisM = Math.Min(RegionSurfaceState.MaxDebrisMeters, sample.DebrisM + skirtDebris);

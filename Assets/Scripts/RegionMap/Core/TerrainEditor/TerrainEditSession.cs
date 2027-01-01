@@ -58,7 +58,7 @@ namespace Vastcore.RegionMap.TerrainEditor
             {
                 double e = Math.Min(region.SizeKm * 1000.0 - 1.0, probes[i, 0]);
                 double s = Math.Min(region.SizeKm * 1000.0 - 1.0, probes[i, 1]);
-                float h = sampler.HeightAt(e, s);
+                float h = sampler.UneditedHeightAt(e, s);
                 sb.Append('|').Append(Math.Round(h, 3).ToString("F3", CultureInfo.InvariantCulture));
             }
             return "world_" + TerrainEditDeterministicId.Hash64(sb.ToString()).ToString("x16", CultureInfo.InvariantCulture);
@@ -67,8 +67,8 @@ namespace Vastcore.RegionMap.TerrainEditor
         public TerrainEditSample SampleBaseAt(double eastM, double southM)
         {
             RegionSurfaceState state = RegionSurfaceState.EvaluateAt(
-                _region, eastM, southM, (wx, wy) => _sampler.HeightAt(wx, wy), out _);
-            float h = _sampler.HeightAt(eastM, southM);
+                _region, eastM, southM, _sampler.UneditedHeightAt, out _);
+            float h = _sampler.UneditedHeightAt(eastM, southM);
             return new TerrainEditSample
             {
                 EastM = eastM,
@@ -249,10 +249,13 @@ namespace Vastcore.RegionMap.TerrainEditor
         {
             if (doc.Header == null)
                 throw new InvalidOperationException("TerrainEditDocument.Header is required.");
+            var supported = new TerrainEditVersionHeader();
             if (doc.Header.SchemaVersion != TerrainEditVersionHeader.CurrentSchemaVersion ||
+                doc.Header.ConfigVersion != supported.ConfigVersion ||
+                doc.Header.AssetVersion != supported.AssetVersion ||
                 doc.Header.GeneratorVersion != world.GeneratorVersion ||
                 doc.Header.RegionSizeKm != world.RegionSizeKm)
-                throw new InvalidOperationException("Incompatible terrain edit schema, generator or region size.");
+                throw new InvalidOperationException("Incompatible terrain edit schema, config, assets, generator or region size.");
             if (doc.Header.WorldSeed != world.WorldSeed)
                 throw new InvalidOperationException("ParentVersionMismatch: WorldSeed differs (" + doc.Header.WorldSeed + " vs " + world.WorldSeed + ").");
             if (!string.IsNullOrEmpty(doc.Header.BaseWorldFingerprint) &&
@@ -419,21 +422,8 @@ namespace Vastcore.RegionMap.TerrainEditor
             }
             if (!anyHit) return baseHeightM;
 
-            var sample = new TerrainEditSample
-            {
-                EastM = eastM,
-                SouthM = southM,
-                BaseHeightM = baseHeightM,
-                HeightM = baseHeightM,
-                BedrockM = baseHeightM,
-                SoilM = 1.0f,
-                DebrisM = 0.0f,
-                Exposure = 0.0f,
-                Wetness = 0.5f,
-                VegetationDensityMultiplier = 1f,
-                SurfaceFace = TerrainEditSurfaceFace.Ground,
-                LastCommandId = "",
-            };
+            var sample = _world.SampleBaseAt(eastM, southM);
+            sample.BaseHeightM = sample.HeightM = baseHeightM;
             ApplyOverlayToSample(ref sample, null);
             return Math.Max(0.1f, sample.HeightM);
         }
@@ -489,28 +479,12 @@ namespace Vastcore.RegionMap.TerrainEditor
             }
             if (!anyHit) return false;
 
-            const float baseSoil = 1.0f;
-            const float baseDebris = 0.0f;
-            const float baseExposure = 0.15f;
-            var sample = new TerrainEditSample
-            {
-                EastM = eastM,
-                SouthM = southM,
-                BaseHeightM = 100f,
-                HeightM = 100f,
-                BedrockM = 100f,
-                SoilM = baseSoil,
-                DebrisM = baseDebris,
-                Exposure = baseExposure,
-                Wetness = 0.5f,
-                VegetationDensityMultiplier = 1f,
-                SurfaceFace = TerrainEditSurfaceFace.Ground,
-                LastCommandId = "",
-            };
+            var original = _world.SampleBaseAt(eastM, southM);
+            var sample = original;
             ApplyOverlayToSample(ref sample, null);
-            exposureDelta = sample.Exposure - baseExposure;
-            soilDelta = sample.SoilM - baseSoil;
-            debrisDelta = sample.DebrisM - baseDebris;
+            exposureDelta = sample.Exposure - original.Exposure;
+            soilDelta = sample.SoilM - original.SoilM;
+            debrisDelta = sample.DebrisM - original.DebrisM;
             vegetationDensityMul = RegionNoise.Clamp01(sample.VegetationDensityMultiplier);
             return true;
         }
@@ -522,10 +496,7 @@ namespace Vastcore.RegionMap.TerrainEditor
             {
                 // 岩棚などで強く露岩した箇所は植生密度も自動で下げる
                 if (expDelta >= 0.35f)
-                {
-                    float rockKeep = 1f - RegionNoise.Smooth(0.35f, 0.65f, expDelta);
-                    vegMul *= rockKeep;
-                }
+                    return 0f;
                 return RegionNoise.Clamp01(vegMul);
             }
             return 1f;
@@ -687,6 +658,13 @@ namespace Vastcore.RegionMap.TerrainEditor
                 report.AddFailure("Unsupported direct command: " + candidate.Kind);
                 return report;
             }
+            string mode = candidate.GetStringParam("ledgeMode", "coupled");
+            if (candidate.Kind == TerrainEditOperationKind.GeologicalLedge &&
+                mode != "coupled" && mode != "shape" && mode != "exposure")
+            {
+                report.AddFailure("Unknown ledgeMode: " + mode);
+                return report;
+            }
             var read = candidate.Bounds;
             double extent = _world.RegionSizeKm * 1000.0;
             if (!(read.MinEastM >= 0 && read.MinSouthM >= 0 && read.MaxEastM <= extent &&
@@ -770,6 +748,10 @@ namespace Vastcore.RegionMap.TerrainEditor
                 { ext.MaxEastM + pad, ext.CenterSouthM },
                 { ext.CenterEastM, ext.MinSouthM - pad },
                 { ext.CenterEastM, ext.MaxSouthM + pad },
+                { ext.MinEastM - pad, ext.MinSouthM - pad },
+                { ext.MinEastM - pad, ext.MaxSouthM + pad },
+                { ext.MaxEastM + pad, ext.MinSouthM - pad },
+                { ext.MaxEastM + pad, ext.MaxSouthM + pad },
             };
             for (int i = 0; i < outsideProbes.GetLength(0); i++)
             {

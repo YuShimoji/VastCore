@@ -64,16 +64,23 @@ namespace Vastcore.RegionMap
             _slopeStep = Math.Max(0.5f, slopeStepM);
         }
 
+        internal float UneditedHeightAt(double eastM, double southM)
+        {
+            RegionChunkBuilder.WarpDetailPoint(eastM, southM, _coarseCell, _seed, out float qx, out float qy);
+            return Math.Max(0f, Height(qx, qy, eastM, southM, applyEdit: false));
+        }
+
         public float HeightAt(double eastM, double southM)
         {
             RegionChunkBuilder.WarpDetailPoint(eastM, southM, _coarseCell, _seed, out float qx, out float qy);
             return Math.Max(0f, Height(qx, qy, eastM, southM));
         }
 
-        private float Height(float qx, float qy, double eastM, double southM)
+        private float Height(float qx, float qy, double eastM, double southM, bool applyEdit = true)
         {
             float baseH = RegionChunkBuilder.SampleCoarseHeight(_region.Height, _coarse, qx, qy);
-            return RegionChunkBuilder.DetailHeight(baseH, _region.Height, _coarse, qx, qy, eastM, southM, _seed, _coarseCell);
+            return RegionChunkBuilder.DetailHeight(baseH, _region.Height, _coarse, qx, qy, eastM, southM, _seed, _coarseCell,
+                !applyEdit || RegionChunkBuilder.ActiveEditSession != null ? _region : null, applyEdit);
         }
 
         public bool TrySample(double eastM, double southM, out RegionGroundSample sample)
@@ -106,7 +113,7 @@ namespace Vastcore.RegionMap
                 if (expDelta >= 0.35f)
                 {
                     biome = RegionBiome.Rock;
-                    grass *= 1f - RegionNoise.Smooth(0.35f, 0.65f, expDelta);
+                    grass = 0f; // Match the exposed-rock biome and harvest exclusion.
                 }
                 else if (biome == RegionBiome.Rock && soilDelta >= 0.25f)
                 {

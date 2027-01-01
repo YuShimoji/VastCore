@@ -938,7 +938,7 @@ namespace Vastcore.RegionMap
         /// 山の斜面に黒い段の線として見えていた。2026-12-20 探索 v1 の K1）。
         /// </summary>
         internal static float DetailHeight(float baseH, float[] coarseHeight, int coarse, float qx, float qy,
-            double worldX, double worldY, uint seed, float coarseCell, RegionData region = null)
+            double worldX, double worldY, uint seed, float coarseCell, RegionData region = null, bool applyEdit = true)
         {
             if (baseH <= 0f) return baseH;
             // 中間層の試作（既定は null）。町・空港・幹線の周りは今の式のまま混ぜる
@@ -1038,7 +1038,7 @@ namespace Vastcore.RegionMap
                     worldX, worldY, seed, out _, out _);
             }
             float resolved = midShare > 0f ? height + (midHeight - height) * midShare : height;
-            TerrainEditor.TerrainEditSession editSession = ActiveEditSession;
+            TerrainEditor.TerrainEditSession editSession = applyEdit ? ActiveEditSession : null;
             return editSession != null ? editSession.ApplyOverlayHeight(worldX, worldY, resolved) : resolved;
         }
 
