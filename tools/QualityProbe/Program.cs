@@ -255,22 +255,29 @@ namespace Vastcore.RegionMap.Quality
                 double wy = y0 + y * cell;
                 for (int x = 0; x < n; x++) g2[x + y * n] = HeightAt(x0 + x * cell, wy);
             });
-            int[] bins = new int[6]; // 0-15, 15-25, 25-35, 35-45, 45-54, >54
-            double maxSlope = 0.0;
-            int land = 0;
-            for (int y = 1; y < n - 1; y++)
-            for (int x = 1; x < n - 1; x++)
+            (double maxDeg, double[] binShare) MeasureSlopeStats(float[] arr, int size, float c)
             {
-                int i = x + y * n;
-                if (g2[i] <= 0f) continue;
-                land++;
-                double gx = (g2[i + 1] - g2[i - 1]) / (2.0 * cell);
-                double gy = (g2[i + n] - g2[i - n]) / (2.0 * cell);
-                double deg = Math.Atan(Math.Sqrt(gx * gx + gy * gy)) * 180.0 / Math.PI;
-                if (deg > maxSlope) maxSlope = deg;
-                int b = deg < 15 ? 0 : deg < 25 ? 1 : deg < 35 ? 2 : deg < 45 ? 3 : deg < 54 ? 4 : 5;
-                bins[b]++;
+                int[] b = new int[6]; // 0-15, 15-25, 25-35, 35-45, 45-54, >54
+                double ms = 0.0;
+                int lnd = 0;
+                for (int y = 1; y < size - 1; y++)
+                for (int x = 1; x < size - 1; x++)
+                {
+                    int i = x + y * size;
+                    if (arr[i] <= 0f) continue;
+                    lnd++;
+                    double gx = (arr[i + 1] - arr[i - 1]) / (2.0 * c);
+                    double gy = (arr[i + size] - arr[i - size]) / (2.0 * c);
+                    double deg = Math.Atan(Math.Sqrt(gx * gx + gy * gy)) * 180.0 / Math.PI;
+                    if (deg > ms) ms = deg;
+                    int bi = deg < 15 ? 0 : deg < 25 ? 1 : deg < 35 ? 2 : deg < 45 ? 3 : deg < 54 ? 4 : 5;
+                    b[bi]++;
+                }
+                double[] sh = new double[6];
+                if (lnd > 0) for (int k = 0; k < 6; k++) sh[k] = b[k] / (double)lnd;
+                return (ms, sh);
             }
+            var slope2 = MeasureSlopeStats(g2, n, cell);
             // P5: 2 m・8 m 両格子で同一の物理半径（8 m / 16 m）の箱差 RMS を測る（10〜30 m 帯）
             double BandRmsPhysical(float[] arr, int size, float c, double innerM, double outerM)
             {
@@ -423,6 +430,9 @@ namespace Vastcore.RegionMap.Quality
                 g8 = Downsample(g2, n, 4);
                 g16 = Downsample(g2, n, 8);
             }
+            var slope8 = MeasureSlopeStats(g8, n / 4, 8f);
+            double maxSlopeNative = isMidNative8m ? slope8.maxDeg : slope2.maxDeg;
+            double[] binsNative = isMidNative8m ? slope8.binShare : slope2.binShare;
             var f2 = MeasureGridFeatures(g2, n, 2f);
             var f8 = MeasureGridFeatures(g8, n / 4, 8f);
             var f16 = MeasureGridFeatures(g16, n / 8, 16f);
@@ -434,11 +444,9 @@ namespace Vastcore.RegionMap.Quality
             string OptLoss(double baseVal, double dsVal) => baseVal > 1e-6 ? (1.0 - dsVal / baseVal).ToString("0.0000", CultureInfo.InvariantCulture) : "null";
             string OptRatio(double baseVal, double dsVal) => baseVal > 1e-6 ? (dsVal / baseVal).ToString("0.0000", CultureInfo.InvariantCulture) : "null";
             string json = string.Format(CultureInfo.InvariantCulture,
-                "{{\n  \"label\": \"{0}\",\n  \"east_m\": {1:F1}, \"south_m\": {2:F1},\n  \"native_cell_m\": {3:F1},\n  \"chunk_build_ms\": {4:F2},\n  \"max_slope_deg\": {5:F2},\n  \"stream_outlet_share\": {6:F4}, \"stream_max_len_m\": {7:F1},\n  \"slope_bins_share\": [{8:F4}, {9:F4}, {10:F4}, {11:F4}, {12:F4}, {13:F4}],\n  \"lap_p99_2m\": {14:F4}, \"lap_p99_8m\": {15:F4}, \"lap_p99_16m\": {16:F4},\n  \"retention_8m_vs_2m\": {17}, \"retention_16m_vs_2m\": {18}, \"retention_16m_vs_8m\": {38},\n  \"ridge_p95_2m\": {19:F4}, \"ridge_p95_8m\": {20:F4}, \"ridge_p95_16m\": {21:F4}, \"ridge_loss_8m\": {22}, \"ridge_loss_16m_vs_8m\": {39},\n  \"valley_p95_2m\": {23:F4}, \"valley_p95_8m\": {24:F4}, \"valley_p95_16m\": {25:F4}, \"valley_loss_8m\": {26}, \"valley_loss_16m_vs_8m\": {40},\n  \"steep35_2m\": {27:F4}, \"steep35_8m\": {28:F4}, \"steep35_16m\": {29:F4}, \"steep35_loss_8m\": {30}, \"steep35_loss_16m_vs_8m\": {41},\n  \"ledge_2m\": {31:F4}, \"ledge_8m\": {32:F4}, \"ledge_16m\": {33:F4}, \"ledge_loss_8m\": {34}, \"ledge_loss_16m_vs_8m\": {42},\n  \"band_10_30m_rms_2m\": {35:F4}, \"band_10_30m_rms_8m\": {36:F4}, \"band_10_30m_loss_8m\": {37},\n  \"band_16_32m_rms_2m\": {46:F4}, \"band_16_32m_loss_8m_vs_2m\": {47},\n  \"band_16_32m_rms_8m\": {43:F4}, \"band_16_32m_rms_16m\": {44:F4}, \"band_16_32m_loss_16m_vs_8m\": {45}\n}}\n",
-                p.Label, p.EastM, p.SouthM, nativeCell, chunkMs, maxSlope, streamOutlet, streamMaxLenM,
-                land > 0 ? bins[0] / (double)land : 0, land > 0 ? bins[1] / (double)land : 0,
-                land > 0 ? bins[2] / (double)land : 0, land > 0 ? bins[3] / (double)land : 0,
-                land > 0 ? bins[4] / (double)land : 0, land > 0 ? bins[5] / (double)land : 0,
+                "{{\n  \"label\": \"{0}\",\n  \"east_m\": {1:F1}, \"south_m\": {2:F1},\n  \"native_cell_m\": {3:F1},\n  \"chunk_build_ms\": {4:F2},\n  \"max_slope_deg\": {5:F2}, \"max_slope_deg_interp2m\": {48:F2}, \"max_slope_deg_8m\": {49:F2},\n  \"stream_outlet_share\": {6:F4}, \"stream_max_len_m\": {7:F1},\n  \"slope_bins_share\": [{8:F4}, {9:F4}, {10:F4}, {11:F4}, {12:F4}, {13:F4}],\n  \"slope_bins_share_interp2m\": [{50:F4}, {51:F4}, {52:F4}, {53:F4}, {54:F4}, {55:F4}],\n  \"lap_p99_2m\": {14:F4}, \"lap_p99_8m\": {15:F4}, \"lap_p99_16m\": {16:F4},\n  \"retention_8m_vs_2m\": {17}, \"retention_16m_vs_2m\": {18}, \"retention_16m_vs_8m\": {38},\n  \"ridge_p95_2m\": {19:F4}, \"ridge_p95_8m\": {20:F4}, \"ridge_p95_16m\": {21:F4}, \"ridge_loss_8m\": {22}, \"ridge_loss_16m_vs_8m\": {39},\n  \"valley_p95_2m\": {23:F4}, \"valley_p95_8m\": {24:F4}, \"valley_p95_16m\": {25:F4}, \"valley_loss_8m\": {26}, \"valley_loss_16m_vs_8m\": {40},\n  \"steep35_2m\": {27:F4}, \"steep35_8m\": {28:F4}, \"steep35_16m\": {29:F4}, \"steep35_loss_8m\": {30}, \"steep35_loss_16m_vs_8m\": {41},\n  \"ledge_2m\": {31:F4}, \"ledge_8m\": {32:F4}, \"ledge_16m\": {33:F4}, \"ledge_loss_8m\": {34}, \"ledge_loss_16m_vs_8m\": {42},\n  \"band_10_30m_rms_2m\": {35:F4}, \"band_10_30m_rms_8m\": {36:F4}, \"band_10_30m_loss_8m\": {37},\n  \"band_16_32m_rms_2m\": {46:F4}, \"band_16_32m_loss_8m_vs_2m\": {47},\n  \"band_16_32m_rms_8m\": {43:F4}, \"band_16_32m_rms_16m\": {44:F4}, \"band_16_32m_loss_16m_vs_8m\": {45}\n}}\n",
+                p.Label, p.EastM, p.SouthM, nativeCell, chunkMs, maxSlopeNative, streamOutlet, streamMaxLenM,
+                binsNative[0], binsNative[1], binsNative[2], binsNative[3], binsNative[4], binsNative[5],
                 f2.lapP99, f8.lapP99, f16.lapP99,
                 OptRatio(f2.lapP99, f8.lapP99), OptRatio(f2.lapP99, f16.lapP99),
                 f2.ridgeP95, f8.ridgeP95, f16.ridgeP95, OptLoss(f2.ridgeP95, f8.ridgeP95),
@@ -450,7 +458,10 @@ namespace Vastcore.RegionMap.Quality
                 OptLoss(f8.valleyP95, f16.valleyP95), OptLoss(f8.steep35, f16.steep35),
                 OptLoss(f8.ledge, f16.ledge),
                 band1632_8m, band1632_16m, OptLoss(band1632_8m, band1632_16m),
-                band1632_2m, OptLoss(band1632_2m, band1632_8m));
+                band1632_2m, OptLoss(band1632_2m, band1632_8m),
+                slope2.maxDeg, slope8.maxDeg,
+                slope2.binShare[0], slope2.binShare[1], slope2.binShare[2],
+                slope2.binShare[3], slope2.binShare[4], slope2.binShare[5]);
             File.WriteAllText(Path.Combine(outDir, "slope-downsample-" + p.Label + ".json"), json, new UTF8Encoding(false));
         }
     }
