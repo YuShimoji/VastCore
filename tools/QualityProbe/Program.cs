@@ -271,13 +271,25 @@ namespace Vastcore.RegionMap.Quality
                 int b = deg < 15 ? 0 : deg < 25 ? 1 : deg < 35 ? 2 : deg < 45 ? 3 : deg < 54 ? 4 : 5;
                 bins[b]++;
             }
-            (double lapP99, double ridgeP95, double valleyP95, double steep35, double band1030) MeasureGridFeatures(float[] arr, int size, float c)
+            (double lapP99, double ridgeP95, double valleyP95, double steep35, double ledge, double band1030) MeasureGridFeatures(float[] arr, int size, float c)
             {
                 var laps = new List<float>(size * size);
                 var ridges = new List<float>(size * size / 2);
                 var valleys = new List<float>(size * size / 2);
-                int cnt = 0, st35 = 0;
+                var slopes = new float[size * size];
+                int cnt = 0, st35 = 0, ledgeCnt = 0;
                 double tan35 = Math.Tan(35.0 * Math.PI / 180.0);
+                double tan30 = Math.Tan(30.0 * Math.PI / 180.0);
+                double tan15 = Math.Tan(15.0 * Math.PI / 180.0);
+                for (int y = 1; y < size - 1; y++)
+                for (int x = 1; x < size - 1; x++)
+                {
+                    int i = x + y * size;
+                    if (arr[i] <= 0f) continue;
+                    double gx = (arr[i + 1] - arr[i - 1]) / (2.0 * c);
+                    double gy = (arr[i + size] - arr[i - size]) / (2.0 * c);
+                    slopes[i] = (float)Math.Sqrt(gx * gx + gy * gy);
+                }
                 for (int y = 1; y < size - 1; y++)
                 for (int x = 1; x < size - 1; x++)
                 {
@@ -287,17 +299,60 @@ namespace Vastcore.RegionMap.Quality
                     float lap = (arr[i - 1] + arr[i + 1] + arr[i - size] + arr[i + size] - 4f * arr[i]) / (c * c);
                     laps.Add(Math.Abs(lap));
                     if (lap < 0f) ridges.Add(-lap); else if (lap > 0f) valleys.Add(lap);
-                    double gx = (arr[i + 1] - arr[i - 1]) / (2.0 * c);
-                    double gy = (arr[i + size] - arr[i - size]) / (2.0 * c);
-                    if (Math.Sqrt(gx * gx + gy * gy) > tan35) st35++;
+                    float s = slopes[i];
+                    if (s > tan35) st35++;
+                    // 岩棚遷移：急な立上り(>30°)に隣接して緩い棚(<15°)が接するセル
+                    if (s > tan30 && (slopes[i - 1] < tan15 || slopes[i + 1] < tan15 || slopes[i - size] < tan15 || slopes[i + size] < tan15))
+                        ledgeCnt++;
                 }
                 laps.Sort(); ridges.Sort(); valleys.Sort();
                 double lp = laps.Count > 0 ? laps[(int)(0.99 * (laps.Count - 1))] : 0.0;
                 double rp = ridges.Count > 0 ? ridges[(int)(0.95 * (ridges.Count - 1))] : 0.0;
                 double vp = valleys.Count > 0 ? valleys[(int)(0.95 * (valleys.Count - 1))] : 0.0;
                 double s35 = cnt > 0 ? st35 / (double)cnt : 0.0;
+                double lg = cnt > 0 ? ledgeCnt / (double)cnt : 0.0;
                 ChunkProbe.Relief(arr, size, c, out _, out double fineRms, out _);
-                return (lp, rp, vp, s35, double.IsNaN(fineRms) ? 0.0 : fineRms);
+                return (lp, rp, vp, s35, lg, double.IsNaN(fineRms) ? 0.0 : fineRms);
+            }
+            // 流路連続：2 m 格子上で32 m間隔の始点から最急降下（D8）で流路を追跡し、境界到達率と最大連続長（m）を実測
+            void TraceStreams(float[] arr, int size, float c, out double outletShare, out double maxLenM)
+            {
+                int[] dx = { 1, 1, 0, -1, -1, -1, 0, 1 };
+                int[] dy = { 0, 1, 1, 1, 0, -1, -1, -1 };
+                double[] dd = { c, c * 1.4142135, c, c * 1.4142135, c, c * 1.4142135, c, c * 1.4142135 };
+                int totalPaths = 0, reached = 0;
+                maxLenM = 0.0;
+                for (int sy = 16; sy < size - 16; sy += 16)
+                for (int sx = 16; sx < size - 16; sx += 16)
+                {
+                    if (arr[sx + sy * size] <= 0f) continue;
+                    totalPaths++;
+                    int cx = sx, cy = sy;
+                    double len = 0.0;
+                    bool hitEdge = false;
+                    for (int step = 0; step < 2000; step++)
+                    {
+                        if (cx <= 1 || cy <= 1 || cx >= size - 2 || cy >= size - 2 || arr[cx + cy * size] <= 0f) { hitEdge = true; break; }
+                        float hCur = arr[cx + cy * size];
+                        int bestK = -1;
+                        double bestSlope = 0.0;
+                        for (int k = 0; k < 8; k++)
+                        {
+                            int nx = cx + dx[k], ny = cy + dy[k];
+                            double drop = hCur - arr[nx + ny * size];
+                            if (drop <= 0.0) continue;
+                            double sl = drop / dd[k];
+                            if (sl > bestSlope) { bestSlope = sl; bestK = k; }
+                        }
+                        if (bestK < 0) break;
+                        cx += dx[bestK];
+                        cy += dy[bestK];
+                        len += dd[bestK];
+                    }
+                    if (hitEdge) reached++;
+                    if (len > maxLenM) maxLenM = len;
+                }
+                outletShare = totalPaths > 0 ? reached / (double)totalPaths : 0.0;
             }
             float[] Downsample(float[] src, int size, int factor)
             {
@@ -319,21 +374,23 @@ namespace Vastcore.RegionMap.Quality
             var f2 = MeasureGridFeatures(g2, n, 2f);
             var f8 = MeasureGridFeatures(g8, n / 4, 8f);
             var f16 = MeasureGridFeatures(g16, n / 8, 16f);
-            double closedBasin = ChunkProbe.ClosedBasinShare(g2, n, 1.0f);
-            double drainageConnected = Math.Max(0.0, 1.0 - closedBasin);
-            double SafeRatio(double a, double b) => b > 1e-6 ? a / b : 0.0;
+            TraceStreams(g2, n, 2f, out double streamOutlet, out double streamMaxLenM);
+            double nativeCell = RegionChunkBuilder.MidTerrain != null ? 8.0 : 2.0;
+            string OptLoss(double baseVal, double dsVal) => baseVal > 1e-6 ? (1.0 - dsVal / baseVal).ToString("0.0000", CultureInfo.InvariantCulture) : "null";
+            string OptRatio(double baseVal, double dsVal) => baseVal > 1e-6 ? (dsVal / baseVal).ToString("0.0000", CultureInfo.InvariantCulture) : "null";
             string json = string.Format(CultureInfo.InvariantCulture,
-                "{{\n  \"label\": \"{0}\",\n  \"east_m\": {1:F1}, \"south_m\": {2:F1},\n  \"chunk_build_ms\": {3:F2},\n  \"max_slope_deg\": {4:F2},\n  \"drainage_connected_share\": {5:F4},\n  \"slope_bins_share\": [{6:F4}, {7:F4}, {8:F4}, {9:F4}, {10:F4}, {11:F4}],\n  \"lap_p99_2m\": {12:F4}, \"lap_p99_8m\": {13:F4}, \"lap_p99_16m\": {14:F4},\n  \"retention_8m_vs_2m\": {15:F4}, \"retention_16m_vs_2m\": {16:F4},\n  \"ridge_p95_2m\": {17:F4}, \"ridge_p95_8m\": {18:F4}, \"ridge_p95_16m\": {19:F4}, \"ridge_loss_8m\": {20:F4},\n  \"valley_p95_2m\": {21:F4}, \"valley_p95_8m\": {22:F4}, \"valley_p95_16m\": {23:F4}, \"valley_loss_8m\": {24:F4},\n  \"steep35_2m\": {25:F4}, \"steep35_8m\": {26:F4}, \"steep35_16m\": {27:F4}, \"steep35_loss_8m\": {28:F4},\n  \"band_10_30m_rms_2m\": {29:F4}, \"band_10_30m_rms_8m\": {30:F4}, \"band_10_30m_loss_8m\": {31:F4}\n}}\n",
-                p.Label, p.EastM, p.SouthM, chunkMs, maxSlope, drainageConnected,
+                "{{\n  \"label\": \"{0}\",\n  \"east_m\": {1:F1}, \"south_m\": {2:F1},\n  \"native_cell_m\": {3:F1},\n  \"chunk_build_ms\": {4:F2},\n  \"max_slope_deg\": {5:F2},\n  \"stream_outlet_share\": {6:F4}, \"stream_max_len_m\": {7:F1},\n  \"slope_bins_share\": [{8:F4}, {9:F4}, {10:F4}, {11:F4}, {12:F4}, {13:F4}],\n  \"lap_p99_2m\": {14:F4}, \"lap_p99_8m\": {15:F4}, \"lap_p99_16m\": {16:F4},\n  \"retention_8m_vs_2m\": {17}, \"retention_16m_vs_2m\": {18},\n  \"ridge_p95_2m\": {19:F4}, \"ridge_p95_8m\": {20:F4}, \"ridge_p95_16m\": {21:F4}, \"ridge_loss_8m\": {22},\n  \"valley_p95_2m\": {23:F4}, \"valley_p95_8m\": {24:F4}, \"valley_p95_16m\": {25:F4}, \"valley_loss_8m\": {26},\n  \"steep35_2m\": {27:F4}, \"steep35_8m\": {28:F4}, \"steep35_16m\": {29:F4}, \"steep35_loss_8m\": {30},\n  \"ledge_2m\": {31:F4}, \"ledge_8m\": {32:F4}, \"ledge_16m\": {33:F4}, \"ledge_loss_8m\": {34},\n  \"band_10_30m_rms_2m\": {35:F4}, \"band_10_30m_rms_8m\": {36:F4}, \"band_10_30m_loss_8m\": {37}\n}}\n",
+                p.Label, p.EastM, p.SouthM, nativeCell, chunkMs, maxSlope, streamOutlet, streamMaxLenM,
                 land > 0 ? bins[0] / (double)land : 0, land > 0 ? bins[1] / (double)land : 0,
                 land > 0 ? bins[2] / (double)land : 0, land > 0 ? bins[3] / (double)land : 0,
                 land > 0 ? bins[4] / (double)land : 0, land > 0 ? bins[5] / (double)land : 0,
                 f2.lapP99, f8.lapP99, f16.lapP99,
-                SafeRatio(f8.lapP99, f2.lapP99), SafeRatio(f16.lapP99, f2.lapP99),
-                f2.ridgeP95, f8.ridgeP95, f16.ridgeP95, 1.0 - SafeRatio(f8.ridgeP95, f2.ridgeP95),
-                f2.valleyP95, f8.valleyP95, f16.valleyP95, 1.0 - SafeRatio(f8.valleyP95, f2.valleyP95),
-                f2.steep35, f8.steep35, f16.steep35, 1.0 - SafeRatio(f8.steep35, f2.steep35),
-                f2.band1030, f8.band1030, 1.0 - SafeRatio(f8.band1030, f2.band1030));
+                OptRatio(f2.lapP99, f8.lapP99), OptRatio(f2.lapP99, f16.lapP99),
+                f2.ridgeP95, f8.ridgeP95, f16.ridgeP95, OptLoss(f2.ridgeP95, f8.ridgeP95),
+                f2.valleyP95, f8.valleyP95, f16.valleyP95, OptLoss(f2.valleyP95, f8.valleyP95),
+                f2.steep35, f8.steep35, f16.steep35, OptLoss(f2.steep35, f8.steep35),
+                f2.ledge, f8.ledge, f16.ledge, OptLoss(f2.ledge, f8.ledge),
+                f2.band1030, f8.band1030, OptLoss(f2.band1030, f8.band1030));
             File.WriteAllText(Path.Combine(outDir, "slope-downsample-" + p.Label + ".json"), json, new UTF8Encoding(false));
         }
     }
