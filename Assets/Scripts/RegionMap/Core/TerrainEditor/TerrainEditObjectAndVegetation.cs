@@ -9,6 +9,9 @@ namespace Vastcore.RegionMap.TerrainEditor
     {
         public bool Accepted = true;
         public string ConflictReason = "";
+        public double RequestedEastM, RequestedSouthM;
+        public string Describe() => FormattableString.Invariant($"{ConflictReason} at ({RequestedEastM:R},{RequestedSouthM:R})") +
+            (UsedFallbackPosition ? FormattableString.Invariant($" alternative=({FinalEastM:R},{FinalSouthM:R})") : " no feasible alternative");
         public double FinalEastM;
         public double FinalSouthM;
         public float FinalHeightM;
@@ -51,6 +54,7 @@ namespace Vastcore.RegionMap.TerrainEditor
     public struct TerrainEditScatterPoint
     {
         public string RuleId;
+        public double FootprintM, KeepOutM;
         public float PreviewWeight;
         public bool OwnsCollider;
         public string StableId;
@@ -79,16 +83,22 @@ namespace Vastcore.RegionMap.TerrainEditor
             double southM,
             float embedDepthM,
             bool embedAlreadyApplied,
-            double minClearanceM = 1.2)
+            double minClearanceM = 1.2, Func<double,double,string> constraint=null)
         {
             if (session == null) throw new ArgumentNullException("session");
             var res = new TerrainEditPlacementResolution
             {
+                RequestedEastM=eastM, RequestedSouthM=southM,
                 FinalEastM = eastM,
                 FinalSouthM = southM,
             };
 
-            string conflict = CheckConflict(session, eastM, southM, minClearanceM);
+            string Reason(double x,double z)
+            {
+                string reason=CheckConflict(session,x,z,minClearanceM);
+                return reason.Length==0 && constraint!=null ? constraint(x,z) : reason;
+            }
+            string conflict = Reason(eastM,southM);
             if (!string.IsNullOrEmpty(conflict))
             {
                 res.Accepted = false;
@@ -106,7 +116,7 @@ namespace Vastcore.RegionMap.TerrainEditor
                     Math.Max(2.0, minClearanceM * 2.0),
                     Math.Max(5.0, minClearanceM * 4.5),
                     maxProtRadius + Math.Max(1.5, minClearanceM),
-                    maxProtRadius + Math.Max(4.0, minClearanceM * 3.0),
+                    maxProtRadius + Math.Max(4.0, minClearanceM * 3.0), 12, 24, 48, 96, 192, 384, 768,
                 };
                 for (int r = 0; r < radii.Length; r++)
                 {
@@ -115,7 +125,7 @@ namespace Vastcore.RegionMap.TerrainEditor
                         double ang = k * (Math.PI / 4.0);
                         double ce = eastM + Math.Cos(ang) * radii[r];
                         double cs = southM + Math.Sin(ang) * radii[r];
-                        if (string.IsNullOrEmpty(CheckConflict(session, ce, cs, minClearanceM)))
+                        if (string.IsNullOrEmpty(Reason(ce,cs)))
                         {
                             res.FinalEastM = ce;
                             res.FinalSouthM = cs;
@@ -193,7 +203,11 @@ namespace Vastcore.RegionMap.TerrainEditor
             double clearX=anchorEastM+stamp.ClearAlongM*cos-stamp.ClearDownM*sin;
             double clearZ=anchorSouthM+stamp.ClearAlongM*sin+stamp.ClearDownM*cos;
             if(stamp.ClearRadiusM>0 && session.ResolveEntities().Exists(e=>!e.Excluded &&
-                Math.Pow(clearX-e.EastM,2)+Math.Pow(clearZ-e.SouthM,2)<stamp.ClearRadiusM*stamp.ClearRadiusM)) return committed;
+                Math.Pow(clearX-e.EastM,2)+Math.Pow(clearZ-e.SouthM,2)<stamp.ClearRadiusM*stamp.ClearRadiusM))
+            {
+                stamp.LastPlacement=ResolvePlacement(session,clearX,clearZ,0,true,stamp.ClearRadiusM);
+                return committed;
+            }
             for (int i = 0; i < stamp.Items.Count; i++)
             {
                 TerrainEditCompoundStampItem item = stamp.Items[i];
@@ -207,33 +221,36 @@ namespace Vastcore.RegionMap.TerrainEditor
                 double worldE = anchorEastM + rx;
                 double worldS = anchorSouthM + rz;
 
-                if (Math.Pow(worldE-clearX,2)+Math.Pow(worldS-clearZ,2)<stamp.ClearRadiusM*stamp.ClearRadiusM) return committed;
-                TerrainEditSample s = session.SampleAt(worldE, worldS);
-                if (s.SoilM < item.MinSoilM || !(s.HeightM > 0) || !(item.Scale > 0)) return committed;
-                float slope = EstimateSlope(session, worldE, worldS, 2.0);
-                if (slope > item.MaxSlope) return committed;
+                string Constraint(double x,double z)
+                {
+                    if (Math.Pow(x-clearX,2)+Math.Pow(z-clearZ,2)<stamp.ClearRadiusM*stamp.ClearRadiusM) return "Reserved opening";
+                    var ground=session.SampleAt(x,z);
+                    if (ground.HeightM<=0 || ground.SoilM<item.MinSoilM) return "Insufficient ground or soil";
+                    if (EstimateSlope(session,x,z,2)>item.MaxSlope) return "Slope too steep";
+                    if (pending.Exists(c=>Math.Pow(c.Bounds.CenterEastM-x,2)+Math.Pow(c.Bounds.CenterSouthM-z,2)<1))
+                        return "Stamp member overlap";
+                    return "";
+                }
+                var resolved=ResolvePlacement(session,worldE,worldS,item.EmbedDepthM,item.EmbedAlreadyApplied,1,Constraint);
+                if(!resolved.Accepted) { stamp.LastPlacement=resolved; return committed; }
+                if(!(item.Scale>0)) return committed;
+                var s=session.SampleAt(worldE,worldS);
+                float slope=EstimateSlope(session,worldE,worldS,2);
                 float pitch=0, roll=0;
                 float yaw = yawDeg + item.YawOffsetDeg;
                 if (catalog != null)
                 {
                     if (!catalog.TryGetProp(item.CatalogId, out var prop)) return committed;
+                    float dx=session.SampleAt(worldE-2,worldS).HeightM-session.SampleAt(worldE+2,worldS).HeightM;
+                    float dz=session.SampleAt(worldE,worldS-2).HeightM-session.SampleAt(worldE,worldS+2).HeightM;
+                    float length=(float)Math.Max(1e-7,Math.Sqrt(dx*dx+dz*dz));
                     var pose = RegionPropPlacementSolver.ResolveSingle(prop, (uint)session.Document.Header.WorldSeed,
                         i, (float)worldE, s.HeightM, (float)worldS, (float)(Math.Atan(slope)*180/Math.PI),
-                        scaleOverride: item.Scale, yawOverride: yaw);
+                        slopeDirX: dx/length, slopeDirZ: dz/length, scaleOverride: item.Scale, yawOverride: yaw);
                     yaw = pose.YawDeg;
                     pitch = pose.PitchDeg;
                     roll = pose.RollDeg;
                 }
-                foreach (var previous in pending)
-                {
-                    double de = previous.Bounds.CenterEastM - worldE, ds = previous.Bounds.CenterSouthM - worldS;
-                    if (de*de + ds*ds < 1) return committed;
-                }
-
-                TerrainEditPlacementResolution resolved = ResolvePlacement(
-                    session, worldE, worldS, item.EmbedDepthM, item.EmbedAlreadyApplied, 1.0);
-                if (!resolved.Accepted) { stamp.LastPlacement=resolved; return committed; }
-
                 string stableId = TerrainEditDeterministicId.FormatStableEntityId(
                     session.Document.Header.WorldSeed, item.EntityKind, item.CatalogId,
                     resolved.FinalEastM, resolved.FinalSouthM, (uint)(i + 1));
@@ -490,13 +507,17 @@ namespace Vastcore.RegionMap.TerrainEditor
                     all.Exists(v => !v.Excluded && (duplicate || !selected.Contains(v.StableId)) && Near(v.EastM,v.SouthM)) ||
                     edits.Exists(c => Near(c.GetParam("eastM",0),c.GetParam("southM",0))))
                 {
-                    var suggestion=ResolvePlacement(session,x,z,0,true,1);
-                    conflict="Occupied: "+id+(suggestion.UsedFallbackPosition ?
-                        FormattableString.Invariant($" alternative=({suggestion.FinalEastM:R},{suggestion.FinalSouthM:R})") : " no free alternative");
+                    var suggestion=ResolvePlacement(session,x,z,0,true,1,(a,b)=>edits.Exists(c=>
+                        Math.Pow(c.GetParam("eastM",0)-a,2)+Math.Pow(c.GetParam("southM",0)-b,2)<1) ? "Member overlap":"");
+                    conflict=id+" "+suggestion.Describe();
                     return false;
                 }
                 var surface = session.SampleAt(x,z);
-                if (surface.IsWater || !(surface.HeightM > 0)) { conflict = "Unsupported: " + id; return false; }
+                if (surface.IsWater || !(surface.HeightM > 0))
+                {
+                    conflict=id+" "+ResolvePlacement(session,x,z,0,true,1,(a,b)=>session.SampleAt(a,b).HeightM<=0?"Unsupported":"").Describe();
+                    return false;
+                }
                 float offset = e.HeightM - session.SampleAt(e.EastM,e.SouthM).HeightM;
                 edits.Add(new TerrainEditCommand
                 {
@@ -545,7 +566,7 @@ namespace Vastcore.RegionMap.TerrainEditor
             RegionBiomeEcologyProfile profile, RegionPropCatalog catalog, string layerId, string ruleId,
             IReadOnlyList<TerrainEditScatterPoint> occupied=null, Func<string,bool> verifiedOrigin=null, bool productUse=false)
         {
-            var ground=session.RegionAdapter?.Ground ?? throw new InvalidOperationException("Regional ground required");
+            var ground=session.RegionAdapter?.Ground.ForSession(session) ?? throw new InvalidOperationException("Regional ground required");
             var pool=RegionEcologyPools.Resolve(profile,catalog);
             var input=RegionEcologyScatter.Build(ground,profile,RegionChunkRing.Near,bounds.MinEastM,bounds.MinSouthM,
                 bounds.MaxEastM,bounds.MaxSouthM,(uint)session.Document.Header.WorldSeed);
@@ -561,22 +582,26 @@ namespace Vastcore.RegionMap.TerrainEditor
                     EstimateSlope(session,p.East,p.South,2)>0.9f) continue;
                 var id=TerrainEditDeterministicId.FormatStableEntityId(session.Document.Header.WorldSeed,layerId,
                     ruleId,p.East,p.South,p.VariantHash);
+                if (surface.VegetationDensityMultiplier<1 &&
+                    (TerrainEditDeterministicId.Hash64(id+"|density") & 0xffffff)/16777216.0>=surface.VegetationDensityMultiplier) continue;
                 double gap=Math.Max(0.8,RegionEcologyScatter.SelfSpacing(layer));
+                double footprint=RegionEcologyScatter.Footprint(layer,p.Scale);
                 if (entities.Exists(v=>v.StableId==id || (!v.Excluded && Math.Pow(v.EastM-p.East,2)+Math.Pow(v.SouthM-p.South,2)<gap*gap)) ||
                     session.Document.Commands.Exists(c=>c.Enabled && c.Kind==TerrainEditOperationKind.ObjectDelete && c.TargetStableId==id) ||
-                    Blocked(occupied,p.East,p.South,gap)) continue;
-                result.Add(new TerrainEditScatterPoint { StableId=id, RuleId=ruleId, LayerRole=layerId, SpeciesId=asset.PropId,
+                    Blocked(occupied,p.East,p.South,Math.Max(gap,layer.KeepOutM),footprint)) continue;
+                result.Add(new TerrainEditScatterPoint { StableId=id, RuleId=ruleId, LayerRole=layerId, SpeciesId=asset.PropId, FootprintM=footprint, KeepOutM=layer.KeepOutM,
                     EastM=p.East,SouthM=p.South,HeightM=surface.HeightM,Scale=p.Scale,YawDeg=p.YawDeg,PreviewWeight=1,OwnsCollider=true });
             }
             return result;
         }
 
-        private static bool Blocked(IReadOnlyList<TerrainEditScatterPoint> points,double x,double z,double radius)
+        private static bool Blocked(IReadOnlyList<TerrainEditScatterPoint> points,double x,double z,double radius,double footprint=0)
         {
             if (points!=null) foreach(var p in points)
             {
                 double dx=x-p.EastM,dz=z-p.SouthM;
-                if(dx*dx+dz*dz<radius*radius) return true;
+                double gap=Math.Max(radius,Math.Max(p.KeepOutM,p.FootprintM+footprint));
+                if(dx*dx+dz*dz<gap*gap) return true;
             }
             return false;
         }

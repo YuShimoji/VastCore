@@ -662,7 +662,8 @@ namespace Vastcore.RegionMap.Quality
                 recipe.LastPlacement.ConflictReason.StartsWith("Unverified source");
             pattern.Items[2].MinSoilM=500;
             bool atomic = TerrainEditObjectAndVegetation.ApplyCompoundStamp(grove,pattern,77250,198430,0,"ai","unsupported",library).Count==0
-                && grove.ExportJson()==beforeFailure;
+                && grove.ExportJson()==beforeFailure && pattern.LastPlacement.ConflictReason.Contains("soil") &&
+                !pattern.LastPlacement.UsedFallbackPosition && pattern.LastPlacement.RequestedEastM>0;
             var conflictRecipe=TerrainEditObjectAndVegetation.ReadStamp(grove,"first");
             bool alternative=TerrainEditObjectAndVegetation.ApplyCompoundStamp(grove,conflictRecipe,77312,198400,0,"ai","collision",library).Count==0 &&
                 conflictRecipe.LastPlacement.UsedFallbackPosition && !conflictRecipe.LastPlacement.Accepted;
@@ -674,6 +675,20 @@ namespace Vastcore.RegionMap.Quality
             if (deployed.Count == 6)
             {
                 var selected = new [] {deployed[1].StableId, deployed[2].StableId};
+                var sign=deployed[1];
+                double x=sign.EastM,z=sign.SouthM;
+                float dx=grove.SampleAt(x-2,z).HeightM-grove.SampleAt(x+2,z).HeightM;
+                float dz=grove.SampleAt(x,z-2).HeightM-grove.SampleAt(x,z+2).HeightM;
+                float norm=(float)Math.Sqrt(dx*dx+dz*dz);
+                library.TryGetProp(sign.CatalogId,out var signProp);
+                var expectedPose=RegionPropPlacementSolver.ResolveSingle(signProp,49,1,(float)x,sign.HeightM,(float)z,
+                    (float)(Math.Atan(norm/4)*180/Math.PI),dx/norm,dz/norm,scaleOverride:sign.Scale,yawOverride:sign.YawDeg);
+                bool pose=Math.Abs(expectedPose.PitchDeg-sign.PitchDeg)<0.001 && Math.Abs(expectedPose.RollDeg-sign.RollDeg)<0.001;
+                bool blocked=!TerrainEditObjectAndVegetation.TransformSelection(grove,selected,"onto-rock","ai",
+                    77312-x,198400-z,0,1,false,out var why);
+                checks.Add(("vte003_pose_conflict",pose && blocked && why.Contains("(77312,198400)") && why.Contains("alternative=") &&
+                    conflictRecipe.LastPlacement.RequestedEastM==77312 && conflictRecipe.LastPlacement.RequestedSouthM==198400,
+                    $"pose={pose},reason={why}"));
                 bool copied = TerrainEditObjectAndVegetation.TransformSelection(grove,selected,"copy","ai",30,10,30,1.2f,true,out _)
                     && grove.ResolveEntities().Count==8 && grove.Undo() && grove.ResolveEntities().Count==6;
                 bool moved = TerrainEditObjectAndVegetation.TransformSelection(grove,selected,"move","human",20,10,15,1.1f,false,out _)
@@ -894,6 +909,14 @@ namespace Vastcore.RegionMap.Quality
             var existing=TerrainEditObjectAndVegetation.FromEcology(ecoSession,district,grassProfile,library,"tree","A");
             var otherRule=TerrainEditObjectAndVegetation.FromEcology(ecoSession,district,grassProfile,library,"tree","B",existing);
             var profileTrees=grassProfile.Layers.Find(v=>v.Id=="tree");
+            var half=new TerrainEditCommand { CommandId="half",Kind=TerrainEditOperationKind.VegetationBrush,
+                Layer=TerrainEditLayer.Vegetation, Bounds=TerrainEditBounds.FromCircle(77312,198400,2048),
+                Parameters={["densityMultiplier"]=0.5} };
+            bool paintedHalf=ecoSession.Commit(half,out _);
+            var thinned=TerrainEditObjectAndVegetation.FromEcology(ecoSession,district,grassProfile,library,"tree","A");
+            bool subset=thinned.TrueForAll(v=>existing.Exists(p=>p.StableId==v.StableId));
+            checks.Add(("vte003_local_density",paintedHalf && subset && thinned.Count>0 && thinned.Count<existing.Count &&
+                RegionChunkBuilder.ActiveEditSession==null,$"before={existing.Count},after={thinned.Count},subset={subset}"));
             profileTrees.Density=0;
             var zero=TerrainEditObjectAndVegetation.FromEcology(ecoSession,district,grassProfile,library,"tree","A");
             bool weighted=existing.TrueForAll(p=>profileTrees.Mix.Exists(m=>m.CatalogId==p.SpeciesId && m.Weight>0));

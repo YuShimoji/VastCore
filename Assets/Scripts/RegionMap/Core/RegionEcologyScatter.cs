@@ -52,6 +52,20 @@ namespace Vastcore.RegionMap
         private readonly uint _seed;
         private readonly float _riverThreshold;
         private readonly float _slopeStep;
+        private readonly TerrainEditor.TerrainEditSession _local;
+        private readonly bool _hasSurfaceEdits;
+        internal RegionDetailGroundSampler ForSession(TerrainEditor.TerrainEditSession edit) =>
+            new RegionDetailGroundSampler(_region,_slopeStep,edit);
+
+        private RegionDetailGroundSampler(RegionData region,float step,TerrainEditor.TerrainEditSession edit)
+            : this(region,step)
+        {
+            _local=edit;
+            _hasSurfaceEdits=edit.Document.Commands.Exists(c=>c.Enabled &&
+                (c.Kind==TerrainEditor.TerrainEditOperationKind.GeologicalLedge ||
+                 c.Kind==TerrainEditor.TerrainEditOperationKind.Sculpt ||
+                 c.Kind==TerrainEditor.TerrainEditOperationKind.SoilDebris));
+        }
 
         /// <param name="slopeStepM">勾配を測る差分の間隔（近景のチャンクの格子 2 m に合わせる）。</param>
         public RegionDetailGroundSampler(RegionData region, float slopeStepM = 2f)
@@ -79,8 +93,10 @@ namespace Vastcore.RegionMap
         private float Height(float qx, float qy, double eastM, double southM, bool applyEdit = true)
         {
             float baseH = RegionChunkBuilder.SampleCoarseHeight(_region.Height, _coarse, qx, qy);
-            return RegionChunkBuilder.DetailHeight(baseH, _region.Height, _coarse, qx, qy, eastM, southM, _seed, _coarseCell,
-                !applyEdit || RegionChunkBuilder.ActiveEditSession != null ? _region : null, applyEdit);
+            bool local = _local != null;
+            float h = RegionChunkBuilder.DetailHeight(baseH, _region.Height, _coarse, qx, qy, eastM, southM, _seed, _coarseCell,
+                local || !applyEdit || RegionChunkBuilder.ActiveEditSession != null ? _region : null, applyEdit && !local);
+            return applyEdit && _hasSurfaceEdits ? _local.ApplyOverlayHeight(eastM,southM,h) : h;
         }
 
         public bool TrySample(double eastM, double southM, out RegionGroundSample sample)
@@ -106,8 +122,8 @@ namespace Vastcore.RegionMap
             RegionBiome biome = RegionGenerator.LandBiome(t, m, slope, height);
             float grass = RegionBiomeSurface.BiomeVegetationFactor(biome, m, t);
 
-            TerrainEditor.TerrainEditSession editOverlay = RegionChunkBuilder.ActiveEditSession;
-            if (editOverlay != null &&
+            TerrainEditor.TerrainEditSession editOverlay = _local ?? RegionChunkBuilder.ActiveEditSession;
+            if ((_local == null || _hasSurfaceEdits) && editOverlay != null &&
                 editOverlay.TrySampleSurfaceAndVegetationMask(eastM, southM, out float expDelta, out float soilDelta, out _, out float vegMul))
             {
                 if (expDelta >= 0.35f)
@@ -120,7 +136,8 @@ namespace Vastcore.RegionMap
                     biome = RegionBiome.Grassland;
                     grass = RegionBiomeSurface.BiomeVegetationFactor(biome, m, t);
                 }
-                grass = RegionNoise.Clamp01(grass * vegMul);
+                // Local density is applied once to stable candidates after the ecology pass.
+                grass = RegionNoise.Clamp01(grass * (_local==null ? vegMul : 1));
             }
 
             sample.Height = height;
