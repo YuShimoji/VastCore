@@ -137,6 +137,8 @@ namespace Vastcore.RegionMap
 
         private readonly List<Mesh> _townMeshes = new List<Mesh>();
         private Mesh _streetMesh;
+        private Mesh _localRockMesh;
+        private Material _localRockMaterial;
         // 中景の区画ごとの建物。近景のチャンクがその区画を覆う間は隠す
         private readonly List<(GameObject Go, double CenterEast, double CenterSouth)> _townCells =
             new List<(GameObject, double, double)>();
@@ -304,6 +306,17 @@ namespace Vastcore.RegionMap
             var filter = go.AddComponent<MeshFilter>();
             filter.sharedMesh = mesh;
             var renderer = go.AddComponent<MeshRenderer>();
+            if (RegionChunkBuilder.MonochromeComparison)
+            {
+                Shader monoShader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+                if (monoShader != null)
+                {
+                    Release(material);
+                    material = new Material(monoShader) { name = "Chunk Mono " + data.Id, hideFlags = HideFlags.DontSave };
+                    material.SetColor("_BaseColor", new Color(0.72f, 0.72f, 0.72f, 1f));
+                    material.SetFloat("_Smoothness", 0.08f);
+                }
+            }
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = data.Id.Ring == RegionChunkRing.Near
                 ? ShadowCastingMode.On
@@ -311,20 +324,81 @@ namespace Vastcore.RegionMap
             renderer.receiveShadows = true;
 
             var view = new RegionChunkView(prepared, go, filter, renderer, mesh, albedo, material);
-            if (prepared.Town != null) view.AttachTown(prepared.Town, true);
-            if (prepared.TownCells != null)
-                foreach (TownParts cell in prepared.TownCells) view.AttachTown(cell, false);
-            if (prepared.Water != null) view.AttachWater(prepared.Water);
-            if (prepared.Streets != null) view._streetMesh = RegionStreetView.Attach(go.transform, prepared.Streets, data.Id.ToString());
+            if (!RegionChunkBuilder.MonochromeComparison)
+            {
+                if (prepared.Town != null) view.AttachTown(prepared.Town, true);
+                if (prepared.TownCells != null)
+                    foreach (TownParts cell in prepared.TownCells) view.AttachTown(cell, false);
+                if (prepared.Water != null) view.AttachWater(prepared.Water);
+                if (prepared.Streets != null) view._streetMesh = RegionStreetView.Attach(go.transform, prepared.Streets, data.Id.ToString());
+            }
+            if (data.LocalRockMesh != null && data.LocalRockMesh.TriangleCount > 0)
+                view.AttachLocalRockMesh(data.LocalRockMesh, profile);
             if (data.Spec != null && data.Spec.HasCollider)
             {
                 JobHandle bake = new BakeCollider { Mesh = mesh.GetEntityId() }.Schedule();
                 // 車と足は路面の上に乗る（地形は車道の下 8 cm に下げてある）
                 if (view._streetMesh != null)
                     bake = JobHandle.CombineDependencies(bake, new BakeCollider { Mesh = view._streetMesh.GetEntityId() }.Schedule());
+                if (view._localRockMesh != null)
+                    bake = JobHandle.CombineDependencies(bake, new BakeCollider { Mesh = view._localRockMesh.GetEntityId() }.Schedule());
                 view._colliderBake = bake;
             }
             return view;
+        }
+
+        private void AttachLocalRockMesh(RegionLocalRockMeshData rockData, RegionBiomeSurfaceProfile profile)
+        {
+            int vc = rockData.VertexCount;
+            var verts = new Vector3[vc];
+            var norms = new Vector3[vc];
+            var uvs = new Vector2[vc];
+            var cols = new Color32[vc];
+            bool mono = RegionChunkBuilder.MonochromeComparison;
+            for (int i = 0; i < vc; i++)
+            {
+                verts[i] = new Vector3(rockData.Positions[i * 3], rockData.Positions[i * 3 + 1], -rockData.Positions[i * 3 + 2]);
+                norms[i] = new Vector3(rockData.Normals[i * 3], rockData.Normals[i * 3 + 1], -rockData.Normals[i * 3 + 2]);
+                uvs[i] = new Vector2(rockData.Uv[i * 2], rockData.Uv[i * 2 + 1]);
+                byte c = (byte)Mathf.Clamp(Mathf.RoundToInt((mono ? 0.62f : (0.55f + 0.35f * rockData.Tint[i])) * 255f), 0, 255);
+                cols[i] = new Color32(c, c, c, 255);
+            }
+            var m = new Mesh { name = "LocalRockMesh " + Data.Id, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
+            m.SetVertices(verts);
+            m.SetNormals(norms);
+            m.SetUVs(0, uvs);
+            m.SetColors(cols);
+            m.SetTriangles(rockData.Indices, 0, true);
+            m.RecalculateBounds();
+
+            Shader s = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            var mat = new Material(s) { name = "LocalRockMat " + Data.Id, hideFlags = HideFlags.DontSave };
+            if (mono)
+            {
+                mat.SetColor("_BaseColor", new Color(0.64f, 0.64f, 0.64f, 1f));
+                mat.SetFloat("_Smoothness", 0.08f);
+            }
+            else
+            {
+                mat.SetColor("_BaseColor", new Color(profile.CliffR * 0.92f, profile.CliffG * 0.92f, profile.CliffB * 0.92f, 1f));
+                mat.SetFloat("_Smoothness", 0.14f);
+            }
+
+            var rockGo = new GameObject("LocalRockMesh");
+            rockGo.transform.SetParent(Root.transform, false);
+            var mf = rockGo.AddComponent<MeshFilter>();
+            mf.sharedMesh = m;
+            var mr = rockGo.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = ShadowCastingMode.On;
+            mr.receiveShadows = true;
+            if (Data.Spec != null && Data.Spec.HasCollider)
+            {
+                var mc = rockGo.AddComponent<MeshCollider>();
+                mc.sharedMesh = m;
+            }
+            _localRockMesh = m;
+            _localRockMaterial = mat;
         }
 
         /// <summary>
@@ -812,6 +886,10 @@ namespace Vastcore.RegionMap
             _waterMeshes.Clear();
             if (_streetMesh != null) Release(_streetMesh);
             _streetMesh = null;
+            if (_localRockMesh != null) Release(_localRockMesh);
+            _localRockMesh = null;
+            if (_localRockMaterial != null) Release(_localRockMaterial);
+            _localRockMaterial = null;
         }
 
         // 環境パッケージは Edit Mode でもチャンクを作って捨てる（Destroy は再生中だけ使える）

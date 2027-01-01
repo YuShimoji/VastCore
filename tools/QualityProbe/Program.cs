@@ -48,6 +48,19 @@ namespace Vastcore.RegionMap.Quality
                     case "--surface-state": RegionSurfaceState.Enabled = true; break;
                     // 案A（VGS-007）：勾配引き継ぎ型の多段侵食フィルター
                     case "--erosion-filter": RegionChunkBuilder.ErosionFilter = true; break;
+                    // 地形C（VGS-026）：多層地形（B + 地層走向傾斜褶曲・硬度差 + 岩盤/崩積/表土の単一合成）
+                    case "--multilayer":
+                        RegionChunkBuilder.ErosionFilter = true;
+                        RegionChunkBuilder.MultilayerTerrain = true;
+                        RegionSurfaceState.Enabled = true;
+                        break;
+                    // 地形D（VGS-026）：C + 露出硬岩のみの局所節理岩盤メッシュ
+                    case "--local-rock-mesh":
+                        RegionChunkBuilder.ErosionFilter = true;
+                        RegionChunkBuilder.MultilayerTerrain = true;
+                        RegionChunkBuilder.LocalRockMesh = true;
+                        RegionSurfaceState.Enabled = true;
+                        break;
                     // VGS-007 断面・傾斜分布・縮小消失（2m->8m->16m）の出力
                     case "--sections": sections = true; break;
                     case "--set":
@@ -58,10 +71,14 @@ namespace Vastcore.RegionMap.Quality
                             Type owner = kv[0].StartsWith("Mid.", StringComparison.Ordinal) ? typeof(RegionMidTerrain)
                                 : kv[0].StartsWith("Surface.", StringComparison.Ordinal) ? typeof(RegionSurfaceState)
                                 : kv[0].StartsWith("Erosion.", StringComparison.Ordinal) ? typeof(RegionErosionFilter)
+                                : kv[0].StartsWith("Multilayer.", StringComparison.Ordinal) ? typeof(RegionMultilayerTerrain)
+                                : kv[0].StartsWith("LocalRock.", StringComparison.Ordinal) ? typeof(RegionLocalRockMeshData)
                                 : typeof(RegionChunkBuilder);
                             string name = owner == typeof(RegionMidTerrain) ? kv[0].Substring(4)
                                 : owner == typeof(RegionSurfaceState) ? kv[0].Substring(8)
                                 : owner == typeof(RegionErosionFilter) ? kv[0].Substring(8)
+                                : owner == typeof(RegionMultilayerTerrain) ? kv[0].Substring(11)
+                                : owner == typeof(RegionLocalRockMeshData) ? kv[0].Substring(10)
                                 : kv[0];
                             var field = owner.GetField(name, System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
                             if (field == null || field.IsLiteral || field.FieldType != typeof(float)) throw new ArgumentException("--set: " + owner.Name + " に float の " + kv[0] + " が無い");
@@ -212,21 +229,42 @@ namespace Vastcore.RegionMap.Quality
             {
                 RegionChunkBuilder.WarpDetailPoint(wx, wy, coarseCell, seed, out float qx, out float qy);
                 float baseH = RegionChunkBuilder.SampleCoarseHeight(region.Height, coarse, qx, qy);
-                return Math.Max(0f, RegionChunkBuilder.DetailHeight(baseH, region.Height, coarse, qx, qy, wx, wy, seed, coarseCell));
+                return Math.Max(0f, RegionChunkBuilder.DetailHeight(baseH, region.Height, coarse, qx, qy, wx, wy, seed, coarseCell, region));
             }
 
             // P2: 1チャンク単独の生成時間（ms）を計測
             var planner = new RegionChunkPlanner();
             var chunkId = planner.ChunkAt(RegionChunkRing.Near, p.EastM, p.SouthM);
             var swChunk = Stopwatch.StartNew();
-            RegionChunkBuilder.Build(region, planner, chunkId, renderAlbedo: true);
+            RegionChunkData builtChunk = RegionChunkBuilder.Build(region, planner, chunkId, renderAlbedo: true);
             swChunk.Stop();
             double chunkMs = swChunk.Elapsed.TotalMilliseconds;
             sink.Add("terrain.chunk_build_ms", tag + "/" + p.Label, chunkMs, "ms");
+            if (builtChunk.LocalRockMesh != null)
+            {
+                sink.Add("local_rock.block_count", tag + "/" + p.Label, builtChunk.LocalRockMesh.BlockCount, "count");
+                sink.Add("local_rock.triangle_count", tag + "/" + p.Label, builtChunk.LocalRockMesh.TriangleCount, "count");
+                sink.Add("local_rock.min_embed_m", tag + "/" + p.Label, builtChunk.LocalRockMesh.MinEmbedDepthMeters, "m");
+                sink.Add("local_rock.overhang_share", tag + "/" + p.Label, builtChunk.LocalRockMesh.OverhangTriangleShare, "share");
+            }
+            if (builtChunk.TerrainData?.Soil != null && builtChunk.TerrainData?.Exposure != null)
+            {
+                float[] sArr = builtChunk.TerrainData.Soil, dArr = builtChunk.TerrainData.Debris, eArr = builtChunk.TerrainData.Exposure;
+                double sSum = 0, dSum = 0, eSum = 0; int expCnt = 0;
+                for (int k = 0; k < sArr.Length; k++)
+                {
+                    sSum += sArr[k]; dSum += dArr[k]; eSum += eArr[k];
+                    if (eArr[k] >= RegionSurfaceState.RockThreshold) expCnt++;
+                }
+                sink.Add("multilayer.soil_mean_m", tag + "/" + p.Label, sSum / sArr.Length, "m");
+                sink.Add("multilayer.debris_mean_m", tag + "/" + p.Label, dSum / dArr.Length, "m");
+                sink.Add("multilayer.exposure_mean", tag + "/" + p.Label, eSum / eArr.Length, "share");
+                sink.Add("multilayer.exposed_share", tag + "/" + p.Label, expCnt / (double)eArr.Length, "share");
+            }
 
             // P6: 東西・南北の各 ±120 m 断面（2 m 刻み。Seed 49 の EW 77200..77392・NS 198384..198512 を完全に包含）
             var sb = new StringBuilder();
-            sb.AppendLine("axis,offset_m,east_m,south_m,height_m,slope_deg");
+            sb.AppendLine("axis,offset_m,east_m,south_m,height_m,slope_deg,soil_m,debris_m,exposure,strata_riser");
             foreach (bool eastAxis in new[] { true, false })
             {
                 string axis = eastAxis ? "EW" : "NS";
@@ -237,9 +275,27 @@ namespace Vastcore.RegionMap.Quality
                     float h = HeightAt(ex, sy);
                     float gx = (HeightAt(ex + 2.0, sy) - HeightAt(ex - 2.0, sy)) / 4f;
                     float gy = (HeightAt(ex, sy + 2.0) - HeightAt(ex, sy - 2.0)) / 4f;
-                    double deg = Math.Atan(Math.Sqrt(gx * gx + gy * gy)) * 180.0 / Math.PI;
-                    sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2:F1},{3:F1},{4:F3},{5:F2}",
-                        axis, d, ex, sy, h, deg));
+                    float sl = (float)Math.Sqrt(gx * gx + gy * gy);
+                    double deg = Math.Atan(sl) * 180.0 / Math.PI;
+                    float soilM = 0f, debrisM = 0f, expV = 0f, riserV = 0f;
+                    if (RegionChunkBuilder.MultilayerTerrain || RegionSurfaceState.Enabled)
+                    {
+                        RegionChunkBuilder.WarpDetailPoint(ex, sy, coarseCell, seed, out float qx, out float qy);
+                        float erod = RegionSurfaceState.SampleErodibility(region, qx, qy);
+                        float conc = (HeightAt(ex + 8.0, sy) + HeightAt(ex - 8.0, sy) + HeightAt(ex, sy + 8.0) + HeightAt(ex, sy - 8.0) - 4f * h) / 64f;
+                        float rMask = RegionChunkBuilder.ReliefMask != null ? RegionChunkBuilder.ReliefMask(ex, sy) : 1f;
+                        float cRamp = RegionNoise.Smooth(0f, 18f, h);
+                        RegionMultilayerTerrain.Synthesize(
+                            h, sl, conc, sl, 0f,
+                            RegionChunkBuilder.SampleCoarseHeight(region.Temperature, coarse, qx, qy),
+                            RegionChunkBuilder.SampleCoarseHeight(region.Moisture, coarse, qx, qy),
+                            Math.Max(0f, RegionChunkBuilder.SampleCoarseHeight(region.Flow, coarse, qx, qy)),
+                            RegionGenerator.RiverThreshold(region), erod, region.Spec.ErosionStrength,
+                            rMask, cRamp, ex, sy, seed, out RegionSurfaceState st, out RegionMultilayerGeology geo);
+                        soilM = st.Soil; debrisM = st.Debris; expV = st.Exposure; riserV = geo.StrataRiser;
+                    }
+                    sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2:F1},{3:F1},{4:F3},{5:F2},{6:F3},{7:F3},{8:F3},{9:F3}",
+                        axis, d, ex, sy, h, deg, soilM, debrisM, expV, riserV));
                 }
             }
             File.WriteAllText(Path.Combine(outDir, "section-" + p.Label + ".csv"), sb.ToString(), new UTF8Encoding(false));
