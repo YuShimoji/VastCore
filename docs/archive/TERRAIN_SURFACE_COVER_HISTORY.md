@@ -53,3 +53,17 @@ dotnet build tools/QualityProbe -c Release
 dotnet artifacts/quality-probe/bin/Release/net9.0/QualityProbe.dll --seed 9 --modern --water --streets --relief 1 --mid --only sharp --at "18.0,29.8" --set Mid.Talus=1.1 --out <出力>
 ```
 5 地点は `16.57,28.10;84.62,27.91;16.66,71.21;25.02,73.34;69.17,65.07`。1 地点の `--only sharp` は約 7 秒、5 地点の全項目は約 3 分（2 本同時）。1 巡目の値は `Mid.Sharp=0 Mid.Talus=0.8 Mid.RouteEvery=1 Mid.Rough=2`。全体は `python scripts/quality/run.py --mid`（盤は書き換えない）。Unity では `RegionChunkBuilder.MidTerrain` に地域ごとの物を入れると有効になる（未実行）。
+
+## テストの効率（DS-017 旧版より移動）
+
+今は Player を作り直して 11 着地を回す通し試験（fixN、作り直し 5 分＋回し 10 分）を、変更のたびに回していた。これを 3 段に分ける。
+
+| 段 | 何を | どこで | 時間 | いつ |
+|---|---|---|---|---|
+| 0 | 課題ごとの小さな測定。`python scripts/quality/run.py --only <組> --grid 2` で、指標の組（`surface`・`sharp`・`cover`・`scatter`）と地点数を絞る。値の調整は `--set 名前=値`（実装済み）で再ビルドなし | Unity なし（品質キット） | 数秒〜40 秒 | 変更のたび |
+| 1 | 見え方の確認。起動中の Editor で固定シードの区画（課題ごとに 1 区画、固定のカメラ 3 方向）を描いて保存。メソッドの再読み込みで再ビルドなし | Editor（unity-pipeline） | 数十秒 | シェーダー・物の配置を変えた時 |
+| 2 | 通し試験（fixN）：K1〜K8 と比較画像 | Player | 15 分 | 区切り（カード 1 枚を閉じる時）だけ |
+
+- 段 0：`python scripts/quality/run.py --only scatter --grid 3`（`--only` は VCQ-020 で実装。地域全体・継ぎ目・素材・盤は回さず、24 地点を並列で約 12 秒）。盤を作り直すのは段 2 と同じ区切りだけ。
+- 段 1：`scripts/region-map.ps1 -Mode explore -Seed 9 -GroundLook 'x,y'` で、地点へダイブして着地した地上を `ground-look.png` に撮る（Editor の再生、約 1 分。VCQ-022）。地上より上の確認は `-DroneLook`。
+- 比較画像は段 2 で作る（`D:\AI-Runs\VastCore\exploration-v1\compare.py`）。
