@@ -3,8 +3,8 @@ id: HK-VC-005
 title: check-foundation の6検査の所要時間と読み方をまとめる
 status: later
 device: any
-agent: haiku,antigravity
-review: upper
+agent: claude,codex,antigravity,haiku
+review: peer
 depends:
 done_when: 6検査すべての行に時間と終了コードがある（ツールが無くて回らない検査は、終了コード2と足りないツール名）。
 lease_hours: 2
@@ -63,3 +63,4 @@ Status: open
 ## 履歴
 - 2027-01-01T09:28:50Z add agent:recordinator-harvest（docs/haiku/cards/HK-VC-005.md から移した）
 - 2027-01-01T09:29:05Z later put: 控えへ移した（前の状態 ready） owner: 本人再指示のVGS-007をpromoteするため一時退避（完了後に再昇格）
+- 2027-01-01T12:47:00Z note antigravity-app@J: かんばんトリアージでユニバーサル担当指定（AGENTS.md 2026-12-25）へ統一

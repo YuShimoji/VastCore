@@ -3,8 +3,8 @@ id: HK-VC-107
 title: 探索版で差し替えが要るモデルを洗い出す
 status: later
 device: any
-agent: haiku,antigravity
-review: upper
+agent: claude,codex,antigravity,haiku
+review: peer
 depends:
 done_when: `CreatePrimitive` の全箇所が表にあり、画像で崩れて見える物が少なくとも画像1枚につき1行（崩れが無い画像は「なし」と書く）。
 lease_hours: 2
@@ -63,3 +63,4 @@ Status: open
 ## 履歴
 - 2027-01-01T09:28:50Z add agent:recordinator-harvest（docs/haiku/cards/HK-VC-107.md から移した）
 - 2027-01-01T09:28:50Z later full: 着手列が満杯（前の状態 ready）
+- 2027-01-01T12:47:00Z note antigravity-app@J: かんばんトリアージでユニバーサル担当指定（AGENTS.md 2026-12-25）へ統一

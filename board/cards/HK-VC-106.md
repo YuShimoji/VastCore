@@ -3,8 +3,8 @@ id: HK-VC-106
 title: 探索版の Player で通し試験を2回回し、結果の表を並べる
 status: later
 device: any
-agent: haiku,antigravity
-review: upper
+agent: claude,codex,antigravity,haiku
+review: peer
 depends:
 done_when: 2回分の終了コードと、2回×3巡の行がある表（6行）。「止める」行の数を回ごとに書いてある。
 lease_hours: 2
@@ -70,3 +70,4 @@ Status: open
 ## 履歴
 - 2027-01-01T09:28:50Z add agent:recordinator-harvest（docs/haiku/cards/HK-VC-106.md から移した）
 - 2027-01-01T09:28:50Z later full: 着手列が満杯（前の状態 ready）
+- 2027-01-01T12:47:00Z note antigravity-app@J: かんばんトリアージでユニバーサル担当指定（AGENTS.md 2026-12-25）へ統一
