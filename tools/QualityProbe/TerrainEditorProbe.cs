@@ -15,6 +15,48 @@ namespace Vastcore.RegionMap.Quality
     /// </summary>
     internal static class TerrainEditorProbe
     {
+        public static int RunEdit(RegionData region,string directory,string action,string document,string command,string id)
+        {
+            var world=new RegionTerrainEditWorldAdapter(region);
+            var session=document==null ? new TerrainEditSession(world) : TerrainEditSession.ImportJson(world,File.ReadAllText(document));
+            var catalog=RegionPropCatalog.LoadDefault();
+            string output=Path.Combine(directory,"document.json");
+            if(document!=null && Path.GetFullPath(document).Equals(Path.GetFullPath(output),StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Use a separate output directory");
+            TerrainEditPreviewResult pending=null;
+            switch(action)
+            {
+                case "observe": case "replay": case "discard": break;
+                case "select":
+                    if(!session.ResolveEntities().Exists(e=>e.StableId==id && !e.Excluded)) throw new InvalidOperationException("Missing selection");
+                    break;
+                case "undo":
+                    if(!(id==null ? session.Undo() : session.UndoCommand(id))) throw new InvalidOperationException("Nothing to undo");
+                    break;
+                case "redo": if(!session.Redo()) throw new InvalidOperationException("Nothing to redo"); break;
+                case "preview": case "inspect": case "commit":
+                    var cmd=TerrainEditJson.DeserializeCommand(File.ReadAllText(command));
+                    if (cmd.ExpectedRevision<0 || string.IsNullOrWhiteSpace(cmd.TargetParentRevision))
+                        throw new InvalidOperationException("Supply expectedRevision and targetParentRevision");
+                    pending=session.Prepare(cmd,catalog);
+                    if(!pending.Inspection.Passed) throw new InvalidOperationException(string.Join(", ",pending.Inspection.Messages));
+                    if(action=="commit" && !session.Confirm(pending,out var result))
+                        throw new InvalidOperationException(string.Join(", ",result.Messages));
+                    File.WriteAllText(Path.Combine(directory,"command.json"),TerrainEditJson.SerializeCommand(pending.Command));
+                    break;
+                default: throw new InvalidOperationException("Unknown VTE action");
+            }
+            var rows=new List<object>();
+            foreach(var e in session.ResolveEntities()) if(!e.Excluded && (action!="select" || id==e.StableId))
+                rows.Add(new { e.StableId,e.CatalogId,e.EastM,e.SouthM,e.HeightM,e.Locked });
+            File.WriteAllText(output,session.ExportJson());
+            File.WriteAllText(Path.Combine(directory,"response.json"),System.Text.Json.JsonSerializer.Serialize(new {
+                version=1,action,revision=session.Revision,parent=session.BaseWorldFingerprint,entities=rows,
+                maxHeightChange=pending?.MaxHeightDeltaM,chunks=pending?.Inspection.AffectedChunks.Count,
+                messages=pending?.Inspection.Messages }));
+            return 0;
+        }
+
         public static int VerifyVte001(RegionData seed49Region, string outDir)
         {
             Directory.CreateDirectory(outDir);
@@ -936,6 +978,40 @@ namespace Vastcore.RegionMap.Quality
                 waterHit=!TerrainEditObjectAndVegetation.ResolvePlacement(ecoSession,x,z,0,true).Accepted;
             }
             checks.Add(("vte003_water_spacing",dry && distance>=2.5 && waterHit,$"dry={dry},min={distance:F4},lakeRejected={waterHit}"));
+            var authoring=new TerrainEditSession(world);
+            TerrainEditPreviewResult Propose(TerrainEditCommand c)
+            {
+                c.ExpectedRevision=authoring.Revision;
+                c.TargetParentRevision=authoring.BaseWorldFingerprint;
+                return authoring.Prepare(TerrainEditJson.DeserializeCommand(TerrainEditJson.SerializeCommand(c)),library);
+            }
+            var placeCmd=new TerrainEditCommand{CommandId="asset1",Layer=TerrainEditLayer.Object,Kind=TerrainEditOperationKind.ObjectPlace,
+                Bounds=TerrainEditBounds.FromCircle(77312,198400,2),StringParameters={["catalogId"]="nat_stratified_slab"}};
+            var plan=Propose(placeCmd);
+            bool firstPlaced=authoring.Confirm(plan,out _);
+            placeCmd.CommandId="asset2";placeCmd.Bounds=TerrainEditBounds.FromCircle(77317,198400,2);
+            placeCmd.StringParameters["catalogId"]="set_trail_signpost";
+            bool secondPlaced=authoring.Confirm(Propose(placeCmd),out _);
+            var groupCmd=new TerrainEditCommand{CommandId="stamp",Kind=TerrainEditOperationKind.CompoundStamp,Layer=TerrainEditLayer.Object,
+                Bounds=TerrainEditBounds.FromCircle(77200,198336,12),StringParameters={["members"]="placed/asset1,placed/asset2"}};
+            var groupPlan=Propose(groupCmd);
+            bool groupOk=authoring.ResolveEntities().Count==2 && groupPlan.Members.Count==2 &&
+                authoring.Confirm(groupPlan,out _) && authoring.ResolveEntities().Count==4;
+            authoring=TerrainEditSession.ImportJson(world,authoring.ExportJson());
+            bool groupUndone=authoring.Undo() && authoring.ResolveEntities().Count==2;
+            bool staleGroup=!authoring.Confirm(groupPlan,out _);
+            checks.Add(("vte004_group",firstPlaced && secondPlaced && groupOk && groupUndone && staleGroup,
+                $"stamp={groupOk},undo={groupUndone},stale={staleGroup}"));
+            var reserve=new TerrainEditCommand { CommandId="path", Kind=TerrainEditOperationKind.ProtectionZone,
+                Layer=TerrainEditLayer.Protection,Bounds=TerrainEditBounds.FromCircle(77200,198336,6),Parameters={["radiusM"]=6} };
+            bool reserved=authoring.Confirm(Propose(reserve),out _) && authoring.IsReserved(77200,198336);
+            var localBrush=brush.Clone();localBrush.Bounds=reserve.Bounds;
+            bool safePath=authoring.SampleAt(77200,198336,localBrush).HeightDeltaM==0 && authoring.Undo() &&
+                authoring.SampleAt(77200,198336,localBrush).HeightDeltaM>0;
+            bool refused=false;
+            localBrush.StringParameters["supportId"]="wrong";
+            try { Propose(localBrush); } catch(InvalidOperationException ex){ refused=ex.Message.Contains("Support"); }
+            checks.Add(("vte004_reserve_support",reserved && safePath && refused,$"reserved={reserved},undo={safePath},refused={refused}"));
             bool allPassed = true;
             var sb = new StringBuilder();
             sb.Append("{\n  \"card\": \"VTE-001\",\n  \"seed\": 49,\n  \"worldFingerprint\": \"")

@@ -160,6 +160,12 @@ namespace Vastcore.RegionMap.TerrainEditor
             WriteProp(sb, "configVersion", h.ConfigVersion ?? "", false);
             WriteProp(sb, "assetVersion", h.AssetVersion ?? "", false);
             WriteProp(sb, "worldSeed", h.WorldSeed, false);
+            if (h.Resolution > 0)
+            {
+                WriteProp(sb,"resolution",h.Resolution,false);
+                WriteProp(sb,"modern",h.Modern,false);
+                WriteProp(sb,"relief",h.Relief,false);
+            }
             WriteProp(sb, "regionSizeKm", (double)h.RegionSizeKm, false);
             WriteProp(sb, "parentRevision", h.ParentRevision ?? "", false);
             WriteProp(sb, "baseWorldFingerprint", h.BaseWorldFingerprint ?? "", false);
@@ -176,6 +182,9 @@ namespace Vastcore.RegionMap.TerrainEditor
                 ConfigVersion = GetString(obj, "configVersion", ""),
                 AssetVersion = GetString(obj, "assetVersion", ""),
                 WorldSeed = GetInt(obj, "worldSeed", 0),
+                Resolution = GetInt(obj,"resolution",0),
+                Modern = GetBool(obj,"modern",false),
+                Relief = (float)GetDouble(obj,"relief",-1),
                 RegionSizeKm = (float)GetDouble(obj, "regionSizeKm", 256.0),
                 ParentRevision = GetString(obj, "parentRevision", ""),
                 BaseWorldFingerprint = GetString(obj, "baseWorldFingerprint", ""),

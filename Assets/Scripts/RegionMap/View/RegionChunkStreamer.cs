@@ -217,14 +217,18 @@ namespace Vastcore.RegionMap
             }
             RegionChunkBuilder.WaterChannels = RegionWaterView.Enabled;
             RegionChunkBuilder.ExtraRelief = TerrainReliefArgument();
+            RegionChunkBuilder.ReliefMask=RegionChunkBuilder.ExtraRelief>0 ?
+                RegionChunkBuilder.DevelopmentReliefMask(region.Development) : null;
+            if(RegionChunkBuilder.ExtraRelief>0) RegionChunkBuilder.BroadRelief(region.Height,region.Resolution);
             RegionChunkBuilder.ActiveEditSession = null;
+            _terrainEdit=null;
             string editJsonPath = TerrainEditArgument();
             if (!string.IsNullOrEmpty(editJsonPath) && System.IO.File.Exists(editJsonPath))
             {
                 try
                 {
                     var adapter = new TerrainEditor.RegionTerrainEditWorldAdapter(region);
-                    RegionChunkBuilder.ActiveEditSession = TerrainEditor.TerrainEditSession.ImportJson(
+                    RegionChunkBuilder.ActiveEditSession = _terrainEdit = TerrainEditor.TerrainEditSession.ImportJson(
                         adapter, System.IO.File.ReadAllText(editJsonPath));
                 }
                 catch (Exception ex)
@@ -232,10 +236,6 @@ namespace Vastcore.RegionMap
                     UnityEngine.Debug.LogWarning("[VastCore TerrainEditor] Failed to load -terrainEdit: " + ex.Message);
                 }
             }
-            // 探索版の起伏：町・空港・幹線の周りは足さない。5 km の高低差の表は最初のチャンクの前に作っておく
-            RegionChunkBuilder.ReliefMask = RegionChunkBuilder.ExtraRelief > 0f
-                ? RegionChunkBuilder.DevelopmentReliefMask(region.Development) : null;
-            if (RegionChunkBuilder.ExtraRelief > 0f) RegionChunkBuilder.BroadRelief(region.Height, region.Resolution);
             RegionChunkBuilder.StreetMeshes = RegionStreetView.Enabled;
             if (RegionWaterView.Enabled && _openSea == null) _openSea = RegionOpenSea.AddTo(transform, () => Coordinates);
             RegionWaterView.SetOrigin(Coordinates);
@@ -413,6 +413,8 @@ namespace Vastcore.RegionMap
                 RegionChunkView view;
                 using (AttachMarker.Auto()) view = RegionChunkView.Create(_chunkRoot, result.Data, Coordinates);
                 _loaded[result.Id] = view;
+                if (_terrainEdit!=null && result.Id.Ring==RegionChunkRing.Near)
+                    AttachEdits(view.Root.transform,view.Data,_terrainEdit);
                 if (_fracturedRocks) _fracturedRocks.Attach(view, Coordinates);
                 if (view.EcologyProfileId != null && _ecologyLayersById.TryGetValue(view.EcologyProfileId, out RegionEcologyLayers ecoLayers))
                     ecoLayers.Attach(view, Coordinates);
@@ -469,6 +471,7 @@ namespace Vastcore.RegionMap
                 IReadOnlyList<RegionPropAnchor> anchors = _propAnchors;
                 RegionPropCatalog catalog = _propCatalog;
                 Dictionary<string, RegionEcologyWorld> ecologyWorlds = EcologyEnabled ? _ecologyWorlds : null;
+                var editSnapshot=_terrainEdit;
                 CancellationToken token = _cts.Token;
                 var prepareFields = _harvest ? _harvest.PrepareFields : null;
                 var queue = _readyQueue;
@@ -492,6 +495,8 @@ namespace Vastcore.RegionMap
                             {
                                 prepared.EcologyProfileId = profileId;
                                 prepared.Ecology = RegionEcologyScatter.ForChunk(built, ecoWorld);
+                                if(editSnapshot!=null)
+                                    prepared.Ecology=editSnapshot.FilterPopulation(prepared.Ecology,ecoWorld.Profile);
                             }
                         }
                         if (anchors != null)
@@ -674,9 +679,40 @@ namespace Vastcore.RegionMap
             _hasFocus = false;
             _hasNormalPlan = false;
             _divePriority = null;
+            if(_terrainEdit!=null && ReferenceEquals(RegionChunkBuilder.ActiveEditSession,_terrainEdit))
+                RegionChunkBuilder.ActiveEditSession=null;
+            _terrainEdit=null;
             Region = null;
             Coordinates = null;
             Planner = null;
+        }
+
+        private TerrainEditor.TerrainEditSession _terrainEdit;
+
+        public static void AttachEdits(Transform root, RegionChunkData data, TerrainEditor.TerrainEditSession edit)
+        {
+            var source=RegionPropAssets.ResolveSource();
+            foreach(var e in edit.ResolveEntities())
+            {
+                double x=e.EastM-data.MinEastM, z=e.SouthM-data.MinSouthM;
+                if(e.Excluded || e.RuleBased || x<0 || z<0 || x>=data.SizeMeters || z>=data.SizeMeters) continue;
+                var models=source?.Models(RegionPropAssets.DomainOf(e.CatalogId),e.CatalogId);
+                if(models==null || models.Count==0 || !models[0].Lod0)
+                {
+                    UnityEngine.Debug.LogWarning("Terrain edit: missing model "+e.CatalogId+" ("+e.StableId+")");
+                    continue;
+                }
+                var instance=UnityEngine.Object.Instantiate(models[0].Lod0,root,false);
+                instance.name=e.StableId;
+                instance.transform.localPosition=new Vector3((float)x,e.HeightM,-(float)z);
+                instance.transform.localRotation=Quaternion.Euler(e.PitchDeg,e.YawDeg,e.RollDeg);
+                instance.transform.localScale*=e.Scale;
+                if(!instance.GetComponentInChildren<Collider>())
+                {
+                    foreach(var filter in instance.GetComponentsInChildren<MeshFilter>())
+                        if(filter.sharedMesh) filter.gameObject.AddComponent<MeshCollider>().sharedMesh=filter.sharedMesh;
+                }
+            }
         }
 
         private void OnDestroy()

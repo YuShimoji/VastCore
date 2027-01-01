@@ -21,7 +21,7 @@ namespace Vastcore.RegionMap.Editor
             SoilDebris,
             ObjectPlace,
             VegetationBrush,
-            ReverseLookup,
+            ReverseLookup, Reserve, Move, Replace, Delete, Lock, Unlock, Stamp,
         }
 
         private enum HeatmapMode
@@ -55,7 +55,21 @@ namespace Vastcore.RegionMap.Editor
         private float _debrisDeltaM = 0.45f;
         private float _exposureBoost = 0.7f;
         private float _vegetationDensityMul = 0.25f;
-        private string _catalogId = "rock_anchor_hero";
+        private string _catalogId = "nat_stratified_slab";
+        private RegionPropCatalog _catalog;
+        private string[] _names;
+        private int _asset;
+        private TerrainEditPreviewResult _pending;
+        private string _target="", _rule="", _mode="coupled", _support="";
+        private float _relief=1;
+        private bool _modern=true;
+        private int _resolution=1024;
+        private readonly HashSet<TerrainEditLayer> _locked=new HashSet<TerrainEditLayer>();
+        private readonly HashSet<TerrainEditLayer> _hidden=new HashSet<TerrainEditLayer>();
+        private TerrainEditLayer _layer;
+        private bool _line, _downhill;
+        private string _members="";
+        private double _endEast=77332,_endSouth=198400;
         private bool _lockPlacedEntity = true;
         private string _author = "human";
 
@@ -91,8 +105,10 @@ namespace Vastcore.RegionMap.Editor
         private void EnsureSession()
         {
             if (_session != null && _region != null && _region.Spec.Seed == _seed) return;
-            var spec = new RegionSpec { Seed = _seed, NameStyle = RegionNameStyle.Systematic };
+            var spec = new RegionSpec { Seed = _seed, Resolution=_resolution, ModernDevelopment=_modern, NameStyle = RegionNameStyle.Systematic };
             _region = RegionGenerator.Generate(spec);
+            using var sampling=new RegionTerrainEditWorldAdapter.EditorSampling(_region,_relief);
+            _pending=null;
             _world = new RegionTerrainEditWorldAdapter(_region);
             _session = new TerrainEditSession(_world);
             RefreshDiagnostics();
@@ -102,6 +118,7 @@ namespace Vastcore.RegionMap.Editor
         private void RefreshDiagnostics()
         {
             if (_session == null) return;
+            if(_pending!=null && _pending.Command.ExpectedRevision!=_session.Revision) _pending=null;
             var viewBounds = TerrainEditBounds.FromCircle(_focusEastM, _focusSouthM, 48.0);
             _cachedHeatmap = _heatmapMode == HeatmapMode.None
                 ? new List<TerrainEditHeatmapCell>()
@@ -112,6 +129,18 @@ namespace Vastcore.RegionMap.Editor
 
         private void OnGUI()
         {
+            if(EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                EditorGUILayout.HelpBox("探索を停止して編集に戻ります。",MessageType.Info);
+                return;
+            }
+            using var sampling=new RegionTerrainEditWorldAdapter.EditorSampling(_region,_relief);
+            if(_catalog==null)
+            {
+                _catalog=RegionPropCatalog.LoadDefault(Application.dataPath);
+                _names=_catalog.Props.ConvertAll(p=>p.NameJa+"  /  "+p.Id).ToArray();
+                _asset=Math.Max(0,_catalog.Props.FindIndex(p=>p.Id==_catalogId));
+            }
             _scroll = EditorGUILayout.BeginScrollView(_scroll);
 
             EditorGUILayout.LabelField("VastCore 共通地形・地質・植生エディター (VTE-004/005)", EditorStyles.boldLabel);
@@ -119,11 +148,17 @@ namespace Vastcore.RegionMap.Editor
 
             using (new EditorGUILayout.HorizontalScope())
             {
-                _seed = EditorGUILayout.IntField("World Seed", _seed);
-                if (GUILayout.Button("セッション初期化", GUILayout.Width(130)))
+                using(new EditorGUI.DisabledScope(_session!=null))
                 {
-                    _session = null;
-                    EnsureSession();
+                    _seed = EditorGUILayout.IntField("Seed", _seed);
+                    _relief=EditorGUILayout.Slider("起伏",_relief,0,3);
+                }
+                if (GUILayout.Button(_session==null?"編集を開始":"編集を閉じる",GUILayout.Width(92)))
+                {
+                    if(_session==null) EnsureSession();
+                    else if(EditorUtility.DisplayDialog("編集を閉じる","未保存の変更は失われます。","閉じる","戻る"))
+                    { _session=null; _pending=null; _region=null; }
+                    GUIUtility.ExitGUI();
                 }
             }
 
@@ -134,8 +169,23 @@ namespace Vastcore.RegionMap.Editor
             }
 
             EditorGUILayout.Space(6);
-            EditorGUILayout.LabelField("編集ツール（Scene ビューで Shift+クリック実行）", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("対象と操作　Shift＋クリックで仮置き", EditorStyles.boldLabel);
             _toolMode = (ToolMode)EditorGUILayout.EnumPopup("ツール", _toolMode);
+            _target=EditorGUILayout.TextField("対象ID",_target);
+            _rule=EditorGUILayout.TextField("群落・規則ID",_rule);
+            if(_toolMode==ToolMode.Stamp)
+            {
+                _members=EditorGUILayout.TextField("原型の個体ID列",_members);
+                if(GUILayout.Button("選択中の個体を追加") && _target.Length>0)
+                    _members+=(_members.Length==0?"":",")+_target;
+                _downhill=EditorGUILayout.Toggle("下り方向に沿わせる",_downhill);
+            }
+            using(new EditorGUILayout.HorizontalScope())
+            {
+                _layer=(TerrainEditLayer)EditorGUILayout.EnumPopup(_layer);
+                if(GUILayout.Toggle(_locked.Contains(_layer),"編集ロック")) _locked.Add(_layer); else _locked.Remove(_layer);
+                if(GUILayout.Toggle(!_hidden.Contains(_layer),"地図に表示")) _hidden.Remove(_layer); else _hidden.Add(_layer);
+            }
             _author = EditorGUILayout.TextField("Author (human / ai)", _author);
             _brushRadiusM = EditorGUILayout.Slider("ブラシ半径 (m)", _brushRadiusM, 2f, 64f);
             _brushMarginM = EditorGUILayout.Slider("減衰マージン (m)", _brushMarginM, 0f, 16f);
@@ -150,6 +200,14 @@ namespace Vastcore.RegionMap.Editor
                     break;
                 case ToolMode.GeologicalLedge:
                     _deltaHeightM = EditorGUILayout.Slider("岩棚高さ (m)", _deltaHeightM, 0.2f, 6f);
+                    var modes=new[]{"coupled","shape","exposure"};
+                    _mode=modes[GUILayout.Toolbar(Array.IndexOf(modes,_mode),new[]{"連動","形だけ","露出だけ"})];
+                    _line=EditorGUILayout.Toggle("線に沿う",_line);
+                    if(_line)
+                    {
+                        _endEast=EditorGUILayout.DoubleField("終点 東(m)",_endEast);
+                        _endSouth=EditorGUILayout.DoubleField("終点 南(m)",_endSouth);
+                    }
                     _strikeDeg = EditorGUILayout.Slider("地層走向 (deg)", _strikeDeg, -180f, 180f);
                     _dipDeg = EditorGUILayout.Slider("地層傾斜 (deg)", _dipDeg, -35f, 35f);
                     _exposureBoost = EditorGUILayout.Slider("露岩ブースト", _exposureBoost, 0f, 1f);
@@ -159,7 +217,9 @@ namespace Vastcore.RegionMap.Editor
                     _debrisDeltaM = EditorGUILayout.Slider("岩屑変化 (m)", _debrisDeltaM, -2f, 3f);
                     break;
                 case ToolMode.ObjectPlace:
-                    _catalogId = EditorGUILayout.TextField("Catalog ID", _catalogId);
+                case ToolMode.Replace:
+                    _asset=EditorGUILayout.Popup("部品",_asset,_names);
+                    _catalogId=_catalog.Props[_asset].Id;
                     _lockPlacedEntity = EditorGUILayout.Toggle("配置時に固定 (Locked)", _lockPlacedEntity);
                     break;
                 case ToolMode.VegetationBrush:
@@ -167,19 +227,52 @@ namespace Vastcore.RegionMap.Editor
                     break;
             }
 
-            if (GUILayout.Button("Focus 座標へ 1 命令を実行（仮適用→検査→確定）"))
+            if (GUILayout.Button("この地点を Scene ビューで見る"))
+            {
+                EnsureSession();
+                var scene=SceneView.lastActiveSceneView;
+                if(scene!=null) scene.LookAt(WorldToScene(_focusEastM,_session.SampleAt(_focusEastM,_focusSouthM).HeightM,_focusSouthM),
+                    Quaternion.Euler(55,20,0),85);
+            }
+            if (GUILayout.Button("指定地点で変更をプレビュー"))
             {
                 EnsureSession();
                 ExecuteToolAt(_focusEastM, _focusSouthM);
             }
 
             EditorGUILayout.Space(6);
+            if(_pending!=null)
+            {
+                var p=_pending;
+                EditorGUILayout.HelpBox($"{p.Command.CommandId}   {p.Inspection.AffectedChunks.Count}区画   高さ最大差 {p.MaxHeightDeltaM:F2} m\n"+
+                    string.Join("\n",p.Inspection.Messages),MessageType.Info);
+                using(new EditorGUILayout.HorizontalScope())
+                {
+                    if(GUILayout.Button("確定")) CommitPending();
+                    if(GUILayout.Button("破棄")) { _pending=null; SceneView.RepaintAll(); }
+                }
+            }
             EditorGUILayout.LabelField("履歴・部分取消・保存/再読込", EditorStyles.boldLabel);
+            if(_session!=null) foreach(var c in _session.Document.Commands)
+            {
+                if(!c.Enabled || _hidden.Contains(c.Layer)) continue;
+                using(new EditorGUILayout.HorizontalScope())
+                {
+                    if(GUILayout.Button(c.CommandId+"  "+c.Kind))
+                    {
+                        _target=c.TargetStableId; _rule=c.RuleId;
+                        _focusEastM=c.Bounds.CenterEastM; _focusSouthM=c.Bounds.CenterSouthM;
+                        _aiCommandJson=TerrainEditJson.SerializeCommand(c); RefreshDiagnostics();
+                    }
+                    using(new EditorGUI.DisabledScope(_locked.Contains(c.Layer)))
+                        if(GUILayout.Button("取消",GUILayout.Width(58))) { _session.UndoCommand(c.CommandId); _pending=null; RefreshDiagnostics(); }
+                }
+            }
             using (new EditorGUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("Undo")) { EnsureSession(); _session.Undo(); RefreshDiagnostics(); }
-                if (GUILayout.Button("Redo")) { EnsureSession(); _session.Redo(); RefreshDiagnostics(); }
-                if (GUILayout.Button("AIの植生変更のみ取消"))
+                if (GUILayout.Button("Undo")) ChangeHistory(false);
+                if (GUILayout.Button("Redo")) ChangeHistory(true);
+                if (GUILayout.Button("AIの植生変更のみ取消") && !_locked.Contains(TerrainEditLayer.Vegetation))
                 {
                     EnsureSession();
                     int n = _session.UndoByFilter(TerrainEditLayer.Vegetation, "ai", null);
@@ -196,17 +289,14 @@ namespace Vastcore.RegionMap.Editor
             EditorGUILayout.Space(6);
             EditorGUILayout.LabelField("AI 向け JSON コマンド直接適用", EditorStyles.boldLabel);
             _aiCommandJson = EditorGUILayout.TextArea(_aiCommandJson, GUILayout.Height(72));
-            if (GUILayout.Button("JSON コマンドを検査・確定"))
+            if (GUILayout.Button("JSON を検査してプレビュー"))
             {
                 EnsureSession();
                 try
                 {
                     TerrainEditCommand cmd = TerrainEditJson.DeserializeCommand(_aiCommandJson);
-                    bool ok = _session.Commit(cmd, out TerrainEditInspectionReport report);
-                    _statusMessage = ok
-                        ? "JSON コマンド確定: " + cmd.CommandId + " (Rev=" + _session.Revision + ")"
-                        : "JSON コマンド拒否: " + string.Join("; ", report.Messages);
-                    RefreshDiagnostics();
+                    if(cmd.ExpectedRevision<0 || string.IsNullOrEmpty(cmd.TargetParentRevision)) throw new InvalidOperationException("親版と編集版を指定してください");
+                    Stage(cmd);
                 }
                 catch (Exception ex)
                 {
@@ -276,10 +366,11 @@ namespace Vastcore.RegionMap.Editor
                 return;
             }
 
+            _pending=null;
             string cmdId = "ui-" + _toolMode.ToString().ToLowerInvariant() + "-" + (_session.Document.Commands.Count + 1);
             var cmd = new TerrainEditCommand
             {
-                CommandId = cmdId,
+                CommandId = cmdId, RuleId=_rule, ExpectedRevision=_session.Revision,
                 Author = string.IsNullOrWhiteSpace(_author) ? "human" : _author.Trim(),
                 TargetParentRevision = _session.BaseWorldFingerprint,
                 Bounds = TerrainEditBounds.FromCircle(eastM, southM, _brushRadiusM, _brushMarginM),
@@ -298,6 +389,16 @@ namespace Vastcore.RegionMap.Editor
                     cmd.Layer = TerrainEditLayer.Geology;
                     cmd.Kind = TerrainEditOperationKind.GeologicalLedge;
                     cmd.Face = TerrainEditSurfaceFace.Bedrock;
+                    cmd.StringParameters["ledgeMode"]=_mode;
+                    if(_line)
+                    {
+                        double r=_brushRadiusM;
+                        cmd.Bounds=new TerrainEditBounds(Math.Min(eastM,_endEast)-r,Math.Max(eastM,_endEast)+r,
+                            Math.Min(southM,_endSouth)-r,Math.Max(southM,_endSouth)+r,_brushMarginM);
+                        cmd.Parameters["startEastM"]=eastM;cmd.Parameters["startSouthM"]=southM;
+                        cmd.Parameters["endEastM"]=_endEast;cmd.Parameters["endSouthM"]=_endSouth;
+                        cmd.Parameters["halfWidthM"]=r;
+                    }
                     cmd.Parameters["ledgeHeightM"] = _deltaHeightM;
                     cmd.Parameters["strikeDeg"] = _strikeDeg;
                     cmd.Parameters["dipDeg"] = _dipDeg;
@@ -311,7 +412,8 @@ namespace Vastcore.RegionMap.Editor
                     cmd.Parameters["debrisDeltaM"] = _debrisDeltaM;
                     break;
                 case ToolMode.ObjectPlace:
-                    var res = TerrainEditObjectAndVegetation.ResolvePlacement(_session, eastM, southM, 0.12f, false);
+                    var res = TerrainEditObjectAndVegetation.ResolvePlacement(_session, eastM, southM, 0, true);
+                    if(!res.Accepted) { _statusMessage=res.Describe(); return; }
                     cmd.Layer = TerrainEditLayer.Object;
                     cmd.Kind = TerrainEditOperationKind.ObjectPlace;
                     cmd.Parameters["eastM"] = res.FinalEastM;
@@ -326,19 +428,77 @@ namespace Vastcore.RegionMap.Editor
                     cmd.Kind = TerrainEditOperationKind.VegetationBrush;
                     cmd.Parameters["densityMultiplier"] = _vegetationDensityMul;
                     break;
+                case ToolMode.Stamp:
+                    cmd.Layer=TerrainEditLayer.Object;cmd.Kind=TerrainEditOperationKind.CompoundStamp;
+                    cmd.Parameters["alignDownhill"]=_downhill?1:0;cmd.StringParameters["members"]=_members;
+                    break;
+                case ToolMode.Reserve:
+                    cmd.Layer=TerrainEditLayer.Protection;cmd.Kind=TerrainEditOperationKind.ProtectionZone;
+                    cmd.Parameters["radiusM"]=_brushRadiusM;
+                    break;
+                default:
+                    var selected=_session.ResolveEntities().Find(v=>v.StableId==_target && !v.Excluded);
+                    if(selected==null) { _statusMessage="履歴か地図で個体を選んでください";return; }
+                    cmd.TargetStableId=_target;
+                    cmd.Layer=TerrainEditLayer.Object;
+                    cmd.Bounds=TerrainEditBounds.FromCircle(selected.EastM,selected.SouthM,2);
+                    cmd.Kind=TerrainEditOperationKind.ObjectTransform;
+                    if(_toolMode==ToolMode.Move)
+                    {
+                        cmd.Parameters["deltaEastM"]=eastM-selected.EastM;
+                        cmd.Parameters["deltaSouthM"]=southM-selected.SouthM;
+                        cmd.Parameters["followGround"]=1;
+                        cmd.Bounds=new TerrainEditBounds(selected.EastM,eastM,selected.SouthM,southM,2);
+                    }
+                    else if(_toolMode==ToolMode.Replace) cmd.StringParameters["catalogId"]=_catalogId;
+                    else if(_toolMode==ToolMode.Delete) cmd.Kind=TerrainEditOperationKind.ObjectDelete;
+                    else { cmd.Kind=TerrainEditOperationKind.ObjectLock; cmd.Parameters["locked"]=_toolMode==ToolMode.Lock?1:0; }
+                    break;
             }
 
-            TerrainEditPreviewResult preview = _session.Preview(cmd);
-            if (!preview.Inspection.Passed)
+            if(_support.Length>0 && _toolMode!=ToolMode.Replace && _toolMode!=ToolMode.Delete &&
+                _toolMode!=ToolMode.Lock && _toolMode!=ToolMode.Unlock)
             {
-                _statusMessage = "検査失敗: " + string.Join("; ", preview.Inspection.Messages);
-                return;
+                cmd.StringParameters["supportId"]=_support;
+                cmd.Parameters["pickEastM"]=eastM;cmd.Parameters["pickSouthM"]=southM;
             }
+            Stage(cmd);
+        }
 
-            _session.Commit(cmd, out _);
-            _statusMessage = "確定: " + cmd.CommandId + " (Rev=" + _session.Revision + ", MaxΔH=" + preview.MaxHeightDeltaM.ToString("F2", CultureInfo.InvariantCulture) + "m)";
+        private void ChangeHistory(bool redo)
+        {
+            EnsureSession();
+            if(_session.HistoryTouches(redo,_locked))
+            { _statusMessage="対象層をロック中です";return; }
+            if(redo) _session.Redo(); else _session.Undo();
+            _pending=null;
             RefreshDiagnostics();
-            Repaint();
+        }
+
+        private void Stage(TerrainEditCommand cmd)
+        {
+            _pending=null;
+            try
+            {
+                if(_locked.Contains(cmd.Layer)) throw new InvalidOperationException("編集中の層はロックされています");
+                var p=_session.Prepare(cmd,_catalog);
+                if(!p.Inspection.Passed) throw new InvalidOperationException(string.Join(", ",p.Inspection.Messages));
+                _pending=p;
+                _aiCommandJson=TerrainEditJson.SerializeCommand(p.Command);
+                _statusMessage="仮案  "+cmd.Kind+"   "+cmd.RuleId;
+            }
+            catch(Exception ex) { _statusMessage=ex.Message; }
+            Repaint(); SceneView.RepaintAll();
+        }
+
+        private void CommitPending()
+        {
+            var c=_pending.Command;
+            if(_locked.Contains(c.Layer)) { _statusMessage="ロック中"; return; }
+            if(_session.Confirm(_pending,out var report)) { _statusMessage="確定 "+c.CommandId;_target=c.TargetStableId; }
+            else _statusMessage=string.Join(", ",report.Messages);
+            _pending=null;
+            RefreshDiagnostics();
         }
 
         private void SaveDocumentDialog()
@@ -357,9 +517,7 @@ namespace Vastcore.RegionMap.Editor
             if (string.IsNullOrEmpty(path)) return;
             try
             {
-                _session = TerrainEditSession.ImportJson(_world, File.ReadAllText(path));
-                _statusMessage = "再読込完了: Rev=" + _session.Revision + " (" + _session.Document.Commands.Count + " cmds)";
-                RefreshDiagnostics();
+                RestoreDocument(path);
             }
             catch (Exception ex)
             {
@@ -367,13 +525,48 @@ namespace Vastcore.RegionMap.Editor
             }
         }
 
+        private void RestoreDocument(string path)
+        {
+            string json=File.ReadAllText(path);
+            var doc=TerrainEditJson.DeserializeDocument(json);
+            var h=doc.Header;
+            if(h.Resolution>4096 || h.Resolution<0) throw new InvalidDataException("解像度が範囲外です");
+            var region=h.Resolution>0 ? RegionGenerator.Generate(new RegionSpec{ Seed=h.WorldSeed,Resolution=h.Resolution,
+                ModernDevelopment=h.Modern,NameStyle=RegionNameStyle.Systematic }) : _region;
+            float relief=h.Resolution>0?h.Relief:_relief;
+            using var sampling=new RegionTerrainEditWorldAdapter.EditorSampling(region,relief);
+            var world=new RegionTerrainEditWorldAdapter(region);
+            var restored=new TerrainEditSession(world,doc);
+            _locked.Clear();_hidden.Clear();_members="";
+            _session=restored;_world=world;_region=region;_seed=world.WorldSeed;_resolution=world.Resolution;
+            _modern=world.Modern;_relief=relief;_pending=null;_target="";_support="";
+            _statusMessage = "再読込完了: Rev=" + _session.Revision + " (" + _session.Document.Commands.Count + " cmds)";
+            RefreshDiagnostics();
+        }
+
         private void OnSceneGUI(SceneView sceneView)
         {
-            if (_session == null) return;
+            if (_session == null || EditorApplication.isPlayingOrWillChangePlaymode) return;
+            using var sampling=new RegionTerrainEditWorldAdapter.EditorSampling(_region,_relief);
             Event e = Event.current;
 
+            if(!_hidden.Contains(TerrainEditLayer.Terrain) && e.type==EventType.Repaint)
+            {
+                Handles.color=new Color(0.65f,0.87f,0.78f,0.6f);
+                for(int j=-8;j<=8;j++)
+                {
+                    var line=new Vector3[17];
+                    for(int i=-8;i<=8;i++)
+                    {
+                        double x=_focusEastM+i*5,z=_focusSouthM+j*5;
+                        line[i+8]=WorldToScene(x,_session.SampleAt(x,z).HeightM,z);
+                    }
+                    Handles.DrawPolyLine(line);
+                }
+            }
+
             // ヒートマップ可視化
-            if (_heatmapMode != HeatmapMode.None && _cachedHeatmap.Count > 0)
+            if (!_hidden.Contains(TerrainEditLayer.Diagnostic) && _heatmapMode != HeatmapMode.None && _cachedHeatmap.Count > 0)
             {
                 for (int i = 0; i < _cachedHeatmap.Count; i++)
                 {
@@ -386,7 +579,7 @@ namespace Vastcore.RegionMap.Editor
 
             // 保護域の描画
             var zones = _session.Document.ProtectionZones;
-            for (int i = 0; i < zones.Count; i++)
+            for (int i = 0; i < zones.Count && !_hidden.Contains(TerrainEditLayer.Protection); i++)
             {
                 var z = zones[i];
                 float h = _session.SampleAt(z.CenterEastM, z.CenterSouthM).HeightM;
@@ -394,25 +587,172 @@ namespace Vastcore.RegionMap.Editor
                 Handles.DrawWireDisc(WorldToScene(z.CenterEastM, h + 0.2f, z.CenterSouthM), Vector3.up, (float)z.RadiusM);
             }
 
-            // Shift + 左クリックで Scene ビューから直接編集コマンドを発行
-            if (e.type == EventType.MouseDown && e.button == 0 && e.shift && !e.alt)
+            foreach(var c in _session.Document.Commands)
             {
-                Ray ray = HandleUtility.GUIPointToWorldRay(e.mousePosition);
-                if (Mathf.Abs(ray.direction.y) > 1e-4f)
+                if(!c.Enabled || _hidden.Contains(c.Layer) || c.Kind!=TerrainEditOperationKind.ProtectionZone) continue;
+                double x=c.Bounds.CenterEastM,z=c.Bounds.CenterSouthM;
+                Handles.color=Color.cyan;
+                Handles.DrawWireDisc(WorldToScene(x,_session.SampleAt(x,z).HeightM,z),Vector3.up,(float)c.GetParam("radiusM",0));
+            }
+            if(!_hidden.Contains(TerrainEditLayer.Object))
+                foreach(var entity in _session.ResolveEntities())
                 {
-                    float baseH = _session.SampleAt(_focusEastM, _focusSouthM).HeightM;
-                    float t = (baseH - ray.origin.y) / ray.direction.y;
-                    if (t > 0f)
+                    if(entity.Excluded) continue;
+                    var pos=WorldToScene(entity.EastM,entity.HeightM,entity.SouthM);
+                    Handles.color=entity.Locked?Color.yellow:Color.white;
+                    if(Handles.Button(pos,Quaternion.identity,0.7f,1,Handles.SphereHandleCap))
                     {
-                        Vector3 hit = ray.origin + ray.direction * t;
-                        double eastM = _originEastM + hit.x;
-                        double southM = _originSouthM - hit.z;
-                        _focusEastM = eastM;
-                        _focusSouthM = southM;
-                        ExecuteToolAt(eastM, southM);
-                        e.Use();
+                        _target=entity.StableId;_focusEastM=entity.EastM;_focusSouthM=entity.SouthM;
+                        var source=_session.Document.Commands.Find(c=>c.CommandId==entity.SourceCommandId);
+                        _rule=source?.RuleId??"";Repaint();
                     }
                 }
+            if(_pending!=null && !_hidden.Contains(_pending.Command.Layer))
+            {
+                if(_pending.Members!=null)
+                    foreach(var part in _pending.Members)
+                        Handles.DrawWireDisc(WorldToScene(part.Bounds.CenterEastM,(float)part.GetParam("heightM",0),
+                            part.Bounds.CenterSouthM),Vector3.up,1);
+                var b=_pending.Command.Bounds;
+                var center=WorldToScene(b.CenterEastM,_session.SampleAt(b.CenterEastM,b.CenterSouthM).HeightM,b.CenterSouthM);
+                Handles.color=Color.yellow;
+                Handles.DrawWireCube(center,new Vector3((float)b.WidthM,0.2f,(float)b.DepthM));
+                Handles.DrawWireCube(center,new Vector3((float)(b.WidthM+2*b.MarginM),0.1f,(float)(b.DepthM+2*b.MarginM)));
+                for(int i=0;i<=24;i++)
+                {
+                    double x=b.MinEastM+b.WidthM*i/24;
+                    var a=_session.SampleAt(x,b.CenterSouthM);
+                    var f=_session.SampleAt(x,b.CenterSouthM,_pending.Command);
+                    Handles.DrawLine(WorldToScene(x,a.HeightM,b.CenterSouthM),WorldToScene(x,f.HeightM,b.CenterSouthM));
+                }
+            }
+            HandleSceneInput(e,HandleUtility.GUIPointToWorldRay);
+        }
+
+        private bool HandleSceneInput(Event e,Func<Vector2,Ray> project)
+        {
+            // A batch Event outside OnGUI has no active IMGUI container and reports Ignore.
+            var type=Application.isBatchMode && e.type==EventType.Ignore ? e.rawType : e.type;
+            if(type!=EventType.MouseDown || e.button!=0 || !e.shift || e.alt || !StageRay(project(e.mousePosition))) return false;
+            e.Use();
+            return true;
+        }
+
+        private bool StageRay(Ray ray)
+        {
+            var d=ray.direction;
+            if(!TerrainEditGeologyAndDig.TryPickSurface(_session,_originEastM+ray.origin.x,
+                _originSouthM-ray.origin.z,ray.origin.y,new System.Numerics.Vector3(d.x,d.y,-d.z),2500,out var hit))
+            {
+                _pending=null; _statusMessage="支持面が見つかりません"; Repaint();return false;
+            }
+            _focusEastM=hit.EastM;_focusSouthM=hit.SouthM;_support=hit.SupportId;
+            ExecuteToolAt(hit.EastM,hit.SouthM);
+            _support="";
+            return true;
+        }
+
+        // Batch validation uses the production event handler and a camera outside the visible desktop.
+        public static void VerifyEditing()
+        {
+            if(!Application.isBatchMode) throw new InvalidOperationException("Batch mode only");
+            string path=Environment.GetEnvironmentVariable("VTE_VERIFY_DIR");
+            if(string.IsNullOrEmpty(path)) throw new InvalidOperationException("Missing VTE_VERIFY_DIR");
+            Directory.CreateDirectory(path);
+            var editor=CreateInstance<RegionTerrainEditorWindow>();
+            var cameraObject=new GameObject("Editor input camera");
+            var root=new GameObject("Near tile verification");
+            try
+            {
+                editor._heatmapMode=HeatmapMode.None;
+                editor._catalog=RegionPropCatalog.LoadDefault(Application.dataPath);
+                editor.EnsureSession();
+                using var sampling=new RegionTerrainEditWorldAdapter.EditorSampling(editor._region,editor._relief);
+                var camera=cameraObject.AddComponent<Camera>();
+                camera.enabled=false;
+                camera.pixelRect=new Rect(0,0,800,600);
+                camera.transform.rotation=Quaternion.Euler(90,0,0);
+                camera.transform.position=new Vector3(1,120,0);
+                var compare=new TerrainEditSession(editor._world);
+                var log=new List<string>();
+                var planner=new RegionChunkPlanner();
+                var slot=planner.ChunkAt(RegionChunkRing.Near,77313,198400);
+                var data=RegionChunkBuilder.Build(editor._region,planner,slot,renderAlbedo:false);
+                void CheckModel(int count)
+                {
+                    while(root.transform.childCount>0) DestroyImmediate(root.transform.GetChild(0).gameObject);
+                    RegionChunkStreamer.AttachEdits(root.transform,data,editor._session);
+                    var renderers=root.GetComponentsInChildren<Renderer>();
+                    var colliders=root.GetComponentsInChildren<Collider>();
+                    if(root.transform.childCount!=count || (count>0 && (renderers.Length==0 || colliders.Length==0)) ||
+                        (count==0 && (renderers.Length!=0 || colliders.Length!=0))) throw new InvalidOperationException("Model or collider mismatch");
+                    log.Add($"children={count},renderers={renderers.Length},colliders={colliders.Length}");
+                }
+                foreach(var mode in new[]{ToolMode.Sculpt,ToolMode.GeologicalLedge,ToolMode.ObjectPlace,ToolMode.VegetationBrush,
+                                          ToolMode.Unlock,ToolMode.Replace,ToolMode.Delete})
+                {
+                    editor._toolMode=mode;
+                    if(mode==ToolMode.Replace) editor._catalogId="nat_grassland_outcrop";
+                    if(mode==ToolMode.Unlock || mode==ToolMode.Replace || mode==ToolMode.Delete)
+                        editor._target=editor._session.ResolveEntities()[0].StableId;
+                    var evt=new Event {type=EventType.MouseDown,button=0,modifiers=EventModifiers.Shift,mousePosition=new Vector2(400,300)};
+                    Debug.Log($"VTE event {evt.type} / {evt.rawType} button={evt.button} shift={evt.shift} alt={evt.alt} {evt.modifiers}");
+                    bool handled=editor.HandleSceneInput(evt,p=>camera.ScreenPointToRay(p));
+                    if(!handled || editor._pending==null) throw new InvalidOperationException(mode+" "+evt.type+" "+evt.rawType+" "+evt.modifiers+" "+editor._statusMessage);
+                    var json=editor._aiCommandJson;
+                    var fromJson=compare.Prepare(TerrainEditJson.DeserializeCommand(json),editor._catalog);
+                    if(!compare.Confirm(fromJson,out var report)) throw new InvalidOperationException(string.Join(", ",report.Messages));
+                    editor.CommitPending();
+                    if(editor._session.ExportJson()!=compare.ExportJson()) throw new InvalidOperationException("Diverged "+mode);
+                    editor.ChangeHistory(false);editor.ChangeHistory(true);
+                    compare.Undo();compare.Redo();
+                    if(editor._session.ExportJson()!=compare.ExportJson()) throw new InvalidOperationException("History diverged "+mode);
+                    editor._session=TerrainEditSession.ImportJson(editor._world,compare.ExportJson());
+                    compare=TerrainEditSession.ImportJson(editor._world,editor._session.ExportJson());
+                    File.WriteAllText(Path.Combine(path,mode+".json"),json);
+                    log.Add(mode+" revision="+compare.Revision);
+                    if(mode==ToolMode.ObjectPlace || mode==ToolMode.Replace) CheckModel(1);
+                    if(mode==ToolMode.Delete) CheckModel(0);
+                }
+                File.WriteAllText(Path.Combine(path,"document.json"),editor._session.ExportJson());
+                var args=Environment.GetCommandLineArgs();
+                int argument=Array.IndexOf(args,"-terrainEdit");
+                if(argument>=0)
+                {
+                    editor.RestoreDocument(args[argument+1]);
+                    var restored=editor._session;
+                    var undone=restored.Document.Commands.Find(c=>c.Kind==TerrainEditOperationKind.VegetationBrush && !c.Enabled);
+                    if(undone==null) throw new InvalidOperationException("Expected CLI vegetation undo");
+                    var streamerObject=new GameObject("MapEditor replay check");
+                    try
+                    {
+                        var streamer=streamerObject.AddComponent<RegionChunkStreamer>();
+                        streamer.Initialize(editor._region,null);
+                        var playback=RegionChunkBuilder.ActiveEditSession;
+                        if(playback==null || playback.ExportJson()!=restored.ExportJson()) throw new InvalidOperationException("Player import differs");
+                        var focus=restored.Document.Commands[0].Bounds;
+                        double x=focus.CenterEastM,z=focus.CenterSouthM;
+                        var edited=playback.SampleAt(x,z);
+                        if(Math.Abs(edited.HeightDeltaM)<0.1) throw new InvalidOperationException("No terrain overlay");
+                        log.Add($"CLI to editor and streamer revision={playback.Revision},heightDelta={edited.HeightDeltaM}");
+                        streamer.ClearAll();
+                        var original=new RegionDetailGroundSampler(editor._region).HeightAt(x,z);
+                        if(Math.Abs(original-edited.BaseHeightM)>0.001f) throw new InvalidOperationException("Base height not restored");
+                        log.Add($"base height error={Math.Abs(original-edited.BaseHeightM)}");
+                    }
+                    finally { DestroyImmediate(streamerObject); }
+                    if(RegionChunkBuilder.ActiveEditSession!=null) throw new InvalidOperationException("Leaked player override");
+                    editor.ChangeHistory(true);
+                    if(!undone.Enabled) throw new InvalidOperationException("Could not continue CLI undo");
+                    log.Add($"restored base session, editor redo revision={restored.Revision}");
+                    File.WriteAllText(Path.Combine(path,"resumed.json"),restored.ExportJson());
+                }
+                File.WriteAllLines(Path.Combine(path,"verified.txt"),log);
+                Debug.Log("VTE-004 verified "+string.Join(", ",log));
+            }
+            finally
+            {
+                DestroyImmediate(root);DestroyImmediate(cameraObject);DestroyImmediate(editor);
             }
         }
 

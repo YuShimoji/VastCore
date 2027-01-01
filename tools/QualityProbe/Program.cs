@@ -30,6 +30,7 @@ namespace Vastcore.RegionMap.Quality
             bool parcels = false;
             bool fieldHalo = false;
             bool vte001Verify = false;
+            string action=null, document=null, command=null, targetId=null;
             bool sections = false;
             string at = null;
             for (int a = 0; a < args.Length; a++)
@@ -89,6 +90,10 @@ namespace Vastcore.RegionMap.Quality
                     case "--mid": mid = true; break;
                     case "--parcels": parcels = true; break;
                     case "--field-halo": fieldHalo = true; break;
+                    case "--vte-action": action=value; a++; break;
+                    case "--vte-document": document=value; a++; break;
+                    case "--vte-command": command=value; a++; break;
+                    case "--vte-id": targetId=value; a++; break;
                     case "--vte001-verify": vte001Verify = true; break;
                     // 決まった地点だけを測る（地図座標）：--at "16.57,28.10;84.62,27.91"。同じ場所の前後を数十秒で比べる
                     case "--at": at = value; a++; break;
@@ -112,6 +117,16 @@ namespace Vastcore.RegionMap.Quality
 
             if (parcels && (string.IsNullOrWhiteSpace(at) || only != null || mid))
                 throw new ArgumentException("--parcels requires --at and cannot be combined with --only or --mid");
+            if (action!=null && document!=null)
+            {
+                var h=TerrainEditor.TerrainEditJson.DeserializeDocument(File.ReadAllText(document)).Header;
+                if(h.Resolution>0)
+                {
+                    if(h.Resolution>4096 || h.Relief<0 || h.Relief>3) throw new InvalidDataException("Invalid world settings");
+                    spec.Resolution=h.Resolution; spec.ModernDevelopment=h.Modern; spec.Seed=h.WorldSeed;
+                    RegionChunkBuilder.ExtraRelief=h.Relief;
+                }
+            }
             RegionSurfaceState.ResetCallCounters();
             Directory.CreateDirectory(outDir);
             var clock = Stopwatch.StartNew();
@@ -121,6 +136,7 @@ namespace Vastcore.RegionMap.Quality
                 RegionChunkBuilder.ReliefMask = RegionChunkBuilder.DevelopmentReliefMask(region.Development);
             Console.WriteLine($"  {clock.Elapsed.TotalSeconds:F1}s");
 
+            if(action!=null) return TerrainEditorProbe.RunEdit(region,outDir,action,document,command,targetId);
             if (fieldHalo)
             {
                 FieldParcelProbe.CheckHalo(region);

@@ -67,6 +67,9 @@ namespace Vastcore.RegionMap.TerrainEditor
         public string ConfigVersion = "DS-017/v1";
         public string AssetVersion = "PropCatalog/v1";
         public int WorldSeed;
+        public int Resolution;
+        public bool Modern;
+        public float Relief = -1;
         public float RegionSizeKm = 256f;
         public string ParentRevision = "";
         public string BaseWorldFingerprint = "";
@@ -79,7 +82,7 @@ namespace Vastcore.RegionMap.TerrainEditor
                 GeneratorVersion = GeneratorVersion ?? "",
                 ConfigVersion = ConfigVersion ?? "",
                 AssetVersion = AssetVersion ?? "",
-                WorldSeed = WorldSeed,
+                WorldSeed = WorldSeed, Resolution = Resolution, Modern = Modern, Relief = Relief,
                 RegionSizeKm = RegionSizeKm,
                 ParentRevision = ParentRevision ?? "",
                 BaseWorldFingerprint = BaseWorldFingerprint ?? "",

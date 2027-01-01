@@ -539,7 +539,7 @@ namespace Vastcore.RegionMap.TerrainEditor
 
         public static bool Reserved(TerrainEditSession session,double x,double z)
         {
-            if (session.Document.ProtectionZones.Exists(p => p.ContainsHorizontal(x,z))) return true;
+            if (session.IsReserved(x,z) || session.Document.ProtectionZones.Exists(p => p.ContainsHorizontal(x,z))) return true;
             foreach (var c in session.Document.Commands)
             {
                 if (!c.Enabled || c.Kind!=TerrainEditOperationKind.ObjectPlace) continue;

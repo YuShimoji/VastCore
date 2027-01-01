@@ -23,11 +23,32 @@ namespace Vastcore.RegionMap.TerrainEditor
     /// </summary>
     public sealed class RegionTerrainEditWorldAdapter : ITerrainEditWorldAdapter
     {
+        // Editor callbacks scope the legacy region sampler settings, including failed imports.
+        public sealed class EditorSampling : IDisposable
+        {
+            private readonly float _relief=RegionChunkBuilder.ExtraRelief;
+            private readonly Func<double,double,float> _mask=RegionChunkBuilder.ReliefMask;
+            public EditorSampling(RegionData region,float relief)
+            {
+                if(!(relief>=0 && relief<=3)) throw new ArgumentOutOfRangeException(nameof(relief));
+                RegionChunkBuilder.ReliefMask=relief>0 && region!=null ?
+                    RegionChunkBuilder.DevelopmentReliefMask(region.Development) : null;
+                RegionChunkBuilder.ExtraRelief=relief;
+            }
+            public void Dispose()
+            {
+                RegionChunkBuilder.ExtraRelief=_relief;
+                RegionChunkBuilder.ReliefMask=_mask;
+            }
+        }
         private readonly RegionData _region;
         private readonly RegionDetailGroundSampler _sampler;
         private readonly string _fingerprint;
 
         public int WorldSeed => _region.Spec.Seed;
+        public int Resolution => _region.Resolution;
+        public bool Modern => _region.Spec.ModernDevelopment;
+        public float Relief { get; } = RegionChunkBuilder.ExtraRelief;
         public float RegionSizeKm => _region.SizeKm;
         public string GeneratorVersion => "RegionGenerator/v1+RegionSurfaceState/v1";
         public string BaseWorldFingerprint => _fingerprint;
@@ -192,6 +213,7 @@ namespace Vastcore.RegionMap.TerrainEditor
     public sealed class TerrainEditPreviewResult
     {
         public TerrainEditCommand Command;
+        public List<TerrainEditCommand> Members;
         public TerrainEditInspectionReport Inspection;
         public float MaxHeightDeltaM;
         public float MaxSoilDeltaM;
@@ -236,6 +258,9 @@ namespace Vastcore.RegionMap.TerrainEditor
                     Header = new TerrainEditVersionHeader
                     {
                         WorldSeed = world.WorldSeed,
+                        Resolution = (world as RegionTerrainEditWorldAdapter)?.Resolution ?? 0,
+                        Modern = (world as RegionTerrainEditWorldAdapter)?.Modern ?? false,
+                        Relief = (world as RegionTerrainEditWorldAdapter)?.Relief ?? -1,
                         RegionSizeKm = world.RegionSizeKm,
                         GeneratorVersion = world.GeneratorVersion,
                         ParentRevision = world.BaseWorldFingerprint,
@@ -291,6 +316,9 @@ namespace Vastcore.RegionMap.TerrainEditor
                 doc.Header.GeneratorVersion != world.GeneratorVersion ||
                 doc.Header.RegionSizeKm != world.RegionSizeKm)
                 throw new InvalidOperationException("Incompatible terrain edit schema, config, assets, generator or region size.");
+            if (doc.Header.Resolution>0 && world is RegionTerrainEditWorldAdapter actual &&
+                (actual.Modern!=doc.Header.Modern || actual.Resolution!=doc.Header.Resolution || actual.Relief!=doc.Header.Relief))
+                throw new InvalidOperationException("ParentVersionMismatch: resolution, modern or relief differs");
             if (doc.Header.WorldSeed != world.WorldSeed)
                 throw new InvalidOperationException("ParentVersionMismatch: WorldSeed differs (" + doc.Header.WorldSeed + " vs " + world.WorldSeed + ").");
             if (!string.IsNullOrEmpty(doc.Header.BaseWorldFingerprint) &&
@@ -576,6 +604,7 @@ namespace Vastcore.RegionMap.TerrainEditor
             if (!cmd.Bounds.ContainsExpanded(sample.EastM, sample.SouthM))
                 return;
 
+            if (IsReserved(sample.EastM,sample.SouthM)) return;
             // 保護域チェック：AllowVegetationOnly 以外の保護域では地形・地質変更を遮断する
             for (int i = 0; i < _doc.ProtectionZones.Count; i++)
             {
@@ -705,6 +734,17 @@ namespace Vastcore.RegionMap.TerrainEditor
         }
 
         /// <summary>3. 検査（Inspect）: 親版一致・二重適用・保護域/固定物侵害・範囲外変化を検証する。</summary>
+        public bool IsReserved(double east,double south)
+        {
+            foreach(var c in _doc.Commands)
+            {
+                if (!c.Enabled || c.Kind!=TerrainEditOperationKind.ProtectionZone) continue;
+                double dx=c.Bounds.CenterEastM-east,dz=c.Bounds.CenterSouthM-south,r=c.GetParam("radiusM",0);
+                if(dx*dx+dz*dz<=r*r) return true;
+            }
+            return false;
+        }
+
         public TerrainEditInspectionReport Inspect(TerrainEditCommand candidate)
         {
             var report = new TerrainEditInspectionReport();
@@ -726,11 +766,17 @@ namespace Vastcore.RegionMap.TerrainEditor
                 return report;
             }
             if (candidate.Kind == TerrainEditOperationKind.CompoundStamp ||
-                candidate.Kind == TerrainEditOperationKind.ProtectionZone ||
+                (candidate.Kind == TerrainEditOperationKind.ProtectionZone && candidate.GetParam("radiusM",0)<=0) ||
                 candidate.Kind == TerrainEditOperationKind.DigVolume ||
                 !Enum.IsDefined(typeof(TerrainEditOperationKind), candidate.Kind))
             {
                 report.AddFailure("Unsupported direct command: " + candidate.Kind);
+                return report;
+            }
+            if (candidate.Kind==TerrainEditOperationKind.ProtectionZone &&
+                Math.Abs(candidate.GetParam("radiusM",0)*2-Math.Min(candidate.Bounds.WidthM,candidate.Bounds.DepthM))>1e-5)
+            {
+                report.AddFailure("Reservation radius must match bounds");
                 return report;
             }
             string mode = candidate.GetStringParam("ledgeMode", "coupled");
@@ -944,6 +990,15 @@ namespace Vastcore.RegionMap.TerrainEditor
         }
 
         /// <summary>直近の確定操作を 1 グループ取り消す。</summary>
+        public bool HistoryTouches(bool redo,ISet<TerrainEditLayer> layers)
+        {
+            var groups=redo?_doc.RedoHistory:_doc.UndoHistory;
+            if(groups.Count==0) return false;
+            foreach(var id in groups[groups.Count-1])
+                if(layers.Contains(_doc.Commands[_commandIndexById[id]].Layer)) return true;
+            return false;
+        }
+
         public bool Undo()
         {
             return MoveHistory(_doc.UndoHistory, _doc.RedoHistory, false);
@@ -1030,6 +1085,130 @@ namespace Vastcore.RegionMap.TerrainEditor
             }
             rejectReason = "";
             return true;
+        }
+
+        public RegionEcologyInstance[] FilterPopulation(RegionEcologyInstance[] generated,RegionBiomeEcologyProfile profile)
+        {
+            if(generated==null || generated.Length==0) return generated;
+            var placed=ResolveEntities();
+            var deleted=new HashSet<string>();
+            foreach(var cmd in _doc.Commands)
+                if(cmd.Enabled && cmd.Kind==TerrainEditOperationKind.ObjectDelete) deleted.Add(cmd.TargetStableId);
+            return Array.FindAll(generated,p=>
+            {
+                var layer=profile.Layers[p.Layer];
+                var id=TerrainEditDeterministicId.FormatStableEntityId(_world.WorldSeed,layer.Id,
+                    profile.Id,p.East,p.South,p.VariantHash);
+                if(deleted.Contains(id) || TerrainEditObjectAndVegetation.Reserved(this,p.East,p.South)) return false;
+                double r=Math.Max(0.8,RegionEcologyScatter.Footprint(layer,p.Scale));
+                return !placed.Exists(v=>!v.Excluded && (v.StableId==id ||
+                    Math.Pow(v.EastM-p.East,2)+Math.Pow(v.SouthM-p.South,2)<r*r));
+            });
+        }
+
+        // Both interactive input and the command-line bridge pass through this gate.
+        public TerrainEditPreviewResult Prepare(TerrainEditCommand source,RegionPropCatalog catalog)
+        {
+            if(source==null) throw new ArgumentNullException(nameof(source));
+            var cmd=source.Clone();
+            var kind=cmd.Kind;
+            if(cmd.ExpectedRevision>=0 && cmd.ExpectedRevision!=Revision) throw new InvalidOperationException("Stale edit revision");
+            if(!string.IsNullOrEmpty(cmd.TargetParentRevision) && cmd.TargetParentRevision!=BaseWorldFingerprint)
+                throw new InvalidOperationException("World mismatch");
+            double x0=cmd.GetParam("pickEastM",cmd.GetParam("startEastM",cmd.Bounds.CenterEastM));
+            double z0=cmd.GetParam("pickSouthM",cmd.GetParam("startSouthM",cmd.Bounds.CenterSouthM));
+            if(!cmd.Bounds.Contains(x0,z0) || !(x0>=0 && z0>=0 && x0<_world.RegionSizeKm*1000 && z0<_world.RegionSizeKm*1000))
+                throw new InvalidOperationException("Pick outside edit bounds");
+            var sample=SampleAt(x0,z0);
+            string support=FormattableString.Invariant($"terrain/{Math.Floor(x0/2)}/{Math.Floor(z0/2)}/{sample.SurfaceFace}");
+            if(cmd.GetStringParam("supportId",support)!=support) throw new InvalidOperationException("Support surface changed");
+            cmd.StringParameters["supportId"]=support;
+            if(kind==TerrainEditOperationKind.CompoundStamp)
+            {
+                if(cmd.Layer!=TerrainEditLayer.Object || cmd.ExpectedRevision!=Revision || cmd.TargetParentRevision!=BaseWorldFingerprint ||
+                    string.IsNullOrWhiteSpace(cmd.CommandId)) throw new InvalidOperationException("Unversioned stamp");
+                var stamp=new TerrainEditCompoundStamp{StampId="selection",AlignDownhill=cmd.GetParam("alignDownhill",0)>0};
+                var sourceIds=cmd.GetStringParam("members","").Split(new[]{','},StringSplitOptions.RemoveEmptyEntries);
+                var all=ResolveEntities();
+                double pivotX=0,pivotZ=0;
+                foreach(var sourceId in sourceIds)
+                {
+                    var entity=all.Find(e=>!e.Excluded && e.StableId==sourceId);
+                    if(entity==null) throw new InvalidOperationException("Missing member: "+sourceId);
+                    if(stamp.Items.Count==0) {pivotX=entity.EastM;pivotZ=entity.SouthM;}
+                    stamp.Items.Add(new TerrainEditCompoundStampItem {CatalogId=entity.CatalogId,EntityKind=entity.EntityKind,
+                        OffsetEastM=entity.EastM-pivotX,OffsetSouthM=entity.SouthM-pivotZ,
+                        Scale=entity.Scale,YawOffsetDeg=entity.YawDeg,EmbedDepthM=0});
+                }
+                if(stamp.Items.Count==0) throw new InvalidOperationException("Empty stamp");
+                var scratch=ImportJson(_world,ExportJson());
+                var members=TerrainEditObjectAndVegetation.ApplyCompoundStamp(scratch,stamp,x0,z0,0,cmd.Author,cmd.CommandId,catalog);
+                if(members.Count==0) throw new InvalidOperationException(stamp.LastPlacement.Describe());
+                var report=new TerrainEditInspectionReport();
+                foreach(var member in members)
+                {
+                    member.RuleId=cmd.RuleId;
+                    foreach(var chunk in member.Bounds.GetAffectedChunks())
+                        if(!report.AffectedChunks.Contains(chunk)) report.AffectedChunks.Add(chunk);
+                }
+                return new TerrainEditPreviewResult{Command=cmd,Inspection=report,Members=members};
+            }
+            bool place=kind==TerrainEditOperationKind.ObjectPlace;
+            bool move=kind==TerrainEditOperationKind.ObjectTransform;
+            bool selection=move || kind==TerrainEditOperationKind.ObjectLock || kind==TerrainEditOperationKind.ObjectDelete;
+            var expected=place || selection ? TerrainEditLayer.Object :
+                kind==TerrainEditOperationKind.ProtectionZone ? TerrainEditLayer.Protection :
+                kind==TerrainEditOperationKind.GeologicalLedge ? TerrainEditLayer.Geology :
+                kind==TerrainEditOperationKind.SoilDebris ? TerrainEditLayer.Sediment :
+                kind==TerrainEditOperationKind.VegetationBrush || kind==TerrainEditOperationKind.VegetationMask ?
+                    TerrainEditLayer.Vegetation : TerrainEditLayer.Terrain;
+            if(cmd.Layer!=expected) throw new InvalidOperationException("Tool and layer disagree");
+            if(string.IsNullOrEmpty(cmd.TargetParentRevision)) cmd.TargetParentRevision=BaseWorldFingerprint;
+            if (place || selection)
+            {
+                var entities=ResolveEntities();
+                var old=entities.Find(e=>e.StableId==cmd.TargetStableId && !e.Excluded);
+                if(selection && old==null) throw new InvalidOperationException("Missing selection");
+                string id=cmd.GetStringParam("catalogId",old?.CatalogId ?? "");
+                if(place || move)
+                {
+                    if(catalog==null || !catalog.TryGetProp(id,out var prop)) throw new InvalidOperationException("Unknown catalog ID: "+id);
+                    cmd.StringParameters["domain"]=prop.Domain;
+                    cmd.StringParameters["catalogId"]=id;
+                    double x=place ? cmd.GetParam("eastM",cmd.Bounds.CenterEastM) : old.EastM+cmd.GetParam("deltaEastM",0);
+                    double z=place ? cmd.GetParam("southM",cmd.Bounds.CenterSouthM) : old.SouthM+cmd.GetParam("deltaSouthM",0);
+                    if (!cmd.Bounds.Contains(x,z) || (move && !cmd.Bounds.Contains(old.EastM,old.SouthM)))
+                        throw new InvalidOperationException("Object outside change bounds");
+                    if (place)
+                    {
+                        var resolved=TerrainEditObjectAndVegetation.ResolvePlacement(this,x,z,0,true);
+                        if(!resolved.Accepted) throw new InvalidOperationException(resolved.Describe());
+                        if(string.IsNullOrEmpty(cmd.TargetStableId)) cmd.TargetStableId="placed/"+cmd.CommandId;
+                        if(entities.Exists(e=>e.StableId==cmd.TargetStableId)) throw new InvalidOperationException("ID already used");
+                        cmd.Parameters["heightM"]=resolved.FinalHeightM;
+                        cmd.Parameters["followGround"]=cmd.GetParam("locked",0)>0 ? 0 : 1;
+                    }
+                    else if (SampleAt(x,z).IsWater || TerrainEditObjectAndVegetation.Reserved(this,x,z) ||
+                        entities.Exists(e=>e.StableId!=old.StableId && !e.Excluded && Math.Pow(e.EastM-x,2)+Math.Pow(e.SouthM-z,2)<1))
+                        throw new InvalidOperationException("Occupied or unsupported target");
+                }
+            }
+            return Preview(cmd);
+        }
+
+        public bool Confirm(TerrainEditPreviewResult plan,out TerrainEditInspectionReport report)
+        {
+            report=new TerrainEditInspectionReport();
+            if(plan?.Command==null || plan.Inspection==null || !plan.Inspection.Passed ||
+               plan.Command.ExpectedRevision!=Revision || plan.Command.TargetParentRevision!=BaseWorldFingerprint)
+            {
+                report.AddFailure("Stale or invalid proposal");
+                return false;
+            }
+            if(plan.Members==null) return Commit(plan.Command,out report);
+            if(CommitGroup(plan.Members,out var reason)) return true;
+            report.AddFailure(reason);
+            return false;
         }
 
         public string ExportJson()

@@ -1,6 +1,10 @@
 using System;
 using System.Threading.Tasks;
 
+#if UNITY_EDITOR
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Vastcore.Tests.EditMode")]
+#endif
+
 namespace Vastcore.RegionMap
 {
     /// <summary>
