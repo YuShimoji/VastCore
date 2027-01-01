@@ -316,12 +316,12 @@ namespace Vastcore.RegionMap.TerrainEditor
                 doc.Header.GeneratorVersion != world.GeneratorVersion ||
                 doc.Header.RegionSizeKm != world.RegionSizeKm)
                 throw new InvalidOperationException("Incompatible terrain edit schema, config, assets, generator or region size.");
-            if (doc.Header.Resolution>0 && world is RegionTerrainEditWorldAdapter actual &&
+            if (world is RegionTerrainEditWorldAdapter actual &&
                 (actual.Modern!=doc.Header.Modern || actual.Resolution!=doc.Header.Resolution || actual.Relief!=doc.Header.Relief))
                 throw new InvalidOperationException("ParentVersionMismatch: resolution, modern or relief differs");
             if (doc.Header.WorldSeed != world.WorldSeed)
                 throw new InvalidOperationException("ParentVersionMismatch: WorldSeed differs (" + doc.Header.WorldSeed + " vs " + world.WorldSeed + ").");
-            if (!string.IsNullOrEmpty(doc.Header.BaseWorldFingerprint) &&
+            if (string.IsNullOrWhiteSpace(doc.Header.BaseWorldFingerprint) ||
                 !string.Equals(doc.Header.BaseWorldFingerprint, world.BaseWorldFingerprint, StringComparison.Ordinal))
                 throw new InvalidOperationException("ParentVersionMismatch: BaseWorldFingerprint differs.");
         }

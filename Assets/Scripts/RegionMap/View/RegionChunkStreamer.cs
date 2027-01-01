@@ -57,9 +57,13 @@ namespace Vastcore.RegionMap
         private static string TerrainEditArgument()
         {
             string[] args = Environment.GetCommandLineArgs();
-            for (int i = 0; i + 1 < args.Length; i++)
-                if (args[i] == "-terrainEdit" && !string.IsNullOrWhiteSpace(args[i + 1]))
-                    return args[i + 1];
+            for (int i = 0; i < args.Length; i++)
+                if (args[i] == "-terrainEdit")
+                {
+                    if (i+1==args.Length || string.IsNullOrWhiteSpace(args[i+1]) || args[i+1].StartsWith("-"))
+                        throw new ArgumentException("-terrainEdit requires a document path");
+                    return args[i+1];
+                }
             return null;
         }
 
@@ -196,7 +200,30 @@ namespace Vastcore.RegionMap
             ExpeditionCamp startCamp = null)
         {
             ClearAll();
-            Region = region ?? throw new ArgumentNullException("region");
+            Region = null;
+            if(region==null) throw new ArgumentNullException(nameof(region));
+            RegionChunkBuilder.WaterChannels = RegionWaterView.Enabled;
+            RegionChunkBuilder.ExtraRelief = TerrainReliefArgument();
+            RegionChunkBuilder.ReliefMask=RegionChunkBuilder.ExtraRelief>0 ?
+                RegionChunkBuilder.DevelopmentReliefMask(region.Development) : null;
+            if(RegionChunkBuilder.ExtraRelief>0) RegionChunkBuilder.BroadRelief(region.Height,region.Resolution);
+            RegionChunkBuilder.ActiveEditSession = null;
+            _terrainEdit=null;
+            string editJsonPath = TerrainEditArgument();
+            if (!string.IsNullOrEmpty(editJsonPath))
+            {
+                try
+                {
+                    var adapter = new TerrainEditor.RegionTerrainEditWorldAdapter(region);
+                    RegionChunkBuilder.ActiveEditSession = _terrainEdit = TerrainEditor.TerrainEditSession.ImportJson(
+                        adapter, System.IO.File.ReadAllText(editJsonPath));
+                }
+                catch (Exception ex)
+                {
+                    throw new System.IO.InvalidDataException("Cannot start exploration with -terrainEdit " + editJsonPath, ex);
+                }
+            }
+            Region = region;
             Coordinates = coordinates ?? RegionWorldCoordinates.ForRegion(region);
             Planner = planner ?? new RegionChunkPlanner();
             _cts = new CancellationTokenSource();
@@ -215,27 +242,7 @@ namespace Vastcore.RegionMap
                 rootGo.transform.SetParent(transform, false);
                 _chunkRoot = rootGo.transform;
             }
-            RegionChunkBuilder.WaterChannels = RegionWaterView.Enabled;
-            RegionChunkBuilder.ExtraRelief = TerrainReliefArgument();
-            RegionChunkBuilder.ReliefMask=RegionChunkBuilder.ExtraRelief>0 ?
-                RegionChunkBuilder.DevelopmentReliefMask(region.Development) : null;
-            if(RegionChunkBuilder.ExtraRelief>0) RegionChunkBuilder.BroadRelief(region.Height,region.Resolution);
-            RegionChunkBuilder.ActiveEditSession = null;
-            _terrainEdit=null;
-            string editJsonPath = TerrainEditArgument();
-            if (!string.IsNullOrEmpty(editJsonPath) && System.IO.File.Exists(editJsonPath))
-            {
-                try
-                {
-                    var adapter = new TerrainEditor.RegionTerrainEditWorldAdapter(region);
-                    RegionChunkBuilder.ActiveEditSession = _terrainEdit = TerrainEditor.TerrainEditSession.ImportJson(
-                        adapter, System.IO.File.ReadAllText(editJsonPath));
-                }
-                catch (Exception ex)
-                {
-                    UnityEngine.Debug.LogWarning("[VastCore TerrainEditor] Failed to load -terrainEdit: " + ex.Message);
-                }
-            }
+
             RegionChunkBuilder.StreetMeshes = RegionStreetView.Enabled;
             if (RegionWaterView.Enabled && _openSea == null) _openSea = RegionOpenSea.AddTo(transform, () => Coordinates);
             RegionWaterView.SetOrigin(Coordinates);

@@ -53,6 +53,7 @@ namespace Vastcore.RegionMap.TerrainEditor
     /// <summary>VTE-003: 支持面の土厚・湿り・露出・編集マスクから再計算された群落個体 1 件。</summary>
     public struct TerrainEditScatterPoint
     {
+        public int ParentCellX, ParentCellZ;
         public string RuleId;
         public double FootprintM, KeepOutM;
         public float PreviewWeight;
@@ -589,7 +590,8 @@ namespace Vastcore.RegionMap.TerrainEditor
                 if (entities.Exists(v=>v.StableId==id || (!v.Excluded && Math.Pow(v.EastM-p.East,2)+Math.Pow(v.SouthM-p.South,2)<gap*gap)) ||
                     session.Document.Commands.Exists(c=>c.Enabled && c.Kind==TerrainEditOperationKind.ObjectDelete && c.TargetStableId==id) ||
                     Blocked(occupied,p.East,p.South,Math.Max(gap,layer.KeepOutM),footprint)) continue;
-                result.Add(new TerrainEditScatterPoint { StableId=id, RuleId=ruleId, LayerRole=layerId, SpeciesId=asset.PropId, FootprintM=footprint, KeepOutM=layer.KeepOutM,
+                result.Add(new TerrainEditScatterPoint { ParentCellX=p.ParentCellX, ParentCellZ=p.ParentCellZ,
+                    StableId=id, RuleId=ruleId, LayerRole=layerId, SpeciesId=asset.PropId, FootprintM=footprint, KeepOutM=layer.KeepOutM,
                     EastM=p.East,SouthM=p.South,HeightM=surface.HeightM,Scale=p.Scale,YawDeg=p.YawDeg,PreviewWeight=1,OwnsCollider=true });
             }
             return result;

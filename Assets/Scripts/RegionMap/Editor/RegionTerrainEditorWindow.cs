@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using UnityEditor;
+using UnityEditor.UIElements;
+using UnityEngine.UIElements;
 using UnityEngine;
 using Vastcore.RegionMap.TerrainEditor;
 
@@ -57,6 +59,43 @@ namespace Vastcore.RegionMap.Editor
         private float _vegetationDensityMul = 0.25f;
         private string _catalogId = "nat_stratified_slab";
         private RegionPropCatalog _catalog;
+        private List<TerrainEditScatterPoint> _trees;
+        private TerrainEditSession _treeSession;
+        private long _treeRevision;
+        private string _treeDetails;
+        private RegionEcologyLayer _treeLayer;
+        private TerrainEditBounds _survey;
+        private bool TreesCurrent => _trees!=null && _session!=null && _session==_treeSession && _session.Revision==_treeRevision;
+
+        private void SurveyTrees()
+        {
+            EnsureSession();
+            using var sampling=new RegionTerrainEditWorldAdapter.EditorSampling(_region,_relief);
+            var profile=RegionBiomeEcologyProfile.Parse(Resources.Load<TextAsset>("RegionMap3D/Biomes/grassland").text);
+            _treeLayer=profile.Layers.Find(l=>l.Id=="tree");
+            _survey=new TerrainEditBounds(_focusEastM-512,_focusEastM+512,_focusSouthM-512,_focusSouthM+512);
+            _trees=TerrainEditObjectAndVegetation.FromEcology(_session,_survey,profile,_catalog,"tree",profile.Id);
+            _treeSession=_session;
+            _treeRevision=_session.Revision;
+            _treeDetails="";
+            SceneView.RepaintAll();
+        }
+
+        private void SelectTree(TerrainEditScatterPoint point)
+        {
+            _pending=null;
+            _target=point.StableId;
+            _rule=point.RuleId;
+            _focusEastM=point.EastM;
+            _focusSouthM=point.SouthM;
+            _toolMode=ToolMode.VegetationBrush;
+            var count=_trees.FindAll(t=>t.ParentCellX==point.ParentCellX && t.ParentCellZ==point.ParentCellZ).Count;
+            var l=_treeLayer;
+            _treeDetails=$"{point.SpeciesId} → 親セル ({point.ParentCellX}, {point.ParentCellZ}) 範囲内 {count} 本 → {_rule}/{l.Id}\n"+
+                $"密度 {l.Density}　間隔 {l.SpacingM}m　群落半径 {l.ClusterRadiusM}m　離隔 {l.KeepOutM}m\n"+
+                "密度ブラシは円内の全植生に作用します。";
+            Repaint();
+        }
         private string[] _names;
         private int _asset;
         private TerrainEditPreviewResult _pending;
@@ -227,6 +266,12 @@ namespace Vastcore.RegionMap.Editor
                     break;
             }
 
+            if(GUILayout.Button("周辺1024mの草原樹木を検索・更新")) SurveyTrees();
+            if(TreesCurrent)
+            {
+                EditorGUILayout.HelpBox($"Scene の緑点を選択（{_trees.Count} 本）\n"+_treeDetails,MessageType.Info);
+                if(GUILayout.Button("樹木の表示を閉じる")) { _trees=null; SceneView.RepaintAll(); }
+            }
             if (GUILayout.Button("この地点を Scene ビューで見る"))
             {
                 EnsureSession();
@@ -370,7 +415,7 @@ namespace Vastcore.RegionMap.Editor
             string cmdId = "ui-" + _toolMode.ToString().ToLowerInvariant() + "-" + (_session.Document.Commands.Count + 1);
             var cmd = new TerrainEditCommand
             {
-                CommandId = cmdId, RuleId=_rule, ExpectedRevision=_session.Revision,
+                CommandId = cmdId, RuleId=_rule, RuleRevision=string.IsNullOrWhiteSpace(_rule)?0:1, ExpectedRevision=_session.Revision,
                 Author = string.IsNullOrWhiteSpace(_author) ? "human" : _author.Trim(),
                 TargetParentRevision = _session.BaseWorldFingerprint,
                 Bounds = TerrainEditBounds.FromCircle(eastM, southM, _brushRadiusM, _brushMarginM),
@@ -594,6 +639,20 @@ namespace Vastcore.RegionMap.Editor
                 Handles.color=Color.cyan;
                 Handles.DrawWireDisc(WorldToScene(x,_session.SampleAt(x,z).HeightM,z),Vector3.up,(float)c.GetParam("radiusM",0));
             }
+            if(TreesCurrent && !_hidden.Contains(TerrainEditLayer.Vegetation))
+            {
+                var selected=_trees.FindIndex(t=>t.StableId==_target);
+                Handles.color=Color.green;
+                Handles.DrawWireCube(WorldToScene(_survey.CenterEastM,_session.SampleAt(_survey.CenterEastM,_survey.CenterSouthM).HeightM,
+                    _survey.CenterSouthM),new Vector3(1024,0.1f,1024));
+                foreach(var tree in _trees)
+                {
+                    bool group=selected>=0 && tree.ParentCellX==_trees[selected].ParentCellX && tree.ParentCellZ==_trees[selected].ParentCellZ;
+                    Handles.color=tree.StableId==_target?Color.yellow:group?Color.cyan:Color.green;
+                    var pos=WorldToScene(tree.EastM,tree.HeightM,tree.SouthM);
+                    if(Handles.Button(pos,Quaternion.identity,1,1.2f,Handles.SphereHandleCap)) SelectTree(tree);
+                }
+            }
             if(!_hidden.Contains(TerrainEditLayer.Object))
                 foreach(var entity in _session.ResolveEntities())
                 {
@@ -659,7 +718,17 @@ namespace Vastcore.RegionMap.Editor
             string path=Environment.GetEnvironmentVariable("VTE_VERIFY_DIR");
             if(string.IsNullOrEmpty(path)) throw new InvalidOperationException("Missing VTE_VERIFY_DIR");
             Directory.CreateDirectory(path);
-            var editor=CreateInstance<RegionTerrainEditorWindow>();
+            var hub=GetWindow<RegionWorkHubWindow>();
+            hub.CreateGUI();
+            var button=hub.rootVisualElement.Query<ToolbarButton>().ToList().Find(b=>b.text=="地形・地質エディター");
+            using(var submit=NavigationSubmitEvent.GetPooled())
+            {
+                submit.target=button;
+                button.SendEvent(submit);
+            }
+            var windows=Resources.FindObjectsOfTypeAll<RegionTerrainEditorWindow>();
+            if(windows.Length!=1) throw new InvalidOperationException("Work Hub navigation failed");
+            var editor=windows[0];
             var cameraObject=new GameObject("Editor input camera");
             var root=new GameObject("Near tile verification");
             try
@@ -747,12 +816,21 @@ namespace Vastcore.RegionMap.Editor
                     log.Add($"restored base session, editor redo revision={restored.Revision}");
                     File.WriteAllText(Path.Combine(path,"resumed.json"),restored.ExportJson());
                 }
+                editor._focusEastM=77312;editor._focusSouthM=198400;
+                editor.SurveyTrees();
+                var tree=editor._trees[0];
+                editor.SelectTree(tree);
+                editor.ExecuteToolAt(tree.EastM,tree.SouthM);
+                if(editor._target!=tree.StableId || editor._pending==null || editor._pending.Command.RuleId!=tree.RuleId ||
+                   editor._pending.Command.RuleRevision!=1 || string.IsNullOrEmpty(tree.RuleId))
+                    throw new InvalidOperationException("Population rule lookup failed");
+                log.Add($"Work Hub navigation OK, trees={editor._trees.Count} {tree.StableId} {editor._treeDetails}");
                 File.WriteAllLines(Path.Combine(path,"verified.txt"),log);
                 Debug.Log("VTE-004 verified "+string.Join(", ",log));
             }
             finally
             {
-                DestroyImmediate(root);DestroyImmediate(cameraObject);DestroyImmediate(editor);
+                DestroyImmediate(root);DestroyImmediate(cameraObject);editor.Close();hub.Close();
             }
         }
 

@@ -120,12 +120,16 @@ namespace Vastcore.RegionMap.Quality
             if (action!=null && document!=null)
             {
                 var h=TerrainEditor.TerrainEditJson.DeserializeDocument(File.ReadAllText(document)).Header;
-                if(h.Resolution>0)
-                {
-                    if(h.Resolution>4096 || h.Relief<0 || h.Relief>3) throw new InvalidDataException("Invalid world settings");
-                    spec.Resolution=h.Resolution; spec.ModernDevelopment=h.Modern; spec.Seed=h.WorldSeed;
-                    RegionChunkBuilder.ExtraRelief=h.Relief;
-                }
+                if(h.Resolution<=0 || h.Resolution>4096 || !(h.Relief>=0 && h.Relief<=3) ||
+                    string.IsNullOrWhiteSpace(h.BaseWorldFingerprint))
+                    throw new InvalidDataException("Invalid world settings or missing fingerprint");
+                if((Array.IndexOf(args,"--seed")>=0 && spec.Seed!=h.WorldSeed) ||
+                   (Array.IndexOf(args,"--res")>=0 && spec.Resolution!=h.Resolution) ||
+                   (Array.IndexOf(args,"--modern")>=0 && !h.Modern) ||
+                   (Array.IndexOf(args,"--relief")>=0 && RegionChunkBuilder.ExtraRelief!=h.Relief))
+                    throw new InvalidDataException("Explicit world settings conflict with terrain edit document");
+                spec.Resolution=h.Resolution; spec.ModernDevelopment=h.Modern; spec.Seed=h.WorldSeed;
+                RegionChunkBuilder.ExtraRelief=h.Relief;
             }
             RegionSurfaceState.ResetCallCounters();
             Directory.CreateDirectory(outDir);

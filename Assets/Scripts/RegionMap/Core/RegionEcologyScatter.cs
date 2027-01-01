@@ -38,6 +38,7 @@ namespace Vastcore.RegionMap
         public float TiltDeg;
         public float TiltAzimuthDeg;
         public uint VariantHash;
+        public int ParentCellX, ParentCellZ;
     }
 
     /// <summary>
@@ -495,6 +496,7 @@ namespace Vastcore.RegionMap
                             Scale = cand.Scale,
                             TiltDeg = layer.MaxTiltDeg * tiltU * tiltU,
                             TiltAzimuthDeg = 360f * RegionNoise.Hash01(cand.Ix, cand.Iz, cand.Seed + 6u),
+                            ParentCellX = cand.Ix, ParentCellZ = cand.Iz,
                             VariantHash = RegionNoise.Hash(cand.Ix, cand.Iz, cand.Seed + 7u),
                         });
                     }
