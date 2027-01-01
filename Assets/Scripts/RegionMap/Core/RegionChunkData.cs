@@ -924,6 +924,17 @@ namespace Vastcore.RegionMap
         /// <summary>VGS-026 単色陰影比較モード：材質・草・散布物を外し、地形とDの岩盤構造のみ中性無彩色で描画。既定は false。</summary>
         internal static bool MonochromeComparison;
 
+        /// <summary>VGS-026 比較撮影入口から地形モードを明示切替・復帰するための公開ヘルパー。</summary>
+        public static void SetComparisonMode(bool erosionFilter, bool multilayerTerrain, bool localRockMesh, bool monochromeComparison, float extraRelief = 1f)
+        {
+            ExtraRelief = extraRelief;
+            MidTerrain = null;
+            ErosionFilter = erosionFilter;
+            MultilayerTerrain = multilayerTerrain;
+            LocalRockMesh = localRockMesh;
+            MonochromeComparison = monochromeComparison;
+        }
+
         /// <summary>中間層が出発点にする形：広域の補間に、420 m・260 m の起伏だけを足したもの（細かい起伏と筋は入れない）。</summary>
         internal static float BaseShape(float[] coarseHeight, int coarse, float qx, float qy, double worldX, double worldY, uint seed)
         {

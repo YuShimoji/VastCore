@@ -130,23 +130,20 @@ namespace Vastcore.RegionMap.Editor
             string mode = SessionState.GetString(ModeKey, "A");
             bool mono = SessionState.GetBool(MonoKey, false);
 
-            RegionChunkBuilder.ExtraRelief = 1f;
             RegionChunkBuilder.WaterChannels = true;
             RegionChunkBuilder.StreetMeshes = true;
-            RegionChunkBuilder.MidTerrain = null;
-            RegionChunkBuilder.ErosionFilter = mode == "B" || mode == "C" || mode == "D";
-            RegionChunkBuilder.MultilayerTerrain = mode == "C" || mode == "D";
-            RegionChunkBuilder.LocalRockMesh = mode == "D";
-            RegionChunkBuilder.MonochromeComparison = mono;
+            RegionChunkBuilder.SetComparisonMode(
+                erosionFilter: mode == "B" || mode == "C" || mode == "D",
+                multilayerTerrain: mode == "C" || mode == "D",
+                localRockMesh: mode == "D",
+                monochromeComparison: mono,
+                extraRelief: 1f);
             RegionSurfaceState.Enabled = mode == "C" || mode == "D";
         }
 
         private static void ResetTerrainFlags()
         {
-            RegionChunkBuilder.ErosionFilter = false;
-            RegionChunkBuilder.MultilayerTerrain = false;
-            RegionChunkBuilder.LocalRockMesh = false;
-            RegionChunkBuilder.MonochromeComparison = false;
+            RegionChunkBuilder.SetComparisonMode(false, false, false, false, 0f);
             RegionSurfaceState.Enabled = false;
         }
 
@@ -210,7 +207,11 @@ namespace Vastcore.RegionMap.Editor
                 if (_landedAt <= 0.0) _landedAt = EditorApplication.timeSinceStartup;
                 if (world.Streamer == null || world.Streamer.PendingBuildCount > 0) return;
                 if (_settledAt <= 0.0) _settledAt = EditorApplication.timeSinceStartup;
-                if (mono) SuppressNonTerrainVisuals();
+                if (mono)
+            {
+                DisableGroundCover(world);
+                SuppressNonTerrainVisuals();
+            }
                 SessionState.SetInt(StepKey, 2);
                 _waitFrames = 30;
                 return;
@@ -226,7 +227,11 @@ namespace Vastcore.RegionMap.Editor
                 PoseSpec p = poses[idx];
                 if (!isShoot)
                 {
-                    if (mono) SuppressNonTerrainVisuals();
+                    if (mono)
+            {
+                DisableGroundCover(world);
+                SuppressNonTerrainVisuals();
+            }
                     PlaceCamera(world, p.EastM, p.SouthM, p.AglM, p.YawDeg, p.PitchDeg, p.FovDeg, out float gH, out bool hit, out float hitH);
                     _colliderChecks++;
                     if (hit)
@@ -332,15 +337,42 @@ namespace Vastcore.RegionMap.Editor
             Finish(outDir, string.Format("PASS: {0} {1} normal 4 poses + walk + redescent captured", site, mode), 0);
         }
 
+        private static void DisableGroundCover(RegionWorldSession world)
+        {
+            if (world == null || world.Streamer == null) return;
+            var m = world.Streamer.GetType().GetMethod(
+                "BindGroundCamera",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+            if (m != null)
+                m.Invoke(world.Streamer, new object[] { world.WorldCamera, (Func<bool>)(() => false) });
+        }
+
         private static void SuppressNonTerrainVisuals()
         {
-            // 単色比較時は草・散布物・植生描画を非表示にし、地形メッシュと D の LocalRockMesh のみを残す
+            // 単色比較時は草・散布物・植生・GPUインスタンス描画を全面停止し、地形メッシュと D の LocalRockMesh のみを残す
             foreach (Renderer r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
             {
                 if (r == null) continue;
                 string n = r.gameObject.name;
                 bool keep = n.StartsWith("Chunk ", StringComparison.Ordinal) || n == "LocalRockMesh";
                 if (!keep) r.enabled = false;
+            }
+            foreach (MonoBehaviour mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            {
+                if (mb == null) continue;
+                string t = mb.GetType().Name;
+                if (t.IndexOf("Harvest", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    t.IndexOf("Grass", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    t.IndexOf("Ecology", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    t.IndexOf("Foliage", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    t.IndexOf("Scatter", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    t.IndexOf("Prop", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    t.IndexOf("Tree", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    t.IndexOf("GroundCover", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    t.IndexOf("FracturedRock", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    mb.enabled = false;
+                }
             }
         }
 
@@ -353,8 +385,24 @@ namespace Vastcore.RegionMap.Editor
             hitH = 0f;
             if (cam == null || world.Streamer == null) return;
 
+            // RegionOpenWorldCamera と Locomotion が LateUpdate でカメラ位置・向きを上書きするのを止める
+            if (world.Locomotion != null)
+                world.Locomotion.enabled = false;
+            foreach (MonoBehaviour mb in cam.GetComponentsInParent<MonoBehaviour>(true))
+            {
+                if (mb == null) continue;
+                string t = mb.GetType().Name;
+                if (t.IndexOf("OpenWorldCamera", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    t.IndexOf("Locomotion", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    t.IndexOf("Controller", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    t.IndexOf("CameraRig", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    t.IndexOf("Walk", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    mb.enabled = false;
+                }
+            }
+
             world.Streamer.Coordinates.WorldToLocal(eastM, 0f, southM, out float lx, out _, out float lz);
-            // 地形または LocalRockMesh の Collider を上からレイキャストして正確な着地・歩行高を取得
             Vector3 rayStart = new Vector3(lx, 4000f, lz);
             if (Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, 8000f))
             {
@@ -362,9 +410,10 @@ namespace Vastcore.RegionMap.Editor
                 hitH = hit.point.y;
                 groundH = hitH;
             }
+            if (world.Locomotion != null)
+                world.Locomotion.transform.position = new Vector3(lx, groundH + 0.1f, lz);
             cam.fieldOfView = fovDeg;
-            cam.transform.position = new Vector3(lx, groundH + aglM, lz);
-            cam.transform.rotation = Quaternion.Euler(pitchDeg, yawDeg, 0f);
+            cam.transform.SetPositionAndRotation(new Vector3(lx, groundH + aglM, lz), Quaternion.Euler(pitchDeg, yawDeg, 0f));
         }
 
         private static void WriteMetrics(string outDir, string site, string mode, bool mono, RegionWorldSession world)
