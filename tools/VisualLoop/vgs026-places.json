@@ -3,7 +3,7 @@
   "card_id": "VGS-007",
   "handoff_to": "VGS-026",
   "frozen_at": "2027-01-01",
-  "code_rev": "560c85741158fb418e407b137acaa243e23db9d4",
+  "code_rev": "5fada07c1e08df1b0ba4fbaef0c26e7488066ed5",
   "relief": 1,
   "resolution": 1024,
   "modern": true,
@@ -30,7 +30,7 @@
         "FieldGain": 1.8,
         "SedimentGain": 0.4
       },
-      "description": "案A 勾配引き継ぎ型多段侵食フィルター（既定OFF、境界差0m、seed9 5地点累計13.2s・1チャンク中央33.8ms、窪み0.004・54°超0.007改善、VGS-006土砂出力可。単独tail未達のため比較用として凍結）"
+      "description": "案A 勾配引き継ぎ型多段侵食フィルター（既定OFF、境界差0m、seed9 5地点累計12.9s・1チャンク中央36.6ms、窪み0.004・54°超0.007改善、VGS-006土砂出力可。単独tail未達のため比較用として凍結）"
     }
   },
   "locations": {
@@ -229,5 +229,5 @@
     "photo_aligned_gap_owner": "VCQ-026,VCQ-028"
   },
   "external_evidence_dir": "D:/AI-Runs/VastCore/ground-state/VGS-007",
-  "run_id": "ff97aa45a7e54c8f91ede21e75a4773b"
+  "run_id": "f9e009b30db44e8491a931493315d132"
 }
