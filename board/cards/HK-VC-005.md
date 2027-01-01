@@ -1,7 +1,7 @@
 ---
 id: HK-VC-005
 title: check-foundation の6検査の所要時間と読み方をまとめる
-status: ready
+status: later
 device: any
 agent: haiku,antigravity
 review: upper
@@ -15,6 +15,7 @@ blocked_reason:
 question:
 source: haiku-card
 legacy_status: open
+later_reason: put
 ---
 # HK-VC-005 check-foundation の6検査の所要時間と読み方をまとめる
 
@@ -61,3 +62,4 @@ Status: open
 
 ## 履歴
 - 2027-01-01T09:28:50Z add agent:recordinator-harvest（docs/haiku/cards/HK-VC-005.md から移した）
+- 2027-01-01T09:29:05Z later put: 控えへ移した（前の状態 ready） owner: 本人再指示のVGS-007をpromoteするため一時退避（完了後に再昇格）
