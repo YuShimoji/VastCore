@@ -629,7 +629,7 @@ namespace Vastcore.RegionMap.Quality
             var grove = new TerrainEditSession(world);
             var pattern = new TerrainEditCompoundStamp
             {
-                StampId = "skirt", AlignDownhill = true,
+                StampId = "skirt", AlignDownhill = true, ClearAlongM=-6,ClearDownM=1,ClearRadiusM=2,
                 Items = {
                     new TerrainEditCompoundStampItem { CatalogId="nat_stratified_slab", EmbedAlreadyApplied=true, MaxSlope=4 },
                     new TerrainEditCompoundStampItem { CatalogId="set_trail_signpost", EntityKind="prop", OffsetEastM=6, EmbedDepthM=0, MaxSlope=4 },
@@ -644,9 +644,30 @@ namespace Vastcore.RegionMap.Quality
             bool projected = deployed.Count == 6 && deployed.TrueForAll(e => e.HeightM == grove.SampleAt(e.EastM,e.SouthM).HeightM)
                 && Math.Abs(deployed[1].YawDeg-deployed[4].YawDeg)>0.1;
             string beforeFailure = grove.ExportJson();
+            bool aligned=recipe.Items.Count==3 && recipe.Items[0].EmbedAlreadyApplied &&
+                TerrainEditObjectAndVegetation.GroupMembers(grove,"second").Count==3;
+            foreach(int k in new[]{0,3})
+            {
+                if(!projected) {aligned=false;break;}
+                var center=deployed[k];var side=deployed[k+1];var foot=deployed[k+2];
+                double x=center.EastM,z=center.SouthM;
+                double downX=world.SampleBaseAt(x-2,z).HeightM-world.SampleBaseAt(x+2,z).HeightM;
+                double downZ=world.SampleBaseAt(x,z-2).HeightM-world.SampleBaseAt(x,z+2).HeightM;
+                aligned &= Math.Abs((side.EastM-x)*downX+(side.SouthM-z)*downZ)<0.0001 &&
+                    (foot.EastM-x)*downX+(foot.SouthM-z)*downZ>0 &&
+                    TerrainEditObjectAndVegetation.Reserved(grove,2*x-side.EastM,2*z-side.SouthM);
+            }
+            recipe.ProductUse=true;
+            bool unverified=TerrainEditObjectAndVegetation.ApplyCompoundStamp(grove,recipe,77250,198430,0,"ai","foreign",library).Count==0 &&
+                recipe.LastPlacement.ConflictReason.StartsWith("Unverified source");
             pattern.Items[2].MinSoilM=500;
             bool atomic = TerrainEditObjectAndVegetation.ApplyCompoundStamp(grove,pattern,77250,198430,0,"ai","unsupported",library).Count==0
                 && grove.ExportJson()==beforeFailure;
+            var conflictRecipe=TerrainEditObjectAndVegetation.ReadStamp(grove,"first");
+            bool alternative=TerrainEditObjectAndVegetation.ApplyCompoundStamp(grove,conflictRecipe,77312,198400,0,"ai","collision",library).Count==0 &&
+                conflictRecipe.LastPlacement.UsedFallbackPosition && !conflictRecipe.LastPlacement.Accepted;
+            checks.Add(("vte003_orientation_clearance_origin",aligned && unverified && alternative,
+                $"strikeAndEmpty={aligned},originRejected={unverified},alternative={alternative}"));
             checks.Add(("vte003_catalog_slope_reuse",projected && atomic && firstGroup.Count==3 && secondGroup.Count==3,
                 $"groups={firstGroup.Count}/{secondGroup.Count},projected={projected},atomic={atomic}"));
 
@@ -656,7 +677,15 @@ namespace Vastcore.RegionMap.Quality
                 bool copied = TerrainEditObjectAndVegetation.TransformSelection(grove,selected,"copy","ai",30,10,30,1.2f,true,out _)
                     && grove.ResolveEntities().Count==8 && grove.Undo() && grove.ResolveEntities().Count==6;
                 bool moved = TerrainEditObjectAndVegetation.TransformSelection(grove,selected,"move","human",20,10,15,1.1f,false,out _)
-                    && grove.ResolveEntities()[1].EastM==deployed[1].EastM+20 && grove.Undo();
+                    && grove.ResolveEntities()[1].EastM==deployed[1].EastM+20 &&
+                    Math.Abs(grove.ResolveEntities()[2].EastM-deployed[2].EastM-20)>0.01 &&
+                    grove.ResolveEntities()[2].Scale==deployed[2].Scale*1.1f && grove.Undo();
+                bool socket3=TerrainEditObjectAndVegetation.Snap3D(grove,selected[0],"socket3","human",
+                    System.Numerics.Vector3.UnitY,77350,198410,50,60,30,10,out _);
+                var fitted=grove.ResolveEntities()[1];
+                socket3 &= Math.Abs(fitted.PitchDeg-30)<0.001 && Math.Abs(fitted.RollDeg-10)<0.001 &&
+                    Math.Abs(fitted.HeightM+Math.Cos(Math.PI/6)*Math.Cos(Math.PI/18)-50)<0.001 && grove.Undo();
+                checks.Add(("vte003_3d",socket3,$"pitch={fitted.PitchDeg},roll={fitted.RollDeg},y={fitted.HeightM}"));
                 bool snapped=TerrainEditObjectAndVegetation.SnapToSocket(grove,selected[0],"socket","human",2,0,77350,198410,90,out _)
                     && grove.ResolveEntities()[1].SouthM==198408 && grove.Undo();
                 checks.Add(("vte003_socket",snapped,$"snapped={snapped}"));
@@ -664,6 +693,7 @@ namespace Vastcore.RegionMap.Quality
                     Layer=TerrainEditLayer.Object, TargetStableId=deployed[0].StableId, Bounds=TerrainEditBounds.FromCircle(77312,198400,2) };
                 bool pinned=grove.Commit(pin,out _) && grove.Commit(brush,out _);
                 grove=TerrainEditSession.ImportJson(world,grove.ExportJson());
+                pinned &= !TerrainEditObjectAndVegetation.TransformSelection(grove,new[]{pin.TargetStableId},"forbidden","ai",3,3,0,1,false,out _);
                 var afterBrush=grove.ResolveEntities();
                 bool held=afterBrush[0].HeightM==deployed[0].HeightM && afterBrush[0].Locked &&
                     afterBrush[1].HeightM!=deployed[1].HeightM && afterBrush[1].HeightM==grove.SampleAt(deployed[1].EastM,deployed[1].SouthM).HeightM;
@@ -816,6 +846,32 @@ namespace Vastcore.RegionMap.Quality
                 }
             }
             finally { RegionChunkBuilder.ActiveEditSession=null; RegionSurfaceState.Enabled=oldState; RegionChunkBuilder.MultilayerTerrain=oldLayers; }
+            var grassProfile=RegionBiomeEcologyProfile.Parse(File.ReadAllText(Path.Combine(
+                Path.GetDirectoryName(RegionPropCatalog.FindDefaultCatalogPath()),"..","..","Assets","Resources","RegionMap3D","Biomes","grassland.json")));
+            var ecoSession=new TerrainEditSession(world);
+            var district=new TerrainEditBounds(76800,77824,197888,198912);
+            var existing=TerrainEditObjectAndVegetation.FromEcology(ecoSession,district,grassProfile,library,"tree","A");
+            var otherRule=TerrainEditObjectAndVegetation.FromEcology(ecoSession,district,grassProfile,library,"tree","B",existing);
+            var profileTrees=grassProfile.Layers.Find(v=>v.Id=="tree");
+            profileTrees.Density=0;
+            var zero=TerrainEditObjectAndVegetation.FromEcology(ecoSession,district,grassProfile,library,"tree","A");
+            bool weighted=existing.TrueForAll(p=>profileTrees.Mix.Exists(m=>m.CatalogId==p.SpeciesId && m.Weight>0));
+            checks.Add(("vte003_studio_density_overlap",existing.Count>0 && weighted && otherRule.Count==0 && zero.Count==0,
+                $"studio={existing.Count},mix={weighted},otherRule={otherRule.Count},zero={zero.Count}"));
+            bool dry=trees.TrueForAll(p=>!world.IsWater(p.EastM,p.SouthM));
+            double distance=double.MaxValue;
+            foreach(var t in trees) foreach(var u in trees)
+                if(t.StableId!=u.StableId) distance=Math.Min(distance,Math.Sqrt(Math.Pow(t.EastM-u.EastM,2)+Math.Pow(t.SouthM-u.SouthM,2)));
+            bool waterHit=false;
+            for(int i=0;i<seed49Region.Height.Length && !waterHit;i++)
+            {
+                if(seed49Region.Height[i]<=1 || seed49Region.LakeDepth[i]<0.2f) continue;
+                double x=(i%seed49Region.Resolution+0.5)*seed49Region.CellMeters;
+                double z=(i/seed49Region.Resolution+0.5)*seed49Region.CellMeters;
+                if(!world.IsWater(x,z)) continue;
+                waterHit=!TerrainEditObjectAndVegetation.ResolvePlacement(ecoSession,x,z,0,true).Accepted;
+            }
+            checks.Add(("vte003_water_spacing",dry && distance>=2.5 && waterHit,$"dry={dry},min={distance:F4},lakeRejected={waterHit}"));
             bool allPassed = true;
             var sb = new StringBuilder();
             sb.Append("{\n  \"card\": \"VTE-001\",\n  \"seed\": 49,\n  \"worldFingerprint\": \"")

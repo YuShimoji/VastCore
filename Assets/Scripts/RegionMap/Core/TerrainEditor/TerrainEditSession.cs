@@ -85,6 +85,17 @@ namespace Vastcore.RegionMap.TerrainEditor
             return false;
         }
 
+        internal RegionDetailGroundSampler Ground => _sampler;
+        internal bool IsWater(double x, double z)
+        {
+            int n=_region.Resolution;
+            uint seed=unchecked((uint)_region.Spec.Seed*1597334677u+3812015801u);
+            RegionChunkBuilder.WarpDetailPoint(x,z,_region.CellMeters,seed,out float u,out float v);
+            return RegionChunkBuilder.SampleCoarseHeight(_region.Height,n,u,v)<=0 ||
+                RegionChunkBuilder.SampleCoarseBilinear(_region.LakeDepth,n,u,v)>0.05f ||
+                RegionChunkBuilder.SampleCoarseBilinear(_region.Flow,n,u,v)>RegionGenerator.RiverThreshold(_region);
+        }
+
         public TerrainEditSample SampleBaseAt(double eastM, double southM)
         {
             RegionSurfaceState state = RegionSurfaceState.EvaluateAt(
@@ -94,6 +105,7 @@ namespace Vastcore.RegionMap.TerrainEditor
             {
                 EastM = eastM,
                 SouthM = southM,
+                IsWater = IsWater(eastM,southM),
                 BaseHeightM = h,
                 HeightM = h,
                 BedrockM = state.Bedrock,
@@ -114,6 +126,7 @@ namespace Vastcore.RegionMap.TerrainEditor
     {
         public double EastM;
         public double SouthM;
+        public bool IsWater;
         public float BaseHeightM;
         public float HeightM;
         public float BedrockM;
@@ -386,6 +399,8 @@ namespace Vastcore.RegionMap.TerrainEditor
                             e.EastM += cmd.GetParam("deltaEastM", 0.0);
                             e.SouthM += cmd.GetParam("deltaSouthM", 0.0);
                             e.HeightM += (float)cmd.GetParam("deltaHeightM", 0.0);
+                            e.PitchDeg += (float)cmd.GetParam("deltaPitchDeg",0);
+                            e.RollDeg += (float)cmd.GetParam("deltaRollDeg",0);
                             e.YawDeg += (float)cmd.GetParam("deltaYawDeg", 0.0);
                             e.Scale *= (float)cmd.GetParam("scaleFactor", 1.0);
                             if (cmd.GetParam("followGround", 0) > 0) follow[e.StableId] = (float)cmd.GetParam("groundOffsetM", 0);
@@ -540,6 +555,7 @@ namespace Vastcore.RegionMap.TerrainEditor
             return 1f;
         }
 
+        internal RegionTerrainEditWorldAdapter RegionAdapter => _world as RegionTerrainEditWorldAdapter;
         internal TerrainEditSample BaseSample(double east, double south) => _world.SampleBaseAt(east,south);
 
         private void ApplyOverlayToSample(ref TerrainEditSample sample, TerrainEditCommand previewExtra)
