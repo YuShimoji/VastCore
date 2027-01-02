@@ -1,0 +1,25 @@
+{
+  "id": "headgear_blade_ears", "label": "刃形の機械耳", "slot": "headgear",
+  "colors": [{"key": "main", "label": "外装", "value": "#F1F2F6"}, {"key": "tip", "label": "先端", "value": "#FF1FA0"}, {"key": "dark", "label": "溝", "value": "#26262E"}],
+  "shapes": [
+    {"id": "plate", "color": "main", "mirror": true, "rigid": true, "face": "side", "sides": 16, "sub": 4, "cap": "both", "gloss": 0.5, "tex": [128, 256],
+      "rings": [
+        {"b": "Head", "x": 0.112, "y": 0.020, "z": 0.040, "rx": 0.012, "zf": 0.010, "n": 4}, {"b": "Head", "x": 0.121, "y": 0.052, "z": 0.026, "rx": 0.028, "zf": 0.014, "n": 5},
+        {"b": "Head", "x": 0.126, "y": 0.098, "z": -0.002, "rx": 0.034, "zf": 0.015, "n": 5}, {"b": "Head", "x": 0.126, "y": 0.130, "z": -0.040, "rx": 0.026, "zf": 0.013, "n": 5}, {"b": "Head", "x": 0.124, "y": 0.150, "z": -0.072, "rx": 0.014, "zf": 0.009, "n": 4}
+      ],
+      "paint": [{"op": "fill", "color": "dark", "v": [0.44, 0.475]}, {"op": "poly", "color": "dark", "pts": [-14, 0.52, 14, 0.52, 10, 0.80, -10, 0.80]}, {"op": "fill", "color": "tip", "v": [0.10, 0.15]}]},
+    {"id": "spike_up", "color": "main", "mirror": true, "rigid": true, "face": "side", "sides": 12, "sub": 4, "cap": "both", "gloss": 0.5, "tex": [64, 256],
+      "rings": [
+        {"b": "Head", "x": 0.124, "y": 0.085, "z": 0.014, "rx": 0.020, "zf": 0.012, "n": 4}, {"b": "Head", "x": 0.136, "y": 0.160, "z": 0.012, "rx": 0.017, "zf": 0.011, "n": 4},
+        {"b": "Head", "x": 0.131, "y": 0.215, "z": 0.006, "rx": 0.012, "zf": 0.008, "n": 3.5}, {"b": "Head", "x": 0.114, "y": 0.292, "z": 0.000, "rx": 0.0015, "zf": 0.001, "n": 3}
+      ],
+      "paint": [{"op": "fill", "color": "tip", "v": [0.56, 1.0], "glow": 0.25}, {"op": "fill", "color": "dark", "v": [0.545, 0.562]}]},
+    {"id": "spike_back", "color": "main", "mirror": true, "rigid": true, "face": "side", "sides": 12, "sub": 4, "cap": "both", "gloss": 0.5, "tex": [64, 128],
+      "rings": [
+        {"b": "Head", "x": 0.126, "y": 0.115, "z": -0.030, "rx": 0.022, "zf": 0.010, "n": 4}, {"b": "Head", "x": 0.127, "y": 0.140, "z": -0.080, "rx": 0.015, "zf": 0.008, "n": 4}, {"b": "Head", "x": 0.122, "y": 0.172, "z": -0.142, "rx": 0.0015, "zf": 0.001, "n": 3}
+      ],
+      "paint": [{"op": "fill", "color": "tip", "v": [0.60, 1.0], "glow": 0.25}, {"op": "fill", "color": "dark", "v": [0.575, 0.602]}]},
+    {"id": "hub", "color": "dark", "mirror": true, "rigid": true, "face": "up", "sides": 18, "sub": 2, "cap": "end", "gloss": 0.5,
+      "rings": [{"b": "Head", "x": 0.095, "y": 0.080, "z": 0.012, "rx": 0.020}, {"b": "Head", "x": 0.140, "y": 0.080, "z": 0.012, "rx": 0.016}, {"b": "Head", "x": 0.144, "y": 0.080, "z": 0.012, "rx": 0.012}]}
+  ]
+}

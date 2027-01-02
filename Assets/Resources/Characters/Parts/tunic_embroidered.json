@@ -1,0 +1,32 @@
+{
+  "id": "tunic_embroidered", "label": "刺繍の長い服", "slot": "top", "hides": ["torso", "upperArm", "lowerArm"],
+  "colors": [{"key": "main", "label": "地の色", "value": "#223A7A"}, {"key": "gold", "label": "刺繍", "value": "#CBA75A"}],
+  "shapes": [
+    {"id": "body", "color": "main", "flat": true, "sides": 64, "sub": 5, "tex": [1024, 512],
+      "rings": [
+        {"b": "Neck", "y": 0.040, "z": 0.000, "rx": 0.041, "zf": 0.041}, {"b": "Neck", "y": 0.000, "rx": 0.050, "zf": 0.046},
+        {"b": "Chest", "y": 0.198, "rx": 0.108, "zf": 0.066, "zb": 0.068}, {"b": "Chest", "y": 0.140, "rx": 0.126, "zf": 0.092, "zb": 0.086},
+        {"b": "Chest", "y": 0.040, "rx": 0.118, "zf": 0.100, "zb": 0.086}, {"b": "Hips", "y": 0.130, "rx": 0.112, "zf": 0.092, "zb": 0.086},
+        {"b": "Hips", "y": 0.010, "rx": 0.148, "zf": 0.112, "zb": 0.118, "side": "UpperLeg", "sw": 0.15},
+        {"b": "Hips", "y": -0.130, "rx": 0.180, "zf": 0.138, "zb": 0.140, "side": "UpperLeg", "sw": 0.45},
+        {"b": "Hips", "y": -0.262, "rx": 0.202, "zf": 0.156, "zb": 0.158, "side": "UpperLeg", "sw": 0.50}
+      ],
+      "fold": {"n": 15, "depth": 0.0085, "from": 0.52, "phase": 0.0},
+      "paint": [
+        {"op": "strands", "mul": 0.78, "repeat": 38, "v": [0.50, 1.0]},
+        {"op": "fill", "color": "gold", "rel": true, "v": [0.014, 0.0185]}, {"op": "fill", "color": "gold", "rel": true, "v": [0.028, 0.031]},
+        {"op": "poly", "view": "front", "color": "main", "pts": [-0.078, 0.56, 0.078, 0.56, 0.078, 0.80, -0.078, 0.80]},
+        {"op": "pattern", "view": "front", "name": "interlace", "color": "gold", "pts": [0.024, 0.058, 0.575, 1.25], "both": true, "repeat": 0.8, "width": 0.0040},
+        {"op": "line", "view": "front", "both": true, "color": "gold", "width": 0.0035, "pts": [0.019, 0.57, 0.019, 1.25]},
+        {"op": "line", "view": "front", "both": true, "color": "gold", "width": 0.0035, "pts": [0.067, 0.57, 0.067, 1.25]}
+      ],
+      "sway": {"count": 12, "at": [0.58, 0.80, 1.0], "stiffness": 0.16, "drag": 0.25, "gravity": 0.25, "radius": 0.050}},
+    {"id": "sleeve", "color": "main", "mirror": true, "sides": 24, "sub": 5, "tex": [256, 256],
+      "rings": [
+        {"b": "UpperArmR", "t": -0.15, "rx": 0.030, "zf": 0.040, "b2": "Chest", "w": 0.7}, {"b": "UpperArmR", "t": 0.05, "rx": 0.040, "zf": 0.044, "b2": "Chest", "w": 0.2},
+        {"b": "UpperArmR", "t": 0.60, "rx": 0.042}, {"b": "LowerArmR", "t": 0.15, "rx": 0.044}, {"b": "LowerArmR", "t": 0.65, "rx": 0.055}, {"b": "LowerArmR", "t": 0.94, "rx": 0.062}, {"b": "LowerArmR", "t": 0.92, "rx": 0.050}
+      ],
+      "fold": {"n": 6, "depth": 0.0035, "from": 0.4, "shear": 3},
+      "paint": [{"op": "fill", "color": "gold", "v": [0.955, 0.970]}, {"op": "fill", "color": "gold", "v": [0.820, 0.832]}, {"op": "pattern", "name": "interlace", "color": "gold", "v": [0.840, 0.945], "repeat": 8, "width": 0.0035}]}
+  ]
+}

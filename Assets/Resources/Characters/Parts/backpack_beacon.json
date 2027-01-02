@@ -1,0 +1,49 @@
+{
+  "id": "backpack_beacon", "label": "光る印の背嚢", "slot": "back",
+  "colors": [{"key": "main", "label": "地の色", "value": "#3A3D49"}, {"key": "strap", "label": "ひも", "value": "#24252C"}, {"key": "glow", "label": "光る印", "value": "#12F0DC"}, {"key": "metal", "label": "金具", "value": "#8A8F9C"}],
+  "shapes": [
+    {"id": "body", "color": "main", "flat": true, "rigid": true, "sides": 40, "sub": 4, "cap": "both", "tex": [512, 512],
+      "rings": [
+        {"b": "Chest", "y": 0.190, "z": -0.190, "rx": 0.090, "zf": 0.040, "n": 5}, {"b": "Chest", "y": 0.178, "z": -0.196, "rx": 0.122, "zf": 0.062, "n": 6},
+        {"b": "Chest", "y": 0.080, "z": -0.200, "rx": 0.132, "zf": 0.070, "n": 6}, {"b": "Chest", "y": -0.080, "z": -0.202, "rx": 0.138, "zf": 0.072, "n": 6},
+        {"b": "Chest", "y": -0.255, "z": -0.200, "rx": 0.140, "zf": 0.070, "n": 6}, {"b": "Chest", "y": -0.285, "z": -0.196, "rx": 0.120, "zf": 0.056, "n": 5}
+      ],
+      "paint": [
+        {"op": "fill", "color": "strap", "h": [0.855, 0.862]}, {"op": "fill", "color": "strap", "h": [0.945, 0.951]},
+        {"op": "line", "view": "back", "both": true, "color": "strap", "width": 0.018, "pts": [0.066, 0.76, 0.066, 1.27]},
+        {"op": "line", "view": "back", "both": true, "color": "metal", "width": 0.010, "pts": [0.060, 1.085, 0.072, 1.085]},
+        {"op": "line", "view": "back", "color": "metal", "width": 0.006, "pts": [-0.022, 1.185, 0.022, 1.185]}
+      ]},
+    {"id": "lid", "color": "main", "flat": true, "rigid": true, "sides": 40, "sub": 4, "cap": "both", "tex": [256, 64],
+      "rings": [
+        {"b": "Chest", "y": 0.206, "z": -0.198, "rx": 0.100, "zf": 0.048, "n": 5}, {"b": "Chest", "y": 0.192, "z": -0.202, "rx": 0.130, "zf": 0.072, "n": 6},
+        {"b": "Chest", "y": 0.105, "z": -0.206, "rx": 0.139, "zf": 0.080, "n": 6}, {"b": "Chest", "y": 0.098, "z": -0.206, "rx": 0.128, "zf": 0.070, "n": 6}
+      ],
+      "paint": [{"op": "fill", "color": "strap", "v": [0.80, 0.86]}, {"op": "line", "view": "back", "color": "metal", "width": 0.007, "pts": [-0.022, 1.225, 0.022, 1.225]}, {"op": "line", "view": "back", "both": true, "color": "strap", "width": 0.018, "pts": [0.066, 1.10, 0.066, 1.30]}]},
+    {"id": "pocket", "color": "main", "mirror": true, "flat": true, "rigid": true, "sides": 24, "sub": 4, "cap": "both", "tex": [128, 128],
+      "rings": [
+        {"b": "Chest", "x": 0.092, "y": -0.075, "z": -0.262, "rx": 0.030, "zf": 0.012, "n": 5}, {"b": "Chest", "x": 0.092, "y": -0.085, "z": -0.268, "rx": 0.040, "zf": 0.024, "n": 5},
+        {"b": "Chest", "x": 0.092, "y": -0.205, "z": -0.268, "rx": 0.042, "zf": 0.026, "n": 5}, {"b": "Chest", "x": 0.092, "y": -0.218, "z": -0.262, "rx": 0.030, "zf": 0.014, "n": 5}
+      ],
+      "paint": [{"op": "fill", "color": "strap", "v": [0.36, 0.41]}]},
+    {"id": "beacon_ring", "color": "strap", "face": "up", "rigid": true, "sides": 32, "sub": 2, "cap": "end", "gloss": 0.5,
+      "rings": [{"b": "Chest", "y": -0.090, "z": -0.255, "rx": 0.060}, {"b": "Chest", "y": -0.090, "z": -0.290, "rx": 0.060}, {"b": "Chest", "y": -0.090, "z": -0.297, "rx": 0.052}]},
+    {"id": "beacon", "color": "glow", "face": "up", "rigid": true, "sides": 32, "sub": 2, "cap": "end", "tex": [8, 8], "outline": 0.4,
+      "rings": [{"b": "Chest", "y": -0.090, "z": -0.290, "rx": 0.045}, {"b": "Chest", "y": -0.090, "z": -0.304, "rx": 0.043}, {"b": "Chest", "y": -0.090, "z": -0.308, "rx": 0.036}],
+      "paint": [{"op": "fill", "color": "glow", "glow": 0.9}]},
+    {"id": "strap", "color": "strap", "mirror": true, "face": "side", "sides": 12, "sub": 6,
+      "rings": [
+        {"b": "Chest", "x": 0.070, "y": 0.120, "z": -0.135, "rx": 0.006, "zf": 0.020, "n": 4}, {"b": "Chest", "x": 0.078, "y": 0.238, "z": -0.112, "rx": 0.007, "zf": 0.024, "n": 4},
+        {"b": "Chest", "x": 0.086, "y": 0.284, "z": -0.010, "rx": 0.007, "zf": 0.025, "n": 4}, {"b": "Chest", "x": 0.090, "y": 0.222, "z": 0.090, "rx": 0.007, "zf": 0.024, "n": 4},
+        {"b": "Chest", "x": 0.096, "y": 0.110, "z": 0.124, "rx": 0.007, "zf": 0.022, "n": 4}, {"b": "Chest", "x": 0.108, "y": 0.000, "z": 0.126, "rx": 0.006, "zf": 0.015, "n": 4},
+        {"b": "Chest", "x": 0.145, "y": -0.075, "z": 0.065, "rx": 0.005, "zf": 0.011, "n": 4}, {"b": "Chest", "x": 0.158, "y": -0.115, "z": -0.040, "rx": 0.005, "zf": 0.011, "n": 4},
+        {"b": "Chest", "x": 0.130, "y": -0.140, "z": -0.140, "rx": 0.005, "zf": 0.011, "n": 4}
+      ]},
+    {"id": "chest_strap", "color": "strap", "face": "up", "sides": 10, "sub": 6,
+      "rings": [
+        {"b": "Chest", "x": -0.092, "y": 0.130, "z": 0.122, "rx": 0.005, "zf": 0.010, "n": 4}, {"b": "Chest", "x": -0.045, "y": 0.128, "z": 0.136, "rx": 0.005, "zf": 0.010, "n": 4},
+        {"b": "Chest", "x": 0.0, "y": 0.127, "z": 0.140, "rx": 0.006, "zf": 0.012, "n": 4}, {"b": "Chest", "x": 0.045, "y": 0.128, "z": 0.136, "rx": 0.005, "zf": 0.010, "n": 4},
+        {"b": "Chest", "x": 0.092, "y": 0.130, "z": 0.122, "rx": 0.005, "zf": 0.010, "n": 4}
+      ]}
+  ]
+}

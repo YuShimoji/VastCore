@@ -56,6 +56,7 @@ namespace Vastcore.RegionMap
         private bool _wasGrounded;
         private bool _isCrouching;
         private float _stridePhase;
+        private Characters.CharacterRig _character;
 
         public void Initialize(RegionChunkStreamer streamer, Transform cameraTransform)
         {
@@ -69,6 +70,18 @@ namespace Vastcore.RegionMap
             _cc.stepOffset = 0.52f;
 
             BuildExplorerRig();
+            Dress(Characters.CharacterWalker.Requested());
+        }
+
+        /// <summary>体を Resources/Characters/Recipes のキャラクターに替える。空なら元の体。組めない時は元の体に戻して false。</summary>
+        public bool Dress(string characterId)
+        {
+            if (_character != null) Destroy(_character.gameObject);
+            _character = Characters.CharacterWalker.Build(characterId, _visual.transform);
+            // 当たり判定は地面から skinWidth だけ浮いて止まるので、足の裏が着くように下げる
+            if (_character != null) _character.transform.localPosition = Vector3.down * _cc.skinWidth;
+            _hips.gameObject.SetActive(_character == null);
+            return _character != null || string.IsNullOrEmpty(characterId);
         }
 
         private void BuildExplorerRig()
@@ -333,6 +346,11 @@ namespace Vastcore.RegionMap
 
         private void UpdateExplorerAnimation(float dt, float horizSpeed)
         {
+            if (_character != null)
+            {
+                _character.Advance(dt, horizSpeed, IsGrounded, _isCrouching);
+                return;
+            }
             if (_hips == null) return;
             float crouchOffset = _isCrouching ? -0.26f : 0f;
             if (horizSpeed > 0.3f && IsGrounded)

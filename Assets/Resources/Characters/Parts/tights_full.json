@@ -1,0 +1,12 @@
+{
+  "id": "tights_full", "label": "タイツ", "slot": "legs", "hides": ["upperLeg", "lowerLeg", "foot"],
+  "colors": [{"key": "main", "label": "地の色", "value": "#2B2B31"}],
+  "shapes": [
+    {"id": "leg", "color": "main", "mirror": true, "sides": 20, "sub": 4, "gloss": 0.15,
+      "rings": [
+        {"b": "UpperLegR", "t": 0.0, "rx": 0.066, "zf": 0.070}, {"b": "UpperLegR", "t": 0.35, "rx": 0.060, "zf": 0.064}, {"b": "UpperLegR", "t": 0.78, "rx": 0.0475, "zf": 0.051},
+        {"b": "UpperLegR", "t": 1.0, "rx": 0.0435, "zf": 0.048}, {"b": "LowerLegR", "t": 0.30, "rx": 0.0425, "zf": 0.039, "zb": 0.051},
+        {"b": "LowerLegR", "t": 0.75, "rx": 0.031, "zf": 0.032, "zb": 0.034}, {"b": "LowerLegR", "t": 1.05, "rx": 0.029, "zf": 0.030}
+      ]}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "windreader",
+  "label": "C 風読み",
+  "body": { "height": 1.6, "head": 1.0, "legs": 1.0, "shoulders": 1.0, "limbs": 1.0 },
+  "parts": {
+    "bottom": { "part": "trousers_gathered", "width": 1.0, "length": 1.0 },
+    "hair": { "part": "hair_long_braid", "width": 1.0, "length": 1.0 },
+    "outer": { "part": "cape_fringed", "width": 1.0, "length": 1.0 },
+    "shoes": { "part": "boots_leather", "width": 1.0, "length": 1.0 },
+    "top": { "part": "tunic_embroidered", "width": 1.0, "length": 1.0 }
+  },
+  "colors": { "body.brow": "#2B2A48", "body.eye": "#6A52B8" }
+}
