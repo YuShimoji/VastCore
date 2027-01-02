@@ -57,6 +57,7 @@ prop の見た目は種類ごとに問わず、[DS-018](docs/02_design/PROP_AUTO
 - 各 worktree の持ち主: `docs/04_reports/LEGACY_UI_MIGRATION_REPORT.md` の未コミット差分は、Editor 起動ごとの自動スキャンが書いていたもの（`3626f506` で停止）。この commit を取り込んだ後は `git checkout -- docs/04_reports/LEGACY_UI_MIGRATION_REPORT.md` で戻してよい。
 - 統合の節目（`docs/runtime-state.md` を編集中の Codex 側 worktree がこの branch へ統合された時点）で、基盤の担当が2つを行う（2026-12-05 本人決定）: 状態文書を CONTINUATION.md 1本にまとめ、Pulse・`check-project-state.ps1`・`build-work-hub.py` の読み先を付け替える。ProjectSettings の `.asset` 25件を `.gitattributes` の LFS 対象から外して入れ直す。
 - 停止中: アプリの完成度（VAP-001〜003、未commit）は本人の再開指示を待つ。
+- 空間ライティング・水平線光学（未commit、端末Jのみ）: [VLO-010](board/cards/VLO-010.md)（控え）。始める時は着手列を1枚空けて promote し、カードの「次の一手」から。残る未commitの作業別一覧は端末Jの `D:/AI-Runs/VastCore/removed/pre-merge-20270103/uncommitted-by-task.md`。
 
 ## ブロッカー
 
