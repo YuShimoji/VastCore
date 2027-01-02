@@ -19,7 +19,7 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 - 段9 は素材が先（2026-11-29 本人）。近景の街路樹2種・戸建て・2〜8階の中層棟・物置・駐車車両は着地確認済み。
 - 乗り物（VVH-001）は、部品キットとレシピ（JSON）から作る。車を足す時は `Assets/Art/Vehicles/recipes/` に1枚書き、`scripts/blender/build_vehicles.py`、Unity のメニュー Rebuild Vehicles の順に実行する。形を描く仕組み（シェーダー・テクスチャ1枚）は全車で共有。前の見た目は起動引数 `-primitiveVehicles`。運転手はプレイヤーの見た目なので VCH-002 の人物が決まるまで今のまま。
 - PC Player の街（seed 9）は着地後2秒の最大 15.4〜20.9 ms・草 0.847〜1.238秒で合格。
-- キャラクターエディタは [VCH-002](board/cards/VCH-002.md) の1本（形は自作の Blender 版、組み立ては取り消した版のエディタ画面）。ゲームには未搭載で、プレイヤーは箱の人形のまま。作り直しは本人の開始の指示待ち。始めたら工程2（髪1部品をゲームまで通す）から。
+- キャラクターエディタは [VCH-002](board/cards/VCH-002.md) の1本（形は自作の Blender 版、組み立ては取り消した版のエディタ画面）。ゲームには未搭載で、プレイヤーは箱の人形のまま。2027-01-03 に本人が開始を指示。工程2（髪1部品をゲームまで通す）の実装は未着手で、カードの「工程2の始め方」から。
 - 巨大構造物（[VIM-004](board/cards/VIM-004.md)）の形は、本人が 2026-12-30 に「5 捻れた流線型」に決定。残りは横と裏の図の生成、土台の直し、石の継ぎ目、Unity への配置と本人の採否（カードの再開手順）。
 - 基盤（2026-12-05）: Unity を使わない検査は `./scripts/check-foundation.ps1` の1コマンドで、同じ検査が CI（Foundation Checks、テクスチャは Texture Audit）でも走る。2026-12-14 のローカル実行は6項目（状態・[アセンブリ構成](docs/02_design/ASSEMBLY_ARCHITECTURE.md)・構造・RegionMap Core・テクスチャ・model-trials）すべて通過。CI は 2026-12-13〜14 の push で Foundation Checks・Texture Audit・Project State and Pulse がすべて success（TX002 は解消済み）。全件の Unity EditMode は 2026-12-05 以後は未実行。Unity の検査の終了コードは 0 通過・1 問題あり・2 検査できず（[手順](docs/03_guides/COMPILATION_GUARD_PROTOCOL.md)）。
 
