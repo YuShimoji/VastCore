@@ -1,6 +1,10 @@
 using System;
 using System.Threading.Tasks;
 
+#if UNITY_EDITOR
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Vastcore.Tests.EditMode")]
+#endif
+
 namespace Vastcore.RegionMap
 {
     /// <summary>
@@ -31,6 +35,8 @@ namespace Vastcore.RegionMap
         public RegionChunkWater Water;
         /// <summary>近景だけ：街路の車道・縁石・歩道・標示のメッシュ（チャンクの北西角からの m）。街路の無いチャンクは null。</summary>
         public RegionStreetMeshData Streets;
+        /// <summary>VGS-026 地形D（既定OFF）：露出した硬い岩盤にのみ節理方向で生成する局所岩盤メッシュ。</summary>
+        public RegionLocalRockMeshData LocalRockMesh;
         // 路面の上面の高さを HeightAt が返すため（車・建物の足元・接地。地形は車道の下 8 cm に下げてある）
         internal RegionStreetNetwork StreetNetwork;
         internal RegionStreetLevel StreetLevel;
@@ -242,6 +248,12 @@ namespace Vastcore.RegionMap
         }
 
         /// <summary>
+        /// 共通地形・地質エディター（VTE-004）のアクティブ編集オーバーレイ。
+        /// 既定は null（従来の生成とビット単位で完全一致）。
+        /// </summary>
+        public static TerrainEditor.TerrainEditSession ActiveEditSession;
+
+        /// <summary>
         /// 近景のチャンクで、2D の地図と同じ街路を立体の道路（車道・縁石・側溝・歩道・標示）にし、その下の地形を道路の高さへ下げるか。
         /// 地域探索では <c>RegionChunkStreamer</c> が起動引数 <c>-regionStreets</c> から決める。Unity での確認が済むまでは既定で切る。
         /// </summary>
@@ -398,6 +410,8 @@ namespace Vastcore.RegionMap
                 RegionStreetMeshData mesh = RegionStreetMesh.Build(streets, streetLevel, minEastM, minSouthM, sizeMeters, entrances);
                 if (mesh != null && mesh.TriangleCount > 0) chunk.Streets = mesh;
             }
+            if (LocalRockMesh && id.Ring == RegionChunkRing.Near)
+                chunk.LocalRockMesh = RegionLocalRockMeshData.Build(region, chunk);
             return chunk;
         }
 
@@ -471,13 +485,13 @@ namespace Vastcore.RegionMap
             {
                 WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
                 float baseH = SampleCoarseHeight(coarseHeight, coarse, qx, qy);
-                return DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed, coarseCell);
+                return DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed, coarseCell, region, applyEdit: false);
             }
             float HeightAt(double worldX, double worldY, float sampleCell)
             {
                 WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
                 float baseH = SampleCoarseHeight(coarseHeight, coarse, qx, qy);
-                float outside = DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed, coarseCell);
+                float outside = DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed, coarseCell, region);
                 // 共有辺の外側の標高も同じ川床・湖底にする（法線と色がチャンクの境目で揃う）
                 if (window != null)
                     RegionDetailBuilder.SampleWater(window, qx, qy, sampleCell, ref outside, out _, out _, out _, out _, out _);
@@ -485,8 +499,8 @@ namespace Vastcore.RegionMap
             }
             sampleDetailHeight = HeightAt;
             sampleOutside = (x, y) => HeightAt(minEastM + x * (double)cell, minSouthM + y * (double)cell, cell);
-            bool useState = RegionSurfaceState.Enabled && data.MesaContactHeight == null;
-            float[] bedrockHeights = useState && window != null ? new float[n * n] : height;
+            bool useState = (RegionSurfaceState.Enabled || MultilayerTerrain) && data.MesaContactHeight == null;
+            float[] bedrockHeights = useState && (window != null || ActiveEditSession != null) ? new float[n * n] : height;
             float step = RegionSurfaceState.StencilStepMeters;
             float stepRatio = step / cell;
             int stepCells = (int)Math.Round(stepRatio);
@@ -495,6 +509,7 @@ namespace Vastcore.RegionMap
             // entire bedrock stencil when it reads exact grid samples (8 m).
             int skipStart = haloOnly + (useState && exactGridStep ? stepCells : 1);
             int skipEnd = n - skipStart;
+            if (MidTerrain != null) MidTerrain.Warm(minEastM, minSouthM, sizeMeters);
 
             Parallel.For(0, n, y =>
             {
@@ -517,8 +532,9 @@ namespace Vastcore.RegionMap
                     int src = sx + sy * coarse;
                     area[idx] = coarseArea[src];
 
-                    float h = DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed, coarseCell);
-                    if (bedrockHeights != height) bedrockHeights[idx] = h;
+                    float h = DetailHeight(baseH, coarseHeight, coarse, qx, qy, worldX, worldY, seed, coarseCell, region);
+                    if (bedrockHeights != height)
+                        bedrockHeights[idx] = ActiveEditSession == null ? h : BedrockHeightAt(worldX,worldY);
                     if (window != null)
                     {
                         RegionWaterKind kind = RegionDetailBuilder.SampleWater(window, qx, qy, cell, ref h,
@@ -630,10 +646,26 @@ namespace Vastcore.RegionMap
 
                         WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
                         float erod = RegionSurfaceState.SampleErodibility(region, qx, qy);
-                        RegionSurfaceState st = RegionSurfaceState.EvaluateFromDerivatives(
-                            h0, slope, concavity, upslopeSlope,
-                            temp[i], moist[i], flow[i], riverThreshold,
-                            erod, erosionStrength, worldX, worldY, seed);
+                        RegionSurfaceState st;
+                        if (MultilayerTerrain)
+                        {
+                            float rMask = ReliefMask != null ? ReliefMask(worldX, worldY) : 1f;
+                            float cRamp = RegionNoise.Smooth(0f, 18f, h0);
+                            RegionMultilayerTerrain.Synthesize(
+                                h0, slope, concavity, upslopeSlope, 0f,
+                                temp[i], moist[i], flow[i], riverThreshold,
+                                erod, erosionStrength, rMask, cRamp,
+                                worldX, worldY, seed, out st, out _);
+                        }
+                        else
+                        {
+                            st = RegionSurfaceState.EvaluateFromDerivatives(
+                                h0, slope, concavity, upslopeSlope,
+                                temp[i], moist[i], flow[i], riverThreshold,
+                                erod, erosionStrength, worldX, worldY, seed);
+                        }
+                        TerrainEditor.TerrainEditSession editOverlay = ActiveEditSession;
+                        if (editOverlay != null) editOverlay.ApplyOverlaySurface(worldX, worldY, ref st);
                         float qExp = RegionSurfaceState.QuantizeRock(st.Exposure);
                         exposure[i] = qExp;
                         soil[i] = st.Soil;
@@ -674,7 +706,19 @@ namespace Vastcore.RegionMap
                         float d0 = Math.Max(0f, y < n - 1 ? height[i + n] : sampleOutside(x, y + 1));
                         float sgx = (b0 - a0) / (2f * cell), sgy = (d0 - c0) / (2f * cell);
                         float slope = (float)Math.Sqrt(sgx * sgx + sgy * sgy);
-                        biome[i] = RegionGenerator.LandBiome(temp[i], moist[i], slope, height[i]);
+                        RegionBiome b = RegionGenerator.LandBiome(temp[i], moist[i], slope, height[i]);
+                        TerrainEditor.TerrainEditSession editOverlay = ActiveEditSession;
+                        if (editOverlay != null)
+                        {
+                            double wx = minEastM + x * cell;
+                            double wy = minSouthM + y * cell;
+                            if (editOverlay.TrySampleSurfaceAndVegetationMask(wx, wy, out float expDelta, out float soilDelta, out _, out _))
+                            {
+                                if (expDelta >= 0.35f) b = RegionBiome.Rock;
+                                else if (b == RegionBiome.Rock && soilDelta >= 0.25f) b = RegionBiome.Grassland;
+                            }
+                        }
+                        biome[i] = b;
                     }
                 }
             }
@@ -872,6 +916,29 @@ namespace Vastcore.RegionMap
         /// <summary>約 8 m 格子の中間層（試作、DS-017 6 節）。null（既定）で今までの地形のまま。地域ごとに作る。</summary>
         internal static RegionMidTerrain MidTerrain;
 
+        /// <summary>案A（VGS-007）：勾配引き継ぎ型の多段侵食フィルター。既定は false（現行と完全一致）。</summary>
+        internal static bool ErosionFilter;
+
+        /// <summary>地形C（VGS-026）：多層地形（地層の走向・傾斜・褶曲・硬度差＋岩盤/崩積/表土の単一合成）。既定は false。</summary>
+        internal static bool MultilayerTerrain;
+
+        /// <summary>地形D（VGS-026）：露出した硬岩のみ節理方向で立体化する局所岩盤メッシュ。既定は false。</summary>
+        internal static bool LocalRockMesh;
+
+        /// <summary>VGS-026 単色陰影比較モード：材質・草・散布物を外し、地形とDの岩盤構造のみ中性無彩色で描画。既定は false。</summary>
+        internal static bool MonochromeComparison;
+
+        /// <summary>VGS-026 比較撮影入口から地形モードを明示切替・復帰するための公開ヘルパー。</summary>
+        public static void SetComparisonMode(bool erosionFilter, bool multilayerTerrain, bool localRockMesh, bool monochromeComparison, float extraRelief = 1f)
+        {
+            ExtraRelief = extraRelief;
+            MidTerrain = null;
+            ErosionFilter = erosionFilter;
+            MultilayerTerrain = multilayerTerrain;
+            LocalRockMesh = localRockMesh;
+            MonochromeComparison = monochromeComparison;
+        }
+
         /// <summary>中間層が出発点にする形：広域の補間に、420 m・260 m の起伏だけを足したもの（細かい起伏と筋は入れない）。</summary>
         internal static float BaseShape(float[] coarseHeight, int coarse, float qx, float qy, double worldX, double worldY, uint seed)
         {
@@ -887,7 +954,7 @@ namespace Vastcore.RegionMap
         /// 山の斜面に黒い段の線として見えていた。2026-12-20 探索 v1 の K1）。
         /// </summary>
         internal static float DetailHeight(float baseH, float[] coarseHeight, int coarse, float qx, float qy,
-            double worldX, double worldY, uint seed, float coarseCell)
+            double worldX, double worldY, uint seed, float coarseCell, RegionData region = null, bool applyEdit = true)
         {
             if (baseH <= 0f) return baseH;
             // 中間層の試作（既定は null）。町・空港・幹線の周りは今の式のまま混ぜる
@@ -902,6 +969,9 @@ namespace Vastcore.RegionMap
             float fineAmp = (0.4f + 0.04f * localRelief) * coastRamp;
             if (ExtraRelief > 0f) fineAmp *= 1f - ExtraRelief * GullyReplacesFine;
             float height = baseH + amp * BroadShape(worldX, worldY, seed) + fineAmp * fine;
+            float mlSlope = 0f, mlConcavity = 0f, mlUpslope = 0f, mlSediment = 0f;
+            float reliefMaskVal = ReliefMask != null ? ReliefMask(worldX, worldY) : 1f;
+            bool useErosion = ErosionFilter || MultilayerTerrain;
             // 探索版の起伏（-terrainRelief）。既定は 0 で変えない。
             // 山（隣の粗いマスとの差 localRelief が約 80 m 超）は既に起伏が足りていて急なので足さず、のっぺりした丘
             // （10〜70 m）に中くらい（約 260 m 波長）と細かい（約 28 m 波長）の凹凸を足す。山にも細かい凹凸は同じだけ足す。町の平地（約 10 m）は変えない。
@@ -913,18 +983,20 @@ namespace Vastcore.RegionMap
                 float nearHills = RegionNoise.Smooth(BroadReliefFrom, BroadReliefFull,
                     SampleBroadRelief(coarseHeight, coarse, qx, qy, worldX, worldY, seed));
                 float hillIn = ExtraRelief * coastRamp * Math.Max(RegionNoise.Smooth(HillReliefFrom, HillReliefFull, localRelief), nearHills);
-                if (hillIn > 0f && ReliefMask != null) hillIn *= ReliefMask(worldX, worldY);
+                if (hillIn > 0f) hillIn *= reliefMaskVal;
                 float mountain = RegionNoise.Smooth(HillReliefFadeFrom, HillReliefFadeTo, localRelief);
                 float mesoAmp = hillIn * (1f - mountain) * HillMesoM;
                 if (hillIn > 0f)
+                {
+                    float hummockScale = useErosion ? (1f - RegionNoise.Smooth(25f, 70f, localRelief)) : (1f - MountainFineCut * mountain);
                     height += mesoAmp * Meso(worldX, worldY, seed) +
-                              hillIn * (1f - MountainFineCut * mountain) * HillFineM * Hummock(RegionNoise.FbmTurned((float)(worldX / 28.0), (float)(worldY / 28.0), 1, seed + 216u));
+                              hillIn * hummockScale * HillFineM * Hummock(RegionNoise.FbmTurned((float)(worldX / 28.0), (float)(worldY / 28.0), 1, seed + 216u));
+                }
                 // 侵食の筋：斜面を下る向きに伸びる谷を刻む（Clay John・runevision の erosion noise の考え方）。
                 // こぶのノイズだけだと、こぶの間に水の抜けない窪みが散らばり卵ケースのように見える
                 // （品質の盤 terrain.relief.drainage・VCQ-017。本人の所見「山岳地帯など自然地形の風景がしょぼすぎる」）。
                 // 谷は斜面の向きに沿って一定なので、下流へつながったまま窪みを作らない。平らな所（斜面 3° 未満）には刻まない。
-                float gullyIn = ExtraRelief * coastRamp;
-                if (gullyIn > 0f && ReliefMask != null) gullyIn *= ReliefMask(worldX, worldY);
+                float gullyIn = ExtraRelief * coastRamp * reliefMaskVal;
                 if (gullyIn > 0f && GullyM > 0f)
                 {
                     // 向きは前後 24 m の差で取る（細かい起伏で向きが回ると、筋が渦を巻く）
@@ -938,27 +1010,52 @@ namespace Vastcore.RegionMap
                     float gx = (float)((hxp - hxm) / (2.0 * d)), gy = (float)((hyp - hym) / (2.0 * d));
                     // 谷底（くぼんだ所）は両側の筋がぶつかって窪みになるので、土砂が埋めたように筋を消す
                     float concave = (float)((hxp + hxm + hyp + hym - 4f * h0) / (d * d));
+                    mlConcavity = concave;
                     gullyIn *= 1f - RegionNoise.Smooth(0f, GullyValleyFade, concave);
                     float slope = (float)Math.Sqrt(gx * gx + gy * gy);
+                    mlSlope = slope;
+                    mlUpslope = slope;
                     if (slope > 1e-4f)
                     {
-                        float ux = gx / slope, uy = gy / slope;
-                        // 筋の深さは、筋に沿って下る間に変わる量が斜面の下りより小さくなるよう斜面に比例させる
-                        // （そうしないと谷底に水の抜けない窪みができる）。上限は GullyM
-                        float wave2 = GullyWaveM * 0.42f, wave3 = GullyWaveM * 0.18f;
-                        float a1 = Math.Min(GullyM, GullySlopeK * slope * GullyWaveM);
-                        float a2 = Math.Min(GullyFine2 * GullyM, GullySlopeK * slope * wave2);
-                        float a3 = Math.Min(GullyFine3 * GullyM, GullySlopeK * slope * wave3);
-                        float g1 = Gullies(worldX, worldY, ux, uy, GullyWaveM, seed + 231u);
-                        float g2 = Gullies(worldX, worldY, ux, uy, wave2, seed + 232u);
-                        float g3 = a3 > 0.05f ? Gullies(worldX, worldY, ux, uy, wave3, seed + 233u) : 1f;
-                        // 谷底を V 字に、尾根を丸く（cos の谷側を深く）
-                        height += gullyIn * (a1 * Valley(g1) + a2 * Valley(g2) + a3 * Valley(g3));
+                        if (useErosion)
+                        {
+                            RegionErosionFilter.Evaluate(worldX, worldY, gx, gy, seed, out float erosionDelta, out float sedM);
+                            height += gullyIn * erosionDelta;
+                            mlSediment = gullyIn * sedM;
+                        }
+                        else
+                        {
+                            float ux = gx / slope, uy = gy / slope;
+                            // 筋の深さは、筋に沿って下る間に変わる量が斜面の下りより小さくなるよう斜面に比例させる
+                            // （そうしないと谷底に水の抜けない窪みができる）。上限は GullyM
+                            float wave2 = GullyWaveM * 0.42f, wave3 = GullyWaveM * 0.18f;
+                            float a1 = Math.Min(GullyM, GullySlopeK * slope * GullyWaveM);
+                            float a2 = Math.Min(GullyFine2 * GullyM, GullySlopeK * slope * wave2);
+                            float a3 = Math.Min(GullyFine3 * GullyM, GullySlopeK * slope * wave3);
+                            float g1 = Gullies(worldX, worldY, ux, uy, GullyWaveM, seed + 231u);
+                            float g2 = Gullies(worldX, worldY, ux, uy, wave2, seed + 232u);
+                            float g3 = a3 > 0.05f ? Gullies(worldX, worldY, ux, uy, wave3, seed + 233u) : 1f;
+                            // 谷底を V 字に、尾根を丸く（cos の谷側を深く）
+                            height += gullyIn * (a1 * Valley(g1) + a2 * Valley(g2) + a3 * Valley(g3));
+                        }
                     }
                 }
             }
             height = Math.Max(0.1f, height);
-            return midShare > 0f ? height + (midHeight - height) * midShare : height;
+            if (MultilayerTerrain && region != null)
+            {
+                SampleGroundClimate(region, worldX, worldY, seed, qx, qy, out float mlTemp, out float mlMoist, out float mlFlow);
+                float erod = RegionSurfaceState.SampleErodibility(region, qx, qy);
+                float riverThresh = RegionGenerator.RiverThreshold(region);
+                height = RegionMultilayerTerrain.Synthesize(
+                    height, mlSlope, mlConcavity, mlUpslope, mlSediment,
+                    mlTemp, mlMoist, mlFlow, riverThresh,
+                    erod, region.Spec.ErosionStrength, reliefMaskVal, coastRamp,
+                    worldX, worldY, seed, out _, out _);
+            }
+            float resolved = midShare > 0f ? height + (midHeight - height) * midShare : height;
+            TerrainEditor.TerrainEditSession editSession = applyEdit ? ActiveEditSession : null;
+            return editSession != null ? editSession.ApplyOverlayHeight(worldX, worldY, resolved) : resolved;
         }
 
         // 全距離で同じ位置を歪めて双三次で読む。流量の尖った値が格子状の緑の塊にならないようにする（VCQ-001）。
@@ -988,7 +1085,7 @@ namespace Vastcore.RegionMap
             Func<double, double, float> heightAt = (worldX, worldY) =>
             {
                 WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
-                return DetailHeight(SampleCoarseHeight(region.Height, coarse, qx, qy), region.Height, coarse, qx, qy, worldX, worldY, seed, coarseCell);
+                return DetailHeight(SampleCoarseHeight(region.Height, coarse, qx, qy), region.Height, coarse, qx, qy, worldX, worldY, seed, coarseCell, region);
             };
             sampleOutside = (x, y) => heightAt(minEastM + x * (double)cell, minSouthM + y * (double)cell);
             sampleDetailHeight = (east, south, _) => heightAt(east, south);
@@ -1005,7 +1102,7 @@ namespace Vastcore.RegionMap
             {
                 WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
                 float ground = DetailHeight(SampleCoarseHeight(region.Height, coarse, qx, qy), region.Height, coarse, qx, qy,
-                    worldX, worldY, seed, coarseCell);
+                    worldX, worldY, seed, coarseCell, region);
                 if (window != null && !window.Empty)
                     RegionDetailBuilder.SampleWater(window, qx, qy, nearCell, ref ground, out _, out _, out _, out _, out _);
                 return Math.Max(0f, ground);
@@ -1014,6 +1111,9 @@ namespace Vastcore.RegionMap
             float[] groundSlope = data.FarGroundSlope = new float[n * n];
             for (int i = 0; i < groundSlope.Length; i++) groundSlope[i] = float.NaN;
             bool useStateFar = RegionSurfaceState.Enabled;
+            Func<double,double,float> materialHeight = heightAt;
+            if (useStateFar && ActiveEditSession != null)
+                materialHeight = new RegionDetailGroundSampler(region).UneditedHeightAt;
             if (useStateFar)
             {
                 data.Exposure = new float[n * n];
@@ -1021,6 +1121,7 @@ namespace Vastcore.RegionMap
                 data.Debris = new float[n * n];
                 data.Wetness = new float[n * n];
             }
+            if (MidTerrain != null) MidTerrain.Warm(minEastM, minSouthM, sizeMeters);
             Parallel.For(0, n, y =>
             {
                 float gy = (float)((minSouthM + y * (double)cell) / coarseCell - 0.5);
@@ -1032,7 +1133,7 @@ namespace Vastcore.RegionMap
                     double worldX = minEastM + x * (double)cell;
                     WarpDetailPoint(worldX, worldY, coarseCell, seed, out float qx, out float qy);
                     float baseH = SampleCoarseHeight(region.Height, coarse, qx, qy);
-                    float h = DetailHeight(baseH, region.Height, coarse, qx, qy, worldX, worldY, seed, coarseCell);
+                    float h = DetailHeight(baseH, region.Height, coarse, qx, qy, worldX, worldY, seed, coarseCell, region);
                     data.Height[idx] = h;
                     float ground = h;
                     SampleGroundClimate(region, worldX, worldY, seed, qx, qy,
@@ -1056,13 +1157,17 @@ namespace Vastcore.RegionMap
                     data.Area[idx] = region.Area[src];
                     if (useStateFar && h > 0f && data.LakeDepth[idx] <= 0f)
                     {
-                        RegionSurfaceState st = RegionSurfaceState.EvaluateAt(region, worldX, worldY, heightAt, out _);
+                        RegionSurfaceState st = RegionSurfaceState.EvaluateAt(region, worldX, worldY, materialHeight, out _);
+                        TerrainEditor.TerrainEditSession editOverlay = ActiveEditSession;
+                        if (editOverlay != null) editOverlay.ApplyOverlaySurface(worldX, worldY, ref st);
                         float qExp = RegionSurfaceState.QuantizeRock(st.Exposure);
                         data.Exposure[idx] = qExp;
                         data.Soil[idx] = st.Soil;
                         data.Debris[idx] = st.Debris;
                         data.Wetness[idx] = st.Wetness;
-                        data.Biome[idx] = RegionGenerator.LandBiomeWithExposure(data.Temperature[idx], data.Moisture[idx], h, qExp);
+                        // Use the same pre-edit climate elevation as the detail rings.
+                        float climateHeight = editOverlay == null ? h : materialHeight(worldX,worldY);
+                        data.Biome[idx] = RegionGenerator.LandBiomeWithExposure(data.Temperature[idx], data.Moisture[idx], climateHeight, qExp);
                     }
                     else if (ground <= 0f) data.Biome[idx] = RegionBiome.Ocean;
                     else if (data.LakeDepth[idx] > 0f) data.Biome[idx] = RegionBiome.Lake;

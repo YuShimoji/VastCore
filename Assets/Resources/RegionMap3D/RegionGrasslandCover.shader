@@ -207,11 +207,49 @@ Shader "Vastcore/RegionGrasslandCover"
             }
             #endif
 
+            // 掘って地面が無くなった所（RegionDigSite）。値は掘った縁までの距離（-1〜1 m を 0〜1 に）。掘れる場所が無ければ rect.w は 0
+            TEXTURE2D(_RegionDigMask);
+            SAMPLER(sampler_RegionDigMask);
+            float4 _RegionDigMaskRect;
+
+            bool GrasslandDugAway(float3 rootWS, float margin)
+            {
+                if (_RegionDigMaskRect.w < 0.5) return false;
+                float2 uv = float2(rootWS.x - _RegionDigMaskRect.x, _RegionDigMaskRect.y - rootWS.z) * _RegionDigMaskRect.z;
+                if (any(uv < 0.0) || any(uv > 1.0)) return false;
+                return SAMPLE_TEXTURE2D_LOD(_RegionDigMask, sampler_RegionDigMask, uv, 0).r < 0.5 + 0.5 * margin;
+            }
+
             Varyings Vert(Attributes input)
             {
                 float3 root = input.rootAndLayer.xyz;
                 float3 offset = input.positionOS.xyz - root;
                 float3 rootWS = TransformObjectToWorld(root);
+                // 幅のある草の束は、穴の上へ張り出さないように縁から離す。細い葉は縁まで残す
+                float digMargin = 0.05;
+                #if defined(GRASSLAND_TUSSOCKS)
+                if (input.tussock.z > 0.2) digMargin = 0.9;
+                #endif
+                if (GrasslandDugAway(rootWS, digMargin))
+                {
+                    // 1 点につぶして描かない（根が同じ頂点は同じ答えになるので、葉が伸びて残らない）
+                    Varyings gone = (Varyings)0;
+                    gone.positionCS = float4(0.0, 0.0, -10.0, 1.0);
+                    return gone;
+                }
+                #if defined(GRASSLAND_TUSSOCKS)
+                bool looseBlade = input.tussock.z < 0.2;
+                #else
+                bool looseBlade = true;
+                #endif
+                // 細い葉は 1 つの根から数十 cm 離れて生えるので、葉そのものの位置でも調べる（穴の上に浮いて残らない）。
+                // 高い所ほど余白を広げるので、根元が消えて先だけ残ることはない。NaN の頂点を持つ三角形は描かれない
+                if (looseBlade && GrasslandDugAway(TransformObjectToWorld(input.positionOS.xyz), min(0.95, 0.12 + max(0.0, offset.y))))
+                {
+                    Varyings cut = (Varyings)0;
+                    cut.positionCS = asfloat(0x7fc00000u).xxxx;
+                    return cut;
+                }
                 float eyeDistance = distance(rootWS, _WorldSpaceCameraPos);
                 offset += GrasslandWindBend(rootWS, offset.y, eyeDistance);
                 float layer = input.rootAndLayer.w;

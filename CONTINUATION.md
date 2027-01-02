@@ -40,6 +40,8 @@ prop の見た目は種類ごとに問わず、[DS-018](docs/02_design/PROP_AUTO
 
 ## 次の一手
 
+- MapEditor（2027-01-02）　生成結果と規則を地図から直す。VTE-001〜[004](board/cards/VTE-004.md) 検収済（ab402b01、受入297a7945）。Seed 49で地形・地質・個体・植生のUI/JSON往復、草だけ取消、親セル由来の個体上書き・描画・衝突を非表示で確認。旧座標IDは再検索。Work Hub→実Editorを別デスクトップで自動操作、D:\AI-Runs\VastCore\quality\VTE-004-scene\final.json（Rev26、24命令）再読込。2区画・植生の描画はCLIで本番部品を接続。seated→finalで草復帰、倍率1.65取消前後は同画、岩の段状反復・浮き疑い、道保護は一部。音声peak 0、前面差171/37471で原因不明。写し・配置復元、visual返却済。再開は盤再照合→[VAD-001](board/cards/VAD-001.md)再取得（4d55ab3bをa751819dで差戻し、非kitの影切替を描画要求・許容差に含め原依頼出典照合）→独立受入後に[005 診断](board/cards/VTE-005.md)取得、[VC-013](board/cards/VC-013.md)のみgui解除978469a5、対話取得8d935021、他GPU>1%で返却c8a108c5。strict可時に再取得し通常Player無音・前面不変・3周計測。005とVC-013受入後に[006 通常探索](board/cards/VTE-006.md)で4視点・往復・再降下・再起動を[3方式で実測](scripts/quality/vte_benchmark_contract.json) → [007 独立比較](board/cards/VTE-007.md)。林縁、曲面店舗の増築、机と固定小物は転用候補。空白・支持・隣接を再評価し、原型編集はProp Studioに残す。全域既定は維持。
+
 - **最優先：地表の作り直し（2026-12-23 本人依頼）**。[DS-017 7節](docs/02_design/TERRAIN_SURFACE_COVER_DESIGN.md)の設計を、[VGS-001〜021](board/cards/VGS-001.md) の順（依存で決まる）に `recordinator board next` で取って進める。先頭は VGS-001・002 と VCQ-007。名所 LOC-003〜010 は最初の場所の自動判定（VGS-014）の後。全体の区切り A〜E は [SP-021](docs/02_design/REGION_MAP_EXPLORATION_SPEC.md) 4.4節。
 - prop の自動判定（DS-018）: [VPR-014〜017](board/cards/VPR-014.md)。014 が草原・地表の区切りの前提なので先に取る。
 - 探索 v1（[計画](docs/haiku/EXPLORATION_PLAN.md)）：順2〜4 済み。2026-12-20 の所見を完了条件 K1〜K8 にし、通し試験（`./scripts/exploration-player.ps1 -Mode smoke`）が着地ごとに合否を出す。K6 水中の遺構・K7 バギーは合格、K1〜K5・K8 は不合格（値と次の手は計画の表）。Haiku は HK-VC-106〜108。本人は `-Mode play` の一巡と、起伏の試し（`-Relief`）の採否。

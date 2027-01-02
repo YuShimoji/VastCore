@@ -38,6 +38,7 @@ namespace Vastcore.RegionMap
         public float TiltDeg;
         public float TiltAzimuthDeg;
         public uint VariantHash;
+        public int ParentCellX, ParentCellZ;
     }
 
     /// <summary>
@@ -52,6 +53,20 @@ namespace Vastcore.RegionMap
         private readonly uint _seed;
         private readonly float _riverThreshold;
         private readonly float _slopeStep;
+        private readonly TerrainEditor.TerrainEditSession _local;
+        private readonly bool _hasSurfaceEdits;
+        internal RegionDetailGroundSampler ForSession(TerrainEditor.TerrainEditSession edit) =>
+            new RegionDetailGroundSampler(_region,_slopeStep,edit);
+
+        private RegionDetailGroundSampler(RegionData region,float step,TerrainEditor.TerrainEditSession edit)
+            : this(region,step)
+        {
+            _local=edit;
+            _hasSurfaceEdits=edit.Document.Commands.Exists(c=>c.Enabled &&
+                (c.Kind==TerrainEditor.TerrainEditOperationKind.GeologicalLedge ||
+                 c.Kind==TerrainEditor.TerrainEditOperationKind.Sculpt ||
+                 c.Kind==TerrainEditor.TerrainEditOperationKind.SoilDebris));
+        }
 
         /// <param name="slopeStepM">勾配を測る差分の間隔（近景のチャンクの格子 2 m に合わせる）。</param>
         public RegionDetailGroundSampler(RegionData region, float slopeStepM = 2f)
@@ -64,16 +79,25 @@ namespace Vastcore.RegionMap
             _slopeStep = Math.Max(0.5f, slopeStepM);
         }
 
+        internal float UneditedHeightAt(double eastM, double southM)
+        {
+            RegionChunkBuilder.WarpDetailPoint(eastM, southM, _coarseCell, _seed, out float qx, out float qy);
+            return Math.Max(0f, Height(qx, qy, eastM, southM, applyEdit: false));
+        }
+
         public float HeightAt(double eastM, double southM)
         {
             RegionChunkBuilder.WarpDetailPoint(eastM, southM, _coarseCell, _seed, out float qx, out float qy);
             return Math.Max(0f, Height(qx, qy, eastM, southM));
         }
 
-        private float Height(float qx, float qy, double eastM, double southM)
+        private float Height(float qx, float qy, double eastM, double southM, bool applyEdit = true)
         {
             float baseH = RegionChunkBuilder.SampleCoarseHeight(_region.Height, _coarse, qx, qy);
-            return RegionChunkBuilder.DetailHeight(baseH, _region.Height, _coarse, qx, qy, eastM, southM, _seed, _coarseCell);
+            bool local = _local != null;
+            float h = RegionChunkBuilder.DetailHeight(baseH, _region.Height, _coarse, qx, qy, eastM, southM, _seed, _coarseCell,
+                local || !applyEdit || RegionChunkBuilder.ActiveEditSession != null ? _region : null, applyEdit && !local);
+            return applyEdit && _hasSurfaceEdits ? _local.ApplyOverlayHeight(eastM,southM,h) : h;
         }
 
         public bool TrySample(double eastM, double southM, out RegionGroundSample sample)
@@ -98,6 +122,24 @@ namespace Vastcore.RegionMap
             float m = RegionChunkBuilder.SampleCoarseBilinear(_region.Moisture, _coarse, qx, qy);
             RegionBiome biome = RegionGenerator.LandBiome(t, m, slope, height);
             float grass = RegionBiomeSurface.BiomeVegetationFactor(biome, m, t);
+
+            TerrainEditor.TerrainEditSession editOverlay = _local ?? RegionChunkBuilder.ActiveEditSession;
+            if ((_local == null || _hasSurfaceEdits) && editOverlay != null &&
+                editOverlay.TrySampleSurfaceAndVegetationMask(eastM, southM, out float expDelta, out float soilDelta, out _, out float vegMul))
+            {
+                if (expDelta >= 0.35f)
+                {
+                    biome = RegionBiome.Rock;
+                    grass = 0f; // Match the exposed-rock biome and harvest exclusion.
+                }
+                else if (biome == RegionBiome.Rock && soilDelta >= 0.25f)
+                {
+                    biome = RegionBiome.Grassland;
+                    grass = RegionBiomeSurface.BiomeVegetationFactor(biome, m, t);
+                }
+                // Local density is applied once to stable candidates after the ecology pass.
+                grass = RegionNoise.Clamp01(grass * (_local==null ? vegMul : 1));
+            }
 
             sample.Height = height;
             sample.Slope = slope;
@@ -216,7 +258,7 @@ namespace Vastcore.RegionMap
         /// ストリーミングのチャンク1つ分。位置の判定は地域の細部関数（隣のチャンクと同じ値）、高さはチャンクのメッシュ、
         /// 舗装・水の除外はチャンクの格子で行う（街の舗装は地図の色から作るため、地域の関数には無い）。
         /// </summary>
-        public static RegionEcologyInstance[] ForChunk(RegionChunkData chunk, RegionEcologyWorld world)
+        public static RegionEcologyInstance[] ForChunk(RegionChunkData chunk, RegionEcologyWorld world, TerrainEditor.TerrainEditSession edits=null)
         {
             if (chunk == null || world == null || chunk.TerrainData == null) return Array.Empty<RegionEcologyInstance>();
             RegionBiomeEcologyProfile profile = world.Profile;
@@ -226,7 +268,7 @@ namespace Vastcore.RegionMap
             if (!profile.Covers(surface) && !profile.Covers(chunk.PrimaryBiome)) return Array.Empty<RegionEcologyInstance>();
 
             RegionEcologyInstance[] all = Build(world.Ground, profile, ring, chunk.MinEastM, chunk.MinSouthM,
-                chunk.MinEastM + chunk.SizeMeters, chunk.MinSouthM + chunk.SizeMeters, world.Seed);
+                chunk.MinEastM + chunk.SizeMeters, chunk.MinSouthM + chunk.SizeMeters, world.Seed, edits);
             RegionData data = chunk.TerrainData;
             int n = chunk.Resolution;
             var kept = new List<RegionEcologyInstance>(all.Length);
@@ -336,11 +378,41 @@ namespace Vastcore.RegionMap
         }
 
         public static RegionEcologyInstance[] Build(IRegionGroundSampler ground, RegionBiomeEcologyProfile profile,
-            RegionChunkRing ring, double minEast, double minSouth, double maxEast, double maxSouth, uint worldSeed)
+            RegionChunkRing ring, double minEast, double minSouth, double maxEast, double maxSouth, uint worldSeed,
+            TerrainEditor.TerrainEditSession edits=null)
+        {
+            var output=BuildLayers(ground,profile,ring,minEast,minSouth,maxEast,maxSouth,worldSeed,profile.Layers);
+            if(edits==null) return output;
+            // Recompute using the same world grid. Only the targeted layer inside the rectangle changes.
+            foreach(var cmd in edits.Document.Commands)
+            {
+                if(!cmd.Enabled || cmd.Kind!=TerrainEditor.TerrainEditOperationKind.VegetationMask ||
+                    cmd.RuleId!=profile.Id || cmd.GetStringParam("populationLayer","")=="") continue;
+                var b=cmd.Bounds;
+                if(b.MaxEastM<minEast || b.MinEastM>maxEast || b.MaxSouthM<minSouth || b.MinSouthM>maxSouth) continue;
+                int index=profile.Layers.FindIndex(l=>l.Id==cmd.GetStringParam("populationLayer",""));
+                if(index<0) continue;
+                var layers=new List<RegionEcologyLayer>(profile.Layers);
+                layers[index]=layers[index].CopyForEdit();
+                TerrainEditor.TerrainEditSession.ApplyRule(layers[index],cmd);
+                var revised=BuildLayers(ground,profile,ring,Math.Max(minEast,b.MinEastM),Math.Max(minSouth,b.MinSouthM),
+                    Math.Min(maxEast,b.MaxEastM),Math.Min(maxSouth,b.MaxSouthM),worldSeed,layers);
+                bool Inside(RegionEcologyInstance p)=>p.Layer==index && p.East>=b.MinEastM && p.East<b.MaxEastM &&
+                    p.South>=b.MinSouthM && p.South<b.MaxSouthM;
+                var merged=new List<RegionEcologyInstance>();
+                foreach(var p in output) if(!Inside(p)) merged.Add(p);
+                foreach(var p in revised) if(Inside(p)) merged.Add(p);
+                output=merged.ToArray();
+            }
+            return output;
+        }
+
+        private static RegionEcologyInstance[] BuildLayers(IRegionGroundSampler ground, RegionBiomeEcologyProfile profile,
+            RegionChunkRing ring, double minEast, double minSouth, double maxEast, double maxSouth, uint worldSeed,
+            List<RegionEcologyLayer> layers)
         {
             if (ground == null) throw new ArgumentNullException("ground");
             if (profile == null) throw new ArgumentNullException("profile");
-            List<RegionEcologyLayer> layers = profile.Layers;
             int last = -1;
             for (int i = 0; i < layers.Count; i++)
                 if (RegionBiomeEcologyProfile.InRing(layers[i], ring)) last = i;
@@ -454,6 +526,7 @@ namespace Vastcore.RegionMap
                             Scale = cand.Scale,
                             TiltDeg = layer.MaxTiltDeg * tiltU * tiltU,
                             TiltAzimuthDeg = 360f * RegionNoise.Hash01(cand.Ix, cand.Iz, cand.Seed + 6u),
+                            ParentCellX = cand.Ix, ParentCellZ = cand.Iz,
                             VariantHash = RegionNoise.Hash(cand.Ix, cand.Iz, cand.Seed + 7u),
                         });
                     }

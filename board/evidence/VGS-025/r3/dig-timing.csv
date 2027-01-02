@@ -1,0 +1,4 @@
+voxel 0.25 m, size 48 m, bricks 180, density 23.6 MB
+edits,bricks,triangles,worker_ms,upload_ms,collider_ms,seen_ms,solid_ms
+1,12,20782,66.37,0.77,0.20,67.96,70.37
+5,16,33726,83.49,1.25,0.14,155.07,156.99

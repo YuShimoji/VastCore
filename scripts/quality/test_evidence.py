@@ -24,6 +24,23 @@ class EvidenceTests(unittest.TestCase):
     def stage(self, **inputs):
         return ev.Stage(self.args, self.root, "layout", inputs, [self.file], "capture")
 
+    def test_detail_rejects_changed_inputs_missing_evidence_and_boundary_leaks(self):
+        inputs = dict(seed=49, views=[dict(id="foot")])
+        with self.assertRaises(ValueError):
+            ev.check_detail_pair(inputs, inputs, self.file)
+        rows = [dict(layer=k, inside=k!="tree", normal=1, detail=int(k=="tree"), restored=1)
+                for k in ("tussock", "outcrop", "tree")]
+        def save():
+            self.file.write_text(json.dumps([dict(view="foot", rows=rows)]))
+        save()
+        ev.check_detail_pair(inputs, inputs, self.file)
+        with self.assertRaises(ValueError):
+            ev.check_detail_pair(inputs, dict(inputs, seed=50), self.file)
+        rows[-1]["detail"] = 0
+        save()
+        with self.assertRaises(ValueError):
+            ev.check_detail_pair(inputs, inputs, self.file)
+
     def test_probe_ignores_build_revision_but_tracks_terrain_settings(self):
         dll = self.root / "QualityProbe.dll"
         cmd = ["dotnet", dll, "--seed", 9, "--grid", 1, "--out", self.root, "--commit", "abc1234"]

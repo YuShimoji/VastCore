@@ -244,13 +244,21 @@ namespace Vastcore.RegionMap
                 if(slope>.86f) continue;
                 float wet=Mathf.Clamp01(data.Moisture[index]);
                 float density=RegionOrchardGrass.PatchDensity(x+.5f,z+.5f,wet,slope,salt);
+                float editVegMul=1f;
+                var editOverlay=RegionChunkBuilder.ActiveEditSession;
+                if(editOverlay!=null)
+                {
+                    editVegMul=editOverlay.SampleVegetationDensityMultiplier(x+.5,z+.5);
+                    if(editVegMul<=.02f) continue;
+                    density*=editVegMul;
+                }
                 if(fringe)
                 {
                     if(slope>.6f || !(GrassAt(x-1.5,z+.5) || GrassAt(x+2.5,z+.5) ||
                         GrassAt(x+.5,z-1.5) || GrassAt(x+.5,z+2.5))) continue;
                     density*=Mathf.InverseLerp(.6f,.39f,slope);
                 }
-                float meadowShare=grain ? 1 : RegionBiomeSurface.MeadowShareAt(data,index);
+                float meadowShare=(grain ? 1 : RegionBiomeSurface.MeadowShareAt(data,index))*editVegMul;
                 int count=grain ? 36 : RegionMeadow.RootsPerCell;
                 for(int j=0;j<count;j++)
                 {

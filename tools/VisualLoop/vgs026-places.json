@@ -1,0 +1,233 @@
+{
+  "schema": "vastcore-vc018-handoff/1",
+  "card_id": "VGS-007",
+  "handoff_to": "VGS-026",
+  "frozen_at": "2027-01-01",
+  "code_rev": "5fada07c1e08df1b0ba4fbaef0c26e7488066ed5",
+  "relief": 1,
+  "resolution": 1024,
+  "modern": true,
+  "water": true,
+  "streets": true,
+  "terrain_modes": {
+    "A_current": {
+      "flags": "",
+      "description": "現行の通常起伏（RegionChunkBuilder.ErosionFilter=false）"
+    },
+    "B_erosion": {
+      "flags": "--erosion-filter",
+      "implementation_id": "VGS-007-OptA-RegionErosionFilter",
+      "status": "comparison_baseline_only",
+      "params": {
+        "Wave1": 110.0,
+        "Lacunarity": 0.45,
+        "Amplitude": 8.5,
+        "Gain": 0.48,
+        "SlopeK": 0.42,
+        "Stretch": 1.8,
+        "BranchGain": 1.25,
+        "CreaseEps": 0.04,
+        "FieldGain": 1.8,
+        "SedimentGain": 0.4
+      },
+      "description": "案A 勾配引き継ぎ型多段侵食フィルター（既定OFF、境界差0m、seed9 5地点累計12.9s・1チャンク中央36.6ms、窪み0.004・54°超0.007改善、VGS-006土砂出力可。単独tail未達のため比較用として凍結）"
+    }
+  },
+  "locations": {
+    "seed49": {
+      "seed": 49,
+      "map_xy": [
+        30.2,
+        77.5
+      ],
+      "world_m": {
+        "east": 77312.0,
+        "south": 198400.0
+      },
+      "relief_1km_m": 63.84,
+      "sharpness_probe_applicable": false,
+      "sharpness_reason": "1kmブロック起伏63.8m < 200m適用下限（実断面と傾斜分布で比較）",
+      "sections": [
+        {
+          "axis": "EW",
+          "south_m": 198400.0,
+          "east_range_m": [
+            77200.0,
+            77392.0
+          ]
+        },
+        {
+          "axis": "NS",
+          "east_m": 77312.0,
+          "south_range_m": [
+            198384.0,
+            198512.0
+          ]
+        }
+      ],
+      "poses": [
+        {
+          "id": "foot",
+          "east_m": 77312,
+          "south_m": 198400,
+          "agl_m": 1.7,
+          "yaw_deg": 270,
+          "pitch_deg": 22,
+          "fov_deg": 55
+        },
+        {
+          "id": "slope",
+          "east_m": 77312,
+          "south_m": 198400,
+          "agl_m": 1.7,
+          "yaw_deg": 195,
+          "pitch_deg": 4,
+          "fov_deg": 55
+        },
+        {
+          "id": "ridge",
+          "east_m": 77312,
+          "south_m": 198400,
+          "agl_m": 3.0,
+          "yaw_deg": 0,
+          "pitch_deg": 2,
+          "fov_deg": 55
+        },
+        {
+          "id": "border",
+          "east_m": 79020,
+          "south_m": 201216,
+          "agl_m": 6.0,
+          "yaw_deg": 90,
+          "pitch_deg": 12,
+          "fov_deg": 55
+        }
+      ],
+      "walk_route_m": [
+        [
+          77312,
+          198400
+        ],
+        [
+          77280,
+          198400
+        ],
+        [
+          77312,
+          198460
+        ],
+        [
+          77312,
+          198400
+        ]
+      ]
+    },
+    "seed38": {
+      "seed": 38,
+      "map_xy": [
+        33.5,
+        50.0
+      ],
+      "world_m": {
+        "east": 85760.0,
+        "south": 128000.0
+      },
+      "relief_1km_m": 80.96,
+      "sharpness_probe_applicable": false,
+      "sharpness_reason": "1kmブロック起伏81.0m < 200m適用下限（VPR-011既知回帰斜面、実断面と傾斜分布で比較）",
+      "sections": [
+        {
+          "axis": "EW",
+          "south_m": 128000.0,
+          "east_range_m": [
+            85660.0,
+            85860.0
+          ]
+        },
+        {
+          "axis": "NS",
+          "east_m": 85760.0,
+          "south_range_m": [
+            127900.0,
+            128100.0
+          ]
+        }
+      ],
+      "poses": [
+        {
+          "id": "foot",
+          "east_m": 85760,
+          "south_m": 128000,
+          "agl_m": 1.7,
+          "yaw_deg": 0,
+          "pitch_deg": 18,
+          "fov_deg": 55
+        },
+        {
+          "id": "slope",
+          "east_m": 85760,
+          "south_m": 128000,
+          "agl_m": 1.7,
+          "yaw_deg": 180,
+          "pitch_deg": 6,
+          "fov_deg": 55
+        },
+        {
+          "id": "ridge",
+          "east_m": 85760,
+          "south_m": 128000,
+          "agl_m": 3.0,
+          "yaw_deg": 90,
+          "pitch_deg": 4,
+          "fov_deg": 55
+        },
+        {
+          "id": "border",
+          "east_m": 86016,
+          "south_m": 128000,
+          "agl_m": 6.0,
+          "yaw_deg": 270,
+          "pitch_deg": 12,
+          "fov_deg": 55
+        }
+      ],
+      "walk_route_m": [
+        [
+          85760,
+          128000
+        ],
+        [
+          85810,
+          128000
+        ],
+        [
+          86016,
+          128000
+        ],
+        [
+          85760,
+          128000
+        ]
+      ]
+    }
+  },
+  "repro_commands": {
+    "build": "dotnet build tools/QualityProbe/QualityProbe.csproj -c Release -p:QpTfm=net10.0 -v q -nologo",
+    "seed9_current": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 9 --modern --water --streets --relief 1 --commit HEAD --sections --at \"16.57,28.10;84.62,27.91;16.66,71.21;25.02,73.34;69.17,65.07\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed9-current",
+    "seed9_optA": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 9 --modern --water --streets --relief 1 --commit HEAD --erosion-filter --sections --at \"16.57,28.10;84.62,27.91;16.66,71.21;25.02,73.34;69.17,65.07\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed9-optA",
+    "seed9_optB": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 9 --modern --water --streets --relief 1 --commit HEAD --mid --set Mid.MultiFlow=1 --sections --at \"16.57,28.10;84.62,27.91;16.66,71.21;25.02,73.34;69.17,65.07\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed9-optB",
+    "seed49_current": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 49 --modern --water --streets --relief 1 --commit HEAD --sections --at \"30.2,77.5\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed49-current",
+    "seed49_optA": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 49 --modern --water --streets --relief 1 --commit HEAD --erosion-filter --sections --at \"30.2,77.5\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed49-optA",
+    "seed49_optB": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 49 --modern --water --streets --relief 1 --commit HEAD --mid --set Mid.MultiFlow=1 --sections --at \"30.2,77.5\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed49-optB",
+    "seed38_current": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 38 --modern --water --streets --relief 1 --commit HEAD --sections --at \"33.50,50.00\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed38-current",
+    "seed38_optA": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 38 --modern --water --streets --relief 1 --commit HEAD --erosion-filter --sections --at \"33.50,50.00\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed38-optA",
+    "seed38_optB": "dotnet artifacts/quality-probe/bin/Release/net10.0/QualityProbe.dll --seed 38 --modern --water --streets --relief 1 --commit HEAD --mid --set Mid.MultiFlow=1 --sections --at \"33.50,50.00\" --out D:/AI-Runs/VastCore/ground-state/VGS-007/final/seed38-optB"
+  },
+  "real_dem_reference": {
+    "rigi_2m": "D:/AI-Runs/VastCore/dem/rigi/swissalti3d_2026_2679-1212_2_2056_5728.tif",
+    "matterhorn_2m": "D:/AI-Runs/VastCore/dem/matterhorn/swissalti3d_2024_2616-1091_2_2056_5728.tif",
+    "photo_aligned_gap_owner": "VCQ-026,VCQ-028"
+  },
+  "external_evidence_dir": "D:/AI-Runs/VastCore/ground-state/VGS-007",
+  "run_id": "f9e009b30db44e8491a931493315d132"
+}

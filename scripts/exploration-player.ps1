@@ -7,6 +7,7 @@ param(
   [ValidateSet('play', 'smoke', 'build')] [string]$Mode = 'play',
   [string]$Exe = '',
   [int]$Seed = 9,
+  [ValidatePattern('^\d+(\.\d+)?,\d+(\.\d+)?,\d+(\.\d+)?$')][string]$LocalDetail,
   [int]$Rounds = 3,
   # 一巡のあとに、生物群を替えて散らした地点へ降りて数えるだけの着地の数（完了条件 K1〜K5 の材料）
   [int]$Survey = 6,
@@ -46,6 +47,10 @@ $playerArgs += @('-regionWater', $(if ($NoWater) { 'false' } else { 'true' }))
 $playerArgs += @('-regionStreets', $(if ($NoStreets) { 'false' } else { 'true' }))
 if (-not $NoRelief) { $playerArgs += @('-terrainRelief', '1') }
 if ($NoWarmup) { $playerArgs += @('-noGraphicsWarmup') }
+if ($LocalDetail) {
+  if ($Mode -ne 'play') { throw 'Diagnostic detail must not enter smoke metrics' }
+  $playerArgs += @('-localDetail', $LocalDetail)
+}
 
 if ($Mode -eq 'play') {
   $p = Start-Process -FilePath $Exe -ArgumentList $playerArgs -PassThru

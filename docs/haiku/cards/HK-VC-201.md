@@ -1,6 +1,6 @@
 # HK-VC-201 品質の自動検査を回して、盤の変化を記録する
 
-Status: open
+Status: hold board/cards/HK-VC-201.md へ移した
 種類: 定型の検証
 基準: branch `codex/vc-development-readiness-20260711`（`docs/quality/` を含む commit 以降）
 大きさ: 読むファイル 3 本、15分以内の想定

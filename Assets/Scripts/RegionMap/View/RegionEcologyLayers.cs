@@ -352,21 +352,18 @@ namespace Vastcore.RegionMap
                             float d2 = dx * dx + dy * dy + dz * dz;
                             if (d2 > draw2) continue;
                             int asset = cell.Assets[i];
-                            float toLod1 = lod1Sq, toLod2 = lod2Sq;
-                            if (RegionFoliageKit.Enabled && Parts(l, asset) is { Lod1Sq: > 0f } own)
+                            AssetParts own=RegionFoliageKit.Enabled ? Parts(l,asset) : null;
+                            bool kit=own is { Lod1Sq: > 0f };
+                            float first=kit ? own.Lod1Sq : lod1Sq, second=kit ? own.Lod2Sq : lod2Sq;
+                            bool hasBoth=false;
+                            if(d2>first && d2>second)
                             {
-                                toLod1 = own.Lod1Sq;
-                                toLod2 = own.Lod2Sq;
-                                // 影は1段粗い形で、影が届く距離の個体だけを描く（インスタンス描画は個体を選別しないため）。
-                                if (layer.KeepOutM > 0f && d2 < KitShadowM * KitShadowM) Add((l << 17) | (asset << 2) | KitShadowLevel, pose);
+                                var candidate=own ?? Parts(l,asset);
+                                hasBoth=candidate.Lod1 is { Length: > 0 } && candidate.Lod2 is { Length: > 0 };
                             }
-                            int lod = d2 > toLod1 ? 1 : 0;
-                            if (lod == 1 && d2 > toLod2)
-                            {
-                                AssetParts candidate = Parts(l, asset);
-                                if (candidate.Lod1 is { Length: > 0 } && candidate.Lod2 is { Length: > 0 }) lod = 2;
-                            }
-                            int key = (l << 17) | (asset << 2) | lod;
+                            int key=RegionLocalDetail.Active.Request(l,asset,batch.MinEastM+cell.Poses[i].m03,
+                                batch.MinSouthM-cell.Poses[i].m23,d2,first,second,hasBoth,kit,layer.KeepOutM>0,out int shadow);
+                            if(shadow>=0) Add(shadow,pose);
                             Add(key, pose);
                             drawn++;
                         }
@@ -385,7 +382,7 @@ namespace Vastcore.RegionMap
                 Part[] lod = level == 2 ? parts.Lod2 :
                     far && parts.Lod1 != null && parts.Lod1.Length > 0 ? parts.Lod1 : parts.Lod0;
                 ShadowCastingMode shadows = level == KitShadowLevel ? ShadowCastingMode.ShadowsOnly
-                    : _profile.Layers[layer].KeepOutM > 0f && !far && !kit ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                    : RegionLocalDetail.ColourCasts(level, kit, _profile.Layers[layer].KeepOutM > 0f) ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 foreach (Part part in lod) Draw(camera, part, pair.Value, shadows);
             }
             LastDrawnInstances = drawn;
@@ -394,8 +391,7 @@ namespace Vastcore.RegionMap
         }
 
         /// <summary>葉束キットの影だけを描く段。影の届く 50 m に、低い日で外から伸びる分を足した距離まで。</summary>
-        private const int KitShadowLevel = 3;
-        private const float KitShadowM = 75f;
+        private const int KitShadowLevel = RegionLocalDetail.ShadowLevel;
 
         private void Add(int key, Matrix4x4 pose)
         {

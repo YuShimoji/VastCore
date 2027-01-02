@@ -70,6 +70,7 @@ namespace Vastcore.RegionMap.Editor
             rootVisualElement.style.paddingRight = 12;
             var header = new Toolbar();
             header.Add(new ToolbarButton(() => OpenEvidence(new Evidence { run = "work-hub/index.html" })) { text = "Work Hub を開く" });
+            header.Add(new ToolbarButton(RegionTerrainEditorWindow.OpenWindow) { text = "地形・地質エディター" });
             header.Add(new ToolbarButton(CreateGUI) { text = "台帳を再読込" });
             rootVisualElement.Add(header);
             message = new HelpBox("", HelpBoxMessageType.Info);

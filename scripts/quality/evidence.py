@@ -174,6 +174,22 @@ class Stage:
         return passed
 
 
+def check_detail_pair(left, right, path):
+    """Reject changed control inputs, missing evidence or a no-op detail run."""
+    if not left or not right or fingerprint(left) != fingerprint(right) or not path.is_file():
+        raise ValueError("incompatible local detail evidence")
+    views = json.loads(path.read_text(encoding="utf-8"))
+    if [v["view"] for v in views] != [v["id"] for v in left["views"]]:
+        raise ValueError("wrong camera set")
+    rows = [row for view in views for row in view["rows"]]
+    changed = {r["layer"] for r in rows if r["normal"] != r["detail"]}
+    if not changed.intersection({"tussock", "forb", "shrub"}) or not changed.intersection({"outcrop", "pebbles"}):
+        raise ValueError("no plant/rock contrast")
+    if not any(not r["inside"] for r in rows) or any(
+            r["normal"] != r["restored"] or r["detail"] != (0 if r["inside"] else r["normal"]) for r in rows):
+        raise ValueError("invalid local detail request")
+
+
 def inspect(directory):
     """JSON lines for milestone and handoff consumers. Never authorizes reuse."""
     paths = sorted(directory.rglob("evidence.json"))

@@ -1,6 +1,6 @@
 # HK-VC-004 scripts/ の道具を棚卸しする
 
-Status: open
+Status: hold board/cards/HK-VC-004.md へ移した
 種類: 調査
 基準: branch `codex/vc-development-readiness-20260711`（commit `0921218` 以降）
 大きさ: 44本の先頭だけを読む、30分以内の想定
