@@ -192,6 +192,7 @@
     "world.coverage.biome_dive"
    ],
    "cards": ["VPR-011"]
-  }
+  },
+    {"id": "C-20270103-1", "date": "2027-01-03", "words": "元のリファレンスと比べていまいち完成までに満たせていない要素や見え方があるはずです", "source": "Claude Code（チャット、各風景の報告画像）", "status": "open", "criteria": [], "cards": ["VAD-008"]}
  ]
 }

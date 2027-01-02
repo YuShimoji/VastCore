@@ -170,6 +170,34 @@ def layout_corr(a: Path, b: Path, box: list | None = None) -> float:
     return round(float(np.corrcoef(x, y)[0, 1]), 3)
 
 
+# Where the picture is wrong. Whole-image means hid an ultramarine sky and a lower half crushed to black
+# (Highland sky 74, Basalt 77% crushed, 2027-01-03) while the package was reported as achieved.
+REGION_FAR = 20.0     # CIE76 distance of a cell's mean colour from the same cell of the target
+REGION_CRUSHED = 0.25  # extra share of near-black pixels (L* < 10) in a cell
+REGION_ROWS, REGION_COLS = ("上", "中", "下"), ("左端", "左寄り", "右寄り", "右端")
+
+
+def _cells(path: Path, box: list | None = None) -> tuple[np.ndarray, np.ndarray]:
+    x = np.asarray(_open(path, box).resize((400, 300), Image.BOX), float) / 255
+    x = np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
+    xyz = x @ np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]]).T
+    xyz = xyz / np.array([0.9505, 1.0, 1.089])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    lab = np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
+    return lab.reshape(3, 100, 4, 100, 3).mean((1, 3)), (lab[..., 0] < 10).reshape(3, 100, 4, 100).mean((1, 3))
+
+
+def region_gap(target: Path, candidate: Path, box: list | None = None) -> dict:
+    """Colour distance per cell of a 3x4 grid, and the cells a reader would point at."""
+    (a, ca), (b, cb) = _cells(target, box), _cells(candidate)
+    dist, crushed = np.sqrt(((a - b) ** 2).sum(-1)), cb - ca
+    far = [{"cell": REGION_ROWS[r] + REGION_COLS[c], "deltaE": round(float(dist[r, c]), 1),
+            "crushed": round(float(max(crushed[r, c], 0)), 2)}
+           for r in range(3) for c in range(4) if dist[r, c] > REGION_FAR or crushed[r, c] > REGION_CRUSHED]
+    far.sort(key=lambda e: -(e["deltaE"] + 100 * e["crushed"]))
+    return {"mean": round(float(dist.mean()), 1), "max": round(float(dist.max()), 1), "far": far}
+
+
 DETAIL_LABELS = {
     "gradTop": ("上1/3の輪郭・起伏（色調補正後）", "上部の細部が多すぎ", "上部（空・遠景）の起伏が足りない"),
     "gradMid": ("中1/3の輪郭・起伏（色調補正後）", "中景の細部が多すぎ", "中景（林・岩壁）の輪郭が足りない"),
@@ -242,7 +270,7 @@ def build_image_metrics(review_dir: Path, m: dict) -> dict | None:
     }
     if not paths["target"] or not paths["after"]:
         return None
-    images, gaps, dgaps, worst, dworst = {}, {}, {}, [], []
+    images, gaps, dgaps, regions, worst, dworst = {}, {}, {}, {}, [], []
     box = m.get("targetConceptCrop")
     tstats = image_stats(paths["target"], box)
     tdet = detail_stats(paths["target"], box)
@@ -260,6 +288,7 @@ def build_image_metrics(review_dir: Path, m: dict) -> dict | None:
             corr = layout_corr(paths["target"], p, box)
             images[key]["layoutCorr"] = corr
             dgaps[key], dterms = compare_detail(tdet, det, corr)
+            regions[key] = region_gap(paths["target"], p, box)
             if key == "after":
                 worst = [t for t in terms[:3] if t["error"] >= 0.05]
                 dworst = [t for t in dterms[:3] if t["error"] >= 0.1]
@@ -279,7 +308,7 @@ def build_image_metrics(review_dir: Path, m: dict) -> dict | None:
         "images": images, "gap": gaps, "improvement": improvement, "toneVerdict": tone_verdict,
         "detailGap": dgaps, "detailImprovement": detail_improvement, "detailVerdict": detail_verdict,
         "verdict": verdict, "pivotRecommended": pivot, "toneOnlyGain": tone_only,
-        "worst": worst, "detailWorst": dworst,
+        "worst": worst, "detailWorst": dworst, "regionGap": regions,
     }
 
 
@@ -395,6 +424,10 @@ def cmd_compare(args: argparse.Namespace) -> int:
     gap, terms = compare_stats(tstats, image_stats(cand))
     dgap, dterms = compare_detail(detail_stats(target, box), detail_stats(cand), layout_corr(target, cand, box))
     _print_compare(gap, terms, dgap, dterms)
+    region = region_gap(target, cand, box)
+    print(f"部位差: 平均 {region['mean']} / 最大 {region['max']}（{REGION_FAR:.0f} 超か黒潰れ {REGION_CRUSHED:.0%} 超の部位 {len(region['far'])}）")
+    for e in region["far"]:
+        print(f"  {e['cell']}: 色差 {e['deltaE']} 黒潰れ {e['crushed']:.0%}")
     return 0
 
 

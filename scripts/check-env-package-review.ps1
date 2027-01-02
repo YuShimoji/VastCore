@@ -434,6 +434,7 @@ else {
     }
 }
 
+$qb = if ($m.PSObject.Properties['qualityBaseline']) { $m.qualityBaseline } else { $null }
 $im = if ($m.PSObject.Properties['imageMetrics']) { $m.imageMetrics } else { $null }
 if ($null -eq $im -or [string]$im.generator -ne 'scripts/env_look_preflight.py') {
     Add-TechGateIssue 'imageMetrics is missing or not machine-generated; run python scripts/build-env-review-page.py <review_dir> (or scripts/env_look_preflight.py metrics).'
@@ -455,6 +456,22 @@ else {
     }
     $verdict = [string]$im.verdict
     $worstText = (@($im.detailWorst) + @($im.worst) | ForEach-Object { "$($_.label) $($_.value)/$($_.target) $($_.note)" }) -join '; '
+    # A goal may not be called achieved while the same picture measures worse, or while a region is plainly off.
+    $praised = @(@($m.goals) | Where-Object { $_ -and [string]$_.status -match '^(達成|大幅改善|achieved|done)' })
+    if ($verdict -ne 'not_comparable' -and -not $im.PSObject.Properties['regionGap']) {
+        Add-TechGateIssue 'imageMetrics.regionGap is missing; regenerate with scripts/env_look_preflight.py metrics.'
+    }
+    elseif ($verdict -ne 'not_comparable') {
+        $far = @($im.regionGap.after.far | Where-Object { $_ })
+        $farText = ($far | ForEach-Object { "$($_.cell) dE$($_.deltaE) black$($_.crushed)" }) -join ', '
+        if ($far.Count -gt 0 -and $qb -and [string]$qb.verdict -eq 'not_below') {
+            Add-TechGateIssue "qualityBaseline.verdict is not_below while $($far.Count) region(s) miss the target: $farText"
+        }
+        if ($praised.Count -gt 0 -and $null -ne $im.detailImprovement -and [double]$im.detailImprovement -lt 0) {
+            Add-TechGateIssue "$($praised.Count) goal(s) are reported as achieved or much improved, but the detail gap got worse ($($im.detailGap.before) -> $($im.detailGap.after))."
+        }
+        if ($far.Count -gt 0) { Add-Warn "regions off the target, fix these first: $farText" }
+    }
     if ($verdict -eq 'not_comparable') {
         Add-TechGateIssue 'targetConceptImage is a diagram or explanatory figure, not a painted view from the review camera; paint the target first (DS-015 §3).'
     }
@@ -474,7 +491,6 @@ else {
 
 # Side-by-side with existing packages (2026-11-30): AlpineRiver had the smallest tone gap of all
 # packages and was still judged far below them. Target-relative numbers cannot rank packages.
-$qb = if ($m.PSObject.Properties['qualityBaseline']) { $m.qualityBaseline } else { $null }
 if ($null -eq $qb) {
     Add-TechGateIssue 'qualityBaseline is missing; run python scripts/env_look_preflight.py baseline <review_dir>, look at the sheet next to the existing packages, and record the verdict.'
 }

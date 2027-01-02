@@ -1045,8 +1045,10 @@ namespace Vastcore.RegionMap.Editor
                 Override(ref air.CloudShadowStrength, overrides.cloudShadow);
                 Override(ref air.SkyIntensity, overrides.skyIntensity);
                 Override(ref cover, overrides.cloudCover);
-                if (overrides.zenith is { Length: 3 }) air.Zenith = new Color(overrides.zenith[0], overrides.zenith[1], overrides.zenith[2]);
-                if (overrides.fog is { Length: 3 }) air.Fog = new Color(overrides.fog[0], overrides.fog[1], overrides.fog[2]);
+                // The layout writes linear values, RegionAtmosphere holds sRGB ones and converts them itself: without .gamma the
+                // conversion ran twice and every authored sky sank to ultramarine.
+                if (overrides.zenith is { Length: 3 }) air.Zenith = new Color(overrides.zenith[0], overrides.zenith[1], overrides.zenith[2]).gamma;
+                if (overrides.fog is { Length: 3 }) air.Fog = new Color(overrides.fog[0], overrides.fog[1], overrides.fog[2]).gamma;
                 if (overrides.cloudSeed > 0) seed = overrides.cloudSeed;
             }
             clouds = cover > 0f
