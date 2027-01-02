@@ -43,6 +43,11 @@ prop の見た目は種類ごとに問わず、[DS-018](docs/02_design/PROP_AUTO
 
 ## 次の一手
 
+- **風景の見本との差（2027-01-03 本人依頼、途中で区切り）**：枝 `landscape/reference-gap-loop`（作業場所 `D:/AI-Runs/VastCore/landscape-wt`、LFS 実体なし）。
+  - 所見：玄武岩・塩原・白亜海岸・フィヨルド・高原の5風景とも見本に届いていない。空が群青に沈む原因は色の二重変換（`layout.json` の zenith・fog は線形なのに `RegionAtmosphere` が再度線形化する）。玄武岩の黒潰れは、材質の反射率が約0.028（暗い写真×暗い色味）のためという仮説。
+  - 済み：二重変換の修正（`RegionEnvironmentPackageMenu.cs`、Unity では未確認）。部位ごとの色差 `regionGap`（`env_look_preflight.py`）と、部位が外れた「not_below」・細部差が悪化した「達成」の拒否（`check-env-package-review.ps1`）。過去の玄武岩とフィヨルドの記録を、新しい検査は拒否した。
+  - 未確認：直した後の絵は1枚も無い。改善したとは言えない。検査の自動試験も未作成。
+  - 再開：`D:/AI-Runs/VastCore/landscape-critique/round.ps1`（無音・非表示、写しの復元と枠の返却つき）。基準 r0 は撮影を開始済み。`r0/unity.log` と枠の返却を先に確かめる。次に r1＝`-Round r1 -Files Assets/Scripts/RegionMap/Editor/RegionEnvironmentPackageMenu.cs -Packages <r0 と同じ5件>`。予測は、色指定の無い RiverGravelBar が r0 と全画素一致、ほか4件の空の色差が下がる。外れたら修正を見直す。r2 は玄武岩の色味と白亜の環境光を `-Rebuild` で1件ずつ。その後に雲のぼけ、白亜の礫浜とアーチ、フィヨルドの岩壁の反復へ進む。
 - MapEditor（2027-01-02）　生成結果と規則を地図から直す。VTE-001〜[004](board/cards/VTE-004.md) 検収済（ab402b01、受入297a7945）。Seed 49で地形・地質・個体・植生のUI/JSON往復、草だけ取消、親セル由来の個体上書き・描画・衝突を非表示で確認。旧座標IDは再検索。Work Hub→実Editorを別デスクトップで自動操作、D:\AI-Runs\VastCore\quality\VTE-004-scene\final.json（Rev26、24命令）再読込。2区画・植生の描画はCLIで本番部品を接続。seated→finalで草復帰、倍率1.65取消前後は同画、岩の段状反復・浮き疑い、道保護は一部。音声peak 0、前面差171/37471で原因不明。写し・配置復元、visual返却済。再開は盤再照合→[VAD-001](board/cards/VAD-001.md)再取得（4d55ab3bをa751819dで差戻し、非kitの影切替を描画要求・許容差に含め原依頼出典照合）→独立受入後に[005 診断](board/cards/VTE-005.md)取得、[VC-013](board/cards/VC-013.md)のみgui解除978469a5、対話取得8d935021、他GPU>1%で返却c8a108c5。strict可時に再取得し通常Player無音・前面不変・3周計測。005とVC-013受入後に[006 通常探索](board/cards/VTE-006.md)で4視点・往復・再降下・再起動を[3方式で実測](scripts/quality/vte_benchmark_contract.json) → [007 独立比較](board/cards/VTE-007.md)。林縁、曲面店舗の増築、机と固定小物は転用候補。空白・支持・隣接を再評価し、原型編集はProp Studioに残す。全域既定は維持。
 
 - **規模感（直す対象）**：本人の所見「実際にプレイヤーを操作すると規模感が明らかに4000ｍではない」。V6 の回答（150 m のまま測り方を直す）とは別に残っている。盤の数値の合格で閉じず、プレイヤー操作の画面で確かめる。担当カードは未作成。
