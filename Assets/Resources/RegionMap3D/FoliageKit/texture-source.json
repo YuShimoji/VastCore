@@ -1,0 +1,16 @@
+{
+  "sets": [
+    {
+      "files": [
+        "kit_*_spray_rgba.png",
+        "kit_*_spray_nao.png"
+      ],
+      "origin": "generated",
+      "generator": "scripts/blender/foliage_kit.py",
+      "license": "project",
+      "author": "VastCore",
+      "retrieved": "2026-12-30",
+      "notes": "Blender-baked botanical spray color+alpha and normal+AO maps for RegionFoliageKit (beech, fern, fir, hazel, heath, oak)."
+    }
+  ]
+}
