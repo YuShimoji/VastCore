@@ -10,6 +10,8 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 
 ## 現在地
 
+- [VGS-026 最新の検収軸](board/cards/VGS-026.md#履歴)・[Todd原文](<D:/AI-Runs/VastCore/review/VGS-026-Todd-20270103.md>)。49歩行0/5、誤差算出は独立性なし。対象版相違・JのGUI担当未取得。通常接地と露岩改善は未判定。
+
 - [ダイブ後の景観10案](board/README.md#再現したいロケーション)（現代・広域6＋希少4）。VCL-005 [想定図](<D:/AI-Runs/VastCore/VCL-005/index.html>)→[草原・麦・区画のダイブ比較](<D:/AI-Runs/VastCore/meadow-comparison/index.html>)。[地表・麦・区画の統合検証](<D:/AI-Runs/VastCore/meadow-comparison/routes/index.html>)（fcd9c443、VHF-001〜003）。38・49・39・22の往復・再降下・OFF、49の境界横断を確認。既定OFF・統合美術未採択。遠い草の反復と広い露岩が残る。厳密計測はHarvest-VCL005でGPU待ち（routes/harvestFinalを使用）。本人判断は必要時に集約。
   - 操作停止：自動審査が削除を拒否。削除許可後に `D:\AI-Runs\VastCore\dive-landscapes\` の `gallery-check\`、`preview.png`、カード下書き10件（直下の作成済みtxt）のみ片付ける。
 
