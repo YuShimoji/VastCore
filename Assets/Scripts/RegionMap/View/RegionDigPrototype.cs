@@ -21,7 +21,6 @@ namespace Vastcore.RegionMap
         public Camera Eye { get; private set; }
 
         private readonly List<RegionChunkView> _chunks = new List<RegionChunkView>();
-        private RegionGrasslandCover _grass;
         private RegionWorldCoordinates _coords;
         private Transform _digChunk, _sun;
         private RegionChunkData _home;
@@ -82,7 +81,7 @@ namespace Vastcore.RegionMap
                 RegionSurfaceState state = RegionSurfaceState.EvaluateAt(region, data.MinEastM + x, data.MinSouthM + z, (e, s) => data.HeightAt(e, s), out _);
                 return state.Soil + state.Debris;
             });
-            _grass = RegionGrasslandCover.AddTo(transform, _chunks, _coords);
+            // 草の葉は置かない。板草は置き換え対象で、呼び出し口を増やさない（DS-011、台帳 entry_grassland_cover）
         }
 
         /// <summary>見た目を確かめる穴を掘る。</summary>
@@ -91,9 +90,6 @@ namespace Vastcore.RegionMap
             foreach (RegionDigEdit edit in Sample.Edits) Site.Dig(edit);
             Site.Finish();
         }
-
-        /// <summary>草の葉を消す・出す（地面だけの絵を撮る時）。</summary>
-        public void ShowGrass(bool on) => _grass.SetVisible(on);
 
         /// <summary>場面の座標の真上・真下にある、掘る前の地面の高さ（場面の Y）。</summary>
         public float OriginalGround(Vector3 scene)

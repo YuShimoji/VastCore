@@ -25,7 +25,7 @@ namespace Vastcore.RegionMap.Editor
                 ShaderUtil.allowAsyncCompilation = false;
                 RegionDigPrototype prototype = Create();
                 prototype.Build();
-                // 1 枚目は、影と草の用意のために捨てる
+                // 1 枚目は、影の用意のために捨てる
                 RegionTerrainViewMenu.Capture(prototype.Eye, null, null);
                 foreach (string state in new[] { "before", "after" })
                 {
@@ -39,9 +39,6 @@ namespace Vastcore.RegionMap.Editor
                             throw new InvalidOperationException("No ground below the eye of view " + view.Name);
                         RegionTerrainViewMenu.Capture(prototype.Eye, null, null);
                         RegionTerrainViewMenu.Capture(prototype.Eye, output, state + "-" + view.Name + ".png");
-                        prototype.ShowGrass(false);
-                        RegionTerrainViewMenu.Capture(prototype.Eye, output, state + "-" + view.Name + "-no-grass.png");
-                        prototype.ShowGrass(true);
                     }
                 }
                 prototype.Backlit(true);

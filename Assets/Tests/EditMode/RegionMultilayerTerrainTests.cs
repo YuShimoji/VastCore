@@ -2,7 +2,7 @@ using NUnit.Framework;
 using Vastcore.RegionMap;
 using Vastcore.RegionMap.TerrainEditor;
 
-namespace Vastcore.RegionMap.Tests
+namespace Vastcore.Tests.EditMode
 {
     /// <summary>
     /// VGS-026 地形C（多層地形）および地形D（局所節理岩盤メッシュ）の CPU 決定論・512 m 共有辺・無効化復帰・埋設検証。
