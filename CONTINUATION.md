@@ -19,20 +19,22 @@ seed から地域一帯の詳細な鳥瞰図を自動で作り、その上にポ
 - 段9 は素材が先（2026-11-29 本人）。近景の街路樹2種・戸建て・2〜8階の中層棟・物置・駐車車両は着地確認済み。
 - 乗り物（VVH-001）は、部品キットとレシピ（JSON）から作る。車を足す時は `Assets/Art/Vehicles/recipes/` に1枚書き、`scripts/blender/build_vehicles.py`、Unity のメニュー Rebuild Vehicles の順に実行する。形を描く仕組み（シェーダー・テクスチャ1枚）は全車で共有。前の見た目は起動引数 `-primitiveVehicles`。運転手はプレイヤーの見た目なので VCH-001 の選択待ち。
 - PC Player の街（seed 9）は着地後2秒の最大 15.4〜20.9 ms・草 0.847〜1.238秒で合格。
-- 巨大構造物は形の画像の道具待ち（記名ノート `01M826EJVYAQ286JCV61M303BM`）。
+- 巨大構造物（[VIM-004](board/cards/VIM-004.md)）の形は、本人が 2026-12-30 に「5 捻れた流線型」に決定。残りは横と裏の図の生成、土台の直し、石の継ぎ目、Unity への配置と本人の採否（カードの再開手順）。
 - 基盤（2026-12-05）: Unity を使わない検査は `./scripts/check-foundation.ps1` の1コマンドで、同じ検査が CI（Foundation Checks、テクスチャは Texture Audit）でも走る。2026-12-14 のローカル実行は6項目（状態・[アセンブリ構成](docs/02_design/ASSEMBLY_ARCHITECTURE.md)・構造・RegionMap Core・テクスチャ・model-trials）すべて通過。CI は 2026-12-13〜14 の push で Foundation Checks・Texture Audit・Project State and Pulse がすべて success（TX002 は解消済み）。全件の Unity EditMode は 2026-12-05 以後は未実行。Unity の検査の終了コードは 0 通過・1 問題あり・2 検査できず（[手順](docs/03_guides/COMPILATION_GUARD_PROTOCOL.md)）。
 
 - V1 は「広げる」（[SP-021](docs/02_design/REGION_MAP_EXPLORATION_SPEC.md) 8節）。一辺384 kmは比較用。既定は256 km。
 
 ## 判断待ち
 
-| ID | 問い | 選択肢 | 選ぶと変わること | 止まっている作業 | Recordinator Q |
-|---|---|---|---|---|---|
-| V2 | 平野の筋を減らすしきい値 `RegionSpec.IncisionThreshold` | 0／0.05／0.08／0.12 | 0.05 で seed 9 の都市が移り、0.08 以上では都市を置けない | 既定値の変更（決まるまで 0） | `01M8ZG2TGRQWTVM966SVCRBR5N` |
-| V3 | 段9 近景の駐車車両の個別美術 | 受け入れる／直す点を書く／未確認 | 直す点があれば直す | なし（自動判定で進む、DS-018） | `01M8ZG0W9K19EX6NWGC6ZEG6WV` |
-| V4 | 写真の縮尺の細部と Voyage 手動操作・物理パッドの本人確認 | 項目ごとに受け入れる／直す点を書く／未確認 | 受入済みとして記録するか | 両機能の受入記録 | `01M8ZG2VYJJZ3B3FY9MTJEF7N1` |
-| V5 | Hydrology（住宅の流下・河川の増減水）の美術 | 採用／直す点を書く／保留 | 直す点があれば直す | なし（自動判定で進む、DS-018） | `01M8ZG2Y7P9HH64FAMVEJ63473` |
-| V6 | 山の規模（VCQ-007） | 今のまま／UpliftMeters 220／300（[比較](<D:/AI-Runs/VastCore/quality/vcq-007/index.html>)） | 山の高さと地平線の見え方。変えたら地表の測定を回し直す | なし（今の値で進む） | `01MAHA296JS2DHHP7357R4029N` |
+方向の問い V2〜V6 で、答えを待っているものは無い（2027-01-03 に実際の扱いへ合わせた）。
+
+| ID | 扱い | 今の進み方 | Recordinator Q |
+|---|---|---|---|
+| V2 | 問いは 2026-12-20 に取り下げ | `RegionSpec.IncisionThreshold` は 0 のまま | `01M8ZG2TGRQWTVM966SVCRBR5N` |
+| V3 | 問いは 2026-12-20 に取り下げ | 駐車車両は自動判定（DS-018） | `01M8ZG0W9K19EX6NWGC6ZEG6WV` |
+| V4 | 問いは 2026-12-20 に取り下げ | 写真の縮尺の細部と Voyage 手動操作・物理パッドは受入記録なし | `01M8ZG2VYJJZ3B3FY9MTJEF7N1` |
+| V5 | 本人の回答「保留」 | Hydrology の美術は自動判定で進む（DS-018） | `01M8ZG2Y7P9HH64FAMVEJ63473` |
+| V6 | 本人の回答「既定のまま150 m、地平線の測り方を直す」 | 測り方は `bfc6743d` で反映。規模感は下の「次の一手」で直す | `01MAHA296JS2DHHP7357R4029N` |
 
 prop の見た目は種類ごとに問わず、[DS-018](docs/02_design/PROP_AUTO_GATE_SPEC.md) の自動判定で進める（2026-12-24 本人依頼）。この表は方向の判断だけを並べ、答えが無い間の進み方を書く。
 
@@ -42,6 +44,7 @@ prop の見た目は種類ごとに問わず、[DS-018](docs/02_design/PROP_AUTO
 
 - MapEditor（2027-01-02）　生成結果と規則を地図から直す。VTE-001〜[004](board/cards/VTE-004.md) 検収済（ab402b01、受入297a7945）。Seed 49で地形・地質・個体・植生のUI/JSON往復、草だけ取消、親セル由来の個体上書き・描画・衝突を非表示で確認。旧座標IDは再検索。Work Hub→実Editorを別デスクトップで自動操作、D:\AI-Runs\VastCore\quality\VTE-004-scene\final.json（Rev26、24命令）再読込。2区画・植生の描画はCLIで本番部品を接続。seated→finalで草復帰、倍率1.65取消前後は同画、岩の段状反復・浮き疑い、道保護は一部。音声peak 0、前面差171/37471で原因不明。写し・配置復元、visual返却済。再開は盤再照合→[VAD-001](board/cards/VAD-001.md)再取得（4d55ab3bをa751819dで差戻し、非kitの影切替を描画要求・許容差に含め原依頼出典照合）→独立受入後に[005 診断](board/cards/VTE-005.md)取得、[VC-013](board/cards/VC-013.md)のみgui解除978469a5、対話取得8d935021、他GPU>1%で返却c8a108c5。strict可時に再取得し通常Player無音・前面不変・3周計測。005とVC-013受入後に[006 通常探索](board/cards/VTE-006.md)で4視点・往復・再降下・再起動を[3方式で実測](scripts/quality/vte_benchmark_contract.json) → [007 独立比較](board/cards/VTE-007.md)。林縁、曲面店舗の増築、机と固定小物は転用候補。空白・支持・隣接を再評価し、原型編集はProp Studioに残す。全域既定は維持。
 
+- **規模感（直す対象）**：本人の所見「実際にプレイヤーを操作すると規模感が明らかに4000ｍではない」。V6 の回答（150 m のまま測り方を直す）とは別に残っている。盤の数値の合格で閉じず、プレイヤー操作の画面で確かめる。担当カードは未作成。
 - **最優先：地表の作り直し（2026-12-23 本人依頼）**。[DS-017 7節](docs/02_design/TERRAIN_SURFACE_COVER_DESIGN.md)の設計を、[VGS-001〜021](board/cards/VGS-001.md) の順（依存で決まる）に `recordinator board next` で取って進める。先頭は VGS-001・002 と VCQ-007。名所 LOC-003〜010 は最初の場所の自動判定（VGS-014）の後。全体の区切り A〜E は [SP-021](docs/02_design/REGION_MAP_EXPLORATION_SPEC.md) 4.4節。
 - prop の自動判定（DS-018）: [VPR-014〜017](board/cards/VPR-014.md)。014 が草原・地表の区切りの前提なので先に取る。
 - 探索 v1（[計画](docs/haiku/EXPLORATION_PLAN.md)）：順2〜4 済み。2026-12-20 の所見を完了条件 K1〜K8 にし、通し試験（`./scripts/exploration-player.ps1 -Mode smoke`）が着地ごとに合否を出す。K6 水中の遺構・K7 バギーは合格、K1〜K5・K8 は不合格（値と次の手は計画の表）。Haiku は HK-VC-106〜108。本人は `-Mode play` の一巡と、起伏の試し（`-Relief`）の採否。
@@ -53,11 +56,10 @@ prop の見た目は種類ごとに問わず、[DS-018](docs/02_design/PROP_AUTO
 - 屋外設備の担当: [住宅 Hydrology Pilot の出所記録](Assets/Art/EnvironmentPackages/UrbanSuburbanResidentialHydrology/texture-source.json) に Dots Phase 02 の生成元を記録。両 PNG は納品 ZIP・納品マニフェスト・Git LFS の SHA-256 と一致し、納品コードとリポジトリの再生成コードで RGB 全画素が一致。静的監査は 489 枚、error 0・warning 50。上流での確認は共有を許可された版で Texture Audit と対象 EditMode に絞る。
 - 各 worktree の持ち主: `docs/04_reports/LEGACY_UI_MIGRATION_REPORT.md` の未コミット差分は、Editor 起動ごとの自動スキャンが書いていたもの（`3626f506` で停止）。この commit を取り込んだ後は `git checkout -- docs/04_reports/LEGACY_UI_MIGRATION_REPORT.md` で戻してよい。
 - 統合の節目（`docs/runtime-state.md` を編集中の Codex 側 worktree がこの branch へ統合された時点）で、基盤の担当が2つを行う（2026-12-05 本人決定）: 状態文書を CONTINUATION.md 1本にまとめ、Pulse・`check-project-state.ps1`・`build-work-hub.py` の読み先を付け替える。ProjectSettings の `.asset` 25件を `.gitattributes` の LFS 対象から外して入れ直す。
-- 本人: V2〜V5 に回答する。巨大構造物用の画像生成の道具を用意する。
+- 停止中: アプリの完成度（VAP-001〜003、未commit）は本人の再開指示を待つ。
 
 ## ブロッカー
 
-- 巨大構造物: 形の方向を決める4枚の画像の道具が無い。解消は本人の道具の用意で、届いたら開発担当が4枚を生成して問いを送る。
 - Unity バッチ: Hub 必須（`No valid Unity Editor license found`、exit 198）。起動中の Editor がプロジェクトを占有する時は写し `D:\vcv\VastCore` で確かめる。
 - 状態文書の統一が途中: [docs/runtime-state.md](docs/runtime-state.md) は `.github/workflows/project-pulse.yml`・`scripts/check-project-state.ps1`・`scripts/build-work-hub.py` が読む。一本化には Pulse と検査スクリプトの付け替えが要り、統合の節目に行う（次の一手）。それまで検査は2本とも見る。
 
